@@ -164,6 +164,10 @@
   table.free-t td:last-child,table.free-t th:last-child{text-align:right}
   .free-sum{margin-top:12px; font-weight:700; color:var(--deep)}
   .free-sum b{color:var(--orange); font-size:17px}
+  .free-tabs{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 14px}
+  .free-tab{appearance:none; border:1.5px solid var(--line); background:#fff; color:#33443f; font-family:var(--sans); font-weight:700; font-size:13.5px; padding:7px 14px; border-radius:999px; cursor:pointer; transition:.15s}
+  .free-tab:hover{border-color:var(--orange); color:var(--orange)}
+  .free-tab[aria-pressed="true"]{background:var(--deep); border-color:var(--deep); color:#fff}
 
   .tbl-head{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:12px}
   .tbl-head h3{font-family:var(--serif); font-size:19px; margin:0; color:var(--deep)}
@@ -519,21 +523,30 @@
       </div>
 
       <details class="free">
-        <summary>무상제공 품목·금액 보기 (예시: 59A 114동 104호 기준 총 1,867만 6,000원)</summary>
+        <summary>무상제공 품목·금액 보기 (타입별 1,867만~3,816만 원 상당)</summary>
         <div class="free-body">
+          <div class="free-tabs" id="freeTabs" role="group" aria-label="타입별 무상제공 품목 선택">
+            <button type="button" class="free-tab" data-ftype="59A" aria-pressed="true">59A</button>
+            <button type="button" class="free-tab" data-ftype="59B" aria-pressed="false">59B</button>
+            <button type="button" class="free-tab" data-ftype="84A" aria-pressed="false">84A</button>
+            <button type="button" class="free-tab" data-ftype="84B" aria-pressed="false">84B</button>
+            <button type="button" class="free-tab" data-ftype="84C" aria-pressed="false">84C</button>
+            <button type="button" class="free-tab" data-ftype="129A" aria-pressed="false">129A</button>
+            <button type="button" class="free-tab" data-ftype="129B" aria-pressed="false">129B</button>
+          </div>
           <table class="free-t">
             <thead><tr><th>품목</th><th>내용</th><th>금액</th></tr></thead>
-            <tbody>
+            <tbody id="freeTbody">
               <tr><td>발코니 확장</td><td>발코니 확장비</td><td>9,000,000원</td></tr>
               <tr><td>시스템에어컨</td><td>LG · 4개소</td><td>6,200,000원</td></tr>
               <tr><td>주방 상판·벽체</td><td>엔지니어드 스톤</td><td>1,980,000원</td></tr>
-              <tr><td>3구 인덕션</td><td>가전제품</td><td>902,000원</td></tr>
-              <tr><td>렌지후드</td><td>가전제품</td><td>253,000원</td></tr>
-              <tr><td>전기오븐</td><td>가전제품</td><td>341,000원</td></tr>
+              <tr><td>가전제품</td><td>3구 인덕션</td><td>902,000원</td></tr>
+              <tr><td>가전제품</td><td>렌지후드</td><td>253,000원</td></tr>
+              <tr><td>가전제품</td><td>전기오븐</td><td>341,000원</td></tr>
             </tbody>
           </table>
-          <p class="free-sum">무상제공 품목 총금액 <b>18,676,000원</b></p>
-          <p class="tbl-note">2026.12.06 견적서 기준 예시입니다. 타입·동호수에 따라 품목과 금액이 달라지며(예: 84A 일부 호실은 발코니 확장 1,290만 원·시스템에어컨 635만 원), 보조주방 가전·침실가구·현관 중문 등은 해당 호실에 따라 제공되지 않을 수 있습니다. 최종 제공 범위는 계약서로 확인해 주세요.</p>
+          <p class="free-sum"><span id="freeTypeLabel">59A</span> 무상제공 품목 총금액 <b id="freeSum">18,676,000원</b></p>
+          <p class="tbl-note">2026.12.06 견적서 기준입니다. 각 타입 버튼을 누르면 해당 타입의 무상제공 품목과 금액을 확인하실 수 있습니다. (129A·129B는 보조주방 2구쿡탑·침실가구·현관 중문까지 포함) 최종 제공 범위는 계약서로 확인해 주세요.</p>
         </div>
       </details>
 
@@ -1440,6 +1453,64 @@
           submitEl.disabled = false;
           submitEl.textContent = '관심고객 등록하기';
         });
+    });
+  })();
+  // 타입별 무상제공 품목 선택
+  (function () {
+    var FREE_DATA = {
+      '59A':  { ac: '4개소', vals: [9000000, 6200000, 1980000, 902000, 253000, 341000, 0, 0, 0] },
+      '59B':  { ac: '4개소', vals: [9000000, 6200000, 2200000, 902000, 253000, 341000, 0, 0, 0] },
+      '84A':  { ac: '4개소', vals: [12900000, 6350000, 2530000, 902000, 253000, 341000, 0, 0, 0] },
+      '84B':  { ac: '4개소', vals: [12900000, 6350000, 3850000, 902000, 253000, 341000, 0, 0, 0] },
+      '84C':  { ac: '4개소', vals: [12900000, 6350000, 2420000, 902000, 253000, 341000, 0, 0, 0] },
+      '129A': { ac: '6개소', vals: [18900000, 9050000, 3080000, 902000, 253000, 341000, 360000, 3025000, 1815000] },
+      '129B': { ac: '6개소', vals: [18900000, 9050000, 3520000, 902000, 253000, 341000, 360000, 3025000, 1815000] }
+    };
+    var tabs = document.querySelectorAll('.free-tab');
+    var tbody = document.getElementById('freeTbody');
+    var labelEl = document.getElementById('freeTypeLabel');
+    var sumEl = document.getElementById('freeSum');
+    if (!tabs.length || !tbody || !sumEl) return;
+
+    function fmtWon(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+    }
+
+    function renderFreeType(type) {
+      var info = FREE_DATA[type];
+      if (!info) return;
+      var names = [
+        ['발코니 확장', '발코니 확장비'],
+        ['시스템에어컨', 'LG · ' + info.ac],
+        ['주방 상판·벽체', '엔지니어드 스톤'],
+        ['가전제품', '3구 인덕션'],
+        ['가전제품', '렌지후드'],
+        ['가전제품', '전기오븐'],
+        ['보조주방 가전', '2구쿡탑 + 렌지후드'],
+        ['침실가구', '화장대 + 붙박이장'],
+        ['현관', '중문']
+      ];
+      var html = '';
+      var total = 0;
+      for (var i = 0; i < names.length; i++) {
+        var v = info.vals[i];
+        if (!v) continue;
+        total += v;
+        html += '<tr><td>' + names[i][0] + '</td><td>' + names[i][1] + '</td><td>' + fmtWon(v) + '</td></tr>';
+      }
+      tbody.innerHTML = html;
+      if (labelEl) labelEl.textContent = type;
+      sumEl.textContent = fmtWon(total);
+    }
+
+    tabs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-ftype');
+        tabs.forEach(function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        renderFreeType(t);
+      });
     });
   })();
 </script>
