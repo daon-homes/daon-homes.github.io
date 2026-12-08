@@ -152,12 +152,13 @@
   .p-btn[aria-pressed="true"]{border-color:var(--orange); border-width:2px; background:var(--orange-soft); box-shadow:0 8px 22px rgba(232,93,34,.12)}
   .p-more{margin-top:10px; font-size:12px; font-weight:700; color:var(--orange); display:flex; align-items:center; justify-content:space-between}
   .type-detail{background:#fff; border:1.5px solid var(--orange); border-radius:16px; padding:22px 20px; margin:-14px 0 28px; box-shadow:0 12px 32px rgba(13,43,42,.08)}
-  .td-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:18px}
+  .td-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:14px}
   .td-head h3{font-family:var(--serif); font-size:21px; margin:0; color:var(--deep)}
   .td-close{appearance:none; border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:var(--sans)}
   .td-close:hover{border-color:var(--deep); color:var(--deep)}
-  .td-sub{font-family:var(--serif); font-size:16.5px; color:var(--deep); margin:20px 0 10px}
-  .td-sub:first-of-type{margin-top:0}
+  .td-tabs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; background:#f5f1e8; padding:5px; border-radius:12px}
+  .td-tab{appearance:none; border:0; background:transparent; color:var(--muted); font-family:var(--sans); font-weight:700; font-size:14px; padding:10px 8px; border-radius:9px; cursor:pointer; transition:.15s}
+  .td-tab[aria-selected="true"]{background:#fff; color:var(--deep); box-shadow:0 2px 8px rgba(13,43,42,.08)}
   .cond{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:26px}
   @media (max-width:760px){ .cond{grid-template-columns:1fr} }
   .cond div{background:var(--orange-soft); border-radius:14px; padding:18px 20px}
@@ -552,16 +553,22 @@
           <button type="button" class="td-close" id="tdClose">닫기 ×</button>
         </div>
 
-        <h4 class="td-sub"><span id="freeTypeLabel">59A</span> 무상제공 품목</h4>
-        <table class="free-t">
-          <thead><tr><th>품목</th><th>내용</th><th>금액</th></tr></thead>
-          <tbody id="freeTbody"></tbody>
-        </table>
-        <p class="free-sum">무상제공 품목 총금액 <b id="freeSum">0원</b></p>
+        <div class="td-tabs" role="tablist" aria-label="상세 항목 선택">
+          <button type="button" class="td-tab" id="tabUnitBtn" role="tab" aria-selected="true">동·호수별 분양가</button>
+          <button type="button" class="td-tab" id="tabFreeBtn" role="tab" aria-selected="false">무상제공 품목</button>
+        </div>
 
-        <h4 class="td-sub"><span id="unitTypeLabel">59A</span> 동·호수별 상세 분양가</h4>
-        <div class="tbl-scroll">
-          <table class="units" id="unitTable">
+        <div id="tdFreePane" hidden>
+          <table class="free-t">
+            <thead><tr><th>품목</th><th>내용</th><th>금액</th></tr></thead>
+            <tbody id="freeTbody"></tbody>
+          </table>
+          <p class="free-sum"><span id="freeTypeLabel">59A</span> 무상제공 품목 총금액 <b id="freeSum">0원</b></p>
+        </div>
+
+        <div id="tdUnitPane">
+          <div class="tbl-scroll">
+            <table class="units" id="unitTable">
           <thead>
             <tr>
               <th>동·호수</th><th>타입</th><th>기존 분양가</th><th>할인 후 분양가</th><th>계약금 1차</th><th>계약금 2차</th><th>입주 시 잔금</th>
@@ -1164,6 +1171,7 @@
             </tr>
           </tbody>
         </table>
+          </div>
         </div>
         <p class="tbl-note">금액 단위는 만원입니다. 2026.12.06 견적서 기준이며, 현재 계약 가능 여부나 잔여 물량을 뜻하지 않습니다. 분양가·계약 조건·무상제공 범위는 동·호수와 계약 시점에 따라 달라질 수 있으므로 최종 조건은 계약서와 상담으로 확인해 주세요.</p>
       </div>
@@ -1372,13 +1380,27 @@
     var tdTitle = document.getElementById('tdTitle');
     var tdClose = document.getElementById('tdClose');
     var freeLabel = document.getElementById('freeTypeLabel');
-    var unitLabel = document.getElementById('unitTypeLabel');
     var tbody = document.getElementById('freeTbody');
     var sumEl = document.getElementById('freeSum');
     var unitRows = document.querySelectorAll('#unitTable tbody tr');
+    var tabUnitBtn = document.getElementById('tabUnitBtn');
+    var tabFreeBtn = document.getElementById('tabFreeBtn');
+    var tdUnitPane = document.getElementById('tdUnitPane');
+    var tdFreePane = document.getElementById('tdFreePane');
     if (!cards.length || !panel || !tbody || !sumEl) return;
 
     var activeType = '';
+
+    function switchSubTab(mode) {
+      var isUnit = (mode === 'unit');
+      if (tabUnitBtn) tabUnitBtn.setAttribute('aria-selected', isUnit ? 'true' : 'false');
+      if (tabFreeBtn) tabFreeBtn.setAttribute('aria-selected', isUnit ? 'false' : 'true');
+      if (tdUnitPane) tdUnitPane.hidden = !isUnit;
+      if (tdFreePane) tdFreePane.hidden = isUnit;
+    }
+
+    if (tabUnitBtn) tabUnitBtn.addEventListener('click', function () { switchSubTab('unit'); });
+    if (tabFreeBtn) tabFreeBtn.addEventListener('click', function () { switchSubTab('free'); });
 
     function fmtWon(n) {
       return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
@@ -1416,12 +1438,12 @@
       sumEl.textContent = fmtWon(total);
       if (tdTitle) tdTitle.textContent = type + ' 상세 안내';
       if (freeLabel) freeLabel.textContent = type;
-      if (unitLabel) unitLabel.textContent = type;
 
       unitRows.forEach(function (r) {
         r.style.display = (r.getAttribute('data-type') === type) ? '' : 'none';
       });
 
+      switchSubTab('unit');
       panel.hidden = false;
       if (panel.scrollIntoView) {
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
