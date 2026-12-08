@@ -60,7 +60,7 @@
 
   /* Hero */
   .hero {
-    background: radial-gradient(circle at 50% 25%, #1A4636 0%, var(--forest) 55%, var(--forest-deep) 100%);
+    background: radial-gradient(circle at 50% 25%, #236B50 0%, #174B37 60%, #103828 100%);
     color: #fff;
     padding: 40px 20px 36px;
     text-align: center;
@@ -207,26 +207,29 @@
 
   /* Finder */
   .finder-box {
-    background: linear-gradient(135deg, #123327 0%, #0B2018 100%);
-    color: #fff; border-radius: var(--radius); padding: 22px 18px;
+    background: linear-gradient(135deg, #EEF5F1 0%, #E3EFE8 100%);
+    border: 1.5px solid #C2D9CB;
+    color: var(--ink); border-radius: var(--radius); padding: 22px 18px;
   }
-  .finder-q { font-size: 15px; font-weight: 600; color: var(--gold-light); margin-bottom: 12px; }
+  .finder-q { font-size: 15px; font-weight: 700; color: #174B37; margin-bottom: 12px; }
   .finder-opts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
   @media (min-width: 720px) {
     .finder-opts { grid-template-columns: repeat(3, 1fr); }
   }
   .f-opt {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(236,213,163,0.3);
-    color: #fff; padding: 12px; border-radius: 12px;
-    font-size: 13.5px; font-weight: 500; cursor: pointer; text-align: left;
+    background: #ffffff;
+    border: 1px solid #C8DAD0;
+    color: var(--ink); padding: 12px; border-radius: 12px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: left;
   }
   .f-opt.selected {
-    background: var(--gold); color: var(--forest-deep);
-    font-weight: 700; border-color: var(--gold-light);
+    background: #174B37; color: #ffffff;
+    font-weight: 700; border-color: #174B37;
   }
   .finder-res {
-    background: rgba(255,255,255,0.1);
+    background: #ffffff;
+    border: 1.5px solid #C9A45C;
+    color: var(--ink);
     border-radius: 12px; padding: 14px 16px;
     font-size: 14px; line-height: 1.55;
   }
@@ -307,19 +310,21 @@
     line-height: 1.7;
   }
   .faq-contact {
-    margin-top: 4px; padding: 16px; border-radius: 14px;
-    background: var(--forest); color: var(--ivory);
-    font-size: 13.5px; text-align: center;
+    margin-top: 4px; padding: 18px 16px; border-radius: 14px;
+    background: #ffffff; color: var(--ink);
+    border: 1.5px solid #D4B475;
+    box-shadow: 0 6px 20px rgba(18,51,39,0.06);
+    font-size: 14px; font-weight: 600; text-align: center;
   }
-  .faq-contact strong { color: var(--gold-light); font-size: 16px; }
+  .faq-contact strong { color: #174B37; font-size: 16.5px; }
   .faq-contact a {
-    display: inline-block; margin: 10px 3px 0; padding: 10px 18px;
-    background: var(--gold); color: var(--forest-deep);
+    display: inline-block; margin: 10px 4px 0; padding: 10px 18px;
+    background: #174B37; color: #ffffff;
     border-radius: 999px; font-weight: 700; text-decoration: none;
   }
   .faq-contact a.secondary {
-    background: transparent; color: var(--gold-light);
-    border: 1px solid rgba(236,213,163,0.65);
+    background: #FDF7EC; color: #8A6218;
+    border: 1.5px solid #C9A45C;
   }
 
   /* Footer */
