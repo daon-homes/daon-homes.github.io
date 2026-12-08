@@ -3,9 +3,10 @@
 <style>html,body{margin:0;padding:0;background:#dcdcdc;display:flex;justify-content:center}
 iframe{width:360px;height:800px;border:0;background:#fff}</style></head>
 <body>
-<iframe id="f" src="https://daon-homes.github.io/yeosu-glentz/"></iframe>
+<iframe id="f"></iframe>
 <script>
   var h = location.hash.replace('#','');
-  if (h) document.getElementById('f').src = 'https://daon-homes.github.io/yeosu-glentz/#' + h;
+  var base = 'https://daon-homes.github.io/yeosu-glentz/?pv=' + Date.now();
+  document.getElementById('f').src = base + (h ? '#' + h : '');
 </script>
 </body></html>
