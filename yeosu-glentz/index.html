@@ -147,6 +147,17 @@
   .p-card .t small{font-family:var(--sans); font-size:11.5px; color:var(--muted); font-weight:500}
   .p-card .v{margin-top:8px; font-size:15px; font-weight:700; color:var(--ink); letter-spacing:-.01em}
   .p-card .v span{font-size:13px; font-weight:500; color:var(--muted)}
+  .p-btn{text-align:left; width:100%; font-family:var(--sans); cursor:pointer; transition:.15s; position:relative}
+  .p-btn:hover{border-color:var(--orange); transform:translateY(-1px); box-shadow:0 6px 18px rgba(13,43,42,.06)}
+  .p-btn[aria-pressed="true"]{border-color:var(--orange); border-width:2px; background:var(--orange-soft); box-shadow:0 8px 22px rgba(232,93,34,.12)}
+  .p-more{margin-top:10px; font-size:12px; font-weight:700; color:var(--orange); display:flex; align-items:center; justify-content:space-between}
+  .type-detail{background:#fff; border:1.5px solid var(--orange); border-radius:16px; padding:22px 20px; margin:-14px 0 28px; box-shadow:0 12px 32px rgba(13,43,42,.08)}
+  .td-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:18px}
+  .td-head h3{font-family:var(--serif); font-size:21px; margin:0; color:var(--deep)}
+  .td-close{appearance:none; border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:var(--sans)}
+  .td-close:hover{border-color:var(--deep); color:var(--deep)}
+  .td-sub{font-family:var(--serif); font-size:16.5px; color:var(--deep); margin:20px 0 10px}
+  .td-sub:first-of-type{margin-top:0}
   .cond{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:26px}
   @media (max-width:760px){ .cond{grid-template-columns:1fr} }
   .cond div{background:var(--orange-soft); border-radius:14px; padding:18px 20px}
@@ -490,85 +501,67 @@
       <div class="sec-head">
         <p class="sec-tag">Price Guide</p>
         <h2 class="sec-title">타입별 분양가 안내</h2>
-        <p class="sec-desc">12월 6일 제공 견적서의 공급금액 합계 기준입니다. 동·호수와 층에 따라 금액이 다릅니다.</p>
+        <p class="sec-desc">12월 6일 제공 견적서의 공급금액 합계 기준입니다. 원하시는 타입을 누르면 해당 타입의 무상제공 품목과 동·호수별 상세 분양가를 바로 보실 수 있습니다.</p>
       </div>
 
-      <div class="price-cards">
-        <div class="p-card"><div class="t">59A <small>3Room·4Bay</small></div><div class="v">3억 4,000만 <span>~ 3억 9,790만 원</span></div></div>
-        <div class="p-card"><div class="t">59B <small>3Room·4Bay</small></div><div class="v">3억 7,900만 <span>~ 3억 9,790만 원</span></div></div>
-        <div class="p-card"><div class="t">84A <small>3Room·4Bay</small></div><div class="v">4억 7,000만 <span>~ 5억 3,950만 원</span></div></div>
-        <div class="p-card"><div class="t">84B <small>3Room·4Bay</small></div><div class="v">4억 7,000만 <span>~ 5억 3,950만 원</span></div></div>
-        <div class="p-card"><div class="t">84C <small>3Room·4Bay</small></div><div class="v">4억 9,900만 <span>~ 5억 3,950만 원</span></div></div>
-        <div class="p-card"><div class="t">129A <small>4Room·4Bay</small></div><div class="v">7억 6,000만 <span>~ 8억 2,900만 원</span></div></div>
-        <div class="p-card"><div class="t">129B <small>4Room·4Bay</small></div><div class="v">7억 6,000만 <span>~ 8억 2,900만 원</span></div></div>
-        <div class="p-card" style="background:#0d2b2a;border-color:#0d2b2a;color:#fff">
+      <div class="price-cards" id="priceCards">
+        <button type="button" class="p-card p-btn" data-ptype="59A" aria-pressed="false">
+          <div class="t">59A <small>3Room·4Bay</small></div>
+          <div class="v">3억 4,000만 <span>~ 3억 9,790만 원</span></div>
+          <div class="p-more"><span>무상옵션 · 동호수 상세 보기</span><span>›</span></div>
+        </button>
+        <button type="button" class="p-card p-btn" data-ptype="59B" aria-pressed="false">
+          <div class="t">59B <small>3Room·4Bay</small></div>
+          <div class="v">3억 7,900만 <span>~ 3억 9,790만 원</span></div>
+          <div class="p-more"><span>무상옵션 · 동호수 상세 보기</span><span>›</span></div>
+        </button>
+        <button type="button" class="p-card p-btn" data-ptype="84A" aria-pressed="false">
+          <div class="t">84A <small>3Room·4Bay</small></div>
+          <div class="v">4억 7,000만 <span>~ 5억 3,950만 원</span></div>
+          <div class="p-more"><span>무상옵션 · 동호수 상세 보기</span><span>›</span></div>
+        </button>
+        <button type="button" class="p-card p-btn" data-ptype="84B" aria-pressed="false">
+          <div class="t">84B <small>3Room·4Bay</small></div>
+          <div class="v">4억 7,000만 <span>~ 5억 3,950만 원</span></div>
+          <div class="p-more"><span>무상옵션 · 동호수 상세 보기</span><span>›</span></div>
+        </button>
+        <button type="button" class="p-card p-btn" data-ptype="84C" aria-pressed="false">
+          <div class="t">84C <small>3Room·4Bay</small></div>
+          <div class="v">4억 9,900만 <span>~ 5억 3,950만 원</span></div>
+          <div class="p-more"><span>무상옵션 · 동호수 상세 보기</span><span>›</span></div>
+        </button>
+        <button type="button" class="p-card p-btn" data-ptype="129A" aria-pressed="false">
+          <div class="t">129A <small>4Room·4Bay</small></div>
+          <div class="v">7억 6,000만 <span>~ 8억 2,900만 원</span></div>
+          <div class="p-more"><span>무상옵션 · 동호수 상세 보기</span><span>›</span></div>
+        </button>
+        <button type="button" class="p-card p-btn" data-ptype="129B" aria-pressed="false">
+          <div class="t">129B <small>4Room·4Bay</small></div>
+          <div class="v">7억 6,000만 <span>~ 8억 2,900만 원</span></div>
+          <div class="p-more"><span>무상옵션 · 동호수 상세 보기</span><span>›</span></div>
+        </button>
+        <a class="p-card" href="tel:1666-2553" style="background:#0d2b2a;border-color:#0d2b2a;color:#fff;text-decoration:none;display:block">
           <div class="t" style="color:#fff">상담 <small style="color:#bcd0cb">동·호수별</small></div>
           <div class="v" style="color:#ffd9c4;font-size:14px">잔여 세대·특별 조건은<br>1666-2553으로 확인</div>
-        </div>
+        </a>
       </div>
 
-      <div class="cond">
-        <div>
-          <strong>계약금 1차</strong>
-          <p>전 호실 <b>500만 원</b>으로 동일합니다.</p>
+      <div id="typeDetailPanel" class="type-detail" hidden>
+        <div class="td-head">
+          <h3 id="tdTitle">타입 상세 안내</h3>
+          <button type="button" class="td-close" id="tdClose">닫기 ×</button>
         </div>
-        <div>
-          <strong>계약금 2차</strong>
-          <p>타입·동호수에 따라 <b>1,400만 ~ 4,000만 원</b>입니다.</p>
-        </div>
-        <div>
-          <strong>입주 시 잔금</strong>
-          <p>분양가에서 계약금을 제외한 금액을 <b>입주 시</b> 납부합니다.</p>
-        </div>
-      </div>
 
-      <details class="free">
-        <summary>무상제공 품목·금액 보기 (타입별 1,867만~3,816만 원 상당)</summary>
-        <div class="free-body">
-          <div class="free-tabs" id="freeTabs" role="group" aria-label="타입별 무상제공 품목 선택">
-            <button type="button" class="free-tab" data-ftype="59A" aria-pressed="true">59A</button>
-            <button type="button" class="free-tab" data-ftype="59B" aria-pressed="false">59B</button>
-            <button type="button" class="free-tab" data-ftype="84A" aria-pressed="false">84A</button>
-            <button type="button" class="free-tab" data-ftype="84B" aria-pressed="false">84B</button>
-            <button type="button" class="free-tab" data-ftype="84C" aria-pressed="false">84C</button>
-            <button type="button" class="free-tab" data-ftype="129A" aria-pressed="false">129A</button>
-            <button type="button" class="free-tab" data-ftype="129B" aria-pressed="false">129B</button>
-          </div>
-          <table class="free-t">
-            <thead><tr><th>품목</th><th>내용</th><th>금액</th></tr></thead>
-            <tbody id="freeTbody">
-              <tr><td>발코니 확장</td><td>발코니 확장비</td><td>9,000,000원</td></tr>
-              <tr><td>시스템에어컨</td><td>LG · 4개소</td><td>6,200,000원</td></tr>
-              <tr><td>주방 상판·벽체</td><td>엔지니어드 스톤</td><td>1,980,000원</td></tr>
-              <tr><td>가전제품</td><td>3구 인덕션</td><td>902,000원</td></tr>
-              <tr><td>가전제품</td><td>렌지후드</td><td>253,000원</td></tr>
-              <tr><td>가전제품</td><td>전기오븐</td><td>341,000원</td></tr>
-            </tbody>
-          </table>
-          <p class="free-sum"><span id="freeTypeLabel">59A</span> 무상제공 품목 총금액 <b id="freeSum">18,676,000원</b></p>
-          <p class="tbl-note">2026.12.06 견적서 기준입니다. 각 타입 버튼을 누르면 해당 타입의 무상제공 품목과 금액을 확인하실 수 있습니다. (129A·129B는 보조주방 2구쿡탑·침실가구·현관 중문까지 포함) 최종 제공 범위는 계약서로 확인해 주세요.</p>
-        </div>
-      </details>
+        <h4 class="td-sub"><span id="freeTypeLabel">59A</span> 무상제공 품목</h4>
+        <table class="free-t">
+          <thead><tr><th>품목</th><th>내용</th><th>금액</th></tr></thead>
+          <tbody id="freeTbody"></tbody>
+        </table>
+        <p class="free-sum">무상제공 품목 총금액 <b id="freeSum">0원</b></p>
 
-      <details class="free">
-        <summary>동·호수별 상세 분양가 보기 (66세대 · 눌러서 펼치기)</summary>
-        <div class="free-body">
-          <div class="tbl-head">
-            <h3>동·호수별 분양가·계약금 상세</h3>
-            <label class="sr-only" for="typeFilter">타입 선택</label>
-            <select id="typeFilter">
-              <option value="all">전체 타입 (66호실)</option>
-              <option value="59A">59A</option>
-              <option value="59B">59B</option>
-              <option value="84A">84A</option>
-              <option value="84B">84B</option>
-              <option value="84C">84C</option>
-              <option value="129A">129A</option>
-              <option value="129B">129B</option>
-            </select>
-          </div>
-          <div class="tbl-scroll">
-            <table class="units" id="unitTable">
+        <h4 class="td-sub"><span id="unitTypeLabel">59A</span> 동·호수별 상세 분양가</h4>
+        <div class="tbl-scroll">
+          <table class="units" id="unitTable">
           <thead>
             <tr>
               <th>동·호수</th><th>타입</th><th>기존 분양가</th><th>할인 후 분양가</th><th>계약금 1차</th><th>계약금 2차</th><th>입주 시 잔금</th>
@@ -1171,10 +1164,24 @@
             </tr>
           </tbody>
         </table>
-          </div>
-          <p class="tbl-note">금액 단위는 만원입니다. 위 목록은 견적서에 기재된 66개 호실이며, 현재 계약 가능 여부나 잔여 물량을 뜻하지 않습니다. 분양가·계약 조건·무상제공 범위는 동·호수와 계약 시점에 따라 달라질 수 있으므로 최종 조건은 계약서와 상담으로 확인해 주세요.</p>
         </div>
-      </details>
+        <p class="tbl-note">금액 단위는 만원입니다. 2026.12.06 견적서 기준이며, 현재 계약 가능 여부나 잔여 물량을 뜻하지 않습니다. 분양가·계약 조건·무상제공 범위는 동·호수와 계약 시점에 따라 달라질 수 있으므로 최종 조건은 계약서와 상담으로 확인해 주세요.</p>
+      </div>
+
+      <div class="cond">
+        <div>
+          <strong>계약금 1차</strong>
+          <p>전 호실 <b>500만 원</b>으로 동일합니다.</p>
+        </div>
+        <div>
+          <strong>계약금 2차</strong>
+          <p>타입·동호수에 따라 <b>1,400만 ~ 4,000만 원</b>입니다.</p>
+        </div>
+        <div>
+          <strong>입주 시 잔금</strong>
+          <p>분양가에서 계약금을 제외한 금액을 <b>입주 시</b> 납부합니다.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1349,24 +1356,101 @@
     });
   })();
 
-  // 호실 표 타입 필터
+  // 타입 카드 클릭 → 무상제공 품목 + 동·호수별 상세 분양가 통합 표시
   (function () {
-    var sel = document.getElementById('typeFilter');
-    var rows = document.querySelectorAll('#unitTable tbody tr');
-    if (!sel) return;
-    sel.addEventListener('change', function () {
-      var v = sel.value;
-      rows.forEach(function (r) {
-        r.style.display = (v === 'all' || r.getAttribute('data-type') === v) ? '' : 'none';
+    var FREE_DATA = {
+      '59A':  { ac: '4개소', vals: [9000000, 6200000, 1980000, 902000, 253000, 341000, 0, 0, 0] },
+      '59B':  { ac: '4개소', vals: [9000000, 6200000, 2200000, 902000, 253000, 341000, 0, 0, 0] },
+      '84A':  { ac: '4개소', vals: [12900000, 6350000, 2530000, 902000, 253000, 341000, 0, 0, 0] },
+      '84B':  { ac: '4개소', vals: [12900000, 6350000, 3850000, 902000, 253000, 341000, 0, 0, 0] },
+      '84C':  { ac: '4개소', vals: [12900000, 6350000, 2420000, 902000, 253000, 341000, 0, 0, 0] },
+      '129A': { ac: '6개소', vals: [18900000, 9050000, 3080000, 902000, 253000, 341000, 360000, 3025000, 1815000] },
+      '129B': { ac: '6개소', vals: [18900000, 9050000, 3520000, 902000, 253000, 341000, 360000, 3025000, 1815000] }
+    };
+    var cards = document.querySelectorAll('.p-btn[data-ptype]');
+    var panel = document.getElementById('typeDetailPanel');
+    var tdTitle = document.getElementById('tdTitle');
+    var tdClose = document.getElementById('tdClose');
+    var freeLabel = document.getElementById('freeTypeLabel');
+    var unitLabel = document.getElementById('unitTypeLabel');
+    var tbody = document.getElementById('freeTbody');
+    var sumEl = document.getElementById('freeSum');
+    var unitRows = document.querySelectorAll('#unitTable tbody tr');
+    if (!cards.length || !panel || !tbody || !sumEl) return;
+
+    var activeType = '';
+
+    function fmtWon(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+    }
+
+    function openType(type) {
+      var info = FREE_DATA[type];
+      if (!info) return;
+      activeType = type;
+
+      cards.forEach(function (c) {
+        c.setAttribute('aria-pressed', c.getAttribute('data-ptype') === type ? 'true' : 'false');
+      });
+
+      var names = [
+        ['발코니 확장', '발코니 확장비'],
+        ['시스템에어컨', 'LG · ' + info.ac],
+        ['주방 상판·벽체', '엔지니어드 스톤'],
+        ['가전제품', '3구 인덕션'],
+        ['가전제품', '렌지후드'],
+        ['가전제품', '전기오븐'],
+        ['보조주방 가전', '2구쿡탑 + 렌지후드'],
+        ['침실가구', '화장대 + 붙박이장'],
+        ['현관', '중문']
+      ];
+      var html = '';
+      var total = 0;
+      for (var i = 0; i < names.length; i++) {
+        var v = info.vals[i];
+        if (!v) continue;
+        total += v;
+        html += '<tr><td>' + names[i][0] + '</td><td>' + names[i][1] + '</td><td>' + fmtWon(v) + '</td></tr>';
+      }
+      tbody.innerHTML = html;
+      sumEl.textContent = fmtWon(total);
+      if (tdTitle) tdTitle.textContent = type + ' 상세 안내';
+      if (freeLabel) freeLabel.textContent = type;
+      if (unitLabel) unitLabel.textContent = type;
+
+      unitRows.forEach(function (r) {
+        r.style.display = (r.getAttribute('data-type') === type) ? '' : 'none';
+      });
+
+      panel.hidden = false;
+      if (panel.scrollIntoView) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function closePanel() {
+      activeType = '';
+      panel.hidden = true;
+      cards.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+    }
+
+    cards.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var t = c.getAttribute('data-ptype');
+        if (activeType === t && !panel.hidden) {
+          closePanel();
+        } else {
+          openType(t);
+        }
       });
     });
-  })();
 
-  // 이미지 확대
-  (function () {
-    var lb = document.getElementById('lightbox');
-    var lbImg = document.getElementById('lbImg');
-    var closeBtn = document.getElementById('lbClose');
+    if (tdClose) {
+      tdClose.addEventListener('click', closePanel);
+    }
+  })();
+</script>
+</body>
     document.querySelectorAll('.zoomable').forEach(function (img) {
       img.addEventListener('click', function () {
         lbImg.src = img.currentSrc || img.src;
@@ -1453,64 +1537,6 @@
           submitEl.disabled = false;
           submitEl.textContent = '관심고객 등록하기';
         });
-    });
-  })();
-  // 타입별 무상제공 품목 선택
-  (function () {
-    var FREE_DATA = {
-      '59A':  { ac: '4개소', vals: [9000000, 6200000, 1980000, 902000, 253000, 341000, 0, 0, 0] },
-      '59B':  { ac: '4개소', vals: [9000000, 6200000, 2200000, 902000, 253000, 341000, 0, 0, 0] },
-      '84A':  { ac: '4개소', vals: [12900000, 6350000, 2530000, 902000, 253000, 341000, 0, 0, 0] },
-      '84B':  { ac: '4개소', vals: [12900000, 6350000, 3850000, 902000, 253000, 341000, 0, 0, 0] },
-      '84C':  { ac: '4개소', vals: [12900000, 6350000, 2420000, 902000, 253000, 341000, 0, 0, 0] },
-      '129A': { ac: '6개소', vals: [18900000, 9050000, 3080000, 902000, 253000, 341000, 360000, 3025000, 1815000] },
-      '129B': { ac: '6개소', vals: [18900000, 9050000, 3520000, 902000, 253000, 341000, 360000, 3025000, 1815000] }
-    };
-    var tabs = document.querySelectorAll('.free-tab');
-    var tbody = document.getElementById('freeTbody');
-    var labelEl = document.getElementById('freeTypeLabel');
-    var sumEl = document.getElementById('freeSum');
-    if (!tabs.length || !tbody || !sumEl) return;
-
-    function fmtWon(n) {
-      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
-    }
-
-    function renderFreeType(type) {
-      var info = FREE_DATA[type];
-      if (!info) return;
-      var names = [
-        ['발코니 확장', '발코니 확장비'],
-        ['시스템에어컨', 'LG · ' + info.ac],
-        ['주방 상판·벽체', '엔지니어드 스톤'],
-        ['가전제품', '3구 인덕션'],
-        ['가전제품', '렌지후드'],
-        ['가전제품', '전기오븐'],
-        ['보조주방 가전', '2구쿡탑 + 렌지후드'],
-        ['침실가구', '화장대 + 붙박이장'],
-        ['현관', '중문']
-      ];
-      var html = '';
-      var total = 0;
-      for (var i = 0; i < names.length; i++) {
-        var v = info.vals[i];
-        if (!v) continue;
-        total += v;
-        html += '<tr><td>' + names[i][0] + '</td><td>' + names[i][1] + '</td><td>' + fmtWon(v) + '</td></tr>';
-      }
-      tbody.innerHTML = html;
-      if (labelEl) labelEl.textContent = type;
-      sumEl.textContent = fmtWon(total);
-    }
-
-    tabs.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var t = btn.getAttribute('data-ftype');
-        tabs.forEach(function (b) {
-          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-        });
-        renderFreeType(t);
-      });
     });
   })();
 </script>
