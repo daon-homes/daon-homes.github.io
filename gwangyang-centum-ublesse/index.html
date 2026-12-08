@@ -46,6 +46,7 @@
     --radius: 16px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   body {
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--ivory);
@@ -312,9 +313,13 @@
   }
   .faq-contact strong { color: var(--gold-light); font-size: 16px; }
   .faq-contact a {
-    display: inline-block; margin-top: 10px; padding: 10px 18px;
+    display: inline-block; margin: 10px 3px 0; padding: 10px 18px;
     background: var(--gold); color: var(--forest-deep);
     border-radius: 999px; font-weight: 700; text-decoration: none;
+  }
+  .faq-contact a.secondary {
+    background: transparent; color: var(--gold-light);
+    border: 1px solid rgba(236,213,163,0.65);
   }
 
   /* Footer */
@@ -323,6 +328,74 @@
     border-top: 1px solid var(--border);
     font-size: 11.5px; color: #7C8580; line-height: 1.65;
   }
+
+  /* Interest Registration / Visit Reservation Form */
+  #reserve { scroll-margin-top: 14px; }
+  .reserve-card {
+    background: #fff;
+    border: 1px solid rgba(201,164,92,0.45);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    box-shadow: 0 6px 22px rgba(15,43,33,0.06);
+  }
+  .rf-field { margin-bottom: 14px; }
+  .rf-label {
+    display: block; font-size: 13px; font-weight: 700;
+    color: var(--forest); margin-bottom: 6px;
+  }
+  .rf-label .req { color: #B4462F; margin-left: 2px; }
+  .rf-label .opt { font-weight: 500; color: var(--muted); margin-left: 3px; }
+  .rf-input, .rf-textarea {
+    width: 100%; font-family: inherit; font-size: 15px; color: var(--ink);
+    background: var(--ivory); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 13px; -webkit-appearance: none; appearance: none;
+  }
+  .rf-textarea { min-height: 86px; resize: vertical; line-height: 1.55; }
+  .rf-input:focus, .rf-textarea:focus {
+    outline: none; border-color: var(--gold); background: #fff;
+    box-shadow: 0 0 0 3px rgba(201,164,92,0.22);
+  }
+  .rf-input::placeholder, .rf-textarea::placeholder { color: #9AA29D; }
+  .rf-hint { font-size: 11.5px; color: #7C8580; margin-top: 5px; }
+  .rf-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (min-width: 720px) { .rf-chips { grid-template-columns: repeat(5, 1fr); } }
+  .rf-chip { position: relative; }
+  .rf-chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .rf-chip span {
+    display: block; text-align: center; padding: 10px 4px;
+    border: 1px solid var(--border); border-radius: 10px; background: #fff;
+    font-size: 13.5px; font-weight: 600; color: var(--ink);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .rf-chip input:checked + span {
+    background: var(--forest); color: var(--gold-light); border-color: var(--forest);
+  }
+  .rf-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(201,164,92,0.35); }
+  .rf-agree {
+    display: flex; align-items: flex-start; gap: 8px;
+    background: var(--ivory); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 12px;
+    font-size: 12.5px; color: var(--muted); line-height: 1.5; cursor: pointer;
+  }
+  .rf-agree input { margin-top: 2px; width: 17px; height: 17px; accent-color: #0F2B21; flex: none; }
+  .rf-agree strong { color: var(--forest); }
+  .rf-submit {
+    display: block; width: 100%; margin-top: 14px;
+    background: var(--gold); color: var(--forest-deep); border: none;
+    border-radius: 12px; padding: 15px 12px; font-family: inherit;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(201,164,92,0.35);
+  }
+  .rf-submit:disabled { opacity: 0.6; cursor: default; }
+  .rf-msg {
+    display: none; margin-top: 12px; padding: 14px 16px;
+    border-radius: 12px; font-size: 13.5px; line-height: 1.6; text-align: center;
+  }
+  .rf-msg.ok { display: block; background: var(--forest); color: #fff; }
+  .rf-msg.ok strong { display: block; color: var(--gold-light); font-size: 15px; margin-bottom: 4px; }
+  .rf-msg.err { display: block; background: #FBEDE9; color: #8C3320; border: 1px solid #F0C9BE; }
+  .reserve-alt { margin-top: 12px; text-align: center; font-size: 12.5px; color: var(--muted); }
+  .reserve-alt a { color: var(--forest); font-weight: 700; }
 
   /* Sticky Bottom Bar */
   .bottom-bar {
@@ -638,6 +711,50 @@
     <div class="faq-contact">
       분양 문의·모델하우스 방문 예약 <strong>1666-2553</strong><br>
       <a href="tel:1666-2553">📞 1666-2553 전화 상담</a>
+      <a href="#reserve" class="secondary">📅 방문 예약 · 관심고객 등록</a>
+    </div>
+  </section>
+
+  <!-- 09. 관심고객 등록 · 방문 예약 (전화 없이 등록) -->
+  <section id="reserve" style="margin-bottom: 24px;">
+    <div class="sec-head">
+      <div class="sec-tag en-serif">09 · INTEREST REGISTRATION</div>
+      <h2 class="sec-title serif">전화 없이 관심고객 등록 · 방문 예약</h2>
+      <p class="sec-desc">성함과 연락처만 남겨 주시면 담당자가 순서대로 안내드립니다. 통화가 어려우셔도 괜찮습니다.</p>
+    </div>
+    <div class="reserve-card">
+      <form id="reserveForm" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSeX9OF9zM8zBe9a2sHfkHofspTJKlu0dw9m7PJ8PCd7B-nsnA/formResponse" target="_blank">
+        <div class="rf-field">
+          <label class="rf-label" for="rfName">성함 <span class="req">*</span></label>
+          <input class="rf-input" id="rfName" name="entry.704804686" type="text" required maxlength="30" placeholder="홍길동" autocomplete="name">
+        </div>
+        <div class="rf-field">
+          <label class="rf-label" for="rfPhone">연락처 <span class="req">*</span></label>
+          <input class="rf-input" id="rfPhone" name="entry.2025326577" type="tel" inputmode="tel" required maxlength="20" placeholder="010-1234-5678" autocomplete="tel">
+          <div class="rf-hint">숫자와 하이픈(-)으로 적어 주세요. 예) 010-1234-5678</div>
+        </div>
+        <div class="rf-field">
+          <div class="rf-label" id="rfUnitLabel">관심 평형 / 조건 <span class="req">*</span></div>
+          <div class="rf-chips" role="radiogroup" aria-labelledby="rfUnitLabel">
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84A"><span>84A</span></label>
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84B"><span>84B</span></label>
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84C"><span>84C</span></label>
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84D"><span>84D</span></label>
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="상담 후 결정" checked><span>상담 후 결정</span></label>
+          </div>
+        </div>
+        <div class="rf-field">
+          <label class="rf-label" for="rfMemo">방문 희망일 또는 문의사항 <span class="opt">(선택)</span></label>
+          <textarea class="rf-textarea" id="rfMemo" name="entry.173220458" maxlength="500" placeholder="예) 12월 14일 토요일 오후 방문 희망합니다. 84C 10층 이상도 가능할까요?"></textarea>
+        </div>
+        <label class="rf-agree" for="rfAgree">
+          <input type="checkbox" id="rfAgree" required>
+          <span><strong>[필수]</strong> 개인정보 수집·이용에 동의합니다. 성함·연락처는 분양 상담 안내 목적으로만 사용하고, 상담 완료 후 파기합니다.</span>
+        </label>
+        <button type="submit" class="rf-submit" id="rfSubmit">관심고객 등록하기</button>
+        <div class="rf-msg" id="rfMsgBox" role="status" aria-live="polite"></div>
+        <div class="reserve-alt">전화 상담이 편하시면 <a href="tel:1666-2553">1666-2553</a>으로 연락 주세요.</div>
+      </form>
     </div>
   </section>
 
@@ -650,7 +767,7 @@
 <div class="bottom-bar">
   <div class="bottom-inner">
     <a href="tel:1666-2553" class="btn-call">📞 <span class="lbl-wide">1666-2553 전화 상담</span><span class="lbl-narrow">1666-2553</span></a>
-    <a href="tel:1666-2553" class="btn-ask">📅 방문 예약 상담</a>
+    <a href="#reserve" class="btn-ask">📅 방문 예약 상담</a>
   </div>
 </div>
 
@@ -829,6 +946,80 @@
     btn.classList.add('selected');
     document.getElementById('finderRes').innerHTML = matches[idx];
   }
+</script>
+<script>
+  // 관심고객 등록 폼 → 영철님 Google Forms 로 응답 전송
+  (function () {
+    var RESERVE_ENDPOINT = 'https://docs.google.com/forms/d/e/1FAIpQLSeX9OF9zM8zBe9a2sHfkHofspTJKlu0dw9m7PJ8PCd7B-nsnA/formResponse';
+    var form = document.getElementById('reserveForm');
+    if (!form) return;
+
+    var nameEl = document.getElementById('rfName');
+    var phoneEl = document.getElementById('rfPhone');
+    var memoEl = document.getElementById('rfMemo');
+    var agreeEl = document.getElementById('rfAgree');
+    var submitEl = document.getElementById('rfSubmit');
+    var msgBox = document.getElementById('rfMsgBox');
+    var DEFAULT_UNIT = '상담 후 결정';
+
+    function showMsg(kind, html) {
+      msgBox.className = 'rf-msg' + (kind ? ' ' + kind : '');
+      msgBox.innerHTML = html || '';
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var name = nameEl.value.trim();
+      var phone = phoneEl.value.trim();
+      var digits = phone.replace(/[^0-9]/g, '');
+      var memo = memoEl.value.trim();
+      var unitEl = form.querySelector('input[name="entry.1837837087"]:checked');
+      var unit = unitEl ? unitEl.value : DEFAULT_UNIT;
+
+      if (!name) {
+        showMsg('err', '성함을 적어 주세요.');
+        nameEl.focus();
+        return;
+      }
+      if (digits.length < 9 || digits.length > 11) {
+        showMsg('err', '연락처를 정확히 적어 주세요. 예) 010-1234-5678');
+        phoneEl.focus();
+        return;
+      }
+      if (!agreeEl.checked) {
+        showMsg('err', '개인정보 수집·이용에 동의해 주세요.');
+        agreeEl.focus();
+        return;
+      }
+
+      var data = new FormData();
+      data.append('entry.704804686', name);
+      data.append('entry.2025326577', phone);
+      data.append('entry.1837837087', unit);
+      if (memo) data.append('entry.173220458', memo);
+
+      submitEl.disabled = true;
+      submitEl.textContent = '등록 중...';
+      showMsg('', '');
+
+      fetch(RESERVE_ENDPOINT, { method: 'POST', mode: 'no-cors', body: data })
+        .then(function () {
+          form.reset();
+          var def = form.querySelector('input[name="entry.1837837087"][value="' + DEFAULT_UNIT + '"]');
+          if (def) def.checked = true;
+          showMsg('ok', '<strong>관심고객 등록이 완료되었습니다.</strong>담당자가 곧 안내드리겠습니다. (문의 1666-2553)');
+          if (msgBox.scrollIntoView) msgBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(function () {
+          showMsg('err', '등록이 바로 전송되지 않았습니다. 잠시 후 다시 눌러 주시거나 1666-2553으로 전화 주세요.');
+        })
+        .finally(function () {
+          submitEl.disabled = false;
+          submitEl.textContent = '관심고객 등록하기';
+        });
+    });
+  })();
 </script>
 </body>
 </html>
