@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>mobile preview</title>
-<style>html,body{margin:0;padding:0;background:#dcdcdc;display:flex;justify-content:center}
+<style>html,body{margin:0;padding:0;background:#dcdcdc;display:flex;gap:10px;justify-content:center}
 iframe{width:360px;height:800px;border:0;background:#fff}</style></head>
 <body>
-<iframe id="f"></iframe>
+<iframe id="a"></iframe>
+<iframe id="b"></iframe>
+<iframe id="c"></iframe>
 <script>
-  var h = location.hash.replace('#','');
-  var base = 'https://daon-homes.github.io/yeosu-glentz/?pv=' + Date.now();
-  document.getElementById('f').src = base + (h ? '#' + h : '');
+  var v = '?pv=' + Date.now();
+  var base = 'https://daon-homes.github.io/yeosu-glentz/' + v;
+  document.getElementById('a').src = base;
+  document.getElementById('b').src = base + '#prices';
+  document.getElementById('c').src = base + '#reserve';
 </script>
 </body></html>
