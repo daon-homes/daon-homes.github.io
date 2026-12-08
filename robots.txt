@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daon-homes.github.io/sitemap.xml
