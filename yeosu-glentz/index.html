@@ -1557,6 +1557,22 @@
       tdClose.addEventListener('click', closePanel);
     }
   })();
+  (function () {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (location.hash) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    window.scrollTo(0, 0);
+    window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
+    window.addEventListener('load', function () { setTimeout(function () { window.scrollTo(0, 0); }, 0); });
+    var brand = document.querySelector('.brand');
+    if (brand) {
+      brand.addEventListener('click', function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  })();
 </script>
 </body>
     document.querySelectorAll('.zoomable').forEach(function (img) {
