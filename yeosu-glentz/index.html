@@ -45,7 +45,7 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth; scroll-padding-top:74px}
   body{margin:0; background:var(--white); color:var(--ink); font-family:var(--sans); line-height:1.72; -webkit-text-size-adjust:100%; font-size:16px; overflow-x:hidden}
-  img{max-width:100%; display:block}
+  img{max-width:100%; height:auto; display:block}
   a{color:inherit}
   .wrap{width:min(1120px,100% - 44px); margin-inline:auto}
   @media (max-width:640px){ .wrap{width:calc(100% - 32px)} }
@@ -113,7 +113,7 @@
   .spec dt{color:var(--muted); font-size:14px; margin:0}
   .spec dd{margin:0; font-weight:600; color:var(--ink); font-size:15px}
   .figure{margin:0; border-radius:var(--radius); overflow:hidden; background:#fff; box-shadow:var(--shadow)}
-  .figure img{width:100%; cursor:zoom-in}
+  .figure img{width:100%; height:auto; cursor:zoom-in}
   .figure figcaption{padding:11px 16px; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); background:#fff}
   .hint{display:inline-flex; align-items:center; gap:6px; margin-top:12px; font-size:12.5px; color:var(--muted)}
   .hint b{color:var(--orange); font-weight:700}
@@ -411,7 +411,7 @@
           <p class="hint"><b>TIP</b> 배치도 이미지를 누르면 크게 볼 수 있습니다.</p>
         </div>
         <figure class="figure">
-          <img src="assets/siteplan.webp" alt="e편한세상 여수 글렌츠 단지배치도" width="975" height="675" loading="lazy" class="zoomable">
+          <img src="assets/siteplan.webp" alt="e편한세상 여수 글렌츠 단지배치도" loading="lazy" class="zoomable">
           <figcaption>단지배치도 · 이미지를 누르면 확대됩니다.</figcaption>
         </figure>
       </div>
@@ -443,7 +443,7 @@
         </article>
       </div>
       <figure class="figure banner">
-        <img src="assets/community.webp" alt="e편한세상 여수 글렌츠 커뮤니티 및 특화설계 안내" width="975" height="675" loading="lazy" class="zoomable">
+        <img src="assets/community.webp" alt="e편한세상 여수 글렌츠 커뮤니티 및 특화설계 안내" loading="lazy" class="zoomable">
         <figcaption>커뮤니티 · 특화설계 안내 · 이미지를 누르면 확대됩니다.</figcaption>
       </figure>
     </div>
@@ -473,7 +473,7 @@
           <p class="note">확장형 평면도 · 옵션과 시공 범위는 타입 및 계약 조건에 따라 확인이 필요합니다. 자료의 84C 면적 표기에 차이가 있어 정확한 면적은 공급계약서로 확인해 주세요.</p>
         </div>
         <figure class="figure">
-          <img id="plan-img" src="assets/plan-59a.webp" alt="e편한세상 여수 글렌츠 59A 확장형 평면도" width="975" height="675" loading="lazy" class="zoomable">
+          <img id="plan-img" src="assets/plan-59a.webp" alt="e편한세상 여수 글렌츠 59A 확장형 평면도" loading="lazy" class="zoomable">
           <figcaption>선택한 타입의 확장형 평면도 · 이미지를 누르면 확대됩니다.</figcaption>
         </figure>
       </div>
@@ -537,22 +537,25 @@
         </div>
       </details>
 
-      <div class="tbl-head">
-        <h3>동·호수별 분양가·계약금 상세</h3>
-        <label class="sr-only" for="typeFilter">타입 선택</label>
-        <select id="typeFilter">
-          <option value="all">전체 타입 (66호실)</option>
-          <option value="59A">59A</option>
-          <option value="59B">59B</option>
-          <option value="84A">84A</option>
-          <option value="84B">84B</option>
-          <option value="84C">84C</option>
-          <option value="129A">129A</option>
-          <option value="129B">129B</option>
-        </select>
-      </div>
-      <div class="tbl-scroll">
-        <table class="units" id="unitTable">
+      <details class="free">
+        <summary>동·호수별 상세 분양가 보기 (66세대 · 눌러서 펼치기)</summary>
+        <div class="free-body">
+          <div class="tbl-head">
+            <h3>동·호수별 분양가·계약금 상세</h3>
+            <label class="sr-only" for="typeFilter">타입 선택</label>
+            <select id="typeFilter">
+              <option value="all">전체 타입 (66호실)</option>
+              <option value="59A">59A</option>
+              <option value="59B">59B</option>
+              <option value="84A">84A</option>
+              <option value="84B">84B</option>
+              <option value="84C">84C</option>
+              <option value="129A">129A</option>
+              <option value="129B">129B</option>
+            </select>
+          </div>
+          <div class="tbl-scroll">
+            <table class="units" id="unitTable">
           <thead>
             <tr>
               <th>동·호수</th><th>타입</th><th>기존 분양가</th><th>할인 후 분양가</th><th>계약금 1차</th><th>계약금 2차</th><th>입주 시 잔금</th>
@@ -1155,8 +1158,10 @@
             </tr>
           </tbody>
         </table>
-      </div>
-      <p class="tbl-note">금액 단위는 만원입니다. 위 목록은 견적서에 기재된 66개 호실이며, 현재 계약 가능 여부나 잔여 물량을 뜻하지 않습니다. 분양가·계약 조건·무상제공 범위는 동·호수와 계약 시점에 따라 달라질 수 있으므로 최종 조건은 계약서와 상담으로 확인해 주세요.</p>
+          </div>
+          <p class="tbl-note">금액 단위는 만원입니다. 위 목록은 견적서에 기재된 66개 호실이며, 현재 계약 가능 여부나 잔여 물량을 뜻하지 않습니다. 분양가·계약 조건·무상제공 범위는 동·호수와 계약 시점에 따라 달라질 수 있으므로 최종 조건은 계약서와 상담으로 확인해 주세요.</p>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1177,7 +1182,7 @@
           <a class="btn btn-primary" href="https://map.naver.com/p/search/%EC%97%AC%EC%88%98%EC%8B%9C%20%EC%8B%A0%EA%B8%B0%EB%8F%99%203" target="_blank" rel="noopener">네이버 지도에서 위치 보기</a>
         </div>
         <figure class="figure">
-          <img src="assets/location.webp" alt="e편한세상 여수 글렌츠 교통·주변 환경 입지 안내" width="975" height="675" loading="lazy" class="zoomable">
+          <img src="assets/location.webp" alt="e편한세상 여수 글렌츠 교통·주변 환경 입지 안내" loading="lazy" class="zoomable">
           <figcaption>입지 안내 · 이미지를 누르면 확대됩니다.</figcaption>
         </figure>
       </div>
