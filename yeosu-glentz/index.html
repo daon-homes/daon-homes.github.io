@@ -159,6 +159,21 @@
   .td-tabs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; background:#f5f1e8; padding:5px; border-radius:12px}
   .td-tab{appearance:none; border:0; background:transparent; color:var(--muted); font-family:var(--sans); font-weight:700; font-size:14px; padding:10px 8px; border-radius:9px; cursor:pointer; transition:.15s}
   .td-tab[aria-selected="true"]{background:#fff; color:var(--deep); box-shadow:0 2px 8px rgba(13,43,42,.08)}
+  .unit-pick{margin-bottom:14px}
+  .unit-pick label{display:block; font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px}
+  .unit-sel{width:100%; font-family:var(--sans); font-size:15.5px; font-weight:700; padding:12px 14px; border:1.5px solid #d4a44d; border-radius:12px; background:#fff; color:var(--ink)}
+  .u-card{border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#fff}
+  .u-card-hd{background:var(--deep); color:#fff; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:17px}
+  .u-card-hd span:last-child{font-size:15px; color:#dce7e4}
+  .u-card-main{background:var(--orange-soft); padding:18px 18px 16px; border-bottom:1px solid #f0d7c7}
+  .u-card-main small{display:block; font-size:13px; color:#7f4e37; margin-bottom:4px}
+  .u-card-main b{font-size:30px; font-weight:800; color:#b33d12; letter-spacing:-.02em}
+  .u-card-body{padding:16px 18px}
+  .u-old{display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--muted); padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:14px}
+  .u-old s{color:#8c9693}
+  .u-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:14px}
+  .u-grid small,.u-bal small{display:block; font-size:12.5px; color:var(--muted); margin-bottom:4px}
+  .u-grid b,.u-bal b{font-size:18px; font-weight:700; color:var(--ink)}
   .cond{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:26px}
   @media (max-width:760px){ .cond{grid-template-columns:1fr} }
   .cond div{background:var(--orange-soft); border-radius:14px; padding:18px 20px}
@@ -567,7 +582,23 @@
         </div>
 
         <div id="tdUnitPane">
-          <div class="tbl-scroll">
+          <div class="unit-pick">
+            <label for="unitSelect">동·호수 선택</label>
+            <select id="unitSelect" class="unit-sel"></select>
+          </div>
+          <div class="u-card" id="unitCard">
+            <div class="u-card-hd"><span id="ucUnit">-</span><span id="ucType">-</span></div>
+            <div class="u-card-main"><small>할인 후 분양가</small><b id="ucSale">-</b></div>
+            <div class="u-card-body">
+              <div class="u-old"><span>할인 전 분양가</span><s id="ucOld">-</s></div>
+              <div class="u-grid">
+                <div><small>1차 계약금</small><b id="ucC1">-</b></div>
+                <div><small>2차 계약금</small><b id="ucC2">-</b></div>
+              </div>
+              <div class="u-bal"><small>입주 시 잔금</small><b id="ucBal">-</b></div>
+            </div>
+          </div>
+          <div class="tbl-scroll" style="display:none" aria-hidden="true">
             <table class="units" id="unitTable">
           <thead>
             <tr>
@@ -1383,6 +1414,14 @@
     var tbody = document.getElementById('freeTbody');
     var sumEl = document.getElementById('freeSum');
     var unitRows = document.querySelectorAll('#unitTable tbody tr');
+    var unitSelect = document.getElementById('unitSelect');
+    var ucUnit = document.getElementById('ucUnit');
+    var ucType = document.getElementById('ucType');
+    var ucSale = document.getElementById('ucSale');
+    var ucOld = document.getElementById('ucOld');
+    var ucC1 = document.getElementById('ucC1');
+    var ucC2 = document.getElementById('ucC2');
+    var ucBal = document.getElementById('ucBal');
     var tabUnitBtn = document.getElementById('tabUnitBtn');
     var tabFreeBtn = document.getElementById('tabFreeBtn');
     var tdUnitPane = document.getElementById('tdUnitPane');
@@ -1390,6 +1429,25 @@
     if (!cards.length || !panel || !tbody || !sumEl) return;
 
     var activeType = '';
+    var currentUnits = [];
+
+    function renderSelectedUnit() {
+      if (!unitSelect || !currentUnits.length) return;
+      var idx = parseInt(unitSelect.value, 10) || 0;
+      var u = currentUnits[idx] || currentUnits[0];
+      if (!u) return;
+      if (ucUnit) ucUnit.textContent = u.unitLabel;
+      if (ucType) ucType.textContent = u.type;
+      if (ucSale) ucSale.textContent = u.sale;
+      if (ucOld) ucOld.textContent = u.old;
+      if (ucC1) ucC1.textContent = u.c1;
+      if (ucC2) ucC2.textContent = u.c2;
+      if (ucBal) ucBal.textContent = u.bal;
+    }
+
+    if (unitSelect) {
+      unitSelect.addEventListener('change', renderSelectedUnit);
+    }
 
     function switchSubTab(mode) {
       var isUnit = (mode === 'unit');
@@ -1439,9 +1497,35 @@
       if (tdTitle) tdTitle.textContent = type + ' 상세 안내';
       if (freeLabel) freeLabel.textContent = type;
 
+      currentUnits = [];
       unitRows.forEach(function (r) {
-        r.style.display = (r.getAttribute('data-type') === type) ? '' : 'none';
+        if (r.getAttribute('data-type') !== type) return;
+        var tds = r.querySelectorAll('td');
+        if (tds.length < 7) return;
+        var rawUnit = tds[0].textContent.trim();
+        var parts = rawUnit.split('-');
+        var unitLabel = parts.length === 2 ? (parts[0] + '동 ' + parts[1] + '호') : rawUnit;
+        currentUnits.push({
+          unitLabel: unitLabel,
+          type: tds[1].textContent.trim(),
+          old: tds[2].textContent.trim(),
+          sale: tds[3].textContent.trim(),
+          c1: tds[4].textContent.trim(),
+          c2: tds[5].textContent.trim(),
+          bal: tds[6].textContent.trim()
+        });
       });
+
+      if (unitSelect) {
+        unitSelect.innerHTML = '';
+        currentUnits.forEach(function (u, i) {
+          var opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = u.unitLabel;
+          unitSelect.appendChild(opt);
+        });
+      }
+      renderSelectedUnit();
 
       switchSubTab('unit');
       panel.hidden = false;
