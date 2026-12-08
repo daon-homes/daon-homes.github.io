@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>mobile preview</title>
+<style>html,body{margin:0;padding:0;background:#dcdcdc;display:flex;justify-content:center}
+iframe{width:390px;height:844px;border:0;background:#fff}</style></head>
+<body>
+<iframe id="f" src="https://daon-homes.github.io/yeosu-glentz/"></iframe>
+<script>
+  var h = location.hash.replace('#','');
+  if (h) document.getElementById('f').src = 'https://daon-homes.github.io/yeosu-glentz/#' + h;
+</script>
+</body></html>
