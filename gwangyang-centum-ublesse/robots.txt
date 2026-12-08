@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daon-homes.github.io/gwangyang-centum-ublesse/sitemap.xml
