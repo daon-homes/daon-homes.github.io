@@ -291,6 +291,29 @@
   .lb img{max-width:100%; max-height:88vh; border-radius:8px}
   .lb button{position:absolute; top:14px; right:16px; background:rgba(255,255,255,.14); color:#fff; border:0; font-size:26px; line-height:1; width:44px; height:44px; border-radius:50%; cursor:pointer}
   .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+  /* community gallery */
+  .comm-wrap{margin-top:26px}
+  .comm-head{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+  .comm-head h3{margin:0; font-family:var(--serif); font-size:22px; color:var(--deep); letter-spacing:-.02em}
+  .comm-map-btn{background:#fff; border:1px solid var(--line); color:var(--deep); font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:999px; cursor:pointer}
+  .comm-previews{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:16px}
+  .comm-prev{background:transparent; border:0; padding:0; text-align:left; cursor:pointer; min-width:0}
+  .comm-prev-box{position:relative; border-radius:10px; overflow:hidden; background:#e8e6df; aspect-ratio:16/10; box-shadow:0 4px 14px rgba(13,43,42,.08)}
+  .comm-prev-box img{width:100%; height:100%; object-fit:cover; display:block}
+  .comm-zoom{position:absolute; right:8px; bottom:8px; background:rgba(13,20,18,.78); color:#fff; font-size:12px; font-weight:700; padding:5px 10px; border-radius:4px; backdrop-filter:blur(4px)}
+  .comm-prev-name{margin:8px 2px 0; font-size:15px; font-weight:800; color:var(--deep)}
+  .comm-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+  .comm-card{background:#fff; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; padding:0; text-align:left; cursor:pointer; transition:border-color .15s, background-color .15s, transform .12s; min-width:0; display:flex; flex-direction:column}
+  .comm-card:active{transform:scale(.98)}
+  .comm-card.active{border:2px solid var(--deep); background:#e7f2ec}
+  .comm-card img{width:100%; aspect-ratio:16/10; object-fit:cover; display:block}
+  .comm-card span{display:block; padding:9px 9px 10px; font-size:13.5px; font-weight:800; color:var(--deep); line-height:1.25; word-break:keep-all}
+  @media (max-width:420px){
+    .comm-previews{gap:9px}
+    .comm-grid{gap:8px}
+    .comm-card span{padding:8px 7px 9px; font-size:12.5px}
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -475,10 +498,14 @@
           <p>4Bay 판상형 구조와 C2 하우스, 스마트 클린 &amp; 케어 솔루션 등 주거 편의를 고려한 설계입니다.</p>
         </article>
       </div>
-      <figure class="figure banner">
-        <img src="assets/community.webp" alt="e편한세상 여수 글렌츠 커뮤니티 및 특화설계 안내" loading="lazy" class="zoomable">
-        <figcaption>커뮤니티 · 특화설계 안내 · 이미지를 누르면 확대됩니다.</figcaption>
-      </figure>
+      <div class="comm-wrap" id="communityGallery">
+        <div class="comm-head">
+          <h3>커뮤니티 시설</h3>
+          <button type="button" class="comm-map-btn" id="commMapBtn">단지 커뮤니티 배치도 보기</button>
+        </div>
+        <div class="comm-previews" id="commPreviews"></div>
+        <div class="comm-grid" id="commGrid" role="list" aria-label="커뮤니티 시설 목록"></div>
+      </div>
     </div>
   </section>
 
@@ -1582,6 +1609,76 @@
         lb.classList.add('open');
       });
     });
+
+    // 커뮤니티 시설 3열 그리드 + 상단 2장 미리보기
+    (function () {
+      var COMM_ITEMS = [
+        { name: '피트니스', src: 'assets/comm-fitness.webp' },
+        { name: 'GX룸', src: 'assets/comm-gx.webp' },
+        { name: '스포츠코트', src: 'assets/comm-sports.webp' },
+        { name: '골프연습장', src: 'assets/comm-golf.webp' },
+        { name: '스크린골프', src: 'assets/comm-screen.webp' },
+        { name: '사우나', src: 'assets/comm-sauna.webp' },
+        { name: '라운지카페', src: 'assets/comm-lounge.webp' },
+        { name: '그린카페', src: 'assets/comm-greencafe.webp' },
+        { name: '스터디라운지', src: 'assets/comm-study.webp' },
+        { name: '게스트하우스', src: 'assets/comm-guest.webp' },
+        { name: '어린이 놀이공간', src: 'assets/comm-kids.webp' }
+      ];
+      var previewsEl = document.getElementById('commPreviews');
+      var gridEl = document.getElementById('commGrid');
+      var mapBtn = document.getElementById('commMapBtn');
+      if (!previewsEl || !gridEl) return;
+      var activeIdx = 0;
+
+      function openZoom(item) {
+        lbImg.src = item.src;
+        lbImg.alt = 'e편한세상 여수 글렌츠 ' + item.name;
+        lb.classList.add('open');
+      }
+
+      if (mapBtn) {
+        mapBtn.addEventListener('click', function () {
+          openZoom({ src: 'assets/community.webp', name: '단지 커뮤니티 배치도' });
+        });
+      }
+
+      function renderPreviews() {
+        var first = COMM_ITEMS[activeIdx];
+        var second = COMM_ITEMS[(activeIdx + 1) % COMM_ITEMS.length];
+        previewsEl.innerHTML = '';
+        [first, second].forEach(function (item) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'comm-prev';
+          btn.setAttribute('aria-label', item.name + ' 크게 보기');
+          btn.innerHTML = '<div class="comm-prev-box"><img src="' + item.src + '" alt="' + item.name + '"><span class="comm-zoom">크게 보기</span></div><p class="comm-prev-name">' + item.name + '</p>';
+          btn.addEventListener('click', function () { openZoom(item); });
+          previewsEl.appendChild(btn);
+        });
+      }
+
+      function renderGrid() {
+        gridEl.innerHTML = '';
+        COMM_ITEMS.forEach(function (item, idx) {
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'comm-card' + (idx === activeIdx ? ' active' : '');
+          card.setAttribute('aria-pressed', idx === activeIdx ? 'true' : 'false');
+          card.innerHTML = '<img src="' + item.src + '" alt="' + item.name + '" loading="lazy"><span>' + item.name + '</span>';
+          card.addEventListener('click', function () {
+            activeIdx = idx;
+            renderPreviews();
+            renderGrid();
+          });
+          gridEl.appendChild(card);
+        });
+      }
+
+      renderPreviews();
+      renderGrid();
+    })();
+
     function close() { lb.classList.remove('open'); lbImg.src = ''; }
     closeBtn.addEventListener('click', close);
     lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
