@@ -2331,17 +2331,75 @@ body[data-tab="go"] .app-head {
 }
 
 .rm-mode {
+  display: none;
+}
+
+/* ---------- 참여자 한 줄 ---------- */
+
+.rm-people-line {
+  margin-top: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.rm-sep {
+  padding: 0 3px;
+  font-weight: 700;
+  color: #b9cddd;
+}
+
+.rm-code {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.rm-code b {
+  color: var(--sky-deep);
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 실시간 연결 한 줄 ---------- */
+
+.rm-sync {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  padding: 9px 11px;
-  border-radius: 12px;
-  font-size: 12px;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 2px;
+  background: none;
+  border: 0;
+  font-size: 11.5px;
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.4;
+  color: #0d7a62;
+  text-align: left;
   word-break: keep-all;
+}
+
+.rm-sync.preview {
+  color: #8a6200;
+}
+
+.rm-sync.is-off {
+  color: #b0582c;
+}
+
+.rm-sync .rm-dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2fc1a8;
+  box-shadow: 0 0 0 3px rgba(47, 193, 168, 0.16);
+}
+
+.rm-sync.is-off .rm-dot {
+  background: #ef8f5f;
+  box-shadow: 0 0 0 3px rgba(239, 143, 95, 0.16);
 }
 
 .rm-mode.preview {
@@ -2354,23 +2412,6 @@ body[data-tab="go"] .app-head {
   background: #eafaf4;
   border: 1px solid #c6efe1;
   color: #0d7a62;
-}
-
-.rm-mode > span {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.rm-mode-btn {
-  flex: 0 0 auto;
-  min-height: 30px;
-  padding: 0 10px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  font-size: 11.5px;
-  font-weight: 800;
-  color: inherit;
 }
 
 .rm-mode .rm-dot {
@@ -2389,10 +2430,223 @@ body[data-tab="go"] .app-head {
   margin-top: 12px;
 }
 
+.rm-share .rm-btn {
+  min-height: 48px;
+  padding: 0 10px;
+  font-size: 14px;
+  border-radius: 14px;
+}
+
+.rm-roomset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rm-roomset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  text-align: left;
+}
+
+.rm-roomset-btn b {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.rm-roomset-btn small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rm-roomset-btn.is-on {
+  border-color: #8fd7f7;
+  background: #f3fbff;
+}
+
+/* ---------- 지난 여행 추억 앨범 ---------- */
+
+.rm-mem {
+  margin-bottom: 12px;
+}
+
+.rm-mem .block-head h2 {
+  font-size: 16px;
+}
+
+.rm-mem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.rm-mem-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 13px;
+  background: #fff;
+  border: 1.5px solid #e6f2fa;
+  text-align: left;
+}
+
+.rm-mem-thumb,
+.rm-mem-noimg {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 11px;
+  object-fit: cover;
+  background: #eef7fd;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.rm-mem-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rm-mem-txt b {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rm-mem-txt small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rm-mem-go {
+  flex: 0 0 auto;
+  font-size: 18px;
+  font-weight: 800;
+  color: #b9cddd;
+}
+
+.rm-mem-stat {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.rm-mem-stat b {
+  color: var(--sky-deep);
+}
+
+.rm-mem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.rm-mem-photo {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #eef7fd;
+  border: 0;
+  padding: 0;
+}
+
+.rm-mem-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rm-mem-photo.is-gone img,
+.rm-mem-photo.is-gone {
+  opacity: 0.35;
+}
+
+.rm-mem-ph-when {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rm-mem-note {
+  margin: 10px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.rm-mem-back {
+  margin-bottom: 10px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--sky-deep);
+}
+
+.rm-lb-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 8px 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.rm-lb-line span {
+  flex: 0 0 62px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.rm-lb-line b {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+
 .rm-me {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   margin-top: 10px;
   font-size: 12.5px;
@@ -2405,14 +2659,24 @@ body[data-tab="go"] .app-head {
 
 .rm-me button,
 .rm-codecopy {
-  min-height: 28px;
-  padding: 0 9px;
+  min-height: 26px;
+  padding: 0 8px;
   border-radius: 8px;
   background: #fff;
   border: 1px solid var(--line);
   font-size: 11.5px;
   font-weight: 800;
   color: var(--sky-deep);
+}
+
+.rm-me .rm-quit {
+  color: #a05353;
+}
+
+.rm-me .rm-quit.is-armed {
+  background: #e05a52;
+  border-color: #e05a52;
+  color: #fff;
 }
 
 .rm-codecopy {
@@ -3182,36 +3446,6 @@ body[data-tab="go"] .app-head {
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;
-}
-
-/* ---------- 방 머리 · 기록 저장/보관/나가기 ---------- */
-
-.rm-share3 {
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.rm-share3 .rm-btn {
-  min-height: 42px;
-  padding: 0 8px;
-  font-size: 12px;
-}
-
-.rm-share3 .rm-leave {
-  grid-column: 1 / -1;
-}
-
-.rm-btn.rm-leave {
-  background: #fff2f2;
-  border: 1px solid #f6d7d7;
-  color: #c0392b;
-}
-
-.rm-btn.rm-leave.is-armed {
-  background: #e05a52;
-  border-color: #e05a52;
-  color: #fff;
 }
 
 /* ---------- 대화방 · 메시지 지우기 ---------- */

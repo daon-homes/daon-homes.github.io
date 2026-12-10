@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=39" />
+<link rel="stylesheet" href="style.css?v=41" />
 </head>
 <body>
 
@@ -252,6 +252,18 @@
   </div>
 </div>
 
+<!-- 내 여행 추억 앨범 (지난 여행 사진첩) -->
+<div class="rm-modal" id="rmMem" hidden>
+  <div class="rm-modal-bg" data-act="rmMemClose"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="rmMemTitle">
+    <div class="rm-modal-head">
+      <h2 id="rmMemTitle">📸 내 여행 앨범</h2>
+      <button class="rm-modal-x" type="button" data-act="rmMemClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body" id="rmMemBody"></div>
+  </div>
+</div>
+
 <!-- 모임방 · 사진 크게 보기 -->
 <div class="rm-lb" id="rmLb" hidden>
   <div class="rm-lb-bg" data-act="rmLbClose"></div>
@@ -268,6 +280,6 @@
 <input type="file" id="rmChatFile" hidden />
 
 <script src="app.js?v=35"></script>
-<script src="room.js?v=42"></script>
+<script src="room.js?v=44"></script>
 </body>
 </html>
