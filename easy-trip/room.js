@@ -18,8 +18,8 @@
      Supabase 프로젝트를 만든 뒤 [방 설정 → 공용 저장소]에 넣어도 됩니다.
      ========================================================================== */
   var SB_DEFAULT = {
-    url: "", // 예) "https://abcdefghijkl.supabase.co"
-    key: "", // 예) "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...."
+    url: "https://oqzutbnktgqsfunapanu.supabase.co",
+    key: "sb_publishable_Y96Wvi8Wom6BHNKGd4idnQ_rDImlVyK",
   };
 
   var CFG_KEY = "bkRoom.cfg.v1";
