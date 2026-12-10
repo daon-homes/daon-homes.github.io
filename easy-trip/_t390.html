@@ -10,7 +10,7 @@
 </style>
 </head>
 <body>
-<iframe id="f" src="index.html?t=1"></iframe>
+<iframe id="f" src="index.html?t=4"></iframe>
 <script>
   function doc() { return document.getElementById("f").contentDocument; }
   window.ov = function () {
@@ -41,6 +41,14 @@
     L.setItem("bkRoom.ui.v1", JSON.stringify({ day: 1 }));
     L.removeItem("easyTrip.v1");
     w.location.replace("index.html?t=" + Date.now() + "#room");
+  };
+  window.addRoom = function (room, code) {
+    var L = document.getElementById("f").contentWindow.localStorage;
+    var rooms = JSON.parse(L.getItem("bkRoom.rooms.v1") || "{}");
+    rooms[code] = room;
+    L.setItem("bkRoom.rooms.v1", JSON.stringify(rooms));
+    L.setItem("bkRoom.cur.v1", JSON.stringify({ code: code, nick: "테스트" }));
+    document.getElementById("f").contentWindow.location.replace("index.html?t=" + Date.now() + "#room");
   };
   window.app = function () { return document.getElementById("f").contentWindow; };
 </script>

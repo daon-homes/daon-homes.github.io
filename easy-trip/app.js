@@ -2596,12 +2596,14 @@
 
   /* 모임방 시간 계획표를 여행중 탭에 그대로 보여 준다 */
   function roomSchedule() {
-    if (!planFromRoom()) return null;
     if (!window.BKROOM || !window.BKROOM.schedule) return null;
     const rs = window.BKROOM.schedule();
     if (!rs || !rs.items || !rs.items.length) return null;
-    if (S.planFrom !== "room:" + rs.code) return null;
-    return rs;
+    if (planFromRoom()) return S.planFrom === "room:" + rs.code ? rs : null;
+    // 내가 만든 계획이라도 같은 여행(같은 곳)이면 방 일정을 같이 보여 준다
+    const rt = window.BKROOM.trip ? window.BKROOM.trip() : null;
+    if (rt && rt.dest === S.dest) return rs;
+    return null;
   }
 
   function renderConv(t) {
