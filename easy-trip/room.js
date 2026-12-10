@@ -357,15 +357,38 @@
       createdAt: now(),
       updatedAt: now(),
     };
-    R.members[cid] = { nick: nick, at: now() };
     return R;
   }
 
-  function joinAsMember(R, nick) {
+  /* 입장 알림 — 같은 사람이 새로고침만 해도 쌓이지 않게 한 번만 남긴다 */
+  function addJoinMessage(R, cid, nick) {
+    if (!R || !cid || !nick) return false;
+    R.chat = R.chat || [];
+    var text = nick + " 님이 입장했어요";
+    // ① 이 폰(사람)으로는 이미 입장 인사를 남겼으면 또 남기지 않는다
+    var already = R.chat.some(function (m) {
+      return m && m.sys && m.cid === cid;
+    });
+    if (already) return false;
+    // ② 바로 앞에서 같은 이름이 들어왔으면 두 번 쓰지 않는다 (연타·동시 입장)
+    var last = R.chat.slice().sort(function (a, b) {
+      return (a.at || 0) - (b.at || 0);
+    }).pop();
+    if (last && last.sys && String(last.text || "") === text) return false;
+    R.chat.push({ id: uid("s"), sys: true, cid: cid, nick: nick, text: text, at: now(), updated: now() });
+    return true;
+  }
+
+  /* quiet: 이름만 바꿀 때는 입장 인사를 남기지 않는다 */
+  function joinAsMember(R, nick, quiet) {
     var cid = clientId();
     R.members = R.members || {};
-    R.members[cid] = { nick: nick, at: now() };
+    var known = R.members[cid];
+    var same = !!(known && String(known.nick || "").trim() === nick);
+    R.members[cid] = { nick: nick, at: (known && known.at) || now() };
     lsSet(NICK_KEY, nick);
+    if (!quiet) addJoinMessage(R, cid, nick);
+    return !same;
   }
 
   /* ------------------------------------------------- 공용 저장소(Supabase) */
@@ -621,6 +644,7 @@
       '<p>코드 <b>' + esc(R.code) + '</b> · ' + n + "명 함께</p></div></div>" +
       '<button class="rm-gear" type="button" data-act="rmSettings" aria-label="방 설정">⚙️</button>' +
       "</div>" +
+      membersHTML(R) +
       modeBadgeHTML(R) +
       '<div class="rm-share">' +
       '<button class="rm-btn mint" type="button" data-act="rmCopyLink">🔗 초대 링크 복사</button>' +
@@ -801,6 +825,9 @@
     var msgs = all.slice(-80);
     var rows = msgs
       .map(function (m) {
+        if (m.sys) {
+          return '<div class="rm-sys"><span class="rm-sys-pill">👋 ' + esc(m.text) + "</span></div>";
+        }
         var mine = m.cid === me;
         return (
           '<div class="rm-msg' + (mine ? " is-me" : "") + '">' +
@@ -814,11 +841,56 @@
       '<div class="card" id="rmSecCh">' +
       '<div class="block-head"><span class="step-no">4</span><div><h2>💬 단체 대화방</h2>' +
       "<p>여기서 이야기해요. 보낸 말은 다 같이 봐요</p></div></div>" +
+      membersHTML(R, true) +
       '<div class="rm-chat" id="rmChatList">' +
       (msgs.length ? rows : '<p class="rm-empty">아직 말이 없어요. 첫 인사를 남겨 보세요 👋</p>') +
       "</div>" +
       '<div class="rm-send"><input id="rmChatIn" maxlength="500" placeholder="메시지를 적어 주세요" aria-label="메시지" />' +
       '<button class="rm-btn sky" type="button" data-act="rmSend">전송</button></div>' +
+      "</div>"
+    );
+  }
+
+  /* --------------------------------------------------- 함께 있는 사람 */
+  function memberList(R) {
+    var members = (R && R.members) || {};
+    var out = [];
+    Object.keys(members).forEach(function (cid) {
+      var nick = String((members[cid] && members[cid].nick) || "").trim();
+      if (!nick) return;
+      out.push({ cid: cid, nick: nick, host: R.hostId === cid, at: (members[cid] && members[cid].at) || 0 });
+    });
+    out.sort(function (a, b) {
+      if (a.host !== b.host) return a.host ? -1 : 1;
+      return (a.at || 0) - (b.at || 0);
+    });
+    // 같은 이름이 두 번 보이지 않게 (방장 이름을 먼저 남긴다)
+    var seen = {};
+    return out.filter(function (m) {
+      var key = m.nick.toLowerCase();
+      if (seen[key]) return false;
+      seen[key] = true;
+      return true;
+    });
+  }
+
+  function membersHTML(R, compact) {
+    var list = memberList(R);
+    if (!list.length) return "";
+    var me = clientId();
+    var chips = list
+      .map(function (m) {
+        return (
+          '<span class="rm-chip' + (m.host ? " is-host" : "") + (m.cid === me ? " is-me" : "") + '">' +
+          (m.host ? "👑 " : "") + esc(m.nick) + (m.cid === me ? ' <i class="rm-chip-me">나</i>' : "") +
+          "</span>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="rm-people' + (compact ? " is-compact" : "") + '">' +
+      '<span class="rm-people-t">' + (compact ? "지금 이 방" : "함께하는 사람") + " " + list.length + '명</span>' +
+      chips +
       "</div>"
     );
   }
@@ -1650,7 +1722,7 @@
         toast("이름을 적어 주세요");
         return;
       }
-      joinAsMember(R, nv);
+      joinAsMember(R, nv, true);
       CUR.nick = nv;
       saveCur();
       persist();

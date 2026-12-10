@@ -2292,6 +2292,79 @@ body[data-tab="go"] .app-head {
   cursor: pointer;
 }
 
+/* ---------- 함께 있는 사람 (이름 칩) ---------- */
+
+.rm-people {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.rm-people-t {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.rm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #d9ecfa;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rm-chip.is-host {
+  background: linear-gradient(135deg, #fff8e6, #fffdf7);
+  border-color: #ffe0a3;
+  color: #8a5b00;
+}
+
+.rm-chip.is-me {
+  border-color: #8fd7f7;
+  box-shadow: 0 0 0 2px rgba(56, 182, 255, 0.14);
+}
+
+.rm-chip-me {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--sky-deep);
+  background: rgba(56, 182, 255, 0.13);
+  border-radius: 999px;
+  padding: 1px 5px;
+}
+
+.rm-people.is-compact {
+  gap: 5px;
+  margin-top: 0;
+  margin-bottom: 9px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: #f6fbfe;
+  border: 1px solid #e6f2fa;
+}
+
+.rm-people.is-compact .rm-chip {
+  padding: 3px 8px;
+  font-size: 11.5px;
+  background: #fff;
+  border-color: #e2eff8;
+}
+
 .rm-invite {
   display: flex;
   align-items: center;
@@ -2728,6 +2801,28 @@ body[data-tab="go"] .app-head {
   margin: 3px 3px 0;
   font-size: 10.5px;
   color: var(--muted);
+}
+
+/* 입장 알림 — 대화방 가운데 회색 알약 */
+.rm-sys {
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  width: 100%;
+}
+
+.rm-sys-pill {
+  max-width: 92%;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #eef3f7;
+  border: 1px solid #e2eaf1;
+  color: #66798a;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
 }
 
 .rm-send {
