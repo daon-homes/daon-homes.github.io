@@ -1829,7 +1829,7 @@
     let h =
       '<li class="' + (it.c || "") + '"><div class="t">' + esc(it.time) + '</div><div class="h">' + esc(it.h) + "</div>";
     if (it.d) h += '<div class="d">' + esc(it.d) + "</div>";
-    if (it.eat) h += '<div class="eat">🍽️ ' + esc(it.eat) + "</div>";
+    if (it.eat) h += '<div class="eat"><span class="ei" aria-hidden="true">🍽️</span>' + esc(it.eat) + "</div>";
     if (it.at) {
       h +=
         '<div class="acts"><span class="cap">🧭 길안내</span>' +

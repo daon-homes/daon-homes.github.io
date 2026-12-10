@@ -1570,9 +1570,11 @@ body[data-tab="go"] .app-head {
 }
 
 .tl .eat {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   margin-top: 5px;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 8px;
   background: #fff8e8;
   border: 1px solid #ffeec6;
@@ -1580,6 +1582,12 @@ body[data-tab="go"] .app-head {
   line-height: 1.45;
   color: #8a6318;
   word-break: keep-all;
+}
+
+.tl .eat .ei {
+  font-size: 14px;
+  line-height: 1;
+  flex: 0 0 auto;
 }
 
 .acts {
