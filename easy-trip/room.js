@@ -631,7 +631,7 @@
       var label = !UI.sync
         ? "🔄 공용 저장소에 연결됨 · 확인하는 중"
         : UI.sync.ok
-        ? "🟢 실시간 공유 중 · " + when
+        ? "실시간 공유 중 · " + when
         : "⚠️ 연결이 잠시 끊겼어요 · " + when;
       return (
         '<div class="rm-mode live"><span class="rm-dot" aria-hidden="true"></span>' +
@@ -1030,7 +1030,7 @@
     if (!el) return;
     if (!UI.sync) return;
     var when = now() - (UI.sync.at || 0) < 20000 ? "방금 확인" : fmtTime(UI.sync.at) + " 확인";
-    el.textContent = (UI.sync.ok ? "🟢 실시간 공유 중 · " : "⚠️ 연결이 잠시 끊겼어요 · ") + when;
+    el.textContent = (UI.sync.ok ? "실시간 공유 중 · " : "⚠️ 연결이 잠시 끊겼어요 · ") + when;
   }
 
   function scrollTo(sel) {
