@@ -385,7 +385,7 @@
     R.members = R.members || {};
     var known = R.members[cid];
     var same = !!(known && String(known.nick || "").trim() === nick);
-    R.members[cid] = { nick: nick, at: (known && known.at) || now() };
+    R.members[cid] = { nick: nick, at: (known && known.at) || now(), updated: now() };
     lsSet(NICK_KEY, nick);
     if (!quiet) addJoinMessage(R, cid, nick);
     return !same;
@@ -544,6 +544,24 @@
     return JSON.stringify(v);
   }
 
+  /* 멤버 명부 합치기 — 이름을 바꾼 쪽(더 최근 updated)이 이긴다 */
+  function mergeMembers(local, remote) {
+    var out = Object.assign({}, remote || {});
+    Object.keys(local || {}).forEach(function (cid) {
+      var l = local[cid];
+      var r = out[cid];
+      if (!l) return;
+      if (!r) {
+        out[cid] = l;
+        return;
+      }
+      var lu = Number(l.updated) || 0;
+      var ru = Number(r.updated) || 0;
+      out[cid] = lu >= ru ? l : r; // 옛 자료(둘 다 updated 없음)는 지금처럼 내 폰 값
+    });
+    return out;
+  }
+
   function mergeRoom(local, remote) {
     var out = {};
     Object.keys(remote || {}).forEach(function (k) {
@@ -555,7 +573,7 @@
     out.createdAt = Math.min(local.createdAt || Infinity, (remote && remote.createdAt) || Infinity);
     if (!isFinite(out.createdAt)) out.createdAt = now();
     out.days = Math.max(Number(local.days) || 1, Number(remote && remote.days) || 1);
-    out.members = Object.assign({}, (remote && remote.members) || {}, local.members || {});
+    out.members = mergeMembers(local.members, remote && remote.members);
     out.checks = mergeList(local.checks, remote && remote.checks);
     out.chat = mergeList(local.chat, remote && remote.chat).sort(function (a, b) {
       return (a.at || 0) - (b.at || 0);
