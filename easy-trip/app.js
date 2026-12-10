@@ -903,9 +903,9 @@
   function dateRangeText() {
     const d = parseDate(S.date);
     if (!d) return "";
-    if (S.nights === 0) return fmtDate(d) + " · 당일치기";
+    if (S.nights === 0) return fmtDate(d);
     const end = addDays(d, S.nights);
-    return fmtDate(d) + " ~ " + fmtDate(end) + " · " + periodLabel(S.nights);
+    return fmtDate(d) + " ~ " + fmtDate(end);
   }
   function trip() {
     return getTrip(S.dest, S.region);
@@ -1035,15 +1035,18 @@
     const out = $("#dateOut");
     const txt = dateRangeText();
     if (out) {
-      out.textContent = txt || "날짜를 고르면 며칠인지 알려드려요 (아직 안 정해도 괜찮아요)";
+      out.textContent = txt
+        ? txt + " · " + periodLabel(S.nights)
+        : "날짜를 고르면 며칠인지 알려드려요 (아직 안 정해도 괜찮아요)";
       out.classList.toggle("is-empty", !txt);
     }
   }
 
   function summaryHTML(t) {
-    const meta = [periodLabel(S.nights), S.people, S.style];
+    const meta = [];
     const dr = dateRangeText();
-    if (dr) meta.unshift(dr);
+    if (dr) meta.push(dr);
+    meta.push(periodLabel(S.nights), S.people, S.style);
     return (
       '<div class="summary">' +
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
@@ -1093,7 +1096,7 @@
           '<div class="cost-row"><span>예상 비용</span><b>' + esc(s.cost) + "</b></div>" +
           '<div class="links">' + links + "</div>" +
           '<button class="check' + (ok ? " is-on" : "") + '" type="button" data-act="book" data-i="' + i +
-          '" aria-pressed="' + ok + '"><span class="box">✓</span>' + (ok ? "예약 완료했어요" : "예약 완료 ✓ 체크하기") + "</button>" +
+          '" aria-pressed="' + ok + '"><span class="box">✓</span>' + (ok ? "예약 완료 ✓" : "예약 완료로 체크하기") + "</button>" +
           "</article>"
         );
       })
@@ -1359,11 +1362,6 @@
     }
     S.generated = true;
     S.seen = { plan: true, book: false, pack: false, go: false };
-    if (!S.date) {
-      // 날짜를 안 골랐으면 오늘부터 3주 뒤로 미리 잡아 둔다 (바꿀 수 있음)
-      const d = addDays(new Date(), 21);
-      S.date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    }
     save();
     renderBook();
     renderPack();
@@ -1380,7 +1378,7 @@
     const act = el.dataset.act;
 
     if (act === "tab") {
-      goTab(el.dataset.val, { smooth: true });
+      goTab(el.dataset.val || el.dataset.tab, { smooth: true });
       return;
     }
     if (act === "region") {
