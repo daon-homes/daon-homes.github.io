@@ -1423,7 +1423,14 @@
     const pct = done * 25;
     const steps = t.steps.map((s, i) => stepHTML(t, s, i)).join("");
 
-    const costItems = t.steps.map((s, i) => "<li><span>" + esc(s.L) + "</span><b>" + esc(s.cost.split(" (")[0]) + "</b></li>").join("");
+    const costItems = t.steps
+      .map((s, i) => {
+        const drv = !!s.mode && S.car === "driver";
+        const lbl = drv ? "기사 포함 차량" : s.L;
+        const val = drv ? s.dcost || "" : s.cost;
+        return "<li><span>" + esc(lbl) + "</span><b>" + esc(String(val).split(" (")[0]) + "</b></li>";
+      })
+      .join("");
 
     box.innerHTML =
       summaryHTML(t) +
