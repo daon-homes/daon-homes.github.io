@@ -447,6 +447,7 @@ body[data-tab="go"] .app-head {
   color: var(--muted);
   line-height: 1.35;
   max-width: 100%;
+  word-break: keep-all;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
