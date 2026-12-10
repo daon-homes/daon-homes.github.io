@@ -733,6 +733,10 @@
 
   /* 화면에서 잠시 쓰는 상태 (저장·공유하지 않음) */
   var leaveArm = 0; // '나가기'를 한 번 눌렀을 때의 시각
+  var ttClearArm = 0; // '일정 전체 삭제'를 한 번 눌렀을 때의 시각
+  function ttClearArmed() {
+    return !!(ttClearArm && now() - ttClearArm < 5000);
+  }
   var delArm = {}; // 메시지별 '한 번 더' 시각
   function saveRooms() {
     writeJSON(ROOMS_KEY, ROOMS);
@@ -966,17 +970,19 @@
   function hasDraft() {
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
-    var ins = document.querySelectorAll("input[type=text], input[type=search], input:not([type]), textarea");
-    for (var i = 0; i < ins.length; i++) {
-      if (String(ins[i].value || "").trim()) return true;
+    // 아직 저장하지 않은 글 (입력 중이거나 남아 있는 글)
+    var drafts = ["rmChatIn", "rmTTitle", "rmTPlace", "rmTWho", "rmCkIn", "rmPhMemo", "customDest", "originInput"];
+    for (var i = 0; i < drafts.length; i++) {
+      var el = $("#" + drafts[i]);
+      if (el && String(el.value || "").trim()) return true;
     }
-    var boxes = ["#rmModal", "#rmLb", "#resetModal"];
+    // 열려 있는 창이 있으면 그 일을 끝낼 때까지 기다린다
+    var boxes = ["#rmModal", "#rmLb", "#rmMem", "#rmRooms", "#resetModal"];
     for (var j = 0; j < boxes.length; j++) {
       var b = $(boxes[j]);
       if (b && !b.hidden) return true;
     }
-    if (isTyping()) return true;
-    return false;
+    return isTyping();
   }
   function canReloadNow() {
     if (document.hidden) return false;
@@ -1153,6 +1159,7 @@
       });
     });
     out.timetable = tt;
+    out.timetableResetAt = Math.max(Number(local.timetableResetAt) || 0, Number(remote && remote.timetableResetAt) || 0);
     out.updatedAt = Math.max(local.updatedAt || 0, (remote && remote.updatedAt) || 0);
     return out;
   }
@@ -1170,8 +1177,9 @@
   }
 
   function ttItems(R, day) {
+    var reset = Number(R.timetableResetAt) || 0;
     var list = ((R.timetable || {})[day] || []).filter(function (x) {
-      return !x.deleted;
+      return x && !x.deleted && (Number(x.updated) || 0) >= reset;
     });
     return list.sort(function (a, b) {
       var ta = a.time || "99:99";
@@ -1179,6 +1187,36 @@
       if (ta === tb) return (a.updated || 0) - (b.updated || 0);
       return ta < tb ? -1 : 1;
     });
+  }
+
+  /* 이 방의 모든 일정 개수 (지워진 것은 빼고) */
+  function ttCount(R) {
+    var n = 0;
+    var tt = (R && R.timetable) || {};
+    Object.keys(tt).forEach(function (d) {
+      n += ttItems({ timetable: tt, timetableResetAt: R.timetableResetAt }, d).length;
+    });
+    return n;
+  }
+
+  /* 일정 전체 삭제 — 다른 폰에서 옛 일정이 되살아나지 않게 모두 삭제 표시 */
+  function clearTimetable(R) {
+    var t = now();
+    var n = 0;
+    Object.keys((R && R.timetable) || {}).forEach(function (d) {
+      (R.timetable[d] || []).forEach(function (it) {
+        if (!it || it.deleted) return;
+        it.deleted = true;
+        it.updated = t;
+        n++;
+      });
+    });
+    R.timetableResetAt = t;
+    UI.editId = "";
+    ttClearArm = 0;
+    persist();
+    render();
+    toast(n ? n + "개 일정을 모두 지웠어요" : "지울 일정이 없어요");
   }
 
   /* ------------------------------------------------------------- 그리기 */
@@ -1335,6 +1373,11 @@
       (items.length
         ? '<ul class="rm-tl">' + rows + "</ul>"
         : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나 <b>기본 일정 불러오기</b>를 눌러 보세요.</p>') +
+      (ttCount(R)
+        ? '<div class="rm-ttfoot"><button class="rm-clear' + (ttClearArmed() ? " is-armed" : "") +
+          '" type="button" data-act="rmTTClear">' +
+          (ttClearArmed() ? "한 번 더 누르면 전부 지워요" : "🗑 일정 전체 삭제") + "</button></div>"
+        : "") +
       ttFormHTML(R) +
       "</div>"
     );
@@ -3091,6 +3134,24 @@
     }
     if (act === "rmTDel") {
       delItem(el.dataset.id);
+      return;
+    }
+    if (act === "rmTTClear") {
+      if (!R) return;
+      if (!ttCount(R)) return;
+      if (!ttClearArmed()) {
+        ttClearArm = now();
+        render();
+        toast("한 번 더 누르면 이 방의 일정을 모두 지워요");
+        setTimeout(function () {
+          if (ttClearArm && now() - ttClearArm >= 5000) {
+            ttClearArm = 0;
+            render();
+          }
+        }, 5200);
+        return;
+      }
+      clearTimetable(R);
       return;
     }
     if (act === "rmCkAdd") {
