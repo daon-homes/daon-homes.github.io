@@ -6487,10 +6487,7 @@ body[data-tab="room"] .app-head {
     padding: 5px 8px;
   }
   .head-right .trip-chip {
-    max-width: 100%;
-    order: 3;
-    flex: 1 1 100%;
-    justify-content: center;
+    display: none;
   }
 }
 
