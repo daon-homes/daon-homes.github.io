@@ -542,7 +542,7 @@
       airTime: "2시간 20분",
       currency: "JPY",
       lang: "ja",
-      budget: { total: "1인 약 65~110만원", note: "3박 4일 기준이에요. 렌터카를 나눠 내면 1인 60만원대도 가능해요." },
+      budget: { total: "1인 약 65~110만원", note: "기간과 숙소에 따라 달라져요. 렌터카를 나눠 내면 1인 60만원대도 가능해요." },
       steps: [
         {
           L: "항공권",
@@ -668,7 +668,7 @@
       airTime: "2시간 20분",
       currency: "JPY",
       lang: "ja",
-      budget: { total: "1인 약 70~120만원", note: "3박 4일 기준이에요. 지하철 패스를 쓰면 교통비가 확 줄어요." },
+      budget: { total: "1인 약 70~120만원", note: "기간과 숙소에 따라 달라져요. 지하철 패스를 쓰면 교통비가 확 줄어요." },
       steps: [
         {
           L: "항공권",
@@ -1334,6 +1334,8 @@
     S.planSig = sig;
     save();
     renderDests();
+    renderOrigin();
+    renderAirs();
     renderPlanState();
     renderBook();
     renderPack();
