@@ -1166,8 +1166,12 @@
   function airMetaHTML(t, p) {
     const d = depAP();
     const da = destAP(t);
+    const sameDay = ymd(p.out) === ymd(p.back);
+    const dateTxt = sameDay
+      ? fmtDate(p.out) + " (당일치기)"
+      : fmtDate(p.out) + " ~ " + fmtDate(p.back);
     let html =
-      '<div class="cond-row"><span class="cond">🗓️ ' + esc(fmtDate(p.out)) + " ~ " + esc(fmtDate(p.back)) + "</span>" +
+      '<div class="cond-row"><span class="cond">🗓️ ' + esc(dateTxt) + "</span>" +
       '<span class="cond">👥 성인 ' + p.pax + "명</span>" +
       '<span class="cond">📍 ' + esc(S.dest) + "</span>";
     if (da) html += '<span class="cond">✈️ ' + d.i + " → " + esc(da.i) + "</span>";
