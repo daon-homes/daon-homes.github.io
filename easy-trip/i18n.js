@@ -227,6 +227,23 @@
     ["한 명 늘리기", "One more person", "1人増やす", "增加一人", "Thêm một người", "Una persona más"],
     ["✈️ 여행 준비는 이 앱 하나면 돼요. 예약 순서·준비물·여행 안내를 쉽게 알려 줘요.", "✈️ One app is all you need for a trip. Booking steps, packing and on-trip help, explained simply.", "✈️ 旅行の準備はこのアプリだけでOK。予約の順番・持ち物・旅行中の案内をわかりやすく。", "✈️ 旅行准备这一个应用就够了。预订顺序、行李和旅途提示都说得很简单。", "✈️ Một app là đủ cho chuyến đi. Thứ tự đặt chỗ, đồ mang và hướng dẫn khi đi, thật dễ hiểu.", "✈️ Con una app basta para tu viaje. Reservas, equipaje y ayuda en ruta, explicado fácil."],
 
+    /* ---------- 내 완료된 여행 기록 ---------- */
+    ["📋 내 완료된 여행 ({n})", "📋 My finished trips ({n})", "📋 完了した旅行（{n}）", "📋 我完成的旅行（{n}）", "📋 Chuyến đã hoàn tất ({n})", "📋 Mis viajes terminados ({n})"],
+    ["내 여행", "My trips", "私の旅行", "我的旅行", "Chuyến của tôi", "Mis viajes"],
+    ["아직 100% 완료한 여행이 없어요", "No trip is 100% done yet", "まだ100%完了した旅行はありません", "还没有完成100%的旅行", "Chưa có chuyến nào xong 100%", "Aún no hay viajes al 100%"],
+    ["📸 지난 여행 추억 앨범", "📸 Past trip albums", "📸 過去の旅行アルバム", "📸 以往旅行相册", "📸 Album chuyến trước", "📸 Álbumes de viajes pasados"],
+    ["📋 내 완료된 여행", "📋 My finished trips", "📋 完了した旅行", "📋 我完成的旅行", "📋 Chuyến đã hoàn tất", "📋 Mis viajes terminados"],
+    ["내 여행 기록에 저장됐어요", "Saved to my trip records", "旅行記録に保存しました", "已保存到我的旅行记录", "Đã lưu vào sổ chuyến đi", "Guardado en mis viajes"],
+    ["저장된 여행 보기", "View saved trips", "保存した旅行を見る", "查看已保存的旅行", "Xem chuyến đã lưu", "Ver viajes guardados"],
+    ["아직 저장된 여행이 없어요", "No saved trips yet", "保存した旅行はまだありません", "还没有保存的旅行", "Chưa có chuyến nào được lưu", "Aún no hay viajes guardados"],
+    ["예약을 100% 마치면 여기에 저절로 저장돼요", "Finish every booking and it's saved here automatically", "予約を100%終えるとここに自動で保存されます", "预订全部完成后会自动保存到这里", "Đặt chỗ xong 100% sẽ tự lưu vào đây", "Al completar todas las reservas se guarda aquí solo"],
+    ["다시 불러오면 그때 계획과 체크가 그대로 돌아와요", "Load one and its plan and checks come back exactly as they were", "読み込むとその時のプランとチェックがそのまま戻ります", "重新载入后，当时的行程和勾选会原样恢复", "Tải lại là kế hoạch và dấu check trở lại như cũ", "Al cargarlo vuelven el plan y las marcas tal como estaban"],
+    ["불러오기", "Load", "読み込む", "载入", "Tải", "Cargar"],
+    ["삭제", "Delete", "削除", "删除", "Xóa", "Borrar"],
+    ["저장 {d}", "Saved {d}", "保存 {d}", "保存 {d}", "Lưu {d}", "Guardado {d}"],
+    ["저장된 여행을 불러왔어요 📋", "Saved trip loaded 📋", "保存した旅行を読み込みました 📋", "已载入保存的旅行 📋", "Đã tải chuyến đã lưu 📋", "Viaje guardado cargado 📋"],
+    ["저장된 여행을 지웠어요", "Saved trip deleted", "保存した旅行を削除しました", "已删除保存的旅行", "Đã xóa chuyến đã lưu", "Viaje guardado borrado"],
+
     /* ---------- 숫자가 들어가는 문장 ({n} 자리에 숫자가 들어간다) ---------- */
     ["지금 {n}명 기준으로 찾아드려요", "Looking for {n} people now", "{n}名で探しています", "正在按{n}人查找", "Đang tìm cho {n} người", "Buscando para {n} personas"],
     ["{n}명", "{n} people", "{n}名", "{n}人", "{n} người", "{n} pers."],

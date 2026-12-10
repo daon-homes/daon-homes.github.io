@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=50" />
+<link rel="stylesheet" href="style.css?v=51" />
 </head>
 <body>
 
@@ -30,6 +30,7 @@
       </span>
     </div>
     <div class="head-right">
+      <button class="saved-head" id="savedBtn" type="button" data-act="savedopen" aria-haspopup="dialog" aria-label="📋 내 여행"><span aria-hidden="true">📋</span> <span>내 여행</span><b class="saved-n" id="savedCount" hidden></b></button>
       <button class="lang-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-label="언어 선택"><span aria-hidden="true">🌐</span> <b id="langNow" data-nol10n>한국어</b> <i aria-hidden="true">▾</i></button>
       <div class="trip-chip" id="tripChip" aria-live="polite"></div>
     </div>
@@ -265,6 +266,18 @@
   </div>
 </div>
 
+<!-- 내 완료된 여행 기록 -->
+<div class="rm-modal" id="savedModal" hidden>
+  <div class="rm-modal-bg" data-act="savedclose"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="savedTitle">
+    <div class="rm-modal-head">
+      <h2 id="savedTitle">📋 내 완료된 여행</h2>
+      <button class="rm-modal-x" type="button" data-act="savedclose" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body" id="savedBody"></div>
+  </div>
+</div>
+
 <!-- 모임방 · 방 설정 창 -->
 <div class="rm-modal" id="rmModal" hidden>
   <div class="rm-modal-bg" data-act="rmModalClose"></div>
@@ -316,8 +329,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=1"></script>
-<script src="app.js?v=40"></script>
-<script src="room.js?v=57"></script>
+<script src="i18n.js?v=2"></script>
+<script src="app.js?v=41"></script>
+<script src="room.js?v=58"></script>
 </body>
 </html>

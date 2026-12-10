@@ -3594,6 +3594,8 @@
 
   window.BKROOM = {
     render: render,
+    // 여행 추억 앨범(지난 여행 사진) 열기 — 어느 화면에서는 "내 여행" 목록에서도 연다
+    openAlbum: openMem,
     // 이 방의 여행 (없으면 방 이름에서 알아낸 것)
     trip: function () {
       return roomTrip(room());

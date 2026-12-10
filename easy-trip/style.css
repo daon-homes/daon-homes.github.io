@@ -6277,3 +6277,218 @@ body[data-tab="room"] .app-head {
     text-overflow: ellipsis;
   }
 }
+
+/* ==========================================================================
+   내 완료된 여행 기록 (개인 여행 100% 완료 시 자동 저장)
+   ========================================================================== */
+
+.wz-room {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.saved-chip {
+  color: #0d7a62;
+  border-color: #c8efe5;
+  background: #f3fffb;
+}
+
+.saved-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid #c9efe3;
+  background: linear-gradient(120deg, #f1fffa, #effaf4);
+}
+
+.saved-done p {
+  flex: 1 1 130px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0d7a62;
+  word-break: keep-all;
+}
+
+.saved-done button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #bfe9dc;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0d7a62;
+  cursor: pointer;
+}
+
+.saved-lead {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.saved-empty {
+  padding: 18px 6px 22px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.saved-list {
+  display: grid;
+  gap: 8px;
+}
+
+.saved-item {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+}
+
+.saved-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saved-top b {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.saved-top span {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #9fb4c6;
+}
+
+.saved-meta {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.saved-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.saved-load,
+.saved-del {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.saved-load {
+  border: 0;
+  background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 130%);
+  color: #fff;
+}
+
+.saved-del {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #93a6b8;
+}
+
+/* 머리말의 '📋 내 여행' 버튼 (어느 탭에서든 내 완료된 여행 보기) */
+.saved-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 6px 16px -12px rgba(19, 71, 116, 0.6);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.saved-head:active {
+  transform: scale(0.97);
+}
+
+.saved-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--sky), var(--mint));
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.saved-n[hidden] {
+  display: none;
+}
+
+.saved-album {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px dashed #d7e8f6;
+  background: #fbfdff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #4d7f9f;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .head-right {
+    gap: 4px;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .lang-btn {
+    padding: 5px 8px;
+  }
+  .lang-btn b {
+    display: none;
+  }
+  .saved-head {
+    padding: 5px 8px;
+  }
+  .head-right .trip-chip {
+    max-width: 100%;
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
