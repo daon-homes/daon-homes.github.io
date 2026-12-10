@@ -1411,6 +1411,29 @@
     return obj;
   }
 
+  // 업로드가 끝난 뒤에는 방금 넣은 객체가 아니라 '지금 방에 있는' 메시지를 찾아 고친다
+  // (4초마다 합치기가 돌면 목록이 새 객체로 바뀌어 있을 수 있음)
+  function patchChat(id, patch) {
+    var R = room();
+    if (!R) return;
+    var cur = (R.chat || []).filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!cur) return;
+    Object.keys(patch).forEach(function (k) {
+      cur[k] = patch[k];
+    });
+    cur.updated = now();
+    persist();
+    render();
+  }
+
+  // 이 폰 미리보기용 사진은 IndexedDB에 넣고, 화면에 바로 보이게 한다
+  function showLocalPhoto(id, dataUrl) {
+    var el = document.querySelector('#roomBody img[data-cimg="' + id + '"]');
+    if (el && !el.getAttribute("src")) el.src = dataUrl;
+  }
+
   // 저장소 경로에 쓰는 이름은 반드시 영문·숫자만 (한글 파일명으로 생기는 주소 오류 방지)
   function safeExt(name, mime) {
     var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || ""));
@@ -1493,16 +1516,18 @@
           persist();
           render();
           var local = PhotoStore.put(m.id, dataUrl);
-          if (!remoteOn()) return local;
+          if (!remoteOn()) {
+            return local.then(function () {
+              showLocalPhoto(m.id, dataUrl);
+            });
+          }
           return local
             .then(function () {
+              showLocalPhoto(m.id, dataUrl);
               return uploadChatPhoto(R, m.id, dataUrl);
             })
             .then(function (u) {
-              m.img = u;
-              m.updated = now();
-              persist();
-              render();
+              patchChat(m.id, { img: u });
             })
             .catch(function () {});
         });
@@ -1543,10 +1568,7 @@
     toast("파일 올리는 중이에요… (" + sizeText(file.size) + ")");
     uploadChatFile(R, m.id, file)
       .then(function (u) {
-        m.fileUrl = u;
-        m.updated = now();
-        persist();
-        render();
+        patchChat(m.id, { fileUrl: u });
         toast("파일을 보냈어요 📎");
       })
       .catch(function () {
