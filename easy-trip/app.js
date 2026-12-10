@@ -1687,6 +1687,7 @@
         : "날짜를 고르면 며칠인지 알려드려요 (아직 안 정해도 괜찮아요)";
       out.classList.toggle("is-empty", !txt);
     }
+    renderOrigin();
   }
 
   function summaryHTML(t) {
@@ -3513,6 +3514,7 @@
       }
       save();
       renderDests();
+      renderOrigin();
       renderPlanState();
       renderAfterTripChange();
       return;
