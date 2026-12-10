@@ -239,6 +239,7 @@
     ["출발 공항", "Departure airport", "出発空港", "出发机场", "Sân bay đi", "Aeropuerto de salida"],
     ["주요 메뉴", "Main menu", "メニュー", "主菜单", "Menu chính", "Menú principal"],
     ["여행 짜기 3단계", "Plan a trip in 3 steps", "旅行プラン 3ステップ", "三步制定行程", "Lên kế hoạch 3 bước", "Planear en 3 pasos"],
+    ["여행 짜기", "Plan a trip", "旅行プラン", "制定行程", "Lên kế hoạch", "Planear"],
     ["여행 계획 취소", "Cancel trip plan", "旅行プランの中止", "取消行程", "Hủy kế hoạch", "Cancelar plan"],
     ["🎉 예약 끝! 이제 준비물 탭에서 짐만 싸면 돼요.", "🎉 Bookings done! Now just pack your bag.", "🎉 予約完了！あとは持ち物をそろえるだけ。", "🎉 预订完成！接下来收拾行李就好。", "🎉 Đặt chỗ xong! Giờ chỉ cần xếp đồ.", "🎉 ¡Reservas listas! Ahora solo haz la maleta."],
     ["예약 완료로 체크하기", "Mark as booked", "予約済みにする", "标记为已预订", "Đánh dấu đã đặt", "Marcar como reservado"],

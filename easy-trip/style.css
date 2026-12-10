@@ -6504,3 +6504,12 @@ body[data-tab="plan"][data-wz="2"] .app-head,
 body[data-tab="plan"][data-wz="3"] .app-head {
   padding-bottom: 12px;
 }
+
+/* 한국어가 아닐 때는 '2 people'처럼 숫자와 단위 사이를 띄운다 */
+html:not([lang="ko"]) .pax-num span {
+  margin-left: 4px;
+}
+
+html:not([lang="ko"]) .pax-num b {
+  margin-right: 0;
+}
