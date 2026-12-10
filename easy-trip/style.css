@@ -3253,3 +3253,222 @@ body[data-tab="go"] .app-head {
   color: #a8bccf;
   word-break: keep-all;
 }
+
+/* ============================================================
+   여행지 안내 (위치 · 관광명소 사진 · 유튜브 추천 영상)
+   ============================================================ */
+.dest-info {
+  padding: 16px 16px 14px;
+}
+
+.dest-info .di-sec + .di-sec {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.di-k {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--sky-deep);
+  margin: 0 0 7px;
+}
+
+.di-loc {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 4px;
+  word-break: keep-all;
+}
+
+.di-why {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin: 0 0 2px;
+  word-break: keep-all;
+}
+
+.di-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: linear-gradient(135deg, #e8f5ff, #e3faf5);
+  margin-bottom: 9px;
+}
+
+.di-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.di-photo .cr {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  max-width: calc(100% - 12px);
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: rgba(10, 30, 45, 0.42);
+  color: #fff;
+  font-size: 8.5px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.di-photo.is-empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 7;
+}
+
+.di-photo.is-empty span {
+  font-size: 26px;
+  opacity: 0.55;
+}
+
+.di-spot {
+  font-size: 13px;
+  color: var(--ink);
+  margin: 0 0 4px;
+  word-break: keep-all;
+}
+
+.di-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.di-btns .mini {
+  padding: 0 8px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.di-yt {
+  display: grid;
+  gap: 8px;
+}
+
+.di-yt a {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(120deg, #f2fbff, #f1fdf8);
+  border: 1.5px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.di-yt a i {
+  grid-row: span 2;
+  font-style: normal;
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+}
+
+.di-yt a b {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.di-yt a span {
+  font-size: 10.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.di-note {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+/* 여행짜기 탭의 작은 안내 카드 */
+.dest-info.is-compact {
+  margin-top: 12px;
+  padding: 12px 13px;
+  background: linear-gradient(135deg, #f3fbff, #f2fdf9);
+  border-color: #d9f0fa;
+}
+
+.di-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.di-thumb {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  display: block;
+  background: #e8f5ff;
+}
+
+.di-emo {
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+}
+
+.di-top-txt {
+  min-width: 0;
+}
+
+.di-top-txt b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.di-top-txt span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dest-info.is-compact .di-btns {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.dest-info.is-compact .di-btns .mini {
+  font-size: 11.5px;
+  padding: 0 4px;
+}
+
+.di-more {
+  margin: 9px 0 0;
+  font-size: 10.5px;
+  color: var(--muted);
+  text-align: center;
+}

@@ -1685,6 +1685,7 @@
   /* ------------------------------------------------------------ 렌더 */
   function renderAfterTripChange() {
     renderAirs();
+    renderPlanInfo();
     if (!S.generated) return;
     renderBook();
     renderPack();
@@ -1722,6 +1723,7 @@
         );
       })
       .join("");
+    renderPlanInfo();
   }
 
   function renderPlanState() {
@@ -2354,7 +2356,9 @@
     const box = $("#goBody");
     if (!box) return;
     if (!S.generated || !S.dest) {
-      box.innerHTML = emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "여행을 만들면 그곳에 맞는<br>일정과 지도, 회화, 환율을 모아 드려요.");
+      box.innerHTML =
+        (S.dest ? destInfoHTML(S.dest) : "") +
+        emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "여행을 만들면 그곳에 맞는<br>일정과 지도, 회화, 환율을 모아 드려요.");
       return;
     }
     const t = trip();
@@ -2416,6 +2420,7 @@
 
     box.innerHTML =
       summaryHTML(t) +
+      destInfoHTML(S.dest) +
       '<div class="card" style="padding:14px 16px;background:linear-gradient(120deg,#eef9ff,#f2fdfa);border-color:#d9f0fa">' +
       '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b> 여행은 " +
       esc((t.budget && t.budget.total) || "") + "이면 다녀올 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>" +
@@ -2724,6 +2729,151 @@
     강릉: [37.7519, 128.8761],
     여수: [34.7604, 127.6622],
   };
+
+  /* ======================================================================
+     여행지 안내 · 위치 / 관광명소 사진 / 유튜브 추천 영상
+     - 기본 여행지든 직접 넣은 여행지든, 고르면 바로 보여 준다.
+     - 유튜브는 가짜 영상 ID를 넣지 않고 "검색 결과" 주소로만 넘긴다.
+     ====================================================================== */
+  // PLACES에 없는 곳의 좌표·대표 명소 (지도에서 눈으로 확인한 시청·대표 명소 기준)
+  const SPOT_EXTRA = {
+    제주: { reg: "jeju", la: 33.4996, ln: 126.5312, spot: "성산일출봉", why: "동쪽 끝에서 해돋이를 보고, 서쪽 협재 바다까지 하루에 돌 수 있어요.", food: "흑돼지·고기국수", fq: "제주 흑돼지 맛집" },
+    제주도: { reg: "jeju", la: 33.4996, ln: 126.5312, spot: "성산일출봉", why: "동쪽 끝에서 해돋이를 보고, 서쪽 협재 바다까지 하루에 돌 수 있어요.", food: "흑돼지·고기국수", fq: "제주 흑돼지 맛집" },
+    태안: { reg: "chung", la: 36.7456, ln: 126.2979, spot: "안면도 꽃지해변", why: "서해 바다와 모래사장이 길게 이어져요. 해질 무렵이 제일 예뻐요.", food: "간월도 낙지·꽃게", fq: "태안 꽃게 맛집" },
+    보령: { reg: "chung", la: 36.3334, ln: 126.6129, spot: "대천해수욕장", why: "넓은 백사장과 머드 체험이 유명해요. 여름에 사람이 많아요.", food: "대천항 꽃게·조개구이", fq: "보령 대천항 맛집" },
+    오키나와: { abroad: true, country: "일본", la: 26.2124, ln: 127.6809, spot: "츄라우미 수족관", why: "바다를 크게 틔운 수족관이에요. 하루를 잡아두면 좋아요.", food: "오키나와 소바·타코라이스", fq: "오키나와 맛집" },
+    도쿄: { abroad: true, country: "일본", la: 35.6762, ln: 139.6503, spot: "아사쿠사 센소지", why: "큰 등이 서 있는 옛 절이에요. 아침에 가면 한적해요.", food: "스시·라멘", fq: "도쿄 맛집" },
+    다낭: { abroad: true, country: "베트남", la: 16.0544, ln: 108.2022, spot: "미케 비치", why: "길게 이어진 해변이라 아침에 산책하기 좋아요.", food: "미꽝·반쎄오", fq: "다낭 맛집" },
+    방콕: { abroad: true, country: "태국", la: 13.7563, ln: 100.5018, spot: "왓아룬", why: "강 건너에서 보는 탑이 특히 예뻐요. 해질 때 가면 좋아요.", food: "팟타이·똠양꿍", fq: "방콕 맛집" },
+    발리: { abroad: true, country: "인도네시아", la: -8.4095, ln: 115.1889, spot: "울루와투 사원", why: "절벽 위 사원에서 바다 노을을 봐요. 원숭이가 많아요.", food: "나시고랭·바비굴링", fq: "발리 맛집" },
+    파리: { abroad: true, country: "프랑스", la: 48.8566, ln: 2.3522, spot: "에펠탑", why: "강 건너 트로카데로에서 보는 각도가 제일 예뻐요.", food: "크루아상·스테이크 프리트", fq: "파리 맛집" },
+    서귀포: { reg: "jeju", la: 33.2541, ln: 126.5601, spot: "정방폭포", why: "바다로 바로 떨어지는 폭포예요. 소리와 물보라가 시원해요.", food: "갈치조림·고기국수", fq: "서귀포 갈치 맛집" },
+    가평: { reg: "seoul", la: 37.8315, ln: 127.5095, spot: "남이섬", why: "나무길을 걸으며 한 바퀴 돌아요. 서울에서 가까워요.", food: "닭갈비·막국수", fq: "가평 닭갈비 맛집" },
+    파주: { reg: "seoul", la: 37.7599, ln: 126.7801, spot: "임진각", why: "철책 너머 북쪽 땅을 볼 수 있는 곳이에요.", food: "파주 장단콩 두부", fq: "파주 두부 맛집" },
+  };
+
+  // 지도에서 위치를 열 때 쓰는 ‘지역 + 대표 명소’ 묶음
+  function placeInfo(name) {
+    return PLACES[name] || SPOT_EXTRA[name] || null;
+  }
+  function destXY(name) {
+    if (DESTXY[name]) return DESTXY[name];
+    const p = placeInfo(name);
+    if (p && typeof p.la === "number" && typeof p.ln === "number") return [p.la, p.ln];
+    return null;
+  }
+  function isAbroad(name) {
+    const p = placeInfo(name);
+    if (p && p.abroad) return true;
+    const t = DEST[name];
+    if (t) return t.region === "overseas";
+    // 직접 넣은 여행지는 ‘해외’ 탭에 있으면 해외로 본다
+    return customList("overseas").indexOf(name) >= 0;
+  }
+  function ytSearch(q) {
+    return "https://www.youtube.com/results?search_query=" + enc(q);
+  }
+  function imgSearch(q) {
+    return "https://search.naver.com/search.naver?where=image&sm=tab_jum&query=" + enc(q);
+  }
+  function destInfoHTML(name, compact) {
+    if (!name) return "";
+    const t = DEST[name];
+    const p = placeInfo(name);
+    const ph = PHOTO[name];
+    const xy = destXY(name);
+    const abroad = isAbroad(name);
+    const where = p && p.abroad ? (p.country || "해외") : p && p.reg && REG_LABEL[p.reg] ? "대한민국 " + REG_LABEL[p.reg] : abroad ? "해외" : "대한민국";
+    const spot = (p && p.spot) || "";
+    const why = (p && p.why) || "";
+    const food = (p && p.food) || "";
+    const mapNaver = U.nmap(name + (abroad ? "" : " 여행"));
+    const mapGoogle = U.gmap(name);
+    const photoSearch = imgSearch(name + " 여행 명소");
+    const ytCards = [
+      ["🎬", "여행 브이로그 코스", name + " 여행 브이로그 코스"],
+      ["🍽️", "맛집 · 가볼만한 곳", name + " 맛집 가볼만한 곳"],
+      ["🗓️", S.nights === 0 ? "당일치기 여행" : "2박 3일 여행", name + (S.nights === 0 ? " 당일치기 여행" : " 2박 3일 여행 코스")],
+    ];
+    const btns =
+      '<div class="di-btns">' +
+      '<a class="mini sky" href="' + esc(mapNaver) + '" target="_blank" rel="noopener noreferrer">📍 네이버 지도</a>' +
+      '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>' +
+      "</div>";
+
+    if (compact) {
+      const emo = destEmoji(name, abroad ? "overseas" : "domestic");
+      return (
+        '<div class="card dest-info is-compact">' +
+        '<div class="di-top">' +
+        (ph
+          ? '<img class="di-thumb" src="' + esc(ph.img) + '" alt="' + esc(name) + ' 명소 사진" loading="lazy" />'
+          : '<span class="di-thumb di-emo" aria-hidden="true">' + emo + "</span>") +
+        '<div class="di-top-txt"><b>' + esc(name) + "</b><span>" + esc(where) + (spot ? " · " + esc(spot) : "") + "</span></div>" +
+        "</div>" +
+        '<div class="di-btns">' +
+        '<a class="mini sky" href="' + esc(mapNaver) + '" target="_blank" rel="noopener noreferrer">📍 지도</a>' +
+        '<a class="mini" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 명소 사진</a>' +
+        '<a class="mini mint" href="' + esc(ytSearch(name + " 여행 브이로그")) + '" target="_blank" rel="noopener noreferrer">🎬 유튜브</a>' +
+        "</div>" +
+        '<p class="di-more">아래 <b>여행중</b> 탭에서 사진·영상까지 크게 볼 수 있어요</p>' +
+        "</div>"
+      );
+    }
+
+    const photoBlock = ph
+      ? '<div class="di-photo"><img src="' + esc(ph.img) + '" alt="' + esc(name) + ' ' + esc(spot || "관광명소") +
+        '" loading="lazy" />' + (ph.credit ? '<span class="cr">사진 ' + esc(ph.credit) + "</span>" : "") + "</div>"
+      : '<div class="di-photo is-empty" aria-hidden="true"><span>📷</span></div>';
+
+    return (
+      '<div class="card dest-info">' +
+      '<div class="block-head" style="margin-bottom:12px"><div><h2 style="font-size:16px">📍 ' + esc(name) + ' 여행 안내</h2>' +
+      "<p>위치와 명소 사진, 유튜브 영상을 한 번에 봐요</p></div></div>" +
+
+      '<div class="di-sec">' +
+      '<p class="di-k">📍 지역 위치</p>' +
+      '<p class="di-loc">' + esc(where) + (xy ? " · 위도 " + xy[0] + ", 경도 " + xy[1] : "") + "</p>" +
+      '<p class="di-why">' + (abroad
+        ? "지도 앱을 누르면 " + esc(name) + " 위치가 바로 열려요. 길을 잃으면 이 버튼을 쓰세요."
+        : "지도 앱을 누르면 " + esc(name) + " 위치가 바로 열려요. 가는 길도 같이 보여 줘요.") + "</p>" +
+      btns +
+      "</div>" +
+
+      '<div class="di-sec">' +
+      '<p class="di-k">📸 관광명소 사진</p>' +
+      photoBlock +
+      (spot
+        ? '<p class="di-spot">대표 명소 <b>' + esc(spot) + "</b>" + (food ? " · 먹을 것 " + esc(food) : "") + "</p>"
+        : '<p class="di-spot">대표 명소 사진은 아래 버튼에서 바로 볼 수 있어요.</p>') +
+      (why ? '<p class="di-why">' + esc(why) + "</p>" : "") +
+      '<div class="di-btns">' +
+      '<a class="mini sky" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 명소 사진 더 보기</a>' +
+      (spot ? '<a class="mini" href="' + esc(U.nmap(spot)) + '" target="_blank" rel="noopener noreferrer">🧭 명소 위치</a>' : "") +
+      "</div>" +
+      "</div>" +
+
+      '<div class="di-sec">' +
+      '<p class="di-k">🎬 관련 여행 유튜브</p>' +
+      '<div class="di-yt">' +
+      ytCards
+        .map(function (c) {
+          return '<a href="' + esc(ytSearch(c[2])) + '" target="_blank" rel="noopener noreferrer"><i>' + c[0] + "</i><b>" + esc(c[1]) +
+            "</b><span>\u201c" + esc(c[2]) + "\u201d 검색</span></a>";
+        })
+        .join("") +
+      "</div>" +
+      '<p class="di-note">유튜브에서 바로 검색한 결과로 넘어가요. 가장 위에 나오는 영상부터 보면 돼요.</p>' +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderPlanInfo() {
+    const box = $("#destInfoPlan");
+    if (!box) return;
+    box.innerHTML = S.dest ? destInfoHTML(S.dest, true) : "";
+  }
 
   // 가까운 기차역 후보
   const STATIONS = [
