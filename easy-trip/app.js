@@ -2497,61 +2497,113 @@
 
   // 경유지·출발지 후보. la·ln은 시청·터미널 기준 어림 좌표, spot·food는 대표적인 것만 적었다.
   const PLACES = {
-    광양: { la: 34.9406, ln: 127.6959, reg: "jeonnam", spot: "광양 불고기거리 · 매화마을", food: "광양 불고기" },
-    순천: { la: 34.9506, ln: 127.4874, reg: "jeonnam", spot: "순천만국가정원 · 낙안읍성", food: "짱뚱어탕 · 꼬막정식" },
-    여수: { la: 34.7604, ln: 127.6622, reg: "jeonnam", spot: "오동도 · 돌산 케이블카", food: "돌산 갓김치 · 서대회" },
-    광주: { la: 35.1595, ln: 126.8526, reg: "jeonnam", spot: "무등산 · 국립아시아문화전당", food: "송정 떡갈비 · 상추튀김" },
-    곡성: { la: 35.2817, ln: 127.2919, reg: "jeonnam", spot: "섬진강 기차마을", food: "참게탕 · 토란국" },
-    구례: { la: 35.2025, ln: 127.4628, reg: "jeonnam", spot: "지리산 화엄사 · 천은사", food: "산채비빔밥" },
-    목포: { la: 34.8118, ln: 126.3922, reg: "jeonnam", spot: "유달산 · 목포 해상케이블카", food: "세발낙지 · 홍어삼합" },
-    강진: { la: 34.6421, ln: 126.7673, reg: "jeonnam", spot: "다산초당 · 백련사", food: "강진 한정식 · 전복돌솥밥" },
-    해남: { la: 34.5735, ln: 126.5988, reg: "jeonnam", spot: "땅끝마을 · 두륜산", food: "땅끝 전복 · 고구마" },
-    완도: { la: 34.311, ln: 126.755, reg: "jeonnam", spot: "완도수목원 · 청해진 유적", food: "완도 전복" },
-    고흥: { la: 34.6112, ln: 127.2849, reg: "jeonnam", spot: "나로우주센터 · 소록도", food: "고흥 유자 · 전어" },
-    보성: { la: 34.7715, ln: 127.08, reg: "jeonnam", spot: "보성 녹차밭 · 율포해수욕장", food: "녹차 음식" },
-    장흥: { la: 34.6816, ln: 126.907, reg: "jeonnam", spot: "정남진 편백숲 · 천관산", food: "장흥 삼합 · 표고버섯" },
-    남해: { la: 34.8376, ln: 127.8925, reg: "gyeongnam", spot: "독일마을 · 보리암", food: "멸치쌈밥 · 마늘" },
-    하동: { la: 35.0675, ln: 127.7513, reg: "gyeongnam", spot: "화개장터 · 쌍계사", food: "재첩국 · 녹차" },
-    진주: { la: 35.1802, ln: 128.1076, reg: "gyeongnam", spot: "진주성 · 촉석루", food: "진주냉면 · 육회비빔밥" },
-    사천: { la: 35.0038, ln: 128.0646, reg: "gyeongnam", spot: "삼천포대교 · 각산전망대", food: "삼천포 멸치회 · 멸치국수" },
-    통영: { la: 34.8544, ln: 128.4331, reg: "gyeongnam", spot: "동피랑 · 통영 케이블카", food: "충무김밥 · 굴찜" },
-    거제: { la: 34.8806, ln: 128.6211, reg: "gyeongnam", spot: "바람의언덕 · 외도", food: "대게 · 멍게" },
-    김해: { la: 35.2342, ln: 128.8894, reg: "gyeongnam", spot: "가야테마파크 · 봉하마을", food: "돼지국밥" },
-    부산: { la: 35.1796, ln: 129.0756, reg: "gyeongnam", spot: "해운대 · 감천문화마을", food: "돼지국밥 · 밀면" },
-    울산: { la: 35.5384, ln: 129.3114, reg: "gyeongnam", spot: "태화강 국가정원 · 간절곶", food: "언양 불고기" },
-    창원: { la: 35.228, ln: 128.6811, reg: "gyeongnam", spot: "마산만 · 로봇랜드", food: "마산 아구찜" },
-    밀양: { la: 35.5038, ln: 128.7466, reg: "gyeongnam", spot: "영남루 · 얼음골", food: "밀양 사과 · 돼지국밥" },
-    거창: { la: 35.6866, ln: 127.91, reg: "gyeongnam", spot: "수승대 · 월성계곡", food: "거창 사과 · 산채정식" },
-    대구: { la: 35.8714, ln: 128.6014, reg: "daegu", spot: "서문시장 · 수성못", food: "막창 · 납작만두" },
-    경주: { la: 35.8562, ln: 129.2247, reg: "daegu", spot: "첨성대 · 불국사", food: "황리단길 간식 · 경주빵" },
-    포항: { la: 36.019, ln: 129.3435, reg: "daegu", spot: "호미곶 · 스페이스워크", food: "죽도시장 물회 · 과메기" },
-    안동: { la: 36.5684, ln: 128.7294, reg: "daegu", spot: "하회마을 · 도산서원", food: "안동찜닭 · 간고등어" },
-    영덕: { la: 36.415, ln: 129.3657, reg: "daegu", spot: "강구항 · 블루로드", food: "대게 · 물회" },
-    울진: { la: 36.9931, ln: 129.4004, reg: "daegu", spot: "불영사 · 왕피천", food: "붉은대게" },
-    김천: { la: 36.1399, ln: 128.1136, reg: "daegu", spot: "직지사 · 부항댐", food: "김천 포도 · 한우" },
-    대전: { la: 36.3504, ln: 127.3845, reg: "chung", spot: "한밭수목원 · 대청호", food: "성심당 튀김소보로 · 칼국수" },
-    청주: { la: 36.6424, ln: 127.489, reg: "chung", spot: "청남대 · 상당산성", food: "청주 식당가" },
-    세종: { la: 36.48, ln: 127.289, reg: "chung", spot: "세종호수공원 · 국립박물관단지", food: "세종 식당가" },
-    제천: { la: 37.1326, ln: 128.191, reg: "chung", spot: "청풍호 · 의림지", food: "청풍호 매운탕 · 약채락" },
-    단양: { la: 36.9845, ln: 128.3656, reg: "chung", spot: "도담삼봉 · 고수동굴", food: "마늘떡갈비" },
-    충주: { la: 36.991, ln: 127.9259, reg: "chung", spot: "충주호 · 중앙탑", food: "충주 사과 · 식당가" },
-    서울: { la: 37.5665, ln: 126.978, reg: "seoul", spot: "경복궁 · 남산", food: "광장시장 빈대떡" },
-    인천: { la: 37.4563, ln: 126.7052, reg: "seoul", spot: "월미도 · 송도", food: "인천 짜장면 · 칼국수" },
-    수원: { la: 37.2636, ln: 127.0286, reg: "seoul", spot: "수원화성 · 행리단길", food: "수원 왕갈비 · 통닭" },
-    춘천: { la: 37.8813, ln: 127.7298, reg: "gangwon", spot: "소양강스카이워크 · 남이섬", food: "닭갈비 · 막국수" },
-    횡성: { la: 37.4917, ln: 127.9847, reg: "gangwon", spot: "횡성호 · 청태산", food: "횡성 한우" },
-    평창: { la: 37.3705, ln: 128.3903, reg: "gangwon", spot: "월정사 · 대관령 양떼목장", food: "평창 한우 · 감자" },
-    정선: { la: 37.3806, ln: 128.6609, reg: "gangwon", spot: "아우라지 · 정선 레일바이크", food: "곤드레밥" },
-    영월: { la: 37.1836, ln: 128.4617, reg: "gangwon", spot: "청령포 · 선돌", food: "영월 식당가" },
-    강릉: { la: 37.7519, ln: 128.8761, reg: "gangwon", spot: "경포대 · 안목해변", food: "초당순두부 · 강릉 커피" },
-    양양: { la: 38.0755, ln: 128.619, reg: "gangwon", spot: "낙산사 · 오산리", food: "양양 송이 · 물회" },
-    속초: { la: 38.207, ln: 128.5918, reg: "gangwon", spot: "설악산 · 아바이마을", food: "아바이순대 · 닭강정" },
-    전주: { la: 35.8242, ln: 127.148, reg: "jeonbuk", spot: "한옥마을 · 경기전", food: "비빔밥 · 콩나물국밥" },
-    남원: { la: 35.4164, ln: 127.3905, reg: "jeonbuk", spot: "광한루 · 춘향테마파크", food: "추어탕" },
-    군산: { la: 35.9677, ln: 126.7368, reg: "jeonbuk", spot: "근대역사박물관 · 은파호수공원", food: "군산 빵 · 짬뽕" },
-    익산: { la: 35.9483, ln: 126.9576, reg: "jeonbuk", spot: "미륵사지 · 보석박물관", food: "익산 식당가" },
+    광양: { la: 34.9406, ln: 127.6959, reg: "jeonnam", spot: "광양 불고기거리", why: "얇게 썬 소고기를 숯불에 바로 구워 먹는 고장이에요. 봄에는 매화마을도 예뻐요.", stay: "약 1시간", food: "광양불고기거리 · 불고기", fq: "광양 불고기거리" },
+    순천: { la: 34.9506, ln: 127.4874, reg: "jeonnam", spot: "순천만국가정원", why: "갈대밭과 물길을 따라 걷는 큰 정원이에요. 사진 찍기 좋아요.", stay: "약 1시간 30분", food: "순천 웃장 · 국밥·꼬막정식", fq: "순천 웃장" },
+    여수: { la: 34.7604, ln: 127.6622, reg: "jeonnam", spot: "오동도", why: "배를 안 타고 다리로 걸어 들어가는 섬이에요. 동백나무 숲길이 좋아요.", stay: "약 1시간", food: "교동시장 · 서대회·갓김치", fq: "여수 교동시장" },
+    광주: { la: 35.1595, ln: 126.8526, reg: "jeonnam", spot: "무등산", why: "도시 바로 옆에 큰 산이 있어요. 케이블카를 타면 광주가 한눈에 보여요.", stay: "약 1시간 30분", food: "송정떡갈비거리 · 떡갈비", fq: "광주 송정 떡갈비" },
+    곡성: { la: 35.2817, ln: 127.2919, reg: "jeonnam", spot: "섬진강 기차마을", why: "기차를 타고 강을 따라 달리는 곳이에요. 아이와 함께 가기 좋아요.", stay: "약 1시간", food: "새수궁가든 · 참게탕·은어튀김", fq: "곡성 새수궁가든" },
+    구례: { la: 35.2025, ln: 127.4628, reg: "jeonnam", spot: "화엄사", why: "지리산 아래 큰 절이에요. 각황전과 계단식 돌탑이 유명해요.", stay: "약 1시간 30분", food: "산채비빔밥 (지도에서 찾기)", fq: "구례 산채비빔밥" },
+    목포: { la: 34.8118, ln: 126.3922, reg: "jeonnam", spot: "유달산", why: "산에 올라가면 바다와 목포 시내가 다 보여요. 노을이 예뻐요.", stay: "약 1시간", food: "목포 종합수산시장 · 세발낙지·홍어", fq: "목포 종합수산시장" },
+    강진: { la: 34.6421, ln: 126.7673, reg: "jeonnam", spot: "다산초당", why: "옛 선비가 책을 쓰던 작은 초당이에요. 숲길이 조용해요.", stay: "약 1시간", food: "강진 한정식 · 전복돌솥밥", fq: "강진 한정식" },
+    해남: { la: 34.5735, ln: 126.5988, reg: "jeonnam", spot: "대흥사", why: "두륜산 기슭의 큰 절이에요. 올라가는 숲길이 시원해요.", stay: "약 1시간 30분", food: "해남 대표 음식: 전복·고구마", fq: "해남 전복 맛집" },
+    완도: { la: 34.311, ln: 126.755, reg: "jeonnam", spot: "완도수목원", why: "난대림이 우거진 큰 수목원이에요. 산책로가 평평해요.", stay: "약 1시간", food: "완도 대표 음식: 전복", fq: "완도 전복 맛집" },
+    고흥: { la: 34.6112, ln: 127.2849, reg: "jeonnam", spot: "나로우주센터", why: "우리나라 우주발사체를 만드는 곳이에요. 전망대에서 멀리 보여요.", stay: "약 40분", food: "고흥 대표 음식: 유자·전어", fq: "고흥 전어 맛집" },
+    보성: { la: 34.7715, ln: 127.08, reg: "jeonnam", spot: "보성 녹차밭", why: "차밭이 계단처럼 이어져요. 초록 물결이 장관이에요.", stay: "약 1시간", food: "보성 대표 음식: 녹차 음식", fq: "보성 녹차 맛집" },
+    장흥: { la: 34.6816, ln: 126.907, reg: "jeonnam", spot: "정남진 편백숲", why: "편백나무 사이로 길이 나 있어요. 숲 냄새만 맡아도 쉬는 기분이에요.", stay: "약 40분", food: "장흥 대표 음식: 삼합·표고버섯", fq: "장흥 삼합 맛집" },
+    남해: { la: 34.8376, ln: 127.8925, reg: "gyeongnam", spot: "보리암", why: "산 위 바위 절이에요. 내려다보는 바다가 그림 같아요.", stay: "약 1시간 30분", food: "배가네멸치쌈밥 · 멸치쌈밥", fq: "남해 배가네멸치쌈밥" },
+    하동: { la: 35.0675, ln: 127.7513, reg: "gyeongnam", spot: "화개장터", why: "섬진강 옆 옛 장터예요. 십리벚꽃길이 봄에 유명해요.", stay: "약 40분", food: "화개장터 · 재첩국·녹차전병", fq: "하동 화개장터" },
+    진주: { la: 35.1802, ln: 128.1076, reg: "gyeongnam", spot: "진주성", why: "남강 위 절벽에 세운 성이에요. 성벽을 따라 걸으면 강이 보여요.", stay: "약 1시간", food: "진주 중앙시장 · 진주비빔밥", fq: "진주 중앙시장" },
+    사천: { la: 35.0038, ln: 128.0646, reg: "gyeongnam", spot: "삼천포대교", why: "바다 위로 길게 놓인 다리예요. 옆 전망대에서 사진 찍기 좋아요.", stay: "약 30분", food: "삼천포 용궁수산시장 · 멸치회", fq: "삼천포 용궁수산시장" },
+    통영: { la: 34.8544, ln: 128.4331, reg: "gyeongnam", spot: "동피랑 벽화마을", why: "언덕 골목 담벼락에 그림이 가득해요. 바다도 같이 보여요.", stay: "약 1시간", food: "통영 중앙시장 · 충무김밥·굴", fq: "통영 중앙시장" },
+    거제: { la: 34.8806, ln: 128.6211, reg: "gyeongnam", spot: "바람의언덕", why: "언덕 위 풍차와 바다가 한 장면에 담겨요.", stay: "약 30분", food: "거제 대표 음식: 대게", fq: "거제 대게 맛집" },
+    김해: { la: 35.2342, ln: 128.8894, reg: "gyeongnam", spot: "대성동고분군", why: "옛 가야 사람들의 무덤이 잔디 언덕으로 남아 있어요.", stay: "약 40분", food: "김해 대표 음식: 돼지국밥", fq: "김해 돼지국밥 맛집" },
+    부산: { la: 35.1796, ln: 129.0756, reg: "gyeongnam", spot: "감천문화마을", why: "산비탈에 색색 집이 모여 있어요. 골목마다 사진이 나와요.", stay: "약 1시간 30분", food: "자갈치시장 · 회·해산물", fq: "부산 자갈치시장" },
+    울산: { la: 35.5384, ln: 129.3114, reg: "gyeongnam", spot: "태화강 십리대숲", why: "강 옆에 대나무숲 길이 길게 이어져요. 여름에도 시원해요.", stay: "약 40분", food: "울산 대표 음식: 언양불고기", fq: "울산 언양불고기" },
+    창원: { la: 35.228, ln: 128.6811, reg: "gyeongnam", spot: "마산어시장", why: "큰 수산시장이에요. 바로 옆에 아구찜 골목이 있어요.", stay: "약 1시간", food: "마산어시장 · 아구찜", fq: "마산어시장" },
+    밀양: { la: 35.5038, ln: 128.7466, reg: "gyeongnam", spot: "영남루", why: "강가 바위 위에 세운 누각이에요. 마당에서 강이 내려다보여요.", stay: "약 40분", food: "밀양 대표 음식: 돼지국밥", fq: "밀양 돼지국밥 맛집" },
+    거창: { la: 35.6866, ln: 127.91, reg: "gyeongnam", spot: "수승대", why: "돌다리와 계곡이 있는 옛 정원이에요. 물소리가 시원해요.", stay: "약 1시간", food: "거창 대표 음식: 산채정식", fq: "거창 산채정식" },
+    대구: { la: 35.8714, ln: 128.6014, reg: "daegu", spot: "서문시장", why: "큰 시장이에요. 저녁엔 불빛이 켜져 먹거리가 가득해요.", stay: "약 1시간", food: "서문시장 · 납작만두·막창", fq: "대구 서문시장" },
+    경주: { la: 35.8562, ln: 129.2247, reg: "daegu", spot: "첨성대", why: "천 년 전에 별을 보던 돌탑이에요. 밤에 불이 켜지면 더 예뻐요.", stay: "약 40분", food: "황리단길 · 경주빵·간식", fq: "경주 황리단길" },
+    포항: { la: 36.019, ln: 129.3435, reg: "daegu", spot: "호미곶", why: "우리 땅 끝에서 해가 뜨는 곳이에요. 커다란 손 조형물이 있어요.", stay: "약 40분", food: "죽도시장 · 물회·과메기", fq: "포항 죽도시장" },
+    안동: { la: 36.5684, ln: 128.7294, reg: "daegu", spot: "하회마을", why: "강이 마을을 감싸 도는 옛 마을이에요. 기와집 길이 그대로 남았어요.", stay: "약 2시간", food: "안동 구시장 · 찜닭", fq: "안동 구시장" },
+    영덕: { la: 36.415, ln: 129.3657, reg: "daegu", spot: "강구항", why: "바로 옆에서 대게를 삶아 줘요. 항구 풍경도 좋아요.", stay: "약 1시간", food: "강구항 대게거리 · 대게", fq: "영덕 강구항 대게거리" },
+    울진: { la: 36.9931, ln: 129.4004, reg: "daegu", spot: "불영사", why: "계곡 안쪽 조용한 절이에요. 오는 길에 왕피천이 이어져요.", stay: "약 1시간", food: "후포항 · 붉은대게", fq: "울진 후포항" },
+    김천: { la: 36.1399, ln: 128.1136, reg: "daegu", spot: "직지사", why: "산으로 들어가는 길에 있는 오래된 절이에요.", stay: "약 1시간", food: "김천 대표 음식: 포도·한우", fq: "김천 한우 맛집" },
+    대전: { la: 36.3504, ln: 127.3845, reg: "chung", spot: "한밭수목원", why: "도시 한가운데 큰 나무동산이에요. 공짜로 걷기 좋아요.", stay: "약 1시간", food: "성심당 본점 · 튀김소보로", fq: "대전 성심당 본점" },
+    청주: { la: 36.6424, ln: 127.489, reg: "chung", spot: "청남대", why: "옛 대통령 별장이에요. 큰 호수를 바라보는 길이 좋아요.", stay: "약 1시간 30분", food: "청주 육거리종합시장 · 식당가", fq: "청주 육거리종합시장" },
+    세종: { la: 36.48, ln: 127.289, reg: "chung", spot: "세종호수공원", why: "물 위로 산책로가 이어져요. 저녁엔 음악분수가 켜져요.", stay: "약 40분", food: "세종 대표 음식: 한우·전통시장", fq: "세종 전통시장" },
+    제천: { la: 37.1326, ln: 128.191, reg: "chung", spot: "의림지", why: "아주 오래된 저수지예요. 물 위 정자와 산책길이 좋아요.", stay: "약 1시간", food: "제천 대표 음식: 약채락", fq: "제천 약채락" },
+    단양: { la: 36.9845, ln: 128.3656, reg: "chung", spot: "도담삼봉", why: "강 한가운데 돌봉우리가 우뚝 서 있어요. 배로 가까이 갈 수 있어요.", stay: "약 40분", food: "단양 구경시장 · 마늘떡갈비", fq: "단양 구경시장" },
+    충주: { la: 36.991, ln: 127.9259, reg: "chung", spot: "중앙탑", why: "우리나라에서 가장 오래된 탑이에요. 탑평리 들판이 탁 트여요.", stay: "약 30분", food: "충주 대표 음식: 사과·사과한과", fq: "충주 맛집" },
+    서울: { la: 37.5665, ln: 126.978, reg: "seoul", spot: "경복궁", why: "조선의 임금이 살던 궁이에요. 근처에서 한복을 빌려 입을 수 있어요.", stay: "약 2시간", food: "광장시장 · 빈대떡", fq: "서울 광장시장" },
+    인천: { la: 37.4563, ln: 126.7052, reg: "seoul", spot: "월미도", why: "바다 옆 놀이공원과 산책길이 이어져요. 바이킹이 유명해요.", stay: "약 1시간", food: "인천 차이나타운 · 짜장면", fq: "인천 차이나타운" },
+    수원: { la: 37.2636, ln: 127.0286, reg: "seoul", spot: "수원화성", why: "성이 도시를 한 바퀴 둘러싸요. 성곽 길을 따라 걸어요.", stay: "약 1시간 30분", food: "수원 통닭거리 · 진미통닭", fq: "수원 통닭거리" },
+    춘천: { la: 37.8813, ln: 127.7298, reg: "gangwon", spot: "소양강스카이워크", why: "강 위로 유리바닥이 이어져요. 발밑으로 강물이 보여요.", stay: "약 30분", food: "춘천 명동 닭갈비골목 · 닭갈비", fq: "춘천 명동 닭갈비골목" },
+    횡성: { la: 37.4917, ln: 127.9847, reg: "gangwon", spot: "횡성호", why: "산 사이로 길게 이어진 호수예요. 드라이브하기 좋아요.", stay: "약 30분", food: "횡성 대표 음식: 한우", fq: "횡성 한우 맛집" },
+    평창: { la: 37.3705, ln: 128.3903, reg: "gangwon", spot: "월정사", why: "오대산 숲길 끝의 절이에요. 전나무길이 아주 길어요.", stay: "약 1시간 30분", food: "대관령 한우 · 한우구이", fq: "평창 대관령 한우" },
+    정선: { la: 37.3806, ln: 128.6609, reg: "gangwon", spot: "정선 아우라지", why: "두 물줄기가 만나는 곳이에요. 레일바이크 타러 많이 와요.", stay: "약 1시간", food: "정선 아리랑시장 · 곤드레밥", fq: "정선 아리랑시장" },
+    영월: { la: 37.1836, ln: 128.4617, reg: "gangwon", spot: "청령포", why: "강이 삼면을 감싸는 모래섬이에요. 배로 들어가요.", stay: "약 1시간", food: "영월 대표 음식: 곤드레밥", fq: "영월 곤드레밥 맛집" },
+    강릉: { la: 37.7519, ln: 128.8761, reg: "gangwon", spot: "경포대", why: "바다와 호수가 나란히 있어요. 해돋이 보러 많이 와요.", stay: "약 1시간", food: "동화가든 · 짬뽕순두부", fq: "강릉 동화가든" },
+    양양: { la: 38.0755, ln: 128.619, reg: "gangwon", spot: "낙산사", why: "바다 바로 옆 절이에요. 홍련암 바위틈으로 바다가 보여요.", stay: "약 1시간 30분", food: "양양 대표 음식: 송이·물회", fq: "양양 물회 맛집" },
+    속초: { la: 38.207, ln: 128.5918, reg: "gangwon", spot: "설악산", why: "큰 산과 바다가 가까워요. 케이블카로 높은 곳까지 가요.", stay: "약 2시간", food: "속초 중앙시장 · 닭강정", fq: "속초 중앙시장" },
+    전주: { la: 35.8242, ln: 127.148, reg: "jeonbuk", spot: "전주 한옥마을", why: "기와집 골목이 그대로 남았어요. 한복을 입으면 사진이 잘 나와요.", stay: "약 2시간", food: "삼백집 본점 · 콩나물국밥", fq: "전주 삼백집 본점" },
+    남원: { la: 35.4164, ln: 127.3905, reg: "jeonbuk", spot: "광한루원", why: "연못 위에 정자가 떠 있는 옛 정원이에요.", stay: "약 1시간", food: "남원 대표 음식: 추어탕", fq: "남원 추어탕 맛집" },
+    군산: { la: 35.9677, ln: 126.7368, reg: "jeonbuk", spot: "근대역사박물관", why: "옛 건물이 그대로 남아 있어요. 골목 구경이 재미있어요.", stay: "약 1시간", food: "이성당 · 단팥빵", fq: "군산 이성당" },
+    익산: { la: 35.9483, ln: 126.9576, reg: "jeonbuk", spot: "미륵사지", why: "아주 큰 옛 절터예요. 오래된 돌탑이 서 있어요.", stay: "약 1시간", food: "익산 대표 음식: 한정식", fq: "익산 맛집" },
   };
 
+  // 경유지 사진: 위키미디어 커먼즈(자유 이용)에서 받아 assets/places/에 저장
+  const PHOTO = {
+    순천: { img: "assets/places/suncheon.jpg", credit: "Jjw / CC BY-SA 4.0" },
+    여수: { img: "assets/places/yeosu.jpg", credit: "Garam / Attribution" },
+    광주: { img: "assets/places/gwangju.jpg", credit: "Kgw1226 / CC BY-SA 4.0" },
+    곡성: { img: "assets/places/gokseong.jpg", credit: "No machine-readable author provided. Integral as" },
+    구례: { img: "assets/places/gurye.jpg", credit: "by eimoberg / CC BY 2.0" },
+    목포: { img: "assets/places/mokpo.jpg", credit: "myself (User:Piotrus) This photo was taken with " },
+    강진: { img: "assets/places/gangjin.jpg", credit: "Acacemy of Korean Studies, Kim Yeon-sam / KOGL T" },
+    해남: { img: "assets/places/haenam.jpg", credit: "steve46814 / CC BY-SA 3.0" },
+    완도: { img: "assets/places/wando.jpg", credit: "완도군청 / CC BY-SA 2.0 kr" },
+    보성: { img: "assets/places/boseong.jpg", credit: "Jakob Reichmann / CC BY-SA 3.0" },
+    남해: { img: "assets/places/namhae.jpg", credit: "Roadgo / CC BY-SA 3.0" },
+    하동: { img: "assets/places/hadong.jpg", credit: "myself (User:Piotrus) / CC BY-SA 3.0" },
+    진주: { img: "assets/places/jinju.jpg", credit: "Knag Byeong Kee / CC BY 3.0" },
+    사천: { img: "assets/places/sacheon.jpg", credit: "영철 이 from 광주 광역시 / CC BY-SA 2.0" },
+    통영: { img: "assets/places/tongyeong.jpg", credit: "Asfreeas at Korean Wikipedia / CC BY-SA 3.0" },
+    거제: { img: "assets/places/geoje.jpg", credit: "Paul Evans - User: (WT-shared) Snave at wts wiki" },
+    김해: { img: "assets/places/gimhae.jpg", credit: "HappyMidnight / CC BY-SA 4.0" },
+    부산: { img: "assets/places/busan.jpg", credit: "RonanHoogmoed / CC BY-SA 4.0" },
+    울산: { img: "assets/places/ulsan.jpg", credit: "Mobius6 / CC BY-SA 4.0" },
+    밀양: { img: "assets/places/miryang.jpg", credit: "統監府 / Public domain" },
+    대구: { img: "assets/places/daegu.jpg", credit: "대구광역시 / CC BY-SA 4.0" },
+    경주: { img: "assets/places/gyeongju.jpg", credit: "Zsinj / CC BY-SA 4.0" },
+    포항: { img: "assets/places/pohang.jpg", credit: "Mobius6 / CC BY 4.0" },
+    안동: { img: "assets/places/andong.jpg", credit: "De-Shao Liu (Terry850324) / CC BY-SA 4.0" },
+    영덕: { img: "assets/places/yeongdeok.jpg", credit: "Korea Tourism Organization, Lee Bumsu / KOGL Typ" },
+    울진: { img: "assets/places/uljin.jpg", credit: "Public domain" },
+    김천: { img: "assets/places/gimcheon.jpg", credit: "hyolee2 / CC BY-SA 4.0" },
+    대전: { img: "assets/places/daejeon.jpg", credit: "Ryuch / CC BY-SA 4.0" },
+    청주: { img: "assets/places/cheongju.jpg", credit: "travel oriented / CC BY-SA 2.0" },
+    세종: { img: "assets/places/sejong.jpg", credit: "*Youngjin / CC BY-SA 3.0" },
+    제천: { img: "assets/places/jecheon.jpg", credit: "Republic of Korea from Seoul, Republic of Korea " },
+    단양: { img: "assets/places/danyang.jpg", credit: "Ken Eckert / CC BY-SA 4.0" },
+    충주: { img: "assets/places/chungju.jpg", credit: "Ashy Minivet / CC0" },
+    서울: { img: "assets/places/seoul.jpg", credit: "Basile Morin / CC BY-SA 4.0" },
+    인천: { img: "assets/places/incheon.jpg", credit: "Mobius6 / CC BY-SA 4.0" },
+    수원: { img: "assets/places/suwon.jpg", credit: "Bernard Gagnon / CC0" },
+    평창: { img: "assets/places/pyeongchang.jpg", credit: "Steve46814 / CC BY-SA 3.0" },
+    영월: { img: "assets/places/yeongwol.jpg", credit: "Naturehead / CC BY-SA 3.0" },
+    강릉: { img: "assets/places/gangneung.jpg", credit: "Scroozle / CC BY-SA 3.0" },
+    양양: { img: "assets/places/yangyang.jpg", credit: "Bernard Gagnon / CC0" },
+    속초: { img: "assets/places/sokcho.jpg", credit: "Taewangkorea / CC BY-SA 4.0" },
+    전주: { img: "assets/places/jeonju.jpg", credit: "Bernard Gagnon / CC0" },
+    남원: { img: "assets/places/namwon.jpg", credit: "The original uploader was Shamus7792003 at Engli" },
+    군산: { img: "assets/places/gunsan.jpg", credit: "Dquai / CC BY-SA 4.0" },
+    익산: { img: "assets/places/iksan.jpg", credit: "Republic of Korea from Seoul, Republic of Korea " },
+  };
+  // 사진이 있는 곳만 PLACES에 붙인다 (없으면 카드에 사진 없이 글만 나온다)
+  Object.keys(PHOTO).forEach(function (k) {
+    if (PLACES[k]) Object.assign(PLACES[k], PHOTO[k]);
+  });
   const ORIGINS = [
     { name: "광양·순천", reg: "jeonnam", la: 34.9406, ln: 127.6959 },
     { name: "서울", reg: "seoul", la: 37.5665, ln: 126.978 },
@@ -2620,14 +2672,14 @@
     TAE: [35.8943, 128.6589],
   };
   const AIRSIDE = {
-    RSU: { spot: "여수 오동도 · 돌산대교", food: "여수 서대회 · 갓김치" },
-    KWJ: { spot: "광주 무등산 · 광주호", food: "광주 송정 떡갈비" },
-    MWX: { spot: "무안 회산백련지 · 톱머리해변", food: "무안 낙지" },
-    PUS: { spot: "김해 가야테마파크 · 봉하마을", food: "김해 돼지국밥" },
-    ICN: { spot: "을왕리해수욕장 · 영종도", food: "인천 짜장면 · 칼국수" },
-    GMP: { spot: "행주산성 · 김포평야", food: "공항 식당가" },
-    CJJ: { spot: "청남대 · 상당산성", food: "청주 식당가" },
-    TAE: { spot: "팔공산 · 동촌유원지", food: "대구 막창" },
+    RSU: { spot: "여수 오동도", why: "공항에서 차로 30분이면 바다예요. 시간이 남으면 돌산대교를 지나 오동도까지 다녀오세요.", stay: "약 1시간", food: "교동시장 · 서대회·갓김치", fq: "여수 교동시장" },
+    KWJ: { spot: "무등산", why: "공항에서 가까워요. 케이블카를 타면 광주가 한눈에 보여요.", stay: "약 1시간 30분", food: "송정떡갈비거리 · 떡갈비", fq: "광주 송정 떡갈비" },
+    MWX: { spot: "회산백련지", why: "여름에 연꽃이 가득 피는 큰 연못이에요. 겨울엔 조용해요.", stay: "약 40분", food: "무안 대표 음식: 낙지", fq: "무안 낙지 맛집" },
+    PUS: { spot: "가야테마파크", why: "공항에서 차로 20분이에요. 아이와 함께면 좋아요.", stay: "약 1시간 30분", food: "김해 대표 음식: 돼지국밥", fq: "김해 돼지국밥 맛집" },
+    ICN: { spot: "을왕리해수욕장", why: "공항에서 차로 20분이면 바다예요. 비행기 3시간 전에 출발하면 다녀올 수 있어요.", stay: "약 1시간", food: "인천 차이나타운 · 짜장면", fq: "인천 차이나타운" },
+    GMP: { spot: "행주산성", why: "공항 옆 강가의 옛 성이에요. 올라가면 한강이 보여요.", stay: "약 40분", food: "김포 대표 음식: 칼국수", fq: "김포 칼국수 맛집" },
+    CJJ: { spot: "청남대", why: "옛 대통령 별장이에요. 큰 호수를 바라보는 길이 좋아요.", stay: "약 1시간 30분", food: "청주 육거리종합시장 · 식당가", fq: "청주 육거리종합시장" },
+    TAE: { spot: "팔공산", why: "공항에서 차로 40분이에요. 케이블카로 올라가면 대구가 보여요.", stay: "약 2시간", food: "서문시장 · 납작만두", fq: "대구 서문시장" },
   };
   const DEST_STATION = { 부산: "부산역", 여수: "여수엑스포역", 강릉: "강릉역" };
 
@@ -3182,119 +3234,77 @@
   }
 
   /* ------------------------------------- 탭 4 · 가는 길 · 오는 길 */
-  function stopNav(st) {
+  function placeNav(q) {
+    if (!q) return "";
     return (
-      '<a class="lnk" href="' + esc(U.nmap(st.name)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-      '<a class="lnk" href="' + esc(U.kakao(st.name)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-      '<a class="lnk" href="' + esc(U.tmap(st.name)) + '">티맵</a>'
+      '<a class="lnk" href="' + esc(U.nmap(q)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
+      '<a class="lnk" href="' + esc(U.kakao(q)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
+      '<a class="lnk" href="' + esc(U.tmap(q)) + '">티맵</a>'
     );
   }
+  // 맛집 칸이 "상호 · 메뉴"면 상호로, "지역 대표 음식"이면 음식 이름으로 지도를 연다
+  function foodQuery(st) {
+    if (st.fq) return st.fq;
+    const f = String(st.food || "");
+    const head = f.split(" · ")[0].replace(/\s*\(지도에서 찾기\)\s*$/, "").trim();
+    if (head && /(시장|거리|골목|가든|본점|식당|당|집)$/.test(head)) return head;
+    return (st.name || "") + " " + head.replace(/^.*대표 음식:\s*/, "") + " 맛집";
+  }
+
   function stopHTML(st) {
+    const food = st.food || "";
     return (
       '<div class="stop">' +
-      '<div class="stop-top"><b>' + esc(st.name) + '</b><span class="stop-tag">들를 곳</span></div>' +
-      '<p class="stop-spot">' + esc(st.spot) + "</p>" +
-      (st.food ? '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(st.food) + "</p>" : "") +
-      '<div class="acts"><span class="cap">🧭 길안내</span>' + stopNav(st) + "</div></div>"
+      '<div class="stop-head">' +
+      (st.img
+        ? '<img class="stop-thumb" src="' + esc(st.img) + '" alt="' + esc(st.name + " " + (st.spot || "")) +
+          '" width="92" height="92" loading="lazy" decoding="async" />'
+        : '<span class="stop-thumb is-ph" aria-hidden="true">📍</span>') +
+      '<div class="stop-info">' +
+      '<div class="stop-top"><b>' + esc(st.name) + '</b><span class="stop-tag">' + esc(st.tag || st.spot || "들를 곳") + "</span></div>" +
+      (st.why ? '<p class="stop-why">' + esc(st.why) + "</p>" : "") +
+      (st.stay ? '<p class="stop-stay">🕒 ' + esc(st.stay) + " 머물러요</p>" : "") +
+      "</div></div>" +
+      (food ? '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(food) + "</p>" : "") +
+      (st.spot ? '<div class="acts"><span class="cap">명소</span>' + placeNav(st.spot) + "</div>" : "") +
+      (food ? '<div class="acts"><span class="cap">맛집</span>' + placeNav(foodQuery(st)) + "</div>" : "") +
+      (st.credit ? '<p class="stop-credit">사진 ' + esc(st.credit) + " · 위키미디어 공용</p>" : "") +
+      "</div>"
     );
   }
 
   function jejuRouteCard(t) {
     const o = originObj();
-    const m = S.mode || "car";
-    const air = nearestOracleAirport(o);
-    const side = air ? AIRSIDE[air.a.i] || { spot: "공항 근처", food: "공항 식당가" } : null;
     const ports = PORTS[o.reg] || PORTS.jeonnam;
-    let goBlock = "";
-    if (m === "plane" && air) {
-      goBlock =
-        '<h4 class="route-h">✈️ 가는 길 · ' + esc(air.a.nm) + "까지</h4>" +
-        '<div class="stop-list">' +
-        '<div class="stop"><div class="stop-top"><b>' + esc(air.a.nm) + "</b><span class=\"stop-tag\">출발 공항</span></div>" +
-        '<p class="stop-spot">' + esc(side.spot) + " — 공항 가는 길에 30분쯤 들러도 좋아요.</p>" +
-        (side.food ? '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(side.food) + "</p>" : "") +
-        '<div class="acts"><span class="cap">🧭 길안내</span>' +
-        '<a class="lnk" href="' + esc(U.nmap(o.name + " " + air.a.nm)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-        '<a class="lnk" href="' + esc(U.kakao(air.a.nm)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-        '<a class="lnk" href="' + esc(U.tmap(air.a.nm)) + '">티맵</a></div></div>' +
-        "</div>";
-    } else {
-      goBlock =
-        '<h4 class="route-h">⛴️ 가는 길 · 제주 가는 항구</h4>' +
-        '<div class="stop-list">' +
-        ports
-          .map(function (pt) {
-            return (
-              '<div class="stop"><div class="stop-top"><b>' + esc(pt.nm) + '</b><span class="stop-tag">항구</span></div>' +
-              '<p class="stop-spot">' + esc(o.name) + "에서 가까운 제주 가는 배 출발지예요. 차를 실으려면 예약이 꼭 필요해요.</p>" +
-              '<div class="acts"><span class="cap">🧭 길안내</span>' +
-              '<a class="lnk" href="' + esc(U.nmap(pt.nm)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-              '<a class="lnk" href="' + esc(U.kakao(pt.nm)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-              '<a class="lnk" href="' + esc(U.tmap(pt.nm)) + '">티맵</a></div></div>'
-            );
-          })
-          .join("") +
-        "</div>";
-    }
-    const backBlock =
-      '<h4 class="route-h">🏠 오는 길 · 제주공항 근처</h4>' +
-      '<div class="stop-list">' +
-      '<div class="stop"><div class="stop-top"><b>제주공항 근처</b><span class="stop-tag">들를 곳</span></div>' +
-      '<p class="stop-spot">렌터카를 반납하기 전에 동문시장·용두암을 한 번 돌면 1시간이면 충분해요.</p>' +
-      '<p class="stop-food"><span aria-hidden="true">🍽️</span> 고기국수 · 흑돼지</p>' +
-      '<div class="acts"><span class="cap">🧭 길안내</span>' +
-      '<a class="lnk" href="' + esc(U.nmap("제주공항 국내선")) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-      '<a class="lnk" href="' + esc(U.kakao("제주국제공항")) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-      '<a class="lnk" href="' + esc(U.tmap("제주국제공항")) + '">티맵</a></div></div>' +
-      "</div>";
+    const portStops = ports
+      .map(function (pt) {
+        return stopHTML({
+          name: pt.nm.replace(" 여객터미널", ""),
+          tag: "제주 가는 항구",
+          spot: pt.nm.replace(" 여객터미널", "") + " 여객터미널",
+          why: o.name + "에서 가까운 제주 가는 배 출발지예요. 차를 실으려면 미리 예약해야 해요.",
+          stay: "배 타기 전 40분",
+          food: "항구 근처 횟집 · 물회 (지도에서 찾기)",
+          fq: pt.nm.replace(" 여객터미널", "") + " 맛집",
+        });
+      })
+      .join("");
+    const backStop = stopHTML({
+      name: "제주공항",
+      tag: "오는 길",
+      spot: "동문시장",
+      why: "공항에서 차로 15분이에요. 렌터카를 반납하기 전에 한 번 돌면 딱 좋아요.",
+      stay: "약 1시간",
+      food: "올래국수 · 고기국수",
+      fq: "제주 올래국수",
+    });
     return (
       '<div class="card route-card">' +
       '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🛣️ 가는 길 · 오는 길 들를 곳</h2>' +
-      "<p>" + esc(o.name) + " → " + esc(S.dest) + " · " + esc(MODE_NM[m]) + " 기준이에요</p></div></div>" +
-      goBlock + backBlock +
-      '<p class="route-note">공항·항구는 사람이 많아요. 주말에는 30분 더 일찍 출발하세요.</p></div>'
-    );
-  }
-
-  function airRouteCard(t) {
-    const o = originObj();
-    const dep = depAP();
-    const xy = AIRXY[dep.i];
-    const km = xy && o.la ? Math.round(kmDist(o, { la: xy[0], ln: xy[1] }) * 1.25) : 0;
-    const side = AIRSIDE[dep.i] || { spot: "공항 근처", food: "공항 식당가" };
-    const da = destAP(t);
-    const destSide =
-      S.dest === "제주도"
-        ? { spot: "동문시장 · 용두암", food: "고기국수 · 흑돼지" }
-        : { spot: S.dest + " 공항 근처 시내", food: S.dest + " 대표 음식" };
-    const goStop =
-      '<div class="stop"><div class="stop-top"><b>' + esc(dep.nm) + '</b><span class="stop-tag">출발 공항</span></div>' +
-      '<p class="stop-spot">' + esc(side.spot) + " — 공항 가는 길에 30분쯤 들러도 좋아요." +
-      (km ? " " + esc(o.name) + "에서 차로 약 " + fmtDur(Math.round((km / 50) * 60 + 5)) + "이에요." : "") + "</p>" +
-      '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(side.food) + "</p>" +
-      '<div class="acts"><span class="cap">🧭 길안내</span>' +
-      '<a class="lnk" href="' + esc(U.nmap(o.name + " " + dep.nm)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-      '<a class="lnk" href="' + esc(U.kakao(dep.nm)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-      '<a class="lnk" href="' + esc(U.tmap(dep.nm)) + '">티맵</a></div></div>';
-    const backStop = da
-      ? '<div class="stop"><div class="stop-top"><b>' + esc(da.nm) + '</b><span class="stop-tag">도착 공항</span></div>' +
-        '<p class="stop-spot">' + esc(destSide.spot) + " — 집에 오는 날 비행기 2시간 전에 도착하면 한 번 돌 수 있어요.</p>" +
-        '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(destSide.food) + "</p>" +
-        '<div class="acts"><span class="cap">🧭 길안내</span>' +
-        '<a class="lnk" href="' + esc(U.nmap(da.nm)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-        '<a class="lnk" href="' + esc(U.kakao(da.nm)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-        '<a class="lnk" href="' + esc(U.tmap(da.nm)) + '">티맵</a></div></div>'
-      : "";
-    return (
-      '<div class="card route-card">' +
-      '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🛣️ 가는 길 · 오는 길 들를 곳</h2>' +
-      "<p>" + esc(o.name) + " → " + esc(S.dest) + " · ✈️ 비행기 기준이에요</p></div></div>" +
-      '<div class="route-sum"><span>✈️ ' + esc(dep.i) + (da ? " → " + esc(da.i) : "") + "</span>" +
-      (t.airTime ? "<span>⏱️ 비행 " + esc(t.airTime) + "</span>" : "") +
-      (km ? "<span>🚗 공항까지 약 " + km + "km</span>" : "") + "</div>" +
-      (backStop ? '<h4 class="route-h">🏠 오는 길 · ' + esc(da.nm) + " 근처</h4><div class=\"stop-list\">" + backStop + "</div>" : "") +
-      '<h4 class="route-h">✈️ 가는 길 · ' + esc(dep.nm) + "까지</h4><div class=\"stop-list\">" + goStop + "</div>" +
-      '<p class="route-note">공항은 사람이 많아요. 주말·연휴에는 30분 더 일찍 출발하세요.</p></div>'
+      "<p>" + esc(o.name) + " → " + esc(S.dest) + " · ⛴️ 배 기준이에요</p></div></div>" +
+      '<h4 class="route-h">⛴️ 가는 길 · 제주 가는 항구</h4><div class="stop-list">' + portStops + "</div>" +
+      '<h4 class="route-h">🏠 오는 길 · 제주공항 근처</h4><div class="stop-list">' + backStop + "</div>" +
+      '<p class="route-note">배는 하루 몇 번 없어요. 출발 한 시간 전에 항구에 도착하세요.</p></div>'
     );
   }
 

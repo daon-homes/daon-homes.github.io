@@ -3145,3 +3145,105 @@ body[data-tab="go"] .app-head {
   color: var(--muted);
   word-break: keep-all;
 }
+
+/* ---------- 경유지 카드 · 사진 + 안내 (v26) ---------- */
+
+.stop {
+  padding: 10px;
+}
+
+.stop-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stop-thumb {
+  flex: 0 0 92px;
+  width: 92px;
+  height: 92px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #eaf5ff, #f2fdfa);
+  border: 1px solid var(--line);
+}
+
+.stop-thumb.is-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  line-height: 1;
+  color: #9fc0d8;
+}
+
+.stop-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stop-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-bottom: 3px;
+}
+
+.stop-top b {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.stop-tag {
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: #eaf5ff;
+  color: #2b6f9e;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.stop-why {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.stop-stay {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #2b6f9e;
+}
+
+.stop .stop-food {
+  margin-top: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.stop .acts {
+  margin-top: 5px;
+}
+
+.stop .acts .cap {
+  min-width: 26px;
+}
+
+.stop-credit {
+  margin: 6px 0 0;
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: #a8bccf;
+  word-break: keep-all;
+}
