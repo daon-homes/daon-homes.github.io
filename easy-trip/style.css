@@ -6476,6 +6476,10 @@ body[data-tab="room"] .app-head {
     max-width: 100%;
     flex-wrap: wrap;
   }
+  /* 좀은 화면에서는 영문 태그라인을 잠시 접어 '내 여행·언어' 버튼이 한 줄에 들어가게 */
+  .brand-sub {
+    display: none;
+  }
   .lang-btn {
     padding: 5px 8px;
   }
