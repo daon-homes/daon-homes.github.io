@@ -1230,10 +1230,9 @@
       '<div class="rm-me">내 이름 <b>' + esc(nick || "이름 없음") + "</b>" +
       '<button type="button" data-act="rmSettings">바꾸기</button>' +
       '<span class="rm-sep" aria-hidden="true">·</span>' +
-      '<button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">🔄 다른 방 · ＋새 방</button>' +
-      '<span class="rm-sep" aria-hidden="true">·</span>' +
       '<button class="rm-quit' + (leaveArmed ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
       (leaveArmed ? "정말 나갈까요?" : "나가기") + "</button></div>" +
+      '<div class="rm-switch"><button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">🔄 다른 방 · ＋새 방</button></div>' +
       modeBadgeHTML(R) +
       "</div>"
     );

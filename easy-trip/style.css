@@ -2679,6 +2679,21 @@ body[data-tab="go"] .app-head {
   background: #f2fdf9;
 }
 
+.rm-switch {
+  margin-top: 8px;
+}
+
+.rm-rooms-btn {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f2fdf9;
+  border: 1px solid #cdefe4;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0d7a62;
+}
+
 .rm-me .rm-quit.is-armed {
   background: #e05a52;
   border-color: #e05a52;
