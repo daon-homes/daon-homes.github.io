@@ -1096,6 +1096,9 @@
     style: "휴양·힐링",
     airport: "",
     car: "self",
+    // 국내 출발지·이동수단 (기기에만 저장)
+    origin: { name: "광양·순천", reg: "jeonnam", src: "default" },
+    mode: "car",
     generated: false,
     bookings: {},
     packs: {},
@@ -1460,14 +1463,17 @@
   function stepHTML(t, s, i) {
     const ok = !!S.bookings[S.dest + "::" + i];
     const driver = !!s.mode && S.car === "driver";
-    const label = driver ? "기사 포함 차량" : s.L;
+    const domGo = t.region === "domestic" && i === 0;
+    const label = domGo ? transportLabel() : driver ? "기사 포함 차량" : s.L;
     const da = destAP(t);
     let title;
-    if (s.air) title = da ? depAP().nm + "(" + depAP().i + ") → " + da.nm + "(" + da.i + ")" : depAP().nm + "에서 출발하는 비행기";
+    if (domGo) title = transportTitle();
+    else if (s.air) title = da ? depAP().nm + "(" + depAP().i + ") → " + da.nm + "(" + da.i + ")" : depAP().nm + "에서 출발하는 비행기";
     else if (driver) title = S.dest + "에서 기사님과 함께 다니기";
     else title = fx(s.h, t);
     let body;
-    if (s.air) body = airBody(t, s);
+    if (domGo) body = transportHTML(t, s);
+    else if (s.air) body = airBody(t, s);
     else if (s.mode) body = carBody(t, s);
     else {
       const hotel = s.L === "숙소";
@@ -2015,6 +2021,10 @@
 
     const costItems = t.steps
       .map((s, i) => {
+        if (t.region === "domestic" && i === 0) {
+          const c = transportCost(t);
+          return "<li><span>" + esc(c.label) + "</span><b>" + esc(c.val) + "</b></li>";
+        }
         const drv = !!s.mode && S.car === "driver";
         const lbl = drv ? "기사 포함 차량" : s.L;
         const val = drv ? s.dcost || "" : s.cost;
@@ -2032,6 +2042,7 @@
       (done === 4 ? " · 이제 준비물만 챙기면 돼요 🎉" : "") + "</p></div>" +
       '<div class="cheer' + (done === 4 ? " is-on" : "") + '">🎉 예약 끝! 이제 <b>준비물</b> 탭에서 짐만 싸면 돼요.</div>' +
       '<div class="steps">' + steps + "</div>" +
+      renderBenefits(t) +
       '<div class="card budget"><h3>총 예상 경비</h3><div class="amt">' + esc(t.budget.total) +
       '</div><ul>' + costItems + '</ul><p style="margin-top:10px;font-size:11.5px;color:#9fc0d8;line-height:1.5">' +
       esc(t.budget.note) + "</p></div>" +
@@ -2323,6 +2334,7 @@
       esc((t.budget && t.budget.total) || "") + "이면 다녀올 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>" +
       '<div class="days">' + days + "</div>" +
       '<p class="fine" style="text-align:center;margin:-2px 0 12px">이동 시간·거리는 차가 막히는 시간까지 넣은 어림값이에요.</p>' +
+      renderRoute(t) +
       renderFood(t) +
       renderTickets(t) +
       renderTips(t) +
@@ -2406,6 +2418,7 @@
 
   function renderAll() {
     renderDests();
+    renderOrigin();
     renderAirs();
     renderPlanState();
     renderBook();
@@ -2471,6 +2484,924 @@
     toast("코스 완성! 순서대로 하나씩 하면 돼요 🎫");
   }
 
+  /* ======================================================================
+     국내여행 · 출발지 / 이동수단 / 가는 길 경유지 / 반값여행 혜택
+     ====================================================================== */
+
+  // 경유지·출발지 후보. la·ln은 시청·터미널 기준 어림 좌표, spot·food는 대표적인 것만 적었다.
+  const PLACES = {
+    광양: { la: 34.9406, ln: 127.6959, reg: "jeonnam", spot: "광양 불고기거리 · 매화마을", food: "광양 불고기" },
+    순천: { la: 34.9506, ln: 127.4874, reg: "jeonnam", spot: "순천만국가정원 · 낙안읍성", food: "짱뚱어탕 · 꼬막정식" },
+    여수: { la: 34.7604, ln: 127.6622, reg: "jeonnam", spot: "오동도 · 돌산 케이블카", food: "돌산 갓김치 · 서대회" },
+    광주: { la: 35.1595, ln: 126.8526, reg: "jeonnam", spot: "무등산 · 국립아시아문화전당", food: "송정 떡갈비 · 상추튀김" },
+    곡성: { la: 35.2817, ln: 127.2919, reg: "jeonnam", spot: "섬진강 기차마을", food: "참게탕 · 토란국" },
+    구례: { la: 35.2025, ln: 127.4628, reg: "jeonnam", spot: "지리산 화엄사 · 천은사", food: "산채비빔밥" },
+    목포: { la: 34.8118, ln: 126.3922, reg: "jeonnam", spot: "유달산 · 목포 해상케이블카", food: "세발낙지 · 홍어삼합" },
+    강진: { la: 34.6421, ln: 126.7673, reg: "jeonnam", spot: "다산초당 · 백련사", food: "강진 한정식 · 전복돌솥밥" },
+    해남: { la: 34.5735, ln: 126.5988, reg: "jeonnam", spot: "땅끝마을 · 두륜산", food: "땅끝 전복 · 고구마" },
+    완도: { la: 34.311, ln: 126.755, reg: "jeonnam", spot: "완도수목원 · 청해진 유적", food: "완도 전복" },
+    고흥: { la: 34.6112, ln: 127.2849, reg: "jeonnam", spot: "나로우주센터 · 소록도", food: "고흥 유자 · 전어" },
+    보성: { la: 34.7715, ln: 127.08, reg: "jeonnam", spot: "보성 녹차밭 · 율포해수욕장", food: "녹차 음식" },
+    장흥: { la: 34.6816, ln: 126.907, reg: "jeonnam", spot: "정남진 편백숲 · 천관산", food: "장흥 삼합 · 표고버섯" },
+    남해: { la: 34.8376, ln: 127.8925, reg: "gyeongnam", spot: "독일마을 · 보리암", food: "멸치쌈밥 · 마늘" },
+    하동: { la: 35.0675, ln: 127.7513, reg: "gyeongnam", spot: "화개장터 · 쌍계사", food: "재첩국 · 녹차" },
+    진주: { la: 35.1802, ln: 128.1076, reg: "gyeongnam", spot: "진주성 · 촉석루", food: "진주냉면 · 육회비빔밥" },
+    사천: { la: 35.0038, ln: 128.0646, reg: "gyeongnam", spot: "삼천포대교 · 각산전망대", food: "삼천포 멸치회 · 멸치국수" },
+    통영: { la: 34.8544, ln: 128.4331, reg: "gyeongnam", spot: "동피랑 · 통영 케이블카", food: "충무김밥 · 굴찜" },
+    거제: { la: 34.8806, ln: 128.6211, reg: "gyeongnam", spot: "바람의언덕 · 외도", food: "대게 · 멍게" },
+    김해: { la: 35.2342, ln: 128.8894, reg: "gyeongnam", spot: "가야테마파크 · 봉하마을", food: "돼지국밥" },
+    부산: { la: 35.1796, ln: 129.0756, reg: "gyeongnam", spot: "해운대 · 감천문화마을", food: "돼지국밥 · 밀면" },
+    울산: { la: 35.5384, ln: 129.3114, reg: "gyeongnam", spot: "태화강 국가정원 · 간절곶", food: "언양 불고기" },
+    창원: { la: 35.228, ln: 128.6811, reg: "gyeongnam", spot: "마산만 · 로봇랜드", food: "마산 아구찜" },
+    밀양: { la: 35.5038, ln: 128.7466, reg: "gyeongnam", spot: "영남루 · 얼음골", food: "밀양 사과 · 돼지국밥" },
+    거창: { la: 35.6866, ln: 127.91, reg: "gyeongnam", spot: "수승대 · 월성계곡", food: "거창 사과 · 산채정식" },
+    대구: { la: 35.8714, ln: 128.6014, reg: "daegu", spot: "서문시장 · 수성못", food: "막창 · 납작만두" },
+    경주: { la: 35.8562, ln: 129.2247, reg: "daegu", spot: "첨성대 · 불국사", food: "황리단길 간식 · 경주빵" },
+    포항: { la: 36.019, ln: 129.3435, reg: "daegu", spot: "호미곶 · 스페이스워크", food: "죽도시장 물회 · 과메기" },
+    안동: { la: 36.5684, ln: 128.7294, reg: "daegu", spot: "하회마을 · 도산서원", food: "안동찜닭 · 간고등어" },
+    영덕: { la: 36.415, ln: 129.3657, reg: "daegu", spot: "강구항 · 블루로드", food: "대게 · 물회" },
+    울진: { la: 36.9931, ln: 129.4004, reg: "daegu", spot: "불영사 · 왕피천", food: "붉은대게" },
+    김천: { la: 36.1399, ln: 128.1136, reg: "daegu", spot: "직지사 · 부항댐", food: "김천 포도 · 한우" },
+    대전: { la: 36.3504, ln: 127.3845, reg: "chung", spot: "한밭수목원 · 대청호", food: "성심당 튀김소보로 · 칼국수" },
+    청주: { la: 36.6424, ln: 127.489, reg: "chung", spot: "청남대 · 상당산성", food: "청주 식당가" },
+    세종: { la: 36.48, ln: 127.289, reg: "chung", spot: "세종호수공원 · 국립박물관단지", food: "세종 식당가" },
+    제천: { la: 37.1326, ln: 128.191, reg: "chung", spot: "청풍호 · 의림지", food: "청풍호 매운탕 · 약채락" },
+    단양: { la: 36.9845, ln: 128.3656, reg: "chung", spot: "도담삼봉 · 고수동굴", food: "마늘떡갈비" },
+    충주: { la: 36.991, ln: 127.9259, reg: "chung", spot: "충주호 · 중앙탑", food: "충주 사과 · 식당가" },
+    서울: { la: 37.5665, ln: 126.978, reg: "seoul", spot: "경복궁 · 남산", food: "광장시장 빈대떡" },
+    인천: { la: 37.4563, ln: 126.7052, reg: "seoul", spot: "월미도 · 송도", food: "인천 짜장면 · 칼국수" },
+    수원: { la: 37.2636, ln: 127.0286, reg: "seoul", spot: "수원화성 · 행리단길", food: "수원 왕갈비 · 통닭" },
+    춘천: { la: 37.8813, ln: 127.7298, reg: "gangwon", spot: "소양강스카이워크 · 남이섬", food: "닭갈비 · 막국수" },
+    횡성: { la: 37.4917, ln: 127.9847, reg: "gangwon", spot: "횡성호 · 청태산", food: "횡성 한우" },
+    평창: { la: 37.3705, ln: 128.3903, reg: "gangwon", spot: "월정사 · 대관령 양떼목장", food: "평창 한우 · 감자" },
+    정선: { la: 37.3806, ln: 128.6609, reg: "gangwon", spot: "아우라지 · 정선 레일바이크", food: "곤드레밥" },
+    영월: { la: 37.1836, ln: 128.4617, reg: "gangwon", spot: "청령포 · 선돌", food: "영월 식당가" },
+    강릉: { la: 37.7519, ln: 128.8761, reg: "gangwon", spot: "경포대 · 안목해변", food: "초당순두부 · 강릉 커피" },
+    양양: { la: 38.0755, ln: 128.619, reg: "gangwon", spot: "낙산사 · 오산리", food: "양양 송이 · 물회" },
+    속초: { la: 38.207, ln: 128.5918, reg: "gangwon", spot: "설악산 · 아바이마을", food: "아바이순대 · 닭강정" },
+    전주: { la: 35.8242, ln: 127.148, reg: "jeonbuk", spot: "한옥마을 · 경기전", food: "비빔밥 · 콩나물국밥" },
+    남원: { la: 35.4164, ln: 127.3905, reg: "jeonbuk", spot: "광한루 · 춘향테마파크", food: "추어탕" },
+    군산: { la: 35.9677, ln: 126.7368, reg: "jeonbuk", spot: "근대역사박물관 · 은파호수공원", food: "군산 빵 · 짬뽕" },
+    익산: { la: 35.9483, ln: 126.9576, reg: "jeonbuk", spot: "미륵사지 · 보석박물관", food: "익산 식당가" },
+  };
+
+  const ORIGINS = [
+    { name: "광양·순천", reg: "jeonnam", la: 34.9406, ln: 127.6959 },
+    { name: "서울", reg: "seoul", la: 37.5665, ln: 126.978 },
+    { name: "대전", reg: "chung", la: 36.3504, ln: 127.3845 },
+    { name: "대구", reg: "daegu", la: 35.8714, ln: 128.6014 },
+    { name: "부산", reg: "gyeongnam", la: 35.1796, ln: 129.0756 },
+    { name: "광주", reg: "jeonnam", la: 35.1595, ln: 126.8526 },
+    { name: "전주", reg: "jeonbuk", la: 35.8242, ln: 127.148 },
+    { name: "강릉", reg: "gangwon", la: 37.7519, ln: 128.8761 },
+  ];
+  const REG_LABEL = {
+    jeonnam: "전남·광주",
+    seoul: "서울·경기·인천",
+    chung: "대전·충청",
+    daegu: "대구·경북",
+    gyeongnam: "부산·울산·경남",
+    jeonbuk: "전북",
+    gangwon: "강원",
+    jeju: "제주",
+  };
+  const MODES = [
+    { id: "car", nm: "자차", ic: "🚗" },
+    { id: "bus", nm: "버스", ic: "🚌" },
+    { id: "train", nm: "기차", ic: "🚆" },
+    { id: "plane", nm: "비행기", ic: "✈️" },
+  ];
+  const MODE_NM = { car: "자차", bus: "버스", train: "기차", plane: "비행기" };
+  const MODE_IC = { car: "🚗", bus: "🚌", train: "🚆", plane: "✈️" };
+
+  // 목적지 좌표 (화면에 있는 네 곳)
+  const DESTXY = {
+    제주도: [33.4996, 126.5312],
+    부산: [35.1796, 129.0756],
+    강릉: [37.7519, 128.8761],
+    여수: [34.7604, 127.6622],
+  };
+
+  // 가까운 기차역 후보
+  const STATIONS = [
+    { nm: "순천역", la: 34.9373, ln: 127.5031 },
+    { nm: "여수엑스포역", la: 34.751, ln: 127.7464 },
+    { nm: "광주송정역", la: 35.1374, ln: 126.791 },
+    { nm: "목포역", la: 34.7915, ln: 126.3866 },
+    { nm: "전주역", la: 35.8505, ln: 127.1614 },
+    { nm: "익산역", la: 35.941, ln: 126.9454 },
+    { nm: "서울역", la: 37.5547, ln: 126.9707 },
+    { nm: "용산역", la: 37.5299, ln: 126.9648 },
+    { nm: "청량리역", la: 37.58, ln: 127.048 },
+    { nm: "오송역", la: 36.6204, ln: 127.3271 },
+    { nm: "대전역", la: 36.3326, ln: 127.4343 },
+    { nm: "김천구미역", la: 36.1132, ln: 128.184 },
+    { nm: "동대구역", la: 35.8796, ln: 128.6286 },
+    { nm: "부산역", la: 35.1152, ln: 129.0413 },
+    { nm: "포항역", la: 36.072, ln: 129.342 },
+    { nm: "강릉역", la: 37.7626, ln: 128.8992 },
+  ];
+
+  const AIRXY = {
+    ICN: [37.4602, 126.4407],
+    GMP: [37.5583, 126.7906],
+    RSU: [34.8423, 127.6161],
+    KWJ: [35.1264, 126.8086],
+    PUS: [35.1795, 128.9382],
+    MWX: [34.9914, 126.3828],
+    CJJ: [36.7163, 127.4991],
+    TAE: [35.8943, 128.6589],
+  };
+  const AIRSIDE = {
+    RSU: { spot: "여수 오동도 · 돌산대교", food: "여수 서대회 · 갓김치" },
+    KWJ: { spot: "광주 무등산 · 광주호", food: "광주 송정 떡갈비" },
+    MWX: { spot: "무안 회산백련지 · 톱머리해변", food: "무안 낙지" },
+    PUS: { spot: "김해 가야테마파크 · 봉하마을", food: "김해 돼지국밥" },
+    ICN: { spot: "을왕리해수욕장 · 영종도", food: "인천 짜장면 · 칼국수" },
+    GMP: { spot: "행주산성 · 김포평야", food: "공항 식당가" },
+    CJJ: { spot: "청남대 · 상당산성", food: "청주 식당가" },
+    TAE: { spot: "팔공산 · 동촌유원지", food: "대구 막창" },
+  };
+  const DEST_STATION = { 부산: "부산역", 여수: "여수엑스포역", 강릉: "강릉역" };
+
+  // 지역별 제주 가는 항구 (배로 갈 때)
+  const PORTS = {
+    jeonnam: [
+      { nm: "완도항 여객터미널", la: 34.316, ln: 126.758 },
+      { nm: "목포항 여객터미널", la: 34.7794, ln: 126.3766 },
+    ],
+    seoul: [{ nm: "인천항 연안여객터미널", la: 37.4508, ln: 126.6 }],
+    chung: [
+      { nm: "인천항 연안여객터미널", la: 37.4508, ln: 126.6 },
+      { nm: "군산항 여객터미널", la: 35.9752, ln: 126.6246 },
+    ],
+    jeonbuk: [{ nm: "군산항 여객터미널", la: 35.9752, ln: 126.6246 }],
+    daegu: [{ nm: "목포항 여객터미널", la: 34.7794, ln: 126.3766 }],
+    gyeongnam: [{ nm: "목포항 여객터미널", la: 34.7794, ln: 126.3766 }],
+    gangwon: [{ nm: "인천항 연안여객터미널", la: 37.4508, ln: 126.6 }],
+  };
+
+  // 실제 동선에 맞춘 가는 길 · 오는 길 (go: 가는 길, back: 오는 길이 다른 길일 때만)
+  const ROUTES = {
+    "jeonnam>부산": { hw: "남해고속도로", go: ["진주", "사천"], back: ["하동", "남해"] },
+    "jeonnam>여수": { hw: "남해고속도로 · 이순신대교", go: ["순천"], back: ["곡성", "광양"] },
+    "jeonnam>강릉": { hw: "호남 · 중앙고속도로", go: ["대전", "제천"], back: ["영월", "정선"] },
+    "seoul>부산": { hw: "경부고속도로", go: ["대전", "김천"], back: ["대구", "경주"] },
+    "seoul>여수": { hw: "호남 · 순천완주고속도로", go: ["전주", "남원"], back: ["순천", "곡성"] },
+    "seoul>강릉": { hw: "영동고속도로", go: ["횡성", "평창"], back: ["양양"] },
+    "chung>부산": { hw: "경부고속도로", go: ["김천", "대구"] },
+    "chung>여수": { hw: "호남 · 순천완주고속도로", go: ["전주", "순천"], back: ["곡성", "구례"] },
+    "chung>강릉": { hw: "중앙 · 영동고속도로", go: ["제천", "평창"], back: ["영월"] },
+    "daegu>부산": { hw: "경부고속도로", go: ["밀양"], back: ["김해"] },
+    "daegu>여수": { hw: "남해고속도로", go: ["진주", "사천"], back: ["하동", "구례"] },
+    "daegu>강릉": { hw: "중앙고속도로", go: ["안동", "영월"], back: ["정선", "평창"] },
+    "gyeongnam>여수": { hw: "남해고속도로", go: ["사천", "하동"], back: ["순천", "남해"] },
+    "gyeongnam>강릉": { hw: "동해고속도로 · 7번 국도", go: ["포항", "영덕"], back: ["울진", "안동"] },
+    "jeonbuk>부산": { hw: "순천완주 · 남해고속도로", go: ["남원", "진주"], back: ["하동"] },
+    "jeonbuk>여수": { hw: "순천완주 · 남해고속도로", go: ["순천"], back: ["곡성", "구례"] },
+    "jeonbuk>강릉": { hw: "중앙고속도로", go: ["제천", "평창"], back: ["영월"] },
+    "gangwon>부산": { hw: "중앙 · 경부고속도로", go: ["안동", "경주"], back: ["대구"] },
+    "gangwon>여수": { hw: "중앙 → 호남고속도로", go: ["제천", "대전"], back: ["순천", "곡성"] },
+  };
+
+  function kmDist(a, b) {
+    const R = 6371;
+    const dLa = ((b.la - a.la) * Math.PI) / 180;
+    const dLn = ((b.ln - a.ln) * Math.PI) / 180;
+    const la1 = (a.la * Math.PI) / 180;
+    const la2 = (b.la * Math.PI) / 180;
+    const h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLn / 2) * Math.sin(dLn / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function fmtDur(mins) {
+    const m = Math.max(1, Math.round(mins));
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    return (h ? h + "시간 " : "") + (r || !h ? r + "분" : "");
+  }
+  function approxWon(v) {
+    const n = Math.max(0, Math.round(v / 1000) * 1000);
+    if (n >= 10000) {
+      const m = Math.floor(n / 10000);
+      const r = n % 10000;
+      return m + "만" + (r ? " " + nfmt(r) + "원" : "원");
+    }
+    return nfmt(n) + "원";
+  }
+
+  function regOf(name) {
+    if (PLACES[name]) return PLACES[name].reg;
+    const o = ORIGINS.filter(function (x) {
+      return x.name === name;
+    })[0];
+    return o ? o.reg : "";
+  }
+  function xyOf(name) {
+    if (PLACES[name]) return PLACES[name];
+    if (DESTXY[name]) return { la: DESTXY[name][0], ln: DESTXY[name][1] };
+    const o = ORIGINS.filter(function (x) {
+      return x.name === name;
+    })[0];
+    return o || null;
+  }
+  function originObj() {
+    const o = S.origin || {};
+    const base = ORIGINS.filter(function (x) {
+      return x.name === o.name;
+    })[0];
+    const p = PLACES[o.name];
+    return {
+      name: o.name || "광양·순천",
+      reg: o.reg || (base ? base.reg : regOf(o.name)) || "jeonnam",
+      la: typeof o.la === "number" ? o.la : base ? base.la : p ? p.la : null,
+      ln: typeof o.ln === "number" ? o.ln : base ? base.ln : p ? p.ln : null,
+      src: o.src || "chip",
+    };
+  }
+  function destPoint() {
+    if (!S.dest) return null;
+    const p = xyOf(S.dest);
+    return p ? { name: S.dest, la: p.la, ln: p.ln } : null;
+  }
+
+  // 가는 길 · 오는 길 경유지 계산
+  function routePlan(t) {
+    const o = originObj();
+    const d = destPoint();
+    const km = d ? Math.round(kmDist(o, d) * 1.22) : 0;
+    const key = o.reg + ">" + S.dest;
+    const r = ROUTES[key];
+    const stop = function (n) {
+      return PLACES[n] ? Object.assign({ name: n }, PLACES[n]) : null;
+    };
+    let go = [];
+    let back = [];
+    let same = false;
+    let hw = r ? r.hw : "";
+    if (r) {
+      go = (r.go || []).map(stop).filter(Boolean);
+      back = r.back ? (r.back || []).map(stop).filter(Boolean) : go.slice().reverse();
+      same = !r.back;
+    } else if (d) {
+      const g = geomStops(o, d);
+      go = g.go;
+      back = g.back;
+      if (!back.length) {
+        back = go.slice().reverse();
+        same = true;
+      }
+    }
+    return { o: o, d: d, km: km, go: go, back: back, same: same, hw: hw, known: !!r };
+  }
+
+  // 목적지를 직접 적어서 동선 정보가 없을 때: 직선에서 크게 벗어나지 않는 곳을 고른다
+  function geomStops(o, d) {
+    const total = kmDist(o, d);
+    const list = Object.keys(PLACES)
+      .map(function (n) {
+        return Object.assign({ name: n }, PLACES[n]);
+      })
+      .filter(function (c) {
+        return c.name !== o.name && c.name !== S.dest && c.reg !== "jeju";
+      })
+      .map(function (c) {
+        const a = kmDist(o, c);
+        const b = kmDist(c, d);
+        return Object.assign({}, c, { a: a, b: b, det: (a + b) / Math.max(total, 1) });
+      })
+      .filter(function (c) {
+        return c.det <= 1.16 && c.a >= Math.min(35, total * 0.35) && c.b >= Math.min(25, total * 0.3);
+      })
+      .sort(function (x, y) {
+        return x.det - y.det || x.a - y.a;
+      });
+    return { go: list.slice(0, 2), back: list.slice(2, 4) };
+  }
+
+  function nearestStation(p) {
+    let best = null;
+    STATIONS.forEach(function (s) {
+      const k = kmDist(p, s);
+      if (!best || k < best.k) best = { s: s, k: k };
+    });
+    return best;
+  }
+  function nearestOracleAirport(p) {
+    let best = null;
+    AIRPORTS.forEach(function (a) {
+      const xy = AIRXY[a.i];
+      if (!xy) return;
+      const k = kmDist(p, { la: xy[0], ln: xy[1] });
+      if (!best || k < best.k) best = { a: a, k: k, la: xy[0], ln: xy[1] };
+    });
+    return best;
+  }
+
+  /* ---------------------------------------------------- 출발지 화면 */
+  let originNote = "";
+  function originHintText() {
+    if (originNote) return originNote;
+    const o = originObj();
+    if (o.src === "gps") {
+      return "현재 위치에서 가까운 <b>" + esc(o.name) + "</b>으로 잡았어요. 칩을 누르면 바꿀 수 있어요.";
+    }
+    if (o.src === "default") {
+      return "<b>광양·순천</b>으로 맞춰 두었어요. 다른 곳에서 출발하면 칩을 누르거나 직접 적어 주세요.";
+    }
+    return "<b>" + esc(o.name) + "</b>에서 출발하는 것으로 정했어요. (" + esc(REG_LABEL[o.reg] || "") + ")";
+  }
+
+  function renderOrigin() {
+    const wrap = $("#orgWrap");
+    const airWrap = $("#airWrap");
+    if (!wrap || !airWrap) return;
+    const dom = S.region === "domestic";
+    const plane = (S.mode || "car") === "plane";
+    // 국내: 출발 도시 + 이동수단, 해외: 공항
+    wrap.hidden = !dom;
+    airWrap.hidden = dom && !plane;
+
+    const title = $("#departTitle");
+    const sub = $("#departSub");
+    if (title) title.textContent = dom ? "어디서, 어떻게 가나요?" : "어디서 출발하나요?";
+    if (sub) {
+      sub.textContent = dom
+        ? "출발 도시와 이동수단을 고르면 가는 방법을 맞춰 드려요"
+        : "공항을 고르면 항공권 최저가를 바로 찾아 드려요";
+    }
+    if (!dom) return;
+
+    const o = originObj();
+    const row = $("#originRow");
+    if (row) {
+      const names = ORIGINS.map(function (x) {
+        return x.name;
+      });
+      const mine = names.indexOf(o.name) < 0 && o.name && o.name !== "" ? [o.name] : [];
+      row.innerHTML = names
+        .concat(mine)
+        .map(function (n) {
+          const on = n === o.name;
+          return (
+            '<button class="chip' + (on ? " is-on" : "") + '" type="button" data-act="origin" data-val="' + esc(n) +
+            '" aria-pressed="' + on + '">' + (n === "광양·순천" ? "📍 " : "") + esc(n) +
+            (mine.indexOf(n) >= 0 ? ' <small>직접 넣음</small>' : "") + "</button>"
+          );
+        })
+        .join("");
+    }
+    const hint = $("#originHint");
+    if (hint) hint.innerHTML = originHintText();
+
+    const mrow = $("#modeRow");
+    if (mrow) {
+      mrow.innerHTML = MODES.map(function (m) {
+        const on = (S.mode || "car") === m.id;
+        return (
+          '<button class="chip' + (on ? " is-on" : "") + '" type="button" data-act="mode" data-val="' + m.id +
+          '" aria-pressed="' + on + '">' + m.ic + " " + m.nm + "</button>"
+        );
+      }).join("");
+    }
+    const note = $("#modeNote");
+    if (note) note.innerHTML = modeNote();
+  }
+
+  function modeNote() {
+    const m = S.mode || "car";
+    if (m === "plane") return "비행기를 고르면 아래에서 <b>출발 공항</b>도 같이 골라 주세요.";
+    if (S.dest === "제주도" && m !== "plane") {
+      return "제주도는 기차로 갈 수 없어요. 차나 버스를 고르면 <b>배로 가는 방법</b>을 같이 알려 드려요.";
+    }
+    if (m === "car") return "자차로 가면 유류비·통행료와 막히는 시간을 같이 알려 드려요.";
+    if (m === "bus") return "고속·시외버스 예매처와 걸리는 시간을 알려 드려요.";
+    return "가까운 기차역과 코레일·SRT 예매처를 알려 드려요.";
+  }
+
+  function setOrigin(name, reg, src, la, ln) {
+    S.origin = { name: name, reg: reg || regOf(name) || "jeonnam", src: src || "chip", la: la, ln: ln };
+    if (typeof la !== "number") delete S.origin.la;
+    if (typeof ln !== "number") delete S.origin.ln;
+    save();
+    renderOrigin();
+    renderAfterTripChange();
+  }
+
+  function useMyLocation() {
+    const done = function (msg) {
+      originNote = msg;
+      renderOrigin();
+    };
+    if (!navigator.geolocation) {
+      done("이 브라우저는 위치를 알려 주지 못해요. 아래 칩에서 출발지를 골라 주세요.");
+      toast("위치를 쓸 수 없어요. 칩에서 골라 주세요");
+      return;
+    }
+    done("현재 위치를 확인하는 중이에요… (위치 창이 뜨면 <b>허용</b>을 눌러 주세요)");
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        const la = pos.coords.latitude;
+        const ln = pos.coords.longitude;
+        let best = null;
+        Object.keys(PLACES).forEach(function (n) {
+          if (PLACES[n].reg === "jeju") return;
+          const k = kmDist({ la: la, ln: ln }, PLACES[n]);
+          if (!best || k < best.k) best = { name: n, k: k };
+        });
+        if (!best) return;
+        const ktxt = best.k < 1 ? "바로 근처" : "약 " + Math.round(best.k) + "km";
+        const p = PLACES[best.name];
+        S.origin = { name: best.name, reg: p.reg, src: "gps", la: la, ln: ln };
+        save();
+        originNote =
+          "현재 위치에서 가까운 곳은 <b>" + esc(best.name) + "</b>이에요(" + ktxt + "). 길안내는 지금 있는 자리에서 출발해요. 다르면 칩을 눌러 주세요.";
+        renderOrigin();
+        renderAfterTripChange();
+        toast("현재 위치로 출발지를 잡았어요 📍");
+      },
+      function (err) {
+        done(
+          "위치를 받지 못했어요(권한 거부 또는 신호 없음). 휴대폰 설정에서 위치를 허용하거나, 아래 칩에서 출발지를 골라 주세요."
+        );
+        toast(err && err.code === 1 ? "위치 권한이 꺼져 있어요" : "위치를 찾지 못했어요");
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+    );
+  }
+
+  /* ---------------------------------------------- 탭 2 · ① 교통 카드 */
+  function transportLabel() {
+    const m = S.mode || "car";
+    if (m === "plane") return "항공권";
+    if (m === "car") return "자차 · 길안내";
+    if (m === "bus") return "고속 · 시외버스";
+    return "기차 (코레일 · SRT)";
+  }
+  function transportTitle() {
+    const o = originObj();
+    const m = S.mode || "car";
+    if (m === "plane") return depAP().nm + "(" + depAP().i + ")에서 비행기로";
+    return o.name + " → " + S.dest + " " + MODE_IC[m] + " " + MODE_NM[m] + "로";
+  }
+  function originChips(p) {
+    const o = originObj();
+    let h = '<span class="cond">📍 ' + esc(o.name) + " 출발</span>";
+    h += '<span class="cond">' + MODE_IC[S.mode || "car"] + " " + esc(MODE_NM[S.mode || "car"]) + "</span>";
+    if (p && p.km) h += '<span class="cond">🛣️ 약 ' + p.km + "km</span>";
+    return '<div class="cond-row">' + h + "</div>";
+  }
+
+  function driveLinks(p) {
+    const o = p.o;
+    const d = p.d;
+    const out = [];
+    if (d) {
+      const toXY = d.ln + "," + d.la + "," + S.dest;
+      const fromXY = o.la ? o.ln + "," + o.la + "," + o.name : "";
+      if (fromXY) out.push(L("네이버 지도 길찾기", "https://map.naver.com/p/directions/" + fromXY + "/" + toXY + "/-/car", 1));
+      out.push(
+        L(
+          "티맵 길안내",
+          "tmap://route?startname=" + enc(o.name) + "&endname=" + enc(S.dest) +
+            (o.la ? "&startx=" + o.ln + "&starty=" + o.la : "") +
+            "&endx=" + d.ln + "&endy=" + d.la,
+          0
+        )
+      );
+      out.push(L("구글 지도 길찾기", U.gdir(S.dest, o.src === "gps" && o.la ? o.la + "," + o.ln : o.name, "driving"), 0));
+      out.push(L("카카오맵에서 보기", U.kakao(S.dest)));
+    }
+    return out;
+  }
+
+  function carCard(p) {
+    const o = p.o;
+    let head = "";
+    if (p.km) {
+      const mins = Math.round((p.km / 90) * 60 + 8);
+      const fuel = ((p.km * 2) / 13) * 1650;
+      const toll = p.km * 55 * 2;
+      head =
+        '<p class="step-desc">' + esc(o.name) + "에서 " + esc(S.dest) + "까지 자차로 <b>약 " + fmtDur(mins) + "</b>(" + p.km +
+        "km) 걸려요." + (p.hw ? " " + esc(p.hw) + "를 타고 한 번에 갑니다." : "") + "</p>" +
+        '<div class="tip">💡 <b>팁</b> · ' +
+        esc(
+          (p.hw ? p.hw + "에는 휴게소가 여러 곳 있어요. " : "") +
+            "한 시간 반마다 한 번씩 쉬면 졸음운전을 줄일 수 있어요. 출발은 오전 7시 전이나 저녁 8시 뒤가 덜 막혀요. 통행료는 하이패스로 내면 조금 싸요."
+        ) +
+        "</div>" +
+        '<div class="cost-row"><span>예상 비용</span><b>왕복 ' + approxWon(fuel + toll) + " (유류비·통행료)</b></div>";
+    } else {
+      head =
+        '<p class="step-desc">출발지에서 ' + esc(S.dest) + '까지 자동차 길안내를 바로 열어 드려요. 거리와 시간은 지도에서 확인해 주세요.</p>' +
+        '<div class="tip">💡 <b>팁</b> · 한 시간 반마다 한 번씩 쉬면 졸음운전을 줄일 수 있어요.</div>';
+    }
+    return (
+      head +
+      '<div class="links links-air">' + driveLinks(p).map(linkHTML).join("") + "</div>" +
+      '<p class="cond-note">버튼을 누르면 출발지와 목적지가 미리 들어간 길찾기가 열려요. 시간·값은 어림값이라 출발 직전에 지도에서 한 번 더 봐 주세요.</p>' +
+      (S.region === "domestic" && S.generated
+        ? '<button class="route-jump" type="button" data-act="tab" data-val="go">🛣️ 가는 길에 들를 곳 보기</button>'
+        : "")
+    );
+  }
+
+  function busCard(p) {
+    const o = p.o;
+    let head = "";
+    if (p.km) {
+      const mins = Math.round(((p.km / 90) * 60) * 1.15 + 15);
+      head =
+        '<p class="step-desc">' + esc(o.name) + "에서 " + esc(S.dest) + "까지 고속·시외버스로 <b>약 " + fmtDur(mins) + "</b> 걸려요." +
+        "터미널에 20분 먼저 도착하면 마음이 편해요.</p>" +
+        '<div class="tip">💡 <b>팁</b> · 버스는 1~2주 전에 예매하면 원하는 시간대를 잡기 쉬워요. 명절·연휴는 일주일 전에 마감돼요.</div>' +
+        '<div class="cost-row"><span>예상 비용</span><b>왕복 ' + approxWon(p.km * 92 * 2) + " (1인)</b></div>";
+    } else {
+      head = '<p class="step-desc">출발지에서 가까운 터미널과 ' + esc(S.dest) + "행 버스 시간을 예매 사이트에서 바로 볼 수 있어요.</p>";
+    }
+    return (
+      head +
+      '<div class="links links-air">' +
+      [
+        L("고속버스 티머니", "https://www.hticket.co.kr/", 1),
+        L("코버스 (고속버스)", "https://www.kobus.co.kr/"),
+        L("시외버스 티머니", "https://txbus.t-money.co.kr/"),
+      ]
+        .map(linkHTML)
+        .join("") +
+      "</div>" +
+      '<p class="cond-note">가는 편과 오는 편을 같이 예매하면 좋아요. 농어촌버스·시외버스는 터미널 창구에서만 되는 곳도 있어요.</p>'
+    );
+  }
+
+  function trainCard(p) {
+    const o = p.o;
+    const st = o.la ? nearestStation(o) : null;
+    const d = p.d;
+    const stName = DEST_STATION[S.dest] || S.dest + "역";
+    let head = "";
+    if (st && d) {
+      const accessKm = Math.round(kmDist(o, st.s) * 1.25);
+      const accessMin = Math.round((accessKm / 50) * 60 + 5);
+      const railKm = Math.round(kmDist(st.s, d) * 1.1);
+      const railMin = Math.round((railKm / 150) * 60 + 15);
+      head =
+        '<p class="step-desc">가까운 기차역은 <b>' + esc(st.s.nm) + "</b>이에요(차로 약 " + fmtDur(accessMin) + ", " + accessKm +
+        "km). " + esc(st.s.nm) + "에서 " + esc(stName) + "까지 기차로 <b>약 " + fmtDur(railMin) + "</b> 걸려요.</p>" +
+        '<div class="tip">💡 <b>팁</b> · 기차표는 1주 전에 사면 앉아서 갈 확률이 높아요. 주말·연휴는 빨리 매진돼요. 역에 20분 먼저 도착하세요.</div>' +
+        '<div class="cost-row"><span>예상 비용</span><b>왕복 ' + approxWon(railKm * 140 * 2) + " (1인)</b></div>";
+    } else {
+      head =
+        '<p class="step-desc">가까운 기차역에서 ' + esc(stName) + '까지 가는 표를 코레일·SRT에서 찾아보세요.</p>' +
+        '<div class="tip">💡 <b>팁</b> · 기차표는 1주 전에 사면 앉아서 갈 확률이 높아요.</div>';
+    }
+    return (
+      head +
+      '<div class="links links-air">' +
+      [
+        L("코레일에서 기차표 사기", "https://www.letskorail.com/", 1),
+        L("SRT 예매", "https://etk.srail.kr/"),
+        st ? L(st.s.nm + " 위치 보기", U.nmap(st.s.nm)) : L("가까운 역 찾기", U.nmap(o.name + " 기차역")),
+      ]
+        .map(linkHTML)
+        .join("") +
+      "</div>" +
+      '<p class="cond-note">SRT는 수서·동탄에서 출발해요. 출발지에 따라 코레일이 더 편할 수 있으니 두 곳을 같이 봐 주세요.</p>'
+    );
+  }
+
+  function planeCard(t) {
+    const o = p_o();
+    const d = depAP();
+    const side = AIRSIDE[d.i] || { spot: "공항 근처", food: "공항 식당가" };
+    const ap = AIRXY[d.i];
+    const accessKm = ap && o.la ? Math.round(kmDist(o, { la: ap[0], ln: ap[1] }) * 1.25) : 0;
+    const p = flightPlan();
+    return (
+      '<p class="step-desc">' + esc(o.name) + "에서 " + esc(d.nm) + "까지" +
+      (accessKm ? " 차로 약 <b>" + fmtDur(Math.round((accessKm / 50) * 60 + 5)) + "</b>(" + accessKm + "km)" : "") +
+      "이에요. 공항에는 비행기 출발 1시간 30분 전에 도착하세요.</p>" +
+      '<div class="cond-row"><span class="cond">✈️ ' + d.i + " → " + esc(destAP(t) ? destAP(t).i : "") + "</span>" +
+      '<span class="cond">🗓️ ' + esc(fmtDate(p.out)) + "</span>" +
+      '<span class="cond">👥 성인 ' + p.pax + "명</span></div>" +
+      '<div class="tip">💡 <b>팁</b> · 공항 가는 길에 ' + esc(side.spot) + "이 있어요. 비행기 3시간 전에 출발하면 들러도 여유로워요." +
+      (side.food ? " 공항 근처에서는 " + esc(side.food) + "을 먹을 수 있어요." : "") + "</div>" +
+      '<div class="cost-row"><span>예상 비용</span><b>그날그날 달라요 (아래 버튼에서 확인)</b></div>' +
+      '<div class="links links-air">' + flightLinks(t, p).map(linkHTML).join("") + "</div>" +
+      '<p class="flight-note">버튼을 누르면 <b>날짜·인원이 입력된 최저가 화면</b>이 열려요.</p>'
+    );
+  }
+  function p_o() {
+    return originObj();
+  }
+
+  // 제주도는 기차가 없고, 차·버스는 배로 건너가야 한다
+  function jejuNoModeCard() {
+    const o = originObj();
+    const m = S.mode || "car";
+    const ports = PORTS[o.reg] || PORTS.jeonnam;
+    const portBtns = ports
+      .map(function (pt) {
+        return (
+          '<a class="btn-link" href="' + esc(U.nmap(pt.nm)) + '" target="_blank" rel="noopener noreferrer">' + esc(pt.nm) + ' 위치 <span class="out">↗</span></a>'
+        );
+      })
+      .join("");
+    return (
+      '<p class="step-desc">제주도는 <b>기차로 갈 수 없어요</b>. ' + (m === "car" ? "차를 배에 싣고 가거나," : "버스로 항구까지 간 뒤 배를 타거나,") +
+      " 비행기로 가는 방법이 있어요.</p>" +
+      '<div class="tip">💡 <b>배로 갈 때</b> · 제주 가는 배는 ' + esc(ports.map(function (x) { return x.nm.replace(" 여객터미널", ""); }).join("·")) +
+      "에서 떠나요. 배는 하루 몇 번 없고 차를 실으면 값이 크게 올라서, 미리 예약하는 게 좋아요. 걸리는 시간은 2시간 30분~5시간이에요.</div>" +
+      '<div class="links links-air">' + portBtns +
+      '<button class="btn-link primary" type="button" data-act="mode" data-val="plane">✈️ 비행기로 바꾸기 <span class="out">→</span></button>' +
+      "</div>" +
+      '<p class="cond-note">배 시간표와 차량 요금은 여객선사마다 달라요. 항구 이름을 누르면 위치가 열려요.</p>'
+    );
+  }
+
+  function transportHTML(t, s) {
+    const m = S.mode || "car";
+    if (m === "plane") return planeCard(t);
+    if (S.dest === "제주도") return jejuNoModeCard();
+    const p = routePlan(t);
+    let body;
+    if (m === "bus") body = busCard(p);
+    else if (m === "train") body = trainCard(p);
+    else body = carCard(p);
+    return originChips(p) + body;
+  }
+
+  function transportCost(t) {
+    const m = S.mode || "car";
+    if (m === "plane") return { label: "항공권", val: "그날그날 달라요" };
+    if (S.dest === "제주도") return { label: "배 (차 포함)", val: "여객선사에 문의" };
+    const p = routePlan(t);
+    if (!p.km) return { label: MODE_NM[m], val: "지도에서 확인" };
+    if (m === "car") return { label: "자차 (유류비·통행료)", val: "왕복 " + approxWon(((p.km * 2) / 13) * 1650 + p.km * 110) };
+    if (m === "bus") return { label: "버스", val: "왕복 " + approxWon(p.km * 92 * 2) };
+    return { label: "기차", val: "왕복 " + approxWon(p.km * 140 * 2) };
+  }
+
+  /* ------------------------------------- 탭 4 · 가는 길 · 오는 길 */
+  function stopNav(st) {
+    return (
+      '<a class="lnk" href="' + esc(U.nmap(st.name)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
+      '<a class="lnk" href="' + esc(U.kakao(st.name)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
+      '<a class="lnk" href="' + esc(U.tmap(st.name)) + '">티맵</a>'
+    );
+  }
+  function stopHTML(st) {
+    return (
+      '<div class="stop">' +
+      '<div class="stop-top"><b>' + esc(st.name) + '</b><span class="stop-tag">들를 곳</span></div>' +
+      '<p class="stop-spot">' + esc(st.spot) + "</p>" +
+      (st.food ? '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(st.food) + "</p>" : "") +
+      '<div class="acts"><span class="cap">🧭 길안내</span>' + stopNav(st) + "</div></div>"
+    );
+  }
+
+  function jejuRouteCard(t) {
+    const o = originObj();
+    const m = S.mode || "car";
+    const air = nearestOracleAirport(o);
+    const side = air ? AIRSIDE[air.a.i] || { spot: "공항 근처", food: "공항 식당가" } : null;
+    const ports = PORTS[o.reg] || PORTS.jeonnam;
+    let goBlock = "";
+    if (m === "plane" && air) {
+      goBlock =
+        '<h4 class="route-h">✈️ 가는 길 · ' + esc(air.a.nm) + " 가는 길</h4>" +
+        '<div class="stop-list">' +
+        '<div class="stop"><div class="stop-top"><b>' + esc(air.a.nm) + "</b><span class="stop-tag">출발 공항</span></div>" +
+        '<p class="stop-spot">' + esc(side.spot) + " — 공항 가는 길에 30분쯤 들러도 좋아요.</p>" +
+        (side.food ? '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(side.food) + "</p>" : "") +
+        '<div class="acts"><span class="cap">🧭 길안내</span>' +
+        '<a class="lnk" href="' + esc(U.nmap(o.name + " " + air.a.nm)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
+        '<a class="lnk" href="' + esc(U.kakao(air.a.nm)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
+        '<a class="lnk" href="' + esc(U.tmap(air.a.nm)) + '">티맵</a></div></div>' +
+        "</div>";
+    } else {
+      goBlock =
+        '<h4 class="route-h">⛴️ 가는 길 · 제주 가는 항구</h4>' +
+        '<div class="stop-list">' +
+        ports
+          .map(function (pt) {
+            return (
+              '<div class="stop"><div class="stop-top"><b>' + esc(pt.nm) + '</b><span class="stop-tag">항구</span></div>' +
+              '<p class="stop-spot">' + esc(o.name) + "에서 가까운 제주 가는 배 출발지예요. 차를 실으려면 예약이 꼭 필요해요.</p>" +
+              '<div class="acts"><span class="cap">🧭 길안내</span>' +
+              '<a class="lnk" href="' + esc(U.nmap(pt.nm)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
+              '<a class="lnk" href="' + esc(U.kakao(pt.nm)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
+              '<a class="lnk" href="' + esc(U.tmap(pt.nm)) + '">티맵</a></div></div>'
+            );
+          })
+          .join("") +
+        "</div>";
+    }
+    const backBlock =
+      '<h4 class="route-h">🏠 오는 길 · 제주공항 근처</h4>' +
+      '<div class="stop-list">' +
+      '<div class="stop"><div class="stop-top"><b>제주공항 근처</b><span class="stop-tag">들를 곳</span></div>' +
+      '<p class="stop-spot">렌터카를 반납하기 전에 동문시장·용두암을 한 번 돌면 1시간이면 충분해요.</p>' +
+      '<p class="stop-food"><span aria-hidden="true">🍽️</span> 고기국수 · 흑돼지</p>' +
+      '<div class="acts"><span class="cap">🧭 길안내</span>' +
+      '<a class="lnk" href="' + esc(U.nmap("제주공항 국내선")) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
+      '<a class="lnk" href="' + esc(U.kakao("제주국제공항")) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
+      '<a class="lnk" href="' + esc(U.tmap("제주국제공항")) + '">티맵</a></div></div>' +
+      "</div>";
+    return (
+      '<div class="card route-card">' +
+      '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🛣️ 가는 길 · 오는 길 들를 곳</h2>' +
+      "<p>" + esc(o.name) + " → " + esc(S.dest) + " · " + esc(MODE_NM[m]) + " 기준이에요</p></div></div>" +
+      goBlock + backBlock +
+      '<p class="route-note">공항·항구는 사람이 많아요. 주말에는 30분 더 일찍 출발하세요.</p></div>'
+    );
+  }
+
+  function renderRoute(t) {
+    if (t.region !== "domestic") return "";
+    if (S.dest === "제주도") return jejuRouteCard(t);
+    const p = routePlan(t);
+    const m = S.mode || "car";
+    let meta = "";
+    if (p.km) {
+      let mins = Math.round((p.km / 90) * 60 + 8);
+      if (m === "bus") mins = Math.round(((p.km / 90) * 60) * 1.15 + 15);
+      if (m === "train") mins = Math.round((p.km / 150) * 60 + 40);
+      if (m === "plane") mins = 90;
+      meta =
+        '<div class="route-sum"><span>🛣️ 약 ' + p.km + "km</span><span>⏱️ " + esc(MODE_IC[m]) + " 약 " + fmtDur(mins) + "</span>" +
+        (p.hw ? "<span>" + esc(p.hw) + "</span>" : "") + "</div>";
+    }
+    let body = "";
+    if (p.go.length) {
+      body +=
+        '<h4 class="route-h">🚗 가는 길에 들를 곳</h4><div class="stop-list">' + p.go.map(stopHTML).join("") + "</div>" +
+        '<h4 class="route-h">🏠 ' + (p.same ? "오는 길 (같은 길로 돌아와요)" : "집으로 오는 길에 들를 곳") + "</h4>" +
+        '<div class="stop-list">' + p.back.map(stopHTML).join("") + "</div>";
+    } else {
+      body =
+        '<p class="step-desc">출발지와 목적지 사이에 들를 곳을 지도에서 바로 찾아 드려요. 중간 도시 이름을 넣고 맛집을 검색하면 돼요.</p>' +
+        '<div class="links">' +
+        [
+          L("가는 길 휴게소 찾기", U.nmap(o_().name + " " + S.dest + " 휴게소")),
+          L(S.dest + " 맛집 검색", U.nmap(S.dest + " 맛집")),
+          L("구글 지도 길찾기", U.gdir(S.dest, o_().name, "driving")),
+        ]
+          .map(linkHTML)
+          .join("") +
+        "</div>";
+    }
+    return (
+      '<div class="card route-card">' +
+      '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🛣️ 가는 길 · 오는 길 들를 곳</h2>' +
+      "<p>" + esc(p.o.name) + " → " + esc(S.dest) + " · " + esc(MODE_NM[m]) + " 기준이에요</p></div></div>" +
+      meta + body +
+      '<p class="route-note">가는 길에 하나만 들러도 여행이 훨씬 좋아져요. 시간이 빠듯하면 오는 길에 들르세요.</p></div>'
+    );
+  }
+  function o_() {
+    return originObj();
+  }
+
+  /* ------------------------------------ 탭 2 · 반값여행 · 지원 혜택 */
+  const BEN = [
+    {
+      id: "tour50",
+      name: "대한민국 반값여행 (지역사랑 휴가지원)",
+      org: "한국관광공사 · 지자체",
+      st: "12월 접수 중 7곳",
+      sum: "여행 중 쓴 돈의 50%를 지역화폐로 돌려받아요. 1인 최대 10만원, 2인 이상이면 최대 20만원까지예요.",
+      cond: [
+        "가기 전에 그 지역 신청 페이지에서 꼭 미리 신청해요(당일 신청은 안 돼요)",
+        "여행이 끝나면 7일 안에 영수증과 관광지 2곳 방문 사진을 내요",
+        "살고 있는 곳과 붙어 있는 지역은 안 돼요",
+        "예산이 떨어지면 일찍 마감돼요",
+      ],
+      now: "2026년 12월 10일 기준 신청 접수 중: 강진 · 장흥 · 완도 · 거창 · 영천 · 밀양 · 화천",
+      link: "https://korean.visitkorea.or.kr/dgtourcard/tour50.do",
+      linkName: "지역별 신청 페이지 보기",
+      areas: ["전국"],
+    },
+    {
+      id: "gangjin",
+      name: "강진 누구나 반값여행",
+      org: "전라남도 강진군",
+      st: "12월 여행분 접수 중",
+      sum: "강진에서 쓴 돈의 50%를 모바일 강진사랑상품권(Chak)으로 돌려받아요. 개인은 3만원 이상 쓰면 최대 10만원, 2인 이상 팀은 5만원 이상 쓰면 최대 20만원이에요.",
+      cond: [
+        "여행 하루 전까지 미리 신청해요(당일 신청 불가)",
+        "관광지 2곳에서 얼굴 나온 사진을 찍고, 결제 영수증을 모아요",
+        "여행이 끝난 다음 날부터 7일 안에 정산을 신청해요",
+        "완도·해남·영암·장흥에 사는 분은 대상이 아니에요",
+        "12월부터는 한 업소에서 20만원까지만 인정되고, 숙박 영수증을 내면 3만원을 더 줘요",
+      ],
+      now: "여행 기간 2026.12.1~2027.1.3 · 문의 061-433-3349",
+      link: "https://www.gangjintour.com/",
+      linkName: "강진반값 공식 홈페이지",
+      areas: ["전남"],
+    },
+    {
+      id: "resident",
+      name: "디지털 관광주민증",
+      org: "한국관광공사",
+      st: "상시 · 무료",
+      sum: "인구감소지역 44곳에서 식당·카페·숙박·관람·체험·쇼핑을 할인받아요. 발급은 무료예요.",
+      cond: [
+        "대한민국 구석구석 회원가입 → 본인 인증 → 원하는 지역 주민증 발급",
+        "가게에서 QR을 보여 주거나, 3km 안에서 모바일 쿠폰을 받아 써요",
+        "휴대폰이 어려우면 전화로 3일짜리 임시 주민증을 받을 수 있어요(02-6271-2016)",
+      ],
+      now: "강진·장흥·완도·해남·고흥·곡성·구례 등 전남과 강원·경북의 인구감소지역이 대상이에요.",
+      link: "https://korean.visitkorea.or.kr/dgtourcard/",
+      linkName: "디지털 관광주민증 안내",
+      areas: ["전국"],
+    },
+    {
+      id: "stay",
+      name: "2026 대한민국 숙박세일 페스타",
+      org: "문화체육관광부 · 한국관광공사",
+      st: "특별재난지역편 12.13까지",
+      sum: "숙박 할인권을 받아 예약하면 3만~9만원을 깎아 줘요. 지금은 거제·통영 숙소만 대상이에요.",
+      cond: [
+        "11.9~12.13에 묵는 숙소가 대상이에요(매일 오전 10시부터 선착순)",
+        "7만원 미만은 3만원, 7만원 이상은 5만원 할인(1박)",
+        "1인 1장, 대실·캠핑은 안 돼요",
+        "다음 편 일정은 공식 홈페이지에서 확인해요",
+      ],
+      now: "경남 거제시·통영시 숙소가 대상이에요. 문의 1670-3980",
+      link: "https://ktostay.visitkorea.or.kr/",
+      linkName: "숙박세일 페스타 공식 홈페이지",
+      areas: ["부산"],
+    },
+    {
+      id: "gangneung",
+      name: "강릉 기차여행 캐시백 (Money is Back 시즌2)",
+      org: "강릉관광개발공사",
+      st: "12.30 접수 마감",
+      sum: "동해선 기차로 강릉에 가서 강릉 숙소에서 자면 1인 최대 4만 1천원을 돌려받아요(숙박 1만 5천 + 기차 1만 7천 + 이모빌리티 9천원).",
+      cond: [
+        "부전역이나 동대구역에서 출발한 열차만 돼요",
+        "강릉시에 등록된 숙박업소에서 자야 해요(에어비앤비 등은 안 돼요)",
+        "탑승권·숙박 영수증·강릉에서 찍은 얼굴 사진을 카카오톡으로 내요",
+        "예산이 떨어지면 일찍 끝나요 · 문의 033-653-8878",
+      ],
+      now: "2026.4.27~12.30 접수 · 2026-2027 강릉 방문의 해 사업이에요.",
+      link: "https://k-toursupport.com/travel/151",
+      linkName: "강릉 캐시백 안내 보기",
+      areas: ["강원"],
+    },
+  ];
+
+  function areaOfDest() {
+    if (S.dest === "제주도") return "제주";
+    if (S.dest === "부산") return "부산";
+    if (S.dest === "강릉") return "강원";
+    if (S.dest === "여수") return "전남";
+    const p = xyOf(S.dest);
+    const r = p ? p.reg : "";
+    return { jeonnam: "전남", gangwon: "강원", gyeongnam: "부산", daegu: "대구", chung: "대전", seoul: "서울", jeonbuk: "전북" }[r] || "";
+  }
+
+  function benCard(b, match) {
+    return (
+      '<article class="ben' + (match ? " is-match" : "") + '">' +
+      '<div class="ben-top"><h4>' + esc(b.name) + '</h4><span class="st">' + esc(b.st) + "</span></div>" +
+      '<p class="ben-org">' + esc(b.org) + (match ? ' · <b>이번 여행지와 가까워요</b>' : "") + "</p>" +
+      '<p class="ben-sum">' + esc(b.sum) + "</p>" +
+      '<ul class="ben-cond">' +
+      b.cond
+        .map(function (c) {
+          return "<li>" + esc(c) + "</li>";
+        })
+        .join("") +
+      "</ul>" +
+      '<p class="ben-now">' + esc(b.now) + "</p>" +
+      linkHTML(L(b.linkName, b.link, 0)) +
+      "</article>"
+    );
+  }
+
+  function renderBenefits(t) {
+    if (t.region !== "domestic") return "";
+    const area = areaOfDest();
+    const list = BEN.map(function (b, i) {
+      const match = !!area && b.areas.indexOf(area) >= 0;
+      return { b: b, i: i, match: match };
+    }).sort(function (x, y) {
+      return (y.match ? 1 : 0) - (x.match ? 1 : 0) || x.i - y.i;
+    });
+    return (
+      '<div class="card ben-card">' +
+      '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🎁 반값여행 · 외지인 관광 지원 혜택</h2>' +
+      "<p>" + (area ? esc(area) + " 여행과 가까운 것부터" : "전국에서 쓰는 것부터") + " 모았어요 (2026년 12월 10일 확인)</p></div></div>" +
+      '<div class="ben-list">' + list.map(function (x) { return benCard(x.b, x.match); }).join("") + "</div>" +
+      (S.dest === "제주도"
+        ? '<p class="ben-warn">제주는 반값여행·관광주민증 대상 지역이 아니에요. 대신 숙박 할인권과 항공권 특가를 확인해 보세요.</p>'
+        : "") +
+      '<p class="ben-note">혜택은 예산이 떨어지면 일찍 끝나요. 신청 전에 꼭 공식 페이지에서 조건과 기간을 다시 확인하세요.</p></div>'
+    );
+  }
+
   /* --------------------------------------------------------- 이벤트 처리 */
   document.addEventListener("click", function (e) {
     const el = e.target.closest("[data-act]");
@@ -2509,6 +3440,30 @@
       renderAirs();
       renderAfterTripChange();
       toast(depAP().nm + "에서 출발로 바꿨어요 ✈️");
+      return;
+    }
+    if (act === "origin") {
+      originNote = "";
+      setOrigin(el.dataset.val, "", "chip");
+      return;
+    }
+    if (act === "mode") {
+      S.mode = el.dataset.val;
+      save();
+      renderOrigin();
+      renderAirs();
+      const sy = window.scrollY;
+      renderAfterTripChange();
+      window.scrollTo(0, sy);
+      toast(MODE_NM[S.mode] + "로 바꿨어요 " + MODE_IC[S.mode]);
+      return;
+    }
+    if (act === "loc") {
+      useMyLocation();
+      return;
+    }
+    if (act === "originadd") {
+      addOrigin();
       return;
     }
     if (act === "car") {
@@ -2682,12 +3637,31 @@
       e.preventDefault();
       addCustom();
     }
+    if (e.target && e.target.id === "originInput" && e.key === "Enter") {
+      e.preventDefault();
+      addOrigin();
+    }
     if (e.target && e.target.id === "packInput" && e.key === "Enter") {
       e.preventDefault();
       const b = document.querySelector('[data-act="packadd"]');
       if (b) b.click();
     }
   });
+
+  function addOrigin() {
+    const inp = $("#originInput");
+    const v = (inp && inp.value || "").trim();
+    if (!v) {
+      toast("출발지를 적어 주세요");
+      if (inp) inp.focus();
+      return;
+    }
+    const name = v.slice(0, 20);
+    originNote = "";
+    setOrigin(name, regOf(name), "custom", xyOf(name) ? xyOf(name).la : undefined, xyOf(name) ? xyOf(name).ln : undefined);
+    if (inp) inp.value = "";
+    toast(name + "에서 출발로 했어요");
+  }
 
   function addCustom() {
     const inp = $("#customDest");

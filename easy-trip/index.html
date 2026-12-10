@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://daon-homes.github.io/easy-trip/" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232e9be8'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=18" />
+<link rel="stylesheet" href="style.css?v=19" />
 </head>
 <body>
 
@@ -73,12 +73,34 @@
         <div class="block-head">
           <span class="step-no">2</span>
           <div>
-            <h2>어디서 출발하나요?</h2>
-            <p>공항을 고르면 항공권 최저가를 바로 찾아 드려요</p>
+            <h2 id="departTitle">어디서 출발하나요?</h2>
+            <p id="departSub">공항을 고르면 항공권 최저가를 바로 찾아 드려요</p>
           </div>
         </div>
-        <div class="air-grid" id="airGrid" role="group" aria-label="출발 공항"></div>
-        <p class="air-hint" id="airHint"></p>
+
+        <!-- 국내여행: 출발 도시 + 이동수단 -->
+        <div id="orgWrap" hidden>
+          <div class="loc-row">
+            <button class="btn-loc" type="button" data-act="loc"><span aria-hidden="true">📍</span> 현재 위치 쓰기</button>
+            <span class="loc-note">한 번만 확인하고 저장해요</span>
+          </div>
+          <div class="chip-row org-chips" id="originRow" role="group" aria-label="출발 도시"></div>
+          <div class="custom-row">
+            <input id="originInput" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 인천)" maxlength="20" autocomplete="off" />
+            <button class="btn-ghost" type="button" data-act="originadd">넣기</button>
+          </div>
+          <p class="air-hint" id="originHint" aria-live="polite"></p>
+
+          <p class="sub-label">어떻게 갈까요?</p>
+          <div class="chip-row mode-chips" id="modeRow" role="group" aria-label="이동수단"></div>
+          <p class="mode-note" id="modeNote"></p>
+        </div>
+
+        <!-- 해외여행 · 국내 비행기: 공항 선택 -->
+        <div id="airWrap">
+          <div class="air-grid" id="airGrid" role="group" aria-label="출발 공항"></div>
+          <p class="air-hint" id="airHint"></p>
+        </div>
       </div>
 
       <div class="card">
@@ -188,6 +210,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
