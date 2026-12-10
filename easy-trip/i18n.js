@@ -124,6 +124,12 @@
     ["액티비티", "Activities", "アクティビティ", "活动体验", "Hoạt động", "Aventura"],
     ["이전", "Back", "戻る", "上一步", "Quay lại", "Atrás"],
     ["내 여행 만들기!", "Make my trip!", "私の旅行を作る！", "生成我的行程！", "Tạo chuyến của tôi!", "¡Crear mi viaje!"],
+    ["여행 이름", "Trip name", "旅行の名前", "旅行名称", "Tên chuyến đi", "Nombre del viaje"],
+    ["선택", "optional", "任意", "可选", "tùy chọn", "opcional"],
+    ["예: 우리 가족 제주 여행", "e.g. Our family Jeju trip", "例：家族で済州旅行", "例：我们家的济州之旅", "vd: Chuyến Jeju của gia đình", "ej. Viaje familiar a Jeju"],
+    ["비워 두면 ‘{name}’ 이름으로 저장돼요", "If blank, it is saved as \"{name}\"", "空のままなら「{name}」として保存されます", "留空就按“{name}”保存", "Để trống thì lưu với tên \"{name}\"", "Si lo dejas vacío se guarda como «{name}»"],
+    ["여행지를 고르면 이름을 정할 수 있어요", "Pick a destination and you can name the trip", "旅行先を選ぶと名前を決められます", "选好目的地就能定名字", "Chọn điểm đến rồi đặt tên chuyến đi", "Elige un destino y podrás ponerle nombre"],
+    ["여행 이름 (예: 우리 가족 제주 여행)", "Trip name (e.g. Our family Jeju trip)", "旅行の名前（例：家族で済州旅行）", "旅行名称（例：我们家的济州之旅）", "Tên chuyến đi (vd: Chuyến Jeju của gia đình)", "Nombre del viaje (ej. Viaje familiar a Jeju)"],
 
     /* ---------- 3단계 ---------- */
     ["여행 준비가 다 됐어요!", "Your trip is ready!", "旅行の準備ができました！", "旅行准备完成！", "Chuyến đi đã sẵn sàng!", "¡Tu viaje está listo!"],
@@ -148,6 +154,16 @@
     ["지금 계획과 예약·준비물 체크가 지워져요. 모임방 대화·사진과 여권 정보는 그대로예요.", "This clears your plan and the booking and packing checks. Group chat, photos and passport info stay.", "今のプランと予約・持ち物チェックが消えます。グループの会話・写真とパスポート情報は残ります。", "现在的行程和预订、行李勾选会被清除。群聊、照片和护照信息保留。", "Xóa kế hoạch và dấu đặt chỗ/đồ mang. Chat, ảnh nhóm và hộ chiếu vẫn giữ.", "Se borran el plan y las marcas de reservas y equipaje. El chat, las fotos y el pasaporte se mantienen."],
     ["그만두기", "Keep it", "やめる", "算了", "Thôi", "Dejarlo"],
     ["계획 취소하기", "Cancel plan", "プランを中止", "取消行程", "Hủy kế hoạch", "Cancelar plan"],
+    ["지금 계획과 예약·준비물 체크, 📋 내 여행 기록에서도 지워져요. 모임방 대화·사진과 여권 정보는 그대로예요.", "This clears your plan, booking and packing checks, and this trip in My trips. Group chat, photos and passport info stay.", "今のプランと予約・持ち物チェック、私の旅行の記録も消えます。グループの会話・写真とパスポート情報は残ります。", "现在的行程和预订、行李勾选，以及“我的旅行”里的记录都会被清除。群聊、照片和护照信息保留。", "Xóa kế hoạch, dấu đặt chỗ/đồ mang và cả chuyến này trong Chuyến của tôi. Chat, ảnh nhóm và hộ chiếu vẫn giữ.", "Se borran el plan, las marcas de reservas y equipaje, y este viaje de Mis viajes. El chat, las fotos y el pasaporte se mantienen."],
+
+    /* ---------- 추억앨범 탭 ---------- */
+    ["추억앨범", "Memories", "思い出アルバム", "回忆相册", "Album kỷ niệm", "Álbum de recuerdos"],
+    ["지난 여행 추억 앨범", "Past trip albums", "過去の旅行アルバム", "以往旅行相册", "Album chuyến trước", "Álbumes de viajes pasados"],
+    ["여행별로 모아 둔 사진이에요", "Photos gathered trip by trip", "旅行ごとに集めた写真です", "按旅行整理的照片", "Ảnh gom theo từng chuyến đi", "Fotos reunidas viaje a viaje"],
+    ["여행별로 모아 둔 사진을 다시 볼 수 있어요", "Look back at photos from each trip", "旅行ごとに集めた写真をまた見られます", "可以再看每次旅行的照片", "Xem lại ảnh của từng chuyến đi", "Vuelve a ver las fotos de cada viaje"],
+    ["모임방 단체 앨범에 사진을 올리면 여기에 저절로 모여요", "Photos you add to the group album gather here by themselves", "グループのアルバムに写真を上げるとここに自動で集まります", "在群相册上传照片，就会自动汇总到这里", "Ảnh đăng vào album nhóm sẽ tự gom về đây", "Las fotos del álbum del grupo se reúnen aquí solas"],
+    ["사진을 누르면 장소·지도로 다시 볼 수 있어요", "Tap a photo to see its place and map again", "写真をタップすると場所・地図でもう一度見られます", "点照片可以再看地点和地图", "Chạm ảnh để xem lại nơi chụp và bản đồ", "Toca una foto para ver el lugar y el mapa"],
+    ["아직 모인 사진이 없어요", "No photos gathered yet", "まだ写真が集まっていません", "还没有汇总的照片", "Chưa có ảnh nào được gom", "Aún no hay fotos reunidas"],
 
     /* ---------- 준비물 ---------- */
     ["준비물은 여행을 만들면 나와요", "Packing lists appear after you make a trip", "旅行を作ると持ち物が出ます", "生成行程后显示行李清单", "Đồ cần mang hiện sau khi tạo chuyến", "El equipaje aparece al crear el viaje"],
@@ -229,6 +245,14 @@
 
     /* ---------- 내 완료된 여행 기록 ---------- */
     ["📋 내 완료된 여행 ({n})", "📋 My finished trips ({n})", "📋 完了した旅行（{n}）", "📋 我完成的旅行（{n}）", "📋 Chuyến đã hoàn tất ({n})", "📋 Mis viajes terminados ({n})"],
+    ["📋 내 여행 ({n})", "📋 My trips ({n})", "📋 私の旅行（{n}）", "📋 我的旅行（{n}）", "📋 Chuyến của tôi ({n})", "📋 Mis viajes ({n})"],
+    ["개인 여행을 만들면 여기에 저절로 저장돼요", "Make a personal trip and it's saved here automatically", "個人の旅行を作るとここに自動で保存されます", "新建个人旅行就会自动保存到这里", "Tạo chuyến cá nhân sẽ tự lưu vào đây", "Al crear un viaje personal se guarda aquí solo"],
+    ["이름을 눌러 그 여행의 계획·예약으로 바로 돌아갈 수 있어요", "Open a trip to go straight back to its plan and bookings", "旅行を開くとその時のプラン・予約にすぐ戻れます", "打开旅行就能回到当时的行程和预订", "Mở chuyến để về lại kế hoạch và đặt chỗ", "Abre un viaje y vuelve a su plan y reservas"],
+    ["모임방 일정은 예약하기에 표시되지 않아요", "Group room trips don't appear in Book", "グループの予定は「予約」に表示されません", "群聊房行程不会显示在“预订”里", "Lịch phòng nhóm không hiện ở Đặt chỗ", "Los planes de la sala no aparecen en Reservar"],
+    ["개인 여행을 새로 만들면 예약하기가 열려요", "Make a new personal trip and Book opens", "個人の旅行を新しく作ると予約が使えます", "新建个人旅行后就能使用“预订”", "Tạo chuyến cá nhân mới thì Đặt chỗ sẽ mở", "Crea un viaje personal y se abre Reservar"],
+    ["모임방 일정은 예약하기에 표시되지 않아요. 개인 여행을 새로 만들면 예약하기가 열려요.", "Group room trips don't appear in Book. Make a new personal trip and Book opens.", "グループの予定は「予約」に表示されません。個人の旅行を新しく作ると予約が使えます。", "群聊房行程不会显示在“预订”里。新建个人旅行后就能使用“预订”。", "Lịch phòng nhóm không hiện ở Đặt chỗ. Tạo chuyến cá nhân mới thì Đặt chỗ sẽ mở.", "Los planes de la sala no aparecen en Reservar. Crea un viaje personal y se abre Reservar."],
+    ["새 개인 여행 만들기", "Make a new personal trip", "新しい個人旅行を作る", "新建个人旅行", "Tạo chuyến cá nhân mới", "Crear un viaje personal"],
+    ["개인 여행을 새로 만들어 주세요 ✈️", "Make a new personal trip ✈️", "新しい個人旅行を作ってください ✈️", "请新建个人旅行 ✈️", "Hãy tạo chuyến cá nhân mới ✈️", "Crea un viaje personal ✈️"],
     ["📋 내 여행", "📋 My trips", "📋 私の旅行", "📋 我的旅行", "📋 Chuyến của tôi", "📋 Mis viajes"],
     ["내 여행", "My trips", "私の旅行", "我的旅行", "Chuyến của tôi", "Mis viajes"],
     ["명", "people", "名", "人", "người", "pers."],

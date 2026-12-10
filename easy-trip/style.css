@@ -673,6 +673,61 @@ body[data-tab="room"] .app-head {
   margin-top: 0;
 }
 
+.sub-label .opt {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #a9bccc;
+  letter-spacing: 0;
+}
+
+/* ---------- 여행(예약방) 이름 ---------- */
+
+.name-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f7fbff;
+  border: 1px dashed #d5e8f7;
+  min-width: 0;
+}
+
+.name-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.name-row input::placeholder {
+  font-weight: 600;
+  color: #b8c9d8;
+}
+
+.name-row input:focus {
+  outline: 2px solid rgba(46, 155, 232, 0.35);
+  outline-offset: 1px;
+}
+
+.name-hint {
+  margin: 7px 0 4px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.name-hint:empty {
+  margin: 0;
+}
+
 /* ---------- date row ---------- */
 
 .date-row {
@@ -2056,9 +2111,9 @@ body[data-tab="room"] .app-head {
   bottom: 0;
   z-index: 50;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 0;
-  padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px));
   background: rgba(255, 255, 255, 0.94);
   border-top: 1px solid var(--line);
   box-shadow: 0 -12px 30px -22px rgba(16, 36, 62, 0.5);
@@ -2082,20 +2137,20 @@ body[data-tab="room"] .app-head {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-height: 52px;
-  border-radius: 14px;
+  gap: 2px;
+  min-height: 50px;
+  border-radius: 13px;
   color: #93a6ba;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
   white-space: nowrap;
   padding: 4px 0;
   transition: color 0.18s, background 0.18s;
 }
 
 .tab .ic {
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1;
   transition: transform 0.2s, opacity 0.2s;
   opacity: 0.5;
@@ -4348,6 +4403,13 @@ body[data-tab="room"] .app-head {
   .dest-grid {
     grid-template-columns: 1fr;
   }
+  .tab {
+    font-size: 8.5px;
+    letter-spacing: -0.06em;
+  }
+  .tab .ic {
+    font-size: 16px;
+  }
   .chip {
     padding: 0 11px;
     font-size: 12.5px;
@@ -6180,6 +6242,24 @@ body[data-tab="room"] .app-head {
   background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 130%);
   color: #fff;
   box-shadow: 0 16px 26px -18px rgba(27, 127, 199, 1);
+}
+
+.wz-room-note {
+  margin: 2px 4px 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffaf0;
+  border: 1px solid #ffe9c2;
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 700;
+  color: #8a6a20;
+  word-break: keep-all;
+}
+
+.wz-room-note[hidden],
+.wz-big[hidden] {
+  display: none;
 }
 
 .wz-big:active {

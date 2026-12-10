@@ -1156,6 +1156,10 @@
     // 이 계획이 어디서 왔는지: "" (예전 저장) / "me" (내가 만든 계획) / "room:코드" (모임방 여행)
     planFrom: "",
     planSig: "",
+    // 개인 여행(예약방) 이름 — 비워 두면 "제주도 · 2박 3일"로 부른다
+    tripName: "",
+    // 지금 계획이 📋 내 여행의 어느 기록인지 (취소할 때 그 기록도 함께 지운다)
+    savedId: "",
     bookings: {},
     packs: {},
     packAt: {},
@@ -1239,6 +1243,16 @@
   const PERIODS = ["당일치기", "1박 2일", "2박 3일", "3박 4일", "4박 5일"];
   function periodLabel(n) {
     return TL(PERIODS[n] || PERIODS[1]);
+  }
+  // 여행(예약방) 이름 — 직접 넣은 이름이 없으면 "제주도 · 2박 3일"로 부른다
+  function tripNameText(dest, nights, name) {
+    const nm = String(name == null ? "" : name).replace(/\s+/g, " ").trim().slice(0, 30);
+    if (nm) return nm;
+    if (!dest) return "";
+    return TL(dest) + " · " + periodLabel(Number(nights) || 0);
+  }
+  function myTripName() {
+    return tripNameText(S.dest, S.nights, S.tripName);
   }
   function fmtDate(d, withYear) {
     const opt = { month: "long", day: "numeric", weekday: "short" };
@@ -1340,6 +1354,9 @@
     S.generated = true;
     S.planFrom = "room:" + code;
     S.planSig = sig;
+    // 모임방 여행은 개인 예약방이 아니다 — 개인 이름·기록 연결은 비운다
+    S.tripName = "";
+    S.savedId = "";
     save();
     renderPlanRoom();
     renderDests();
@@ -2021,6 +2038,17 @@
     });
     const dIn = $("#dateIn");
     if (dIn && dIn.value !== S.date) dIn.value = S.date || "";
+    // 여행(예약방) 이름 — 치고 있는 중에는 건드리지 않는다
+    const nmIn = $("#tripName");
+    if (nmIn && document.activeElement !== nmIn && nmIn.value !== (S.tripName || "")) {
+      nmIn.value = S.tripName || "";
+    }
+    const nmHint = $("#tripNameHint");
+    if (nmHint) {
+      nmHint.textContent = S.dest
+        ? TL("비워 두면 ‘{name}’ 이름으로 저장돼요", { name: tripNameText(S.dest, S.nights, "") })
+        : TL("여행지를 고르면 이름을 정할 수 있어요");
+    }
     const pr = $("#planReset");
     if (pr) pr.hidden = !(S.dest || S.generated);
     const out = $("#dateOut");
@@ -2035,7 +2063,9 @@
   }
 
   function summaryHTML(t) {
+    const named = String(S.tripName || "").trim();
     const meta = [];
+    if (named) meta.push(TL(S.dest));
     const dr = dateRangeText();
     if (dr) meta.push(dr);
     meta.push(periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style));
@@ -2043,7 +2073,7 @@
     return (
       '<div class="summary">' +
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
-      '<div class="txt"><h3>' + esc(TL(S.dest)) + "</h3><p>" + esc(meta.join(" · ")) + "</p></div>" +
+      '<div class="txt"><h3>' + esc(myTripName()) + "</h3><p>" + esc(meta.join(" · ")) + "</p></div>" +
       '<div class="sum-btns">' +
       '<button class="edit" type="button" data-act="tab" data-val="plan">' + esc(TL("바꾸기")) + '</button>' +
       '<button class="cancel" type="button" data-act="reset" aria-label="여행 계획 취소">' + esc(TL("취소")) + '</button>' +
@@ -2059,6 +2089,18 @@
       "<h3>" + esc(TL(title)) + "</h3>" +
       "<p>" + esc(TL(desc)) + "</p>" +
       '<button class="cta" type="button" data-act="tab" data-val="plan">' + esc(TL("✈️ 여행 만들러 가기")) + "</button>" +
+      "</div>"
+    );
+  }
+
+  // 모임방 여행일 때 예약하기 화면: 단체 예약 카드 대신 개인 여행을 만들도록 안내한다
+  function roomBookBlockHTML() {
+    return (
+      '<div class="card empty room-book">' +
+      '<div class="big" aria-hidden="true">👥</div>' +
+      "<h3>" + esc(TL("모임방 일정은 예약하기에 표시되지 않아요")) + "</h3>" +
+      "<p>" + esc(TL("개인 여행을 새로 만들면 예약하기가 열려요")) + "</p>" +
+      '<button class="cta" type="button" data-act="newpersonal">' + esc(TL("새 개인 여행 만들기")) + "</button>" +
       "</div>"
     );
   }
@@ -2369,6 +2411,11 @@
         roomPickCardHTML() +
         (S.region === "overseas" ? ppHTML() : "") +
         emptyHTML("book", "🎫", "아직 여행이 없어요", "여행을 만들면 예약 순서를 알려드려요.");
+      return;
+    }
+    // 모임방에서 불러온 단체 여행은 예약하기에 카드를 띄우지 않는다 (개인 여행만 예약방이 열린다)
+    if (planFromRoom()) {
+      box.innerHTML = roomBookBlockHTML();
       return;
     }
     const t = trip();
@@ -2914,6 +2961,7 @@
     const k = savedKeyOf(S.dest, S.date);
     const rec = {
       id: k,
+      name: String(S.tripName || "").replace(/\s+/g, " ").trim().slice(0, 30),
       dest: S.dest,
       region: S.region,
       date: S.date || "",
@@ -2934,18 +2982,51 @@
     if (at >= 0) {
       const old = list[at];
       const same =
+        (old.name || "") === rec.name &&
         old.nights === rec.nights &&
         old.pax === rec.pax &&
         old.style === rec.style &&
         JSON.stringify(old.bookings || {}) === JSON.stringify(rec.bookings) &&
         JSON.stringify(old.packs || {}) === JSON.stringify(rec.packs);
-      if (same) return old; // 달라진 것이 없으면 다시 저장하지 않는다
+      if (same) {
+        if (S.savedId !== k) {
+          S.savedId = k;
+          save();
+        }
+        return old; // 달라진 것이 없으면 다시 저장하지 않는다
+      }
       list.splice(at, 1);
     }
     list.unshift(rec);
     savedWrite(list);
+    if (S.savedId !== k) {
+      S.savedId = k;
+      save();
+    }
     renderSavedBtn();
     return rec;
+  }
+  // 지금 계획을 📋 내 여행에 저장해 둔다 (개인 여행을 만들 때 · 예약을 100% 마쳤을 때)
+  function saveCurrentTrip() {
+    if (!S.generated || !S.dest || planFromRoom()) return null;
+    return rememberTrip();
+  }
+  // 지금 계획의 기록을 📋 내 여행에서 지운다 (취소 버튼을 눌렀을 때)
+  function forgetCurrentTrip() {
+    if (!S.dest) return false;
+    const ids = [savedKeyOf(S.dest, S.date)];
+    if (S.savedId) ids.push(S.savedId);
+    const list = savedList();
+    const kept = list.filter(function (x) {
+      return !(x && ids.indexOf(x.id) >= 0);
+    });
+    if (kept.length === list.length) return false;
+    savedWrite(kept);
+    S.savedId = "";
+    renderSavedBtn();
+    renderPlanRoom();
+    renderSaved();
+    return true;
   }
   function bookingAllDone() {
     if (!S.generated || !S.dest) return false;
@@ -2963,7 +3044,7 @@
     if (!n) return "";
     return (
       '<button class="room-chip saved-chip" type="button" data-act="savedopen">' +
-      esc(TL("📋 내 완료된 여행 ({n})", { n: n })) +
+      esc(TL("📋 내 여행 ({n})", { n: n })) +
       "</button>"
     );
   }
@@ -2974,23 +3055,27 @@
     const list = savedList();
     if (!list.length) {
       box.innerHTML =
-        '<p class="saved-empty">' + esc(TL("아직 100% 완료한 여행이 없어요")) + "<br />" +
-        esc(TL("예약을 100% 마치면 여기에 저절로 저장돼요")) + "</p>" + alb;
+        '<p class="saved-empty">' + esc(TL("아직 저장된 여행이 없어요")) + "<br />" +
+        esc(TL("개인 여행을 만들면 여기에 저절로 저장돼요")) + "</p>" + alb;
       return;
     }
     box.innerHTML =
-      '<p class="saved-lead">' + esc(TL("다시 불러오면 그때 계획과 체크가 그대로 돌아와요")) + "</p>" +
+      '<p class="saved-lead">' + esc(TL("이름을 눌러 그 여행의 계획·예약으로 바로 돌아갈 수 있어요")) + "</p>" +
       '<ul class="saved-list">' +
       list
         .map(function (r, i) {
           const d = parseDate(r.date);
           const when = d ? fmtDate(d, true) : "";
-          const meta = [TL(r.dest), periodLabel(r.nights), TL("{n}명", { n: r.pax || 0 })].join(" · ");
+          const named = String(r.name || "").trim();
+          const nm = tripNameText(r.dest, r.nights, r.name);
+          const meta = [];
+          if (named) meta.push(TL(r.dest), periodLabel(r.nights));
+          meta.push(TL("{n}명", { n: r.pax || 0 }));
           return (
             '<li class="saved-item">' +
-            '<div class="saved-top"><b>' + destEmoji(r.dest, r.region) + " " + esc(TL(r.dest)) + "</b>" +
+            '<div class="saved-top"><b>' + destEmoji(r.dest, r.region) + " " + esc(nm) + "</b>" +
             "<span>" + esc(TL("저장 {d}", { d: fmtDate(new Date(r.savedAt || Date.now()), true) })) + "</span></div>" +
-            '<p class="saved-meta">' + esc(meta) + (when ? " · " + esc(when) : "") + "</p>" +
+            '<p class="saved-meta">' + esc(meta.join(" · ") + (when ? " · " + when : "")) + "</p>" +
             '<div class="saved-btns">' +
             '<button class="saved-load" type="button" data-act="savedload" data-i="' + i + '">' + esc(TL("불러오기")) + "</button>" +
             '<button class="saved-del" type="button" data-act="saveddel" data-i="' + i + '">' + esc(TL("삭제")) + "</button>" +
@@ -3039,6 +3124,8 @@
     S.generated = true;
     S.planFrom = "saved";
     S.planSig = "";
+    S.tripName = String(r.name || "");
+    S.savedId = r.id || "";
     S.wz = 3;
     save();
     closeSaved();
@@ -3049,8 +3136,13 @@
   function deleteSavedTrip(i) {
     const list = savedList();
     if (!list[i]) return;
+    const gone = list[i].id;
     list.splice(i, 1);
     savedWrite(list);
+    if (gone && S.savedId === gone) {
+      S.savedId = "";
+      save();
+    }
     renderSaved();
     renderPlanRoom();
     renderSavedBtn();
@@ -3070,6 +3162,7 @@
     if (n > 1 && !S.dest) n = 1; // 여행지를 모르면 1단계로 돌아온다
     S.wz = n;
     save();
+    renderPlanState();
     renderWz();
     if (window.BKI18N) window.BKI18N.apply(document);
     if (!(opts && opts.keepScroll)) {
@@ -3101,12 +3194,22 @@
   }
   function renderWzDone() {
     const sum = $("#wzDoneSum");
+    // 모임방 일정은 예약하기에 뜨지 않으므로 3단계에서도 예약 버튼을 감춘다
+    const roomPlan = !!(S.dest && S.generated && planFromRoom());
+    const bookBtn = $("#wzBookBtn");
+    if (bookBtn) bookBtn.hidden = roomPlan;
+    const roomNote = $("#wzRoomNote");
+    if (roomNote) roomNote.hidden = !roomPlan;
     if (!sum) return;
     if (!S.dest) {
       sum.textContent = "";
       return;
     }
-    const parts = [TL(S.dest), periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style)];
+    const parts = [];
+    const nm = String(S.tripName || "").trim();
+    if (nm) parts.push(nm);
+    if (nm) parts.push(TL(S.dest));
+    parts.push(periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style));
     const dr = dateRangeText();
     if (dr) parts.push(dr);
     sum.textContent = parts.join(" · ");
@@ -3126,17 +3229,39 @@
     renderTabs();
     renderGuides();
     renderSavedBtn();
+    renderAlbum();
     if (window.BKI18N) window.BKI18N.apply(document);
+  }
+
+  /* ------------------------------------------------- 추억앨범 (여행별 사진첩)
+     모임방 단체 앨범에 올린 사진을 여행별로 모아 보여 준다.
+     목록·사진 보기는 room.js가 그리고, 이 탭은 그 화면을 담는 자리다. */
+  function renderAlbum() {
+    const box = $("#albumBody");
+    if (!box) return;
+    if (window.BKROOM && window.BKROOM.albumHTML) {
+      box.innerHTML = window.BKROOM.albumHTML();
+      if (window.BKROOM.hydrateAlbum) window.BKROOM.hydrateAlbum();
+    } else {
+      box.innerHTML =
+        '<div class="card empty">' +
+        '<div class="big" aria-hidden="true">📸</div>' +
+        "<h3>" + esc(TL("아직 모인 사진이 없어요")) + "</h3>" +
+        "<p>" + esc(TL("모임방 단체 앨범에 사진을 올리면 여기에 저절로 모여요")) + "</p>" +
+        "</div>";
+    }
+    if (window.BKI18N) window.BKI18N.apply(box);
   }
 
   /* 각 탭 위에 지금 뭘 하면 되는지 한 줄 */
   function renderGuides() {
     const g = !!(S.generated && S.dest);
     const txt = {
-      book: g ? "예약은 위에서부터 순서대로 하면 돼요" : "먼저 '여행짜기'에서 여행을 골라 주세요",
+      book: planFromRoom() && g ? "모임방 일정은 예약하기에 표시되지 않아요" : g ? "예약은 위에서부터 순서대로 하면 돼요" : "먼저 '여행짜기'에서 여행을 골라 주세요",
       pack: g ? "체크만 하면 돼요. 다 챙기면 끝!" : "여행을 고르면 챙길 것을 알려드려요",
       room: "일행과 일정·체크·사진을 같이 봐요",
       go: g ? "여행 중에 여기만 보면 돼요" : "여행을 고르면 일정·지도·회화를 모아 드려요",
+      album: "여행별로 모아 둔 사진을 다시 볼 수 있어요",
     };
     $$("[data-guide]").forEach((el) => {
       const k = el.dataset.guide;
@@ -3158,7 +3283,7 @@
 
   /* ------------------------------------------------------------ 탭 이동 */
   function goTab(name, opts) {
-    if (["plan", "book", "pack", "room", "go"].indexOf(name) < 0) return;
+    if (["plan", "book", "pack", "room", "go", "album"].indexOf(name) < 0) return;
     S.tab = name;
     if (S.seen) S.seen[name] = true;
     save();
@@ -3177,6 +3302,7 @@
     if (name === "plan") renderPlanRoom();
     if (name === "pack") renderPack();
     if (name === "go") renderGo();
+    if (name === "album") renderAlbum();
     renderGuides();
     if (window.BKI18N) window.BKI18N.apply(document);
   }
@@ -3209,6 +3335,8 @@
   }
   function doResetPlan() {
     // 남기는 것: 내가 직접 넣은 여행지·준비물 목록, 내 여권 정보 (모임방은 room.js가 따로 보관)
+    const wasRoom = planFromRoom();
+    if (S.dest && !wasRoom) forgetCurrentTrip(); // 📋 내 여행 목록에서도 이 여행 기록을 지운다
     const customDests = {
       domestic: (S.customDests && S.customDests.domestic ? S.customDests.domestic : []).slice(),
       overseas: (S.customDests && S.customDests.overseas ? S.customDests.overseas : []).slice(),
@@ -3262,6 +3390,9 @@
     S.seen = { plan: true, book: false, pack: false, room: false, go: false };
     S.wz = 3;
     save();
+    // 개인 여행은 만드는 순간 📋 내 여행에 이름으로 저장해 둔다 (취소하면 함께 지워진다)
+    if (S.savedId && S.savedId !== savedKeyOf(S.dest, S.date)) S.savedId = "";
+    saveCurrentTrip();
     // 모임방에 들어와 있으면 같은 방 사람들도 이 여행으로 바로 안내받게 한다
     if (window.BKROOM && window.BKROOM.setTrip) window.BKROOM.setTrip(currentPlanTrip());
     renderBook();
@@ -4476,6 +4607,15 @@
       toast(TL("모임방에서 초대 링크를 복사해 일행에게 보내세요 💌"));
       return;
     }
+    if (act === "newpersonal") {
+      goTab("plan", { smooth: true });
+      setWz(1);
+      try {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } catch (e) {}
+      toast(TL("개인 여행을 새로 만들어 주세요 ✈️"));
+      return;
+    }
     if (act === "savedopen") {
       openSaved();
       return;
@@ -4494,7 +4634,7 @@
     }
     if (act === "savedalbum") {
       closeSaved();
-      if (window.BKROOM && window.BKROOM.openAlbum) window.BKROOM.openAlbum("");
+      goTab("album", { smooth: true });
       return;
     }
     if (act === "shareapp") {
@@ -4871,6 +5011,30 @@
     }
   });
 
+  // 여행(예약방) 이름을 적으면 바로 기기에 저장한다 (📋 내 여행 기록의 이름도 같이 바꿔 둔다)
+  document.addEventListener("input", function (e) {
+    if (!e.target || e.target.id !== "tripName") return;
+    S.tripName = String(e.target.value || "").slice(0, 30);
+    save();
+    if (S.dest && !planFromRoom()) {
+      const k = savedKeyOf(S.dest, S.date);
+      const list = savedList();
+      let hit = false;
+      list.forEach(function (r) {
+        if (r && r.id === k) {
+          r.name = String(S.tripName || "").trim();
+          hit = true;
+        }
+      });
+      if (hit) {
+        savedWrite(list);
+        const md = $("#savedModal");
+        if (md && !md.hidden) renderSaved();
+      }
+    }
+    renderWzDone();
+  });
+
   // 여권 칸에 글자를 넣으면 바로 기기에 저장한다 (서버로 보내지 않는다)
   document.addEventListener("input", function (e) {
     const el = e.target;
@@ -4915,7 +5079,7 @@
   // 탭 해시로 바로 열기
   window.addEventListener("hashchange", function () {
     const h = (location.hash || "").replace("#", "");
-    if (["plan", "book", "pack", "room", "go"].indexOf(h) >= 0 && h !== S.tab) {
+    if (["plan", "book", "pack", "room", "go", "album"].indexOf(h) >= 0 && h !== S.tab) {
       S.tab = h;
       if (S.seen) S.seen[h] = true;
       save();
@@ -4957,7 +5121,7 @@
   /* ------------------------------------------------------------- 시작 */
   function init() {
     const h = (location.hash || "").replace("#", "");
-    S.tab = ["plan", "book", "pack", "room", "go"].indexOf(h) >= 0 ? h : "plan";
+    S.tab = ["plan", "book", "pack", "room", "go", "album"].indexOf(h) >= 0 ? h : "plan";
     if (["book", "pack", "go"].indexOf(S.tab) >= 0 && (!S.generated || !S.dest)) S.tab = "plan";
     if (S.seen) S.seen[S.tab] = true;
     const dIn = $("#dateIn");

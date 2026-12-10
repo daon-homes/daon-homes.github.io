@@ -561,14 +561,23 @@
     );
   }
 
-  /* 추억 앨범 카드 (모임방 아래·방 만들기 화면) */
-  function memoriesHTML() {
-    var l = memories()
-      .slice()
-      .sort(function (a, b) {
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
-    if (!l.length) return "";
+  /* ---------------------------------------------------- 여행 추억 앨범 열기 */
+  var memView = "";
+
+  /* 추억앨범 탭의 첫 화면 (여행별 사진첩 목록) */
+  function albumTabHTML() {
+    var l = memSorted();
+    var head =
+      '<div class="card rm-mem">' +
+      '<div class="block-head"><span class="step-no">📸</span><div><h2>지난 여행 추억 앨범</h2>' +
+      "<p>여행별로 모아 둔 사진이에요</p></div></div>";
+    if (!l.length) {
+      return (
+        head +
+        '<p class="rm-empty">아직 모인 사진이 없어요<br>모임방 <b>📸 단체 앨범</b>에 사진을 올리면 여기에 저절로 모여요.</p>' +
+        "</div>"
+      );
+    }
     var rows = l
       .map(function (t) {
         var n = (t.photos || []).length;
@@ -582,16 +591,12 @@
       })
       .join("");
     return (
-      '<div class="card rm-mem">' +
-      '<div class="block-head"><span class="step-no">📸</span><div><h2>지난 여행 추억 앨범</h2>' +
-      "<p>여행별로 모아 둔 사진이에요</p></div></div>" +
+      head +
       '<div class="rm-mem-list">' + rows + "</div>" +
+      '<p class="rm-mem-note">사진을 누르면 장소·지도로 다시 볼 수 있어요.</p>' +
       "</div>"
     );
   }
-
-  /* ---------------------------------------------------- 여행 추억 앨범 열기 */
-  var memView = "";
 
   function openMem(code) {
     memView = code || "";
@@ -1709,7 +1714,6 @@
       "<p>대화·일정·체크·사진을 한 방에서 같이 봐요.</p>" +
       "</div>" +
       myRoomsHTML() +
-      memoriesHTML() +
       (UI.joinCode ? joinCardHTML() : "") +
       '<div class="card">' +
       '<div class="block-head"><span class="step-no">' + (UI.joinCode ? "2" : "1") + '</span><div><h2>모임방 만들기</h2>' +
@@ -1733,7 +1737,6 @@
 
   function tailHTML() {
     return (
-      memoriesHTML() +
       '<p class="fine" style="text-align:center;margin:2px 0 14px">' +
       "여행이 끝나도 이 방의 대화·일정·사진은 그대로 남아 있어요." +
       "</p>"
@@ -3166,7 +3169,7 @@
       // 이 방 여행으로 맞추고 바로 그 화면을 연다
       if (brid) brid.applyRoomTrip(tp, R.code, true);
       if (brid) brid.goTab(act === "rmTripPlan" ? "book" : "go");
-      toast(act === "rmTripPlan" ? "이 방 여행으로 예약 순서를 열었어요 🎫" : "이 방 여행 안내를 열었어요 🧭");
+      toast(act === "rmTripPlan" ? "모임방 일정은 예약하기에 표시되지 않아요 ✈️" : "이 방 여행 안내를 열었어요 🧭");
       return;
     }
     if (act === "rmDay") {
@@ -3594,6 +3597,9 @@
 
   window.BKROOM = {
     render: render,
+    // 추억앨범 탭 (여행별 사진첩 목록) — app.js가 이 HTML을 탭에 그린다
+    albumHTML: albumTabHTML,
+    hydrateAlbum: hydrateMemPhotos,
     // 여행 추억 앨범(지난 여행 사진) 열기 — 어느 화면에서는 "내 여행" 목록에서도 연다
     openAlbum: openMem,
     // 이 방의 여행 (없으면 방 이름에서 알아낸 것)
