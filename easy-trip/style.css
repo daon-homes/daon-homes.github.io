@@ -275,13 +275,15 @@ img.brand-mark {
 /* 다른 탭에서는 인사말을 접어서 내용에 자리를 준다 */
 body[data-tab="book"] .hero,
 body[data-tab="pack"] .hero,
-body[data-tab="go"] .hero {
+body[data-tab="go"] .hero,
+body[data-tab="room"] .hero {
   display: none;
 }
 
 body[data-tab="book"] .app-head,
 body[data-tab="pack"] .app-head,
-body[data-tab="go"] .app-head {
+body[data-tab="go"] .app-head,
+body[data-tab="room"] .app-head {
   padding-bottom: 12px;
 }
 
