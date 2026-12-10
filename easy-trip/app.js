@@ -1086,7 +1086,7 @@
     if (!da) {
       return d.nm + "에서 가는 비행기를 먼저 찾아보세요. 여행지 공항 코드를 몰라서 출발 공항만 채워 두었어요.";
     }
-    let s = d.nm + "(" + d.i + ")에서 " + da.nm + "(" + da.i + ")까지 비행기로 " + (t.airTime || "1~2시간") + "이면 닿아요.";
+    let s = "비행기로 " + (t.airTime || "1~2시간") + " 걸려요.";
     if (d.i === "RSU") s += " 광양에서 여수공항까지는 차로 40분이면 가요.";
     else if (d.i === "KWJ") s += " 광양에서 광주공항까지는 차로 1시간이면 가요.";
     else if (d.i === "MWX") s += " 무안공항까지는 차로 1시간 20분쯤 걸려요.";
@@ -1192,7 +1192,11 @@
     const ok = !!S.bookings[S.dest + "::" + i];
     const driver = !!s.mode && S.car === "driver";
     const label = driver ? "기사 포함 차량" : s.L;
-    const title = driver ? S.dest + "에서 기사님과 함께 다니기" : fx(s.h, t);
+    const da = destAP(t);
+    let title;
+    if (s.air) title = da ? depAP().nm + "(" + depAP().i + ") → " + da.nm + "(" + da.i + ")" : depAP().nm + "에서 출발하는 비행기";
+    else if (driver) title = S.dest + "에서 기사님과 함께 다니기";
+    else title = fx(s.h, t);
     let body;
     if (s.air) body = airBody(t, s);
     else if (s.mode) body = carBody(t, s);
