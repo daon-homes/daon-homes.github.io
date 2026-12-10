@@ -3171,7 +3171,7 @@
       goBlock =
         '<h4 class="route-h">✈️ 가는 길 · ' + esc(air.a.nm) + " 가는 길</h4>" +
         '<div class="stop-list">' +
-        '<div class="stop"><div class="stop-top"><b>' + esc(air.a.nm) + "</b><span class="stop-tag">출발 공항</span></div>" +
+        '<div class="stop"><div class="stop-top"><b>' + esc(air.a.nm) + "</b><span class=\"stop-tag\">출발 공항</span></div>" +
         '<p class="stop-spot">' + esc(side.spot) + " — 공항 가는 길에 30분쯤 들러도 좋아요.</p>" +
         (side.food ? '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(side.food) + "</p>" : "") +
         '<div class="acts"><span class="cap">🧭 길안내</span>' +
