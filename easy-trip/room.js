@@ -987,7 +987,14 @@
     try {
       sessionStorage.setItem("bkAutoReloaded", String(now()));
     } catch (e) {}
-    location.reload();
+    // 브라우저·서버가 예전 화면을 기억하고 있을 수 있어서, 새 주소로 한 번 더 받아 온다
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set("r", String(now()));
+      location.replace(u.toString());
+    } catch (e) {
+      location.reload();
+    }
   }
   function autoTick() {
     lastAutoAt = now();
