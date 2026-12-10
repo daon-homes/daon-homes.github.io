@@ -1731,10 +1731,15 @@
   }
   function leftText(m) {
     if (m < 0) return "이미 지났어요";
+    if (m === 0) return "1개월 미만";
     const y = Math.floor(m / 12);
     const mo = m % 12;
     if (y > 0) return y + "년" + (mo ? " " + mo + "개월" : "");
     return mo + "개월";
+  }
+  // 직접 타이핑해서 이상한 연도가 들어간 경우(예: 202703)는 만료일로 안 친다
+  function ppGoodDate(d) {
+    return !!d && d.getFullYear() >= 1900 && d.getFullYear() <= 2100;
   }
   // 출발일(없으면 오늘)에서 6개월을 더한 날보다 여권 만료일이 뒤에 있어야 안전하다
   function ppCheck() {
@@ -1742,10 +1747,17 @@
     const exp = parseDate(p.expiry);
     const from = parseDate(S.date) || new Date();
     const dep = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-    if (!exp) return { state: "none", dep: dep };
+    if (!ppGoodDate(exp)) return { state: p.expiry ? "bad" : "none", dep: dep, hasDate: !!parseDate(S.date) };
     const need = new Date(dep.getFullYear(), dep.getMonth() + 6, dep.getDate());
     const left = monthsBetween(dep, exp);
-    return { state: exp.getTime() < need.getTime() ? "warn" : "ok", dep: dep, need: need, exp: exp, left: left };
+    return {
+      state: exp.getTime() < need.getTime() ? "warn" : "ok",
+      dep: dep,
+      need: need,
+      exp: exp,
+      left: left,
+      hasDate: !!parseDate(S.date),
+    };
   }
   function ppAllText() {
     const p = pp();
@@ -1862,21 +1874,24 @@
   function ppBanner() {
     const p = pp();
     const c = ppCheck();
-    if (!p.expiry) {
+    if (c.state === "bad") {
+      return '<div class="pp-warn" role="alert"><b>⚠️ 만료일을 다시 확인해 주세요</b><span>만료일이 올바른 날짜가 아니에요. 달력에서 다시 골라 주세요.</span></div>';
+    }
+    if (c.state === "none") {
       return '<p class="pp-note">여권 만료일을 넣으면 <b>6개월 이상 남았는지</b> 바로 확인해 드려요.</p>';
     }
-    const depTxt = fmtDate(c.dep, true);
+    const when = (c.hasDate ? "출발일 " : "오늘 ") + fmtDate(c.dep, true) + " 기준으로 ";
     if (c.state === "warn") {
       return (
         '<div class="pp-warn" role="alert"><b>⚠️ 여권 만료일이 6개월 미만이에요!</b>' +
-        "<span>" + esc(depTxt) + " 출발 기준으로 <b>" + esc(fmtDate(c.need)) +
-        "</b>까지는 유효해야 해요. 지금은 <b>" + esc(leftText(c.left)) +
+        "<span>" + esc(when) + "<b>" + esc(fmtDate(c.need, true)) +
+        "</b>까지는 유효해야 해요. 지금 <b>" + esc(leftText(c.left)) +
         "</b> 남아서 <b>재발급</b>이 필요할 수 있어요.</span></div>"
       );
     }
     return (
-      '<div class="pp-ok"><b>✓ 여권 유효기간 안전</b><span>' +
-      esc(depTxt) + " 출발 기준으로 <b>" + esc(fmtDate(c.need)) +
+      '<div class="pp-ok"><b>✓ 여권 유효기간 안전</b><span>' + esc(when) +
+      "<b>" + esc(fmtDate(c.need, true)) +
       "</b>까지 유효하면 돼요. 지금 <b>" + esc(leftText(c.left)) + "</b> 남았어요.</span></div>"
     );
   }
@@ -1912,6 +1927,8 @@
         ? '<span class="pp-badge warn">⚠️ 만료 임박</span>'
         : c.state === "ok"
         ? '<span class="pp-badge ok">✓ 유효 안전</span>'
+        : c.state === "bad"
+        ? '<span class="pp-badge warn">⚠️ 만료일 확인</span>'
         : '<span class="pp-badge none">만료일 입력 전</span>';
     let html =
       '<div class="card pp-card">' +
@@ -1944,7 +1961,9 @@
           (f[2] === "date" ? "numeric" : f[2] === "tel" ? "tel" : f[2] === "email" ? "email" : "text") +
           '" placeholder="' + esc(f[3]) + '" value="' + esc(v) + '"' +
           (f[2] === "text" ? ' autocapitalize="characters" spellcheck="false"' : "") +
-          ' autocomplete="off" />' +
+          ' autocomplete="off"' +
+          (f[2] === "date" ? (k === "expiry" ? ' min="1990-01-01" max="2100-12-31"' : ' min="1920-01-01" max="2026-12-31"') : "") +
+          " />" +
           '<button class="pp-copy' + (has ? "" : " is-off") + '" type="button" data-act="pcopy" data-k="' + k +
           '" aria-label="' + esc(f[1]) + ' 복사">복사</button>' +
           "</div></div>"
@@ -1966,6 +1985,8 @@
       ? "여권 정보를 아직 안 넣었어요. 한 번 넣어 두면 예약할 때 바로 복사돼요."
       : c.state === "warn"
       ? "⚠️ 만료일이 6개월 미만이에요. 재발급이 필요할 수 있어요."
+      : c.state === "bad"
+      ? "⚠️ 만료일을 다시 확인해 주세요."
       : c.state === "ok"
       ? "✓ 유효기간이 안전하게 남았어요."
       : "만료일을 넣으면 유효기간을 확인해 드려요.";
