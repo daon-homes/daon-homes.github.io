@@ -3616,6 +3616,9 @@
     setTrip: function (t) {
       var R = room();
       if (!R || !t || !t.dest) return;
+      var cur = roomTrip(R);
+      // 다른 여행지 계획이면 이 방 여행은 건드리지 않는다 (방 여행을 빼앗지 않게)
+      if (cur && cur.dest && cur.dest !== t.dest) return;
       R.trip = {
         dest: t.dest,
         region: t.region,
