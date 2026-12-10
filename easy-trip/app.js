@@ -394,7 +394,7 @@
           t: "2일차",
           title: "구경 많이 하는 날",
           items: [
-            { time: "09:30", h: "오죽헌", d: "한 시간이면 다 봐요", c: "mint", at: "오죽헌", tk: { q: "강릉 오죽헌 입장권" }, go: ["car", 15, "6km"] },
+            { time: "09:30", h: "오죽헌", d: "한 시간이면 다 봐요", c: "mint", at: "오죽헌", tk: { q: "강릉 오죽헌 입장권", kq: "강릉" }, go: ["car", 15, "6km"] },
             { time: "11:30", h: "아르떼뮤지엄", d: "빛과 소리, 사진 찍기 좋아요", at: "아르떼뮤지엄 강릉", tk: { q: "아르떼뮤지엄 강릉 입장권" }, go: ["car", 25, "15km"] },
             { time: "14:00", h: "점심 & 시장 구경", d: "중앙시장에서 간식", at: "강릉 중앙시장", eat: "중앙시장 닭강정 5,000원~", go: ["car", 10, "3km"] },
             { time: "18:00", h: "숙소에서 쉬기", d: "이 날은 일찍 자요", c: "coral" },
@@ -418,7 +418,7 @@
       ],
       tickets: [
         { n: "아르떼뮤지엄 강릉", p: "1만 7,000원", q: "아르떼뮤지엄 강릉 입장권" },
-        { n: "오죽헌", p: "3,000원", q: "강릉 오죽헌 입장권" },
+        { n: "오죽헌", p: "3,000원", q: "강릉 오죽헌 입장권", kq: "강릉" },
         { n: "정동진 레일바이크", p: "2인 3만원대", q: "정동진 레일바이크" },
       ],
       tips: [
@@ -515,8 +515,8 @@
       ],
       tickets: [
         { n: "아쿠아플라넷 여수", p: "33,000원", q: "아쿠아플라넷 여수 입장권", off: "https://www.aquaplanet.co.kr/yeosu/" },
-        { n: "오동도 동백열차", p: "1,000원", q: "여수 오동도 동백열차" },
-        { n: "여수 유람선", p: "22,000원", q: "여수 유람선" },
+        { n: "오동도 동백열차", p: "1,000원", q: "여수 오동도 동백열차", kq: "여수" },
+        { n: "여수 유람선", p: "22,000원", q: "여수 유람선", kq: "여수" },
       ],
       tips: [
         ["🚌", "교통", "시내버스로 충분해요. 택시도 5천원 안쪽이면 갑니다."],
@@ -1389,9 +1389,9 @@
   function driverLinks() {
     const t = trip();
     // 사이트마다 잘 찾아 주는 검색어가 달라서 도시 이름 뒤에 붙는 말을 따로 쓴다
-    // (클룩은 '차량'보다 '프라이빗 투어'가 결과가 잘 나오고, 마이리얼트립은 '차량'이 잘 나온다)
+    // (클룩·KKday는 '투어', 마이리얼트립은 '차량'이 결과가 가장 잘 나온다)
     const links = [
-      L("클룩에서 기사 차량 찾기", U.klook(S.dest + " 프라이빗 투어"), 1),
+      L("클룩에서 기사 차량 찾기", U.klook(S.dest + " 투어"), 1),
       L("마이리얼트립에서 찾기", U.mrt(S.dest + " 차량")),
       L("KKday에서 찾기", U.kkday(S.dest + " 투어")),
     ];
@@ -2108,8 +2108,9 @@
 
   function bookLinks(tk) {
     if (!tk || !tk.q) return "";
+    // kq: 클룩에 그 상품이 없을 때 대신 찾을 검색어 (도시 이름)
     return (
-      '<a class="lnk tk" href="' + esc(U.klook(tk.q)) + '" target="_blank" rel="noopener noreferrer">클룩</a>' +
+      '<a class="lnk tk" href="' + esc(U.klook(tk.kq || tk.q)) + '" target="_blank" rel="noopener noreferrer">클룩</a>' +
       '<a class="lnk tk" href="' + esc(U.mrt(tk.q)) + '" target="_blank" rel="noopener noreferrer">마이리얼트립</a>' +
       (tk.off ? '<a class="lnk tk" href="' + esc(tk.off) + '" target="_blank" rel="noopener noreferrer">공식</a>' : "")
     );
@@ -2178,7 +2179,7 @@
           '<li class="food-item"><div class="fi-top"><b>' + esc(x.n) + '</b><span class="price">' + esc(x.p) +
           "</span></div>" +
           '<div class="acts"><span class="cap">🎫 예약</span>' +
-          bookLinks({ q: x.q || x.n, off: x.off }) +
+          bookLinks({ q: x.q || x.n, kq: x.kq, off: x.off }) +
           "</div></li>"
         );
       })
