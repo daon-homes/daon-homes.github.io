@@ -1294,6 +1294,7 @@
   }
 
   function renderTabs() {
+    document.body.dataset.tab = S.tab || "plan";
     $$(".tab").forEach((b) => {
       const on = b.dataset.tab === S.tab;
       b.classList.toggle("is-on", on);
@@ -1322,6 +1323,7 @@
     S.tab = name;
     if (S.seen) S.seen[name] = true;
     save();
+    document.body.dataset.tab = name;
     renderTabs();
     const panel = $('.panel[data-panel="' + name + '"]');
     if (panel) {
