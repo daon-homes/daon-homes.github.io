@@ -513,6 +513,8 @@
   }
 
   /* ------------------------------------------------------------- 합치기 */
+  // 한쪽에만 있는 첨부 정보(사진 주소·파일 이름/용량)는 비어 있어도 잃지 않게 채워 넣는다
+  var KEEP_FIELDS = ["img", "fileUrl", "fileName", "fileSize", "fileType", "kind", "text"];
   function mergeList(a, b) {
     var m = {};
     (b || []).forEach(function (x) {
@@ -525,7 +527,16 @@
         m[x.id] = x;
         return;
       }
-      if ((x.updated || 0) >= (old.updated || 0)) m[x.id] = x;
+      var win = (x.updated || 0) >= (old.updated || 0) ? x : old;
+      var lose = win === x ? old : x;
+      var out = Object.assign({}, win);
+      KEEP_FIELDS.forEach(function (k) {
+        var empty = out[k] == null || out[k] === "" || out[k] === 0;
+        var have = lose[k] != null && lose[k] !== "" && lose[k] !== 0;
+        if (empty && have) out[k] = lose[k];
+      });
+      if (lose.deleted) out.deleted = true;
+      m[x.id] = out;
     });
     return Object.keys(m).map(function (k) {
       return m[k];
@@ -837,6 +848,44 @@
     );
   }
 
+  function sizeText(n) {
+    n = Number(n) || 0;
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + "MB";
+    if (n >= 1024) return Math.max(1, Math.round(n / 1024)) + "KB";
+    return n + "B";
+  }
+
+  /* 말풍선 안쪽 — 글 / 사진 / 파일 */
+  function msgInnerHTML(m) {
+    if (m.kind === "photo") {
+      return (
+        '<button class="rm-ph-msg" type="button" data-act="rmChatPhotoOpen" data-id="' + esc(m.id) + '" aria-label="보낸 사진 크게 보기">' +
+        '<span class="rm-ph-none" aria-hidden="true">📷</span>' +
+        '<img data-cimg="' + esc(m.id) + '"' + (m.img ? ' src="' + esc(m.img) + '"' : "") + ' alt="보낸 사진" loading="lazy" />' +
+        "</button>" +
+        (m.text ? '<span class="rm-cap">' + esc(m.text) + "</span>" : "")
+      );
+    }
+    if (m.kind === "file") {
+      return (
+        '<button class="rm-filecard" type="button" data-act="rmChatFileOpen" data-id="' + esc(m.id) + '" aria-label="' + esc(m.fileName || "파일") + ' 열기">' +
+        '<span class="rm-file-ico" aria-hidden="true">📎</span>' +
+        '<span class="rm-file-txt"><b>' + esc(m.fileName || "파일") + "</b><small>" + esc(sizeText(m.fileSize)) + "</small></span>" +
+        "</button>"
+      );
+    }
+    return esc(m.text);
+  }
+
+  function attachMenuHTML() {
+    return (
+      '<div class="rm-attach-menu" role="menu">' +
+      '<label class="rm-attach-item" for="rmChatPhoto" role="menuitem">📷 사진 보내기</label>' +
+      '<label class="rm-attach-item" for="rmChatFile" role="menuitem">📎 파일 보내기 <small>10MB까지</small></label>' +
+      "</div>"
+    );
+  }
+
   function chHTML(R) {
     var me = clientId();
     var all = (R.chat || []).slice().sort(function (a, b) {
@@ -844,6 +893,9 @@
     });
     var msgs = all.slice(-80);
     var rows = msgs
+      .filter(function (m) {
+        return m && !m.deleted;
+      })
       .map(function (m) {
         if (m.sys) {
           return '<div class="rm-sys"><span class="rm-sys-pill">👋 ' + esc(m.text) + "</span></div>";
@@ -852,7 +904,7 @@
         return (
           '<div class="rm-msg' + (mine ? " is-me" : "") + '">' +
           (mine ? "" : '<span class="rm-who">' + esc(m.nick || "이름 없음") + "</span>") +
-          '<div class="rm-bubble">' + esc(m.text) + "</div>" +
+          '<div class="rm-bubble' + (m.kind ? " is-media" : "") + '">' + msgInnerHTML(m) + "</div>" +
           '<span class="rm-meta">' + (mine ? "나 · " : "") + esc(fmtTime(m.at || now())) + "</span></div>"
         );
       })
@@ -863,9 +915,14 @@
       "<p>여기서 이야기해요. 보낸 말은 다 같이 봐요</p></div></div>" +
       membersHTML(R, true) +
       '<div class="rm-chat" id="rmChatList">' +
-      (msgs.length ? rows : '<p class="rm-empty">아직 말이 없어요. 첫 인사를 남겨 보세요 👋</p>') +
+      (rows ? rows : '<p class="rm-empty">아직 말이 없어요. 첫 인사를 남겨 보세요 👋</p>') +
       "</div>" +
-      '<div class="rm-send"><input id="rmChatIn" maxlength="500" placeholder="메시지를 적어 주세요" aria-label="메시지" />' +
+      '<div class="rm-send">' +
+      '<div class="rm-attach">' +
+      '<button class="rm-plus' + (UI.attach ? " is-on" : "") + '" type="button" data-act="rmAttach" aria-label="사진이나 파일 붙이기" aria-expanded="' + (UI.attach ? "true" : "false") + '">＋</button>' +
+      (UI.attach ? attachMenuHTML() : "") +
+      "</div>" +
+      '<input id="rmChatIn" maxlength="500" placeholder="메시지를 적어 주세요" aria-label="메시지" />' +
       '<button class="rm-btn sky" type="button" data-act="rmSend">전송</button></div>' +
       "</div>"
     );
@@ -1017,12 +1074,16 @@
   }
 
   function hydratePhotos() {
-    var imgs = Array.prototype.slice.call(document.querySelectorAll("#roomBody img[data-pid]"));
+    var imgs = Array.prototype.slice.call(document.querySelectorAll("#roomBody img[data-pid], #roomBody img[data-cimg]"));
     imgs.forEach(function (img) {
       if (img.getAttribute("src")) return;
-      var id = img.getAttribute("data-pid");
+      var id = img.getAttribute("data-pid") || img.getAttribute("data-cimg");
       PhotoStore.get(id).then(function (d) {
-        if (d) img.src = d;
+        if (d && typeof d === "string") img.src = d;
+        else if (!d) {
+          var p = img.parentNode;
+          if (p) p.classList.add("is-gone");
+        }
       });
     });
   }
@@ -1334,6 +1395,198 @@
     render();
     var n = $("#rmChatIn");
     if (n) n.focus();
+  }
+
+  /* ----------------------------------------- 대화방에 사진·파일 붙이기 */
+  var CHAT_MAX_FILE = 10 * 1024 * 1024;
+
+  function pushChat(R, obj) {
+    R.chat = R.chat || [];
+    obj.id = obj.id || uid("m");
+    obj.cid = obj.cid || clientId();
+    obj.nick = obj.nick || myNick(R) || "이름 없음";
+    obj.at = obj.at || now();
+    obj.updated = now();
+    R.chat.push(obj);
+    return obj;
+  }
+
+  // 저장소 경로에 쓰는 이름은 반드시 영문·숫자만 (한글 파일명으로 생기는 주소 오류 방지)
+  function safeExt(name, mime) {
+    var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || ""));
+    if (m) return m[1].toLowerCase();
+    var byMime = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/gif": "gif",
+      "image/webp": "webp",
+      "application/pdf": "pdf",
+      "text/plain": "txt",
+      "text/csv": "csv",
+    };
+    return byMime[String(mime || "").toLowerCase()] || "bin";
+  }
+
+  function uploadChatPhoto(R, id, dataUrl) {
+    var c = cfg();
+    var path = "chat/" + R.code + "/" + id + ".jpg";
+    return fetch(dataUrl)
+      .then(function (r) {
+        return r.blob();
+      })
+      .then(function (blob) {
+        return fetch(c.url + "/storage/v1/object/bk-photos/" + path, {
+          method: "POST",
+          headers: {
+            apikey: c.key,
+            Authorization: "Bearer " + c.key,
+            "Content-Type": "image/jpeg",
+            "x-upsert": "true",
+            "cache-control": "3600",
+          },
+          body: blob,
+        });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error("upload_" + r.status);
+        return c.url + "/storage/v1/object/public/bk-photos/" + path;
+      });
+  }
+
+  function uploadChatFile(R, id, file) {
+    var c = cfg();
+    var path = "chatfiles/" + R.code + "/" + id + "." + safeExt(file.name, file.type);
+    return fetch(c.url + "/storage/v1/object/bk-photos/" + path, {
+      method: "POST",
+      headers: {
+        apikey: c.key,
+        Authorization: "Bearer " + c.key,
+        "Content-Type": file.type || "application/octet-stream",
+        "x-upsert": "true",
+        "cache-control": "3600",
+      },
+      body: file,
+    }).then(function (r) {
+      if (!r.ok) throw new Error("upload_" + r.status);
+      return c.url + "/storage/v1/object/public/bk-photos/" + path;
+    });
+  }
+
+  function sendPhotoFiles(files) {
+    var R = room();
+    if (!R) return;
+    var arr = Array.prototype.slice.call(files || []).slice(0, 6);
+    if (!arr.length) return;
+    UI.attach = false;
+    toast(arr.length > 1 ? "사진 " + arr.length + "장 보내는 중이에요…" : "사진 보내는 중이에요…");
+    var chain = Promise.resolve();
+    var sent = 0;
+    arr.forEach(function (f) {
+      chain = chain.then(function () {
+        return shrinkImage(f).then(function (dataUrl) {
+          if (!dataUrl) {
+            toast("이 사진은 열 수 없어요: " + (f.name || "사진"));
+            return;
+          }
+          var m = pushChat(R, { kind: "photo", img: "", text: "" });
+          sent++;
+          persist();
+          render();
+          var local = PhotoStore.put(m.id, dataUrl);
+          if (!remoteOn()) return local;
+          return local
+            .then(function () {
+              return uploadChatPhoto(R, m.id, dataUrl);
+            })
+            .then(function (u) {
+              m.img = u;
+              m.updated = now();
+              persist();
+              render();
+            })
+            .catch(function () {});
+        });
+      });
+    });
+    chain.then(function () {
+      if (!sent) return;
+      persist();
+      render();
+      toast(sent + "장 보냈어요 📷");
+    });
+  }
+
+  function sendOneFile(file) {
+    var R = room();
+    if (!R || !file) return;
+    UI.attach = false;
+    if (file.size > CHAT_MAX_FILE) {
+      toast("📎 파일은 10MB까지만 보낼 수 있어요 (이 파일은 " + sizeText(file.size) + ")");
+      render();
+      return;
+    }
+    var m = pushChat(R, {
+      kind: "file",
+      fileName: String(file.name || "파일").slice(0, 120),
+      fileSize: file.size || 0,
+      fileType: String(file.type || ""),
+      fileUrl: "",
+      text: "",
+    });
+    persist();
+    render();
+    if (!remoteOn()) {
+      PhotoStore.put(m.id, file);
+      toast("파일을 붙였어요 📎");
+      return;
+    }
+    toast("파일 올리는 중이에요… (" + sizeText(file.size) + ")");
+    uploadChatFile(R, m.id, file)
+      .then(function (u) {
+        m.fileUrl = u;
+        m.updated = now();
+        persist();
+        render();
+        toast("파일을 보냈어요 📎");
+      })
+      .catch(function () {
+        PhotoStore.put(m.id, file);
+        toast("파일을 올리지 못했어요. 이 폰에는 남겨 두었어요");
+      });
+  }
+
+  function openChatFile(id) {
+    var R = room();
+    if (!R) return;
+    var m = (R.chat || []).filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!m) return;
+    var go = function (href, revoke, newTab) {
+      var a = document.createElement("a");
+      a.href = href;
+      a.download = m.fileName || "bk-travel-file";
+      if (newTab) a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (revoke)
+        setTimeout(function () {
+          URL.revokeObjectURL(href);
+        }, 5000);
+    };
+    if (m.fileUrl) {
+      go(m.fileUrl, false, true);
+      return;
+    }
+    PhotoStore.get(id).then(function (blob) {
+      if (!blob || typeof blob === "string") {
+        toast("이 파일은 이 폰에 없어요. 보낸 사람 폰에서 내려받을 수 있어요");
+        return;
+      }
+      go(URL.createObjectURL(blob), true, false);
+    });
   }
 
   function shrinkImage(file) {
@@ -1658,7 +1911,7 @@
 
   function lbSaveMemo() {
     var R = room();
-    if (!R || !lbId) return;
+    if (!R || !lbId || lbKind !== "album") return;
     var p = (R.photos || []).filter(function (x) {
       return x.id === lbId;
     })[0];
@@ -1687,6 +1940,7 @@
   }
 
   var lbId = "";
+  var lbKind = "album"; // album: 단체 앨범 사진 / chat: 대화방에서 보낸 사진
   function openLb(id) {
     var R = room();
     if (!R) return;
@@ -1694,6 +1948,7 @@
       return x.id === id && !x.deleted;
     })[0];
     if (!p) return;
+    lbKind = "album";
     lbId = id;
     var el = $("#rmLb");
     var img = $("#rmLbImg");
@@ -1724,12 +1979,45 @@
     });
   }
   function closeLb() {
-    lbSaveMemo();
+    if (lbKind === "album") lbSaveMemo();
     lbId = "";
+    lbKind = "album";
     var el = $("#rmLb");
     if (el) el.hidden = true;
     document.body.style.overflow = "";
     render();
+  }
+
+  /* 대화방에서 보낸 사진 크게 보기 (+ 저장) */
+  function openChatPhoto(id) {
+    var R = room();
+    if (!R) return;
+    var m = (R.chat || []).filter(function (x) {
+      return x.id === id && x.kind === "photo" && !x.deleted;
+    })[0];
+    if (!m) return;
+    lbKind = "chat";
+    lbId = id;
+    var el = $("#rmLb");
+    var img = $("#rmLbImg");
+    img.removeAttribute("src");
+    if (m.img) img.src = m.img;
+    $("#rmLbInfo").innerHTML =
+      '<div class="rm-lb-head"><b>' + esc(m.nick || "이름 없음") + "</b>" +
+      '<span class="rm-lb-when">🕒 ' + esc(fmtStamp(m.at)) + " 보냄</span></div>" +
+      (m.text ? '<p class="rm-lb-geo">' + esc(m.text) + "</p>" : "");
+    $("#rmLbActs").innerHTML =
+      '<a class="rm-btn sky" id="rmLbDl" download="bk-travel-photo-' + esc(m.id) + '.jpg" href="' + esc(m.img || "") + '">⬇️ 저장</a>';
+    el.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (!m.img) {
+      PhotoStore.get(id).then(function (d) {
+        if (!d || lbId !== id || lbKind !== "chat") return;
+        img.src = d;
+        var a = $("#rmLbDl");
+        if (a) a.setAttribute("href", d);
+      });
+    }
   }
   function delPhoto(id) {
     var R = room();
@@ -1822,6 +2110,17 @@
   /* --------------------------------------------------------------- 이벤트 */
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-act]");
+    // 열려 있는 붙이기 메뉴는 바깥을 누르면 닫는다 (화면을 통째로 다시 그리지 않게)
+    if (UI.attach && !(e.target.closest && e.target.closest(".rm-attach"))) {
+      UI.attach = false;
+      var am = document.querySelector(".rm-attach-menu");
+      if (am && am.parentNode) am.parentNode.removeChild(am);
+      var pb = document.querySelector(".rm-plus");
+      if (pb) {
+        pb.classList.remove("is-on");
+        pb.setAttribute("aria-expanded", "false");
+      }
+    }
     if (!el) return;
     var act = el.dataset.act;
     if (act.indexOf("rm") !== 0) return;
@@ -1945,6 +2244,19 @@
     }
     if (act === "rmSend") {
       sendChat();
+      return;
+    }
+    if (act === "rmAttach") {
+      UI.attach = !UI.attach;
+      render();
+      return;
+    }
+    if (act === "rmChatPhotoOpen") {
+      openChatPhoto(el.dataset.id);
+      return;
+    }
+    if (act === "rmChatFileOpen") {
+      openChatFile(el.dataset.id);
       return;
     }
     if (act === "rmOpen") {
@@ -2106,6 +2418,14 @@
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "rmPhFile") {
       onFiles(e.target.files);
+    }
+    if (e.target && e.target.id === "rmChatPhoto") {
+      sendPhotoFiles(e.target.files);
+      e.target.value = "";
+    }
+    if (e.target && e.target.id === "rmChatFile") {
+      sendOneFile(e.target.files && e.target.files[0]);
+      e.target.value = "";
     }
     if (e.target && (e.target.id === "rmLbMemo" || e.target.id === "rmLbPlace")) {
       lbSaveMemo();

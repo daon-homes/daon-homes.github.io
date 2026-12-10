@@ -3010,6 +3010,180 @@ body[data-tab="go"] .app-head {
   font-size: 14px;
 }
 
+/* ---------- 대화방 · 사진 / 파일 붙이기 ---------- */
+
+.rm-attach {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.rm-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0 0 2px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #f9fcff;
+  color: var(--sky-deep);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rm-plus.is-on {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+}
+
+.rm-attach-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 182px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(16, 36, 62, 0.16);
+}
+
+.rm-attach-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.rm-attach-item small {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rm-attach-item:active {
+  background: var(--sky-soft);
+}
+
+.rm-bubble.is-media {
+  padding: 3px;
+}
+
+.rm-ph-msg {
+  position: relative;
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  min-height: 120px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #eaf7ff, #f2fdfa);
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.rm-ph-msg img {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 13px;
+}
+
+.rm-ph-msg .rm-ph-none {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0.45;
+}
+
+.rm-ph-msg img[src] {
+  position: relative;
+  z-index: 1;
+}
+
+.rm-cap {
+  display: block;
+  padding: 7px 9px 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rm-filecard {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 236px;
+  padding: 2px 1px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rm-file-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.rm-file-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rm-file-txt b {
+  display: block;
+  max-width: 178px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rm-file-txt small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 /* ---------- 사진 크게 보기 ---------- */
 
 .rm-lb {
