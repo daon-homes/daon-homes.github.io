@@ -3034,6 +3034,13 @@
     );
   }
 
+  function trainKm(p) {
+    const o = p.o;
+    const st = o.la ? nearestStation(o) : null;
+    if (st && p.d) return Math.round(kmDist(st.s, p.d) * 1.1);
+    return p.km;
+  }
+
   function trainCard(p) {
     const o = p.o;
     const st = o.la ? nearestStation(o) : null;
@@ -3043,7 +3050,7 @@
     if (st && d) {
       const accessKm = Math.round(kmDist(o, st.s) * 1.25);
       const accessMin = Math.round((accessKm / 50) * 60 + 5);
-      const railKm = Math.round(kmDist(st.s, d) * 1.1);
+      const railKm = trainKm(p);
       const railMin = Math.round((railKm / 150) * 60 + 15);
       head =
         '<p class="step-desc">가까운 기차역은 <b>' + esc(st.s.nm) + "</b>이에요(차로 약 " + fmtDur(accessMin) + ", " + accessKm +
@@ -3139,7 +3146,7 @@
     if (!p.km) return { label: MODE_NM[m], val: "지도에서 확인" };
     if (m === "car") return { label: "자차 (유류비·통행료)", val: "왕복 " + approxWon(((p.km * 2) / 13) * 1650 + p.km * 110) };
     if (m === "bus") return { label: "버스", val: "왕복 " + approxWon(p.km * 92 * 2) };
-    return { label: "기차", val: "왕복 " + approxWon(p.km * 140 * 2) };
+    return { label: "기차", val: "왕복 " + approxWon(trainKm(p) * 140 * 2) };
   }
 
   /* ------------------------------------- 탭 4 · 가는 길 · 오는 길 */
@@ -3230,12 +3237,12 @@
       if (m === "plane") mins = 90;
       meta =
         '<div class="route-sum"><span>🛣️ 약 ' + p.km + "km</span><span>⏱️ " + esc(MODE_IC[m]) + " 약 " + fmtDur(mins) + "</span>" +
-        (p.hw ? "<span>" + esc(p.hw) + "</span>" : "") + "</div>";
+        (p.hw && (m === "car" || m === "bus") ? "<span>" + esc(p.hw) + "</span>" : "") + "</div>";
     }
     let body = "";
     if (p.go.length) {
       body +=
-        '<h4 class="route-h">🚗 가는 길에 들를 곳</h4><div class="stop-list">' + p.go.map(stopHTML).join("") + "</div>" +
+        '<h4 class="route-h">' + MODE_IC[m] + " 가는 길에 들를 곳</h4><div class=\"stop-list\">" + p.go.map(stopHTML).join("") + "</div>" +
         '<h4 class="route-h">🏠 ' + (p.same ? "오는 길 (같은 길로 돌아와요)" : "집으로 오는 길에 들를 곳") + "</h4>" +
         '<div class="stop-list">' + p.back.map(stopHTML).join("") + "</div>";
     } else {
