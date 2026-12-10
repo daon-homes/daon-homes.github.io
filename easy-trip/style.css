@@ -6510,3 +6510,17 @@ html:not([lang="ko"]) .pax-num span {
 html:not([lang="ko"]) .pax-num b {
   margin-right: 0;
 }
+
+/* 번역 문장이 길어질 때 큰 인사말이 그림과 겹치지 않게 */
+html:not([lang="ko"]) .hero h1 {
+  font-size: clamp(22px, 6.4vw, 28px);
+  max-width: 86%;
+}
+
+html:not([lang="ko"]) .hero-art {
+  display: none;
+}
+
+html:not([lang="ko"]) .hero-sub {
+  max-width: 320px;
+}
