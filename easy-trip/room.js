@@ -2883,8 +2883,8 @@
       '<p class="rm-mem-stat">내 모임방 <b>' + list.length + "개</b> · 방마다 대화·일정·사진이 따로 저장돼요</p>" +
       (rows ? '<div class="rm-roomset">' + rows + "</div>" : '<p class="rm-empty">아직 다른 방이 없어요.</p>') +
       '<div class="rm-set-btns">' +
-      '<button class="rm-btn mint" type="button" data-act="rmNewRoom">＋ 새 여행방 만들기</button>' +
-      '<button class="rm-btn ghost" type="button" data-act="rmJoinNew">🔑 코드로 다른 방 들어가기</button>' +
+      '<button class="rm-btn mint" type="button" data-act="rmNewRoom">＋ 새 여행방</button>' +
+      '<button class="rm-btn ghost" type="button" data-act="rmJoinNew">🔑 코드로 들어가기</button>' +
       "</div>";
   }
 
