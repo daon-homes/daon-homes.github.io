@@ -689,10 +689,10 @@
   function jumpHTML() {
     return (
       '<div class="rm-jump">' +
-      '<button type="button" data-act="rmJump" data-val="tt">⏰ 시간표</button>' +
-      '<button type="button" data-act="rmJump" data-val="ck">✅ 체크</button>' +
-      '<button type="button" data-act="rmJump" data-val="ph">📸 사진</button>' +
       '<button type="button" data-act="rmJump" data-val="ch">💬 대화</button>' +
+      '<button type="button" data-act="rmJump" data-val="tt">⏰ 시간표</button>' +
+      '<button type="button" data-act="rmJump" data-val="ck">✓ 체크</button>' +
+      '<button type="button" data-act="rmJump" data-val="ph">📸 사진</button>' +
       "</div>"
     );
   }
@@ -759,7 +759,7 @@
       .join("");
     return (
       '<div class="card" id="rmSecTt">' +
-      '<div class="block-head"><span class="step-no">1</span><div><h2>⏰ 시간 계획표</h2>' +
+      '<div class="block-head"><span class="step-no">2</span><div><h2>⏰ 시간 계획표</h2>' +
       "<p>몇 시에 뭐 하는지 다 같이 정해요</p></div></div>" +
       dayChips(R) +
       (items.length
@@ -794,7 +794,7 @@
       .join("");
     return (
       '<div class="card" id="rmSecCk">' +
-      '<div class="block-head"><span class="step-no">2</span><div><h2>✅ 같이 체크</h2>' +
+      '<div class="block-head"><span class="step-no">3</span><div><h2>✅ 같이 체크</h2>' +
       "<p>체크하면 누가 했는지 남아요</p></div></div>" +
       '<div class="rm-prog"><div class="rm-prog-top"><b>' + done + " / " + list.length + " 했어요</b><span>" + pct + "%</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
@@ -824,7 +824,7 @@
       .join("");
     return (
       '<div class="card" id="rmSecPh">' +
-      '<div class="block-head"><span class="step-no">3</span><div><h2>📸 단체 앨범</h2>' +
+      '<div class="block-head"><span class="step-no">4</span><div><h2>📸 단체 앨범</h2>' +
       "<p>사진을 올리면 다 같이 봐요</p></div></div>" +
       '<input class="rm-in rm-memo-in" id="rmPhMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
       '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
@@ -857,7 +857,7 @@
       .join("");
     return (
       '<div class="card" id="rmSecCh">' +
-      '<div class="block-head"><span class="step-no">4</span><div><h2>💬 단체 대화방</h2>' +
+      '<div class="block-head"><span class="step-no">1</span><div><h2>💬 단체 대화방</h2>' +
       "<p>여기서 이야기해요. 보낸 말은 다 같이 봐요</p></div></div>" +
       membersHTML(R, true) +
       '<div class="rm-chat" id="rmChatList">' +
@@ -1002,7 +1002,7 @@
       return;
     }
     box.innerHTML =
-      headHTML(R) + inviteBannerHTML() + jumpHTML() + ttHTML(R) + ckHTML(R) + phHTML(R) + chHTML(R) + tailHTML();
+      headHTML(R) + inviteBannerHTML() + jumpHTML() + chHTML(R) + ttHTML(R) + ckHTML(R) + phHTML(R) + tailHTML();
 
     var n = $("#rmChatIn");
     if (n) {
@@ -1647,8 +1647,8 @@
       return;
     }
     if (act === "rmJump") {
-      var map = { tt: "#rmSecTt", ck: "#rmSecCk", ph: "#rmSecPh", ch: "#rmSecCh" };
-      scrollTo(map[el.dataset.val] || "#rmSecTt");
+      var map = { ch: "#rmSecCh", tt: "#rmSecTt", ck: "#rmSecCk", ph: "#rmSecPh" };
+      scrollTo(map[el.dataset.val] || "#rmSecCh");
       return;
     }
     if (act === "rmDay") {
