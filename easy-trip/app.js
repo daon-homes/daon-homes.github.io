@@ -1180,6 +1180,7 @@
       return;
     }
     const t = trip();
+    const over = t.region === "overseas";
     const lang = LANG[t.lang] || LANG.en;
     const dayCount = S.nights + 1;
     const shown = t.days.slice(0, Math.max(1, dayCount));
@@ -1211,32 +1212,43 @@
       .map((e, i) => '<a href="tel:' + esc(e[1].replace(/[^0-9+]/g, "")) + '"><span>' + esc(e[0]) + "</span><b>" + esc(e[1]) + "</b></a>")
       .join("");
 
+    const tool2 = over
+      ? '<div class="tool"><h4>🗣️ 번역</h4><p>' + esc(lang.name) + '로 말해요</p><div class="row">' +
+        '<a class="mini mint" href="' + esc(U.papago(lang.code)) + '" target="_blank" rel="noopener noreferrer">파파고 열기</a>' +
+        '<button class="mini" type="button" data-act="phrases">자주 쓰는 말 보기</button>' +
+        '</div></div>'
+      : '<div class="tool"><h4>🌤️ 날씨</h4><p>나가기 전에 한 번 확인해요</p><div class="row">' +
+        '<a class="mini sky" href="https://search.naver.com/search.naver?where=nexearch&amp;query=' + enc(t.mapQuery + ' 날씨') + '" target="_blank" rel="noopener noreferrer">오늘 날씨 보기</a>' +
+        '<a class="mini" href="https://www.weather.go.kr/w/index.do" target="_blank" rel="noopener noreferrer">기상청</a>' +
+        '</div></div>';
+
+    const phraseCard = over
+      ? '<div class="card phrases-card" id="phrasesCard" style="display:none">' +
+        '<div class="block-head" style="margin-bottom:6px"><div><h2 style="font-size:15px">' + esc(lang.name) + ' 한마디</h2>' +
+        '<p>이 다섯 개만 알아도 다녀요</p></div></div><div class="phrases">' +
+        lang.phrases
+          .map(function (p) {
+            return '<div class="phrase"><span class="ko">' + esc(p[0]) + '</span><span class="lo"><b>' + esc(p[1]) +
+              '</b><small>' + esc(p[2]) + '</small></span></div>';
+          })
+          .join('') +
+        '</div></div>'
+      : '';
+
     box.innerHTML =
       summaryHTML(t) +
       '<div class="card" style="padding:14px 16px;background:linear-gradient(120deg,#eef9ff,#f2fdfa);border-color:#d9f0fa">' +
-      '<p style="font-size:13px;line-height:1.6;color:#2c5877"><b>' + esc(S.dest) + "</b>에서 " +
-      esc((t.budget && t.budget.total) || "") + " 정도면 다닐 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>" +
+      '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b>는 " +
+      esc((t.budget && t.budget.total) || "") + "이면 다녀올 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>" +
       '<div class="days">' + days + "</div>" +
       '<div class="tools">' +
       '<div class="tool"><h4>🗺️ 길찾기</h4><p>지도 앱이 바로 열려요</p><div class="row">' +
       '<a class="mini sky" href="' + esc(U.nmap(t.mapQuery)) + '" target="_blank" rel="noopener noreferrer">네이버 지도</a>' +
       '<a class="mini" href="' + esc(U.gmap(t.mapQuery)) + '" target="_blank" rel="noopener noreferrer">구글 지도</a>' +
-      "</div></div>" +
-      '<div class="tool"><h4>🗣️ 번역</h4><p>' + esc(lang.name) + "로 말해요</p><div class=\"row\">" +
-      '<a class="mini mint" href="' + esc(U.papago(lang.code)) + '" target="_blank" rel="noopener noreferrer">파파고 열기</a>' +
-      '<button class="mini" type="button" data-act="phrases">자주 쓰는 말 보기</button>' +
-      "</div></div></div>" +
-      '<div class="card phrases-card" id="phrasesCard" style="display:none">' +
-      '<div class="block-head" style="margin-bottom:6px"><div><h2 style="font-size:15px">' + esc(lang.name) + " 한마디</h2>" +
-      "<p>이 다섯 개만 알아도 다녀요</p></div></div><div class=\"phrases\">" +
-      lang.phrases
-        .map(
-          (p) =>
-            '<div class="phrase"><span class="ko">' + esc(p[0]) + '</span><span class="lo"><b>' + esc(p[1]) +
-            "</b><small>" + esc(p[2]) + "</small></span></div>"
-        )
-        .join("") +
-      "</div></div>" +
+      '</div></div>' +
+      tool2 +
+      '</div>' +
+      phraseCard +
       renderConv(t) +
       '<div class="card"><div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">☎️ 긴급 연락</h2>' +
       "<p>급할 때 이 번호를 누르면 바로 걸려요</p></div></div>" +
@@ -1265,7 +1277,7 @@
         .map(
           (k) =>
             '<button class="chip' + (k === code ? " is-on" : "") + '" type="button" data-act="cur" data-val="' + k + '">' +
-            CUR[k].sym + " " + CUR[k].name + "</button>"
+            CUR[k].unit + " " + CUR[k].name + "</button>"
         )
         .join("") +
       "</div>" +
