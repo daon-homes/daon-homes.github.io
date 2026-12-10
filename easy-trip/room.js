@@ -1,0 +1,1817 @@
+/* ==========================================================================
+   BK TRAVEL · 👥 모임방 (room.js)
+   --------------------------------------------------------------------------
+   한 방에서 같이 쓰는 것
+     ① ⏰ 시간 계획표   ② ✅ 같이 체크   ③ 📸 단체 앨범   ④ 💬 단체 대화방
+   저장 방식
+     · 기본: 이 폰에만 저장 (localStorage + 사진은 IndexedDB)  → '내 폰 미리보기 모드'
+     · 공용 저장소(Supabase)를 연결하면: 모든 폰에서 4초마다 새로 고쳐 함께 봄 → '실시간 공유 중'
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  /* ==========================================================================
+     0. 공용 저장소 기본값
+     --------------------------------------------------------------------------
+     아래 두 칸만 채우면, 이 사이트를 여는 모든 폰이 따로 설정할 필요 없이
+     바로 실시간 공유가 켜집니다. (비워 두면 '내 폰 미리보기 모드'로 동작)
+     Supabase 프로젝트를 만든 뒤 [방 설정 → 공용 저장소]에 넣어도 됩니다.
+     ========================================================================== */
+  var SB_DEFAULT = {
+    url: "", // 예) "https://abcdefghijkl.supabase.co"
+    key: "", // 예) "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...."
+  };
+
+  var CFG_KEY = "bkRoom.cfg.v1";
+  var ID_KEY = "bkRoom.client.v1";
+  var NICK_KEY = "bkRoom.nick.v1";
+  var ROOMS_KEY = "bkRoom.rooms.v1";
+  var CUR_KEY = "bkRoom.cur.v1";
+  var UI_KEY = "bkRoom.ui.v1";
+  var PHOTOS_KEY = "bkRoom.photos.v1"; // IndexedDB를 못 쓸 때만 쓰는 예비 저장소
+
+  var SQL = [
+    "-- BK TRAVEL 모임방 · Supabase SQL Editor에 붙여넣고 RUN 한 번만 누르면 돼요.",
+    "create table if not exists public.bk_rooms (",
+    "  code text primary key,",
+    "  data jsonb not null default '{}'::jsonb,",
+    "  updated_at timestamptz not null default now()",
+    ");",
+    "",
+    "alter table public.bk_rooms enable row level security;",
+    "",
+    "drop policy if exists bk_rooms_all on public.bk_rooms;",
+    "create policy bk_rooms_all on public.bk_rooms",
+    "  for all using (true) with check (true);",
+    "",
+    "insert into storage.buckets (id, name, public)",
+    "values ('bk-photos', 'bk-photos', true)",
+    "on conflict (id) do update set public = true;",
+    "",
+    "drop policy if exists bk_photos_read on storage.objects;",
+    "create policy bk_photos_read on storage.objects",
+    "  for select using (bucket_id = 'bk-photos');",
+    "",
+    "drop policy if exists bk_photos_write on storage.objects;",
+    "create policy bk_photos_write on storage.objects",
+    "  for insert with check (bucket_id = 'bk-photos');",
+    "",
+    "drop policy if exists bk_photos_update on storage.objects;",
+    "create policy bk_photos_update on storage.objects",
+    "  for update using (bucket_id = 'bk-photos');",
+  ].join("\n");
+
+  /* ---------------------------------------------------------------- 도구 */
+  function $(s, r) {
+    return (r || document).querySelector(s);
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function now() {
+    return Date.now();
+  }
+  function uid(p) {
+    return (p || "") + now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function pad2(n) {
+    return n < 10 ? "0" + n : "" + n;
+  }
+  function fmtTime(ms) {
+    var d = new Date(ms);
+    var h = d.getHours();
+    var ap = h < 12 ? "오전" : "오후";
+    var h12 = h % 12 || 12;
+    return ap + " " + h12 + ":" + pad2(d.getMinutes());
+  }
+  function fmtDay(ms) {
+    var d = new Date(ms);
+    return d.getMonth() + 1 + "/" + d.getDate();
+  }
+  function toast(msg) {
+    if (window.BKROOM_BRIDGE && window.BKROOM_BRIDGE.toast) return window.BKROOM_BRIDGE.toast(msg);
+    var el = $("#toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("is-on");
+    setTimeout(function () {
+      el.classList.remove("is-on");
+    }, 2600);
+  }
+
+  /* localStorage가 막혀 있어도 화면은 그대로 쓸 수 있게 */
+  var memStore = {};
+  function lsGet(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return memStore[k] == null ? null : memStore[k];
+    }
+  }
+  function lsSet(k, v) {
+    try {
+      localStorage.setItem(k, v);
+    } catch (e) {
+      memStore[k] = v;
+    }
+  }
+  function readJSON(k, def) {
+    try {
+      var raw = lsGet(k);
+      if (!raw) return def;
+      var o = JSON.parse(raw);
+      return o == null ? def : o;
+    } catch (e) {
+      return def;
+    }
+  }
+  function writeJSON(k, v) {
+    try {
+      lsSet(k, JSON.stringify(v));
+    } catch (e) {}
+  }
+
+  function copy(text, label) {
+    var done = function () {
+      toast((label || "복사") + "했어요");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        fallbackCopy(text, done);
+      });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (e) {
+      toast("복사가 안 됐어요. 길게 눌러 직접 복사해 주세요");
+    }
+  }
+
+  /* ------------------------------------------------------------ 내 신분 */
+  function clientId() {
+    var v = lsGet(ID_KEY);
+    if (!v) {
+      v = uid("c");
+      lsSet(ID_KEY, v);
+    }
+    return v;
+  }
+  function savedNick() {
+    return lsGet(NICK_KEY) || "";
+  }
+
+  /* ---------------------------------------------------- 사진 저장(IndexedDB) */
+  var PhotoStore = {
+    db: null,
+    broken: false,
+    open: function () {
+      var self = this;
+      if (self.db) return Promise.resolve(self.db);
+      if (self.broken || !window.indexedDB) {
+        self.broken = true;
+        return Promise.reject(new Error("no_idb"));
+      }
+      return new Promise(function (res, rej) {
+        var r = indexedDB.open("bkroom", 1);
+        r.onupgradeneeded = function () {
+          if (!r.result.objectStoreNames.contains("photos")) r.result.createObjectStore("photos");
+        };
+        r.onsuccess = function () {
+          self.db = r.result;
+          res(self.db);
+        };
+        r.onerror = function () {
+          self.broken = true;
+          rej(r.error || new Error("idb"));
+        };
+      });
+    },
+    put: function (id, dataUrl) {
+      var self = this;
+      return self
+        .open()
+        .then(function (db) {
+          return new Promise(function (res, rej) {
+            var tx = db.transaction("photos", "readwrite");
+            tx.objectStore("photos").put(dataUrl, id);
+            tx.oncomplete = function () {
+              res(true);
+            };
+            tx.onerror = function () {
+              rej(tx.error);
+            };
+          });
+        })
+        .catch(function () {
+          var all = readJSON(PHOTOS_KEY, {});
+          all[id] = dataUrl;
+          writeJSON(PHOTOS_KEY, all);
+          return false;
+        });
+    },
+    get: function (id) {
+      var self = this;
+      return self
+        .open()
+        .then(function (db) {
+          return new Promise(function (res) {
+            var tx = db.transaction("photos", "readonly");
+            var rq = tx.objectStore("photos").get(id);
+            rq.onsuccess = function () {
+              res(rq.result || "");
+            };
+            rq.onerror = function () {
+              res("");
+            };
+          });
+        })
+        .catch(function () {
+          var all = readJSON(PHOTOS_KEY, {});
+          return all[id] || "";
+        });
+    },
+    del: function (id) {
+      var self = this;
+      return self
+        .open()
+        .then(function (db) {
+          return new Promise(function (res) {
+            var tx = db.transaction("photos", "readwrite");
+            tx.objectStore("photos").delete(id);
+            tx.oncomplete = function () {
+              res(true);
+            };
+            tx.onerror = function () {
+              res(false);
+            };
+          });
+        })
+        .catch(function () {
+          var all = readJSON(PHOTOS_KEY, {});
+          delete all[id];
+          writeJSON(PHOTOS_KEY, all);
+          return false;
+        });
+    },
+  };
+
+  /* ------------------------------------------------------------ 상태 */
+  var ROOMS = readJSON(ROOMS_KEY, {});
+  var CUR = readJSON(CUR_KEY, null); // { code, nick }
+  var UI = readJSON(UI_KEY, {}); // { day, sync:{at,ok}, editId, joinCode }
+  UI.day = UI.day || 1;
+  var inviteCode = "";
+  try {
+    inviteCode = (new URLSearchParams(location.search).get("room") || "").trim();
+  } catch (e) {}
+  if (inviteCode) UI.joinCode = normCode(inviteCode);
+
+  function room() {
+    return CUR && CUR.code && ROOMS[CUR.code] ? ROOMS[CUR.code] : null;
+  }
+  function saveRooms() {
+    writeJSON(ROOMS_KEY, ROOMS);
+  }
+  function saveUI() {
+    writeJSON(UI_KEY, { day: UI.day, joinCode: UI.joinCode || "" });
+  }
+  function saveCur() {
+    writeJSON(CUR_KEY, CUR);
+  }
+  function myNick(R) {
+    R = R || room();
+    if (!R) return CUR && CUR.nick ? CUR.nick : savedNick();
+    var m = R.members && R.members[clientId()];
+    return (m && m.nick) || (CUR && CUR.nick) || savedNick();
+  }
+  function touch(R) {
+    R.updatedAt = now();
+  }
+  function persist() {
+    var R = room();
+    if (!R) return;
+    touch(R);
+    ROOMS[R.code] = R;
+    saveRooms();
+    schedulePush();
+  }
+
+  function normCode(v) {
+    return String(v || "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .slice(0, 12);
+  }
+  function genCode() {
+    var cs = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var s = "";
+    for (var i = 0; i < 5; i++) s += cs.charAt(Math.floor(Math.random() * cs.length));
+    return s;
+  }
+  function suggestName() {
+    var st = window.BKROOM_BRIDGE ? window.BKROOM_BRIDGE.state() : {};
+    if (st.dest) return st.dest + " 여행";
+    return "우리 여행";
+  }
+  function defaultDays() {
+    var st = window.BKROOM_BRIDGE ? window.BKROOM_BRIDGE.state() : {};
+    var n = Math.floor(Number(st.nights));
+    if (!isFinite(n) || n < 0) n = 1;
+    return Math.max(1, Math.min(10, n + 1));
+  }
+
+  function seedChecks() {
+    return ["숙소 예약 확인", "렌터카 바우처 인쇄", "환전 (현금 조금)", "상비약 챙기기"].map(function (t) {
+      return { id: uid("k"), text: t, done: false, by: "", at: 0, updated: now(), mine: false };
+    });
+  }
+
+  function newRoom(code, name, nick) {
+    var cid = clientId();
+    var R = {
+      code: code,
+      name: name || "우리 여행",
+      hostId: cid,
+      days: defaultDays(),
+      timetable: {},
+      checks: seedChecks(),
+      chat: [],
+      photos: [],
+      members: {},
+      createdAt: now(),
+      updatedAt: now(),
+    };
+    R.members[cid] = { nick: nick, at: now() };
+    return R;
+  }
+
+  function joinAsMember(R, nick) {
+    var cid = clientId();
+    R.members = R.members || {};
+    R.members[cid] = { nick: nick, at: now() };
+    lsSet(NICK_KEY, nick);
+  }
+
+  /* ------------------------------------------------- 공용 저장소(Supabase) */
+  function cfg() {
+    var saved = readJSON(CFG_KEY, null);
+    if (saved && saved.url && saved.key) return { url: String(saved.url).replace(/\/+$/, ""), key: saved.key };
+    if (saved && saved.off) return { url: "", key: "" }; // 사용자가 직접 연결을 끊었을 때
+    if (SB_DEFAULT.url && SB_DEFAULT.key) return { url: String(SB_DEFAULT.url).replace(/\/+$/, ""), key: SB_DEFAULT.key };
+    return { url: "", key: "" };
+  }
+  function remoteOn() {
+    var c = cfg();
+    return !!(c.url && c.key);
+  }
+  function sbHeaders(c) {
+    return { apikey: c.key, Authorization: "Bearer " + c.key };
+  }
+
+  function remoteGet(code) {
+    var c = cfg();
+    return fetch(c.url + "/rest/v1/bk_rooms?select=code,data&code=eq." + encodeURIComponent(code), {
+      headers: sbHeaders(c),
+      cache: "no-store",
+    }).then(function (r) {
+      if (r.status === 404) throw new Error("no_table");
+      if (!r.ok) throw new Error("http_" + r.status);
+      return r.json();
+    }).then(function (arr) {
+      return arr && arr[0] && arr[0].data ? arr[0].data : null;
+    });
+  }
+
+  function remotePush(R) {
+    var c = cfg();
+    return fetch(c.url + "/rest/v1/bk_rooms?on_conflict=code", {
+      method: "POST",
+      headers: Object.assign(sbHeaders(c), {
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal",
+      }),
+      body: JSON.stringify([{ code: R.code, data: R, updated_at: new Date().toISOString() }]),
+    }).then(function (r) {
+      if (!r.ok) throw new Error("push_" + r.status);
+      return true;
+    });
+  }
+
+  function remoteTest(url, key) {
+    url = String(url || "").trim().replace(/\/+$/, "");
+    key = String(key || "").trim();
+    if (!url || !key) return Promise.resolve({ ok: false, msg: "주소와 키를 모두 넣어 주세요." });
+    return fetch(url + "/rest/v1/bk_rooms?select=code&limit=1", {
+      headers: { apikey: key, Authorization: "Bearer " + key },
+      cache: "no-store",
+    }).then(function (r) {
+      if (r.status === 200) return { ok: true, msg: "연결됐어요! 저장을 누르면 모든 폰에서 함께 봐요." };
+      if (r.status === 404) return { ok: false, msg: "표(bk_rooms)가 아직 없어요. 아래 SQL을 먼저 실행해 주세요." };
+      if (r.status === 401 || r.status === 403) return { ok: false, msg: "키가 맞지 않아요. anon public 키를 다시 확인해 주세요." };
+      return { ok: false, msg: "연결하지 못했어요 (HTTP " + r.status + ")" };
+    }).catch(function () {
+      return { ok: false, msg: "주소를 확인해 주세요. 인터넷이 되는 곳에서 다시 해 보세요." };
+    });
+  }
+
+  var pushTimer = null;
+  function schedulePush() {
+    if (!remoteOn()) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () {
+      var R = room();
+      if (!R) return;
+      remotePush(JSON.parse(JSON.stringify(R)))
+        .then(function () {
+          UI.sync = { at: now(), ok: true };
+        })
+        .catch(function () {
+          UI.sync = { at: now(), ok: false };
+        })
+        .then(updateSyncBadge);
+    }, 500);
+  }
+
+  var pollTimer = null;
+  var syncing = false;
+  function startPoll() {
+    stopPoll();
+    if (!remoteOn() || !room()) return;
+    pollTimer = setInterval(pull, 4000);
+  }
+  function stopPoll() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = null;
+  }
+
+  function pull() {
+    var R = room();
+    if (!R || !remoteOn() || syncing) return;
+    if (document.hidden) return;
+    syncing = true;
+    var before = stable(R);
+    remoteGet(R.code)
+      .then(function (data) {
+        UI.sync = { at: now(), ok: true };
+        if (!data) {
+          schedulePush();
+          return;
+        }
+        var merged = mergeRoom(R, data);
+        var changed = stable(merged) !== before;
+        ROOMS[R.code] = merged;
+        saveRooms();
+        if (changed) render();
+        else updateSyncBadge();
+      })
+      .catch(function () {
+        UI.sync = { at: now(), ok: false };
+        updateSyncBadge();
+      })
+      .then(function () {
+        syncing = false;
+      });
+  }
+
+  /* ------------------------------------------------------------- 합치기 */
+  function mergeList(a, b) {
+    var m = {};
+    (b || []).forEach(function (x) {
+      if (x && x.id) m[x.id] = x;
+    });
+    (a || []).forEach(function (x) {
+      if (!x || !x.id) return;
+      var old = m[x.id];
+      if (!old) {
+        m[x.id] = x;
+        return;
+      }
+      if ((x.updated || 0) >= (old.updated || 0)) m[x.id] = x;
+    });
+    return Object.keys(m).map(function (k) {
+      return m[k];
+    });
+  }
+
+  // 내용이 정말 달라졌는지 비교할 때 쓰는 정렬된 문자열 (키 순서 때문에 화면이 깜빡이지 않게)
+  function stable(v) {
+    if (v == null) return "null";
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    if (typeof v === "object") {
+      return "{" + Object.keys(v).sort().map(function (k) {
+        return JSON.stringify(k) + ":" + stable(v[k]);
+      }).join(",") + "}";
+    }
+    return JSON.stringify(v);
+  }
+
+  function mergeRoom(local, remote) {
+    var out = {};
+    Object.keys(remote || {}).forEach(function (k) {
+      out[k] = remote[k];
+    });
+    out.code = local.code;
+    out.name = remote && remote.name ? remote.name : local.name;
+    out.hostId = local.hostId || (remote && remote.hostId) || clientId();
+    out.createdAt = Math.min(local.createdAt || Infinity, (remote && remote.createdAt) || Infinity);
+    if (!isFinite(out.createdAt)) out.createdAt = now();
+    out.days = Math.max(Number(local.days) || 1, Number(remote && remote.days) || 1);
+    out.members = Object.assign({}, (remote && remote.members) || {}, local.members || {});
+    out.checks = mergeList(local.checks, remote && remote.checks);
+    out.chat = mergeList(local.chat, remote && remote.chat).sort(function (a, b) {
+      return (a.at || 0) - (b.at || 0);
+    });
+    out.photos = mergeList(local.photos, remote && remote.photos).sort(function (a, b) {
+      return (a.at || 0) - (b.at || 0);
+    });
+    var tt = {};
+    var days = Math.max(out.days, 1);
+    for (var d = 1; d <= days; d++) {
+      var la = (local.timetable && local.timetable[d]) || [];
+      var ra = (remote && remote.timetable && remote.timetable[d]) || [];
+      var list = mergeList(la, ra);
+      if (list.length) tt[d] = list;
+    }
+    // 위에서 센 일수 밖의 일정도 잃지 않게
+    [local.timetable || {}, (remote && remote.timetable) || {}].forEach(function (src) {
+      Object.keys(src).forEach(function (k) {
+        if (!tt[k] && src[k] && src[k].length) tt[k] = src[k];
+      });
+    });
+    out.timetable = tt;
+    out.updatedAt = Math.max(local.updatedAt || 0, (remote && remote.updatedAt) || 0);
+    return out;
+  }
+
+  /* --------------------------------------------------------- 여행 기본 일정 */
+  function bridge() {
+    return window.BKROOM_BRIDGE || null;
+  }
+
+  function defaultItemsForDay(day) {
+    var b = bridge();
+    if (!b || !b.days) return null;
+    var days = b.days();
+    return days[day - 1] || null;
+  }
+
+  function ttItems(R, day) {
+    var list = ((R.timetable || {})[day] || []).filter(function (x) {
+      return !x.deleted;
+    });
+    return list.sort(function (a, b) {
+      var ta = a.time || "99:99";
+      var tb = b.time || "99:99";
+      if (ta === tb) return (a.updated || 0) - (b.updated || 0);
+      return ta < tb ? -1 : 1;
+    });
+  }
+
+  /* ------------------------------------------------------------- 그리기 */
+  function modeBadgeHTML(R) {
+    if (remoteOn()) {
+      var when = UI.sync && UI.sync.at ? (now() - UI.sync.at < 20000 ? "방금 확인" : fmtTime(UI.sync.at) + " 확인") : "";
+      var label = !UI.sync
+        ? "🔄 공용 저장소에 연결됨 · 확인하는 중"
+        : UI.sync.ok
+        ? "🟢 실시간 공유 중 · " + when
+        : "⚠️ 연결이 잠시 끊겼어요 · " + when;
+      return (
+        '<div class="rm-mode live"><span class="rm-dot" aria-hidden="true"></span>' +
+        '<span id="rmSyncTxt">' + esc(label) + "</span>" +
+        '<button class="rm-mode-btn" type="button" data-act="rmRefresh">🔄 새로 고침</button></div>'
+      );
+    }
+    return (
+      '<div class="rm-mode preview">' +
+      '<span>📱 내 폰 미리보기 모드 — 함께 보는 사람과 실시간으로 나누려면 공용 저장소 연결이 필요해요</span>' +
+      '<button class="rm-mode-btn" type="button" data-act="rmSettings">연결하기</button></div>'
+    );
+  }
+
+  function inviteLink(code) {
+    var base = location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href.split("?")[0];
+    return base + "?room=" + encodeURIComponent(code);
+  }
+
+  function headHTML(R) {
+    var n = Object.keys(R.members || {}).length;
+    var nick = myNick(R);
+    return (
+      '<div class="card rm-head">' +
+      '<div class="rm-head-top">' +
+      '<div class="rm-title"><span class="rm-emoji" aria-hidden="true">👥</span>' +
+      "<div><h2>" + esc(R.name) + "</h2>" +
+      '<p>코드 <b>' + esc(R.code) + '</b> · ' + n + "명 함께</p></div></div>" +
+      '<button class="rm-gear" type="button" data-act="rmSettings" aria-label="방 설정">⚙️</button>' +
+      "</div>" +
+      modeBadgeHTML(R) +
+      '<div class="rm-share">' +
+      '<button class="rm-btn mint" type="button" data-act="rmCopyLink">🔗 초대 링크 복사</button>' +
+      '<button class="rm-btn" type="button" data-act="rmCopyMsg">💬 카톡용 문구 복사</button>' +
+      "</div>" +
+      '<div class="rm-me">내 이름 <b>' + esc(nick || "이름 없음") + '</b>' +
+      '<button type="button" data-act="rmSettings">바꾸기</button>' +
+      '<span class="rm-codecopy" role="button" tabindex="0" data-act="rmCopyCode">코드 복사</span></div>' +
+      "</div>"
+    );
+  }
+
+  function inviteBannerHTML() {
+    if (!UI.joinCode || !room() || UI.joinCode === room().code) return "";
+    return (
+      '<div class="card rm-invite">' +
+      '<p>초대받은 방이 있어요 · 코드 <b>' + esc(UI.joinCode) + "</b></p>" +
+      '<button class="rm-btn sky" type="button" data-act="rmJoinInvite">이 방 들어가기</button>' +
+      '<button class="rm-btn ghost" type="button" data-act="rmJoinSkip">나중에</button>' +
+      "</div>"
+    );
+  }
+
+  function jumpHTML() {
+    return (
+      '<div class="rm-jump">' +
+      '<button type="button" data-act="rmJump" data-val="tt">⏰ 시간표</button>' +
+      '<button type="button" data-act="rmJump" data-val="ck">✅ 체크</button>' +
+      '<button type="button" data-act="rmJump" data-val="ph">📸 사진</button>' +
+      '<button type="button" data-act="rmJump" data-val="ch">💬 대화</button>' +
+      "</div>"
+    );
+  }
+
+  function dayChips(R) {
+    var out = "";
+    var days = Math.max(1, Math.min(10, Number(R.days) || 1));
+    if (UI.day > days) UI.day = days;
+    for (var d = 1; d <= days; d++) {
+      out +=
+        '<button class="rm-day' + (d === UI.day ? " is-on" : "") + '" type="button" data-act="rmDay" data-val="' + d +
+        '" aria-pressed="' + (d === UI.day) + '">' + d + "일차</button>";
+    }
+    out += '<button class="rm-day rm-day-add" type="button" data-act="rmDayAdd" aria-label="일차 더 넣기">＋</button>';
+    return '<div class="rm-days">' + out + "</div>";
+  }
+
+  function ttFormHTML(R) {
+    var editing = UI.editId ? ttItems(R, UI.day).filter(function (x) {
+      return x.id === UI.editId;
+    })[0] : null;
+    if (UI.editId && !editing) UI.editId = "";
+    var it = editing || { time: "09:00", title: "", place: "", who: "" };
+    return (
+      '<div class="rm-form">' +
+      (editing ? '<p class="rm-form-title">✏️ 일정 고치기</p>' : "") +
+      '<div class="rm-frow">' +
+      '<input class="rm-in rm-time-in" type="time" id="rmTTime" value="' + esc(it.time || "09:00") + '" aria-label="시간">' +
+      '<input class="rm-in" id="rmTTitle" maxlength="40" placeholder="무엇을 하나요? 예: 나하 공항 도착" value="' + esc(it.title || "") + '" aria-label="일정 이름">' +
+      "</div>" +
+      '<div class="rm-frow">' +
+      '<input class="rm-in" id="rmTPlace" maxlength="40" placeholder="장소·메모 (선택)" value="' + esc(it.place || "") + '" aria-label="장소나 메모">' +
+      '<input class="rm-in rm-who-in" id="rmTWho" maxlength="12" placeholder="담당" value="' + esc(it.who || "") + '" aria-label="담당자">' +
+      "</div>" +
+      '<div class="rm-fbtns">' +
+      (editing
+        ? '<button class="rm-btn sky" type="button" data-act="rmTSave" data-id="' + esc(editing.id) + '">저장</button>' +
+          '<button class="rm-btn ghost" type="button" data-act="rmTCancel">취소</button>'
+        : '<button class="rm-btn ghost" type="button" data-act="rmTDefault">📋 기본 일정 불러오기</button>' +
+          '<button class="rm-btn sky" type="button" data-act="rmTAdd">＋ 일정 넣기</button>') +
+      "</div></div>"
+    );
+  }
+
+  function ttHTML(R) {
+    var items = ttItems(R, UI.day);
+    var rows = items
+      .map(function (it) {
+        var sub = [];
+        if (it.place) sub.push("📍 " + esc(it.place));
+        if (it.who) sub.push("🙋 " + esc(it.who));
+        return (
+          '<li class="rm-item">' +
+          '<span class="rm-time">' + esc(it.time || "--:--") + "</span>" +
+          '<div class="rm-ibody"><b>' + esc(it.title) + "</b>" +
+          (sub.length ? '<p class="rm-sub">' + sub.join(" · ") + "</p>" : "") +
+          "</div>" +
+          '<div class="rm-iacts">' +
+          '<button type="button" data-act="rmTEdit" data-id="' + esc(it.id) + '" aria-label="일정 고치기">✏️</button>' +
+          '<button type="button" data-act="rmTDel" data-id="' + esc(it.id) + '" aria-label="일정 지우기">🗑</button>' +
+          "</div></li>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="card" id="rmSecTt">' +
+      '<div class="block-head"><span class="step-no">1</span><div><h2>⏰ 시간 계획표</h2>' +
+      "<p>몇 시에 뭐 하는지 다 같이 정해요</p></div></div>" +
+      dayChips(R) +
+      (items.length
+        ? '<ul class="rm-tl">' + rows + "</ul>"
+        : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나 <b>기본 일정 불러오기</b>를 눌러 보세요.</p>') +
+      ttFormHTML(R) +
+      "</div>"
+    );
+  }
+
+  function ckHTML(R) {
+    var list = (R.checks || []).filter(function (x) {
+      return !x.deleted;
+    });
+    var done = list.filter(function (x) {
+      return x.done;
+    }).length;
+    var pct = Math.round((done / Math.max(list.length, 1)) * 100);
+    var rows = list
+      .map(function (c) {
+        return (
+          '<li class="rm-ck' + (c.done ? " is-done" : "") + '">' +
+          '<button class="rm-box" type="button" data-act="rmCkToggle" data-id="' + esc(c.id) + '" aria-pressed="' + !!c.done +
+          '" aria-label="' + esc(c.text) + ' 체크">✓</button>' +
+          '<span class="rm-ck-t">' + esc(c.text) +
+          (c.done && c.by ? "<small>✓ " + esc(c.by) + " · " + esc(fmtDay(c.at || now())) + "</small>" : "") +
+          "</span>" +
+          '<button class="rm-x" type="button" data-act="rmCkDel" data-id="' + esc(c.id) + '" aria-label="지우기">✕</button>' +
+          "</li>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="card" id="rmSecCk">' +
+      '<div class="block-head"><span class="step-no">2</span><div><h2>✅ 같이 체크</h2>' +
+      "<p>체크하면 누가 했는지 남아요</p></div></div>" +
+      '<div class="rm-prog"><div class="rm-prog-top"><b>' + done + " / " + list.length + " 했어요</b><span>" + pct + "%</span></div>" +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+      (list.length ? '<ul class="rm-checks">' + rows + "</ul>" : '<p class="rm-empty">할 일을 적어 넣어 보세요.</p>') +
+      '<div class="custom-row"><input id="rmCkIn" maxlength="40" placeholder="예: 렌터카 바우처 인쇄" />' +
+      '<button class="btn-ghost" type="button" data-act="rmCkAdd">추가</button></div>' +
+      "</div>"
+    );
+  }
+
+  function phHTML(R) {
+    var list = (R.photos || [])
+      .filter(function (x) {
+        return !x.deleted;
+      })
+      .sort(function (a, b) {
+        return (a.at || 0) - (b.at || 0);
+      });
+    var cells = list
+      .map(function (p) {
+        return (
+          '<button class="rm-ph" type="button" data-act="rmOpen" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nick || "") + ' 사진 크게 보기">' +
+          '<img data-pid="' + esc(p.id) + '"' + (p.url ? ' src="' + esc(p.url) + '"' : "") + ' alt="" loading="lazy" />' +
+          '<span class="rm-ph-by">' + esc(p.nick || "사진") + "</span></button>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="card" id="rmSecPh">' +
+      '<div class="block-head"><span class="step-no">3</span><div><h2>📸 단체 앨범</h2>' +
+      "<p>사진을 올리면 다 같이 봐요</p></div></div>" +
+      '<input class="rm-in rm-memo-in" id="rmPhMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
+      '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
+      '<input type="file" id="rmPhFile" accept="image/*" multiple /></label>' +
+      '<p class="rm-hint">사진은 폰에서 1080px로 줄여 올려요. 한 번에 여러 장 골라도 돼요.</p>' +
+      (list.length ? '<div class="rm-grid">' + cells + "</div>" : '<p class="rm-empty">아직 사진이 없어요. 첫 사진을 올려 보세요 📷</p>') +
+      "</div>"
+    );
+  }
+
+  function chHTML(R) {
+    var me = clientId();
+    var all = (R.chat || []).slice().sort(function (a, b) {
+      return (a.at || 0) - (b.at || 0);
+    });
+    var msgs = all.slice(-80);
+    var rows = msgs
+      .map(function (m) {
+        var mine = m.cid === me;
+        return (
+          '<div class="rm-msg' + (mine ? " is-me" : "") + '">' +
+          (mine ? "" : '<span class="rm-who">' + esc(m.nick || "이름 없음") + "</span>") +
+          '<div class="rm-bubble">' + esc(m.text) + "</div>" +
+          '<span class="rm-meta">' + (mine ? "나 · " : "") + esc(fmtTime(m.at || now())) + "</span></div>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="card" id="rmSecCh">' +
+      '<div class="block-head"><span class="step-no">4</span><div><h2>💬 단체 대화방</h2>' +
+      "<p>여기서 이야기해요. 보낸 말은 다 같이 봐요</p></div></div>" +
+      '<div class="rm-chat" id="rmChatList">' +
+      (msgs.length ? rows : '<p class="rm-empty">아직 말이 없어요. 첫 인사를 남겨 보세요 👋</p>') +
+      "</div>" +
+      '<div class="rm-send"><input id="rmChatIn" maxlength="500" placeholder="메시지를 적어 주세요" aria-label="메시지" />' +
+      '<button class="rm-btn sky" type="button" data-act="rmSend">전송</button></div>' +
+      "</div>"
+    );
+  }
+
+  function joinCardHTML() {
+    var nick = esc(savedNick());
+    var jc = esc(UI.joinCode || "");
+    return (
+      '<div class="card rm-invite-card">' +
+      '<div class="block-head"><span class="step-no">1</span><div><h2>초대받았어요</h2>' +
+      "<p>방 코드와 내 이름만 적으면 들어가요</p></div></div>" +
+      '<div class="rm-field"><label for="rmJoinCode">방 코드</label>' +
+      '<input class="rm-in rm-code-in" id="rmJoinCode" maxlength="12" value="' + jc + '" placeholder="예: BG7K2" autocapitalize="characters" autocomplete="off" /></div>' +
+      '<div class="rm-field"><label for="rmJoinNick">내 이름</label>' +
+      '<input class="rm-in" id="rmJoinNick" maxlength="12" value="' + nick + '" placeholder="예: 진원" /></div>' +
+      '<button class="rm-cta sky" type="button" data-act="rmJoin">이 방에 들어가기</button>' +
+      "</div>"
+    );
+  }
+
+  function welcomeHTML() {
+    var nick = esc(savedNick());
+    var name = esc(suggestName());
+    var jc = esc(UI.joinCode || "");
+    return (
+      '<div class="card rm-hero">' +
+      '<div class="big" aria-hidden="true">👥</div>' +
+      "<h2>모임방에서 같이 준비해요</h2>" +
+      "<p>시간 계획표 · 같이 체크 · 대화 · 사진을<br>한 방에 모아 다 같이 봐요.</p>" +
+      "</div>" +
+      (UI.joinCode ? joinCardHTML() : "") +
+      '<div class="card">' +
+      '<div class="block-head"><span class="step-no">' + (UI.joinCode ? "2" : "1") + '</span><div><h2>모임방 만들기</h2>' +
+      "<p>방장이 한 번만 만들면 돼요</p></div></div>" +
+      '<div class="rm-field"><label for="rmName">방 이름</label>' +
+      '<input class="rm-in" id="rmName" maxlength="24" value="' + name + '" placeholder="예: 봉강 가족여행" /></div>' +
+      '<div class="rm-field"><label for="rmNick">내 이름</label>' +
+      '<input class="rm-in" id="rmNick" maxlength="12" value="' + nick + '" placeholder="예: 영철" /></div>' +
+      '<div class="rm-field"><label for="rmCode">방 코드 (비우면 자동으로 만들어져요)</label>' +
+      '<input class="rm-in rm-code-in" id="rmCode" maxlength="12" value="" placeholder="예: BG7K2" autocapitalize="characters" autocomplete="off" /></div>' +
+      '<button class="rm-cta" type="button" data-act="rmCreate">👥 모임방 만들기</button>' +
+      "</div>" +
+      (UI.joinCode ? "" : joinCardHTML()) +
+      '<p class="rm-note">' +
+      (remoteOn()
+        ? "🟢 공용 저장소가 연결돼 있어요. 들어간 방은 함께 보는 사람 폰에도 똑같이 보여요."
+        : "📱 지금은 <b>내 폰 미리보기 모드</b>예요. 공용 저장소를 연결하면 함께 보는 사람 폰에도 바로 보여요.") +
+      "</p>"
+    );
+  }
+
+  function tailHTML() {
+    return (
+      '<p class="fine" style="text-align:center;margin:2px 0 14px">' +
+      "모임방 내용은 여행을 준비하는 동안만 쓰고, 언제든 방에서 나갈 수 있어요." +
+      "</p>"
+    );
+  }
+
+  /* --------------------------------------------------------------- 렌더 */
+  var needRender = false;
+
+  function isTyping() {
+    var a = document.activeElement;
+    if (!a) return false;
+    var box = $("#roomBody");
+    if (!box || !box.contains(a)) return false;
+    // 값만 살려서 다시 그리는 칸들은 기다리지 않는다
+    if (a.id === "rmChatIn" || a.id === "rmPhMemo") return false;
+    return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  }
+
+  function render() {
+    var box = $("#roomBody");
+    if (!box) return;
+    if (isTyping()) {
+      needRender = true;
+      return;
+    }
+    needRender = false;
+
+    var ci = $("#rmChatIn");
+    var chatVal = ci ? ci.value : "";
+    var chatFocus = ci && document.activeElement === ci;
+    var listEl = $("#rmChatList");
+    var atBottom = listEl ? listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 40 : true;
+
+    var R = room();
+    if (!R) {
+      box.innerHTML = welcomeHTML();
+      return;
+    }
+    box.innerHTML =
+      headHTML(R) + inviteBannerHTML() + jumpHTML() + ttHTML(R) + ckHTML(R) + phHTML(R) + chHTML(R) + tailHTML();
+
+    var n = $("#rmChatIn");
+    if (n) {
+      if (chatVal) n.value = chatVal;
+      if (chatFocus) n.focus();
+    }
+    var cl = $("#rmChatList");
+    if (cl && (atBottom || !chatVal)) cl.scrollTop = cl.scrollHeight;
+    hydratePhotos();
+  }
+
+  function hydratePhotos() {
+    var imgs = Array.prototype.slice.call(document.querySelectorAll("#roomBody img[data-pid]"));
+    imgs.forEach(function (img) {
+      if (img.getAttribute("src")) return;
+      var id = img.getAttribute("data-pid");
+      PhotoStore.get(id).then(function (d) {
+        if (d) img.src = d;
+      });
+    });
+  }
+
+  function updateSyncBadge() {
+    var el = $("#rmSyncTxt");
+    if (!el) return;
+    if (!UI.sync) return;
+    var when = now() - (UI.sync.at || 0) < 20000 ? "방금 확인" : fmtTime(UI.sync.at) + " 확인";
+    el.textContent = (UI.sync.ok ? "🟢 실시간 공유 중 · " : "⚠️ 연결이 잠시 끊겼어요 · ") + when;
+  }
+
+  function scrollTo(sel) {
+    var el = $(sel);
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + window.scrollY - 8;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }
+
+  /* ------------------------------------------------------------- 동작들 */
+  function doCreate() {
+    var nameI = $("#rmName");
+    var nickI = $("#rmNick");
+    var codeI = $("#rmCode");
+    var nick = ((nickI && nickI.value) || "").trim().slice(0, 12);
+    var name = ((nameI && nameI.value) || "").trim().slice(0, 24) || suggestName();
+    var typed = normCode((codeI && codeI.value) || "");
+    if (!nick) {
+      toast("내 이름을 적어 주세요 (예: 영철)");
+      if (nickI) nickI.focus();
+      return;
+    }
+    var code = typed || genCode();
+    if (ROOMS[code]) {
+      toast("이미 쓰고 있는 코드예요. 다른 코드로 해 주세요");
+      return;
+    }
+    var go = function () {
+      var R = newRoom(code, name, nick);
+      joinAsMember(R, nick);
+      ROOMS[code] = R;
+      CUR = { code: code, nick: nick };
+      saveCur();
+      UI.day = 1;
+      saveUI();
+      persist();
+      render();
+      startPoll();
+      var bid = bridge();
+      if (bid) bid.goTab("room");
+      toast("모임방을 만들었어요! 초대 링크를 보내 보세요 🎉");
+    };
+    if (remoteOn()) {
+      remoteGet(code).then(function (data) {
+        if (data) toast("이미 있는 방 코드예요. 다른 코드로 해 주세요");
+        else go();
+      }).catch(function () {
+        go();
+      });
+    } else {
+      go();
+    }
+  }
+
+  function doJoin(codeRaw, nickRaw) {
+    var code = normCode(codeRaw);
+    var nick = String(nickRaw || "").trim().slice(0, 12);
+    if (!code) {
+      toast("방 코드를 적어 주세요");
+      return;
+    }
+    if (!nick) {
+      toast("내 이름을 적어 주세요");
+      return;
+    }
+    var open = function (R) {
+      joinAsMember(R, nick);
+      ROOMS[code] = R;
+      CUR = { code: code, nick: nick };
+      saveCur();
+      saveUI();
+      persist();
+      UI.joinCode = "";
+      UI.day = 1;
+      saveUI();
+      render();
+      startPoll();
+      var bid = bridge();
+      if (bid) bid.goTab("room");
+      toast(R.name + " 방에 들어왔어요 👋");
+    };
+    var local = ROOMS[code];
+    if (local) {
+      open(local);
+      return;
+    }
+    if (remoteOn()) {
+      remoteGet(code).then(function (data) {
+        if (!data) {
+          toast("그 코드의 방을 찾지 못했어요. 코드를 다시 확인해 주세요");
+          return;
+        }
+        var R = mergeRoom({ code: code, name: data.name || "모임방 " + code, members: {}, checks: [], chat: [], photos: [], timetable: {}, days: 1, createdAt: now(), updatedAt: 0 }, data);
+        R.code = code;
+        R.members = data.members || {};
+        open(R);
+      }).catch(function () {
+        toast("공용 저장소에 연결하지 못했어요. 잠시 뒤 다시 해 주세요");
+      });
+      return;
+    }
+    // 공용 저장소가 없으면 이 폰에서만 미리 보기
+    var R2 = newRoom(code, "모임방 " + code, nick);
+    open(R2);
+  }
+
+  function doJoinInvite() {
+    UI.joinCode = UI.joinCode || "";
+    var code = UI.joinCode;
+    var nick = myNick() || savedNick();
+    if (!nick) {
+      toast("방 설정에서 내 이름을 먼저 정해 주세요");
+      return;
+    }
+    doJoin(code, nick);
+  }
+
+  function addItem() {
+    var R = room();
+    if (!R) return;
+    var t = ($("#rmTTime") || {}).value || "";
+    var title = (($("#rmTTitle") || {}).value || "").trim().slice(0, 40);
+    var place = (($("#rmTPlace") || {}).value || "").trim().slice(0, 40);
+    var who = (($("#rmTWho") || {}).value || "").trim().slice(0, 12);
+    if (!title) {
+      toast("무엇을 하는지 적어 주세요");
+      var ti = $("#rmTTitle");
+      if (ti) ti.focus();
+      return;
+    }
+    var day = UI.day;
+    R.timetable = R.timetable || {};
+    R.timetable[day] = R.timetable[day] || [];
+    R.timetable[day].push({ id: uid("t"), time: t, title: title, place: place, who: who, updated: now() });
+    persist();
+    render();
+    toast(day + "일차에 넣었어요 ⏰");
+  }
+
+  function saveItem(id) {
+    var R = room();
+    if (!R) return;
+    var list = (R.timetable || {})[UI.day] || [];
+    var it = list.filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!it) return;
+    it.time = ($("#rmTTime") || {}).value || it.time;
+    it.title = (($("#rmTTitle") || {}).value || "").trim().slice(0, 40) || it.title;
+    it.place = (($("#rmTPlace") || {}).value || "").trim().slice(0, 40);
+    it.who = (($("#rmTWho") || {}).value || "").trim().slice(0, 12);
+    it.updated = now();
+    UI.editId = "";
+    persist();
+    render();
+    toast("일정을 고쳤어요 ✏️");
+  }
+
+  function delItem(id) {
+    var R = room();
+    if (!R) return;
+    var list = (R.timetable || {})[UI.day] || [];
+    var it = list.filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!it) return;
+    if (!it.delArmed) {
+      it.delArmed = true;
+      it.updated = now();
+      render();
+      toast("한 번 더 누르면 지워요");
+      setTimeout(function () {
+        var cur = (R.timetable || {})[UI.day] || [];
+        var x = cur.filter(function (y) {
+          return y.id === id;
+        })[0];
+        if (x && x.delArmed) {
+          x.delArmed = false;
+          render();
+        }
+      }, 3500);
+      return;
+    }
+    it.deleted = true;
+    it.delArmed = false;
+    it.updated = now();
+    persist();
+    render();
+    toast("일정을 지웠어요");
+  }
+
+  function loadDefaults() {
+    var R = room();
+    if (!R) return;
+    var b = bridge();
+    var st = b ? b.state() : {};
+    if (!st.dest) {
+      toast("먼저 '여행짜기'에서 여행지를 골라 주세요");
+      return;
+    }
+    var day = defaultItemsForDay(UI.day);
+    if (!day) {
+      toast("이 여행의 " + UI.day + "일차 기본 일정이 없어요");
+      return;
+    }
+    R.timetable = R.timetable || {};
+    var cur = R.timetable[UI.day] || [];
+    var added = 0;
+    (day.items || []).forEach(function (it) {
+      var dup = cur.some(function (x) {
+        return !x.deleted && x.title === it.h && x.time === it.time;
+      });
+      if (dup) return;
+      cur.push({
+        id: uid("t"),
+        time: it.time || "",
+        title: String(it.h || "").slice(0, 40),
+        place: String(it.d || it.at || "").slice(0, 40),
+        who: "",
+        updated: now(),
+      });
+      added++;
+    });
+    R.timetable[UI.day] = cur;
+    persist();
+    render();
+    toast(added ? added + "개 일정을 넣었어요. 고쳐도 돼요!" : "이미 다 들어 있어요 👍");
+  }
+
+  function addCheck() {
+    var R = room();
+    if (!R) return;
+    var inp = $("#rmCkIn");
+    var v = ((inp && inp.value) || "").trim().slice(0, 40);
+    if (!v) {
+      toast("할 일을 적어 주세요");
+      if (inp) inp.focus();
+      return;
+    }
+    R.checks = R.checks || [];
+    R.checks.push({ id: uid("k"), text: v, done: false, by: "", at: 0, updated: now() });
+    persist();
+    render();
+    toast("체크할 일에 넣었어요 ✅");
+  }
+
+  function toggleCheck(id, by) {
+    var R = room();
+    if (!R) return;
+    var c = (R.checks || []).filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!c) return;
+    c.done = !c.done;
+    c.by = c.done ? by || myNick(R) : "";
+    c.at = c.done ? now() : 0;
+    c.updated = now();
+    persist();
+    render();
+  }
+
+  function delCheck(id) {
+    var R = room();
+    if (!R) return;
+    var c = (R.checks || []).filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!c) return;
+    if (!c.delArmed) {
+      c.delArmed = true;
+      c.updated = now();
+      render();
+      toast("한 번 더 누르면 지워요");
+      setTimeout(function () {
+        if (c.delArmed) {
+          c.delArmed = false;
+          render();
+        }
+      }, 3500);
+      return;
+    }
+    c.deleted = true;
+    c.delArmed = false;
+    c.updated = now();
+    persist();
+    render();
+  }
+
+  function sendChat() {
+    var R = room();
+    if (!R) return;
+    var inp = $("#rmChatIn");
+    var text = ((inp && inp.value) || "").trim().slice(0, 500);
+    if (!text) return;
+    R.chat = R.chat || [];
+    R.chat.push({ id: uid("m"), cid: clientId(), nick: myNick(R) || "이름 없음", text: text, at: now(), updated: now() });
+    if (inp) inp.value = "";
+    persist();
+    render();
+    var n = $("#rmChatIn");
+    if (n) n.focus();
+  }
+
+  function shrinkImage(file) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var MAXP = 1080;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var s = Math.min(1, MAXP / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * s));
+          var ch = Math.max(1, Math.round(h * s));
+          var cv = document.createElement("canvas");
+          cv.width = cw;
+          cv.height = ch;
+          var ctx = cv.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var out = cv.toDataURL("image/jpeg", 0.8);
+          URL.revokeObjectURL(url);
+          res(out);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          res("");
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        res("");
+      };
+      img.src = url;
+    });
+  }
+
+  function uploadPhoto(R, id, dataUrl) {
+    var c = cfg();
+    return fetch(dataUrl)
+      .then(function (r) {
+        return r.blob();
+      })
+      .then(function (blob) {
+        return fetch(c.url + "/storage/v1/object/bk-photos/" + encodeURIComponent(R.code) + "/" + id + ".jpg", {
+          method: "POST",
+          headers: {
+            apikey: c.key,
+            Authorization: "Bearer " + c.key,
+            "Content-Type": "image/jpeg",
+            "x-upsert": "true",
+            "cache-control": "3600",
+          },
+          body: blob,
+        });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error("upload_" + r.status);
+        return c.url + "/storage/v1/object/public/bk-photos/" + encodeURIComponent(R.code) + "/" + id + ".jpg";
+      });
+  }
+
+  function onFiles(files) {
+    var R = room();
+    if (!R) return;
+    var arr = Array.prototype.slice.call(files || []).slice(0, 12);
+    if (!arr.length) return;
+    var memo = (($("#rmPhMemo") || {}).value || "").trim().slice(0, 60);
+    toast("사진을 줄이는 중이에요…");
+    var chain = Promise.resolve();
+    var added = 0;
+    arr.forEach(function (f) {
+      chain = chain.then(function () {
+        if (!/^image\//.test(f.type || "") && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name || "")) return null;
+        return shrinkImage(f).then(function (dataUrl) {
+          if (!dataUrl) {
+            toast("이 사진은 열 수 없어요: " + (f.name || "사진"));
+            return null;
+          }
+          var id = uid("p");
+          return PhotoStore.put(id, dataUrl).then(function () {
+            var rec = { id: id, cid: clientId(), nick: myNick(R) || "이름 없음", memo: memo, at: now(), updated: now(), url: "" };
+            R.photos = R.photos || [];
+            R.photos.push(rec);
+            added++;
+            if (!remoteOn()) return null;
+            return uploadPhoto(R, id, dataUrl)
+              .then(function (u) {
+                rec.url = u;
+              })
+              .catch(function () {});
+          });
+        });
+      });
+    });
+    chain.then(function () {
+      var mi = $("#rmPhMemo");
+      if (mi) mi.value = "";
+      var fi = $("#rmPhFile");
+      if (fi) fi.value = "";
+      if (added) {
+        persist();
+        render();
+        toast(added + "장 올렸어요 📸");
+      }
+    });
+  }
+
+  /* --------------------------------------------------------- 사진 크게 보기 */
+  function lbSaveMemo() {
+    var el = $("#rmLbMemo");
+    if (!el || !lbId) return;
+    var R = room();
+    if (!R) return;
+    var p = (R.photos || []).filter(function (x) {
+      return x.id === lbId;
+    })[0];
+    if (!p) return;
+    var v = (el.value || "").trim().slice(0, 60);
+    if (v === (p.memo || "")) return;
+    p.memo = v;
+    p.updated = now();
+    persist();
+  }
+
+  var lbId = "";
+  function openLb(id) {
+    var R = room();
+    if (!R) return;
+    var p = (R.photos || []).filter(function (x) {
+      return x.id === id && !x.deleted;
+    })[0];
+    if (!p) return;
+    lbId = id;
+    var el = $("#rmLb");
+    var img = $("#rmLbImg");
+    img.removeAttribute("src");
+    if (p.url) img.src = p.url;
+    else
+      PhotoStore.get(id).then(function (d) {
+        if (d && lbId === id) img.src = d;
+      });
+    $("#rmLbInfo").innerHTML =
+      '<b>' + esc(p.nick || "이름 없음") + '</b> <span class="rm-lb-time">' + esc(fmtDay(p.at) + " " + fmtTime(p.at)) + "</span>" +
+      '<input class="rm-in rm-lb-memo" id="rmLbMemo" maxlength="60" placeholder="한 줄 메모 (선택)" value="' + esc(p.memo || "") + '" />';
+    var mine = p.cid === clientId();
+    var host = R.hostId === clientId();
+    $("#rmLbActs").innerHTML =
+      '<a class="rm-btn sky" id="rmLbDl" download="bk-travel-' + esc(p.id) + '.jpg" href="' + esc(p.url || "") + '">⬇️ 저장</a>' +
+      (mine || host
+        ? '<button class="rm-btn ghost" type="button" data-act="rmLbDel" data-id="' + esc(p.id) + '">🗑 지우기</button>'
+        : "");
+    el.hidden = false;
+    document.body.style.overflow = "hidden";
+    PhotoStore.get(id).then(function (d) {
+      var a = $("#rmLbDl");
+      if (a && d && !p.url) a.setAttribute("href", d);
+    });
+  }
+  function closeLb() {
+    lbSaveMemo();
+    lbId = "";
+    var el = $("#rmLb");
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+    render();
+  }
+  function delPhoto(id) {
+    var R = room();
+    if (!R) return;
+    var p = (R.photos || []).filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!p) return;
+    p.deleted = true;
+    p.updated = now();
+    PhotoStore.del(id);
+    if (p.url && remoteOn()) {
+      var c = cfg();
+      fetch(c.url + "/storage/v1/object/bk-photos/" + encodeURIComponent(R.code) + "/" + id + ".jpg", {
+        method: "DELETE",
+        headers: sbHeaders(c),
+      }).catch(function () {});
+    }
+    persist();
+    closeLb();
+    toast("사진을 지웠어요");
+  }
+
+  /* ------------------------------------------------------------- 설정 창 */
+  function openSettings() {
+    var R = room();
+    if (!R) return;
+    var c = cfg();
+    var on = remoteOn();
+    var body = $("#rmModalBody");
+    body.innerHTML =
+      '<div class="rm-set">' +
+      '<h3>내 정보</h3>' +
+      '<div class="rm-set-row"><label for="rmSetNick">내 이름</label>' +
+      '<div class="rm-set-in"><input class="rm-in" id="rmSetNick" maxlength="12" value="' + esc(myNick(R)) + '" />' +
+      '<button class="rm-btn sky" type="button" data-act="rmNickSave">바꾸기</button></div></div>' +
+      '<div class="rm-set-row"><label for="rmSetName">방 이름</label>' +
+      '<div class="rm-set-in"><input class="rm-in" id="rmSetName" maxlength="24" value="' + esc(R.name) + '" />' +
+      '<button class="rm-btn sky" type="button" data-act="rmNameSave">바꾸기</button></div></div>' +
+      '<div class="rm-set-row"><label>함께 보는 일차</label>' +
+      '<div class="rm-dayset"><button type="button" data-act="rmDaysMinus" aria-label="하루 줄이기">−</button>' +
+      "<b>" + (Number(R.days) || 1) + "일</b>" +
+      '<button type="button" data-act="rmDaysPlus" aria-label="하루 늘리기">＋</button></div></div>' +
+      "</div>" +
+      '<div class="rm-set-sep"></div>' +
+      '<h3>공용 저장소 (Supabase)</h3>' +
+      '<p class="rm-set-state">' +
+      (on ? "🟢 연결됨 — 함께 보는 사람 폰에도 4초마다 새로 고쳐 보여요." : "📱 아직 연결 안 됨 — 지금은 이 폰에만 저장돼요.") +
+      "</p>" +
+      '<div class="rm-set-row"><label for="rmSbUrl">Project URL</label>' +
+      '<input class="rm-in" id="rmSbUrl" placeholder="https://xxxx.supabase.co" value="' + esc(c.url) + '" autocomplete="off" /></div>' +
+      '<div class="rm-set-row"><label for="rmSbKey">anon public 키</label>' +
+      '<textarea class="rm-in rm-key" id="rmSbKey" rows="3" placeholder="eyJhbGciOi...">' + esc(c.key) + "</textarea></div>" +
+      '<div class="rm-set-btns">' +
+      '<button class="rm-btn sky" type="button" data-act="rmSbTest">연결 테스트</button>' +
+      '<button class="rm-btn mint" type="button" data-act="rmSbSave">저장</button>' +
+      (on ? '<button class="rm-btn ghost" type="button" data-act="rmSbOff">연결 해제</button>' : "") +
+      "</div>" +
+      '<p class="rm-set-msg" id="rmSbMsg">anon public 키는 공개돼도 되는 키예요. 화면에 보이는 대로 넣으면 돼요.</p>' +
+      '<details class="rm-help"><summary>처음 한 번만 하면 돼요 · 연결 방법 보기</summary>' +
+      "<ol>" +
+      "<li>supabase.com에 가입하고 <b>New project</b>를 눌러요. (무료로 충분해요)</li>" +
+      "<li>왼쪽 <b>SQL Editor</b>에 아래 스크립트를 붙여넣고 <b>RUN</b>을 눌러요.</li>" +
+      "<li><b>Project Settings → API</b>에서 <b>Project URL</b>과 <b>anon public</b> 키를 복사해 위에 넣고 <b>저장</b>해요.</li>" +
+      "</ol>" +
+      '<button class="rm-btn ghost rm-sql" type="button" data-act="rmSqlCopy">📋 SQL 스크립트 복사</button>' +
+      '<details class="rm-sql-box"><summary>스크립트 미리 보기</summary><pre>' + esc(SQL) + "</pre></details>" +
+      "</details>" +
+      '<div class="rm-set-sep"></div>' +
+      '<button class="rm-danger" type="button" data-act="rmLeave">이 폰에서 모임방 나가기</button>' +
+      '<p class="rm-note" style="margin-top:8px">나가도 방 자료는 지워지지 않아요. 코드로 다시 들어올 수 있어요.</p>' +
+      '<button class="rm-danger" type="button" data-act="rmWipe">이 폰에 저장한 방 자료 지우기</button>';
+    $("#rmModal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeSettings() {
+    var el = $("#rmModal");
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+    render();
+  }
+
+  function sbMsg(text, good) {
+    var el = $("#rmSbMsg");
+    if (!el) return;
+    el.textContent = text;
+    el.className = "rm-set-msg" + (good ? " ok" : " bad");
+  }
+
+  /* --------------------------------------------------------------- 이벤트 */
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-act]");
+    if (!el) return;
+    var act = el.dataset.act;
+    if (act.indexOf("rm") !== 0) return;
+    var R = room();
+
+    if (act === "rmModalClose") {
+      closeSettings();
+      return;
+    }
+    if (act === "rmSettings") {
+      openSettings();
+      return;
+    }
+    if (act === "rmRefresh") {
+      toast("새로 고치는 중이에요…");
+      pull();
+      return;
+    }
+    if (act === "rmCopyLink") {
+      if (!R) return;
+      copy(inviteLink(R.code), "초대 링크를 복사");
+      return;
+    }
+    if (act === "rmCopyCode") {
+      if (!R) return;
+      copy(R.code, "방 코드를 복사");
+      return;
+    }
+    if (act === "rmCopyMsg") {
+      if (!R) return;
+      var txt =
+        "✈️ " + R.name + " 모임방이에요.\n" +
+        "아래 링크를 누르면 시간 계획표·체크·사진·대화를 같이 볼 수 있어요.\n" +
+        inviteLink(R.code) + "\n" +
+        "(링크가 안 열리면 방 코드 " + R.code + " 를 넣어 주세요)";
+      copy(txt, "카톡용 문구를 복사");
+      return;
+    }
+    if (act === "rmCreate") {
+      doCreate();
+      return;
+    }
+    if (act === "rmJoin") {
+      doJoin(($("#rmJoinCode") || {}).value, ($("#rmJoinNick") || {}).value);
+      return;
+    }
+    if (act === "rmJoinInvite") {
+      doJoinInvite();
+      return;
+    }
+    if (act === "rmJoinSkip") {
+      UI.joinCode = "";
+      saveUI();
+      render();
+      return;
+    }
+    if (act === "rmJump") {
+      var map = { tt: "#rmSecTt", ck: "#rmSecCk", ph: "#rmSecPh", ch: "#rmSecCh" };
+      scrollTo(map[el.dataset.val] || "#rmSecTt");
+      return;
+    }
+    if (act === "rmDay") {
+      UI.day = Number(el.dataset.val) || 1;
+      UI.editId = "";
+      saveUI();
+      render();
+      return;
+    }
+    if (act === "rmDayAdd") {
+      if (!R) return;
+      if (R.days >= 10) {
+        toast("일차는 10일까지만 넣을 수 있어요");
+        return;
+      }
+      R.days = (Number(R.days) || 1) + 1;
+      UI.day = R.days;
+      persist();
+      render();
+      toast("일차를 하나 더 넣었어요");
+      return;
+    }
+    if (act === "rmTAdd") {
+      addItem();
+      return;
+    }
+    if (act === "rmTDefault") {
+      loadDefaults();
+      return;
+    }
+    if (act === "rmTEdit") {
+      UI.editId = el.dataset.id;
+      render();
+      var ti = $("#rmTTitle");
+      if (ti) ti.focus();
+      return;
+    }
+    if (act === "rmTCancel") {
+      UI.editId = "";
+      render();
+      return;
+    }
+    if (act === "rmTSave") {
+      saveItem(el.dataset.id);
+      return;
+    }
+    if (act === "rmTDel") {
+      delItem(el.dataset.id);
+      return;
+    }
+    if (act === "rmCkAdd") {
+      addCheck();
+      return;
+    }
+    if (act === "rmCkToggle") {
+      toggleCheck(el.dataset.id);
+      return;
+    }
+    if (act === "rmCkDel") {
+      delCheck(el.dataset.id);
+      return;
+    }
+    if (act === "rmSend") {
+      sendChat();
+      return;
+    }
+    if (act === "rmOpen") {
+      openLb(el.dataset.id);
+      return;
+    }
+    if (act === "rmLbClose") {
+      closeLb();
+      return;
+    }
+    if (act === "rmLbDel") {
+      var b = el;
+      if (b.dataset.armed !== "1") {
+        b.dataset.armed = "1";
+        b.textContent = "한 번 더 누르면 지워요";
+        return;
+      }
+      delPhoto(el.dataset.id);
+      return;
+    }
+    if (act === "rmNickSave") {
+      if (!R) return;
+      var nv = (($("#rmSetNick") || {}).value || "").trim().slice(0, 12);
+      if (!nv) {
+        toast("이름을 적어 주세요");
+        return;
+      }
+      joinAsMember(R, nv);
+      CUR.nick = nv;
+      saveCur();
+      persist();
+      render();
+      toast("내 이름을 " + nv + "(으)로 바꿨어요");
+      openSettings();
+      return;
+    }
+    if (act === "rmNameSave") {
+      if (!R) return;
+      var nm = (($("#rmSetName") || {}).value || "").trim().slice(0, 24);
+      if (!nm) {
+        toast("방 이름을 적어 주세요");
+        return;
+      }
+      R.name = nm;
+      persist();
+      render();
+      toast("방 이름을 바꿨어요");
+      openSettings();
+      return;
+    }
+    if (act === "rmDaysPlus" || act === "rmDaysMinus") {
+      if (!R) return;
+      var d = Number(R.days) || 1;
+      d = act === "rmDaysPlus" ? Math.min(10, d + 1) : Math.max(1, d - 1);
+      R.days = d;
+      if (UI.day > d) UI.day = d;
+      persist();
+      render();
+      openSettings();
+      return;
+    }
+    if (act === "rmSbTest") {
+      var u = (($("#rmSbUrl") || {}).value || "").trim();
+      var k = (($("#rmSbKey") || {}).value || "").trim();
+      sbMsg("확인하는 중이에요…", true);
+      remoteTest(u, k).then(function (r) {
+        sbMsg(r.msg, r.ok);
+      });
+      return;
+    }
+    if (act === "rmSbSave") {
+      var u2 = (($("#rmSbUrl") || {}).value || "").trim();
+      var k2 = (($("#rmSbKey") || {}).value || "").trim();
+      if (!u2 || !k2) {
+        sbMsg("주소와 키를 모두 넣어 주세요.", false);
+        return;
+      }
+      sbMsg("확인하는 중이에요…", true);
+      remoteTest(u2, k2).then(function (r) {
+        if (!r.ok) {
+          sbMsg(r.msg, false);
+          return;
+        }
+        writeJSON(CFG_KEY, { url: u2, key: k2 });
+        if (room()) {
+          remotePush(JSON.parse(JSON.stringify(room())))
+            .then(function () {
+              startPoll();
+              pull();
+            })
+            .catch(function () {
+              startPoll();
+            });
+        }
+        render();
+        openSettings();
+        sbMsg("저장했어요! 이제 모든 폰에서 함께 봐요 🟢", true);
+      });
+      return;
+    }
+    if (act === "rmSbOff") {
+      writeJSON(CFG_KEY, { off: true });
+      stopPoll();
+      render();
+      openSettings();
+      sbMsg("연결을 해제했어요. 지금은 이 폰에만 저장돼요.", false);
+      return;
+    }
+    if (act === "rmSqlCopy") {
+      copy(SQL, "SQL 스크립트를 복사");
+      return;
+    }
+    if (act === "rmLeave") {
+      CUR = null;
+      saveCur();
+      stopPoll();
+      closeSettings();
+      render();
+      toast("모임방에서 나왔어요. 코드로 다시 들어올 수 있어요");
+      return;
+    }
+    if (act === "rmWipe") {
+      if (!CUR) return;
+      var code = CUR.code;
+      delete ROOMS[code];
+      saveRooms();
+      CUR = null;
+      saveCur();
+      stopPoll();
+      closeSettings();
+      render();
+      toast("이 폰에 있던 방 자료를 지웠어요");
+      return;
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var id = e.target && e.target.id;
+    if (id === "rmChatIn") {
+      e.preventDefault();
+      sendChat();
+    } else if (id === "rmCkIn") {
+      e.preventDefault();
+      addCheck();
+    } else if (id === "rmTTitle" || id === "rmTPlace" || id === "rmTWho" || id === "rmTTime") {
+      e.preventDefault();
+      if (UI.editId) saveItem(UI.editId);
+      else addItem();
+    } else if (id === "rmJoinCode" || id === "rmJoinNick") {
+      e.preventDefault();
+      doJoin(($("#rmJoinCode") || {}).value, ($("#rmJoinNick") || {}).value);
+    } else if (id === "rmName" || id === "rmNick" || id === "rmCode") {
+      e.preventDefault();
+      doCreate();
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "rmPhFile") {
+      onFiles(e.target.files);
+    }
+    if (e.target && e.target.id === "rmLbMemo") {
+      lbSaveMemo();
+    }
+  });
+
+  document.addEventListener("focusout", function () {
+    setTimeout(function () {
+      if (needRender && !isTyping()) render();
+    }, 60);
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) pull();
+  });
+
+  /* ------------------------------------------------------------- 시작 */
+  function boot() {
+    render();
+    if (CUR && ROOMS[CUR.code]) {
+      startPoll();
+      pull();
+    }
+    if (inviteCode && window.BKROOM_BRIDGE) window.BKROOM_BRIDGE.goTab("room");
+  }
+
+  window.BKROOM = { render: render };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=32" />
+<link rel="stylesheet" href="style.css?v=33" />
 </head>
 <body>
 
@@ -192,7 +192,12 @@
     <div class="wrap" id="packBody"></div>
   </section>
 
-  <!-- ============================ 탭 4 · 여행중 ============================ -->
+  <!-- ============================ 탭 4 · 모임방 ============================ -->
+  <section class="panel" data-panel="room" aria-label="모임방">
+    <div class="wrap" id="roomBody"></div>
+  </section>
+
+  <!-- ============================ 탭 5 · 여행중 ============================ -->
   <section class="panel" data-panel="go" aria-label="여행 중">
     <div class="wrap" id="goBody"></div>
   </section>
@@ -208,6 +213,9 @@
   <button class="tab" type="button" data-act="tab" data-tab="pack" role="tab" aria-selected="false">
     <span class="ic" aria-hidden="true">✅</span><span>준비물</span><span class="dot-new"></span>
   </button>
+  <button class="tab" type="button" data-act="tab" data-tab="room" role="tab" aria-selected="false">
+    <span class="ic" aria-hidden="true">👥</span><span>모임방</span><span class="dot-new"></span>
+  </button>
   <button class="tab" type="button" data-act="tab" data-tab="go" role="tab" aria-selected="false">
     <span class="ic" aria-hidden="true">🧭</span><span>여행중</span><span class="dot-new"></span>
   </button>
@@ -215,6 +223,30 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=32"></script>
+<!-- 모임방 · 방 설정 창 -->
+<div class="rm-modal" id="rmModal" hidden>
+  <div class="rm-modal-bg" data-act="rmModalClose"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="rmModalTitle">
+    <div class="rm-modal-head">
+      <h2 id="rmModalTitle">모임방 설정</h2>
+      <button class="rm-modal-x" type="button" data-act="rmModalClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body" id="rmModalBody"></div>
+  </div>
+</div>
+
+<!-- 모임방 · 사진 크게 보기 -->
+<div class="rm-lb" id="rmLb" hidden>
+  <div class="rm-lb-bg" data-act="rmLbClose"></div>
+  <div class="rm-lb-card" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+    <button class="rm-lb-x" type="button" data-act="rmLbClose" aria-label="닫기">✕</button>
+    <img id="rmLbImg" alt="모임방 사진" />
+    <div class="rm-lb-info" id="rmLbInfo"></div>
+    <div class="rm-lb-acts" id="rmLbActs"></div>
+  </div>
+</div>
+
+<script src="app.js?v=33"></script>
+<script src="room.js?v=33"></script>
 </body>
 </html>

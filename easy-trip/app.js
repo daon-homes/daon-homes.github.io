@@ -2522,7 +2522,7 @@
 
   /* ------------------------------------------------------------ 탭 이동 */
   function goTab(name, opts) {
-    if (["plan", "book", "pack", "go"].indexOf(name) < 0) return;
+    if (["plan", "book", "pack", "room", "go"].indexOf(name) < 0) return;
     S.tab = name;
     if (S.seen) S.seen[name] = true;
     save();
@@ -2537,6 +2537,7 @@
         history.replaceState(null, "", "#" + name);
       } catch (e) {}
     }
+    if (name === "room" && window.BKROOM) window.BKROOM.render();
   }
 
   /* -------------------------------------------------------------- 토스트 */
@@ -2570,7 +2571,7 @@
       return;
     }
     S.generated = true;
-    S.seen = { plan: true, book: false, pack: false, go: false };
+    S.seen = { plan: true, book: false, pack: false, room: false, go: false };
     save();
     renderBook();
     renderPack();
@@ -4097,7 +4098,7 @@
   // 탭 해시로 바로 열기
   window.addEventListener("hashchange", function () {
     const h = (location.hash || "").replace("#", "");
-    if (["plan", "book", "pack", "go"].indexOf(h) >= 0 && h !== S.tab) {
+    if (["plan", "book", "pack", "room", "go"].indexOf(h) >= 0 && h !== S.tab) {
       S.tab = h;
       if (S.seen) S.seen[h] = true;
       save();
@@ -4105,11 +4106,38 @@
     }
   });
 
+  /* ---------------------------------------------- 모임방(room.js) 연결 통로 */
+  // room.js는 이 다리만 통해 여행 정보를 읽고 화면을 움직인다.
+  window.BKROOM_BRIDGE = {
+    state: function () {
+      return { dest: S.dest, region: S.region, nights: S.nights, generated: S.generated, tab: S.tab };
+    },
+    days: function () {
+      const t = trip();
+      return (t.days || []).map(function (d) {
+        return {
+          t: d.t,
+          title: d.title,
+          items: (d.items || []).map(function (it) {
+            return { time: it.time || "", h: it.h || "", d: it.d || "", at: it.at || "" };
+          }),
+        };
+      });
+    },
+    summary: function () {
+      return S.generated && S.dest ? summaryHTML(trip()) : "";
+    },
+    goTab: function (n) {
+      goTab(n, { noHash: true });
+    },
+    toast: toast,
+  };
+
   /* ------------------------------------------------------------- 시작 */
   function init() {
     const h = (location.hash || "").replace("#", "");
-    S.tab = ["plan", "book", "pack", "go"].indexOf(h) >= 0 ? h : "plan";
-    if (S.tab !== "plan" && (!S.generated || !S.dest)) S.tab = "plan";
+    S.tab = ["plan", "book", "pack", "room", "go"].indexOf(h) >= 0 ? h : "plan";
+    if (["book", "pack", "go"].indexOf(S.tab) >= 0 && (!S.generated || !S.dest)) S.tab = "plan";
     if (S.seen) S.seen[S.tab] = true;
     const dIn = $("#dateIn");
     if (dIn) {
