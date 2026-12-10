@@ -3235,8 +3235,51 @@
     );
   }
 
+  function airRouteCard(t) {
+    const o = originObj();
+    const dep = depAP();
+    const xy = AIRXY[dep.i];
+    const km = xy && o.la ? Math.round(kmDist(o, { la: xy[0], ln: xy[1] }) * 1.25) : 0;
+    const side = AIRSIDE[dep.i] || { spot: "공항 근처", food: "공항 식당가" };
+    const da = destAP(t);
+    const destSide =
+      S.dest === "제주도"
+        ? { spot: "동문시장 · 용두암", food: "고기국수 · 흑돼지" }
+        : { spot: S.dest + " 공항 근처 시내", food: S.dest + " 대표 음식" };
+    const goStop =
+      '<div class="stop"><div class="stop-top"><b>' + esc(dep.nm) + '</b><span class="stop-tag">출발 공항</span></div>' +
+      '<p class="stop-spot">' + esc(side.spot) + " — 공항 가는 길에 30분쯤 들러도 좋아요." +
+      (km ? " " + esc(o.name) + "에서 차로 약 " + fmtDur(Math.round((km / 50) * 60 + 5)) + "이에요." : "") + "</p>" +
+      '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(side.food) + "</p>" +
+      '<div class="acts"><span class="cap">🧭 길안내</span>' +
+      '<a class="lnk" href="' + esc(U.nmap(o.name + " " + dep.nm)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
+      '<a class="lnk" href="' + esc(U.kakao(dep.nm)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
+      '<a class="lnk" href="' + esc(U.tmap(dep.nm)) + '">티맵</a></div></div>';
+    const backStop = da
+      ? '<div class="stop"><div class="stop-top"><b>' + esc(da.nm) + '</b><span class="stop-tag">도착 공항</span></div>' +
+        '<p class="stop-spot">' + esc(destSide.spot) + " — 집에 오는 날 비행기 2시간 전에 도착하면 한 번 돌 수 있어요.</p>" +
+        '<p class="stop-food"><span aria-hidden="true">🍽️</span> ' + esc(destSide.food) + "</p>" +
+        '<div class="acts"><span class="cap">🧭 길안내</span>' +
+        '<a class="lnk" href="' + esc(U.nmap(da.nm)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
+        '<a class="lnk" href="' + esc(U.kakao(da.nm)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
+        '<a class="lnk" href="' + esc(U.tmap(da.nm)) + '">티맵</a></div></div>'
+      : "";
+    return (
+      '<div class="card route-card">' +
+      '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🛣️ 가는 길 · 오는 길 들를 곳</h2>' +
+      "<p>" + esc(o.name) + " → " + esc(S.dest) + " · ✈️ 비행기 기준이에요</p></div></div>" +
+      '<div class="route-sum"><span>✈️ ' + esc(dep.i) + (da ? " → " + esc(da.i) : "") + "</span>" +
+      (t.airTime ? "<span>⏱️ 비행 " + esc(t.airTime) + "</span>" : "") +
+      (km ? "<span>🚗 공항까지 약 " + km + "km</span>" : "") + "</div>" +
+      (backStop ? '<h4 class="route-h">🏠 오는 길 · ' + esc(da.nm) + " 근처</h4><div class=\"stop-list\">" + backStop + "</div>" : "") +
+      '<h4 class="route-h">✈️ 가는 길 · ' + esc(dep.nm) + "까지</h4><div class=\"stop-list\">" + goStop + "</div>" +
+      '<p class="route-note">공항은 사람이 많아요. 주말·연휴에는 30분 더 일찍 출발하세요.</p></div>'
+    );
+  }
+
   function renderRoute(t) {
     if (t.region !== "domestic") return "";
+    if ((S.mode || "car") === "plane") return airRouteCard(t);
     if (S.dest === "제주도") return jejuRouteCard(t);
     const p = routePlan(t);
     const m = S.mode || "car";
