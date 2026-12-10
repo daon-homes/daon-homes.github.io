@@ -2337,7 +2337,7 @@
     box.innerHTML =
       summaryHTML(t) +
       '<div class="card" style="padding:14px 16px;background:linear-gradient(120deg,#eef9ff,#f2fdfa);border-color:#d9f0fa">' +
-      '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b>는 " +
+      '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b> 여행은 " +
       esc((t.budget && t.budget.total) || "") + "이면 다녀올 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>" +
       '<div class="days">' + days + "</div>" +
       '<p class="fine" style="text-align:center;margin:-2px 0 12px">이동 시간·거리는 차가 막히는 시간까지 넣은 어림값이에요.</p>' +
