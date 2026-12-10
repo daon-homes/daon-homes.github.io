@@ -230,6 +230,7 @@
     /* ---------- 내 완료된 여행 기록 ---------- */
     ["📋 내 완료된 여행 ({n})", "📋 My finished trips ({n})", "📋 完了した旅行（{n}）", "📋 我完成的旅行（{n}）", "📋 Chuyến đã hoàn tất ({n})", "📋 Mis viajes terminados ({n})"],
     ["📋 내 여행", "📋 My trips", "📋 私の旅行", "📋 我的旅行", "📋 Chuyến của tôi", "📋 Mis viajes"],
+    ["내 여행", "My trips", "私の旅行", "我的旅行", "Chuyến của tôi", "Mis viajes"],
     ["명", "people", "名", "人", "người", "pers."],
     ["여행 기간", "Trip length", "旅行期間", "旅行天数", "Số ngày", "Duración"],
     ["인원수", "Number of people", "人数", "人数", "Số người", "Número de personas"],
