@@ -26,11 +26,12 @@
     },
     kkday: (q) => "https://www.kkday.com/ko/search?keyword=" + enc(q),
     korail: "https://www.korail.com/",
-    // 야놀자(NOL): 검색어 + 체크인·체크아웃 + 성인 수
+    // 야놀자(NOL): 검색어 + 체크인·체크아웃 (인원은 사이트에서 고른다)
     yanolja: (q) => () => {
       const p = stayPlan();
       return (
-        "https://nol.yanolja.com/search?keyword=" + enc(q) +
+        "https://nol.yanolja.com/discovery/s/results?keyword=" + enc(q) +
+        "&searchKeyword=" + enc(q) + "&placeType=place" +
         "&checkInDate=" + ymd(p.inD) + "&checkOutDate=" + ymd(p.outD) +
         "&adultPax=" + p.pax
       );
@@ -43,8 +44,8 @@
     papago: (l) => "https://papago.naver.com/?sk=ko&tk=" + l,
   };
 
-  // s(맨 끝 값)는 "이 주소에 날짜·인원이 들어갔다"는 표시. 카드 버튼에 작은 배지로 보여 준다.
-  const L = (t, u, p, s) => ({ t: t, u: u, p: !!p, s: !!s });
+  // s(맨 끝 값)는 "이 주소에 조건이 들어갔다"는 표시. 1=날짜·인원, "date"=날짜만.
+  const L = (t, u, p, s) => ({ t: t, u: u, p: !!p, s: s || false });
 
   /* ------------------------------------------------------------- 회화팩 */
   const LANG = {
@@ -1096,10 +1097,11 @@
   }
   function linkHTML(l) {
     const u = typeof l.u === "function" ? l.u() : l.u;
+    const tag = l.s === "date" ? "날짜 입력" : l.s ? "날짜·인원 입력" : "";
     return (
       '<a class="btn-link' + (l.p ? " primary" : "") + '" href="' + esc(u) +
       '" target="_blank" rel="noopener noreferrer">' + esc(l.t) +
-      (l.s ? '<span class="sync-tag">날짜·인원 입력</span>' : "") +
+      (tag ? '<span class="sync-tag">' + tag + "</span>" : "") +
       ' <span class="out">↗</span></a>'
     );
   }
@@ -1125,7 +1127,7 @@
   function hotelLinks() {
     return [
       L("부킹닷컴에서 " + S.dest + " 숙소 찾기", U.booking(S.dest), 1, 1),
-      L("야놀자에서 " + S.dest + " 숙소 보기", U.yanolja(S.dest + " 호텔"), 0, 1),
+      L("야놀자에서 " + S.dest + " 숙소 보기", U.yanolja(S.dest), 0, "date"),
     ];
   }
   // 티켓·관광지 사이트는 주소로 날짜를 못 넘기는 곳이 있어 한 줄 안내를 붙인다
@@ -1209,7 +1211,7 @@
     const driver = S.car === "driver";
     const cond = condHTML(t);
     // 야놀자 렌터카 주소에는 대여일·반납일·인원이 들어가므로 배지를 붙인다
-    const carLinks = s.links.map((l) => (typeof l.u === "function" ? Object.assign({}, l, { s: true }) : l));
+    const carLinks = s.links.map((l) => (typeof l.u === "function" ? Object.assign({}, l, { s: "date" }) : l));
     const seg =
       '<div class="mode-seg" role="group" aria-label="이동 방법">' +
       '<button class="mode-btn' + (driver ? "" : " is-on") + '" type="button" data-act="car" data-val="self" aria-pressed="' + (!driver) +
