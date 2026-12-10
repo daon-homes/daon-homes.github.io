@@ -3041,6 +3041,12 @@
     return p.km;
   }
 
+  function trainFare(p) {
+    const km = trainKm(p);
+    if (!km) return 0;
+    return (2500 + km * 130) * 2;
+  }
+
   function trainCard(p) {
     const o = p.o;
     const st = o.la ? nearestStation(o) : null;
@@ -3056,7 +3062,7 @@
         '<p class="step-desc">가까운 기차역은 <b>' + esc(st.s.nm) + "</b>이에요(차로 약 " + fmtDur(accessMin) + ", " + accessKm +
         "km). " + esc(st.s.nm) + "에서 " + esc(stName) + "까지 기차로 <b>약 " + fmtDur(railMin) + "</b> 걸려요.</p>" +
         '<div class="tip">💡 <b>팁</b> · 기차표는 1주 전에 사면 앉아서 갈 확률이 높아요. 주말·연휴는 빨리 매진돼요. 역에 20분 먼저 도착하세요.</div>' +
-        '<div class="cost-row"><span>예상 비용</span><b>왕복 ' + approxWon(railKm * 140 * 2) + " (1인)</b></div>";
+        '<div class="cost-row"><span>예상 비용</span><b>왕복 ' + approxWon(trainFare(p)) + " (1인)</b></div>";
     } else {
       head =
         '<p class="step-desc">가까운 기차역에서 ' + esc(stName) + '까지 가는 표를 코레일·SRT에서 찾아보세요.</p>' +
@@ -3091,8 +3097,8 @@
       '<div class="cond-row"><span class="cond">✈️ ' + d.i + " → " + esc(destAP(t) ? destAP(t).i : "") + "</span>" +
       '<span class="cond">🗓️ ' + esc(fmtDate(p.out)) + "</span>" +
       '<span class="cond">👥 성인 ' + p.pax + "명</span></div>" +
-      '<div class="tip">💡 <b>팁</b> · 공항 가는 길에 ' + esc(side.spot) + "이 있어요. 비행기 3시간 전에 출발하면 들러도 여유로워요." +
-      (side.food ? " 공항 근처에서는 " + esc(side.food) + "을 먹을 수 있어요." : "") + "</div>" +
+      '<div class="tip">💡 <b>팁</b> · 공항 가는 길에 들를 곳: ' + esc(side.spot) + ". 공항 근처 먹거리: " + esc(side.food) +
+      ". 비행기 3시간 전에 출발하면 들러도 여유로워요.</div>" +
       '<div class="cost-row"><span>예상 비용</span><b>그날그날 달라요 (아래 버튼에서 확인)</b></div>' +
       '<div class="links links-air">' + flightLinks(t, p).map(linkHTML).join("") + "</div>" +
       '<p class="flight-note">버튼을 누르면 <b>날짜·인원이 입력된 최저가 화면</b>이 열려요.</p>'
@@ -3114,11 +3120,16 @@
         );
       })
       .join("");
+    const lead =
+      m === "car"
+        ? "제주도는 다리로 이어져 있지 않아요. 차를 배에 싣고 건너가거나, 비행기로 가는 방법이 있어요."
+        : m === "bus"
+        ? "제주도는 버스로 한 번에 갈 수 없어요. 항구까지 버스로 간 뒤 배를 타거나, 비행기로 가는 방법이 있어요."
+        : "제주도는 기차로 갈 수 없어요. 항구까지 기차·버스로 간 뒤 배를 타거나, 비행기로 가는 방법이 있어요.";
     return (
-      '<p class="step-desc">제주도는 <b>기차로 갈 수 없어요</b>. ' + (m === "car" ? "차를 배에 싣고 가거나," : "버스로 항구까지 간 뒤 배를 타거나,") +
-      " 비행기로 가는 방법이 있어요.</p>" +
+      '<p class="step-desc">' + esc(lead) + "</p>" +
       '<div class="tip">💡 <b>배로 갈 때</b> · 제주 가는 배는 ' + esc(ports.map(function (x) { return x.nm.replace(" 여객터미널", ""); }).join("·")) +
-      "에서 떠나요. 배는 하루 몇 번 없고 차를 실으면 값이 크게 올라서, 미리 예약하는 게 좋아요. 걸리는 시간은 2시간 30분~5시간이에요.</div>" +
+      "에서 떠나요. 배는 하루 몇 번 없고 차를 실으면 값이 크게 올라서, 미리 예약하는 게 좋아요. 항구에 따라 2~5시간 걸려요.</div>" +
       '<div class="links links-air">' + portBtns +
       '<button class="btn-link primary" type="button" data-act="mode" data-val="plane">✈️ 비행기로 바꾸기 <span class="out">→</span></button>' +
       "</div>" +
@@ -3146,7 +3157,7 @@
     if (!p.km) return { label: MODE_NM[m], val: "지도에서 확인" };
     if (m === "car") return { label: "자차 (유류비·통행료)", val: "왕복 " + approxWon(((p.km * 2) / 13) * 1650 + p.km * 110) };
     if (m === "bus") return { label: "버스", val: "왕복 " + approxWon(p.km * 92 * 2) };
-    return { label: "기차", val: "왕복 " + approxWon(trainKm(p) * 140 * 2) };
+    return { label: "기차", val: "왕복 " + approxWon(trainFare(p)) };
   }
 
   /* ------------------------------------- 탭 4 · 가는 길 · 오는 길 */
@@ -3176,7 +3187,7 @@
     let goBlock = "";
     if (m === "plane" && air) {
       goBlock =
-        '<h4 class="route-h">✈️ 가는 길 · ' + esc(air.a.nm) + " 가는 길</h4>" +
+        '<h4 class="route-h">✈️ 가는 길 · ' + esc(air.a.nm) + "까지</h4>" +
         '<div class="stop-list">' +
         '<div class="stop"><div class="stop-top"><b>' + esc(air.a.nm) + "</b><span class=\"stop-tag\">출발 공항</span></div>" +
         '<p class="stop-spot">' + esc(side.spot) + " — 공항 가는 길에 30분쯤 들러도 좋아요.</p>" +
