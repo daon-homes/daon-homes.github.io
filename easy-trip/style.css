@@ -2244,7 +2244,7 @@ body[data-tab="go"] .app-head {
   color: inherit;
 }
 
-.rm-dot {
+.rm-mode .rm-dot {
   flex: 0 0 8px;
   width: 8px;
   height: 8px;
