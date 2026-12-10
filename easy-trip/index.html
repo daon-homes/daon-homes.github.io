@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://daon-homes.github.io/easy-trip/" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232e9be8'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=6" />
+<link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
 
@@ -73,6 +73,18 @@
         <div class="block-head">
           <span class="step-no">2</span>
           <div>
+            <h2>어디서 출발하나요?</h2>
+            <p>공항을 고르면 항공권 최저가를 바로 찾아 드려요</p>
+          </div>
+        </div>
+        <div class="air-grid" id="airGrid" role="group" aria-label="출발 공항"></div>
+        <p class="air-hint" id="airHint"></p>
+      </div>
+
+      <div class="card">
+        <div class="block-head">
+          <span class="step-no">3</span>
+          <div>
             <h2>며칠 동안 갈까요?</h2>
             <p>날짜는 나중에 정해도 괜찮아요</p>
           </div>
@@ -93,7 +105,7 @@
 
       <div class="card">
         <div class="block-head">
-          <span class="step-no">3</span>
+          <span class="step-no">4</span>
           <div>
             <h2>누구랑, 어떻게 놀까요?</h2>
             <p>준비물과 일정이 여기에 맞춰 바뀌어요</p>
@@ -166,6 +178,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

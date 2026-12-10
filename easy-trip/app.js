@@ -10,7 +10,10 @@
   const U = {
     sky: (a, b) =>
       "https://www.skyscanner.co.kr/transport/flights/" + a + "/" + b + "/?adults=1&cabinclass=economy",
+    skyFrom: (a, n) =>
+      "https://www.skyscanner.co.kr/transport/flights/" + a + "/?adults=" + n + "&cabinclass=economy",
     nflight: "https://flight.naver.com/",
+    kkday: (q) => "https://www.kkday.com/ko/search?keyword=" + enc(q),
     korail: "https://www.korail.com/",
     yanolja: (q) => "https://www.yanolja.com/search/" + enc(q),
     agoda: (q) => "https://www.agoda.com/ko-kr/search?textToSearch=" + enc(q),
@@ -90,17 +93,20 @@
       emoji: "🍊",
       tag: "비행기 1시간 · 바다와 오름",
       mapQuery: "제주공항",
+      air: { i: "CJU", nm: "제주공항" },
+      airTime: "1시간 안쪽",
       currency: "KRW",
       lang: null,
       budget: { total: "1인 약 45~70만원", note: "숙소와 렌터카를 둘이 나눠 내면 1인 40만원대도 가능해요." },
       steps: [
         {
           L: "항공권",
+          air: true,
           h: "여수·광주공항에서 제주로",
-          d: "광양에서 여수공항까지 차로 40분이면 가요. 여수나 광주에서 비행기를 타면 1시간 안에 제주에 닿아요. 배로 가고 싶으면 완도나 목포에서 여객선도 있어요.",
+          d: "",
           tip: "비행기 표는 2~4주 전에 사는 게 제일 싸요. 오전 9시 전 비행기가 늦는 일이 적어요.",
           cost: "왕복 12~20만원 (1인)",
-          links: [L("스카이스캐너에서 항공권 찾기", U.sky("gmp", "cju"), 1), L("네이버 항공권", U.nflight)],
+          links: [],
         },
         {
           L: "숙소",
@@ -112,6 +118,9 @@
         },
         {
           L: "렌터카 · 교통",
+          mode: true,
+          dcost: "1일 18~25만원 (차량·기사 포함)",
+          dtip: "제주는 기사 차량 전일 대절이 20만원 안쪽부터 있어요. 4인 이상이면 렌터카보다 편해요.",
           h: "렌터카를 빌리면 제일 편해요",
           d: "제주는 버스가 드물어서 렌터카가 편해요. 운전이 부담되면 공항에서 바로 받는 렌터카를 잡고, 자신 없으면 버스와 택시로 다녀도 괜찮아요.",
           tip: "렌터카는 공항에서 받고 공항에서 반납하면 짐 옮기기가 제일 편해요.",
@@ -171,12 +180,16 @@
       emoji: "🌊",
       tag: "기차 1시간 20분 · 바다와 야경",
       mapQuery: "부산역",
+      air: { i: "PUS", nm: "김해공항" },
+      airTime: "1시간 안쪽",
+      airAltNote: "광양에서 부산은 기차로 2시간 안쪽이에요. 비행기는 공항까지 가는 시간까지 생각하면 더 오래 걸려요.",
       currency: "KRW",
       lang: null,
       budget: { total: "1인 약 20~32만원", note: "기차로 가면 렌터카 없이 지하철만으로 충분해요." },
       steps: [
         {
           L: "기차 · 버스",
+          airAlt: true,
           h: "순천에서 부산까지 기차로 1시간 20분",
           d: "광양에서 순천역까지 30분이면 가요. 순천에서 부산역까지 KTX로 1시간 20분이면 도착해요. 차로 가면 2시간 30분쯤 걸려요.",
           tip: "KTX 표는 1주 전에 사면 앉아서 갈 확률이 높아요. 주말은 금방 매진돼요.",
@@ -193,6 +206,9 @@
         },
         {
           L: "교통 · 렌터카",
+          mode: true,
+          dcost: "1일 20~28만원 (차량·기사 포함)",
+          dtip: "부산은 지하철이 좋아서 기사 차량은 하루 종일 쓸 때만 이득이에요. 짐이 많거나 식구가 많을 때 추천해요.",
           h: "지하철 한 장이면 부산 어디든",
           d: "부산은 지하철과 버스가 잘 되어 있어요. 교통카드는 편의점에서 사면 돼요. 차로 다니고 싶으면 렌터카도 있어요.",
           tip: "1일권보다 그냥 교통카드가 대부분 더 싸요.",
@@ -251,12 +267,16 @@
       emoji: "☕",
       tag: "차로 4시간 30분 · 커피와 바다",
       mapQuery: "강릉역",
+      air: { i: "KAG", nm: "강릉공항" },
+      airTime: "1시간 안쪽",
+      airAltNote: "강릉은 가는 비행기 편이 거의 없어요. 기차나 차로 가는 게 확실해요.",
       currency: "KRW",
       lang: null,
       budget: { total: "1인 약 28~45만원", note: "차로 가면 기름값과 톨비를 나눠 내요." },
       steps: [
         {
           L: "기차 · 자가용",
+          airAlt: true,
           h: "광양에서 강릉까지 4시간 30분",
           d: "차로 가면 4시간 30분이에요. 기차는 서울에서 한 번 갈아타야 해서 하루가 걸려요. 새벽에 출발하면 오전에 도착해요.",
           tip: "중간에 휴게소에서 한 번 쉬면 피곤이 덜해요. 커피는 강릉에서 마시는 게 좋아요.",
@@ -273,6 +293,9 @@
         },
         {
           L: "렌터카 · 교통",
+          mode: true,
+          dcost: "1일 22~30만원 (차량·기사 포함)",
+          dtip: "강릉은 기사 차량이 많지 않아서 미리 예약해야 해요. 하루 종일 쓰는 코스로 잡으세요.",
           h: "차가 있어야 편한 동네예요",
           d: "경포와 안목, 오죽헌이 서로 떨어져 있어요. 차가 없으면 택시를 자주 타야 해요. 기차로 오면 역 앞에서 렌터카를 빌리세요.",
           tip: "12월엔 눈이 와서 길이 미끄러울 수 있어요. 렌터카는 스노우타이어를 확인하세요.",
@@ -331,12 +354,16 @@
       emoji: "🌉",
       tag: "버스 40분 · 밤바다와 낭만",
       mapQuery: "여수엑스포역",
+      air: { i: "RSU", nm: "여수공항" },
+      airTime: "1시간 안쪽",
+      airAltNote: "여수는 차로 40분이면 가요. 비행기 대신 버스·기차를 쓰세요.",
       currency: "KRW",
       lang: null,
       budget: { total: "1인 약 12~22만원", note: "가까워서 당일치기도 충분해요." },
       steps: [
         {
           L: "버스 · 기차",
+          airAlt: true,
           h: "광양에서 여수까지 40분",
           d: "시외버스로 40분이면 여수에 도착해요. 기차는 여수엑스포역에 내려요. 차로 가도 한 시간이면 돼요.",
           tip: "낭만포차에 가려면 저녁 7시 전에 도착하는 게 좋아요. 자리가 금방 차요.",
@@ -353,6 +380,9 @@
         },
         {
           L: "교통",
+          mode: true,
+          dcost: "1일 18~25만원 (차량·기사 포함)",
+          dtip: "여수는 시내버스로 충분해서 기사 차량은 아이·어르신과 함께일 때 좋아요.",
           h: "시내버스면 충분해요",
           d: "여수 시내는 버스로 다 다닐 수 있어요. 오동도와 낭만포차는 걸어서도 가까워요.",
           tip: "택시도 가까워서 5천원 안쪽이면 대부분 갑니다.",
@@ -403,17 +433,20 @@
       emoji: "🐠",
       tag: "비행기 2시간 20분 · 바다와 수족관",
       mapQuery: "오키나와 나하공항",
+      air: { i: "OKA", nm: "나하공항" },
+      airTime: "2시간 20분",
       currency: "JPY",
       lang: "ja",
       budget: { total: "1인 약 65~110만원", note: "3박 4일 기준이에요. 렌터카를 나눠 내면 1인 60만원대도 가능해요." },
       steps: [
         {
           L: "항공권",
+          air: true,
           h: "인천에서 오키나와까지 2시간 20분",
-          d: "인천공항에서 나하공항까지 비행기로 2시간 20분이면 도착해요. 오전 비행기를 타면 오후부터 바다를 볼 수 있어요.",
+          d: "",
           tip: "왕복 25~45만원이 보통이에요. 3개월 전에 사는 게 제일 싸요.",
           cost: "왕복 25~45만원 (1인)",
-          links: [L("스카이스캐너에서 항공권", U.sky("icn", "oka"), 1), L("네이버 항공권", U.nflight)],
+          links: [],
         },
         {
           L: "숙소",
@@ -425,6 +458,9 @@
         },
         {
           L: "렌터카",
+          mode: true,
+          dcost: "1일 20~30만원 (차량·기사 포함)",
+          dtip: "오키나와 기사 차량은 한국말 되는 기사님을 고를 수 있어요. 공항 픽업부터 수족관까지 하루에 돌 수 있어요.",
           h: "오키나와는 렌터카가 꼭 필요해요",
           d: "버스가 드물어서 렌터카가 없으면 수족관도 가기 어려워요. 운전은 한국과 반대(오른쪽 핸들)이니 천천히 하세요.",
           tip: "국제운전면허증을 꼭 챙기세요. 한국 운전면허증만으로는 빌릴 수 없어요.",
@@ -482,17 +518,20 @@
       emoji: "🗼",
       tag: "비행기 2시간 20분 · 도시와 먹거리",
       mapQuery: "도쿄 신주쿠역",
+      air: { i: "TYO", nm: "도쿄(나리타·하네다)", nav: "NRT" },
+      airTime: "2시간 20분",
       currency: "JPY",
       lang: "ja",
       budget: { total: "1인 약 70~120만원", note: "3박 4일 기준이에요. 지하철 패스를 쓰면 교통비가 확 줄어요." },
       steps: [
         {
           L: "항공권",
+          air: true,
           h: "인천에서 도쿄까지 2시간 20분",
-          d: "나리타공항이나 하네다공항에 내려요. 하네다는 도심과 가까워서 시간이 줄어요.",
+          d: "",
           tip: "같은 날이라도 공항에 따라 값이 달라요. 하네다가 조금 비싸도 편해요.",
           cost: "왕복 25~45만원 (1인)",
-          links: [L("스카이스캐너에서 항공권", U.sky("icn", "tyo"), 1), L("네이버 항공권", U.nflight)],
+          links: [],
         },
         {
           L: "숙소",
@@ -504,6 +543,9 @@
         },
         {
           L: "교통 패스",
+          mode: true,
+          dcost: "1일 30~45만원 (차량·기사 포함)",
+          dtip: "도쿄는 지하철이 빨라서 기사 차량은 짐이 많거나 아이·어르신과 함께일 때만 추천해요.",
           h: "스이카 한 장 + 지하철 패스",
           d: "공항에서 스이카 교통카드를 사면 편의점에서도 쓸 수 있어요. 지하철을 많이 타는 날은 1일 패스를 사면 이득이에요.",
           tip: "공항철도 표와 스이카를 같이 사는 세트가 있어요. 그게 제일 간단해요.",
@@ -561,17 +603,20 @@
       emoji: "🏖️",
       tag: "비행기 4시간 30분 · 바다와 야시장",
       mapQuery: "다낭 미케비치",
+      air: { i: "DAD", nm: "다낭공항" },
+      airTime: "4시간 30분",
       currency: "VND",
       lang: "vi",
       budget: { total: "1인 약 55~95만원", note: "물가가 싸서 3박 4일도 부담이 적어요." },
       steps: [
         {
           L: "항공권",
+          air: true,
           h: "인천에서 다낭까지 4시간 30분",
-          d: "인천공항에서 다낭공항까지 4시간 30분이에요. 밤에 출발해서 아침에 도착하는 비행기도 많아요.",
+          d: "",
           tip: "직항이 제일 편해요. 갈아타는 편은 싸지만 하루가 사라져요.",
           cost: "왕복 30~50만원 (1인)",
-          links: [L("스카이스캐너에서 항공권", U.sky("icn", "dad"), 1), L("네이버 항공권", U.nflight)],
+          links: [],
         },
         {
           L: "숙소",
@@ -583,6 +628,9 @@
         },
         {
           L: "공항 · 이동",
+          mode: true,
+          dcost: "1일 8~14만원 (차량·기사 포함)",
+          dtip: "다낭은 기사 차량이 싸서 하루 종일 빌리는 게 이득이에요. 공항 픽업만 따로 예약해도 돼요.",
           h: "그랩 앱을 깔면 택시보다 싸요",
           d: "공항에서 호텔까지 그랩(동남아 우버)을 쓰면 1~2만원이에요. 바나힐처럼 먼 곳은 미리 픽업을 예약하세요.",
           tip: "그랩은 출발 전에 한국에서 미리 깔아 두세요. 현지 유심이 필요해요.",
@@ -641,17 +689,20 @@
       emoji: "🛺",
       tag: "비행기 5시간 40분 · 사원과 야시장",
       mapQuery: "방콕 수쿰빗",
+      air: { i: "BKK", nm: "수완나품공항" },
+      airTime: "5시간 40분",
       currency: "THB",
       lang: "th",
       budget: { total: "1인 약 60~100만원", note: "택시가 싸서 이동비가 적게 들어요." },
       steps: [
         {
           L: "항공권",
+          air: true,
           h: "인천에서 방콕까지 5시간 40분",
-          d: "인천공항에서 방콕 수완나품공항까지 5시간 40분이에요. 밤 비행기를 타면 아침에 도착해요.",
+          d: "",
           tip: "밤 비행기는 몸이 힘들어요. 첫날은 가볍게 보내는 걸 추천해요.",
           cost: "왕복 35~55만원 (1인)",
-          links: [L("스카이스캐너에서 항공권", U.sky("icn", "bkk"), 1), L("네이버 항공권", U.nflight)],
+          links: [],
         },
         {
           L: "숙소",
@@ -663,6 +714,9 @@
         },
         {
           L: "교통",
+          mode: true,
+          dcost: "1일 9~15만원 (차량·기사 포함)",
+          dtip: "방콕은 차가 막혀서 기사 차량은 공항 픽업과 먼 곳 갈 때만 추천해요. 시내는 전철이 빨라요.",
           h: "BTS 전철과 그랩",
           d: "BTS 전철은 표를 기계에서 사요. 택시는 미터를 켜 달라고 하세요. 더위가 심하면 그랩이 편해요.",
           tip: "공항에서 시내까지는 공항철도(ARL)가 제일 싸고 빨라요.",
@@ -738,17 +792,20 @@
       steps: [
         {
           L: dom ? "기차 · 버스" : "항공권",
-          h: name + "까지 가는 방법",
+          h: dom ? name + "까지 가는 방법" : () => depAP().nm + "에서 " + name + "까지",
           d: dom
             ? name + "까지 기차나 버스로 가는 길을 먼저 확인해요. 집에서 가까운 역이나 터미널 이름을 검색해 보세요."
-            : "인천공항에서 " + name + "까지 가는 비행기를 찾아보세요. 직항이 없으면 한 번 갈아타야 해요.",
+            : () => depAP().nm + "에서 " + name + "까지 가는 비행기를 찾아보세요. 직항이 없으면 한 번 갈아타야 해요.",
           tip: dom
             ? "가는 표와 오는 표를 같이 사면 앉을 자리가 있을 확률이 높아요."
             : "비행기 표는 3개월 전이 제일 싸요. 환불되는 표인지도 꼭 보세요.",
           cost: dom ? "왕복 3~8만원 (1인)" : "왕복 30~70만원 (1인)",
           links: dom
             ? [L("코레일에서 시간 보기", U.korail, 1), L("네이버 지도로 확인", U.nmap(name))]
-            : [L("스카이스캐너에서 항공권", "https://www.skyscanner.co.kr/", 1), L("네이버 항공권", U.nflight)],
+            : [
+                L("스카이스캐너에서 항공권", () => U.skyFrom(depAP().i.toLowerCase(), paxCount()), 1),
+                L("네이버 항공권", U.nflight),
+              ],
         },
         {
           L: "숙소",
@@ -760,6 +817,9 @@
         },
         {
           L: dom ? "교통 · 렌터카" : "이동 · 패스",
+          mode: true,
+          dcost: dom ? "1일 18~26만원 (차량·기사 포함)" : "1일 12~25만원 (차량·기사 포함)",
+          dtip: "기사 차량은 하루 단위로 빌려요. 공항에서 바로 만나면 짐 옮기는 게 제일 편해요.",
           h: "현지에서 다니는 방법",
           d: dom
             ? "버스와 지하철로 대부분 다닐 수 있어요. 멀리 돌아다닐 계획이면 렌터카도 좋아요."
@@ -832,6 +892,8 @@
     date: "",
     people: "2명",
     style: "휴양·힐링",
+    airport: "",
+    car: "self",
     generated: false,
     bookings: {},
     packs: {},
@@ -916,6 +978,277 @@
     return region === "overseas" ? "🌏" : "📍";
   }
 
+  /* ------------------------------------------------------- 출발 공항 */
+  const AIRPORTS = [
+    { i: "ICN", city: "인천", nm: "인천공항", intl: true },
+    { i: "GMP", city: "김포", nm: "김포공항", intl: true },
+    { i: "RSU", city: "여수", nm: "여수공항", intl: false },
+    { i: "KWJ", city: "광주", nm: "광주공항", intl: false },
+    { i: "PUS", city: "김해·부산", nm: "김해공항", intl: true },
+    { i: "MWX", city: "무안", nm: "무안공항", intl: true },
+    { i: "CJJ", city: "청주", nm: "청주공항", intl: true },
+    { i: "TAE", city: "대구", nm: "대구공항", intl: true },
+    { i: "CJU", city: "제주", nm: "제주공항", intl: false },
+  ];
+  const AIR = {};
+  AIRPORTS.forEach((a) => {
+    AIR[a.i] = a;
+  });
+  // 인원 → 항공권 성인 수 (단체는 6명으로 찾는다)
+  const PAX = { "혼자": 1, "2명": 2, "3~4명 가족": 4, "단체": 6 };
+  const AUTO_AIR = { domestic: "RSU", overseas: "ICN" };
+
+  function depCode() {
+    if (AIR[S.airport]) return S.airport;
+    return AUTO_AIR[S.region] || "RSU";
+  }
+  function depAP() {
+    return AIR[depCode()] || AIRPORTS[0];
+  }
+  function paxCount() {
+    return PAX[S.people] || 1;
+  }
+  function destAP(t) {
+    return t && t.air ? t.air : null;
+  }
+  function codeOf(ap, kind) {
+    if (!ap) return "";
+    if (kind === "nav") return ap.nav || ap.i;
+    return String(ap[kind] || ap.i).toLowerCase();
+  }
+  function ymd(d) {
+    return (
+      d.getFullYear() +
+      "-" +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(d.getDate()).padStart(2, "0")
+    );
+  }
+  function ymd8(d) {
+    return ymd(d).replace(/-/g, "");
+  }
+  function yymmdd(d) {
+    return ymd8(d).slice(2);
+  }
+  // 날짜를 안 골랐으면 2주 뒤 출발로 찾는다
+  function flightPlan() {
+    const picked = parseDate(S.date);
+    const out = picked || addDays(new Date(), 14);
+    const nights = Number(S.nights) || 0;
+    return { out: out, back: addDays(out, nights), auto: !picked, pax: paxCount() };
+  }
+  function skyURL(a, b, p) {
+    return (
+      "https://www.skyscanner.co.kr/transport/flights/" + a + "/" + b + "/" +
+      yymmdd(p.out) + "/" + yymmdd(p.back) + "/?adults=" + p.pax + "&cabinclass=economy"
+    );
+  }
+  function navURL(a, b, p, intl) {
+    return (
+      "https://flight.naver.com/flights/" + (intl ? "international" : "domestic") + "/" +
+      a + "-" + b + "-" + ymd8(p.out) + "/" + b + "-" + a + "-" + ymd8(p.back) +
+      "?adult=" + p.pax + "&child=0&infant=0&fareType=" + (intl ? "Y" : "YC")
+    );
+  }
+  function tripURL(a, b, p) {
+    return (
+      "https://kr.trip.com/flights/showfarefirst?dcity=" + a + "&acity=" + b +
+      "&ddate=" + ymd(p.out) + "&rdate=" + ymd(p.back) +
+      "&triptype=rt&class=y&quantity=" + p.pax + "&locale=ko-KR&curr=KRW"
+    );
+  }
+  function linkHTML(l) {
+    const u = typeof l.u === "function" ? l.u() : l.u;
+    return (
+      '<a class="btn-link' + (l.p ? " primary" : "") + '" href="' + esc(u) +
+      '" target="_blank" rel="noopener noreferrer">' + esc(l.t) + ' <span class="out">↗</span></a>'
+    );
+  }
+  function fx(v, t) {
+    return typeof v === "function" ? v(t) : v;
+  }
+  function flightLinks(t, p) {
+    const d = depAP();
+    const da = destAP(t);
+    if (!da) {
+      return [L("스카이스캐너에서 항공권 찾기", U.skyFrom(d.i.toLowerCase(), p.pax), 1), L("네이버 항공권", U.nflight)];
+    }
+    return [
+      L("스카이스캐너 최저가 보기", skyURL(codeOf(d, "sky"), codeOf(da, "sky"), p), 1),
+      L("네이버 항공권 최저가", navURL(d.i, codeOf(da, "nav"), p, t.region === "overseas")),
+      L("트립닷컴 최저가", tripURL(codeOf(d, "trip"), codeOf(da, "trip"), p)),
+    ];
+  }
+  function airDesc(t) {
+    const d = depAP();
+    const da = destAP(t);
+    if (!da) {
+      return d.nm + "에서 가는 비행기를 먼저 찾아보세요. 여행지 공항 코드를 몰라서 출발 공항만 채워 두었어요.";
+    }
+    let s = d.nm + "(" + d.i + ")에서 " + da.nm + "(" + da.i + ")까지 비행기로 " + (t.airTime || "1~2시간") + "이면 닿아요.";
+    if (d.i === "RSU") s += " 광양에서 여수공항까지는 차로 40분이면 가요.";
+    else if (d.i === "KWJ") s += " 광양에서 광주공항까지는 차로 1시간이면 가요.";
+    else if (d.i === "MWX") s += " 무안공항까지는 차로 1시간 20분쯤 걸려요.";
+    if (t.region === "overseas" && !d.intl) s += " 여기서는 해외로 가는 노선이 거의 없어요. 인천공항으로 바꾸는 걸 추천해요.";
+    return s;
+  }
+  function airMetaHTML(t, p) {
+    const d = depAP();
+    const da = destAP(t);
+    let html =
+      '<div class="flight-meta"><span class="fm">🗓️ ' + esc(fmtDate(p.out)) + " ~ " + esc(fmtDate(p.back)) + "</span>" +
+      '<span class="fm">👥 성인 ' + p.pax + "명</span>";
+    if (da) html += '<span class="fm">✈️ ' + d.i + " → " + esc(da.i) + "</span>";
+    html += "</div>";
+    if (p.auto) {
+      html +=
+        '<p class="flight-auto">날짜를 아직 안 골라서 <b>2주 뒤(' + esc(fmtDate(p.out)) + ")</b>로 찾아 드려요. 날짜를 고르면 그 날짜로 바뀌어요.</p>";
+    }
+    return html;
+  }
+  function warnHTML() {
+    const d = depAP();
+    return (
+      '<div class="warn-line"><b>' + esc(d.city) + "에서는 해외로 가는 비행기가 거의 없어요.</b>" +
+      '인천공항으로 바꾸면 최저가를 제대로 찾을 수 있어요.' +
+      '<br><button type="button" data-act="air" data-val="ICN">인천공항으로 바꾸기</button></div>'
+    );
+  }
+  function airBody(t, s) {
+    const p = flightPlan();
+    return (
+      '<p class="step-desc">' + esc(airDesc(t)) + "</p>" +
+      airMetaHTML(t, p) +
+      '<div class="tip">💡 <b>팁</b> · ' + esc(fx(s.tip, t)) + "</div>" +
+      '<div class="cost-row"><span>예상 비용</span><b>' + esc(fx(s.cost, t)) + "</b></div>" +
+      '<div class="links">' + flightLinks(t, p).map(linkHTML).join("") + "</div>" +
+      (t.region === "overseas" && !depAP().intl ? warnHTML() : "") +
+      '<p class="flight-note">버튼을 누르면 <b>날짜·인원이 입력된 실시간 최저가 화면</b>이 바로 열려요. 값은 그날그날 달라져요.</p>'
+    );
+  }
+  function driverLinks() {
+    const q = S.dest + " 프라이빗 차량";
+    return [
+      L("클룩에서 기사 차량 찾기", U.klook(q), 1),
+      L("마이리얼트립에서 찾기", U.mrt(q)),
+      L("KKday에서 찾기", U.kkday(q)),
+      L("공항 픽업만 필요하면", U.klook(S.dest + " 공항 픽업")),
+    ];
+  }
+  function carBody(t, s) {
+    const driver = S.car === "driver";
+    const seg =
+      '<div class="mode-seg" role="group" aria-label="이동 방법">' +
+      '<button class="mode-btn' + (driver ? "" : " is-on") + '" type="button" data-act="car" data-val="self" aria-pressed="' + (!driver) +
+      '"><span class="m1">🚗 직접 운전</span><span class="m2">렌터카로 다니기</span></button>' +
+      '<button class="mode-btn' + (driver ? " is-on" : "") + '" type="button" data-act="car" data-val="driver" aria-pressed="' + driver +
+      '"><span class="m1">🧑‍✈️ 기사 포함 차량</span><span class="m2">프라이빗 밴</span></button>' +
+      "</div>";
+    if (driver) {
+      return (
+        seg +
+        '<p class="step-desc">운전 걱정 없이 현지 기사님이 공항 픽업부터 관광지까지 편하게 모셔다드려요. 가족·단체·해외여행에 특히 좋아요.</p>' +
+        '<div class="tip">💡 <b>팁</b> · ' +
+        esc(s.dtip || "예약할 때 인원과 시간을 먼저 정하면 값이 확 정해져요. 기사님이 한국말을 하는지도 확인하세요.") +
+        "</div>" +
+        '<div class="cost-row"><span>1일 예상 비용</span><b>' + esc(s.dcost || "1일 18~26만원 (차량·기사 포함)") + "</b></div>" +
+        '<div class="links">' + driverLinks().map(linkHTML).join("") + "</div>" +
+        '<p class="flight-note">인원과 날짜를 넣고 찾으면 그 조건의 차량만 보여요. 공항 픽업만 필요하면 마지막 버튼을 누르세요.</p>'
+      );
+    }
+    return (
+      seg +
+      '<p class="step-desc">' + esc(fx(s.d, t)) + "</p>" +
+      '<div class="tip">💡 <b>팁</b> · ' + esc(fx(s.tip, t)) + "</div>" +
+      '<div class="cost-row"><span>예상 비용</span><b>' + esc(fx(s.cost, t)) + "</b></div>" +
+      '<div class="links">' + s.links.map(linkHTML).join("") + "</div>" +
+      (t.region === "overseas"
+        ? '<div class="idp-note">🪪 해외에서 운전하려면 <b>국제운전면허증</b>이 꼭 필요해요. 운전면허시험장에서 8,500원에 바로 만들어 줘요. 여권과 사진을 챙겨 가세요.</div>'
+        : "")
+    );
+  }
+  function airAltHTML(t) {
+    const d = depAP();
+    const da = destAP(t);
+    if (!da) return "";
+    if (da.i === d.i) {
+      return (
+        '<div class="air-alt"><b>✈️ 비행기는 필요 없어요</b><p>' + esc(d.city) + "에서 " + esc(d.city) +
+        "로 가는 비행기는 없어요. 버스나 기차로 가는 게 훨씬 빠르고 싸요.</p></div>"
+      );
+    }
+    const p = flightPlan();
+    return (
+      '<div class="air-alt"><b>✈️ 비행기로도 갈 수 있어요</b>' +
+      "<p>" + esc(d.nm) + "(" + d.i + ") → " + esc(da.nm) + "(" + esc(da.i) + ")" +
+      (t.airTime ? " · " + esc(t.airTime) : "") + "</p>" +
+      '<p class="air-alt-sub">' + esc(t.airAltNote || "가까운 곳이라 기차·버스가 더 빠르고 쌀 수 있어요.") + "</p>" +
+      '<a class="btn-link" href="' + esc(skyURL(codeOf(d, "sky"), codeOf(da, "sky"), p)) +
+      '" target="_blank" rel="noopener noreferrer">스카이스캐너에서 비행기 값 보기 <span class="out">↗</span></a></div>'
+    );
+  }
+  function stepHTML(t, s, i) {
+    const ok = !!S.bookings[S.dest + "::" + i];
+    const driver = !!s.mode && S.car === "driver";
+    const label = driver ? "기사 포함 차량" : s.L;
+    const title = driver ? S.dest + "에서 기사님과 함께 다니기" : fx(s.h, t);
+    let body;
+    if (s.air) body = airBody(t, s);
+    else if (s.mode) body = carBody(t, s);
+    else
+      body =
+        '<p class="step-desc">' + esc(fx(s.d, t)) + "</p>" +
+        '<div class="tip">💡 <b>팁</b> · ' + esc(fx(s.tip, t)) + "</div>" +
+        '<div class="cost-row"><span>예상 비용</span><b>' + esc(fx(s.cost, t)) + "</b></div>" +
+        '<div class="links">' + s.links.map(linkHTML).join("") + "</div>" +
+        (s.airAlt ? airAltHTML(t) : "");
+    return (
+      '<article class="step-card' + (ok ? " is-done" : "") + '">' +
+      '<div class="step-top"><span class="num">' + (i + 1) + "</span>" +
+      '<div class="step-title"><small>' + esc(label) + "</small><h3>" + esc(title) + "</h3></div></div>" +
+      body +
+      '<button class="check' + (ok ? " is-on" : "") + '" type="button" data-act="book" data-i="' + i +
+      '" aria-pressed="' + ok + '"><span class="box">✓</span>' + (ok ? "예약 완료 ✓" : "예약 완료로 체크하기") + "</button>" +
+      "</article>"
+    );
+  }
+  function renderAirs() {
+    const grid = $("#airGrid");
+    if (!grid) return;
+    const cur = depCode();
+    grid.innerHTML = AIRPORTS.map(function (a) {
+      const on = a.i === cur;
+      return (
+        '<button class="air-chip' + (on ? " is-on" : "") + '" type="button" data-act="air" data-val="' + a.i +
+        '" aria-pressed="' + on + '"><span class="cty">' + esc(a.city) + '</span><span class="cd">' + a.i + "</span></button>"
+      );
+    }).join("");
+    const hint = $("#airHint");
+    if (!hint) return;
+    const d = depAP();
+    const t = S.dest ? getTrip(S.dest, S.region) : null;
+    const da = destAP(t);
+    let html;
+    if (!S.airport) {
+      html =
+        S.region === "overseas"
+          ? "해외는 <b>인천공항</b> 출발이 제일 편해서 인천으로 맞춰 뒀어요. 무안·대구·청주에도 국제선이 있어요."
+          : "<b>광양에서 가까운 여수공항</b>으로 맞춰 뒀어요. 다른 공항을 쓰려면 눌러 주세요.";
+    } else {
+      html = "<b>" + esc(d.nm) + "(" + d.i + ")</b>에서 출발하는 것으로 정했어요.";
+    }
+    if (S.region === "overseas" && !d.intl) {
+      html +=
+        ' <span class="hint-warn">여기서는 해외 노선이 거의 없어요.</span>' +
+        '<button class="btn-mini" type="button" data-act="air" data-val="ICN">인천으로 바꾸기</button>';
+    }
+    if (S.dest && da && da.i === d.i) {
+      html += ' <span class="hint-warn">' + esc(d.city) + "에서 " + esc(d.city) + "로 가는 비행기는 없어요.</span>";
+    }
+    hint.innerHTML = html;
+  }
+
   /* ------------------------------------------------------- 준비물 목록 */
   function packItems(t) {
     const over = t.region === "overseas";
@@ -980,6 +1313,7 @@
 
   /* ------------------------------------------------------------ 렌더 */
   function renderAfterTripChange() {
+    renderAirs();
     if (!S.generated) return;
     renderBook();
     renderPack();
@@ -1083,30 +1417,7 @@
     const t = trip();
     const done = bookingProgress();
     const pct = done * 25;
-    const steps = t.steps
-      .map((s, i) => {
-        const ok = !!S.bookings[S.dest + "::" + i];
-        const links = s.links
-          .map(
-            (l) =>
-              '<a class="btn-link' + (l.p ? " primary" : "") + '" href="' + esc(l.u) +
-              '" target="_blank" rel="noopener noreferrer">' + esc(l.t) + ' <span class="out">↗</span></a>'
-          )
-          .join("");
-        return (
-          '<article class="step-card' + (ok ? " is-done" : "") + '">' +
-          '<div class="step-top"><span class="num">' + (i + 1) + "</span>" +
-          '<div class="step-title"><small>' + esc(s.L) + "</small><h3>" + esc(s.h) + "</h3></div></div>" +
-          '<p class="step-desc">' + esc(s.d) + "</p>" +
-          '<div class="tip">💡 <b>팁</b> · ' + esc(s.tip) + "</div>" +
-          '<div class="cost-row"><span>예상 비용</span><b>' + esc(s.cost) + "</b></div>" +
-          '<div class="links">' + links + "</div>" +
-          '<button class="check' + (ok ? " is-on" : "") + '" type="button" data-act="book" data-i="' + i +
-          '" aria-pressed="' + ok + '"><span class="box">✓</span>' + (ok ? "예약 완료 ✓" : "예약 완료로 체크하기") + "</button>" +
-          "</article>"
-        );
-      })
-      .join("");
+    const steps = t.steps.map((s, i) => stepHTML(t, s, i)).join("");
 
     const costItems = t.steps.map((s, i) => "<li><span>" + esc(s.L) + "</span><b>" + esc(s.cost.split(" (")[0]) + "</b></li>").join("");
 
@@ -1327,6 +1638,7 @@
 
   function renderAll() {
     renderDests();
+    renderAirs();
     renderPlanState();
     renderBook();
     renderPack();
@@ -1421,6 +1733,22 @@
       renderDests();
       renderHeader();
       renderAfterTripChange();
+      return;
+    }
+    if (act === "air") {
+      S.airport = el.dataset.val;
+      save();
+      renderAirs();
+      renderAfterTripChange();
+      toast(depAP().nm + "에서 출발로 바꿨어요 ✈️");
+      return;
+    }
+    if (act === "car") {
+      S.car = el.dataset.val === "driver" ? "driver" : "self";
+      save();
+      const sy = window.scrollY;
+      renderBook();
+      window.scrollTo(0, sy);
       return;
     }
     if (act === "nights") {
