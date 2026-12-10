@@ -1394,7 +1394,7 @@
       (editing ? '<p class="rm-form-title">✏️ 일정 고치기</p>' : "") +
       '<div class="rm-frow">' +
       '<input class="rm-in rm-time-in" type="time" id="rmTTime" value="' + esc(it.time || "09:00") + '" aria-label="시간">' +
-      '<input class="rm-in" id="rmTTitle" maxlength="40" placeholder="무엇을 하나요? 예: 나하 공항 도착" value="' + esc(it.title || "") + '" aria-label="일정 이름">' +
+      '<input class="rm-in" id="rmTTitle" maxlength="40" placeholder="무엇을 하나요? 예: 공항 도착" value="' + esc(it.title || "") + '" aria-label="일정 이름">' +
       "</div>" +
       '<div class="rm-frow">' +
       '<input class="rm-in" id="rmTPlace" maxlength="40" placeholder="장소·메모 (선택)" value="' + esc(it.place || "") + '" aria-label="장소나 메모">' +
