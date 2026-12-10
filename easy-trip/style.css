@@ -5431,3 +5431,131 @@ body[data-tab="go"] .app-head {
   color: var(--muted);
   text-align: center;
 }
+
+/* ==========================================================================
+   모임방 여행 ↔ 예약·여행도우미 연결 · 앱 추천 (2026-12-11)
+   ========================================================================== */
+
+/* 여행짜기 아래 '친구에게 앱 추천하기' — 작고 조용한 버튼 */
+.share-app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px dashed #cfe6f7;
+  color: var(--sky-deep);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.share-app:active {
+  transform: scale(0.985);
+  background: var(--sky-soft);
+}
+
+/* 모임방 상단 여행 액션 바 */
+.rm-trip {
+  display: block;
+  margin-bottom: 12px;
+  padding: 12px 13px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, #f2fbff, #f3fdf9);
+  border: 1px solid #d9f0fa;
+  box-shadow: var(--shadow);
+}
+
+.rm-trip-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 2px 9px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rm-trip-line span {
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.rm-trip-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rm-trip-btns .rm-btn {
+  min-height: 46px;
+  padding: 0 8px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+/* 여행중 탭 · 우리 방 일정 */
+.room-go-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.room-go-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #f7fcff;
+  border: 1px solid var(--line-2);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.room-go-list li b {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--mint-soft);
+  color: #0d7a62;
+  font-size: 11.5px;
+}
+
+.room-go-list li span {
+  flex: 0 0 auto;
+  color: var(--sky-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.room-go-list li em {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: normal;
+}
+
+.room-go-list li small {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}

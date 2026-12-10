@@ -584,7 +584,7 @@
     return (
       '<div class="card rm-mem">' +
       '<div class="block-head"><span class="step-no">📸</span><div><h2>지난 여행 추억 앨범</h2>' +
-      "<p>여행 사진을 여행별로 모아 두었어요. 눌러서 다시 봐요</p></div></div>" +
+      "<p>여행별로 모아 둔 사진이에요</p></div></div>" +
       '<div class="rm-mem-list">' + rows + "</div>" +
       "</div>"
     );
@@ -658,7 +658,7 @@
       (ps.length
         ? '<div class="rm-mem-grid">' + cells + "</div>"
         : '<p class="rm-empty">아직 모인 사진이 없어요.</p>') +
-      '<p class="rm-mem-note">사진을 누르면 시간·장소·지도로 다시 볼 수 있어요. 이 앨범은 내 폰에만 저장돼요.</p>'
+      '<p class="rm-mem-note">사진을 누르면 장소·지도로 다시 볼 수 있어요.</p>'
     );
   }
 
@@ -729,6 +729,70 @@
 
   function room() {
     return CUR && CUR.code && ROOMS[CUR.code] ? ROOMS[CUR.code] : null;
+  }
+
+  /* ------------------------------------------------------- 이 방의 여행
+     방에 저장된 여행(R.trip)이 없으면 방 이름과 일차에서 알아낸다.
+     예) "오키나와 4박 5일 여행" + 5일 → 오키나와 · 4박 5일 · 함께 4명 */
+  function normTrip(t, R) {
+    if (!t || !t.dest) return null;
+    var pax = Number(t.pax) || 0;
+    if (!pax) pax = Math.max(2, memberList(R || room()).length);
+    return {
+      dest: String(t.dest).slice(0, 20),
+      region: t.region === "overseas" ? "overseas" : "domestic",
+      nights: Math.max(0, Math.min(9, Number(t.nights) || 0)),
+      pax: Math.max(1, Math.min(20, pax)),
+      style: t.style || "휴양·힐링",
+      startDate: t.startDate || "",
+      src: t.src || "room",
+      updated: Number(t.updated) || 0,
+    };
+  }
+
+  function roomTrip(R) {
+    R = R || room();
+    if (!R) return null;
+    var t = normTrip(R.trip, R);
+    if (t) return t;
+    var b = bridge();
+    if (b && b.inferTrip) t = normTrip(b.inferTrip(R.name, R.days, memberList(R).length), R);
+    return t || null;
+  }
+
+  function tripText(t) {
+    if (!t) return "여행지를 아직 안 정했어요";
+    var p = t.nights > 0 ? t.nights + "박 " + (t.nights + 1) + "일" : "당일치기";
+    return t.dest + " · " + p + " · " + t.pax + "명";
+  }
+
+  /* 모임방 상단 여행 바로가기 (한 줄) */
+  function tripBarHTML(R) {
+    var t = roomTrip(R);
+    return (
+      '<div class="rm-trip">' +
+      '<p class="rm-trip-line">✈️ <span>' + esc(tripText(t)) + "</span></p>" +
+      '<div class="rm-trip-btns">' +
+      '<button class="rm-btn mint" type="button" data-act="rmTripPlan">✈️ 여행 계획 · 예약</button>' +
+      '<button class="rm-btn sky" type="button" data-act="rmTripGuide">🧭 여행 도우미</button>' +
+      "</div></div>"
+    );
+  }
+
+  // 방 여행을 앱 화면(예약·준비물·여행중)에 반영한다 (내가 직접 만든 계획은 앱이 알아서 지킨다)
+  function syncTripToApp() {
+    var R = room();
+    if (!R) return;
+    var b = bridge();
+    if (!b || !b.applyRoomTrip) return;
+    b.applyRoomTrip(roomTrip(R), R.code);
+  }
+
+  function pickTrip(a, b) {
+    var ta = a && a.dest ? Number(a.updated) || 0 : -1;
+    var tb = b && b.dest ? Number(b.updated) || 0 : -1;
+    if (ta < 0 && tb < 0) return null;
+    return JSON.parse(JSON.stringify(tb > ta ? b : a));
   }
 
   /* 화면에서 잠시 쓰는 상태 (저장·공유하지 않음) */
@@ -1160,6 +1224,7 @@
     });
     out.timetable = tt;
     out.timetableResetAt = Math.max(Number(local.timetableResetAt) || 0, Number(remote && remote.timetableResetAt) || 0);
+    out.trip = pickTrip(local.trip, remote && remote.trip);
     out.updatedAt = Math.max(local.updatedAt || 0, (remote && remote.updatedAt) || 0);
     return out;
   }
@@ -1225,7 +1290,7 @@
       return (
         '<button class="rm-sync" type="button" data-act="rmRefresh" aria-label="지금 새로 고치기">' +
         '<span class="rm-dot" aria-hidden="true"></span>' +
-        '<span id="rmSyncTxt">🟢 실시간 연결됨 · 5분마다 자동 새로고침</span></button>'
+        '<span id="rmSyncTxt">실시간 연결됨 · 5분마다 새로고침</span></button>'
       );
     }
     return (
@@ -1368,7 +1433,7 @@
     return (
       '<div class="card" id="rmSecTt">' +
       '<div class="block-head"><span class="step-no">2</span><div><h2>⏰ 시간 계획표</h2>' +
-      "<p>몇 시에 뭐 하는지 다 같이 정해요</p></div></div>" +
+      "<p>몇 시에 뭐 할지 같이 정해요</p></div></div>" +
       dayChips(R) +
       (items.length
         ? '<ul class="rm-tl">' + rows + "</ul>"
@@ -1438,11 +1503,11 @@
     return (
       '<div class="card" id="rmSecPh">' +
       '<div class="block-head"><span class="step-no">4</span><div><h2>📸 단체 앨범</h2>' +
-      "<p>사진만 고르면 시간·장소·위치는 알아서 남아요</p></div></div>" +
+      "<p>사진만 고르면 시간·장소가 저절로 남아요</p></div></div>" +
       '<input class="rm-in rm-memo-in" id="rmPhMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
       '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
       '<input type="file" id="rmPhFile" accept="image/*" multiple /></label>' +
-      '<p class="rm-hint">찍은 시간·위치·장소 이름은 자동으로 남아요. 사진은 폰에서 1080px로 줄여 올려요.</p>' +
+      '<p class="rm-hint">찍은 시간·위치·장소 이름은 저절로 남아요.</p>' +
       (list.length ? '<div class="rm-grid">' + cells + "</div>" : '<p class="rm-empty">아직 사진이 없어요. 첫 사진을 올려 보세요 📷</p>') +
       "</div>"
     );
@@ -1518,7 +1583,7 @@
     return (
       '<div class="card" id="rmSecCh">' +
       '<div class="block-head"><span class="step-no">1</span><div><h2>💬 단체 대화방</h2>' +
-      "<p>여기서 이야기해요. 보낸 말은 다 같이 봐요</p></div></div>" +
+      "<p>보낸 말은 우리 방 사람만 봐요</p></div></div>" +
       membersHTML(R, true) +
       '<div class="rm-chat" id="rmChatList">' +
       (rows ? rows : '<p class="rm-empty">아직 말이 없어요. 첫 인사를 남겨 보세요 👋</p>') +
@@ -1627,7 +1692,7 @@
     return (
       '<div class="card rm-list">' +
       '<div class="block-head"><span class="step-no">📌</span><div><h2>내 방 목록</h2>' +
-      "<p>여행이 끝난 방도 여기 남아 있어요. 눌러서 다시 열 수 있어요</p></div></div>" +
+      "<p>끝난 여행 방도 여기 남아 다시 열 수 있어요</p></div></div>" +
       '<ul class="rm-rooms">' + rows + "</ul>" +
       "</div>"
     );
@@ -1641,7 +1706,7 @@
       '<div class="card rm-hero">' +
       '<div class="big" aria-hidden="true">👥</div>' +
       "<h2>모임방에서 같이 준비해요</h2>" +
-      "<p>시간 계획표 · 같이 체크 · 대화 · 사진을<br>한 방에 모아 다 같이 봐요.</p>" +
+      "<p>대화·일정·체크·사진을 한 방에서 같이 봐요.</p>" +
       "</div>" +
       myRoomsHTML() +
       memoriesHTML() +
@@ -1660,8 +1725,8 @@
       (UI.joinCode ? "" : joinCardHTML()) +
       '<p class="rm-note">' +
       (remoteOn()
-        ? "🟢 공용 저장소가 연결돼 있어요. 들어간 방은 함께 보는 사람 폰에도 똑같이 보여요."
-        : "📱 지금은 <b>내 폰 미리보기 모드</b>예요. 공용 저장소를 연결하면 함께 보는 사람 폰에도 바로 보여요.") +
+        ? "🟢 함께 보기 연결됨 · 누구 폰에서나 같은 화면이에요."
+        : "📱 이 폰에만 저장 중 · 연결하면 함께 볼 수 있어요.") +
       "</p>"
     );
   }
@@ -1708,8 +1773,9 @@
       box.innerHTML = welcomeHTML();
       return;
     }
+    syncTripToApp();
     box.innerHTML =
-      headHTML(R) + inviteBannerHTML() + jumpHTML() + chHTML(R) + ttHTML(R) + ckHTML(R) + phHTML(R) + tailHTML();
+      headHTML(R) + tripBarHTML(R) + inviteBannerHTML() + jumpHTML() + chHTML(R) + ttHTML(R) + ckHTML(R) + phHTML(R) + tailHTML();
 
     var n = $("#rmChatIn");
     if (n) {
@@ -1743,7 +1809,7 @@
     if (!UI.sync) return;
     var box = el.parentNode;
     if (UI.sync.ok) {
-      el.textContent = "🟢 실시간 연결됨 · 5분마다 자동 새로고침";
+      el.textContent = "실시간 연결됨 · 5분마다 새로고침";
       if (box && box.classList) box.classList.remove("is-off");
     } else {
       el.textContent = "⚠️ 연결이 잠시 끊겼어요 · 다시 연결하는 중";
@@ -2961,7 +3027,7 @@
       '<div class="rm-set-sep"></div>' +
       '<h3>공용 저장소 (Supabase)</h3>' +
       '<p class="rm-set-state">' +
-      (on ? "🟢 연결됨 — 함께 보는 사람 폰과 4초마다 맞추고, 5분마다 한 번 더 새로 고쳐요." : "📱 아직 연결 안 됨 — 지금은 이 폰에만 저장돼요.") +
+      (on ? "연결됨 · 함께 보는 폰과 계속 맞춰요." : "연결 안 됨 · 지금은 이 폰에만 저장해요.") +
       "</p>" +
       '<div class="rm-set-row"><label for="rmSbUrl">Project URL</label>' +
       '<input class="rm-in" id="rmSbUrl" placeholder="https://xxxx.supabase.co" value="' + esc(c.url) + '" autocomplete="off" /></div>' +
@@ -3086,6 +3152,21 @@
     if (act === "rmJump") {
       var map = { ch: "#rmSecCh", tt: "#rmSecTt", ck: "#rmSecCk", ph: "#rmSecPh" };
       scrollTo(map[el.dataset.val] || "#rmSecCh");
+      return;
+    }
+    if (act === "rmTripPlan" || act === "rmTripGuide") {
+      if (!R) return;
+      var tp = roomTrip(R);
+      var brid = bridge();
+      if (!tp) {
+        if (brid) brid.goTab("plan");
+        toast("여행지를 먼저 골라 주세요 ✈️");
+        return;
+      }
+      // 이 방 여행으로 맞추고 바로 그 화면을 연다
+      if (brid) brid.applyRoomTrip(tp, R.code, true);
+      if (brid) brid.goTab(act === "rmTripPlan" ? "book" : "go");
+      toast(act === "rmTripPlan" ? "이 방 여행으로 예약 순서를 열었어요 🎫" : "이 방 여행 안내를 열었어요 🧭");
       return;
     }
     if (act === "rmDay") {
@@ -3511,7 +3592,46 @@
     if (inviteCode && window.BKROOM_BRIDGE) window.BKROOM_BRIDGE.goTab("room");
   }
 
-  window.BKROOM = { render: render };
+  window.BKROOM = {
+    render: render,
+    // 이 방의 여행 (없으면 방 이름에서 알아낸 것)
+    trip: function () {
+      return roomTrip(room());
+    },
+    // 방 시간 계획표를 여행중 탭에 보여 줄 모양으로
+    schedule: function () {
+      var R = room();
+      if (!R) return null;
+      var items = [];
+      var days = Math.max(1, Math.min(10, Number(R.days) || 1));
+      for (var d = 1; d <= days; d++) {
+        ttItems(R, d).forEach(function (it) {
+          items.push({ day: d, time: it.time || "", title: it.title || "", place: it.place || "", who: it.who || "" });
+        });
+      }
+      if (!items.length) return null;
+      return { code: R.code, name: R.name || "", items: items };
+    },
+    // 여행짜기에서 만든 계획을 이 방의 여행으로 저장 (같은 방 사람들도 같이 봄)
+    setTrip: function (t) {
+      var R = room();
+      if (!R || !t || !t.dest) return;
+      R.trip = {
+        dest: t.dest,
+        region: t.region,
+        nights: Number(t.nights) || 0,
+        pax: Number(t.pax) || 0,
+        style: t.style || "",
+        startDate: t.startDate || "",
+        origin: t.origin || "",
+        mode: t.mode || "",
+        updated: now(),
+        src: "plan",
+      };
+      persist();
+      render();
+    },
+  };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

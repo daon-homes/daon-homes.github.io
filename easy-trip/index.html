@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=45" />
+<link rel="stylesheet" href="style.css?v=46" />
 </head>
 <body>
 
@@ -127,7 +127,7 @@
           <label for="dateIn">출발일</label>
           <input id="dateIn" type="date" />
         </div>
-        <p class="date-out is-empty" id="dateOut">날짜를 고르면 며칠인지 알려드려요 (아직 안 정해도 괜찮아요)</p>
+        <p class="date-out is-empty" id="dateOut">날짜를 고르면 며칠인지 알려드려요</p>
       </div>
 
       <div class="card">
@@ -155,7 +155,7 @@
             <button class="pax-btn" type="button" data-act="pax" data-delta="1" aria-label="한 명 늘리기">+</button>
           </div>
         </div>
-        <p class="pax-hint" id="paxHint">지금 2명 기준으로 항공권·숙소·차량·티켓을 한꺼번에 찾아드려요</p>
+        <p class="pax-hint" id="paxHint">지금 2명 기준으로 찾아드려요</p>
 
         <p class="sub-label">여행 스타일</p>
         <div class="chip-row" id="styleRow" role="group" aria-label="여행 스타일">
@@ -167,8 +167,9 @@
 
       <div class="cta-wrap">
         <button class="cta" type="button" id="makeBtn">✈️ 쉬운 여행 코스 만들기</button>
-        <p class="cta-note">한 번만 누르면 <b>예약 순서 · 준비물 · 여행 중 안내</b>가<br />한꺼번에 만들어져요.</p>
+        <p class="cta-note">한 번만 누르면 <b>예약·준비물·여행 안내</b>가 다 만들어져요.</p>
         <button class="cta-cancel" type="button" id="planReset" data-act="reset" hidden>↺ 여행 계획 취소하고 처음부터 다시 고르기</button>
+        <button class="share-app" type="button" data-act="shareapp">📤 친구에게 앱 추천하기</button>
       </div>
 
       <footer class="foot">
@@ -230,9 +231,7 @@
   <div class="cx-card" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
     <div class="cx-ico" aria-hidden="true">🧳</div>
     <h2 id="resetTitle">여행 계획을 취소할까요?</h2>
-    <p>지금 짠 여행 계획을 취소하고 처음부터 다시 고를까요?<br />
-      여행지·날짜·인원·스타일과 <b>예약·준비물 체크</b>가 지워져요.<br />
-      <b>모임방 대화·사진</b>과 <b>내 여권 정보</b>는 그대로 남아요.</p>
+    <p>지금 계획과 <b>예약·준비물 체크</b>가 지워져요.<br />모임방 대화·사진과 여권 정보는 그대로예요.</p>
     <div class="cx-btns">
       <button class="cx-btn ghost" type="button" data-act="resetClose">그만두기</button>
       <button class="cx-btn danger" type="button" id="resetOk" data-act="resetDo">계획 취소하기</button>
@@ -291,7 +290,7 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="app.js?v=35"></script>
-<script src="room.js?v=54"></script>
+<script src="app.js?v=36"></script>
+<script src="room.js?v=55"></script>
 </body>
 </html>
