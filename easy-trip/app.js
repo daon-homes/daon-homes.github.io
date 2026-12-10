@@ -2783,7 +2783,7 @@
         return Object.assign({}, c, { t: t, perp: perp, a: kmDist(o, c), b: kmDist(c, d) });
       })
       .filter(function (c) {
-        return c.t > 0.1 && c.t < 0.9 && c.perp <= (total > 250 ? 45 : 25) && c.a > 25 && c.b > 25;
+        return c.t > 0.1 && c.t < 0.9 && c.perp <= Math.max(18, Math.min(40, total * 0.08)) && c.a > 25 && c.b > 25;
       })
       .sort(function (x, y) {
         return x.perp - y.perp || x.t - y.t;
