@@ -12,12 +12,12 @@
 </head>
 <body>
   <div class="box">
-    <iframe id="f1" src="/easy-trip/?v=23" title="easy trip 390"></iframe>
+    <iframe id="f1" src="/easy-trip/?v=24" title="easy trip 390"></iframe>
   </div>
   <script>
     var q = new URLSearchParams(location.search);
     var h = q.get("h");
-    if (h) document.getElementById("f1").src = "/easy-trip/?v=23#" + h;
+    if (h) document.getElementById("f1").src = "/easy-trip/?v=24#" + h;
     var s = q.get("scroll");
     if (s) document.getElementById("f1").addEventListener("load", function () {
       this.contentWindow.scrollTo(0, Number(s));

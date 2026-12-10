@@ -1520,10 +1520,17 @@
     const da = destAP(t);
     let html;
     if (!S.airport) {
-      html =
-        S.region === "overseas"
-          ? "해외는 <b>인천공항</b> 출발이 제일 편해서 인천으로 맞춰 뒀어요. 무안·대구·청주에도 국제선이 있어요."
-          : "<b>광양에서 가까운 여수공항</b>으로 맞춰 뒀어요. 다른 공항을 쓰려면 눌러 주세요.";
+      if (S.region === "overseas") {
+        html = "해외는 <b>인천공항</b> 출발이 제일 편해서 인천으로 맞춰 뒀어요. 무안·대구·청주에도 국제선이 있어요.";
+      } else {
+        const o = originObj();
+        const near = o.la ? nearestOracleAirport(o) : null;
+        html = o.name === "광양·순천"
+          ? "<b>광양에서 가까운 여수공항</b>으로 맞춰 뒀어요. 다른 공항을 쓰려면 눌러 주세요."
+          : near
+          ? "<b>" + esc(o.name) + "</b>에서 가까운 공항은 <b>" + esc(near.a.nm) + "</b>이에요. 다르면 눌러 주세요."
+          : "<b>여수공항</b>으로 맞춰 뒀어요. 다른 공항을 쓰려면 눌러 주세요.";
+      }
     } else {
       html = "<b>" + esc(d.nm) + "(" + d.i + ")</b>에서 출발하는 것으로 정했어요.";
     }
@@ -2754,9 +2761,13 @@
     return { o: o, d: d, km: km, go: go, back: back, same: same, hw: hw, known: !!r };
   }
 
-  // 목적지를 직접 적어서 동선 정보가 없을 때: 직선에서 크게 벗어나지 않는 곳을 고른다
+  // 목적지를 직접 적어서 동선 정보가 없을 때: 직선 길에서 크게 벗어나지 않는 곳을 고른다
   function geomStops(o, d) {
     const total = kmDist(o, d);
+    const cos = Math.cos((((o.la + d.la) / 2) * Math.PI) / 180);
+    const vx = (d.ln - o.ln) * cos;
+    const vy = d.la - o.la;
+    const vlen = Math.sqrt(vx * vx + vy * vy) || 1;
     const list = Object.keys(PLACES)
       .map(function (n) {
         return Object.assign({ name: n }, PLACES[n]);
@@ -2765,17 +2776,27 @@
         return c.name !== o.name && c.name !== S.dest && c.reg !== "jeju";
       })
       .map(function (c) {
-        const a = kmDist(o, c);
-        const b = kmDist(c, d);
-        return Object.assign({}, c, { a: a, b: b, det: (a + b) / Math.max(total, 1) });
+        const cx = (c.ln - o.ln) * cos;
+        const cy = c.la - o.la;
+        const t = (cx * vx + cy * vy) / (vlen * vlen);
+        const perp = (Math.abs(cx * vy - cy * vx) / vlen) * 111;
+        return Object.assign({}, c, { t: t, perp: perp, a: kmDist(o, c), b: kmDist(c, d) });
       })
       .filter(function (c) {
-        return c.det <= 1.16 && c.a >= Math.min(35, total * 0.35) && c.b >= Math.min(25, total * 0.3);
+        return c.t > 0.1 && c.t < 0.9 && c.perp <= (total > 250 ? 45 : 25) && c.a > 25 && c.b > 25;
       })
       .sort(function (x, y) {
-        return x.det - y.det || x.a - y.a;
+        return x.perp - y.perp || x.t - y.t;
       });
-    return { go: list.slice(0, 2), back: list.slice(2, 4) };
+    const go = list.slice(0, 2).sort(function (x, y) {
+      return x.t - y.t;
+    });
+    const back = list
+      .slice(2, 4)
+      .sort(function (x, y) {
+        return y.t - x.t;
+      });
+    return { go: go, back: back };
   }
 
   function nearestStation(p) {
