@@ -3083,6 +3083,7 @@
   }
   function renderWz() {
     const n = wzNow();
+    document.body.dataset.wz = String(n);
     $$(".wz-tab").forEach((b) => {
       const k = Number(b.dataset.step);
       const on = k === n;

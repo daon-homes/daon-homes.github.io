@@ -6489,3 +6489,14 @@ body[data-tab="room"] .app-head {
     justify-content: center;
   }
 }
+
+/* 2·3단계에서는 큰 인사말을 접어서 지금 묻는 것에 집중한다 */
+body[data-tab="plan"][data-wz="2"] .hero,
+body[data-tab="plan"][data-wz="3"] .hero {
+  display: none;
+}
+
+body[data-tab="plan"][data-wz="2"] .app-head,
+body[data-tab="plan"][data-wz="3"] .app-head {
+  padding-bottom: 12px;
+}
