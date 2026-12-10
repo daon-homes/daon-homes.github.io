@@ -26,7 +26,8 @@
   --r-sm: 12px;
   --tabbar-h: 66px;
   --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
-    "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    "Apple SD Gothic Neo", "Malgun Gothic", system-ui, "Noto Color Emoji",
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
 }
 
 *,
@@ -1544,6 +1545,185 @@ body[data-tab="go"] .app-head {
 
 .mini:active {
   opacity: 0.85;
+}
+
+/* ---------- 이동·길안내·입장권 ---------- */
+
+.tl li.hop {
+  padding-bottom: 10px;
+}
+
+.tl li.hop::before {
+  display: none;
+}
+
+.hop-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4a6b85;
+  background: #f1f8ff;
+  border: 1px dashed #cfe6f6;
+  border-radius: 999px;
+  padding: 3px 9px;
+  line-height: 1.4;
+}
+
+.tl .eat {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #fff8e8;
+  border: 1px solid #ffeec6;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #8a6318;
+  word-break: keep-all;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  min-width: 0;
+}
+
+.acts .cap {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.lnk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #d9ecfa;
+  background: #f3f9ff;
+  color: var(--sky-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lnk:active {
+  opacity: 0.8;
+}
+
+.lnk.tk {
+  border-color: #ffe0d6;
+  background: #fff4ef;
+  color: #d2533e;
+}
+
+/* ---------- 맛집·입장권·꿀팁 카드 ---------- */
+
+.food-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.food-item {
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf8, #fff);
+  border: 1px solid #ffeccd;
+  min-width: 0;
+}
+
+.fi-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fi-top b {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  min-width: 0;
+  word-break: keep-all;
+}
+
+.price {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff4dd;
+  color: #9a6a12;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fi-menu {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+.fi-note {
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.food-note {
+  margin-top: 10px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #a8bccf;
+  word-break: keep-all;
+}
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tip {
+  display: flex;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #f8fcff;
+  border: 1px solid var(--line-2);
+  min-width: 0;
+}
+
+.tip .ic {
+  flex: 0 0 auto;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.tip b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.tip .d {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
 }
 
 /* ---------- currency ---------- */
