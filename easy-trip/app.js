@@ -1220,6 +1220,13 @@
   /* ------------------------------------------------------------ 유틸 */
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.prototype.slice.call(document.querySelectorAll(s));
+  // 6개 국어: 화면 글자는 i18n.js가 사전으로 바꾼다. 숫자가 섞인 문장만 여기서 직접 번역한다.
+  function TL(ko, vars) {
+    return window.BKI18N ? window.BKI18N.t(ko, vars) : ko;
+  }
+  function loc() {
+    return window.BKI18N ? window.BKI18N.locale : "ko-KR";
+  }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
@@ -1231,12 +1238,12 @@
   }
   const PERIODS = ["당일치기", "1박 2일", "2박 3일", "3박 4일", "4박 5일"];
   function periodLabel(n) {
-    return PERIODS[n] || PERIODS[1];
+    return TL(PERIODS[n] || PERIODS[1]);
   }
   function fmtDate(d, withYear) {
     const opt = { month: "long", day: "numeric", weekday: "short" };
     if (withYear) opt.year = "numeric";
-    return new Intl.DateTimeFormat("ko-KR", opt).format(d);
+    return new Intl.DateTimeFormat(loc(), opt).format(d);
   }
   function addDays(d, n) {
     const x = new Date(d.getTime());
@@ -1343,6 +1350,8 @@
     renderPack();
     renderGo();
     renderHeader();
+    renderWz();
+    renderGuides();
     return before !== S.dest + "|" + S.nights + "|" + paxCount();
   }
 
@@ -1753,8 +1762,10 @@
     return ch;
   }
   // 이 폰 목록을 모임방 '같이 체크'에 넣는다 (없는 것만 추가)
+  //  ※ 모임방에 이미 체크 항목이 있으면 기본 준비물을 밀어 넣지 않는다(방 목록을 부풀리지 않기).
   function pushPackToRoom(items) {
     if (!linkedRoomCode() || !window.BKROOM || !window.BKROOM.packSeed) return;
+    if (roomChecks().length) return;
     window.BKROOM.packSeed(
       items.map(function (it) {
         const key = packKeyOf(it);
@@ -1871,9 +1882,11 @@
     return roomChoices()
       .slice(0, 4)
       .map(function (r) {
-        const when = r.dest ? r.dest + " · " + (r.nights > 0 ? r.nights + "박 " + (r.nights + 1) + "일" : "당일치기") + " · " + r.pax + "명" : "여행지를 아직 안 정했어요";
+        const when = r.dest
+          ? TL(r.dest) + " · " + (r.nights > 0 ? TL("{n}박 {m}일", { n: r.nights, m: r.nights + 1 }) : TL("당일치기")) + " · " + TL("{n}명", { n: r.pax })
+          : TL("여행지를 아직 안 정했어요");
         return (
-          '<button class="room-pick-btn' + (S.planFrom === "room:" + r.code ? " is-on" : "") + '" type="button" data-act="roomload" data-code="' + esc(r.code) + '">' +
+          '<button class="room-pick-btn' + (linkedRoomCode() === r.code ? " is-on" : "") + '" type="button" data-act="roomload" data-code="' + esc(r.code) + '">' +
           '<b>👥 ' + esc(r.name) + "</b><small>" + esc(when) + "</small></button>"
         );
       })
@@ -1888,6 +1901,17 @@
       "<p>방을 고르면 여행지·인원이 저절로 맞춰져요</p></div></div>" +
       rows +
       "</div>"
+    );
+  }
+  // 1단계 맨 위에 놓는 작은 칩 (누르면 방 목록이 펼쳐진다)
+  let wizRoomOpen = false;
+  function roomChipHTML() {
+    const rows = roomPickRows();
+    if (!rows) return "";
+    return (
+      '<button class="room-chip" type="button" data-act="roomtoggle" aria-expanded="' + wizRoomOpen + '">' +
+      "👥 " + esc(TL("모임방 불러오기")) + ' <i aria-hidden="true">' + (wizRoomOpen ? "▴" : "▾") + "</i></button>" +
+      (wizRoomOpen ? '<div class="room-pick-list">' + rows + "</div>" : "")
     );
   }
 
@@ -1947,13 +1971,13 @@
       .map((name) => {
         const t = DEST[name];
         const emo = destEmoji(name, S.region);
-        const tag = t ? t.tag : "내가 정한 여행지";
+        const tag = t ? TL(t.tag) : TL("내가 정한 여행지");
         const mine = !t;
         return (
           '<button class="dest-card' + (S.dest === name ? " is-on" : "") + (mine ? " is-mine" : "") +
           '" type="button" data-act="dest" data-val="' + esc(name) + '" aria-pressed="' + (S.dest === name) + '">' +
           '<span class="emo">' + emo + "</span>" +
-          '<span class="nm">' + esc(name) + "</span>" +
+          '<span class="nm">' + esc(TL(name)) + "</span>" +
           '<span class="tg">' + esc(tag) + "</span>" +
           "</button>"
         );
@@ -1982,8 +2006,7 @@
     if (paxNum) paxNum.textContent = paxCount();
     const paxHint = $("#paxHint");
     if (paxHint) {
-      paxHint.textContent =
-        "지금 " + paxCount() + "명 기준으로 찾아드려요";
+      paxHint.textContent = TL("지금 {n}명 기준으로 찾아드려요", { n: paxCount() });
     }
     const minus = $('[data-act="pax"][data-delta="-1"]');
     const plus = $('[data-act="pax"][data-delta="1"]');
@@ -2013,15 +2036,15 @@
     const meta = [];
     const dr = dateRangeText();
     if (dr) meta.push(dr);
-    meta.push(periodLabel(S.nights), paxCount() + "명", S.style);
-    if (planFromRoom()) meta.push("👥 모임방 여행");
+    meta.push(periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style));
+    if (planFromRoom()) meta.push(TL("👥 모임방 여행"));
     return (
       '<div class="summary">' +
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
-      '<div class="txt"><h3>' + esc(S.dest) + "</h3><p>" + esc(meta.join(" · ")) + "</p></div>" +
+      '<div class="txt"><h3>' + esc(TL(S.dest)) + "</h3><p>" + esc(meta.join(" · ")) + "</p></div>" +
       '<div class="sum-btns">' +
-      '<button class="edit" type="button" data-act="tab" data-val="plan">바꾸기</button>' +
-      '<button class="cancel" type="button" data-act="reset" aria-label="여행 계획 취소">취소</button>' +
+      '<button class="edit" type="button" data-act="tab" data-val="plan">' + esc(TL("바꾸기")) + '</button>' +
+      '<button class="cancel" type="button" data-act="reset" aria-label="여행 계획 취소">' + esc(TL("취소")) + '</button>' +
       "</div>" +
       "</div>"
     );
@@ -2031,9 +2054,9 @@
     return (
       '<div class="card empty">' +
       '<div class="big">' + emoji + "</div>" +
-      "<h3>" + title + "</h3>" +
-      "<p>" + desc + "</p>" +
-      '<button class="cta" type="button" data-act="tab" data-val="plan">✈️ 여행 만들러 가기</button>' +
+      "<h3>" + esc(TL(title)) + "</h3>" +
+      "<p>" + esc(TL(desc)) + "</p>" +
+      '<button class="cta" type="button" data-act="tab" data-val="plan">' + esc(TL("✈️ 여행 만들러 가기")) + "</button>" +
       "</div>"
     );
   }
@@ -2380,8 +2403,8 @@
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>예약 진행률</h3><span class="pct">' + pct + "%</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="progress-sub">' + total + "단계 중 <b>" + done + "단계</b> 끝났어요" +
-      (done === total ? " · 이제 준비물만 챙기면 돼요 🎉" : "") + "</p></div>" +
+      '<p class="progress-sub">' + esc(TL("{a}단계 중 {b}단계 끝났어요", { a: total, b: done })) +
+      (done === total ? esc(" · " + TL("이제 준비물만 챙기면 돼요 🎉")) : "") + "</p></div>" +
       '<div class="cheer' + (done === total ? " is-on" : "") + '">🎉 예약 끝! 이제 <b>준비물</b> 탭에서 짐만 싸면 돼요.</div>' +
       '<div class="steps">' + steps + "</div>" +
       renderBenefits(t) +
@@ -2416,8 +2439,8 @@
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>' + (t.region === "overseas" ? "✈️ 해외 준비물" : "🇰🇷 국내 준비물") + '</h3><span class="pct">' + doneN + "/" + items.length + "</span></div>" +
       '<div class="bar"><i style="width:' + Math.round((doneN / Math.max(items.length, 1)) * 100) + '%"></i></div>' +
-      '<p class="progress-sub">' + (doneN === items.length ? "다 챙겼어요! 즐거운 여행 되세요 🎉" : "체크한 것만 다시 보면 돼요") + "</p>" +
-      (linkedRoomCode() ? '<p class="pack-link">👥 모임방 <b>같이 체크</b>와 함께 쓰고 있어요</p>' : "") +
+      '<p class="progress-sub">' + (doneN === items.length ? esc(TL("다 챙겼어요! 즐거운 여행 되세요 🎉")) : esc(TL("체크한 것만 다시 보면 돼요"))) + "</p>" +
+      (linkedRoomCode() ? '<p class="pack-link">' + esc(TL("👥 모임방 같이 체크와 함께 쓰고 있어요")) + "</p>" : "") +
       "</div>";
 
     Object.keys(groups).forEach((g) => {
@@ -2814,7 +2837,7 @@
     if (!chip) return;
     if (S.generated && S.dest) {
       chip.classList.add("is-on");
-      chip.innerHTML = "<span>" + destEmoji(S.dest, S.region) + " " + esc(S.dest) + " · " + esc(periodLabel(S.nights)) + "</span>";
+      chip.innerHTML = "<span>" + destEmoji(S.dest, S.region) + " " + esc(TL(S.dest)) + " · " + esc(periodLabel(S.nights)) + "</span>";
     } else {
       chip.classList.remove("is-on");
       chip.innerHTML = "";
@@ -2838,7 +2861,60 @@
   function renderPlanRoom() {
     const box = $("#planRoom");
     if (!box) return;
-    box.innerHTML = roomPickCardHTML();
+    box.innerHTML = roomChipHTML();
+  }
+
+  /* ------------------------------------------------- 1 → 2 → 3 단계 */
+  // 한 번에 하나만 묻는다. 초등학생도 순서대로 따라올 수 있게.
+  function wzNow() {
+    const n = Number(S.wz);
+    if (n >= 1 && n <= 3) return n;
+    return S.generated && S.dest ? 3 : 1;
+  }
+  function setWz(n, opts) {
+    n = Math.max(1, Math.min(3, Number(n) || 1));
+    if (n > 1 && !S.dest) n = 1; // 여행지를 모르면 1단계로 돌아온다
+    S.wz = n;
+    save();
+    renderWz();
+    if (window.BKI18N) window.BKI18N.apply(document);
+    if (!(opts && opts.keepScroll)) {
+      const bar = $(".wz-bar");
+      if (bar && bar.scrollIntoView) {
+        try {
+          bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (e) {}
+      }
+    }
+  }
+  function renderWz() {
+    const n = wzNow();
+    $$(".wz-tab").forEach((b) => {
+      const k = Number(b.dataset.step);
+      const on = k === n;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on);
+      b.classList.toggle("is-locked", k > 1 && !S.dest);
+    });
+    $$(".wz-page").forEach((p) => {
+      const on = Number(p.dataset.wz) === n;
+      p.classList.toggle("is-on", on);
+      if (on) p.removeAttribute("hidden");
+      else p.setAttribute("hidden", "");
+    });
+    renderWzDone();
+  }
+  function renderWzDone() {
+    const sum = $("#wzDoneSum");
+    if (!sum) return;
+    if (!S.dest) {
+      sum.textContent = "";
+      return;
+    }
+    const parts = [TL(S.dest), periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style)];
+    const dr = dateRangeText();
+    if (dr) parts.push(dr);
+    sum.textContent = parts.join(" · ");
   }
 
   function renderAll() {
@@ -2847,17 +2923,36 @@
     renderOrigin();
     renderAirs();
     renderPlanState();
+    renderWz();
     renderBook();
     renderPack();
     renderGo();
     renderHeader();
     renderTabs();
+    renderGuides();
+    if (window.BKI18N) window.BKI18N.apply(document);
+  }
+
+  /* 각 탭 위에 지금 뭘 하면 되는지 한 줄 */
+  function renderGuides() {
+    const g = !!(S.generated && S.dest);
+    const txt = {
+      book: g ? "예약은 위에서부터 순서대로 하면 돼요" : "먼저 '여행짜기'에서 여행을 골라 주세요",
+      pack: g ? "체크만 하면 돼요. 다 챙기면 끝!" : "여행을 고르면 챙길 것을 알려드려요",
+      room: "일행과 일정·체크·사진을 같이 봐요",
+      go: g ? "여행 중에 여기만 보면 돼요" : "여행을 고르면 일정·지도·회화를 모아 드려요",
+    };
+    $$("[data-guide]").forEach((el) => {
+      const k = el.dataset.guide;
+      const v = txt[k];
+      if (v && el.textContent !== v) el.textContent = v;
+    });
   }
 
   /* ---------------------------------------------------------- 앱 추천하기 */
   const APP_URL = "https://daon-homes.github.io/easy-trip/";
   function shareApp() {
-    const text = "✈️ 여행 준비는 이 앱 하나면 돼요. 예약 순서·준비물·여행 안내를 쉽게 알려 줘요.";
+    const text = TL("✈️ 여행 준비는 이 앱 하나면 돼요. 예약 순서·준비물·여행 안내를 쉽게 알려 줘요.");
     if (navigator.share) {
       navigator.share({ title: "BK TRAVEL · 쉬운 여행 준비", text: text, url: APP_URL }).catch(function () {});
       return;
@@ -2886,6 +2981,8 @@
     if (name === "plan") renderPlanRoom();
     if (name === "pack") renderPack();
     if (name === "go") renderGo();
+    renderGuides();
+    if (window.BKI18N) window.BKI18N.apply(document);
   }
 
   /* -------------------------------------------------------------- 토스트 */
@@ -2967,6 +3064,7 @@
     S.planFrom = "me";
     S.planSig = "";
     S.seen = { plan: true, book: false, pack: false, room: false, go: false };
+    S.wz = 3;
     save();
     // 모임방에 들어와 있으면 같은 방 사람들도 이 여행으로 바로 안내받게 한다
     if (window.BKROOM && window.BKROOM.setTrip) window.BKROOM.setTrip(currentPlanTrip());
@@ -2974,8 +3072,12 @@
     renderPack();
     renderGo();
     renderHeader();
-    goTab("book", { smooth: true });
-    toast("코스 완성! 순서대로 하나씩 하면 돼요 🎫");
+    renderWz();
+    goTab("plan", { smooth: true });
+    try {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (e) {}
+    toast(TL("여행 준비가 다 됐어요! 아래에서 다음 할 일을 골라 보세요 ✨"));
   }
 
   /* ======================================================================
@@ -3552,8 +3654,8 @@
           const on = n === o.name;
           return (
             '<button class="chip' + (on ? " is-on" : "") + '" type="button" data-act="origin" data-val="' + esc(n) +
-            '" aria-pressed="' + on + '">' + (n === "광양·순천" ? "📍 " : "") + esc(n) +
-            (mine.indexOf(n) >= 0 ? ' <small>직접 넣음</small>' : "") + "</button>"
+            '" aria-pressed="' + on + '">' + (n === "광양·순천" ? '<span class="em" aria-hidden="true">📍</span>' : "") + esc(TL(n)) +
+            (mine.indexOf(n) >= 0 ? ' <small>' + esc(TL("직접 넣음")) + "</small>" : "") + "</button>"
           );
         })
         .join("");
@@ -3567,7 +3669,7 @@
         const on = (S.mode || "car") === m.id;
         return (
           '<button class="chip' + (on ? " is-on" : "") + '" type="button" data-act="mode" data-val="' + m.id +
-          '" aria-pressed="' + on + '">' + m.ic + " " + m.nm + "</button>"
+          '" aria-pressed="' + on + '"><span class="em" aria-hidden="true">' + m.ic + "</span>" + esc(TL(m.nm)) + "</button>"
         );
       }).join("");
     }
@@ -4139,6 +4241,45 @@
       goTab(el.dataset.val || el.dataset.tab, { smooth: true });
       return;
     }
+    if (act === "wzstep") {
+      const step = Number(el.dataset.step) || 1;
+      if (step > 1 && !S.dest) {
+        toast(TL("여행지를 먼저 골라 주세요 ✈️"));
+        return;
+      }
+      if (step === 3 && !S.generated) {
+        toast(TL("내 여행 만들기를 한 번 눌러 주세요 ✨"));
+        setWz(2);
+        return;
+      }
+      setWz(step);
+      return;
+    }
+    if (act === "wznext") {
+      if (!S.dest) {
+        toast(TL("여행지를 먼저 골라 주세요 ✈️"));
+        const grid = $("#destGrid");
+        if (grid && grid.scrollIntoView) grid.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      setWz(2);
+      return;
+    }
+    if (act === "wzback") {
+      setWz(Math.max(1, wzNow() - 1));
+      return;
+    }
+    if (act === "roomtoggle") {
+      wizRoomOpen = !wizRoomOpen;
+      renderPlanRoom();
+      if (window.BKI18N) window.BKI18N.apply(document);
+      return;
+    }
+    if (act === "invite") {
+      goTab("room", { smooth: true });
+      toast(TL("모임방에서 초대 링크를 복사해 일행에게 보내세요 💌"));
+      return;
+    }
     if (act === "shareapp") {
       shareApp();
       return;
@@ -4176,6 +4317,9 @@
       renderDests();
       renderHeader();
       renderAfterTripChange();
+      // 도시를 골랐으면 바로 2단계로 (한 번만 누르면 다음으로)
+      if (wzNow() === 1) setWz(2);
+      else renderWz();
       return;
     }
     if (act === "air") {
@@ -4264,11 +4408,15 @@
       if (!b || !b.loadRoom) return;
       if (!b.loadRoom(el.dataset.code)) {
         goTab("plan", { smooth: true });
-        toast("이 방은 여행지를 먼저 정해 주세요 ✈️");
+        toast(TL("이 방은 여행지를 먼저 정해 주세요 ✈️"));
         return;
       }
-      toast("모임방 일정으로 맞췄어요 ✈️");
-      goTab("book", { smooth: true });
+      // 방의 기존 여행 계획·일정·체크만 그대로 가져오고, 바로 여행 도우미(여행중)로 연다
+      wizRoomOpen = false;
+      renderPlanRoom();
+      renderWz();
+      goTab("go", { smooth: true });
+      toast(TL("모임방 여행을 그대로 불러왔어요 🧭"));
       return;
     }
     if (act === "pack") {
@@ -4597,6 +4745,15 @@
     }
     renderAll();
     goTab(S.tab, { noHash: true });
+
+    // 언어를 바꾸면 날짜·숫자 표기까지 그 언어로 다시 그린다
+    if (window.BKI18N) {
+      window.BKI18N.onChange = function () {
+        renderAll();
+        goTab(S.tab || "plan", { noHash: true });
+        if (S.tab === "room" && window.BKROOM && window.BKROOM.render) window.BKROOM.render();
+      };
+    }
 
     // 실시간 환율 (안 되면 내장 값 그대로)
     try {

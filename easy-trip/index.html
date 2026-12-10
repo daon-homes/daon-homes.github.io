@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=49" />
+<link rel="stylesheet" href="style.css?v=50" />
 </head>
 <body>
 
@@ -29,12 +29,15 @@
         <span class="brand-sub">Bonggang · Easy Trip</span>
       </span>
     </div>
-    <div class="trip-chip" id="tripChip" aria-live="polite"></div>
+    <div class="head-right">
+      <button class="lang-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-label="언어 선택"><span aria-hidden="true">🌐</span> <b id="langNow" data-nol10n>한국어</b> <i aria-hidden="true">▾</i></button>
+      <div class="trip-chip" id="tripChip" aria-live="polite"></div>
+    </div>
   </div>
 
   <div class="wrap" id="heroWrap">
     <div class="hero">
-      <span class="hero-greet">✈️ 여행이 처음이어도 괜찮아요</span>
+      <span class="hero-greet"><span aria-hidden="true">✈️</span> 여행이 처음이어도 괜찮아요</span>
       <h1>가고 싶은 곳만<br /><span class="hl">골라 주세요</span></h1>
       <p class="hero-sub">예약 순서부터 챙길 것까지, 하나씩 알려 드릴게요.</p>
       <div class="hero-art" aria-hidden="true">
@@ -46,132 +49,141 @@
 </header>
 
 <main>
-  <!-- ============================ 탭 1 · 여행짜기 ============================ -->
+  <!-- ============================ 탭 1 · 여행짜기 (1 → 2 → 3) ============================ -->
   <section class="panel is-on" data-panel="plan" aria-label="여행 짜기">
     <div class="wrap">
 
-      <div id="planRoom"></div>
+      <!-- 3단계 표시 -->
+      <div class="wz-bar" role="group" aria-label="여행 짜기 3단계">
+        <button class="wz-tab is-on" type="button" data-act="wzstep" data-step="1" aria-pressed="true">
+          <b>1</b><span>어디 갈까요?</span>
+        </button>
+        <button class="wz-tab" type="button" data-act="wzstep" data-step="2" aria-pressed="false">
+          <b>2</b><span>언제·몇 명?</span>
+        </button>
+        <button class="wz-tab" type="button" data-act="wzstep" data-step="3" aria-pressed="false">
+          <b>3</b><span>준비 끝!</span>
+        </button>
+      </div>
 
-      <div class="card">
-        <div class="block-head">
-          <span class="step-no">1</span>
-          <div>
-            <h2>어디로 갈까요?</h2>
-            <p>국내인지 해외인지만 먼저 골라요</p>
+      <!-- ============================ 1단계 · 어디로 ============================ -->
+      <div class="wz-page is-on" data-wz="1">
+        <div id="planRoom" class="wz-room"></div>
+
+        <div class="card wz-card">
+          <h2 class="wz-q">어디로 가시나요?</h2>
+          <p class="wz-lead">한 곳만 콕 누르면 다음으로 넘어가요</p>
+
+          <div class="seg seg-big" id="regionSeg" role="group" aria-label="국내 또는 해외">
+            <button class="seg-btn is-on" type="button" data-act="region" data-region="domestic" aria-pressed="true"><span class="em" aria-hidden="true">🇰🇷</span>국내 여행</button>
+            <button class="seg-btn" type="button" data-act="region" data-region="overseas" aria-pressed="false"><span class="em" aria-hidden="true">✈️</span>해외 여행</button>
           </div>
-        </div>
 
-        <div class="seg" id="regionSeg" role="group" aria-label="국내 또는 해외">
-          <button class="seg-btn is-on" type="button" data-act="region" data-region="domestic" aria-pressed="true">국내</button>
-          <button class="seg-btn" type="button" data-act="region" data-region="overseas" aria-pressed="false">해외</button>
-        </div>
+          <div class="dest-grid" id="destGrid"></div>
 
-        <div class="dest-grid" id="destGrid"></div>
+          <div class="custom-row">
+            <input id="customDest" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 경주)" maxlength="20" autocomplete="off" />
+            <button class="btn-ghost" type="button" id="customAdd">넣기</button>
+          </div>
 
-        <div class="custom-row">
-          <input id="customDest" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 경주)" maxlength="20" autocomplete="off" />
-          <button class="btn-ghost" type="button" id="customAdd">넣기</button>
+          <!-- 출발지·이동수단은 기본값으로 두고, 필요할 때만 펼쳐요 -->
+          <details class="wz-more" id="departBox">
+            <summary><span>출발지·이동수단 바꾸기</span><i aria-hidden="true">▾</i></summary>
+            <div class="wz-more-body">
+              <p class="wz-mini-title" id="departTitle">어디서, 어떻게 가나요?</p>
+              <p class="wz-mini-sub" id="departSub">출발 도시와 이동수단을 고르면 가는 방법을 맞춰 드려요</p>
+
+              <!-- 국내여행: 출발 도시 + 이동수단 -->
+              <div id="orgWrap" hidden>
+                <div class="loc-row">
+                  <button class="btn-loc" type="button" data-act="loc"><span aria-hidden="true">📍</span> 현재 위치 쓰기</button>
+                  <span class="loc-note">한 번만 확인하고 저장해요</span>
+                </div>
+                <div class="chip-row org-chips" id="originRow" role="group" aria-label="출발 도시"></div>
+                <div class="custom-row">
+                  <input id="originInput" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 인천)" maxlength="20" autocomplete="off" />
+                  <button class="btn-ghost" type="button" data-act="originadd">넣기</button>
+                </div>
+                <p class="air-hint" id="originHint" aria-live="polite"></p>
+
+                <p class="sub-label">어떻게 갈까요?</p>
+                <div class="chip-row mode-chips" id="modeRow" role="group" aria-label="이동수단"></div>
+                <p class="mode-note" id="modeNote"></p>
+              </div>
+
+              <!-- 해외여행 · 국내 비행기: 공항 선택 -->
+              <div id="airWrap">
+                <div class="air-grid" id="airGrid" role="group" aria-label="출발 공항"></div>
+                <p class="air-hint" id="airHint"></p>
+              </div>
+            </div>
+          </details>
+
+          <button class="wz-next" type="button" data-act="wznext">다음으로 <span aria-hidden="true">👉</span></button>
         </div>
 
         <div id="destInfoPlan"></div>
       </div>
 
-      <div class="card">
-        <div class="block-head">
-          <span class="step-no">2</span>
-          <div>
-            <h2 id="departTitle">어디서 출발하나요?</h2>
-            <p id="departSub">공항을 고르면 항공권 최저가를 바로 찾아 드려요</p>
-          </div>
-        </div>
+      <!-- ============================ 2단계 · 언제·몇 명 ============================ -->
+      <div class="wz-page" data-wz="2" hidden>
+        <div class="card wz-card">
+          <h2 class="wz-q">언제, 몇 명이 가나요?</h2>
+          <p class="wz-lead">날짜를 몰라도 괜찮아요. 나중에 정해도 돼요</p>
 
-        <!-- 국내여행: 출발 도시 + 이동수단 -->
-        <div id="orgWrap" hidden>
-          <div class="loc-row">
-            <button class="btn-loc" type="button" data-act="loc"><span aria-hidden="true">📍</span> 현재 위치 쓰기</button>
-            <span class="loc-note">한 번만 확인하고 저장해요</span>
+          <div class="date-row">
+            <label for="dateIn">출발일</label>
+            <input id="dateIn" type="date" />
           </div>
-          <div class="chip-row org-chips" id="originRow" role="group" aria-label="출발 도시"></div>
-          <div class="custom-row">
-            <input id="originInput" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 인천)" maxlength="20" autocomplete="off" />
-            <button class="btn-ghost" type="button" data-act="originadd">넣기</button>
+          <p class="date-out is-empty" id="dateOut">날짜를 고르면 며칠인지 알려드려요</p>
+
+          <p class="sub-label">며칠</p>
+          <div class="chip-row" id="nightsRow" role="group" aria-label="여행 기간">
+            <button class="chip" type="button" data-act="nights" data-val="0">당일치기</button>
+            <button class="chip is-on" type="button" data-act="nights" data-val="1">1박 2일</button>
+            <button class="chip" type="button" data-act="nights" data-val="2">2박 3일</button>
+            <button class="chip" type="button" data-act="nights" data-val="3">3박 4일</button>
+            <button class="chip" type="button" data-act="nights" data-val="4">4박 5일</button>
           </div>
-          <p class="air-hint" id="originHint" aria-live="polite"></p>
 
-          <p class="sub-label">어떻게 갈까요?</p>
-          <div class="chip-row mode-chips" id="modeRow" role="group" aria-label="이동수단"></div>
-          <p class="mode-note" id="modeNote"></p>
-        </div>
+          <p class="sub-label">인원</p>
+          <div class="pax-row">
+            <span class="pax-label">함께 가는 사람</span>
+            <div class="pax-stepper" role="group" aria-label="인원수">
+              <button class="pax-btn" type="button" data-act="pax" data-delta="-1" aria-label="한 명 줄이기">−</button>
+              <span class="pax-num"><b id="paxNum">2</b>명</span>
+              <button class="pax-btn" type="button" data-act="pax" data-delta="1" aria-label="한 명 늘리기">+</button>
+            </div>
+          </div>
+          <p class="pax-hint" id="paxHint">지금 2명 기준으로 찾아드려요</p>
 
-        <!-- 해외여행 · 국내 비행기: 공항 선택 -->
-        <div id="airWrap">
-          <div class="air-grid" id="airGrid" role="group" aria-label="출발 공항"></div>
-          <p class="air-hint" id="airHint"></p>
+          <p class="sub-label">여행 스타일</p>
+          <div class="chip-row" id="styleRow" role="group" aria-label="여행 스타일">
+            <button class="chip is-on" type="button" data-act="style" data-val="휴양·힐링"><span class="em" aria-hidden="true">🌿</span>휴양·힐링</button>
+            <button class="chip" type="button" data-act="style" data-val="맛집·관광"><span class="em" aria-hidden="true">🍜</span>맛집·관광</button>
+            <button class="chip" type="button" data-act="style" data-val="액티비티"><span class="em" aria-hidden="true">🏄</span>액티비티</button>
+          </div>
+
+          <div class="wz-nav">
+            <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
+            <button class="wz-go" type="button" id="makeBtn"><span aria-hidden="true">✨</span> 내 여행 만들기!</button>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="block-head">
-          <span class="step-no">3</span>
-          <div>
-            <h2>며칠 동안 갈까요?</h2>
-            <p>날짜는 나중에 정해도 괜찮아요</p>
-          </div>
-        </div>
-        <div class="chip-row" id="nightsRow" role="group" aria-label="여행 기간">
-          <button class="chip" type="button" data-act="nights" data-val="0">당일치기</button>
-          <button class="chip is-on" type="button" data-act="nights" data-val="1">1박 2일</button>
-          <button class="chip" type="button" data-act="nights" data-val="2">2박 3일</button>
-          <button class="chip" type="button" data-act="nights" data-val="3">3박 4일</button>
-          <button class="chip" type="button" data-act="nights" data-val="4">4박 5일</button>
-        </div>
-        <div class="date-row">
-          <label for="dateIn">출발일</label>
-          <input id="dateIn" type="date" />
-        </div>
-        <p class="date-out is-empty" id="dateOut">날짜를 고르면 며칠인지 알려드려요</p>
-      </div>
+      <!-- ============================ 3단계 · 완성 ============================ -->
+      <div class="wz-page" data-wz="3" hidden>
+        <div class="card wz-done">
+          <div class="wz-done-ico" aria-hidden="true">🎉</div>
+          <h2>✨ 여행 준비가 다 됐어요!</h2>
+          <p class="wz-done-sum" id="wzDoneSum"></p>
+          <p class="wz-done-lead">여기서 바로 다음 할 일을 골라 보세요</p>
 
-      <div class="card">
-        <div class="block-head">
-          <span class="step-no">4</span>
-          <div>
-            <h2>누구랑, 어떻게 놀까요?</h2>
-            <p>준비물과 일정이 여기에 맞춰 바뀌어요</p>
-          </div>
+          <button class="wz-big primary" type="button" data-act="tab" data-val="book"><span aria-hidden="true">🎫</span> 예약하기 보기</button>
+          <button class="wz-big" type="button" data-act="invite"><span aria-hidden="true">👥</span> 모임방에서 일행 부르기</button>
+          <button class="wz-big" type="button" data-act="shareapp"><span aria-hidden="true">📤</span> 친구에게 앱 추천하기</button>
+          <button class="wz-mini" type="button" id="planReset" data-act="reset" hidden>↺ 처음부터 다시 고르기</button>
         </div>
-
-        <p class="sub-label">함께 가는 사람</p>
-        <div class="chip-row" id="peopleRow" role="group" aria-label="인원">
-          <button class="chip" type="button" data-act="people" data-val="혼자">🙋 혼자</button>
-          <button class="chip is-on" type="button" data-act="people" data-val="2명">👫 2명</button>
-          <button class="chip" type="button" data-act="people" data-val="3~4명 가족">👨‍👩‍👧 3~4명 가족</button>
-          <button class="chip" type="button" data-act="people" data-val="단체">👥 단체</button>
-        </div>
-
-        <div class="pax-row">
-          <span class="pax-label">정확한 인원</span>
-          <div class="pax-stepper" role="group" aria-label="정확한 인원수">
-            <button class="pax-btn" type="button" data-act="pax" data-delta="-1" aria-label="한 명 줄이기">−</button>
-            <span class="pax-num"><b id="paxNum">2</b>명</span>
-            <button class="pax-btn" type="button" data-act="pax" data-delta="1" aria-label="한 명 늘리기">+</button>
-          </div>
-        </div>
-        <p class="pax-hint" id="paxHint">지금 2명 기준으로 찾아드려요</p>
-
-        <p class="sub-label">여행 스타일</p>
-        <div class="chip-row" id="styleRow" role="group" aria-label="여행 스타일">
-          <button class="chip is-on" type="button" data-act="style" data-val="휴양·힐링">🌿 휴양·힐링</button>
-          <button class="chip" type="button" data-act="style" data-val="맛집·관광">🍜 맛집·관광</button>
-          <button class="chip" type="button" data-act="style" data-val="액티비티">🏄 액티비티</button>
-        </div>
-      </div>
-
-      <div class="cta-wrap">
-        <button class="cta" type="button" id="makeBtn">✈️ 쉬운 여행 코스 만들기</button>
-        <p class="cta-note">한 번만 누르면 <b>예약·준비물·여행 안내</b>가 다 만들어져요.</p>
-        <button class="cta-cancel" type="button" id="planReset" data-act="reset" hidden>↺ 여행 계획 취소하고 처음부터 다시 고르기</button>
-        <button class="share-app" type="button" data-act="shareapp">📤 친구에게 앱 추천하기</button>
       </div>
 
       <footer class="foot">
@@ -179,7 +191,7 @@
         <span class="dot">·</span>
         <span>다온홈즈</span>
         <span class="dot">·</span>
-        <span>v1.0</span>
+        <span>v1.1</span>
         <br />
         <span>이 앱은 여행 정보를 알려 주는 안내 앱이에요. 결제는 예약 사이트에서 해요.</span>
       </footer>
@@ -188,22 +200,34 @@
 
   <!-- ============================ 탭 2 · 예약하기 ============================ -->
   <section class="panel" data-panel="book" aria-label="예약하기">
-    <div class="wrap" id="bookBody"></div>
+    <div class="wrap">
+      <p class="tab-guide" data-guide="book"></p>
+      <div id="bookBody"></div>
+    </div>
   </section>
 
   <!-- ============================ 탭 3 · 준비물 ============================ -->
   <section class="panel" data-panel="pack" aria-label="준비물">
-    <div class="wrap" id="packBody"></div>
+    <div class="wrap">
+      <p class="tab-guide" data-guide="pack"></p>
+      <div id="packBody"></div>
+    </div>
   </section>
 
   <!-- ============================ 탭 4 · 모임방 ============================ -->
   <section class="panel" data-panel="room" aria-label="모임방">
-    <div class="wrap" id="roomBody"></div>
+    <div class="wrap">
+      <p class="tab-guide" data-guide="room"></p>
+      <div id="roomBody"></div>
+    </div>
   </section>
 
   <!-- ============================ 탭 5 · 여행중 ============================ -->
   <section class="panel" data-panel="go" aria-label="여행 중">
-    <div class="wrap" id="goBody"></div>
+    <div class="wrap">
+      <p class="tab-guide" data-guide="go"></p>
+      <div id="goBody"></div>
+    </div>
   </section>
 </main>
 
@@ -233,7 +257,7 @@
   <div class="cx-card" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
     <div class="cx-ico" aria-hidden="true">🧳</div>
     <h2 id="resetTitle">여행 계획을 취소할까요?</h2>
-    <p>지금 계획과 <b>예약·준비물 체크</b>가 지워져요.<br />모임방 대화·사진과 여권 정보는 그대로예요.</p>
+    <p>지금 계획과 예약·준비물 체크가 지워져요. 모임방 대화·사진과 여권 정보는 그대로예요.</p>
     <div class="cx-btns">
       <button class="cx-btn ghost" type="button" data-act="resetClose">그만두기</button>
       <button class="cx-btn danger" type="button" id="resetOk" data-act="resetDo">계획 취소하기</button>
@@ -292,7 +316,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="app.js?v=39"></script>
+<script src="i18n.js?v=1"></script>
+<script src="app.js?v=40"></script>
 <script src="room.js?v=57"></script>
 </body>
 </html>

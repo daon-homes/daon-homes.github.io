@@ -1,0 +1,498 @@
+/* ==========================================================================
+   BK TRAVEL — 6개 국어 지원 (i18n)
+   - 한국어(ko) · English(en) · 日本語(ja) · 中文(zh) · Tiếng Việt(vi) · Español(es)
+   - 화면에 이미 그려진 한국어 글자를 "같은 글자" 사전으로 바꿔 준다.
+     (app.js·room.js가 만드는 화면도 자동으로 바뀌도록 화면을 지켜본다)
+   - 선택한 언어는 localStorage(bkTravel.lang.v1)에 저장한다.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var LKEY = "bkTravel.lang.v1";
+  var LANGS = [
+    { id: "ko", name: "한국어", sub: "Korean", cc: "🇰🇷", loc: "ko-KR" },
+    { id: "en", name: "English", sub: "English", cc: "🇬🇧", loc: "en-US" },
+    { id: "ja", name: "日本語", sub: "Japanese", cc: "🇯🇵", loc: "ja-JP" },
+    { id: "zh", name: "中文", sub: "Chinese", cc: "🇨🇳", loc: "zh-CN" },
+    { id: "vi", name: "Tiếng Việt", sub: "Vietnamese", cc: "🇻🇳", loc: "vi-VN" },
+    { id: "es", name: "Español", sub: "Spanish", cc: "🇪🇸", loc: "es-ES" },
+  ];
+  var IDS = LANGS.map(function (l) {
+    return l.id;
+  });
+
+  /* 표의 한 줄 = [한국어, English, 日本語, 中文, Tiếng Việt, Español] */
+  var TBL = [
+    /* ---------- 머리말 · 인사 ---------- */
+    ["여행이 처음이어도 괜찮아요", "It's okay if this is your first trip", "初めての旅行でも大丈夫", "第一次旅行也没关系", "Lần đầu đi du lịch cũng không sao", "Aunque sea tu primer viaje, no pasa nada"],
+    ["가고 싶은 곳만", "Just choose", "行きたい場所だけ", "想去的地方", "Chỉ cần chọn", "Elige solo"],
+    ["골라 주세요", "where you want to go", "選んでください", "选一下就好", "nơi bạn muốn đến", "el destino que quieras"],
+    ["예약 순서부터 챙길 것까지, 하나씩 알려 드릴게요.", "From booking steps to packing, one step at a time.", "予約の順番から持ち物まで、ひとつずつ案内します。", "从预订顺序到要带的东西，一步步告诉你。", "Từ thứ tự đặt chỗ đến đồ cần mang, tôi hướng dẫn từng bước.", "De las reservas a la maleta, te lo explico paso a paso."],
+    ["언어 선택", "Choose language", "言語を選ぶ", "选择语言", "Chọn ngôn ngữ", "Elegir idioma"],
+    ["닫기", "Close", "閉じる", "关闭", "Đóng", "Cerrar"],
+
+    /* ---------- 탭 ---------- */
+    ["여행짜기", "Plan trip", "旅行プラン", "制定行程", "Lên kế hoạch", "Planear"],
+    ["예약하기", "Book", "予約", "预订", "Đặt chỗ", "Reservar"],
+    ["준비물", "Packing", "持ち物", "行李清单", "Đồ cần mang", "Equipaje"],
+    ["모임방", "Group room", "グループ", "群聊房", "Phòng nhóm", "Sala de grupo"],
+    ["여행중", "On the trip", "旅行中", "旅途中", "Đang đi", "En viaje"],
+
+    /* ---------- 탭 위 한 줄 안내 ---------- */
+    ["예약은 위에서부터 순서대로 하면 돼요", "Book from the top, one step at a time.", "上から順番に予約すればOK。", "从上往下按顺序预订就好。", "Đặt chỗ lần lượt từ trên xuống nhé.", "Reserva desde arriba, paso a paso."],
+    ["먼저 '여행짜기'에서 여행을 골라 주세요", "First pick a trip in \"Plan trip\".", "まず「旅行プラン」で旅行を選んでください。", "请先在“制定行程”里选一个旅行。", "Trước tiên hãy chọn chuyến đi ở \"Lên kế hoạch\".", "Primero elige un viaje en \"Planear\"."],
+    ["체크만 하면 돼요. 다 챙기면 끝!", "Just tick the boxes. When it's all packed, you're done!", "チェックするだけ。全部そろえば完了！", "只要打勾就好，全部收好就完成！", "Chỉ cần đánh dấu. Đủ hết là xong!", "Solo marca. ¡Cuando esté todo, listo!"],
+    ["여행을 고르면 챙길 것을 알려드려요", "Pick a trip and I'll list what to pack.", "旅行を選ぶと持ち物を教えます。", "选好旅行，我会告诉你带什么。", "Chọn chuyến đi, tôi sẽ gợi ý đồ cần mang.", "Elige un viaje y te diré qué llevar."],
+    ["일행과 일정·체크·사진을 같이 봐요", "Share plans, checklists and photos with your group.", "仲間と予定・チェック・写真を共有。", "和同伴一起看行程、清单和照片。", "Cùng nhóm xem lịch, danh sách và ảnh.", "Comparte plan, lista y fotos con el grupo."],
+    ["여행 중에 여기만 보면 돼요", "Everything you need during the trip is here.", "旅行中はここを見るだけ。", "旅途中只看这里就好。", "Trong chuyến đi chỉ cần xem ở đây.", "Durante el viaje, mira solo aquí."],
+    ["여행을 고르면 일정·지도·회화를 모아 드려요", "Pick a trip and I'll gather the plan, maps and phrases.", "旅行を選ぶと予定・地図・会話をまとめます。", "选好旅行，我会整理行程、地图和常用语。", "Chọn chuyến đi, tôi gom lịch, bản đồ và mẫu câu.", "Elige un viaje y reúno plan, mapas y frases."],
+
+    /* ---------- 1·2·3단계 ---------- */
+    ["어디 갈까요?", "Where to?", "どこへ行く？", "去哪里？", "Đi đâu?", "¿A dónde?"],
+    ["언제·몇 명?", "When · How many?", "いつ・何人？", "何时·几人？", "Khi nào · Mấy người?", "¿Cuándo · Cuántos?"],
+    ["준비 끝!", "Ready!", "準備完了！", "准备完成！", "Xong rồi!", "¡Listo!"],
+    ["어디로 가시나요?", "Where are you going?", "どこへ行きますか？", "您要去哪里？", "Bạn đi đâu?", "¿A dónde vas?"],
+    ["한 곳만 콕 누르면 다음으로 넘어가요", "Tap one place and you move on to the next step.", "1か所タップすれば次へ進みます。", "点一个地方就进入下一步。", "Chạm một nơi là sang bước tiếp.", "Toca un lugar y pasas al siguiente paso."],
+    ["국내 여행", "Domestic", "国内旅行", "国内游", "Trong nước", "Viaje nacional"],
+    ["해외 여행", "Abroad", "海外旅行", "出国游", "Nước ngoài", "Viaje al extranjero"],
+    ["출발지·이동수단 바꾸기", "Change departure & transport", "出発地・移動手段を変える", "更改出发地和交通", "Đổi nơi đi & phương tiện", "Cambiar salida y transporte"],
+    ["다음으로", "Next", "次へ", "下一步", "Tiếp theo", "Siguiente"],
+    ["모임방 불러오기", "Load group room", "グループを読み込む", "载入群聊房", "Tải phòng nhóm", "Cargar sala"],
+    ["방을 고르면 여행지·인원이 저절로 맞춰져요", "Pick a room and the destination and headcount fill in.", "部屋を選ぶと旅行先・人数が自動で入ります。", "选好房间，目的地和人数会自动填好。", "Chọn phòng là điểm đến và số người tự điền.", "Elige una sala y se completan destino y personas."],
+    ["여행지를 아직 안 정했어요", "No destination yet", "旅行先はまだ未定", "还没定目的地", "Chưa chọn điểm đến", "Aún sin destino"],
+    ["내가 정한 여행지", "My own place", "自分で決めた場所", "我自己定的地方", "Nơi tôi tự chọn", "Mi propio lugar"],
+    ["넣기", "Add", "追加", "添加", "Thêm", "Añadir"],
+    ["현재 위치 쓰기", "Use my location", "現在地を使う", "使用当前位置", "Dùng vị trí hiện tại", "Usar mi ubicación"],
+    ["한 번만 확인하고 저장해요", "Checked once and saved", "一度確認して保存します", "只确认一次并保存", "Xác nhận một lần rồi lưu", "Se comprueba una vez y se guarda"],
+    ["어떻게 갈까요?", "How will you go?", "どうやって行く？", "怎么去？", "Đi bằng gì?", "¿Cómo vas?"],
+    ["어디서, 어떻게 가나요?", "From where, and how?", "どこから、どうやって？", "从哪里、怎么去？", "Từ đâu và đi thế nào?", "¿Desde dónde y cómo?"],
+    ["출발 도시와 이동수단을 고르면 가는 방법을 맞춰 드려요", "Pick a city and transport, and I'll match the route.", "出発地と移動手段を選ぶと行き方を合わせます。", "选好出发城市和交通方式，我会配好路线。", "Chọn thành phố và phương tiện, tôi khớp đường đi.", "Elige ciudad y transporte y ajusto la ruta."],
+    ["어디서 출발하나요?", "Where do you depart from?", "どこから出発しますか？", "从哪里出发？", "Khởi hành từ đâu?", "¿Desde dónde sales?"],
+    ["공항을 고르면 항공권 최저가를 바로 찾아 드려요", "Pick an airport and I'll look up the lowest fares.", "空港を選ぶと最安の航空券を探します。", "选好机场就帮你找最便宜的机票。", "Chọn sân bay, tôi tìm vé rẻ nhất.", "Elige aeropuerto y busco el vuelo más barato."],
+    ["다른 곳을 직접 적어도 돼요 (예: 경주)", "Or type another place (e.g. Gyeongju)", "他の場所を直接入力もOK（例：慶州）", "也可以直接输入别的地方（例：庆州）", "Có thể tự ghi nơi khác (vd: Gyeongju)", "También puedes escribir otro lugar (ej. Gyeongju)"],
+    ["다른 해외 도시를 직접 적어도 돼요 (예: 발리, 파리)", "Or type another city abroad (e.g. Bali, Paris)", "海外の都市を直接入力もOK（例：バリ、パリ）", "也可以直接输入海外城市（例：巴厘岛、巴黎）", "Có thể ghi thành phố nước ngoài (vd: Bali, Paris)", "También otra ciudad extranjera (ej. Bali, París)"],
+    ["다른 곳을 직접 적어도 돼요 (예: 인천)", "Or type another place (e.g. Incheon)", "他の場所を直接入力もOK（例：仁川）", "也可以直接输入别的地方（例：仁川）", "Có thể ghi nơi khác (vd: Incheon)", "También otro lugar (ej. Incheon)"],
+
+    /* ---------- 도시 · 여행지 이름 ---------- */
+    ["제주도", "Jeju Island", "済州島", "济州岛", "Đảo Jeju", "Isla de Jeju"],
+    ["부산", "Busan", "釜山", "釜山", "Busan", "Busan"],
+    ["강릉", "Gangneung", "江陵", "江陵", "Gangneung", "Gangneung"],
+    ["여수", "Yeosu", "麗水", "丽水", "Yeosu", "Yeosu"],
+    ["오키나와", "Okinawa", "沖縄", "冲绳", "Okinawa", "Okinawa"],
+    ["도쿄", "Tokyo", "東京", "东京", "Tokyo", "Tokio"],
+    ["다낭", "Da Nang", "ダナン", "岘港", "Đà Nẵng", "Da Nang"],
+    ["방콕", "Bangkok", "バンコク", "曼谷", "Bangkok", "Bangkok"],
+    ["광양·순천", "Gwangyang·Suncheon", "光陽・順天", "光阳·顺天", "Gwangyang·Suncheon", "Gwangyang·Suncheon"],
+    ["서울", "Seoul", "ソウル", "首尔", "Seoul", "Seúl"],
+    ["대전", "Daejeon", "大田", "大田", "Daejeon", "Daejeon"],
+    ["대구", "Daegu", "大邱", "大邱", "Daegu", "Daegu"],
+    ["광주", "Gwangju", "光州", "光州", "Gwangju", "Gwangju"],
+    ["전주", "Jeonju", "全州", "全州", "Jeonju", "Jeonju"],
+    ["인천", "Incheon", "仁川", "仁川", "Incheon", "Incheon"],
+
+    /* ---------- 여행지 한 줄 소개 ---------- */
+    ["비행기 1시간 · 바다와 오름", "1h flight · sea & hills", "飛行機1時間・海とオルム", "飞行1小时 · 大海与山丘", "Bay 1 giờ · biển và đồi", "1 h de vuelo · mar y colinas"],
+    ["기차 1시간 20분 · 바다와 야경", "1h20m by train · sea & night view", "電車1時間20分・海と夜景", "火车1小时20分 · 大海与夜景", "Tàu 1g20 · biển và cảnh đêm", "1 h 20 en tren · mar y noche"],
+    ["차로 4시간 30분 · 커피와 바다", "4.5h by car · coffee & sea", "車で4時間30分・コーヒーと海", "开车4小时30分 · 咖啡与大海", "Xe 4g30 · cà phê và biển", "4,5 h en coche · café y mar"],
+    ["버스 40분 · 밤바다와 낭만", "40 min by bus · night sea", "バス40分・夜の海とロマン", "公交40分 · 夜海与浪漫", "Xe buýt 40 phút · biển đêm", "40 min en bus · mar nocturno"],
+    ["비행기 2시간 20분 · 바다와 수족관", "2h20m flight · sea & aquarium", "飛行機2時間20分・海と水族館", "飞行2小时20分 · 大海与水族馆", "Bay 2g20 · biển và thủy cung", "2 h 20 de vuelo · mar y acuario"],
+    ["비행기 2시간 20분 · 도시와 먹거리", "2h20m flight · city & food", "飛行機2時間20分・街とグルメ", "飞行2小时20分 · 城市与美食", "Bay 2g20 · phố và ẩm thực", "2 h 20 de vuelo · ciudad y comida"],
+    ["비행기 4시간 30분 · 바다와 야시장", "4h30m flight · sea & night market", "飛行機4時間30分・海と夜市", "飞行4小时30分 · 大海与夜市", "Bay 4g30 · biển và chợ đêm", "4 h 30 de vuelo · mar y mercado nocturno"],
+    ["비행기 5시간 40분 · 사원과 야시장", "5h40m flight · temples & night market", "飛行機5時間40分・寺院と夜市", "飞行5小时40分 · 寺庙与夜市", "Bay 5g40 · đền và chợ đêm", "5 h 40 de vuelo · templos y mercado nocturno"],
+
+    /* ---------- 이동수단 ---------- */
+    ["자차", "My car", "マイカー", "自驾", "Xe nhà", "Coche propio"],
+    ["버스", "Bus", "バス", "巴士", "Xe buýt", "Autobús"],
+    ["기차", "Train", "電車", "火车", "Tàu", "Tren"],
+    ["비행기", "Flight", "飛行機", "飞机", "Máy bay", "Avión"],
+
+    /* ---------- 2단계 ---------- */
+    ["언제, 몇 명이 가나요?", "When are you going, and how many?", "いつ、何人で行きますか？", "什么时候、几个人？", "Khi nào, mấy người?", "¿Cuándo vas y cuántos?"],
+    ["날짜를 몰라도 괜찮아요. 나중에 정해도 돼요", "No date yet? That's fine — decide later.", "日付が決まっていなくても大丈夫。後で決められます。", "不知道日期也没关系，之后定也行。", "Chưa biết ngày cũng được, để sau cũng ok.", "¿Sin fecha? No pasa nada, decídela luego."],
+    ["출발일", "Departure", "出発日", "出发日", "Ngày đi", "Salida"],
+    ["며칠", "How long", "日数", "天数", "Số ngày", "Duración"],
+    ["인원", "People", "人数", "人数", "Số người", "Personas"],
+    ["여행 스타일", "Travel style", "旅行スタイル", "旅行风格", "Phong cách", "Estilo de viaje"],
+    ["당일치기", "Day trip", "日帰り", "一日游", "Trong ngày", "De un día"],
+    ["1박 2일", "1 night, 2 days", "1泊2日", "2天1晚", "2 ngày 1 đêm", "2 días, 1 noche"],
+    ["2박 3일", "2 nights, 3 days", "2泊3日", "3天2晚", "3 ngày 2 đêm", "3 días, 2 noches"],
+    ["3박 4일", "3 nights, 4 days", "3泊4日", "4天3晚", "4 ngày 3 đêm", "4 días, 3 noches"],
+    ["4박 5일", "4 nights, 5 days", "4泊5日", "5天4晚", "5 ngày 4 đêm", "5 días, 4 noches"],
+    ["날짜를 고르면 며칠인지 알려드려요", "Pick a date and I'll show how many days it is.", "日付を選ぶと何日間か表示します。", "选好日期就告诉你几天。", "Chọn ngày, tôi cho biết mấy ngày.", "Elige la fecha y te digo cuántos días."],
+    ["휴양·힐링", "Relax", "のんびり", "休闲治愈", "Nghỉ dưỡng", "Descanso"],
+    ["맛집·관광", "Food & sights", "グルメ・観光", "美食·观光", "Ăn uống & tham quan", "Comida y turismo"],
+    ["액티비티", "Activities", "アクティビティ", "活动体验", "Hoạt động", "Aventura"],
+    ["이전", "Back", "戻る", "上一步", "Quay lại", "Atrás"],
+    ["내 여행 만들기!", "Make my trip!", "私の旅行を作る！", "生成我的行程！", "Tạo chuyến của tôi!", "¡Crear mi viaje!"],
+
+    /* ---------- 3단계 ---------- */
+    ["여행 준비가 다 됐어요!", "Your trip is ready!", "旅行の準備ができました！", "旅行准备完成！", "Chuyến đi đã sẵn sàng!", "¡Tu viaje está listo!"],
+    ["예약하기 보기", "See bookings", "予約を見る", "看预订", "Xem đặt chỗ", "Ver reservas"],
+    ["모임방에서 일행 부르기", "Invite friends in the group room", "グループで仲間を呼ぶ", "在群聊房叫上同伴", "Gọi bạn vào phòng nhóm", "Invitar en la sala de grupo"],
+    ["친구에게 앱 추천하기", "Recommend the app to a friend", "友だちにアプリをすすめる", "推荐给朋友", "Giới thiệu app cho bạn", "Recomendar la app a un amigo"],
+    ["처음부터 다시 고르기", "Start over", "最初から選び直す", "从头再选", "Chọn lại từ đầu", "Empezar de nuevo"],
+    ["여기서 바로 다음 할 일을 골라 보세요", "Pick your next step right here.", "ここから次の一歩を選べます。", "在这里选下一步做什么。", "Chọn việc tiếp theo ở đây.", "Elige aquí tu siguiente paso."],
+
+    /* ---------- 공통 ---------- */
+    ["바꾸기", "Change", "変更", "更改", "Đổi", "Cambiar"],
+    ["취소", "Cancel", "中止", "取消", "Hủy", "Cancelar"],
+    ["✈️ 여행 만들러 가기", "✈️ Go make a trip", "✈️ 旅行を作りに行く", "✈️ 去做行程", "✈️ Đi tạo chuyến đi", "✈️ Ir a crear un viaje"],
+    ["아직 여행이 없어요", "No trip yet", "まだ旅行がありません", "还没有行程", "Chưa có chuyến đi", "Aún no hay viaje"],
+    ["여행을 만들면 예약 순서를 알려드려요.", "Make a trip and I'll show the booking order.", "旅行を作ると予約の順番を教えます。", "生成行程后我会告诉你预订顺序。", "Tạo chuyến đi, tôi chỉ thứ tự đặt chỗ.", "Crea un viaje y te muestro el orden de reservas."],
+    ["예약 진행률", "Booking progress", "予約の進み具合", "预订进度", "Tiến độ đặt chỗ", "Progreso de reservas"],
+    ["총 예상 경비", "Estimated budget", "予想費用の合計", "预计总费用", "Chi phí dự kiến", "Presupuesto estimado"],
+    ["결제는 예약 사이트에서 해요. 금액은 어림값이에요.", "Payment happens on the booking site. Amounts are estimates.", "支払いは予約サイトで。金額は目安です。", "在预订网站付款，金额为估算值。", "Thanh toán trên trang đặt chỗ. Số tiền là ước tính.", "El pago se hace en la web de reservas. Los importes son aproximados."],
+    ["개인정보 처리방침", "Privacy policy", "個人情報の取扱い", "隐私政策", "Chính sách riêng tư", "Política de privacidad"],
+    ["이 앱은 여행 정보를 알려 주는 안내 앱이에요. 결제는 예약 사이트에서 해요.", "This app is a travel guide. Payment is made on the booking sites.", "このアプリは旅行情報の案内アプリです。支払いは予約サイトで。", "本应用提供旅行信息，付款在预订网站进行。", "App này chỉ hướng dẫn thông tin du lịch. Thanh toán trên trang đặt chỗ.", "Esta app es una guía de viaje. El pago se hace en las webs de reservas."],
+    ["여행 계획을 취소할까요?", "Cancel this trip plan?", "旅行プランを中止しますか？", "要取消行程吗？", "Hủy kế hoạch chuyến đi?", "¿Cancelar el plan?"],
+    ["지금 계획과 예약·준비물 체크가 지워져요. 모임방 대화·사진과 여권 정보는 그대로예요.", "This clears your plan and the booking and packing checks. Group chat, photos and passport info stay.", "今のプランと予約・持ち物チェックが消えます。グループの会話・写真とパスポート情報は残ります。", "现在的行程和预订、行李勾选会被清除。群聊、照片和护照信息保留。", "Xóa kế hoạch và dấu đặt chỗ/đồ mang. Chat, ảnh nhóm và hộ chiếu vẫn giữ.", "Se borran el plan y las marcas de reservas y equipaje. El chat, las fotos y el pasaporte se mantienen."],
+    ["그만두기", "Keep it", "やめる", "算了", "Thôi", "Dejarlo"],
+    ["계획 취소하기", "Cancel plan", "プランを中止", "取消行程", "Hủy kế hoạch", "Cancelar plan"],
+
+    /* ---------- 준비물 ---------- */
+    ["준비물은 여행을 만들면 나와요", "Packing lists appear after you make a trip", "旅行を作ると持ち物が出ます", "生成行程后显示行李清单", "Đồ cần mang hiện sau khi tạo chuyến", "El equipaje aparece al crear el viaje"],
+    ["국내·해외에 맞춰 챙길 것만 골라 드려요.", "Only what you need, at home or abroad.", "国内・海外に合わせて必要なものだけ。", "只挑国内外需要的东西。", "Chọn đúng thứ cần cho trong nước/ngoài nước.", "Solo lo necesario, en el país o fuera."],
+    ["✈️ 해외 준비물", "✈️ Overseas packing", "✈️ 海外の持ち物", "✈️ 出国行李", "✈️ Đồ đi nước ngoài", "✈️ Equipaje internacional"],
+    ["🇰🇷 국내 준비물", "🇰🇷 Domestic packing", "🇰🇷 国内の持ち物", "🇰🇷 国内行李", "🇰🇷 Đồ đi trong nước", "🇰🇷 Equipaje nacional"],
+    ["체크한 것만 다시 보면 돼요", "Just check the ticked items again.", "チェックしたものだけ見直せばOK。", "只看已打勾的就好。", "Chỉ xem lại mục đã đánh dấu.", "Revisa solo lo marcado."],
+    ["다 챙겼어요! 즐거운 여행 되세요 🎉", "All packed! Have a great trip 🎉", "全部そろいました！楽しい旅を🎉", "都带齐了！旅途愉快🎉", "Đủ hết rồi! Chúc chuyến đi vui vẻ 🎉", "¡Todo listo! Buen viaje 🎉"],
+    ["👥 모임방 같이 체크와 함께 쓰고 있어요", "👥 Shared with the group room's checklist", "👥 グループのチェックと連動中", "👥 已与群聊房清单同步", "👥 Đang dùng chung với danh sách phòng nhóm", "👥 Sincronizado con la lista del grupo"],
+    ["직접 추가하기", "Add your own", "自分で追加", "自己添加", "Tự thêm", "Añadir lo tuyo"],
+    ["잊지 말아야 할 게 있으면 적어 두세요", "Write down anything you shouldn't forget.", "忘れたくないものを書いておきましょう。", "有别忘了的就写下来。", "Ghi lại thứ không được quên.", "Apunta lo que no quieras olvidar."],
+    ["추가", "Add", "追加", "添加", "Thêm", "Añadir"],
+    ["체크 모두 지우기", "Clear all checks", "チェックを全部消す", "清除所有勾选", "Xóa hết dấu check", "Borrar todas las marcas"],
+    ["예: 아들 안경, 우유", "e.g. glasses, milk", "例：メガネ、牛乳", "例：眼镜、牛奶", "vd: kính, sữa", "ej. gafas, leche"],
+
+    /* ---------- 여행중 ---------- */
+    ["우리 방 일정", "Our group plan", "みんなの予定", "群聊房行程", "Lịch phòng nhóm", "Plan del grupo"],
+    ["모임방에서 정한 일정이에요", "This is the plan from your group room", "グループで決めた予定です", "这是群聊房定好的行程", "Lịch do phòng nhóm đặt ra", "Este es el plan de tu sala de grupo"],
+    ["긴급 연락", "Emergency contacts", "緊急連絡先", "紧急联系", "Liên hệ khẩn cấp", "Contactos de emergencia"],
+    ["급할 때 이 번호를 누르면 바로 걸려요", "In an emergency, tap a number to call.", "緊急時は番号をタップで発信。", "紧急时点号码即可拨打。", "Khẩn cấp thì chạm số để gọi.", "En una urgencia, toca un número para llamar."],
+    ["길찾기", "Directions", "ルート案内", "路线", "Chỉ đường", "Cómo llegar"],
+    ["네이버 지도", "Naver Map", "Naverマップ", "Naver地图", "Naver Map", "Naver Map"],
+    ["구글 지도", "Google Maps", "Googleマップ", "Google地图", "Google Maps", "Google Maps"],
+    ["번역", "Translation", "翻訳", "翻译", "Dịch", "Traducción"],
+    ["파파고 열기", "Open Papago", "Papagoを開く", "打开 Papago", "Mở Papago", "Abrir Papago"],
+    ["자주 쓰는 말 보기", "Common phrases", "よく使う言葉", "常用语", "Câu thường dùng", "Frases útiles"],
+    ["날씨", "Weather", "天気", "天气", "Thời tiết", "Tiempo"],
+    ["오늘 날씨 보기", "Today's weather", "今日の天気", "今日天气", "Thời tiết hôm nay", "El tiempo hoy"],
+    ["기상청", "Weather service", "気象庁", "气象厅", "Khí tượng", "Meteorología"],
+    ["영사콜센터 (24시간)", "Consular call center (24h)", "領事コールセンター（24時間）", "领事呼叫中心（24小时）", "Tổng đài lãnh sự (24h)", "Centro consular (24 h)"],
+    ["일정과 비용은 어림값이에요. 문 여는 시간은 그날 확인해 주세요.", "Plans and costs are estimates. Check opening hours that day.", "予定と費用は目安です。営業時間は当日確認してください。", "行程和费用为估算值，开放时间请当天确认。", "Lịch và chi phí là ước tính. Giờ mở cửa kiểm tra hôm đó.", "Plan y costos son aproximados. Confirma horarios ese día."],
+    ["여행 중에 쓸 도우미예요", "Your helper during the trip", "旅行中に使うアシスタントです", "旅途中的助手", "Trợ lý khi đang đi", "Tu asistente en el viaje"],
+    ["일정·지도·회화·환율을 모아 드려요.", "Plan, maps, phrases and exchange rates in one place.", "予定・地図・会話・為替をまとめます。", "行程、地图、常用语和汇率都在这。", "Lịch, bản đồ, mẫu câu và tỷ giá.", "Plan, mapas, frases y cambio."],
+
+    /* ---------- 모임방 ---------- */
+    ["모임방 여행 불러오기", "Load a group trip", "グループ旅行を読み込む", "载入群聊旅行", "Tải chuyến đi nhóm", "Cargar viaje del grupo"],
+    ["👥 모임방 여행", "👥 Group trip", "👥 グループ旅行", "👥 群聊旅行", "👥 Chuyến nhóm", "👥 Viaje en grupo"],
+    ["여행 계획 · 예약", "Trip plan · Book", "旅行プラン・予約", "行程·预订", "Kế hoạch · Đặt chỗ", "Plan · Reservar"],
+    ["여행 도우미", "Trip helper", "旅行アシスタント", "旅行助手", "Trợ lý du lịch", "Asistente de viaje"],
+    ["💬 대화", "💬 Chat", "💬 チャット", "💬 聊天", "💬 Trò chuyện", "💬 Chat"],
+    ["⏰ 시간표", "⏰ Timetable", "⏰ タイムテーブル", "⏰ 时间表", "⏰ Lịch trình", "⏰ Horario"],
+    ["✓ 체크", "✓ Checklist", "✓ チェック", "✓ 清单", "✓ Danh sách", "✓ Lista"],
+    ["📸 사진", "📸 Photos", "📸 写真", "📸 照片", "📸 Ảnh", "📸 Fotos"],
+    ["💬 단체 대화방", "💬 Group chat", "💬 グループチャット", "💬 群聊", "💬 Chat nhóm", "💬 Chat del grupo"],
+    ["⏰ 시간 계획표", "⏰ Timetable", "⏰ タイムテーブル", "⏰ 时间计划", "⏰ Lịch trình", "⏰ Horario"],
+    ["✅ 같이 체크", "✅ Shared checklist", "✅ みんなでチェック", "✅ 一起清单", "✅ Cùng đánh dấu", "✅ Lista compartida"],
+    ["📸 단체 앨범", "📸 Group album", "📸 みんなのアルバム", "📸 群相册", "📸 Album nhóm", "📸 Álbum del grupo"],
+    ["모임방에서 같이 준비해요", "Prepare together in a group room", "グループで一緒に準備", "在群聊房一起准备", "Cùng chuẩn bị trong phòng nhóm", "Preparad juntos en una sala"],
+    ["대화·일정·체크·사진을 한 방에서 같이 봐요.", "Chat, plans, checklists and photos in one room.", "会話・予定・チェック・写真を1つの部屋で。", "聊天、行程、清单和照片都在一个房间里看。", "Chat, lịch, danh sách, ảnh trong một phòng.", "Chat, plan, lista y fotos en una sala."],
+    ["모임방 만들기", "Create a group room", "グループを作る", "创建群聊房", "Tạo phòng nhóm", "Crear sala de grupo"],
+    ["방 이름", "Room name", "部屋の名前", "房间名称", "Tên phòng", "Nombre de la sala"],
+    ["방 코드", "Room code", "部屋コード", "房间代码", "Mã phòng", "Código de sala"],
+    ["내 이름", "My name", "私の名前", "我的名字", "Tên tôi", "Mi nombre"],
+    ["초대 링크 복사", "Copy invite link", "招待リンクをコピー", "复制邀请链接", "Sao chép link mời", "Copiar enlace"],
+    ["💬 카톡 공유", "💬 Share", "💬 シェア", "💬 分享", "💬 Chia sẻ", "💬 Compartir"],
+    ["나가기", "Leave", "退出", "退出", "Rời phòng", "Salir"],
+    ["초대받았어요", "You're invited", "招待されました", "收到邀请", "Bạn được mời", "Te invitaron"],
+    ["이 방에 들어가기", "Join this room", "この部屋に入る", "加入这个房间", "Vào phòng này", "Entrar a la sala"],
+    ["내 방 목록", "My rooms", "私の部屋", "我的房间", "Danh sách phòng", "Mis salas"],
+    ["🔄 다른 방 · ＋새 방", "🔄 Other rooms · ＋New", "🔄 他の部屋・＋新規", "🔄 其他房间 · ＋新建", "🔄 Phòng khác · ＋Mới", "🔄 Otras salas · ＋Nueva"],
+    ["🔄 다른 방", "🔄 Other rooms", "🔄 他の部屋", "🔄 其他房间", "🔄 Phòng khác", "🔄 Otras salas"],
+    ["모임방 설정", "Group room settings", "グループ設定", "群聊房设置", "Cài đặt phòng nhóm", "Ajustes de la sala"],
+    ["📸 내 여행 앨범", "📸 My trip album", "📸 私の旅行アルバム", "📸 我的旅行相册", "📸 Album chuyến đi", "📸 Mi álbum de viaje"],
+    ["사진 크게 보기", "View photo", "写真を拡大", "查看大图", "Xem ảnh lớn", "Ver foto"],
+
+    /* ---------- 안내 문구 · 알림 ---------- */
+    ["여행지를 먼저 골라 주세요 ✈️", "Pick a destination first ✈️", "先に旅行先を選んでください ✈️", "请先选一个目的地 ✈️", "Hãy chọn điểm đến trước ✈️", "Primero elige un destino ✈️"],
+    ["내 여행 만들기를 한 번 눌러 주세요 ✨", "Tap Make my trip once ✨", "「私の旅行を作る」を押してください ✨", "请先按一次“生成我的行程” ✨", "Hãy bấm Tạo chuyến của tôi ✨", "Pulsa Crear mi viaje ✨"],
+    ["모임방에서 초대 링크를 복사해 일행에게 보내세요 💌", "Copy the invite link in the group room and send it to your group 💌", "グループで招待リンクをコピーして仲間に送ってください 💌", "在群聊房复制邀请链接发给同伴 💌", "Sao chép link mời trong phòng nhóm gửi cho nhóm 💌", "Copia el enlace de invitación en la sala y mándalo al grupo 💌"],
+    ["모임방 여행을 그대로 불러왔어요 🧭", "Loaded the group trip as it is 🧭", "グループ旅行をそのまま読み込みました 🧭", "已原样载入群聊旅行 🧭", "Đã tải nguyên chuyến đi của nhóm 🧭", "Viaje del grupo cargado tal cual 🧭"],
+    ["이 방은 여행지를 먼저 정해 주세요 ✈️", "Set a destination for this room first ✈️", "この部屋は先に旅行先を決めてください ✈️", "这个房间请先定好目的地 ✈️", "Phòng này cần đặt điểm đến trước ✈️", "Primero define un destino para esta sala ✈️"],
+    ["여행 준비가 다 됐어요! 아래에서 다음 할 일을 골라 보세요 ✨", "Your trip is ready! Pick your next step below ✨", "旅行の準備ができました！下から次の一歩を選んでください ✨", "旅行准备好了！在下面选下一步 ✨", "Chuyến đi đã sẵn sàng! Chọn việc tiếp theo bên dưới ✨", "¡Tu viaje está listo! Elige el siguiente paso abajo ✨"],
+    ["이제 준비물만 챙기면 돼요 🎉", "Now just pack your bag 🎉", "あとは持ち物をそろえるだけ 🎉", "接下来只需收拾行李 🎉", "Giờ chỉ cần xếp đồ 🎉", "Ahora solo haz la maleta 🎉"],
+    ["직접 넣음", "Added by me", "自分で追加", "自己添加", "Tôi tự thêm", "Añadido por mí"],
+    ["함께 가는 사람", "Who's coming", "一緒に行く人", "同行的人", "Người đi cùng", "Quién viene"],
+    ["한 명 줄이기", "One less person", "1人減らす", "减少一人", "Bớt một người", "Una persona menos"],
+    ["한 명 늘리기", "One more person", "1人増やす", "增加一人", "Thêm một người", "Una persona más"],
+    ["✈️ 여행 준비는 이 앱 하나면 돼요. 예약 순서·준비물·여행 안내를 쉽게 알려 줘요.", "✈️ One app is all you need for a trip. Booking steps, packing and on-trip help, explained simply.", "✈️ 旅行の準備はこのアプリだけでOK。予約の順番・持ち物・旅行中の案内をわかりやすく。", "✈️ 旅行准备这一个应用就够了。预订顺序、行李和旅途提示都说得很简单。", "✈️ Một app là đủ cho chuyến đi. Thứ tự đặt chỗ, đồ mang và hướng dẫn khi đi, thật dễ hiểu.", "✈️ Con una app basta para tu viaje. Reservas, equipaje y ayuda en ruta, explicado fácil."],
+
+    /* ---------- 숫자가 들어가는 문장 ({n} 자리에 숫자가 들어간다) ---------- */
+    ["지금 {n}명 기준으로 찾아드려요", "Looking for {n} people now", "{n}名で探しています", "正在按{n}人查找", "Đang tìm cho {n} người", "Buscando para {n} personas"],
+    ["{n}명", "{n} people", "{n}名", "{n}人", "{n} người", "{n} pers."],
+    ["{n}박 {m}일", "{n} nights, {m} days", "{n}泊{m}日", "{m}天{n}晚", "{m} ngày {n} đêm", "{m} días, {n} noches"],
+    ["{a}단계 중 {b}단계 끝났어요", "{b} of {a} steps done", "{a}ステップ中{b}完了", "{a}步中完成{b}步", "{b}/{a} bước đã xong", "{b} de {a} pasos hechos"],
+    ["{n}개를 챙겼어요", "{n} packed", "{n}個そろいました", "已带{n}件", "Đã xếp {n} món", "{n} listos"],
+    ["{n}일차", "Day {n}", "{n}日目", "第{n}天", "Ngày {n}", "Día {n}"]
+  ];
+
+  /* ---------- 사전 만들기 ---------- */
+  var MAP = {};
+  LANGS.forEach(function (l, i) {
+    MAP[l.id] = {};
+  });
+  TBL.forEach(function (row) {
+    var ko = row[0];
+    for (var i = 1; i < LANGS.length; i++) {
+      if (row[i]) MAP[LANGS[i].id][ko] = row[i];
+    }
+  });
+
+  function langObj(id) {
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i].id === id) return LANGS[i];
+    return LANGS[0];
+  }
+  function trim(s) {
+    return String(s == null ? "" : s).replace(/^\s+|\s+$/g, "");
+  }
+  function keepSpace(src, out) {
+    var m = String(src).match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (!m) return out;
+    return m[1] + out + m[3];
+  }
+  function fill(s, vars) {
+    if (!vars) return s;
+    return String(s).replace(/\{(\w+)\}/g, function (m, k) {
+      return vars[k] == null ? m : String(vars[k]);
+    });
+  }
+
+  /* ---------- 언어 정하기 ---------- */
+  function detect() {
+    var saved = "";
+    try {
+      saved = localStorage.getItem(LKEY) || "";
+    } catch (e) {}
+    if (saved && IDS.indexOf(saved) >= 0) return saved;
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+    var l = String(nav).toLowerCase();
+    if (l.indexOf("ko") === 0) return "ko";
+    if (l.indexOf("ja") === 0) return "ja";
+    if (l.indexOf("zh") === 0) return "zh";
+    if (l.indexOf("vi") === 0) return "vi";
+    if (l.indexOf("es") === 0) return "es";
+    return "en";
+  }
+
+  var LANG = detect();
+
+  /* ---------- 번역 ---------- */
+  function t(ko, vars) {
+    var s = fill(ko, vars);
+    if (LANG === "ko") return s;
+    var m = MAP[LANG] || null;
+    if (!m) return s;
+    if (m[ko]) return fill(m[ko], vars);
+    return s;
+  }
+
+  var SRC = new WeakMap(); /* 글자 노드 → 원래 한국어 */
+  var ASRC = new WeakMap(); /* 요소 → 원래 속성값 */
+  var ATTRS = ["placeholder", "aria-label", "title"];
+
+  function trEl(el, map) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.hasAttribute && el.hasAttribute("data-nol10n")) return;
+    var orig = ASRC.get(el);
+    if (!orig) {
+      orig = {};
+      ASRC.set(el, orig);
+    }
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i];
+      if (!el.hasAttribute(a)) continue;
+      if (orig[a] == null) orig[a] = el.getAttribute(a);
+      var src = orig[a];
+      var out = LANG === "ko" ? src : (map && map[trim(src)]) || src;
+      if (out !== el.getAttribute(a)) el.setAttribute(a, out);
+    }
+  }
+
+  function apply(root) {
+    root = root || document.body;
+    if (!root) return;
+    var map = LANG === "ko" ? null : MAP[LANG] || null;
+
+    if (root.nodeType === 1) trEl(root, map);
+    var els = root.querySelectorAll ? root.querySelectorAll("*") : [];
+    for (var i = 0; i < els.length; i++) trEl(els[i], map);
+
+    var doc = root.nodeType === 9 ? root : root.ownerDocument || document;
+    if (!doc.createTreeWalker) return;
+    var tw = doc.createTreeWalker(
+      root,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode: function (n) {
+          var p = n.parentNode;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          var tag = p.nodeName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (p.closest && p.closest("[data-nol10n]")) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      },
+      false
+    );
+    var node;
+    while ((node = tw.nextNode())) {
+      var cur = node.nodeValue;
+      if (cur == null) continue;
+      var src2 = SRC.get(node);
+      if (src2 == null) {
+        src2 = cur;
+        SRC.set(node, src2);
+      }
+      var key = trim(src2);
+      var next = src2;
+      if (LANG !== "ko" && key && map && map[key]) next = keepSpace(src2, map[key]);
+      if (next !== cur) node.nodeValue = next;
+    }
+  }
+
+  /* ---------- 언어 바꾸기 ---------- */
+  var onChange = null;
+  function setLang(id, silent) {
+    if (IDS.indexOf(id) < 0) return;
+    LANG = id;
+    try {
+      localStorage.setItem(LKEY, id);
+    } catch (e) {}
+    document.documentElement.lang = id;
+    syncBtn();
+    apply(document);
+    if (onChange && !silent) {
+      try {
+        onChange(id);
+      } catch (e) {}
+    }
+    apply(document);
+  }
+
+  /* ---------- 헤더 버튼 · 선택창 ---------- */
+  function syncBtn() {
+    var now = document.getElementById("langNow");
+    if (now) now.textContent = langObj(LANG).name;
+    var b = document.getElementById("langBtn");
+    if (b) b.setAttribute("aria-label", t("언어 선택") + " · " + langObj(LANG).name);
+  }
+
+  var modal = null;
+  function buildModal() {
+    if (modal) return modal;
+    var d = document.createElement("div");
+    d.className = "lang-modal";
+    d.id = "langModal";
+    d.hidden = true;
+    var rows = LANGS.map(function (l) {
+      return (
+        '<button class="lang-opt' + (l.id === LANG ? " is-on" : "") + '" type="button" data-lang="' + l.id + '" role="option" aria-selected="' + (l.id === LANG) + '">' +
+        '<span class="lang-cc" aria-hidden="true">' + l.cc + "</span>" +
+        '<b>' + l.name + "</b><small>" + l.sub + "</small>" +
+        '<i class="lang-tick" aria-hidden="true">✓</i>' +
+        "</button>"
+      );
+    }).join("");
+    d.innerHTML =
+      '<div class="lang-bg" data-lang-close></div>' +
+      '<div class="lang-card" role="dialog" aria-modal="true" aria-labelledby="langTitle">' +
+      '<h2 id="langTitle">언어 선택</h2>' +
+      '<p class="lang-lead">Choose your language · 言語 · 语言 · Ngôn ngữ · Idioma</p>' +
+      '<div class="lang-list" role="listbox" data-nol10n aria-label="Language">' + rows + "</div>" +
+      '<button class="lang-done" type="button" data-lang-close>닫기</button>' +
+      "</div>";
+    document.body.appendChild(d);
+    modal = d;
+    d.addEventListener("click", function (e) {
+      var opt = e.target.closest("[data-lang]");
+      if (opt) {
+        setLang(opt.dataset.lang);
+        closeModal();
+        return;
+      }
+      if (e.target.closest("[data-lang-close]")) closeModal();
+    });
+    return d;
+  }
+  function openModal() {
+    var d = buildModal();
+    var list = d.querySelector(".lang-list");
+    if (list) {
+      Array.prototype.slice.call(list.querySelectorAll(".lang-opt")).forEach(function (b) {
+        var on = b.dataset.lang === LANG;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", on);
+      });
+    }
+    d.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal() {
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function init() {
+    document.documentElement.lang = LANG;
+    // 처음 방문했을 때 고른 언어를 기억해 둔다 (다음부터는 이 언어로 시작)
+    try {
+      if (!localStorage.getItem(LKEY)) localStorage.setItem(LKEY, LANG);
+    } catch (e) {}
+    syncBtn();
+    var b = document.getElementById("langBtn");
+    if (b) {
+      b.addEventListener("click", function () {
+        if (modal && !modal.hidden) closeModal();
+        else openModal();
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal && !modal.hidden) closeModal();
+    });
+    apply(document);
+    if (document.body && window.MutationObserver) {
+      var pending = false;
+      var mo = new MutationObserver(function () {
+        if (pending) return;
+        pending = true;
+        setTimeout(function () {
+          pending = false;
+          if (LANG === "ko") return;
+          apply(document.body);
+        }, 40);
+      });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  window.BKI18N = {
+    get lang() {
+      return LANG;
+    },
+    get locale() {
+      return langObj(LANG).loc;
+    },
+    langs: LANGS,
+    t: t,
+    apply: apply,
+    setLang: setLang,
+    open: openModal,
+    close: closeModal,
+    set onChange(fn) {
+      onChange = fn;
+    },
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
