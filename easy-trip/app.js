@@ -2688,6 +2688,9 @@
     남원: { img: "assets/places/namwon.jpg", credit: "The original uploader was Shamus7792003 at Engli" },
     군산: { img: "assets/places/gunsan.jpg", credit: "Dquai / CC BY-SA 4.0" },
     익산: { img: "assets/places/iksan.jpg", credit: "Republic of Korea from Seoul, Republic of Korea " },
+    제주도: { img: "assets/places/jeju.jpg", credit: "Basile Morin / CC BY-SA 4.0" },
+    제주: { img: "assets/places/jeju.jpg", credit: "Basile Morin / CC BY-SA 4.0" },
+    태안: { img: "assets/places/taian.jpg", credit: "Sonmunsu(손문수) / CC BY-SA 4.0" },
   };
   // 사진이 있는 곳만 PLACES에 붙인다 (없으면 카드에 사진 없이 글만 나온다)
   Object.keys(PHOTO).forEach(function (k) {
@@ -2737,9 +2740,9 @@
      ====================================================================== */
   // PLACES에 없는 곳의 좌표·대표 명소 (지도에서 눈으로 확인한 시청·대표 명소 기준)
   const SPOT_EXTRA = {
-    제주: { reg: "jeju", la: 33.4996, ln: 126.5312, spot: "성산일출봉", why: "동쪽 끝에서 해돋이를 보고, 서쪽 협재 바다까지 하루에 돌 수 있어요.", food: "흑돼지·고기국수", fq: "제주 흑돼지 맛집" },
-    제주도: { reg: "jeju", la: 33.4996, ln: 126.5312, spot: "성산일출봉", why: "동쪽 끝에서 해돋이를 보고, 서쪽 협재 바다까지 하루에 돌 수 있어요.", food: "흑돼지·고기국수", fq: "제주 흑돼지 맛집" },
-    태안: { reg: "chung", la: 36.7456, ln: 126.2979, spot: "안면도 꽃지해변", why: "서해 바다와 모래사장이 길게 이어져요. 해질 무렵이 제일 예뻐요.", food: "간월도 낙지·꽃게", fq: "태안 꽃게 맛집" },
+    제주: { reg: "jeju", la: 33.4996, ln: 126.5312, spot: "성산일출봉", why: "성산일출봉에 오르면 마을과 바다가 한눈에 보여요. 해돋이 보러 아침 일찍 가요.", food: "흑돼지·고기국수", fq: "제주 흑돼지 맛집" },
+    제주도: { reg: "jeju", la: 33.4996, ln: 126.5312, spot: "성산일출봉", why: "성산일출봉에 오르면 마을과 바다가 한눈에 보여요. 해돋이 보러 아침 일찍 가요.", food: "흑돼지·고기국수", fq: "제주 흑돼지 맛집" },
+    태안: { reg: "chung", la: 36.7456, ln: 126.2979, spot: "몽산포 해수욕장", why: "모래가 고르고 물이 얕아요. 해 질 때 하늘이 길게 물들어요.", food: "간월도 낙지·꽃게", fq: "태안 꽃게 맛집" },
     보령: { reg: "chung", la: 36.3334, ln: 126.6129, spot: "대천해수욕장", why: "넓은 백사장과 머드 체험이 유명해요. 여름에 사람이 많아요.", food: "대천항 꽃게·조개구이", fq: "보령 대천항 맛집" },
     오키나와: { abroad: true, country: "일본", la: 26.2124, ln: 127.6809, spot: "츄라우미 수족관", why: "바다를 크게 틔운 수족관이에요. 하루를 잡아두면 좋아요.", food: "오키나와 소바·타코라이스", fq: "오키나와 맛집" },
     도쿄: { abroad: true, country: "일본", la: 35.6762, ln: 139.6503, spot: "아사쿠사 센소지", why: "큰 등이 서 있는 옛 절이에요. 아침에 가면 한적해요.", food: "스시·라멘", fq: "도쿄 맛집" },
