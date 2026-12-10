@@ -1898,6 +1898,7 @@
       S.date = e.target.value;
       save();
       renderPlanState();
+      renderAfterTripChange();
     }
   });
 
