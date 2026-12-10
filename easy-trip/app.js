@@ -1022,13 +1022,19 @@
       b.setAttribute("aria-pressed", on);
     });
     $$("#nightsRow .chip").forEach((b) => {
-      b.classList.toggle("is-on", Number(b.dataset.val) === S.nights);
+      const on = Number(b.dataset.val) === S.nights;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on);
     });
     $$("#peopleRow .chip").forEach((b) => {
-      b.classList.toggle("is-on", b.dataset.val === S.people);
+      const on = b.dataset.val === S.people;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on);
     });
     $$("#styleRow .chip").forEach((b) => {
-      b.classList.toggle("is-on", b.dataset.val === S.style);
+      const on = b.dataset.val === S.style;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on);
     });
     const dIn = $("#dateIn");
     if (dIn && dIn.value !== S.date) dIn.value = S.date || "";
@@ -1276,8 +1282,8 @@
       Object.keys(CUR)
         .map(
           (k) =>
-            '<button class="chip' + (k === code ? " is-on" : "") + '" type="button" data-act="cur" data-val="' + k + '">' +
-            CUR[k].unit + " " + CUR[k].name + "</button>"
+            '<button class="chip' + (k === code ? " is-on" : "") + '" type="button" data-act="cur" data-val="' + k +
+            '" aria-pressed="' + (k === code) + '">' + CUR[k].unit + " " + CUR[k].name + "</button>"
         )
         .join("") +
       "</div>" +
