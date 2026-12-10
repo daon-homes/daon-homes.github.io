@@ -1,5 +1,5 @@
 /* ==========================================================================
-   이지트립 easy trip — 1차 웹 시안
+   BK TRAVEL (Bonggang · Easy Trip) — 1차 웹 시안
    데이터 + 화면 + 저장(localStorage)
    ========================================================================== */
 (function () {
@@ -977,6 +977,58 @@
     overseas: ["오키나와", "도쿄", "다낭", "방콕"],
   };
 
+  /* ---------------------------------------------- 국내 지명 판별(해외 탭 차단용) */
+  // 해외 탭에서 국내 여행지를 넣으면 탭이 섞여서 헷갈리니, 국내 지명은 '국내' 탭에서만 받는다.
+  const DOMESTIC_NAMES = [
+    "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+    "제주", "제주도", "서귀포", "성산", "애월", "중문",
+    "여수", "순천", "광양", "목포", "담양", "강진", "완도", "해남", "나주", "영암", "장흥", "보성", "고흥", "곡성", "구례", "화순", "영광", "함평", "장성", "무안", "신안", "진도", "영암군",
+    "강릉", "속초", "양양", "평창", "춘천", "원주", "정선", "영월", "동해", "삼척", "태백", "홍천", "인제", "화천", "양구", "철원", "고성", "울릉도", "독도",
+    "경주", "포항", "안동", "경산", "김천", "구미", "영주", "영덕", "울진", "봉화", "청송", "영양", "예천", "문경", "상주", "성주", "고령", "칠곡", "군위", "의성",
+    "거제", "통영", "남해", "진주", "사천", "하동", "김해", "밀양", "양산", "의령", "함안", "창녕", "고성군", "거창", "함양", "산청", "합천",
+    "전주", "군산", "남원", "익산", "정읍", "김제", "완주", "진안", "무주", "장수", "임실", "순창", "고창", "부안",
+    "태안", "보령", "공주", "부여", "서산", "당진", "아산", "천안", "논산", "계룡", "금산", "홍성", "예산", "청양", "서천", "충주", "제천", "단양", "청주", "음성", "진천", "옥천", "영동", "괴산", "증평",
+    "수원", "가평", "파주", "강화", "포천", "양평", "여주", "이천", "광주시", "용인", "안성", "평택", "화성", "오산", "남양주", "구리", "하남", "김포", "부천", "안양", "과천", "의왕", "군포", "시흥", "안산", "광명", "동두천", "연천", "양주", "고양", "성남", "의정부", "남이섬", "대부도", "을왕리", "송도",
+    "울릉", "추자도", "우도", "마라도", "거문도", "백령도", "연평도",
+  ];
+  const DOM_SET = DOMESTIC_NAMES.reduce((m, n) => (m[n] = 1, m), {});
+  const DOM_SUFFIX = /(시|군|구|도|읍|면)$/;
+  const HANGUL_ONLY = /^[가-힣\s]+$/;
+
+  function isDomesticName(raw) {
+    const name = String(raw || "").replace(/\s+/g, "");
+    if (!name) return false;
+    if (DOM_SET[name]) return true;
+    // '서울특별시', '제주도', '경주시'처럼 뒤에 행정 구역 말이 붙은 경우
+    for (let i = 0; i < DOMESTIC_NAMES.length; i++) {
+      const d = DOMESTIC_NAMES[i];
+      if (name === d) return true;
+      if (name.indexOf(d) === 0 && /^(특별시|광역시|특별자치시|특별자치도|시|군|구|도)$/.test(name.slice(d.length))) return true;
+      if (d.indexOf(name) === 0 && name.length >= 2) return true;
+    }
+    // 한글 이름이 '시·군·구·도'로 끝나면 국내 지명으로 본다 (예: 나주시, 완도군)
+    if (HANGUL_ONLY.test(name) && name.length <= 6 && DOM_SUFFIX.test(name)) return true;
+    return false;
+  }
+
+  function customBuckets() {
+    if (!S.customDests || typeof S.customDests !== "object") S.customDests = { domestic: [], overseas: [] };
+    if (!Array.isArray(S.customDests.domestic)) S.customDests.domestic = [];
+    if (!Array.isArray(S.customDests.overseas)) S.customDests.overseas = [];
+    return S.customDests;
+  }
+
+  function customList(region) {
+    return customBuckets()[region === "overseas" ? "overseas" : "domestic"];
+  }
+
+  function addCustomName(name, region) {
+    const list = customList(region);
+    if (DEST[name]) return;          // 기본 여행지는 목록에 또 넣지 않는다
+    if (list.indexOf(name) >= 0) return;
+    list.push(name);
+  }
+
   /* --------------------------------------------------- 직접 입력 여행지 */
   function genericTrip(name, region) {
     const dom = region !== "overseas";
@@ -1088,7 +1140,8 @@
   const DEFAULT = {
     region: "domestic",
     dest: "",
-    custom: [],
+    // 직접 추가한 여행지: 국내/해외를 따로 보관한다(해외 탭에 국내 지명이 섞이지 않게)
+    customDests: { domestic: [], overseas: [] },
     nights: 1,
     date: "",
     people: "2명",
@@ -1118,15 +1171,37 @@
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (!raw) return Object.assign({}, DEFAULT, { packExtra: { domestic: [], overseas: [] }, seen: {} });
+      if (!raw) return Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, packExtra: { domestic: [], overseas: [] }, seen: {} });
       const o = JSON.parse(raw);
-      return Object.assign({}, DEFAULT, o, {
+      // 예전 버전은 국내/해외 구분 없이 custom 배열 하나에 담았다 → 국내/해외로 나눠 옮긴다
+      const buckets = { domestic: [], overseas: [] };
+      const oldBuckets = o.customDests && typeof o.customDests === "object" ? o.customDests : null;
+      if (oldBuckets) {
+        (Array.isArray(oldBuckets.domestic) ? oldBuckets.domestic : []).forEach((n) => {
+          if (n && buckets.domestic.indexOf(n) < 0) buckets.domestic.push(n);
+        });
+        (Array.isArray(oldBuckets.overseas) ? oldBuckets.overseas : []).forEach((n) => {
+          if (n && buckets.overseas.indexOf(n) < 0) buckets.overseas.push(n);
+        });
+      }
+      if (Array.isArray(o.custom)) {
+        o.custom.forEach((n) => {
+          if (!n) return;
+          const known = DEST[n];
+          const to = known ? known.region : isDomesticName(n) ? "domestic" : "overseas";
+          if (buckets[to].indexOf(n) < 0) buckets[to].push(n);
+        });
+      }
+      delete o.custom;
+      const merged = Object.assign({}, DEFAULT, o, {
+        customDests: buckets,
         packExtra: Object.assign({ domestic: [], overseas: [] }, o.packExtra || {}),
         seen: o.seen || {},
         passport: Object.assign({}, PP_EMPTY, o.passport || {}),
       });
+      return merged;
     } catch (e) {
-      return Object.assign({}, DEFAULT, { packExtra: { domestic: [], overseas: [] }, seen: {} });
+      return Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, packExtra: { domestic: [], overseas: [] }, seen: {} });
     }
   }
 
@@ -1621,12 +1696,16 @@
     const grid = $("#destGrid");
     if (!grid) return;
     const list = REGION_DESTS[S.region].slice();
-    (S.custom || []).filter((n) => {
-      const t = DEST[n];
-      return t ? t.region === S.region : true;
-    }).forEach((n) => {
+    // 이 탭(국내/해외)에서 직접 넣은 여행지만 보여 준다
+    customList(S.region).forEach((n) => {
       if (list.indexOf(n) < 0) list.push(n);
     });
+    const inp = $("#customDest");
+    if (inp) {
+      inp.placeholder = S.region === "overseas"
+        ? "다른 해외 도시를 직접 적어도 돼요 (예: 발리, 파리)"
+        : "다른 곳을 직접 적어도 돼요 (예: 경주)";
+    }
     grid.innerHTML = list
       .map((name) => {
         const t = DEST[name];
@@ -2471,7 +2550,11 @@
     const typed = ($("#customDest") && $("#customDest").value || "").trim();
     if (typed && !S.dest) {
       const name = typed.slice(0, 20);
-      if (!DEST[name] && (S.custom || []).indexOf(name) < 0) S.custom = (S.custom || []).concat([name]);
+      if (S.region === "overseas" && isDomesticName(name)) {
+        toast("국내 여행지는 위 '국내' 버튼을 누르고 넣어 주세요!");
+        return;
+      }
+      addCustomName(name, S.region);
       S.dest = name;
       if ($("#customDest")) $("#customDest").value = "";
     }
@@ -3510,7 +3593,7 @@
       if (S.dest) {
         const known = DEST[S.dest];
         if (known && known.region !== S.region) S.dest = "";
-        else if (!known && (S.custom || []).indexOf(S.dest) < 0) S.dest = "";
+        else if (!known && customList(S.region).indexOf(S.dest) < 0) S.dest = "";
       }
       save();
       renderDests();
@@ -3765,9 +3848,12 @@
       return;
     }
     const name = v.slice(0, 20);
-    if (!DEST[name] && (S.custom || []).indexOf(name) < 0) {
-      S.custom = (S.custom || []).concat([name]);
+    if (S.region === "overseas" && isDomesticName(name)) {
+      toast("국내 여행지는 위 '국내' 버튼을 누르고 넣어 주세요!");
+      if (inp) inp.select();
+      return;
     }
+    addCustomName(name, S.region);
     S.dest = name;
     convCur = "";
     save();

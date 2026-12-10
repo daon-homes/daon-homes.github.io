@@ -154,6 +154,12 @@ img, svg {
   box-shadow: 0 8px 16px -10px rgba(27, 127, 199, 0.9);
 }
 
+img.brand-mark {
+  object-fit: cover;
+  background: #35b9f2;
+  box-shadow: 0 6px 14px -8px rgba(20, 120, 150, 0.75);
+}
+
 .brand-name {
   display: block;
   font-size: 16px;
