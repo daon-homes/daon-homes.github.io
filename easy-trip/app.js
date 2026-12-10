@@ -1892,12 +1892,19 @@
   }
 
   /* --------------------------------------------------------- 진행률 */
-  // 자차로 가면 '교통·렌터카' 카드는 감춘다 (국내 여행에서만)
+  // 국내 여행에서 예약할 것이 없는 카드는 감춘다
+  //  · 자차: 기름값·통행료만 내고 미리 예약할 곳이 없어요. 길안내는 '여행중' 탭에 있어요.
+  //    (제주도는 차를 배에 실어야 해서 배 예약 카드는 남겨 둡니다)
+  //  · 당일치기: 잠을 안 자니 숙소도 예약할 게 없어요.
   function visibleSteps(t) {
-    const hideCar = t.region === "domestic" && S.mode === "car";
+    const dom = t.region === "domestic";
+    const myCar = dom && (S.mode || "car") === "car";
+    const dayTrip = dom && S.nights === 0;
     const out = [];
     t.steps.forEach((s, i) => {
-      if (hideCar && s.mode && !s.air) return;
+      if (myCar && i === 0 && S.dest !== "제주도") return; // 가는 길은 '여행중' 탭에서 봐요
+      if (myCar && s.mode && !s.air) return; // 교통·렌터카 카드
+      if (dayTrip && s.L === "숙소") return; // 당일치기는 잘 곳이 없어요
       out.push({ s: s, i: i });
     });
     return out;
@@ -2335,7 +2342,7 @@
     if (!S.generated || !S.dest) {
       box.innerHTML =
         roomPickCardHTML() +
-        ppHTML() +
+        (S.region === "overseas" ? ppHTML() : "") +
         emptyHTML("book", "🎫", "아직 여행이 없어요", "여행을 만들면 예약 순서를 알려드려요.");
       return;
     }
@@ -2346,7 +2353,13 @@
     const pct = Math.round((done / total) * 100);
     const steps = shown.map((it, n) => stepHTML(t, it.s, it.i, n + 1)).join("");
 
-    const costItems = shown
+    // 카드를 감춰도 실제로 내는 돈(자차 기름값·통행료)은 경비 목록에 남겨 둡니다
+    const costList = shown.slice();
+    if (t.region === "domestic" && (S.mode || "car") === "car" && !shown.some((it) => it.i === 0)) {
+      costList.unshift({ s: t.steps[0], i: 0 });
+    }
+
+    const costItems = costList
       .map((it) => {
         const s = it.s;
         const i = it.i;
@@ -2363,7 +2376,7 @@
 
     box.innerHTML =
       summaryHTML(t) +
-      ppHTML() +
+      (t.region === "overseas" ? ppHTML() : "") +
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>예약 진행률</h3><span class="pct">' + pct + "%</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
@@ -3628,7 +3641,7 @@
   function transportLabel() {
     const m = S.mode || "car";
     if (m === "plane") return "항공권";
-    if (m === "car") return "자차 · 길안내";
+    if (m === "car") return S.dest === "제주도" ? "배 · 차량 선적" : "자차 · 길안내";
     if (m === "bus") return "고속 · 시외버스";
     return "기차 (코레일 · SRT)";
   }
