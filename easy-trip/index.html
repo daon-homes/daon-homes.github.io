@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=35" />
+<link rel="stylesheet" href="style.css?v=37" />
 </head>
 <body>
 
@@ -168,6 +168,7 @@
       <div class="cta-wrap">
         <button class="cta" type="button" id="makeBtn">✈️ 쉬운 여행 코스 만들기</button>
         <p class="cta-note">한 번만 누르면 <b>예약 순서 · 준비물 · 여행 중 안내</b>가<br />한꺼번에 만들어져요.</p>
+        <button class="cta-cancel" type="button" id="planReset" data-act="reset" hidden>↺ 여행 계획 취소하고 처음부터 다시 고르기</button>
       </div>
 
       <footer class="foot">
@@ -223,6 +224,22 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 여행 계획 취소 확인 창 -->
+<div class="cx-modal" id="resetModal" hidden>
+  <div class="cx-bg" data-act="resetClose"></div>
+  <div class="cx-card" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="cx-ico" aria-hidden="true">🧳</div>
+    <h2 id="resetTitle">여행 계획을 취소할까요?</h2>
+    <p>지금 짠 여행 계획을 취소하고 처음부터 다시 고를까요?<br />
+      여행지·날짜·인원·스타일과 <b>예약·준비물 체크</b>가 지워져요.<br />
+      <b>모임방 대화·사진</b>과 <b>내 여권 정보</b>는 그대로 남아요.</p>
+    <div class="cx-btns">
+      <button class="cx-btn ghost" type="button" data-act="resetClose">그만두기</button>
+      <button class="cx-btn danger" type="button" id="resetOk" data-act="resetDo">계획 취소하기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 모임방 · 방 설정 창 -->
 <div class="rm-modal" id="rmModal" hidden>
   <div class="rm-modal-bg" data-act="rmModalClose"></div>
@@ -246,7 +263,7 @@
   </div>
 </div>
 
-<script src="app.js?v=33"></script>
-<script src="room.js?v=38"></script>
+<script src="app.js?v=35"></script>
+<script src="room.js?v=39"></script>
 </body>
 </html>

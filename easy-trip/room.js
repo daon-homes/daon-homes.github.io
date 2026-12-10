@@ -825,11 +825,13 @@
     return (
       '<div class="card" id="rmSecPh">' +
       '<div class="block-head"><span class="step-no">4</span><div><h2>📸 단체 앨범</h2>' +
-      "<p>사진을 올리면 다 같이 봐요</p></div></div>" +
+      "<p>사진을 올리면 다 같이 봐요 · 시간·장소도 같이 남겨요</p></div></div>" +
       '<input class="rm-in rm-memo-in" id="rmPhMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
+      '<input class="rm-in rm-place-in" id="rmPhPlace" maxlength="40" placeholder="장소 (선택) 예: 츄라우미 수족관" />' +
+      '<label class="rm-geo"><input type="checkbox" id="rmPhGeo" /> 📍 현재 위치도 같이 남기기</label>' +
       '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
       '<input type="file" id="rmPhFile" accept="image/*" multiple /></label>' +
-      '<p class="rm-hint">사진은 폰에서 1080px로 줄여 올려요. 한 번에 여러 장 골라도 돼요.</p>' +
+      '<p class="rm-hint">사진은 폰에서 1080px로 줄여 올려요. 사진에 찍은 시간·위치가 들어 있으면 그대로 남겨 두었다가, 나중에 지도에서 다시 찾을 수 있게 해 둘게요.</p>' +
       (list.length ? '<div class="rm-grid">' + cells + "</div>" : '<p class="rm-empty">아직 사진이 없어요. 첫 사진을 올려 보세요 📷</p>') +
       "</div>"
     );
@@ -977,7 +979,7 @@
     var box = $("#roomBody");
     if (!box || !box.contains(a)) return false;
     // 값만 살려서 다시 그리는 칸들은 기다리지 않는다
-    if (a.id === "rmChatIn" || a.id === "rmPhMemo") return false;
+    if (a.id === "rmChatIn" || a.id === "rmPhMemo" || a.id === "rmPhPlace") return false;
     return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   }
 
@@ -1394,26 +1396,206 @@
       });
   }
 
+  /* ------------------------------------------------ 사진에 담긴 시간·위치 */
+  // 사진(JPEG)에 저장된 촬영일시·GPS를 읽는다 (라이브러리 없이 EXIF만 가볍게)
+  function exifInfo(file) {
+    return new Promise(function (res) {
+      var out = { takenAt: 0, lat: null, lng: null };
+      var isJpg = /^image\/jpe?g$/i.test(file.type || "") || /\.jpe?g$/i.test(file.name || "");
+      if (!isJpg) return res(out);
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          out = parseExif(new DataView(fr.result));
+        } catch (e) {}
+        res(out);
+      };
+      fr.onerror = function () {
+        res(out);
+      };
+      try {
+        fr.readAsArrayBuffer(file.slice(0, 256 * 1024));
+      } catch (e) {
+        res(out);
+      }
+    });
+  }
+
+  function parseExif(dv) {
+    var out = { takenAt: 0, lat: null, lng: null };
+    try {
+      if (!dv || dv.byteLength < 12 || dv.getUint16(0, false) !== 0xffd8) return out;
+      var off = 2;
+      var app1 = -1;
+      while (off + 4 <= dv.byteLength) {
+        if (dv.getUint8(off) !== 0xff) {
+          off++;
+          continue;
+        }
+        var mk = dv.getUint8(off + 1);
+        if (mk === 0xda || mk === 0xd9) break;
+        if (mk === 0xd8 || mk === 0x01 || (mk >= 0xd0 && mk <= 0xd7)) {
+          off += 2;
+          continue;
+        }
+        var size = dv.getUint16(off + 2, false);
+        if (size < 2) break;
+        if (mk === 0xe1 && dv.getUint8(off + 4) === 0x45 && dv.getUint8(off + 5) === 0x78 && dv.getUint8(off + 6) === 0x69 && dv.getUint8(off + 7) === 0x66) {
+          app1 = off + 10; // "Exif\0\0" 다음부터 TIFF 헤더
+          break;
+        }
+        off += 2 + size;
+      }
+      if (app1 < 0) return out;
+      var le = dv.getUint16(app1, false) === 0x4949;
+      if (!le && dv.getUint16(app1, false) !== 0x4d4d) return out;
+      if (dv.getUint16(app1 + 2, le) !== 0x002a) return out;
+      var u16 = function (p) {
+        return dv.getUint16(p, le);
+      };
+      var u32 = function (p) {
+        return dv.getUint32(p, le);
+      };
+      var rat = function (p) {
+        var d = dv.getUint32(p + 4, le);
+        return dv.getUint32(p, le) / (d || 1);
+      };
+      var walk = function (start, cb) {
+        if (start + 2 > dv.byteLength) return;
+        var n = u16(start);
+        for (var i = 0; i < n; i++) {
+          var e = start + 2 + i * 12;
+          if (e + 12 > dv.byteLength) break;
+          cb(u16(e), u16(e + 2), u32(e + 4), u32(e + 8), e + 8);
+        }
+      };
+      var ifd0 = app1 + u32(app1 + 4);
+      var exifOff = 0;
+      var gpsOff = 0;
+      walk(ifd0, function (tag, type, cnt, val) {
+        if (tag === 0x8769) exifOff = app1 + val;
+        else if (tag === 0x8825) gpsOff = app1 + val;
+      });
+      if (exifOff) {
+        walk(exifOff, function (tag, type, cnt, val, valPos) {
+          if (tag !== 0x9003) return; // DateTimeOriginal
+          var p = cnt > 4 ? app1 + val : valPos;
+          var s = "";
+          for (var i = 0; i < cnt && p + i < dv.byteLength; i++) {
+            var c = dv.getUint8(p + i);
+            if (!c) break;
+            s += String.fromCharCode(c);
+          }
+          var m = /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(s.trim());
+          if (m) {
+            var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+            if (!isNaN(d.getTime())) out.takenAt = d.getTime();
+          }
+        });
+      }
+      if (gpsOff) {
+        var latRef = "";
+        var lngRef = "";
+        var lat = null;
+        var lng = null;
+        walk(gpsOff, function (tag, type, cnt, val, valPos) {
+          var wide = cnt * (type === 5 ? 8 : type === 3 ? 2 : type === 4 ? 4 : 1) > 4;
+          var p = wide ? app1 + val : valPos;
+          if (tag === 1) latRef = String.fromCharCode(dv.getUint8(p));
+          else if (tag === 3) lngRef = String.fromCharCode(dv.getUint8(p));
+          else if (tag === 2 && cnt >= 3) lat = rat(p) + rat(p + 8) / 60 + rat(p + 16) / 3600;
+          else if (tag === 4 && cnt >= 3) lng = rat(p) + rat(p + 8) / 60 + rat(p + 16) / 3600;
+        });
+        if (lat != null && lng != null && isFinite(lat) && isFinite(lng) && (lat || lng)) {
+          out.lat = latRef === "S" ? -lat : lat;
+          out.lng = lngRef === "W" ? -lng : lng;
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  // 사진에 위치가 없을 때만 현재 위치를 쓴다 (6초 안에 안 오면 그냥 넘어감)
+  function currentPosition() {
+    return new Promise(function (res) {
+      if (!navigator.geolocation) return res(null);
+      var done = false;
+      var t = setTimeout(function () {
+        if (!done) {
+          done = true;
+          res(null);
+        }
+      }, 6000);
+      try {
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            if (done) return;
+            done = true;
+            clearTimeout(t);
+            res({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          },
+          function () {
+            if (done) return;
+            done = true;
+            clearTimeout(t);
+            res(null);
+          },
+          { enableHighAccuracy: false, timeout: 5500, maximumAge: 60000 }
+        );
+      } catch (e) {
+        clearTimeout(t);
+        res(null);
+      }
+    });
+  }
+
   function onFiles(files) {
     var R = room();
     if (!R) return;
     var arr = Array.prototype.slice.call(files || []).slice(0, 12);
     if (!arr.length) return;
     var memo = (($("#rmPhMemo") || {}).value || "").trim().slice(0, 60);
+    var place = (($("#rmPhPlace") || {}).value || "").trim().slice(0, 40);
+    var wantGeo = !!(($("#rmPhGeo") || {}).checked);
     toast("사진을 줄이는 중이에요…");
-    var chain = Promise.resolve();
+    var geoFix = null;
+    var chain = wantGeo ? currentPosition().then(function (g) {
+      geoFix = g;
+    }) : Promise.resolve();
     var added = 0;
     arr.forEach(function (f) {
       chain = chain.then(function () {
         if (!/^image\//.test(f.type || "") && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name || "")) return null;
-        return shrinkImage(f).then(function (dataUrl) {
+        return Promise.all([shrinkImage(f), exifInfo(f)]).then(function (got) {
+          var dataUrl = got[0];
+          var ex = got[1] || {};
           if (!dataUrl) {
             toast("이 사진은 열 수 없어요: " + (f.name || "사진"));
             return null;
           }
           var id = uid("p");
           return PhotoStore.put(id, dataUrl).then(function () {
-            var rec = { id: id, cid: clientId(), nick: myNick(R) || "이름 없음", memo: memo, at: now(), updated: now(), url: "" };
+            var rec = {
+              id: id,
+              cid: clientId(),
+              nick: myNick(R) || "이름 없음",
+              memo: memo,
+              place: place,
+              at: now(),
+              takenAt: ex.takenAt || 0,
+              updated: now(),
+              url: "",
+            };
+            // 위치: 사진에 찍힌 GPS → 없으면 켰을 때만 현재 위치
+            if (ex.lat != null && ex.lng != null) {
+              rec.lat = ex.lat;
+              rec.lng = ex.lng;
+              rec.geoSrc = "photo";
+            } else if (geoFix && typeof geoFix.lat === "number") {
+              rec.lat = geoFix.lat;
+              rec.lng = geoFix.lng;
+              rec.geoSrc = "now";
+            }
             R.photos = R.photos || [];
             R.photos.push(rec);
             added++;
@@ -1430,6 +1612,10 @@
     chain.then(function () {
       var mi = $("#rmPhMemo");
       if (mi) mi.value = "";
+      var pi = $("#rmPhPlace");
+      if (pi) pi.value = "";
+      var gi = $("#rmPhGeo");
+      if (gi) gi.checked = false;
       var fi = $("#rmPhFile");
       if (fi) fi.value = "";
       if (added) {
@@ -1441,20 +1627,63 @@
   }
 
   /* --------------------------------------------------------- 사진 크게 보기 */
+  function fmtStamp(ms) {
+    var d = new Date(ms || now());
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + fmtTime(ms || now());
+  }
+
+  function hasXY(p) {
+    return typeof p.lat === "number" && typeof p.lng === "number" && isFinite(p.lat) && isFinite(p.lng);
+  }
+
+  function mapBtnsHTML(p) {
+    var place = String(p.place || "").trim();
+    var xy = hasXY(p);
+    var coord = xy ? p.lat.toFixed(6) + "," + p.lng.toFixed(6) : "";
+    var out = "";
+    if (xy || place) {
+      out +=
+        '<div class="rm-lb-map">' +
+        '<a class="rm-btn sky" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' +
+        encodeURIComponent(xy ? coord : place) + '">🗺️ 구글 지도</a>' +
+        '<a class="rm-btn mint" target="_blank" rel="noopener noreferrer" href="https://map.naver.com/p/search/' +
+        encodeURIComponent(place || coord) + '">🗺️ 네이버 지도</a>' +
+        "</div>";
+    }
+    out += xy
+      ? '<p class="rm-lb-geo">📍 남긴 위치 ' + esc(coord) + (p.geoSrc === "photo" ? " (사진에 찍힌 곳)" : p.geoSrc === "now" ? " (올릴 때 위치)" : "") + "</p>"
+      : '<p class="rm-lb-geo is-off">📍 저장된 위치 좌표는 없어요' + (place ? " — 장소 이름으로 지도를 열어요" : "") + "</p>";
+    return out;
+  }
+
   function lbSaveMemo() {
-    var el = $("#rmLbMemo");
-    if (!el || !lbId) return;
     var R = room();
-    if (!R) return;
+    if (!R || !lbId) return;
     var p = (R.photos || []).filter(function (x) {
       return x.id === lbId;
     })[0];
     if (!p) return;
-    var v = (el.value || "").trim().slice(0, 60);
-    if (v === (p.memo || "")) return;
-    p.memo = v;
-    p.updated = now();
-    persist();
+    var changed = false;
+    var el = $("#rmLbMemo");
+    if (el) {
+      var v = (el.value || "").trim().slice(0, 60);
+      if (v !== (p.memo || "")) {
+        p.memo = v;
+        changed = true;
+      }
+    }
+    var pe = $("#rmLbPlace");
+    if (pe) {
+      var pl = (pe.value || "").trim().slice(0, 40);
+      if (pl !== (p.place || "")) {
+        p.place = pl;
+        changed = true;
+      }
+    }
+    if (changed) {
+      p.updated = now();
+      persist();
+    }
   }
 
   var lbId = "";
@@ -1475,8 +1704,11 @@
         if (d && lbId === id) img.src = d;
       });
     $("#rmLbInfo").innerHTML =
-      '<b>' + esc(p.nick || "이름 없음") + '</b> <span class="rm-lb-time">' + esc(fmtDay(p.at) + " " + fmtTime(p.at)) + "</span>" +
-      '<input class="rm-in rm-lb-memo" id="rmLbMemo" maxlength="60" placeholder="한 줄 메모 (선택)" value="' + esc(p.memo || "") + '" />';
+      '<div class="rm-lb-head"><b>' + esc(p.nick || "이름 없음") + "</b>" +
+      '<span class="rm-lb-when">🕒 ' + esc(fmtStamp(p.takenAt || p.at)) + (p.takenAt ? " 촬영" : " 등록") + "</span></div>" +
+      '<label class="rm-lb-f"><span>📍 장소</span><input class="rm-in" id="rmLbPlace" maxlength="40" placeholder="예: 츄라우미 수족관" value="' + esc(p.place || "") + '" /></label>' +
+      '<label class="rm-lb-f"><span>📝 메모</span><input class="rm-in rm-lb-memo" id="rmLbMemo" maxlength="60" placeholder="한 줄 메모 (선택)" value="' + esc(p.memo || "") + '" /></label>' +
+      '<div id="rmLbMapBox">' + mapBtnsHTML(p) + "</div>";
     var mine = p.cid === clientId();
     var host = R.hostId === clientId();
     $("#rmLbActs").innerHTML =
@@ -1875,8 +2107,18 @@
     if (e.target && e.target.id === "rmPhFile") {
       onFiles(e.target.files);
     }
-    if (e.target && e.target.id === "rmLbMemo") {
+    if (e.target && (e.target.id === "rmLbMemo" || e.target.id === "rmLbPlace")) {
       lbSaveMemo();
+      if (e.target.id === "rmLbPlace") {
+        var box = $("#rmLbMapBox");
+        var R2 = room();
+        var ph = R2 && lbId
+          ? (R2.photos || []).filter(function (x) {
+              return x.id === lbId;
+            })[0]
+          : null;
+        if (box && ph) box.innerHTML = mapBtnsHTML(ph);
+      }
     }
   });
 

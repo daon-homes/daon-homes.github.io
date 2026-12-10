@@ -1535,7 +1535,7 @@
       '" target="_blank" rel="noopener noreferrer">스카이스캐너에서 비행기 값 보기 <span class="out">↗</span></a></div>'
     );
   }
-  function stepHTML(t, s, i) {
+  function stepHTML(t, s, i, no) {
     const ok = !!S.bookings[S.dest + "::" + i];
     const driver = !!s.mode && S.car === "driver";
     const domGo = t.region === "domestic" && i === 0;
@@ -1569,7 +1569,7 @@
     }
     return (
       '<article class="step-card' + (ok ? " is-done" : "") + '">' +
-      '<div class="step-top"><span class="num">' + (i + 1) + "</span>" +
+      '<div class="step-top"><span class="num">' + (no || i + 1) + "</span>" +
       '<div class="step-title"><small>' + esc(label) + "</small><h3>" + esc(title) + "</h3></div></div>" +
       body +
       '<button class="check' + (ok ? " is-on" : "") + '" type="button" data-act="book" data-i="' + i +
@@ -1676,9 +1676,22 @@
   }
 
   /* --------------------------------------------------------- 진행률 */
-  function bookingProgress() {
+  // 자차로 가면 '교통·렌터카' 카드는 감춘다 (국내 여행에서만)
+  function visibleSteps(t) {
+    const hideCar = t.region === "domestic" && S.mode === "car";
+    const out = [];
+    t.steps.forEach((s, i) => {
+      if (hideCar && s.mode && !s.air) return;
+      out.push({ s: s, i: i });
+    });
+    return out;
+  }
+
+  function bookingProgress(list) {
     let n = 0;
-    for (let i = 0; i < 4; i++) if (S.bookings[S.dest + "::" + i]) n++;
+    (list || []).forEach((it) => {
+      if (S.bookings[S.dest + "::" + it.i]) n++;
+    });
     return n;
   }
 
@@ -1760,6 +1773,8 @@
     });
     const dIn = $("#dateIn");
     if (dIn && dIn.value !== S.date) dIn.value = S.date || "";
+    const pr = $("#planReset");
+    if (pr) pr.hidden = !(S.dest || S.generated);
     const out = $("#dateOut");
     const txt = dateRangeText();
     if (out) {
@@ -1780,7 +1795,10 @@
       '<div class="summary">' +
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
       '<div class="txt"><h3>' + esc(S.dest) + "</h3><p>" + esc(meta.join(" · ")) + "</p></div>" +
+      '<div class="sum-btns">' +
       '<button class="edit" type="button" data-act="tab" data-val="plan">바꾸기</button>' +
+      '<button class="cancel" type="button" data-act="reset" aria-label="여행 계획 취소">취소</button>' +
+      "</div>" +
       "</div>"
     );
   }
@@ -2104,12 +2122,16 @@
       return;
     }
     const t = trip();
-    const done = bookingProgress();
-    const pct = done * 25;
-    const steps = t.steps.map((s, i) => stepHTML(t, s, i)).join("");
+    const shown = visibleSteps(t);
+    const total = Math.max(shown.length, 1);
+    const done = bookingProgress(shown);
+    const pct = Math.round((done / total) * 100);
+    const steps = shown.map((it, n) => stepHTML(t, it.s, it.i, n + 1)).join("");
 
-    const costItems = t.steps
-      .map((s, i) => {
+    const costItems = shown
+      .map((it) => {
+        const s = it.s;
+        const i = it.i;
         if (t.region === "domestic" && i === 0) {
           const c = transportCost(t);
           return "<li><span>" + esc(c.label) + "</span><b>" + esc(c.val) + "</b></li>";
@@ -2127,9 +2149,9 @@
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>예약 진행률</h3><span class="pct">' + pct + "%</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="progress-sub">4단계 중 <b>' + done + "단계</b> 끝났어요" +
-      (done === 4 ? " · 이제 준비물만 챙기면 돼요 🎉" : "") + "</p></div>" +
-      '<div class="cheer' + (done === 4 ? " is-on" : "") + '">🎉 예약 끝! 이제 <b>준비물</b> 탭에서 짐만 싸면 돼요.</div>' +
+      '<p class="progress-sub">' + total + "단계 중 <b>" + done + "단계</b> 끝났어요" +
+      (done === total ? " · 이제 준비물만 챙기면 돼요 🎉" : "") + "</p></div>" +
+      '<div class="cheer' + (done === total ? " is-on" : "") + '">🎉 예약 끝! 이제 <b>준비물</b> 탭에서 짐만 싸면 돼요.</div>' +
       '<div class="steps">' + steps + "</div>" +
       renderBenefits(t) +
       '<div class="card budget"><h3>총 예상 경비</h3><div class="amt">' + esc(t.budget.total) +
@@ -2552,6 +2574,51 @@
   }
 
   /* ------------------------------------------------------------- 만들기 */
+  /* 여행 계획 취소(처음부터) — 모임방·여권 정보는 그대로 둡니다 */
+  function openReset() {
+    const el = $("#resetModal");
+    if (!el) return;
+    el.hidden = false;
+    document.body.style.overflow = "hidden";
+    const ok = $("#resetOk");
+    if (ok && ok.focus) setTimeout(function () { ok.focus(); }, 30);
+  }
+  function closeReset() {
+    const el = $("#resetModal");
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function doResetPlan() {
+    // 남기는 것: 내가 직접 넣은 여행지·준비물 목록, 내 여권 정보 (모임방은 room.js가 따로 보관)
+    const customDests = {
+      domestic: (S.customDests && S.customDests.domestic ? S.customDests.domestic : []).slice(),
+      overseas: (S.customDests && S.customDests.overseas ? S.customDests.overseas : []).slice(),
+    };
+    const packExtra = {
+      domestic: (S.packExtra && S.packExtra.domestic ? S.packExtra.domestic : []).slice(),
+      overseas: (S.packExtra && S.packExtra.overseas ? S.packExtra.overseas : []).slice(),
+    };
+    S = Object.assign({}, DEFAULT, {
+      origin: Object.assign({}, DEFAULT.origin),
+      customDests: customDests,
+      packExtra: packExtra,
+      passport: Object.assign({}, PP_EMPTY, S.passport || {}),
+      bookings: {},
+      packs: {},
+      seen: {},
+    });
+    S.tab = "plan";
+    save();
+    convCur = "";
+    renderAll();
+    closeReset();
+    goTab("plan");
+    try {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (e) {}
+    toast("여행 계획을 취소했어요. 처음부터 다시 골라 주세요 ✈️");
+  }
+
   function makeCourse() {
     const typed = ($("#customDest") && $("#customDest").value || "").trim();
     if (typed && !S.dest) {
@@ -3742,6 +3809,18 @@
       goTab(el.dataset.val || el.dataset.tab, { smooth: true });
       return;
     }
+    if (act === "reset") {
+      openReset();
+      return;
+    }
+    if (act === "resetClose") {
+      closeReset();
+      return;
+    }
+    if (act === "resetDo") {
+      doResetPlan();
+      return;
+    }
     if (act === "region") {
       S.region = el.dataset.region;
       if (S.dest) {
@@ -3964,6 +4043,13 @@
 
   // 직접 입력 여행지 넣기
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      const rm = $("#resetModal");
+      if (rm && !rm.hidden) {
+        closeReset();
+        return;
+      }
+    }
     if (e.target && e.target.id === "customDest" && e.key === "Enter") {
       e.preventDefault();
       addCustom();
