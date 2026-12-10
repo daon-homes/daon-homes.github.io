@@ -1122,7 +1122,7 @@
       airMetaHTML(t, p) +
       '<div class="tip">💡 <b>팁</b> · ' + esc(fx(s.tip, t)) + "</div>" +
       '<div class="cost-row"><span>예상 비용</span><b>' + esc(fx(s.cost, t)) + "</b></div>" +
-      '<div class="links">' + flightLinks(t, p).map(linkHTML).join("") + "</div>" +
+      '<div class="links links-air">' + flightLinks(t, p).map(linkHTML).join("") + "</div>" +
       (t.region === "overseas" && !depAP().intl ? warnHTML() : "") +
       '<p class="flight-note">버튼을 누르면 <b>날짜·인원이 입력된 실시간 최저가 화면</b>이 바로 열려요. 값은 그날그날 달라져요.</p>'
     );
@@ -1153,7 +1153,7 @@
         esc(s.dtip || "예약할 때 인원과 시간을 먼저 정하면 값이 확 정해져요. 기사님이 한국말을 하는지도 확인하세요.") +
         "</div>" +
         '<div class="cost-row"><span>1일 예상 비용</span><b>' + esc(s.dcost || "1일 18~26만원 (차량·기사 포함)") + "</b></div>" +
-        '<div class="links">' + driverLinks().map(linkHTML).join("") + "</div>" +
+        '<div class="links links-air">' + driverLinks().map(linkHTML).join("") + "</div>" +
         '<p class="flight-note">인원과 날짜를 넣고 찾으면 그 조건의 차량만 보여요. 공항 픽업만 필요하면 마지막 버튼을 누르세요.</p>'
       );
     }

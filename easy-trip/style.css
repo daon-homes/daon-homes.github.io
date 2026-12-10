@@ -1910,6 +1910,10 @@ body[data-tab="go"] .app-head {
   color: var(--sky-deep);
 }
 
+.links-air .btn-link.primary {
+  flex: 1 1 100%;
+}
+
 .flight-note {
   margin: 10px 0 0;
   font-size: 11.5px;
