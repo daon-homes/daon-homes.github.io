@@ -2673,6 +2673,12 @@ body[data-tab="go"] .app-head {
   color: #a05353;
 }
 
+.rm-me .rm-rooms-btn {
+  color: #0d7a62;
+  border-color: #cdefe4;
+  background: #f2fdf9;
+}
+
 .rm-me .rm-quit.is-armed {
   background: #e05a52;
   border-color: #e05a52;

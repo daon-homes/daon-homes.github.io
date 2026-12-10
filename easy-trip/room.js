@@ -1230,6 +1230,8 @@
       '<div class="rm-me">내 이름 <b>' + esc(nick || "이름 없음") + "</b>" +
       '<button type="button" data-act="rmSettings">바꾸기</button>' +
       '<span class="rm-sep" aria-hidden="true">·</span>' +
+      '<button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">🔄 다른 방 · ＋새 방</button>' +
+      '<span class="rm-sep" aria-hidden="true">·</span>' +
       '<button class="rm-quit' + (leaveArmed ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
       (leaveArmed ? "정말 나갈까요?" : "나가기") + "</button></div>" +
       modeBadgeHTML(R) +
@@ -2828,6 +2830,65 @@
     );
   }
 
+  /* ------------------------------------------------ 다른 방 (방 갈아타기) */
+  var roomsMode = "list";
+  function openRooms(mode) {
+    roomsMode = mode === "join" ? "join" : "list";
+    var el = $("#rmRooms");
+    if (el) el.hidden = false;
+    document.body.style.overflow = "hidden";
+    renderRooms();
+  }
+  function closeRooms() {
+    var el = $("#rmRooms");
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+    render();
+  }
+  function renderRooms() {
+    var body = $("#rmRoomsBody");
+    if (!body) return;
+    var R = room();
+    var list = Object.keys(ROOMS)
+      .map(function (c) {
+        return ROOMS[c];
+      })
+      .filter(Boolean);
+    list.sort(function (a, b) {
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+    if (roomsMode === "join") {
+      body.innerHTML =
+        '<button class="rm-mem-back" type="button" data-act="rmRoomsList">‹ 내 방 목록</button>' +
+        '<div class="rm-field"><label for="rmJoinCode2">방 코드</label>' +
+        '<input class="rm-in rm-code-in" id="rmJoinCode2" maxlength="12" placeholder="예: 8412" autocapitalize="characters" autocomplete="off" /></div>' +
+        '<div class="rm-field"><label for="rmJoinNick2">내 이름</label>' +
+        '<input class="rm-in" id="rmJoinNick2" maxlength="12" value="' + esc(myNick() || savedNick()) + '" /></div>' +
+        '<button class="rm-cta" type="button" data-act="rmJoinGo">🔑 이 방 들어가기</button>' +
+        '<p class="rm-mem-note">방마다 대화·일정·사진이 완전히 따로 저장돼요.</p>';
+      return;
+    }
+    var rows = list
+      .map(function (r) {
+        var cur = R && r.code === R.code;
+        var n = memberList(r).length;
+        return (
+          '<button class="rm-roomset-btn' + (cur ? " is-on" : "") + '" type="button" data-act="rmSwitchRoom" data-code="' + esc(r.code) + '"' +
+          (cur ? ' aria-current="true"' : "") + ">" +
+          "<b>" + esc(r.name || r.code) + "</b>" +
+          "<small>코드 " + esc(r.code) + " · " + n + "명" + (cur ? " · 지금 이 방" : "") + "</small></button>"
+        );
+      })
+      .join("");
+    body.innerHTML =
+      '<p class="rm-mem-stat">내 모임방 <b>' + list.length + "개</b> · 방마다 대화·일정·사진이 따로 저장돼요</p>" +
+      (rows ? '<div class="rm-roomset">' + rows + "</div>" : '<p class="rm-empty">아직 다른 방이 없어요.</p>') +
+      '<div class="rm-set-btns">' +
+      '<button class="rm-btn mint" type="button" data-act="rmNewRoom">＋ 새 여행방 만들기</button>' +
+      '<button class="rm-btn ghost" type="button" data-act="rmJoinNew">🔑 코드로 다른 방 들어가기</button>' +
+      "</div>";
+  }
+
   function openSettings() {
     var R = room();
     if (!R) return;
@@ -3076,6 +3137,52 @@
       doLeave();
       return;
     }
+    if (act === "rmRoomsOpen") {
+      openRooms("list");
+      return;
+    }
+    if (act === "rmRoomsClose") {
+      closeRooms();
+      return;
+    }
+    if (act === "rmRoomsList") {
+      openRooms("list");
+      return;
+    }
+    if (act === "rmJoinNew") {
+      openRooms("join");
+      return;
+    }
+    if (act === "rmNewRoom") {
+      var rnEl = $("#rmRooms");
+      if (rnEl) rnEl.hidden = true;
+      document.body.style.overflow = "";
+      CUR = null;
+      saveCur();
+      stopPoll();
+      UI.day = 1;
+      saveUI();
+      render();
+      toast("새 여행방을 만들어 보세요");
+      return;
+    }
+    if (act === "rmJoinGo") {
+      var jc2 = (($("#rmJoinCode2") || {}).value || "");
+      var jn2 = (($("#rmJoinNick2") || {}).value || "").trim();
+      if (!normCode(jc2)) {
+        toast("방 코드를 적어 주세요");
+        return;
+      }
+      if (!jn2) {
+        toast("내 이름을 적어 주세요");
+        return;
+      }
+      var rjEl = $("#rmRooms");
+      if (rjEl) rjEl.hidden = true;
+      document.body.style.overflow = "";
+      doJoin(jc2, jn2);
+      return;
+    }
     if (act === "rmSwitchRoom") {
       var swCode = el.dataset.code;
       if (!swCode || !ROOMS[swCode]) return;
@@ -3093,6 +3200,8 @@
       UI.attach = false;
       var sw = $("#rmModal");
       if (sw) sw.hidden = true;
+      var sw2 = $("#rmRooms");
+      if (sw2) sw2.hidden = true;
       document.body.style.overflow = "";
       render();
       startPoll();
