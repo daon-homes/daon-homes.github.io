@@ -6479,9 +6479,6 @@ body[data-tab="room"] .app-head {
   .lang-btn {
     padding: 5px 8px;
   }
-  .lang-btn b {
-    display: none;
-  }
   .saved-head {
     padding: 5px 8px;
   }

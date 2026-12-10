@@ -1686,7 +1686,7 @@
       '<div class="step-title"><small>' + esc(label) + "</small><h3>" + esc(title) + "</h3></div></div>" +
       body +
       '<button class="check' + (ok ? " is-on" : "") + '" type="button" data-act="book" data-i="' + i +
-      '" aria-pressed="' + ok + '"><span class="box">✓</span>' + (ok ? "예약 완료 ✓" : "예약 완료로 체크하기") + "</button>" +
+      '" aria-pressed="' + ok + '"><span class="box">✓</span>' + esc(ok ? TL("예약 완료 ✓") : TL("예약 완료로 체크하기")) + "</button>" +
       "</article>"
     );
   }
@@ -2004,6 +2004,8 @@
     });
     const paxNum = $("#paxNum");
     if (paxNum) paxNum.textContent = paxCount();
+    const paxUnit = $("#paxUnit");
+    if (paxUnit) paxUnit.textContent = TL("명");
     const paxHint = $("#paxHint");
     if (paxHint) {
       paxHint.textContent = TL("지금 {n}명 기준으로 찾아드려요", { n: paxCount() });
@@ -2407,7 +2409,7 @@
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="progress-sub">' + esc(TL("{a}단계 중 {b}단계 끝났어요", { a: total, b: done })) +
       (done === total ? esc(" · " + TL("이제 준비물만 챙기면 돼요 🎉")) : "") + "</p></div>" +
-      '<div class="cheer' + (done === total ? " is-on" : "") + '">🎉 예약 끝! 이제 <b>준비물</b> 탭에서 짐만 싸면 돼요.</div>' +
+      '<div class="cheer' + (done === total ? " is-on" : "") + '">' + esc(TL("🎉 예약 끝! 이제 준비물 탭에서 짐만 싸면 돼요.")) + '</div>' +
       (done === total && rec
         ? '<div class="saved-done">' +
           '<p>✅ ' + esc(TL("내 여행 기록에 저장됐어요")) + "</p>" +
@@ -4614,7 +4616,7 @@
       S.bookings[k] = !S.bookings[k];
       save();
       renderBook();
-      if (S.bookings[k]) toast("좋아요! " + (Number(i) + 1) + "단계 완료 ✓");
+      if (S.bookings[k]) toast(TL("좋아요! {n}단계 완료 ✓", { n: Number(i) + 1 }));
       return;
     }
     if (act === "roomload") {

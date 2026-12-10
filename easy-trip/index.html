@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=51" />
+<link rel="stylesheet" href="style.css?v=52" />
 </head>
 <body>
 
@@ -152,7 +152,7 @@
             <span class="pax-label">함께 가는 사람</span>
             <div class="pax-stepper" role="group" aria-label="인원수">
               <button class="pax-btn" type="button" data-act="pax" data-delta="-1" aria-label="한 명 줄이기">−</button>
-              <span class="pax-num"><b id="paxNum">2</b>명</span>
+              <span class="pax-num"><b id="paxNum">2</b><span id="paxUnit">명</span></span>
               <button class="pax-btn" type="button" data-act="pax" data-delta="1" aria-label="한 명 늘리기">+</button>
             </div>
           </div>
@@ -176,14 +176,14 @@
       <div class="wz-page" data-wz="3" hidden>
         <div class="card wz-done">
           <div class="wz-done-ico" aria-hidden="true">🎉</div>
-          <h2>✨ 여행 준비가 다 됐어요!</h2>
+          <h2><span aria-hidden="true">✨</span> 여행 준비가 다 됐어요!</h2>
           <p class="wz-done-sum" id="wzDoneSum"></p>
           <p class="wz-done-lead">여기서 바로 다음 할 일을 골라 보세요</p>
 
           <button class="wz-big primary" type="button" data-act="tab" data-val="book"><span aria-hidden="true">🎫</span> 예약하기 보기</button>
           <button class="wz-big" type="button" data-act="invite"><span aria-hidden="true">👥</span> 모임방에서 일행 부르기</button>
           <button class="wz-big" type="button" data-act="shareapp"><span aria-hidden="true">📤</span> 친구에게 앱 추천하기</button>
-          <button class="wz-mini" type="button" id="planReset" data-act="reset" hidden>↺ 처음부터 다시 고르기</button>
+          <button class="wz-mini" type="button" id="planReset" data-act="reset" hidden><span aria-hidden="true">↺</span> 처음부터 다시 고르기</button>
         </div>
       </div>
 
@@ -329,8 +329,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=2"></script>
-<script src="app.js?v=41"></script>
+<script src="i18n.js?v=3"></script>
+<script src="app.js?v=42"></script>
 <script src="room.js?v=58"></script>
 </body>
 </html>

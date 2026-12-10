@@ -229,7 +229,23 @@
 
     /* ---------- 내 완료된 여행 기록 ---------- */
     ["📋 내 완료된 여행 ({n})", "📋 My finished trips ({n})", "📋 完了した旅行（{n}）", "📋 我完成的旅行（{n}）", "📋 Chuyến đã hoàn tất ({n})", "📋 Mis viajes terminados ({n})"],
-    ["내 여행", "My trips", "私の旅行", "我的旅行", "Chuyến của tôi", "Mis viajes"],
+    ["📋 내 여행", "📋 My trips", "📋 私の旅行", "📋 我的旅行", "📋 Chuyến của tôi", "📋 Mis viajes"],
+    ["명", "people", "名", "人", "người", "pers."],
+    ["여행 기간", "Trip length", "旅行期間", "旅行天数", "Số ngày", "Duración"],
+    ["인원수", "Number of people", "人数", "人数", "Số người", "Número de personas"],
+    ["국내 또는 해외", "Korea or abroad", "国内か海外", "国内还是国外", "Trong nước hay ngoài nước", "Corea o extranjero"],
+    ["출발 도시", "Departure city", "出発地", "出发城市", "Thành phố đi", "Ciudad de salida"],
+    ["이동수단", "Transport", "移動手段", "交通方式", "Phương tiện", "Transporte"],
+    ["출발 공항", "Departure airport", "出発空港", "出发机场", "Sân bay đi", "Aeropuerto de salida"],
+    ["주요 메뉴", "Main menu", "メニュー", "主菜单", "Menu chính", "Menú principal"],
+    ["여행 짜기 3단계", "Plan a trip in 3 steps", "旅行プラン 3ステップ", "三步制定行程", "Lên kế hoạch 3 bước", "Planear en 3 pasos"],
+    ["여행 계획 취소", "Cancel trip plan", "旅行プランの中止", "取消行程", "Hủy kế hoạch", "Cancelar plan"],
+    ["🎉 예약 끝! 이제 준비물 탭에서 짐만 싸면 돼요.", "🎉 Bookings done! Now just pack your bag.", "🎉 予約完了！あとは持ち物をそろえるだけ。", "🎉 预订完成！接下来收拾行李就好。", "🎉 Đặt chỗ xong! Giờ chỉ cần xếp đồ.", "🎉 ¡Reservas listas! Ahora solo haz la maleta."],
+    ["예약 완료로 체크하기", "Mark as booked", "予約済みにする", "标记为已预订", "Đánh dấu đã đặt", "Marcar como reservado"],
+    ["예약 완료 ✓", "Booked ✓", "予約済み ✓", "已预订 ✓", "Đã đặt ✓", "Reservado ✓"],
+    ["좋아요! {n}단계 완료 ✓", "Nice! Step {n} done ✓", "いいね！ステップ{n}完了 ✓", "很好！第{n}步完成 ✓", "Tốt lắm! Xong bước {n} ✓", "¡Bien! Paso {n} hecho ✓"],
+    ["여행 계획을 취소했어요. 처음부터 다시 골라 주세요 ✈️", "Plan cleared. Start again from the top ✈️", "プランを中止しました。最初から選んでください ✈️", "已取消行程，请从头再选 ✈️", "Đã hủy kế hoạch. Chọn lại từ đầu nhé ✈️", "Plan borrado. Empieza de nuevo ✈️"],
+    ["다온홈즈", "Daon Homes", "ダオン・ホームズ", "多温住宅", "Daon Homes", "Daon Homes"],
     ["아직 100% 완료한 여행이 없어요", "No trip is 100% done yet", "まだ100%完了した旅行はありません", "还没有完成100%的旅行", "Chưa có chuyến nào xong 100%", "Aún no hay viajes al 100%"],
     ["📸 지난 여행 추억 앨범", "📸 Past trip albums", "📸 過去の旅行アルバム", "📸 以往旅行相册", "📸 Album chuyến trước", "📸 Álbumes de viajes pasados"],
     ["📋 내 완료된 여행", "📋 My finished trips", "📋 完了した旅行", "📋 我完成的旅行", "📋 Chuyến đã hoàn tất", "📋 Mis viajes terminados"],
@@ -400,8 +416,6 @@
   function syncBtn() {
     var now = document.getElementById("langNow");
     if (now) now.textContent = langObj(LANG).name;
-    var b = document.getElementById("langBtn");
-    if (b) b.setAttribute("aria-label", t("언어 선택") + " · " + langObj(LANG).name);
   }
 
   var modal = null;
