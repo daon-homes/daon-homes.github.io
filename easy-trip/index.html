@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
+<title>이지트립 · 쉬운 여행 준비</title>
+<meta name="description" content="여행지를 고르면 예약 순서, 준비물, 여행 중 안내까지 한 번에 알려 주는 쉬운 여행 앱. 초등학생도 혼자 떠날 수 있어요." />
+<meta name="theme-color" content="#eaf7ff" />
+<meta name="format-detection" content="telephone=no" />
+<meta property="og:title" content="이지트립 · 쉬운 여행 준비" />
+<meta property="og:description" content="여행지를 고르면 예약 순서·준비물·여행 중 안내를 순서대로 알려 드려요." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://daon-homes.github.io/easy-trip/" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232e9be8'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="app-head">
+  <div class="wrap brand-row">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✈️</span>
+      <span>
+        <span class="brand-name">이지트립</span>
+        <span class="brand-sub">easy trip</span>
+      </span>
+    </div>
+    <div class="trip-chip" id="tripChip" aria-live="polite"></div>
+  </div>
+
+  <div class="wrap" id="heroWrap">
+    <div class="hero">
+      <span class="hero-greet">✈️ 여행이 처음이어도 괜찮아요</span>
+      <h1>가고 싶은 곳만<br /><span class="hl">골라 주세요</span></h1>
+      <p class="hero-sub">예약 순서부터 챙길 것까지, 하나씩 알려 드릴게요.</p>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit"></span>
+        <span class="plane">🛫</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============================ 탭 1 · 여행짜기 ============================ -->
+  <section class="panel is-on" data-panel="plan" aria-label="여행 짜기">
+    <div class="wrap">
+
+      <div class="card">
+        <div class="block-head">
+          <span class="step-no">1</span>
+          <div>
+            <h2>어디로 갈까요?</h2>
+            <p>국내인지 해외인지만 먼저 골라요</p>
+          </div>
+        </div>
+
+        <div class="seg" id="regionSeg" role="group" aria-label="국내 또는 해외">
+          <button class="seg-btn is-on" type="button" data-act="region" data-region="domestic" aria-pressed="true">🇰🇷 국내</button>
+          <button class="seg-btn" type="button" data-act="region" data-region="overseas" aria-pressed="false">🌏 해외</button>
+        </div>
+
+        <div class="dest-grid" id="destGrid"></div>
+
+        <div class="custom-row">
+          <input id="customDest" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 경주)" maxlength="20" autocomplete="off" />
+          <button class="btn-ghost" type="button" id="customAdd">넣기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="block-head">
+          <span class="step-no">2</span>
+          <div>
+            <h2>며칠 동안 갈까요?</h2>
+            <p>날짜는 나중에 정해도 괜찮아요</p>
+          </div>
+        </div>
+        <div class="chip-row" id="nightsRow" role="group" aria-label="여행 기간">
+          <button class="chip" type="button" data-act="nights" data-val="0">당일치기</button>
+          <button class="chip is-on" type="button" data-act="nights" data-val="1">1박 2일</button>
+          <button class="chip" type="button" data-act="nights" data-val="2">2박 3일</button>
+          <button class="chip" type="button" data-act="nights" data-val="3">3박 4일</button>
+          <button class="chip" type="button" data-act="nights" data-val="4">4박 5일</button>
+        </div>
+        <div class="date-row">
+          <label for="dateIn">출발일</label>
+          <input id="dateIn" type="date" />
+        </div>
+        <p class="date-out is-empty" id="dateOut">날짜를 고르면 며칠인지 알려드려요 (아직 안 정해도 괜찮아요)</p>
+      </div>
+
+      <div class="card">
+        <div class="block-head">
+          <span class="step-no">3</span>
+          <div>
+            <h2>누구랑, 어떻게 놀까요?</h2>
+            <p>준비물과 일정이 여기에 맞춰 바뀌어요</p>
+          </div>
+        </div>
+
+        <p class="sub-label">함께 가는 사람</p>
+        <div class="chip-row" id="peopleRow" role="group" aria-label="인원">
+          <button class="chip" type="button" data-act="people" data-val="혼자">🙋 혼자</button>
+          <button class="chip is-on" type="button" data-act="people" data-val="2명">👫 2명</button>
+          <button class="chip" type="button" data-act="people" data-val="3~4명 가족">👨‍👩‍👧 3~4명 가족</button>
+          <button class="chip" type="button" data-act="people" data-val="단체">👥 단체</button>
+        </div>
+
+        <p class="sub-label">여행 스타일</p>
+        <div class="chip-row" id="styleRow" role="group" aria-label="여행 스타일">
+          <button class="chip is-on" type="button" data-act="style" data-val="휴양·힐링">🌿 휴양·힐링</button>
+          <button class="chip" type="button" data-act="style" data-val="맛집·관광">🍜 맛집·관광</button>
+          <button class="chip" type="button" data-act="style" data-val="액티비티">🏄 액티비티</button>
+        </div>
+      </div>
+
+      <div class="cta-wrap">
+        <button class="cta" type="button" id="makeBtn">✈️ 쉬운 여행 코스 만들기</button>
+        <p class="cta-note">한 번만 누르면 <b>예약 순서 · 준비물 · 여행 중 안내</b>가<br />한꺼번에 만들어져요.</p>
+      </div>
+
+      <footer class="foot">
+        <a href="privacy.html">개인정보 처리방침</a>
+        <span class="dot">·</span>
+        <span>다온홈즈</span>
+        <span class="dot">·</span>
+        <span>v1.0</span>
+        <br />
+        <span>이 앱은 여행 정보를 알려 주는 안내 앱이에요. 결제는 예약 사이트에서 해요.</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ============================ 탭 2 · 예약하기 ============================ -->
+  <section class="panel" data-panel="book" aria-label="예약하기">
+    <div class="wrap" id="bookBody"></div>
+  </section>
+
+  <!-- ============================ 탭 3 · 준비물 ============================ -->
+  <section class="panel" data-panel="pack" aria-label="준비물">
+    <div class="wrap" id="packBody"></div>
+  </section>
+
+  <!-- ============================ 탭 4 · 여행중 ============================ -->
+  <section class="panel" data-panel="go" aria-label="여행 중">
+    <div class="wrap" id="goBody"></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="주요 메뉴" role="tablist">
+  <button class="tab is-on" type="button" data-act="tab" data-tab="plan" role="tab" aria-selected="true">
+    <span class="ic" aria-hidden="true">🏠</span><span>여행짜기</span><span class="dot-new"></span>
+  </button>
+  <button class="tab" type="button" data-act="tab" data-tab="book" role="tab" aria-selected="false">
+    <span class="ic" aria-hidden="true">🎫</span><span>예약하기</span><span class="dot-new"></span>
+  </button>
+  <button class="tab" type="button" data-act="tab" data-tab="pack" role="tab" aria-selected="false">
+    <span class="ic" aria-hidden="true">✅</span><span>준비물</span><span class="dot-new"></span>
+  </button>
+  <button class="tab" type="button" data-act="tab" data-tab="go" role="tab" aria-selected="false">
+    <span class="ic" aria-hidden="true">🧭</span><span>여행중</span><span class="dot-new"></span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
