@@ -7,15 +7,34 @@
 
   /* ---------------------------------------------------------------- 링크 */
   const enc = encodeURIComponent;
+  // 날짜·인원·장소가 주소에 들어가는 링크는 화면을 그릴 때마다 새로 만든다(함수로 돌려준다).
+  // 그래야 탭 1에서 고른 값이 모든 예약 사이트 주소에 똑같이 들어간다.
   const U = {
     sky: (a, b) =>
       "https://www.skyscanner.co.kr/transport/flights/" + a + "/" + b + "/?adults=1&cabinclass=economy",
     skyFrom: (a, n) =>
       "https://www.skyscanner.co.kr/transport/flights/" + a + "/?adults=" + n + "&cabinclass=economy",
     nflight: "https://flight.naver.com/",
+    // 부킹닷컴: 지역 이름 + 체크인·체크아웃 + 성인 수 (실제로 그 값으로 검색 화면이 열린다)
+    booking: (q) => () => {
+      const p = stayPlan();
+      return (
+        "https://www.booking.com/searchresults.ko.html?ss=" + enc(q) +
+        "&checkin=" + ymd(p.inD) + "&checkout=" + ymd(p.outD) +
+        "&group_adults=" + p.pax + "&no_rooms=1&group_children=0&selected_currency=KRW"
+      );
+    },
     kkday: (q) => "https://www.kkday.com/ko/search?keyword=" + enc(q),
     korail: "https://www.korail.com/",
-    yanolja: (q) => "https://www.yanolja.com/search/" + enc(q),
+    // 야놀자(NOL): 검색어 + 체크인·체크아웃 + 성인 수
+    yanolja: (q) => () => {
+      const p = stayPlan();
+      return (
+        "https://nol.yanolja.com/search?keyword=" + enc(q) +
+        "&checkInDate=" + ymd(p.inD) + "&checkOutDate=" + ymd(p.outD) +
+        "&adultPax=" + p.pax
+      );
+    },
     agoda: (q) => "https://www.agoda.com/ko-kr/search?textToSearch=" + enc(q),
     klook: (q) => "https://www.klook.com/ko/search/?query=" + enc(q),
     mrt: (q) => "https://www.myrealtrip.com/search?keyword=" + enc(q),
@@ -24,7 +43,8 @@
     papago: (l) => "https://papago.naver.com/?sk=ko&tk=" + l,
   };
 
-  const L = (t, u, p) => ({ t: t, u: u, p: !!p });
+  // s(맨 끝 값)는 "이 주소에 날짜·인원이 들어갔다"는 표시. 카드 버튼에 작은 배지로 보여 준다.
+  const L = (t, u, p, s) => ({ t: t, u: u, p: !!p, s: !!s });
 
   /* ------------------------------------------------------------- 회화팩 */
   const LANG = {
@@ -891,6 +911,7 @@
     nights: 1,
     date: "",
     people: "2명",
+    pax: 0,
     style: "휴양·힐링",
     airport: "",
     car: "self",
@@ -994,8 +1015,10 @@
   AIRPORTS.forEach((a) => {
     AIR[a.i] = a;
   });
-  // 인원 → 항공권 성인 수 (단체는 6명으로 찾는다)
-  const PAX = { "혼자": 1, "2명": 2, "3~4명 가족": 4, "단체": 6 };
+  // 인원 칩 → 기본 인원 (누르면 이 숫자로 맞춰지고, −·+로 1~20명까지 고칠 수 있다)
+  const PAX = { "혼자": 1, "2명": 2, "3~4명 가족": 4, "단체": 8 };
+  const PAX_MIN = 1;
+  const PAX_MAX = 20;
   const AUTO_AIR = { domestic: "RSU", overseas: "ICN" };
 
   function depCode() {
@@ -1006,7 +1029,8 @@
     return AIR[depCode()] || AIRPORTS[0];
   }
   function paxCount() {
-    return PAX[S.people] || 1;
+    const n = Number(S.pax) || PAX[S.people] || 2;
+    return Math.max(PAX_MIN, Math.min(PAX_MAX, Math.round(n)));
   }
   function destAP(t) {
     return t && t.air ? t.air : null;
@@ -1031,12 +1055,24 @@
   function yymmdd(d) {
     return ymd8(d).slice(2);
   }
-  // 날짜를 안 골랐으면 2주 뒤 출발로 찾는다
-  function flightPlan() {
+  // 날짜를 안 골랐으면 2주 뒤 출발로 찾는다.
+  // 항공권·숙소·차량이 모두 이 한 벌의 날짜를 같이 쓴다. (숙소는 체크인·체크아웃)
+  function stayPlan() {
     const picked = parseDate(S.date);
-    const out = picked || addDays(new Date(), 14);
-    const nights = Number(S.nights) || 0;
-    return { out: out, back: addDays(out, nights), auto: !picked, pax: paxCount() };
+    const inD = picked || addDays(new Date(), 14);
+    const nights = Math.max(0, Number(S.nights) || 0);
+    return {
+      inD: inD,
+      outD: addDays(inD, Math.max(nights, 1)),
+      nights: nights,
+      day: nights === 0,
+      auto: !picked,
+      pax: paxCount(),
+    };
+  }
+  function flightPlan() {
+    const sp = stayPlan();
+    return { out: sp.inD, back: addDays(sp.inD, sp.nights), auto: sp.auto, pax: sp.pax };
   }
   function skyURL(a, b, p) {
     return (
@@ -1062,8 +1098,40 @@
     const u = typeof l.u === "function" ? l.u() : l.u;
     return (
       '<a class="btn-link' + (l.p ? " primary" : "") + '" href="' + esc(u) +
-      '" target="_blank" rel="noopener noreferrer">' + esc(l.t) + ' <span class="out">↗</span></a>'
+      '" target="_blank" rel="noopener noreferrer">' + esc(l.t) +
+      (l.s ? '<span class="sync-tag">날짜·인원 입력</span>' : "") +
+      ' <span class="out">↗</span></a>'
     );
+  }
+  // 지금 고른 조건을 카드마다 같은 모양으로 보여 준다
+  function condHTML(t) {
+    const sp = stayPlan();
+    const dateTxt = sp.day
+      ? fmtDate(sp.inD) + " (당일치기)"
+      : fmtDate(sp.inD) + " ~ " + fmtDate(sp.outD) + " · " + sp.nights + "박";
+    return (
+      '<div class="cond-row">' +
+      '<span class="cond">🗓️ ' + esc(dateTxt) + "</span>" +
+      '<span class="cond">👥 ' + sp.pax + "명</span>" +
+      '<span class="cond">📍 ' + esc(S.dest) + "</span>" +
+      "</div>" +
+      (sp.auto
+        ? '<p class="cond-note">날짜를 아직 안 골라서 <b>2주 뒤(' + esc(fmtDate(sp.inD)) +
+          ")</b>로 맞췄어요. 날짜를 고르면 모든 카드가 한꺼번에 바뀌어요.</p>"
+        : "")
+    );
+  }
+  // 숙소는 날짜·인원·지역이 그대로 들어가는 사이트를 앞에 둔다 (부킹닷컴 → 야놀자)
+  function hotelLinks() {
+    return [
+      L("부킹닷컴에서 " + S.dest + " 숙소 찾기", U.booking(S.dest), 1, 1),
+      L("야놀자에서 " + S.dest + " 숙소 보기", U.yanolja(S.dest + " 호텔"), 0, 1),
+    ];
+  }
+  // 티켓·관광지 사이트는 주소로 날짜를 못 넘기는 곳이 있어 한 줄 안내를 붙인다
+  function needNote(s, links) {
+    if (!/관광|티켓|패스/.test(s.L || "")) return false;
+    return !links.some((l) => l.s);
   }
   function fx(v, t) {
     return typeof v === "function" ? v(t) : v;
@@ -1075,9 +1143,9 @@
       return [L("스카이스캐너에서 항공권 찾기", U.skyFrom(d.i.toLowerCase(), p.pax), 1), L("네이버 항공권", U.nflight)];
     }
     return [
-      L("스카이스캐너 최저가 보기", skyURL(codeOf(d, "sky"), codeOf(da, "sky"), p), 1),
-      L("네이버 항공권 최저가", navURL(d.i, codeOf(da, "nav"), p, t.region === "overseas")),
-      L("트립닷컴 최저가", tripURL(codeOf(d, "trip"), codeOf(da, "trip"), p)),
+      L("스카이스캐너 최저가 보기", skyURL(codeOf(d, "sky"), codeOf(da, "sky"), p), 1, 1),
+      L("네이버 항공권 최저가", navURL(d.i, codeOf(da, "nav"), p, t.region === "overseas"), 0, 1),
+      L("트립닷컴 최저가", tripURL(codeOf(d, "trip"), codeOf(da, "trip"), p), 0, 1),
     ];
   }
   function airDesc(t) {
@@ -1097,13 +1165,14 @@
     const d = depAP();
     const da = destAP(t);
     let html =
-      '<div class="flight-meta"><span class="fm">🗓️ ' + esc(fmtDate(p.out)) + " ~ " + esc(fmtDate(p.back)) + "</span>" +
-      '<span class="fm">👥 성인 ' + p.pax + "명</span>";
-    if (da) html += '<span class="fm">✈️ ' + d.i + " → " + esc(da.i) + "</span>";
+      '<div class="cond-row"><span class="cond">🗓️ ' + esc(fmtDate(p.out)) + " ~ " + esc(fmtDate(p.back)) + "</span>" +
+      '<span class="cond">👥 성인 ' + p.pax + "명</span>" +
+      '<span class="cond">📍 ' + esc(S.dest) + "</span>";
+    if (da) html += '<span class="cond">✈️ ' + d.i + " → " + esc(da.i) + "</span>";
     html += "</div>";
     if (p.auto) {
       html +=
-        '<p class="flight-auto">날짜를 아직 안 골라서 <b>2주 뒤(' + esc(fmtDate(p.out)) + ")</b>로 찾아 드려요. 날짜를 고르면 그 날짜로 바뀌어요.</p>";
+        '<p class="cond-note">날짜를 아직 안 골라서 <b>2주 뒤(' + esc(fmtDate(p.out)) + ")</b>로 찾아 드려요. 날짜를 고르면 그 날짜로 바뀌어요.</p>";
     }
     return html;
   }
@@ -1138,6 +1207,9 @@
   }
   function carBody(t, s) {
     const driver = S.car === "driver";
+    const cond = condHTML(t);
+    // 야놀자 렌터카 주소에는 대여일·반납일·인원이 들어가므로 배지를 붙인다
+    const carLinks = s.links.map((l) => (typeof l.u === "function" ? Object.assign({}, l, { s: true }) : l));
     const seg =
       '<div class="mode-seg" role="group" aria-label="이동 방법">' +
       '<button class="mode-btn' + (driver ? "" : " is-on") + '" type="button" data-act="car" data-val="self" aria-pressed="' + (!driver) +
@@ -1148,21 +1220,24 @@
     if (driver) {
       return (
         seg +
+        cond +
         '<p class="step-desc">운전 걱정 없이 현지 기사님이 공항 픽업부터 관광지까지 편하게 모셔다드려요. 가족·단체·해외여행에 특히 좋아요.</p>' +
         '<div class="tip">💡 <b>팁</b> · ' +
         esc(s.dtip || "예약할 때 인원과 시간을 먼저 정하면 값이 확 정해져요. 기사님이 한국말을 하는지도 확인하세요.") +
         "</div>" +
         '<div class="cost-row"><span>1일 예상 비용</span><b>' + esc(s.dcost || "1일 18~26만원 (차량·기사 포함)") + "</b></div>" +
         '<div class="links links-air">' + driverLinks().map(linkHTML).join("") + "</div>" +
-        '<p class="flight-note">인원과 날짜를 넣고 찾으면 그 조건의 차량만 보여요. 공항 픽업만 필요하면 마지막 버튼을 누르세요.</p>'
+        '<p class="flight-note">인원과 날짜를 넣고 찾으면 그 조건의 차량만 보여요. 공항 픽업만 필요하면 마지막 버튼을 누르세요.</p>' +
+        '<p class="cond-note">이 사이트들은 날짜·인원을 사이트 안에서 한 번 더 고르게 돼 있어요. 위에 보이는 조건 그대로 넣으면 돼요.</p>'
       );
     }
     return (
       seg +
+      cond +
       '<p class="step-desc">' + esc(fx(s.d, t)) + "</p>" +
       '<div class="tip">💡 <b>팁</b> · ' + esc(fx(s.tip, t)) + "</div>" +
       '<div class="cost-row"><span>예상 비용</span><b>' + esc(fx(s.cost, t)) + "</b></div>" +
-      '<div class="links">' + s.links.map(linkHTML).join("") + "</div>" +
+      '<div class="links">' + carLinks.map(linkHTML).join("") + "</div>" +
       (t.region === "overseas"
         ? '<div class="idp-note">🪪 해외에서 운전하려면 <b>국제운전면허증</b>이 꼭 필요해요. 운전면허시험장에서 8,500원에 바로 만들어 줘요. 여권과 사진을 챙겨 가세요.</div>'
         : "")
@@ -1200,13 +1275,23 @@
     let body;
     if (s.air) body = airBody(t, s);
     else if (s.mode) body = carBody(t, s);
-    else
+    else {
+      const hotel = s.L === "숙소";
+      const links = hotel ? hotelLinks() : s.links;
       body =
+        condHTML(t) +
         '<p class="step-desc">' + esc(fx(s.d, t)) + "</p>" +
         '<div class="tip">💡 <b>팁</b> · ' + esc(fx(s.tip, t)) + "</div>" +
         '<div class="cost-row"><span>예상 비용</span><b>' + esc(fx(s.cost, t)) + "</b></div>" +
-        '<div class="links">' + s.links.map(linkHTML).join("") + "</div>" +
+        '<div class="links' + (hotel ? " links-air" : "") + '">' + links.map(linkHTML).join("") + "</div>" +
+        (hotel && stayPlan().day
+          ? '<p class="cond-note">당일치기라 잠은 안 자도 돼요. 그래도 보려면 1박(체크아웃 다음 날)으로 열어 드려요.</p>'
+          : "") +
+        (needNote(s, links)
+          ? '<p class="cond-note">이 사이트는 날짜·인원을 사이트 안에서 한 번 더 고르게 돼 있어요. 위 조건 그대로 넣으면 돼요.</p>'
+          : "") +
         (s.airAlt ? airAltHTML(t) : "");
+    }
     return (
       '<article class="step-card' + (ok ? " is-done" : "") + '">' +
       '<div class="step-top"><span class="num">' + (i + 1) + "</span>" +
@@ -1298,7 +1383,7 @@
       list.push({ g: "여행 스타일", id: "sneak", t: "운동화 · 여벌 옷", s: "" });
       list.push({ g: "여행 스타일", id: "water", t: "방수팩", s: "물놀이·비 대비" });
     }
-    if (S.people === "단체") {
+    if (S.people === "단체" || paxCount() >= 6) {
       list.push({ g: "여행 스타일", id: "group", t: "예약 확인증", s: "숙소·티켓을 한 곳에 모아 두기" });
       list.push({ g: "여행 스타일", id: "groupmed", t: "공용 상비약 · 물티슈", s: "" });
     }
@@ -1365,10 +1450,21 @@
       b.setAttribute("aria-pressed", on);
     });
     $$("#peopleRow .chip").forEach((b) => {
-      const on = b.dataset.val === S.people;
+      const on = PAX[b.dataset.val] === paxCount();
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on);
     });
+    const paxNum = $("#paxNum");
+    if (paxNum) paxNum.textContent = paxCount();
+    const paxHint = $("#paxHint");
+    if (paxHint) {
+      paxHint.textContent =
+        "지금 " + paxCount() + "명 기준으로 항공권·숙소·차량·티켓을 한꺼번에 찾아드려요";
+    }
+    const minus = $('[data-act="pax"][data-delta="-1"]');
+    const plus = $('[data-act="pax"][data-delta="1"]');
+    if (minus) minus.disabled = paxCount() <= PAX_MIN;
+    if (plus) plus.disabled = paxCount() >= PAX_MAX;
     $$("#styleRow .chip").forEach((b) => {
       const on = b.dataset.val === S.style;
       b.classList.toggle("is-on", on);
@@ -1390,7 +1486,7 @@
     const meta = [];
     const dr = dateRangeText();
     if (dr) meta.push(dr);
-    meta.push(periodLabel(S.nights), S.people, S.style);
+    meta.push(periodLabel(S.nights), paxCount() + "명", S.style);
     return (
       '<div class="summary">' +
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
@@ -1771,6 +1867,17 @@
     }
     if (act === "people") {
       S.people = el.dataset.val;
+      S.pax = PAX[S.people] || paxCount();
+      save();
+      renderPlanState();
+      renderAfterTripChange();
+      return;
+    }
+    if (act === "pax") {
+      const d = Number(el.dataset.delta) || 0;
+      S.pax = Math.max(PAX_MIN, Math.min(PAX_MAX, paxCount() + d));
+      const match = Object.keys(PAX).filter((k) => PAX[k] === S.pax)[0];
+      if (match) S.people = match;
       save();
       renderPlanState();
       renderAfterTripChange();

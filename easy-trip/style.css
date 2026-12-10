@@ -575,6 +575,79 @@ body[data-tab="go"] .app-head {
   color: #3aa08e;
 }
 
+/* ---------- 정확한 인원 조절 ---------- */
+
+.pax-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.pax-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.pax-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.pax-btn {
+  width: 42px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.pax-btn:active {
+  transform: scale(0.95);
+}
+
+.pax-btn:disabled {
+  opacity: 0.35;
+}
+
+.pax-num {
+  min-width: 62px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.pax-num b {
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.pax-hint {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
 .sub-label {
   display: flex;
   align-items: center;
@@ -935,6 +1008,61 @@ body[data-tab="go"] .app-head {
   flex-wrap: wrap;
   gap: 7px;
   margin-top: 11px;
+}
+
+/* ---------- 카드별 조건 칩 (날짜·인원·장소) ---------- */
+
+.cond-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+  min-width: 0;
+}
+
+.cond {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 27px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: #f1f8ff;
+  color: #2b6f9e;
+  font-size: 11.5px;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.cond-note {
+  margin: 7px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.cond-note b {
+  color: var(--sky-deep);
+}
+
+.sync-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: rgba(47, 193, 168, 0.16);
+  color: #12816d;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.btn-link.primary .sync-tag {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
 }
 
 .btn-link {
