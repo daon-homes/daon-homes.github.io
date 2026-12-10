@@ -24,7 +24,7 @@
         "&group_adults=" + p.pax + "&no_rooms=1&group_children=0&selected_currency=KRW"
       );
     },
-    kkday: (q) => "https://www.kkday.com/ko/search?keyword=" + enc(q),
+    kkday: (q) => "https://www.kkday.com/ko/product/productlist/" + enc(q),
     korail: "https://www.korail.com/",
     // 야놀자(NOL): 검색어 + 체크인·체크아웃 (인원은 사이트에서 고른다)
     yanolja: (q) => () => {
@@ -37,8 +37,9 @@
       );
     },
     agoda: (q) => "https://www.agoda.com/ko-kr/search?textToSearch=" + enc(q),
-    klook: (q) => "https://www.klook.com/ko/search/?query=" + enc(q),
-    mrt: (q) => "https://www.myrealtrip.com/search?keyword=" + enc(q),
+    klook: (q) => "https://www.klook.com/ko/search/result/?query=" + enc(q),
+    // 마이리얼트립 검색은 ?q= 로만 결과가 나온다 (?keyword= 로 보내면 "검색 결과가 없습니다" 화면이 뜬다)
+    mrt: (q) => "https://www.myrealtrip.com/search?q=" + enc(q),
     gmap: (q) => "https://www.google.com/maps/search/?api=1&query=" + enc(q),
     // 구글 지도 길안내: 출발지를 넣으면 '이전 장소 → 다음 장소', 없으면 '지금 있는 곳 → 목적지'
     gdir: (d, from, mode) =>
@@ -1100,7 +1101,10 @@
     packs: {},
     packExtra: { domestic: [], overseas: [] },
     seen: {},
+    // 여권·예약 정보: 기기(localStorage)에만 저장한다. 서버로 보내지 않는다.
+    passport: { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", open: false },
   };
+  const PP_EMPTY = { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", open: false };
 
   let S = load();
   let convCur = "";
@@ -1116,6 +1120,7 @@
       return Object.assign({}, DEFAULT, o, {
         packExtra: Object.assign({ domestic: [], overseas: [] }, o.packExtra || {}),
         seen: o.seen || {},
+        passport: Object.assign({}, PP_EMPTY, o.passport || {}),
       });
     } catch (e) {
       return Object.assign({}, DEFAULT, { packExtra: { domestic: [], overseas: [] }, seen: {} });
@@ -1382,13 +1387,16 @@
     );
   }
   function driverLinks() {
-    const q = S.dest + " 프라이빗 차량";
-    return [
-      L("클룩에서 기사 차량 찾기", U.klook(q), 1),
-      L("마이리얼트립에서 찾기", U.mrt(q)),
-      L("KKday에서 찾기", U.kkday(q)),
-      L("공항 픽업만 필요하면", U.klook(S.dest + " 공항 픽업")),
+    const t = trip();
+    // 사이트마다 잘 찾아 주는 검색어가 달라서 도시 이름 뒤에 붙는 말을 따로 쓴다
+    // (클룩은 '차량'보다 '프라이빗 투어'가 결과가 잘 나오고, 마이리얼트립은 '차량'이 잘 나온다)
+    const links = [
+      L("클룩에서 기사 차량 찾기", U.klook(S.dest + " 프라이빗 투어"), 1),
+      L("마이리얼트립에서 찾기", U.mrt(S.dest + " 차량")),
+      L("KKday에서 찾기", U.kkday(S.dest + " 투어")),
     ];
+    if (t.region === "overseas") links.push(L("공항 픽업만 필요하면", U.klook(S.dest + " 공항 픽업")));
+    return links;
   }
   function carBody(t, s) {
     const driver = S.car === "driver";
@@ -1412,7 +1420,8 @@
         "</div>" +
         '<div class="cost-row"><span>1일 예상 비용</span><b>' + esc(s.dcost || "1일 18~26만원 (차량·기사 포함)") + "</b></div>" +
         '<div class="links links-air">' + driverLinks().map(linkHTML).join("") + "</div>" +
-        '<p class="flight-note">인원과 날짜를 넣고 찾으면 그 조건의 차량만 보여요. 공항 픽업만 필요하면 마지막 버튼을 누르세요.</p>' +
+        '<p class="flight-note">인원과 날짜를 넣고 찾으면 그 조건의 차량만 보여요.' +
+        (t.region === "overseas" ? " 공항 픽업만 필요하면 마지막 버튼을 누르세요." : "") + "</p>" +
         '<p class="cond-note">이 사이트들은 날짜·인원을 사이트 안에서 한 번 더 고르게 돼 있어요. 위에 보이는 조건 그대로 넣으면 돼요.</p>'
       );
     }
@@ -1692,11 +1701,290 @@
     );
   }
 
+  /* ------------------------------------------------- 여권·예약 정보 카드 */
+  // 칸 순서: [키, 화면에 보이는 이름, 입력 종류, 예시, 복사할 때 쓰는 이름]
+  const PP_FIELDS = [
+    ["last", "영문 성 (Last Name)", "text", "HONG"],
+    ["first", "영문 이름 (First Name)", "text", "GILDONG"],
+    ["no", "여권번호", "text", "M12345678"],
+    ["birth", "생년월일", "date", ""],
+    ["expiry", "여권 만료일", "date", ""],
+    ["email", "이메일", "email", "abc@example.com"],
+    ["phone", "전화번호", "tel", "010-0000-0000"],
+  ];
+  function pp() {
+    if (!S.passport) S.passport = Object.assign({}, PP_EMPTY);
+    return S.passport;
+  }
+  function ppName() {
+    const p = pp();
+    return [p.last, p.first].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  }
+  function ppFilled() {
+    const p = pp();
+    return PP_FIELDS.some((f) => String(p[f[0]] || "").trim()) || !!p.photo;
+  }
+  function monthsBetween(a, b) {
+    let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+    if (b.getDate() < a.getDate()) m -= 1;
+    return m;
+  }
+  function leftText(m) {
+    if (m < 0) return "이미 지났어요";
+    const y = Math.floor(m / 12);
+    const mo = m % 12;
+    if (y > 0) return y + "년" + (mo ? " " + mo + "개월" : "");
+    return mo + "개월";
+  }
+  // 출발일(없으면 오늘)에서 6개월을 더한 날보다 여권 만료일이 뒤에 있어야 안전하다
+  function ppCheck() {
+    const p = pp();
+    const exp = parseDate(p.expiry);
+    const from = parseDate(S.date) || new Date();
+    const dep = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    if (!exp) return { state: "none", dep: dep };
+    const need = new Date(dep.getFullYear(), dep.getMonth() + 6, dep.getDate());
+    const left = monthsBetween(dep, exp);
+    return { state: exp.getTime() < need.getTime() ? "warn" : "ok", dep: dep, need: need, exp: exp, left: left };
+  }
+  function ppAllText() {
+    const p = pp();
+    const rows = [];
+    if (ppName()) rows.push("영문 이름: " + ppName());
+    if (p.no) rows.push("여권번호: " + p.no);
+    if (p.birth) rows.push("생년월일: " + p.birth);
+    if (p.expiry) rows.push("여권 만료일: " + p.expiry);
+    if (p.email) rows.push("이메일: " + p.email);
+    if (p.phone) rows.push("전화번호: " + p.phone);
+    return rows.join("\n");
+  }
+  function copyText(txt, label) {
+    if (!txt || !String(txt).trim()) {
+      toast("복사할 내용이 아직 없어요");
+      return;
+    }
+    const done = function () {
+      toast((label ? label + " " : "") + "복사됐어요! ✓");
+      const b = $("#ppFlash");
+      if (b) {
+        b.textContent = (label || "내용") + " 복사됨 ✓";
+        b.classList.add("is-on");
+        setTimeout(function () {
+          b.classList.remove("is-on");
+        }, 1800);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(txt)).then(done).catch(function () {
+        fallbackCopy(txt, done);
+      });
+    } else {
+      fallbackCopy(txt, done);
+    }
+  }
+  function fallbackCopy(txt, done) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = String(txt);
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (e) {
+      toast("복사가 안 됐어요. 칸을 길게 눌러 복사해 주세요");
+    }
+  }
+  // 고른 사진을 폰 안에서만 줄여서 저장한다 (서버로 보내지 않는다)
+  function readPhoto(file) {
+    if (!file || !/^image\//.test(file.type || "")) {
+      toast("사진 파일을 골라 주세요");
+      return;
+    }
+    const fr = new FileReader();
+    fr.onload = function () {
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const max = 1280;
+          let w = img.width;
+          let h = img.height;
+          if (w > max || h > max) {
+            const r = Math.min(max / w, max / h);
+            w = Math.round(w * r);
+            h = Math.round(h * r);
+          }
+          const cv = document.createElement("canvas");
+          cv.width = w;
+          cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          pp().photo = cv.toDataURL("image/jpeg", 0.72);
+          save();
+          renderBook();
+          renderPack();
+          toast("여권 사진을 내 폰에 저장했어요 📷");
+        } catch (e) {
+          toast("사진을 저장하지 못했어요");
+        }
+      };
+      img.onerror = function () {
+        toast("사진을 읽지 못했어요");
+      };
+      img.src = fr.result;
+    };
+    fr.onerror = function () {
+      toast("사진을 읽지 못했어요");
+    };
+    fr.readAsDataURL(file);
+  }
+  function showPhoto() {
+    const p = pp();
+    if (!p.photo) return;
+    let ov = $("#ppView");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "ppView";
+      ov.className = "pp-view";
+      ov.innerHTML = '<img alt="내 여권 사진 크게 보기" /><button class="pp-view-x" type="button" aria-label="닫기">✕</button>';
+      ov.addEventListener("click", function () {
+        ov.classList.remove("is-on");
+      });
+      document.body.appendChild(ov);
+    }
+    ov.querySelector("img").src = p.photo;
+    ov.classList.add("is-on");
+  }
+  function ppBanner() {
+    const p = pp();
+    const c = ppCheck();
+    if (!p.expiry) {
+      return '<p class="pp-note">여권 만료일을 넣으면 <b>6개월 이상 남았는지</b> 바로 확인해 드려요.</p>';
+    }
+    const depTxt = fmtDate(c.dep, true);
+    if (c.state === "warn") {
+      return (
+        '<div class="pp-warn" role="alert"><b>⚠️ 여권 만료일이 6개월 미만이에요!</b>' +
+        "<span>" + esc(depTxt) + " 출발 기준으로 <b>" + esc(fmtDate(c.need)) +
+        "</b>까지는 유효해야 해요. 지금은 <b>" + esc(leftText(c.left)) +
+        "</b> 남아서 <b>재발급</b>이 필요할 수 있어요.</span></div>"
+      );
+    }
+    return (
+      '<div class="pp-ok"><b>✓ 여권 유효기간 안전</b><span>' +
+      esc(depTxt) + " 출발 기준으로 <b>" + esc(fmtDate(c.need)) +
+      "</b>까지 유효하면 돼요. 지금 <b>" + esc(leftText(c.left)) + "</b> 남았어요.</span></div>"
+    );
+  }
+  function ppPhotoHTML() {
+    const p = pp();
+    if (p.photo) {
+      return (
+        '<div class="pp-photo">' +
+        '<button class="ph-frame" type="button" data-act="ppview" aria-label="여권 사진 크게 보기"><img src="' +
+        esc(p.photo) + '" alt="내 여권 사진" /></button>' +
+        '<div class="ph-act">' +
+        '<label class="pp-upload">📷 다시 찍기<input type="file" accept="image/*" capture="environment" data-ppfile="cam" /></label>' +
+        '<label class="pp-upload">🖼️ 앨범<input type="file" accept="image/*" data-ppfile="album" /></label>' +
+        '<button class="pp-del" type="button" data-act="ppdelphoto">사진 지우기</button>' +
+        "</div></div>"
+      );
+    }
+    return (
+      '<div class="pp-photo-empty">' +
+      '<p>여권 사진을 찍어 두면 예약할 때 여권번호와 함께 바로 보여 줄 수 있어요.</p>' +
+      '<div class="ph-act">' +
+      '<label class="pp-upload primary">📷 여권 사진 찍기<input type="file" accept="image/*" capture="environment" data-ppfile="cam" /></label>' +
+      '<label class="pp-upload">🖼️ 앨범에서 고르기<input type="file" accept="image/*" data-ppfile="album" /></label>' +
+      "</div></div>"
+    );
+  }
+  function ppHTML() {
+    const p = pp();
+    const c = ppCheck();
+    const open = !!p.open;
+    const badge =
+      c.state === "warn"
+        ? '<span class="pp-badge warn">⚠️ 만료 임박</span>'
+        : c.state === "ok"
+        ? '<span class="pp-badge ok">✓ 유효 안전</span>'
+        : '<span class="pp-badge none">만료일 입력 전</span>';
+    let html =
+      '<div class="card pp-card">' +
+      '<button class="pp-head" type="button" data-act="ppfold" aria-expanded="' + open + '">' +
+      '<span class="pp-ic" aria-hidden="true">🛂</span>' +
+      '<span class="pp-tt"><b>내 여권·예약 정보</b><small>' +
+      (ppFilled() ? esc(ppName() || "저장된 정보 있음") : "한 번 넣어 두면 예약할 때 1초 만에 복사해요") +
+      "</small></span>" +
+      badge +
+      '<span class="pp-caret" aria-hidden="true">' + (open ? "▲" : "▼") + "</span>" +
+      "</button>" +
+      '<span class="pp-flash" id="ppFlash" role="status" aria-live="polite"></span>';
+    if (!open) return html + "</div>";
+
+    html += ppBanner();
+    html +=
+      '<p class="pp-safe">🔒 이 정보는 <b>서버로 전송되지 않고</b> 내 폰(이 브라우저)에만 저장돼요. 앱을 지우거나 아래에서 지우면 바로 사라져요.</p>';
+    html += ppPhotoHTML();
+    html +=
+      '<div class="pp-fields">' +
+      PP_FIELDS.map(function (f) {
+        const k = f[0];
+        const v = String(p[k] || "");
+        const has = !!v.trim();
+        return (
+          '<div class="pp-field">' +
+          '<label for="pp_' + k + '">' + esc(f[1]) + "</label>" +
+          '<div class="pp-line">' +
+          '<input id="pp_' + k + '" data-pp="' + k + '" type="' + f[2] + '" inputmode="' +
+          (f[2] === "date" ? "numeric" : f[2] === "tel" ? "tel" : f[2] === "email" ? "email" : "text") +
+          '" placeholder="' + esc(f[3]) + '" value="' + esc(v) + '"' +
+          (f[2] === "text" ? ' autocapitalize="characters" spellcheck="false"' : "") +
+          ' autocomplete="off" />' +
+          '<button class="pp-copy' + (has ? "" : " is-off") + '" type="button" data-act="pcopy" data-k="' + k +
+          '" aria-label="' + esc(f[1]) + ' 복사">복사</button>' +
+          "</div></div>"
+        );
+      }).join("") +
+      "</div>";
+    html +=
+      '<div class="pp-actions">' +
+      '<button class="pp-copyall" type="button" data-act="pcopyall">📋 전체 정보 한 번에 복사</button>' +
+      (ppFilled() ? '<button class="pp-clear" type="button" data-act="ppclear">정보 모두 지우기</button>' : "") +
+      "</div>";
+    return html + "</div>";
+  }
+  // 준비물 탭에 붙는 작은 여권 카드 (해외여행일 때만)
+  function ppPackCard() {
+    const p = pp();
+    const c = ppCheck();
+    const txt = !ppFilled()
+      ? "여권 정보를 아직 안 넣었어요. 한 번 넣어 두면 예약할 때 바로 복사돼요."
+      : c.state === "warn"
+      ? "⚠️ 만료일이 6개월 미만이에요. 재발급이 필요할 수 있어요."
+      : c.state === "ok"
+      ? "✓ 유효기간이 안전하게 남았어요."
+      : "만료일을 넣으면 유효기간을 확인해 드려요.";
+    return (
+      '<div class="card pp-mini' + (c.state === "warn" ? " is-warn" : c.state === "ok" ? " is-ok" : "") + '">' +
+      '<div class="pp-mini-top"><b>🛂 여권</b>' + (p.photo ? '<span class="pp-photo-dot">사진 저장됨</span>' : "") + "</div>" +
+      "<p>" + esc(txt) + "</p>" +
+      '<button class="btn-mini" type="button" data-act="ppgo" style="margin-left:0">' +
+      (ppFilled() ? "여권 정보 보기" : "여권 정보 넣기") + "</button></div>"
+    );
+  }
+
   function renderBook() {
     const box = $("#bookBody");
     if (!box) return;
     if (!S.generated || !S.dest) {
-      box.innerHTML = emptyHTML("book", "🎫", "아직 여행이 없어요", "여행지를 고르고 코스를 만들면<br>예약할 것들을 순서대로 알려드려요.");
+      box.innerHTML =
+        ppHTML() +
+        emptyHTML("book", "🎫", "아직 여행이 없어요", "여행지를 고르고 코스를 만들면<br>예약할 것들을 순서대로 알려드려요.");
       return;
     }
     const t = trip();
@@ -1715,6 +2003,7 @@
 
     box.innerHTML =
       summaryHTML(t) +
+      ppHTML() +
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>예약 진행률</h3><span class="pct">' + pct + "%</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
@@ -1744,6 +2033,7 @@
     });
     let html =
       summaryHTML(t) +
+      (t.region === "overseas" ? ppPackCard() : "") +
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>준비물</h3><span class="pct">' + doneN + "/" + items.length + "</span></div>" +
       '<div class="bar"><i style="width:' + Math.round((doneN / Math.max(items.length, 1)) * 100) + '%"></i></div>' +
@@ -2288,6 +2578,60 @@
       toast("체크를 모두 지웠어요");
       return;
     }
+    if (act === "ppfold") {
+      pp().open = !pp().open;
+      save();
+      const sy = window.scrollY;
+      renderBook();
+      window.scrollTo(0, sy);
+      return;
+    }
+    if (act === "ppgo") {
+      pp().open = true;
+      save();
+      renderBook();
+      goTab("book", { smooth: true });
+      setTimeout(function () {
+        const c = $(".pp-card");
+        if (c && c.scrollIntoView) c.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 260);
+      return;
+    }
+    if (act === "ppview") {
+      showPhoto();
+      return;
+    }
+    if (act === "ppdelphoto") {
+      pp().photo = "";
+      save();
+      renderBook();
+      renderPack();
+      toast("여권 사진을 지웠어요");
+      return;
+    }
+    if (act === "ppclear") {
+      const open = !!pp().open;
+      S.passport = Object.assign({}, PP_EMPTY, { open: open });
+      save();
+      renderBook();
+      renderPack();
+      toast("여권 정보를 모두 지웠어요");
+      return;
+    }
+    if (act === "pcopy") {
+      const k = el.dataset.k;
+      const f = PP_FIELDS.filter(function (x) {
+        return x[0] === k;
+      })[0];
+      const v = String(pp()[k] || "");
+      if (k === "last" || k === "first") copyText(v, f ? f[1].split(" (")[0] : "복사");
+      else copyText(v, f ? f[1] : "복사");
+      return;
+    }
+    if (act === "pcopyall") {
+      copyText(ppAllText(), "여권·예약 정보");
+      return;
+    }
     if (act === "cur") {
       convCur = el.dataset.val;
       const t = trip();
@@ -2356,6 +2700,39 @@
       renderPlanState();
       renderAfterTripChange();
     }
+    // 여권 사진 고르기 (카메라·앨범)
+    if (e.target && e.target.dataset && e.target.dataset.ppfile) {
+      const f = e.target.files && e.target.files[0];
+      if (f) readPhoto(f);
+      e.target.value = "";
+      return;
+    }
+    // 만료일을 고치면 경고 표시가 바로 바뀌도록 다시 그린다
+    if (e.target && e.target.dataset && e.target.dataset.pp === "expiry") {
+      pp().expiry = e.target.value;
+      save();
+      renderBook();
+      renderPack();
+      return;
+    }
+    // 영문 이름·여권번호는 여권에 적힌 그대로 대문자로 맞춰 둔다
+    if (e.target && e.target.dataset && /^(last|first|no)$/.test(e.target.dataset.pp)) {
+      const k = e.target.dataset.pp;
+      pp()[k] = e.target.value.toUpperCase();
+      e.target.value = pp()[k];
+      save();
+    }
+  });
+
+  // 여권 칸에 글자를 넣으면 바로 기기에 저장한다 (서버로 보내지 않는다)
+  document.addEventListener("input", function (e) {
+    const el = e.target;
+    if (!el || !el.dataset || !el.dataset.pp) return;
+    const k = el.dataset.pp;
+    pp()[k] = el.value;
+    save();
+    const btn = el.parentNode && el.parentNode.querySelector(".pp-copy");
+    if (btn) btn.classList.toggle("is-off", !String(pp()[k] || "").trim());
   });
 
   // 환율 입력 (양방향)
