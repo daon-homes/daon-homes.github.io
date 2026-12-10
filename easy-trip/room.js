@@ -2961,7 +2961,7 @@
       '<div class="rm-set-sep"></div>' +
       '<h3>공용 저장소 (Supabase)</h3>' +
       '<p class="rm-set-state">' +
-      (on ? "🟢 연결됨 — 함께 보는 사람 폰에도 4초마다 새로 고쳐 보여요." : "📱 아직 연결 안 됨 — 지금은 이 폰에만 저장돼요.") +
+      (on ? "🟢 연결됨 — 함께 보는 사람 폰과 4초마다 맞추고, 5분마다 한 번 더 새로 고쳐요." : "📱 아직 연결 안 됨 — 지금은 이 폰에만 저장돼요.") +
       "</p>" +
       '<div class="rm-set-row"><label for="rmSbUrl">Project URL</label>' +
       '<input class="rm-in" id="rmSbUrl" placeholder="https://xxxx.supabase.co" value="' + esc(c.url) + '" autocomplete="off" /></div>' +
