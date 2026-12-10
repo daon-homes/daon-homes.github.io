@@ -5561,3 +5561,163 @@ body[data-tab="room"] .app-head {
   font-weight: 600;
   color: var(--muted);
 }
+
+/* ---------- 모임방 여행 불러오기 (여행짜기·빈 화면) ---------- */
+.room-pick .block-head {
+  margin-bottom: 10px;
+}
+
+.room-pick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 8px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  text-align: left;
+}
+
+.room-pick-btn:first-of-type {
+  margin-top: 0;
+}
+
+.room-pick-btn b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.room-pick-btn small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.room-pick-btn.is-on {
+  border-color: #9fdfd2;
+  background: var(--mint-soft);
+}
+
+.room-pick-btn.is-on b {
+  color: #0d7a62;
+}
+
+.room-pick-btn:active {
+  transform: scale(0.99);
+}
+
+/* 준비물 · 모임방 연결 표시 */
+.pack-link {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--mint-soft);
+  color: #0d7a62;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.pack-rm {
+  flex: 0 0 auto;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* ---------- 여행중 · 준비물 미니 카드 ---------- */
+.pack-mini {
+  padding: 13px 14px;
+}
+
+.pm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pm-top b {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pm-top button {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pm-bar {
+  height: 8px;
+  margin: 9px 0 10px;
+  border-radius: 99px;
+  background: #e9f4fc;
+  overflow: hidden;
+}
+
+.pm-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #2fc1a8, #49b4f0);
+}
+
+.pm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pm-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.pm-list li span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-box {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1.5px solid #cfe6f7;
+  background: #fff;
+  color: #bcd6ea;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pm-box:active {
+  background: var(--mint-soft);
+  color: #0d7a62;
+}
+
+.pm-done {
+  padding: 6px 2px 2px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0d7a62;
+}

@@ -3598,6 +3598,129 @@
     trip: function () {
       return roomTrip(room());
     },
+    // 내 모임방 목록 (여행짜기·빈 화면의 '모임방 불러오기'에 쓴다)
+    rooms: function () {
+      var out = [];
+      Object.keys(ROOMS).forEach(function (code) {
+        var R = ROOMS[code];
+        if (!R) return;
+        var t = roomTrip(R);
+        out.push({
+          code: code,
+          name: R.name || code,
+          dest: t ? t.dest : "",
+          nights: t ? t.nights : 0,
+          pax: t ? t.pax : 0,
+          region: t ? t.region : "",
+          current: !!(CUR && CUR.code === code),
+          updatedAt: R.updatedAt || 0,
+        });
+      });
+      out.sort(function (a, b) {
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+      return out;
+    },
+    // 그 방으로 들어가서 그 여행을 지금 화면에 맞춘다 (여행지 없으면 false)
+    loadRoom: function (code) {
+      var R = code && ROOMS[code];
+      var R0 = room();
+      if (!R) return false;
+      var nick = (R0 && CUR && CUR.code === code ? myNick(R0) : "") || savedNick() || "나";
+      CUR = { code: code, nick: nick };
+      saveCur();
+      joinAsMember(R, nick, true);
+      UI.day = 1;
+      saveUI();
+      startPoll();
+      var t = roomTrip(R);
+      var b = bridge();
+      if (t && b && b.applyRoomTrip) b.applyRoomTrip(t, R.code, true);
+      render();
+      pull();
+      return !!t;
+    },
+    // 모임방 '같이 체크' (준비물과 맞추는 데 쓴다)
+    checks: function () {
+      var R = room();
+      if (!R) return [];
+      return (R.checks || [])
+        .filter(function (c) {
+          return c && !c.deleted;
+        })
+        .map(function (c) {
+          return { id: c.id, pk: c.pk || "", text: c.text || "", done: !!c.done, updated: Number(c.updated) || 0 };
+        });
+    },
+    // 준비물 목록을 모임방 같이 체크에 넣는다 (없는 것만, 더 최근 것이면 상태도 맞춘다)
+    packSeed: function (items) {
+      var R = room();
+      if (!R || !items || !items.length) return 0;
+      R.checks = R.checks || [];
+      var t = now();
+      var added = 0;
+      var touched = 0;
+      items.forEach(function (o) {
+        if (!o || !o.pk) return;
+        var c = null;
+        for (var i = 0; i < R.checks.length; i++) {
+          if (R.checks[i] && !R.checks[i].deleted && R.checks[i].pk === o.pk) {
+            c = R.checks[i];
+            break;
+          }
+        }
+        if (!c) {
+          R.checks.push({ id: uid("k"), text: String(o.text || "").slice(0, 40), done: !!o.done, by: "", at: o.done ? t : 0, updated: t, pk: o.pk });
+          added++;
+          return;
+        }
+        var mine = Number(o.at) || 0;
+        if (mine > (Number(c.updated) || 0) && !!o.done !== !!c.done) {
+          c.done = !!o.done;
+          c.updated = mine;
+          c.at = o.done ? mine : 0;
+          c.by = o.done ? myNick(R) || "" : "";
+          touched++;
+        }
+      });
+      if (added || touched) {
+        persist();
+        if (document.body.dataset.tab === "room") render();
+      }
+      return added;
+    },
+    // 준비물 탭에서 체크했을 때 → 모임방 같이 체크
+    packCheck: function (o) {
+      var R = room();
+      if (!R || !o) return;
+      R.checks = R.checks || [];
+      var t = now();
+      var c = null;
+      for (var i = 0; i < R.checks.length; i++) {
+        var x = R.checks[i];
+        if (!x) continue;
+        if (o.id && x.id === o.id) {
+          c = x;
+          break;
+        }
+        if (!o.id && o.pk && x.pk === o.pk && !x.deleted) {
+          c = x;
+          break;
+        }
+      }
+      if (!c && o.pk) {
+        c = { id: uid("k"), text: String(o.text || "").slice(0, 40), done: false, by: "", at: 0, updated: t, pk: o.pk };
+        R.checks.push(c);
+      }
+      if (!c) return;
+      c.done = !!o.done;
+      c.updated = t;
+      c.at = o.done ? t : 0;
+      c.by = o.done ? myNick(R) || "" : "";
+      c.deleted = false;
+      persist();
+      if (document.body.dataset.tab === "room") render();
+    },
     // 방 시간 계획표를 여행중 탭에 보여 줄 모양으로
     schedule: function () {
       var R = room();

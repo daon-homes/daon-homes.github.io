@@ -1158,6 +1158,7 @@
     planSig: "",
     bookings: {},
     packs: {},
+    packAt: {},
     packExtra: { domestic: [], overseas: [] },
     seen: {},
     // 여권·예약 정보: 기기(localStorage)에만 저장한다. 서버로 보내지 않는다.
@@ -1333,6 +1334,7 @@
     S.planFrom = "room:" + code;
     S.planSig = sig;
     save();
+    renderPlanRoom();
     renderDests();
     renderOrigin();
     renderAirs();
@@ -1723,37 +1725,103 @@
   }
 
   /* ------------------------------------------------------- 준비물 목록 */
+  // 국내와 해외를 확실히 나눈다. 단체 모임방에 들어와 있으면 모임방 '같이 체크'와
+  // 양쪽으로 맞춘다(모임방 → 준비물, 준비물 → 모임방).
+  function linkedRoomCode() {
+    return planFromRoom() ? String(S.planFrom).slice(5) : "";
+  }
+  function packKeyOf(it) {
+    return S.dest + "::" + it.id;
+  }
+  function roomChecks() {
+    return linkedRoomCode() && window.BKROOM && window.BKROOM.checks ? window.BKROOM.checks() : [];
+  }
+  // 모임방에서 체크한 것을 이 폰 준비물에 반영 (더 최근 것만)
+  function pullPackFromRoom() {
+    if (!linkedRoomCode()) return false;
+    let ch = false;
+    roomChecks().forEach(function (c) {
+      if (!c || !c.pk) return;
+      const at = Number(c.updated) || 0;
+      if (at > (Number(S.packAt[c.pk]) || 0)) {
+        S.packs[c.pk] = !!c.done;
+        S.packAt[c.pk] = at;
+        ch = true;
+      }
+    });
+    if (ch) save();
+    return ch;
+  }
+  // 이 폰 목록을 모임방 '같이 체크'에 넣는다 (없는 것만 추가)
+  function pushPackToRoom(items) {
+    if (!linkedRoomCode() || !window.BKROOM || !window.BKROOM.packSeed) return;
+    window.BKROOM.packSeed(
+      items.map(function (it) {
+        const key = packKeyOf(it);
+        return { pk: key, text: it.t, done: !!S.packs[key], at: Number(S.packAt[key]) || 0 };
+      })
+    );
+  }
+  function setPackDone(it, on) {
+    if (!it) return;
+    if (it.rm) {
+      if (window.BKROOM && window.BKROOM.packCheck) window.BKROOM.packCheck({ id: it.cid, done: on });
+      return;
+    }
+    const key = packKeyOf(it);
+    S.packs[key] = on;
+    S.packAt[key] = Date.now();
+    save();
+    if (linkedRoomCode() && window.BKROOM && window.BKROOM.packCheck) {
+      window.BKROOM.packCheck({ pk: key, text: it.t, done: on });
+    }
+  }
+
   function packItems(t) {
     const over = t.region === "overseas";
     const ko = (t.lang || "en") === "ja";
-    const list = [
-      { g: "꼭 챙겨요", id: "id", t: "신분증", s: "운전면허증이나 주민등록증" },
-      { g: "꼭 챙겨요", id: "wallet", t: "지갑 · 카드", s: "현금은 조금만, 카드는 두 장" },
-      { g: "꼭 챙겨요", id: "charger", t: "휴대폰 충전기", s: "" },
-      { g: "꼭 챙겨요", id: "batt", t: "보조배터리", s: "비행기에는 기내 가방에 넣어요" },
-      { g: "꼭 챙겨요", id: "med", t: "상비약", s: "소화제 · 두통약 · 밴드" },
-      { g: "꼭 챙겨요", id: "cloth", t: "입을 옷 + 겉옷", s: "날씨 확인하고 한 겹 더" },
-      { g: "꼭 챙겨요", id: "under", t: "속옷 · 양말", s: "하루치 + 여분 한 벌" },
-      { g: "꼭 챙겨요", id: "wash", t: "세면도구", s: "칫솔 · 치약 · 손소독티슈" },
-      { g: "있으면 좋아요", id: "umbrella", t: "우산 · 모자", s: "12월은 목도리도 좋아요" },
-      { g: "있으면 좋아요", id: "bottle", t: "물병", s: "공항에서 물을 받아요" },
-    ];
-    if (S.nights >= 2) {
-      list.push({ g: "있으면 좋아요", id: "laundry", t: "빨래 봉투", s: "입은 옷 따로 담기" });
-      list.push({ g: "있으면 좋아요", id: "cable", t: "여분 충전 케이블", s: "" });
-    }
-    if (over) {
-      list.unshift({ g: "해외라서 꼭", id: "passport", t: "여권", s: "6개월 이상 남아 있어야 해요" });
-      list.push({ g: "해외라서 꼭", id: "passcopy", t: "여권 사본 · 사진", s: "폰에 사진으로 저장해 두기" });
-      list.push({ g: "해외라서 꼭", id: "sim", t: "유심 · eSIM", s: "출발 전에 미리 준비하면 편해요" });
-      list.push({ g: "해외라서 꼭", id: "money", t: "트래블카드 · 환전", s: "카드는 두 장으로 나눠 갖기" });
-      list.push({ g: "해외라서 꼭", id: "ins", t: "해외여행자보험", s: "하루 1~2천원이면 가입돼요" });
-      list.push({ g: "해외라서 꼭", id: "entry", t: "입국 신고 · 비자 확인", s: ko ? "일본은 Visit Japan Web 미리 등록" : "입국 신고서와 체류 일수를 확인해요" });
-      if (ko) {
-        list.push({ g: "있으면 좋아요", id: "plug", t: "돈 · 교통카드", s: "일본은 한국 플러그 그대로 써요" });
+    const list = [];
+    if (!over) {
+      // 🇰🇷 국내 여행
+      list.push(
+        { g: "국내 · 꼭 챙겨요", id: "id", t: "신분증", s: "운전면허증이나 주민등록증" },
+        { g: "국내 · 꼭 챙겨요", id: "wallet", t: "지갑 · 카드", s: "현금은 조금만" },
+        { g: "국내 · 꼭 챙겨요", id: "transit", t: "교통카드 · 주차비", s: "버스·지하철, 주차비 현금" },
+        { g: "국내 · 꼭 챙겨요", id: "med", t: "상비약", s: "소화제 · 두통약 · 밴드" },
+        { g: "국내 · 꼭 챙겨요", id: "charger", t: "휴대폰 충전기", s: "" },
+        { g: "국내 · 꼭 챙겨요", id: "cloth", t: "입을 옷 + 겉옷", s: "날씨 확인하고 한 겹 더" },
+        { g: "국내 · 꼭 챙겨요", id: "under", t: "속옷 · 양말", s: "하루치 + 여분 한 벌" },
+        { g: "국내 · 꼭 챙겨요", id: "wash", t: "세면도구", s: "칫솔 · 치약 · 티슈" },
+        { g: "국내 · 있으면 좋아요", id: "batt", t: "보조배터리", s: "" },
+        { g: "국내 · 있으면 좋아요", id: "umbrella", t: "우산 · 모자", s: "" },
+        { g: "국내 · 있으면 좋아요", id: "bottle", t: "물병", s: "" }
+      );
+      if (S.mode === "car") {
+        list.push({ g: "국내 · 꼭 챙겨요", id: "carpaper", t: "운전면허증 · 차 키", s: "렌터카면 예약 확인증도" });
       } else {
-        list.push({ g: "있으면 좋아요", id: "plug", t: "콘센트 어댑터", s: "둥근 2핀 모양이 필요할 수 있어요" });
+        list.push({ g: "국내 · 꼭 챙겨요", id: "ticket", t: "기차·버스 표", s: "폰에 미리 받아 두기" });
       }
+    } else {
+      // ✈️ 해외 여행
+      list.push(
+        { g: "해외 · 꼭 챙겨요", id: "passport", t: "여권", s: "6개월 이상 남아 있어야 해요" },
+        { g: "해외 · 꼭 챙겨요", id: "passcopy", t: "여권 사본 · 사진", s: "폰에 사진으로 저장" },
+        { g: "해외 · 꼭 챙겨요", id: "money", t: "환전 · 트래블카드", s: "카드는 두 장으로 나눠 갖기" },
+        { g: "해외 · 꼭 챙겨요", id: "sim", t: "유심 · eSIM", s: "출발 전에 미리 준비" },
+        { g: "해외 · 꼭 챙겨요", id: "plug", t: "콘센트 어댑터 · 돼지코", s: ko ? "일본은 한국 플러그 그대로 써요" : "둥근 2핀 모양이 필요할 수 있어요" },
+        { g: "해외 · 꼭 챙겨요", id: "med", t: "상비약", s: "소화제 · 두통약 · 밴드" },
+        { g: "해외 · 꼭 챙겨요", id: "ins", t: "해외여행자보험", s: "하루 1~2천원이면 가입돼요" },
+        { g: "해외 · 꼭 챙겨요", id: "entry", t: "입국 신고 · 비자 확인", s: ko ? "일본은 Visit Japan Web 미리 등록" : "입국 신고서와 체류 일수를 확인해요" },
+        { g: "해외 · 있으면 좋아요", id: "charger", t: "휴대폰 충전기 · 보조배터리", s: "보조배터리는 기내 가방에" },
+        { g: "해외 · 있으면 좋아요", id: "cloth", t: "입을 옷 + 겉옷", s: "비행기 안이 추워요" },
+        { g: "해외 · 있으면 좋아요", id: "under", t: "속옷 · 양말", s: "하루치 + 여분 한 벌" },
+        { g: "해외 · 있으면 좋아요", id: "wash", t: "세면도구", s: "100ml 이하로 나눠 담기" },
+        { g: "해외 · 있으면 좋아요", id: "umbrella", t: "우산 · 모자", s: "" },
+        { g: "해외 · 있으면 좋아요", id: "bottle", t: "물병", s: "공항에서 물을 받아요" }
+      );
+    }
+    if (S.nights >= 2) {
+      list.push({ g: over ? "해외 · 있으면 좋아요" : "국내 · 있으면 좋아요", id: "laundry", t: "빨래 봉투", s: "입은 옷 따로 담기" });
     }
     if (S.style === "휴양·힐링") {
       list.push({ g: "여행 스타일", id: "swim", t: "수영복 · 선크림", s: "물놀이 계획이 있으면" });
@@ -1775,6 +1843,52 @@
       list.push({ g: "내가 추가한 것", id: "custom-" + i, t: t2, s: "", custom: true, idx: i });
     });
     return list;
+  }
+
+  // 준비물 화면에 그릴 것 (내 목록 + 모임방에서만 만든 체크)
+  function packView(t) {
+    const items = packItems(t).map(function (it) {
+      const key = packKeyOf(it);
+      return Object.assign({}, it, { done: !!S.packs[key] });
+    });
+    if (!linkedRoomCode()) return items;
+    const have = {};
+    items.forEach(function (it) {
+      have[packKeyOf(it)] = 1;
+    });
+    roomChecks().forEach(function (c) {
+      if (!c || c.pk || !c.text) return; // 내 목록과 연결된 것은 이미 들어 있어요
+      items.push({ g: "모임방에서 정한 것", id: "rm:" + c.id, cid: c.id, rm: true, t: c.text, s: "", done: !!c.done });
+    });
+    return items;
+  }
+
+  /* -------------------------------------------- 모임방 여행 불러오기 */
+  function roomChoices() {
+    return window.BKROOM && window.BKROOM.rooms ? window.BKROOM.rooms() : [];
+  }
+  function roomPickRows() {
+    return roomChoices()
+      .slice(0, 4)
+      .map(function (r) {
+        const when = r.dest ? r.dest + " · " + (r.nights > 0 ? r.nights + "박 " + (r.nights + 1) + "일" : "당일치기") + " · " + r.pax + "명" : "여행지를 아직 안 정했어요";
+        return (
+          '<button class="room-pick-btn' + (S.planFrom === "room:" + r.code ? " is-on" : "") + '" type="button" data-act="roomload" data-code="' + esc(r.code) + '">' +
+          '<b>👥 ' + esc(r.name) + "</b><small>" + esc(when) + "</small></button>"
+        );
+      })
+      .join("");
+  }
+  function roomPickCardHTML() {
+    const rows = roomPickRows();
+    if (!rows) return "";
+    return (
+      '<div class="card room-pick">' +
+      '<div class="block-head"><span class="step-no">👥</span><div><h2>모임방 여행 불러오기</h2>' +
+      "<p>방을 고르면 여행지·인원이 저절로 맞춰져요</p></div></div>" +
+      rows +
+      "</div>"
+    );
   }
 
   /* --------------------------------------------------------- 진행률 */
@@ -2220,6 +2334,7 @@
     if (!box) return;
     if (!S.generated || !S.dest) {
       box.innerHTML =
+        roomPickCardHTML() +
         ppHTML() +
         emptyHTML("book", "🎫", "아직 여행이 없어요", "여행을 만들면 예약 순서를 알려드려요.");
       return;
@@ -2267,12 +2382,17 @@
     const box = $("#packBody");
     if (!box) return;
     if (!S.generated || !S.dest) {
-      box.innerHTML = emptyHTML("pack", "✅", "준비물은 여행을 만들면 나와요", "국내·해외에 맞춰 챙길 것만 골라 드려요.");
+      box.innerHTML =
+        roomPickCardHTML() +
+        emptyHTML("pack", "✅", "준비물은 여행을 만들면 나와요", "국내·해외에 맞춰 챙길 것만 골라 드려요.");
       return;
     }
     const t = trip();
-    const items = packItems(t);
-    const doneN = items.filter((it) => S.packs[S.dest + "::" + it.id]).length;
+    pullPackFromRoom(); // 모임방에서 체크한 것부터 받아 온다
+    const items = packView(t);
+    const mine = items.filter((it) => !it.rm);
+    pushPackToRoom(mine); // 이 폰 목록은 모임방 '같이 체크'에도 들어간다
+    const doneN = items.filter((it) => it.done).length;
     const groups = {};
     items.forEach((it) => {
       (groups[it.g] = groups[it.g] || []).push(it);
@@ -2281,22 +2401,25 @@
       summaryHTML(t) +
       (t.region === "overseas" ? ppPackCard() : "") +
       '<div class="card progress-card">' +
-      '<div class="progress-top"><h3>준비물</h3><span class="pct">' + doneN + "/" + items.length + "</span></div>" +
+      '<div class="progress-top"><h3>' + (t.region === "overseas" ? "✈️ 해외 준비물" : "🇰🇷 국내 준비물") + '</h3><span class="pct">' + doneN + "/" + items.length + "</span></div>" +
       '<div class="bar"><i style="width:' + Math.round((doneN / Math.max(items.length, 1)) * 100) + '%"></i></div>' +
-      '<p class="progress-sub">' + (doneN === items.length ? "다 챙겼어요! 즐거운 여행 되세요 🎉" : "체크한 것만 다시 보면 돼요") + "</p></div>";
+      '<p class="progress-sub">' + (doneN === items.length ? "다 챙겼어요! 즐거운 여행 되세요 🎉" : "체크한 것만 다시 보면 돼요") + "</p>" +
+      (linkedRoomCode() ? '<p class="pack-link">👥 모임방 <b>같이 체크</b>와 함께 쓰고 있어요</p>' : "") +
+      "</div>";
 
     Object.keys(groups).forEach((g) => {
       html +=
         '<div class="pack-group"><h3>' + esc(g) + "</h3><div class=\"pack-list\">" +
         groups[g]
           .map((it) => {
-            const on = !!S.packs[S.dest + "::" + it.id];
+            const on = !!it.done;
             return (
               '<div class="pack-item' + (on ? " is-done" : "") + '">' +
               '<button class="pack-tap" type="button" data-act="pack" data-id="' + esc(it.id) +
               '" aria-pressed="' + on + '" style="display:flex;align-items:center;gap:11px;flex:1 1 auto;min-width:0;text-align:left;padding:0;background:none">' +
               '<span class="box">✓</span><span class="lbl">' + esc(it.t) +
               (it.s ? "<small>" + esc(it.s) + "</small>" : "") + "</span></button>" +
+              (it.rm ? '<span class="pack-rm" aria-hidden="true">👥</span>' : "") +
               (it.custom
                 ? '<button class="del" type="button" data-act="packdel" data-idx="' + it.idx + '" aria-label="삭제">✕</button>'
                 : "") +
@@ -2482,6 +2605,7 @@
     if (!box) return;
     if (!S.generated || !S.dest) {
       box.innerHTML =
+        roomPickCardHTML() +
         (S.dest ? destInfoHTML(S.dest) : "") +
         emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "일정·지도·회화·환율을 모아 드려요.");
       return;
@@ -2564,6 +2688,7 @@
           (rs.items.length > 12 ? '<p class="fine" style="margin:8px 0 0">나머지 ' + (rs.items.length - 12) + "개는 모임방에서 봐요</p>" : "") +
           "</div>"
         : "") +
+      packMiniHTML(t) +
       destInfoHTML(S.dest) +
       '<div class="card" style="padding:14px 16px;background:linear-gradient(120deg,#eef9ff,#f2fdfa);border-color:#d9f0fa">' +
       '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b> 여행은 " +
@@ -2592,6 +2717,39 @@
 
   function rateOf(code) {
     return RATE[code] || RATE0[code] || 1;
+  }
+
+  /* 여행중 탭 · 준비물 몇 개 챙겼는지 + 바로 체크 */
+  function packMiniHTML(t) {
+    pullPackFromRoom();
+    const all = packView(t);
+    if (!all.length) return "";
+    const done = all.filter(function (x) {
+      return x.done;
+    }).length;
+    const pct = Math.round((done / all.length) * 100);
+    const left = all.filter(function (x) {
+      return !x.done;
+    }).slice(0, 3);
+    return (
+      '<div class="card pack-mini">' +
+      '<div class="pm-top"><b>✅ 준비물 ' + done + "/" + all.length + ' 챙김</b>' +
+      '<button type="button" data-act="tab" data-val="pack">준비물 열기 ›</button></div>' +
+      '<div class="bar pm-bar"><i style="width:' + pct + '%"></i></div>' +
+      (left.length
+        ? '<ul class="pm-list">' +
+          left
+            .map(function (it) {
+              return (
+                '<li><button class="pm-box" type="button" data-act="packq" data-id="' + esc(it.id) + '" aria-label="' + esc(it.t) + ' 챙">✓</button><span>' +
+                esc(it.t) + "</span></li>"
+              );
+            })
+            .join("") +
+          "</ul>"
+        : '<p class="pm-done">다 챙겼어요 🎉</p>') +
+      "</div>"
+    );
   }
 
   /* 모임방 시간 계획표를 여행중 탭에 그대로 보여 준다 */
@@ -2664,7 +2822,14 @@
     });
   }
 
+  function renderPlanRoom() {
+    const box = $("#planRoom");
+    if (!box) return;
+    box.innerHTML = roomPickCardHTML();
+  }
+
   function renderAll() {
+    renderPlanRoom();
     renderDests();
     renderOrigin();
     renderAirs();
@@ -2705,6 +2870,9 @@
       } catch (e) {}
     }
     if (name === "room" && window.BKROOM) window.BKROOM.render();
+    if (name === "plan") renderPlanRoom();
+    if (name === "pack") renderPack();
+    if (name === "go") renderGo();
   }
 
   /* -------------------------------------------------------------- 토스트 */
@@ -4078,14 +4246,35 @@
       if (S.bookings[k]) toast("좋아요! " + (Number(i) + 1) + "단계 완료 ✓");
       return;
     }
+    if (act === "roomload") {
+      const b = window.BKROOM;
+      if (!b || !b.loadRoom) return;
+      if (!b.loadRoom(el.dataset.code)) {
+        goTab("plan", { smooth: true });
+        toast("이 방은 여행지를 먼저 정해 주세요 ✈️");
+        return;
+      }
+      toast("모임방 일정으로 맞췄어요 ✈️");
+      goTab("book", { smooth: true });
+      return;
+    }
     if (act === "pack") {
-      const k = S.dest + "::" + el.dataset.id;
-      S.packs[k] = !S.packs[k];
-      save();
-      const wasOn = S.packs[k];
+      const t0 = trip();
+      const it = packView(t0).filter((x) => x.id === el.dataset.id)[0];
+      if (!it) return;
+      setPackDone(it, !it.done);
       const scrollY = window.scrollY;
       renderPack();
       window.scrollTo(0, scrollY);
+      return;
+    }
+    if (act === "packq") {
+      const it = packView(trip()).filter((x) => x.id === el.dataset.id)[0];
+      if (!it) return;
+      setPackDone(it, true);
+      renderPack();
+      renderGo();
+      toast("챙겼어요 ✓");
       return;
     }
     if (act === "packdel") {
@@ -4110,11 +4299,17 @@
       return;
     }
     if (act === "packreset") {
+      const t0 = trip();
       Object.keys(S.packs).forEach((k) => {
-        if (k.indexOf(S.dest + "::") === 0) delete S.packs[k];
+        if (k.indexOf(S.dest + "::") === 0) {
+          S.packs[k] = false;
+          S.packAt[k] = Date.now();
+        }
       });
       save();
+      if (linkedRoomCode()) pushPackToRoom(packItems(t0));
       renderPack();
+      renderGo();
       toast("체크를 모두 지웠어요");
       return;
     }
