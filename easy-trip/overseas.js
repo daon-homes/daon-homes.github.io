@@ -552,10 +552,18 @@
     if (!o.adults) o.adults = 1;
     return o;
   }
+  function cityAirports(dest) {
+    var d = String(dest || "");
+    if (CITY[d] && CITY[d].length) return CITY[d];
+    var hit = [];
+    Object.keys(CITY).forEach(function (k) {
+      if (!hit.length && (d.indexOf(k) >= 0 || k.indexOf(d) >= 0)) hit = CITY[k];
+    });
+    return hit;
+  }
   function defaultArrAirport(dest) {
-    var list = CITY[dest];
-    if (list && list.length) return list[0];
-    return "DAD";
+    var list = cityAirports(dest);
+    return list.length ? list[0] : "";
   }
   function depAir(s) {
     var p = rec();
@@ -626,7 +634,8 @@
   function computeTrip(s, r) {
     var p = r.p;
     var dep = AP[p.dep] || AP.ICN;
-    var arr = AP[p.arr] || AP.DAD;
+    var arrKnown = !!(p.arr && AP[p.arr]);
+    var arr = AP[p.arr] || AP[defaultArrAirport(s.dest)] || AP.DAD;
     var nights = Math.max(0, num(s.nights));
     var start = startYmd(s, p);
     var outDepOff = offAt(dep.tz, start);
@@ -652,7 +661,7 @@
     var retDayIdx = Math.max(0, diffDays(start, retWall.ymd));
 
     return {
-      dep: dep, arr: arr, nights: nights, start: start, days: days,
+      dep: dep, arr: arr, arrKnown: arrKnown, nights: nights, start: start, days: days,
       flight: flight, diffMin: outArrOff - outDepOff,
       depUtc: depUtc, depHm: p.outTime, outDepOff: outDepOff,
       arrUtc: arrUtc, arrYmd: arrWall.ymd, arrMin: arrWall.min, arrHm: arrWall.hm,
@@ -1177,10 +1186,11 @@
         : "숙소 " + esc(nights + "박") + "을 잡고 " + esc(nights + 1) + "일째에 돌아와요.") + "</p>" +
 
       '<p class="bko-lbl">오가는 공항</p>' +
+      (c.arrKnown ? "" : '<p class="bko-warn">이 여행지의 공항을 찾지 못했어요. 아래 <b>도착 공항</b>을 눌러 직접 골라 주세요. (지금은 ' + esc(c.arr.nm) + " 기준으로 계산했어요)</p>") +
       '<div class="bko-air">' +
         '<button type="button" class="bko-airbtn" data-bko="ap" data-w="dep"><span>🛫 출발</span><b>' + esc(c.dep.nm) + "</b><small>" + esc(c.dep.code) + "</small></button>" +
         '<span class="bko-arrow" aria-hidden="true">⇄</span>' +
-        '<button type="button" class="bko-airbtn" data-bko="ap" data-w="arr"><span>🛬 도착</span><b>' + esc(c.arr.nm) + "</b><small>" + esc(c.arr.code) + "</small></button>" +
+        '<button type="button" class="bko-airbtn" data-bko="ap" data-w="arr"><span>🛬 도착</span><b>' + esc(c.arrKnown ? c.arr.nm : "공항 고르기") + "</b><small>" + esc(c.arrKnown ? c.arr.code : "눌러서 선택") + "</small></button>" +
       "</div>" +
       '<div class="bko-2col">' +
         '<label class="bko-field"><span>출국편 출발 시각</span><input type="time" data-bkof="p.outTime" value="' + esc(p.outTime) + '"></label>' +
