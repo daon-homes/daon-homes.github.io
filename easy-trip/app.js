@@ -3214,6 +3214,30 @@
     if (first.length > 30) return null;
     return { last: last, first: first };
   }
+  // 보조 — 사진에서는 뒤쪽 '<' 채움표시가 잘려 44자가 안 되는 일이 많다.
+  //        'P< + 나라(3글자) + 성<이름' 모양이 또렷하면 이름만이라도 채운다.
+  function mrzParseLine1Loose(line) {
+    let s = String(line || "").toUpperCase().replace(/[^A-Z0-9<]/g, "");
+    if (s.length < 10) return null;
+    if ((s.match(/</g) || []).length < 2) return null;
+    const m = /^P<{0,2}([A-Z]{3})([A-Z<]+)/.exec(s);
+    if (!m) return null;
+    const parts = m[2].replace(/[0-9]+/g, "<").split(/<+/).filter(function (x) {
+      return !!x;
+    });
+    const clean = function (t) {
+      return String(t || "").replace(/[^A-Z]/g, "").slice(0, 34);
+    };
+    const last = parts.length ? clean(parts[0]) : "";
+    const first = parts.length > 1
+      ? parts.slice(1).map(clean).filter(function (x) {
+          return !!x;
+        }).join(" ")
+      : "";
+    if (last.length < 2 || last.length > 24) return null;
+    if (first.length > 30) return null;
+    return { last: last, first: first };
+  }
   // 긴 줄에서 44자 후보를 뽑는다 (두 줄이 한 줄로 붙어 나온 경우도 여기서 걸린다)
   function mrzCandidates(text) {
     const lines = String(text || "").toUpperCase().replace(/[^A-Z0-9<\n]/g, "").split(/\n+/);
@@ -3269,6 +3293,17 @@
       if (r) {
         const sc = (r.last ? 2 : 0) + (r.first ? 1 : 0);
         if (!best1 || sc > best1.sc) best1 = { last: r.last, first: r.first, sc: sc };
+      }
+    }
+    // 44자가 안 맞아도, 2번째 줄(번호·날짜)이 확인됐으면 이름을 느슨하게 읽는다
+    if (!best1 && res.no && res.birth && res.expiry) {
+      const lines = String(text || "").toUpperCase().replace(/[^A-Z0-9<\n]/g, "").split(/\n+/);
+      for (let j2 = 0; j2 < lines.length; j2++) {
+        const r2 = mrzParseLine1Loose(lines[j2]);
+        if (r2) {
+          best1 = { last: r2.last, first: r2.first, sc: (r2.last ? 2 : 0) + (r2.first ? 1 : 0) };
+          break;
+        }
       }
     }
     if (best1) {
