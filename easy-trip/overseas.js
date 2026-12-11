@@ -1584,7 +1584,6 @@
   function goHTML(s, r) {
     if (r.guide) r.guide = r.guide || {};
     var c = computeTrip(s, r);
-    var lang = c.arr.lang;
     var retLine = dateKo(c.retArrYmd) + " " + c.retArrHm + " " + c.dep.nm + " 도착" + (c.retArrYmd !== addDaysStr(c.start, c.days - 1) ? " (+1일)" : "");
     return '<div class="bko-gowrap">' +
       '<div class="bko-top"><div><b>🌏 해외여행 도우미</b>' + savedLine(r) + '</div><span class="bko-only">해외여행 전용</span></div>' +
@@ -1597,11 +1596,15 @@
         '<button type="button" data-bko="help"><span aria-hidden="true">🆘</span><b>도움이 필요해요</b><small>긴급 연락처</small></button>' +
       "</div>" +
 
-      '<div class="bko-fl"><div><span aria-hidden="true">✈️</span> ' + esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.nm) + " 출발 → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(c.arr.city) + " 도착</div>" +
-      "<div>" + esc(dateKo(c.retLocalYmd)) + " " + esc(c.retHm) + " " + esc(c.arr.city) + " 출발 → " + esc(retLine) + "</div>" +
-      '<small>비행 약 ' + esc(hmText(c.flight)) + " · 시차 " + esc(diffLabel(c.diffMin)) + " · 현지 시각 기준</small></div>" +
+      (s.fromRoom
+        ? '<div class="bko-fl"><div>👥 이 여행은 <b>모임방 시간 계획표</b>의 항공편·일정을 그대로 써요.</div><small>비행기 시각과 탑승구는 모임방 시간표와 항공사 앱에서 확인하세요.</small></div>'
+        : '<div class="bko-fl"><div><span aria-hidden="true">✈️</span> ' + esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.nm) + " 출발 → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(c.arr.city) + " 도착</div>" +
+          "<div>" + esc(dateKo(c.retLocalYmd)) + " " + esc(c.retHm) + " " + esc(c.arr.city) + " 출발 → " + esc(retLine) + "</div>" +
+          '<small>비행 약 ' + esc(hmText(c.flight)) + " · 시차 " + esc(diffLabel(c.diffMin)) + " · 현지 시각 기준</small></div>") +
 
-      (itinHTML(s, r)) +
+      (s.fromRoom
+        ? '<div class="bko-card"><p class="bko-sub" style="margin:0">👥 이 여행은 <b>모임방 시간 계획표</b>를 기준으로 움직여요. 비행·시차가 궁금하면 모임방 시간표를 먼저 보세요.</p></div>'
+        : itinHTML(s, r)) +
       transfersHTML(r) +
       phrasesHTML(s, r) +
       "</div>";
