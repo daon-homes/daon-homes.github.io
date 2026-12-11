@@ -2036,8 +2036,14 @@
     // 지금 계획이 📋 내 여행의 어느 기록인지 (취소할 때 그 기록도 함께 지운다)
     savedId: "",
     editId: "",
-    // 여행짜기 화면: 0 = 첫 화면(3갈래 메뉴) · 1·2·3 = 만들기 단계
-    wz: 0,
+    // 여행짜기 화면: 0 = 예전 첫 화면(이제 쓰지 않음) · 1~6 = 6단계 만들기
+    //  v98 — 앱을 열면 곧바로 1단계(여행지) 화면부터 보여 준다
+    wz: 1,
+    // v98 — 3단계 숙소 · 4단계 코스 · 5단계 현지 이동 · 6단계 식사
+    stay: { nm: "", q: "" },
+    course: null,
+    local: { key: "" },
+    meals: {},
     // ✅ 예약 끝! 여행 확정하기를 눌러 확정한 여행인지 (확정한 때도 적어 둔다)
     confirmed: false,
     confirmedAt: 0,
@@ -2126,7 +2132,13 @@
         }),
         seen: o.seen || {},
         passport: Object.assign({}, PP_EMPTY, o.passport || {}),
+        stay: o.stay && typeof o.stay === "object" ? { nm: String(o.stay.nm || ""), q: String(o.stay.q || "") } : { nm: "", q: "" },
+        course: o.course && o.course.key && Array.isArray(o.course.days) ? o.course : null,
+        local: o.local && typeof o.local === "object" ? { key: String(o.local.key || "") } : { key: "" },
+        meals: o.meals && typeof o.meals === "object" && !Array.isArray(o.meals) ? o.meals : {},
       });
+      // 6단계로 바뀌기 전에 저장된 화면(0~3)은 그대로 이어서 쓸 수 있게 맞춘다
+      if (!(Number(merged.wz) >= 1 && Number(merged.wz) <= 6)) merged.wz = merged.dest ? (merged.generated ? 6 : 1) : 1;
       // 영문 성·이름 칸에 한글(폰 자동완성이 넣은 '마영철' 같은 값)이 저장돼 있으면 지운다
       //  — 여권 영문 이름은 한글일 수 없고, 그대로 두면 사진 읽기가 덮어쓰지 못한 것처럼 보인다
       ["last", "first"].forEach(function (k) {
@@ -2144,7 +2156,7 @@
         const raw = localStorage.getItem(KEY);
         if (raw) localStorage.setItem(KEY + ".bak", raw);
       } catch (e2) {}
-      const d = Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, picks: { domestic: "", overseas: "" }, pickMeta: { domestic: null, overseas: null }, packExtra: { domestic: [], overseas: [] }, seen: {} });
+      const d = Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, picks: { domestic: "", overseas: "" }, pickMeta: { domestic: null, overseas: null }, packExtra: { domestic: [], overseas: [] }, seen: {}, stay: { nm: "", q: "" }, course: null, local: { key: "" }, meals: {} });
       d.__loadFail = true;
       return d;
     }
@@ -2409,6 +2421,21 @@
     }
   }
   function tripDaysRaw(t) {
+    const base = tripDaysBase(t);
+    /* v98 — 4단계에서 고른 최적 코스가 있으면, 그 코스의 명소를 일정에 채운다.
+       (도착·출발·체크인 같은 줄은 원래 일정 그대로 두고 명소만 바뀐다) */
+    const cd = courseDayList();
+    if (!cd || !cd.length) return base;
+    return dropMidReturn(
+      numberDays(
+        mergeCourseDays(cd, base).map(function (d) {
+          return { t: d.t || "", title: d.title || "", items: (d.items || []).filter(Boolean) };
+        })
+      )
+    );
+  }
+  /* 코스를 넣기 전의 기본 일정 — 여행 일수에 맞춘 1일차 ~ 마지막 날 */
+  function tripDaysBase(t) {
     const n = Math.max(1, Math.min(NIGHTS_MAX + 2, (Number(S.nights) || 0) + 1 + ovExtraDays()));
     /* 해외여행: 비행·시차 반영 일정이 있으면 그것을 그대로 쓴다 */
     const ov = ovTripDays(t);
@@ -6917,7 +6944,6 @@
       if (n) c.removeAttribute("hidden");
       else c.setAttribute("hidden", "");
     }
-    renderPlanHome(); // 첫 화면의 '내 여행' 건수도 함께 맞춘다
   }
   function openSaved() {
     const el = $("#savedModal");
@@ -6988,29 +7014,815 @@
     toast(TL("저장된 여행을 지웠어요"));
   }
 
+  /* ======================================================================
+     v98 — 6단계 여행 짜기
+     ① 여행지 ② 뭐 타고 ③ 숙소 ④ 최적 코스(+N박 M일 동선 미리보기) ⑤ 현지 이동 ⑥ 조·중·석식
+     · 코스 장소는 아래 표에 적은 이름만 쓴다 (지도 좌표 SPOT_LL에 있는 곳)
+     · 표에 없는 여행지(직접 넣은 곳)는 코스 카드 대신 안내를 보여 준다
+     ====================================================================== */
+
+  /* 이름|태그  ·  C 대표·필수 / N 바다·자연 / L 야경·시장·로컬 */
+  const COURSE_POOL = {
+    제주도: "성산일출봉|C,협재해수욕장|C,우도|C,아쿠아플라넷제주|C,새별오름|C,금능해수욕장|N,서귀포|N,제주 동문시장|L,흑돈가 제주|L,올래국수|L,자매국수|L",
+    부산: "감천문화마을|C,자갈치시장|C,해운대해수욕장|C,태종대|C,광안리해수욕장|C,청사포|N,송정3대국밥|L,이재모피자|L,내호냉면|L,블루라인파크미포정거장|N",
+    강릉: "경포해변|C,오죽헌|C,아르떼뮤지엄강릉|C,강릉중앙시장|C,안목해변커피거리|N,초당할머니순두부|L",
+    여수: "오동도|C,향일암|C,아쿠아플라넷여수|C,순천만국가정원|C,돌산|N,여수낭만포차거리|L,삼학집|L,돌산식당|L,청정게장촌|L,보헤미안박이추커피|L",
+    오키나와: "츄라우미수족관|C,만좌모|C,코우리섬|C,국제거리|C,오키나와|L",
+    도쿄: "아사쿠사센소지|C,도쿄타워|C,시부야스크램블교차로|C,우에노공원|C,도쿄역|C,시부야|L,신주쿠역|L,아키하바라|L",
+    오사카: "오사카성|C,도톤보리|C,구로몬시장|C,유니버설스튜디오재팬|C,우메다|N,난바|L,신세카이|L",
+    후쿠오카: "다자이후텐만구|C,캐널시티하카타|C,나카스|C,오오호리공원|C,텐진|L,구시다신사|L",
+    삿포로: "오도리공원|C,모이와야마전망대|C,니조시장|C,스스키노|C,삿포로역|L",
+    다낭: "미케비치|C,호이안|C,바나힐|C,다낭|L",
+    나트랑: "나짱비치|C,포나가르사원|C,빈펄랜드|C,담시장|C,나트랑|L",
+    푸꾸옥: "사오비치|C,혼똔섬케이블카|C,선셋비치|C,푸꾸옥야시장|C,푸꾸옥|L",
+    세부: "막탄|C,오슬롭|C,SM몰세부|C,레촌|L",
+    방콕: "왓아룬|C,왓포|C,왕궁|C,아이콘시암|C,카오산로드|L,짜뚜짝시장|L,방콕|L",
+    상하이: "와이탄|C,예원|C,동방명주|C,난징루|C,신천지|L,와이탄유람선|L",
+    베이징: "자금성|C,톈안먼|C,이화원|C,팔달령만리장성|C,왕푸징|L,난뤄구샹|L",
+    칭다오: "잔교|C,팔대관|C,칭다오맥주박물관|C,샤오위산|C,칭다오맥주거리|L",
+    장가계: "무릉원|C,원가계|C,천문산|C,백룡엘리베이터|C,김편계|C,장가계대협곡|N,천문동|L,장가계|L",
+    파리: "에펠탑|C,루브르박물관|C,오르세미술관|C,사크레쾨르|C,센강|N,몽마르트르|L",
+    로마: "콜로세움|C,바티칸박물관|C,트레비분수|C,판테온|C,포로로마노|N,성베드로대성당|N",
+    런던: "빅벤|C,대영박물관|C,타워브리지|C,코벤트가든|C,하이드파크|N,템스강|N,캠든마켓|L,버로우마켓|L",
+    바르셀로나: "사그라다파밀리아|C,구엘공원|C,람블라스|C,고딕지구|C,바르셀로네타|N,보케리아시장|L",
+    스위스: "루체른|C,인터라켄|C,융프라우요흐|C,체르마트|C,루체른호수|N,고르너그라트|N,취리히|L",
+  };
+
+  /* 숙소 추천 — [지역 이름, 왜 좋은지, 예약 검색어] */
+  const STAY_AREAS = {
+    제주도: [["제주시·공항 근처", "공항에서 차로 10분. 첫날과 마지막 날이 편해요", "제주시 호텔"],
+      ["애월·협재 바다뷰", "창문 열면 바다. 노을 보기 좋아요", "제주 협재 호텔"],
+      ["서귀포·중문 리조트", "수영장 있는 큰 리조트. 아이와 함께 좋아요", "서귀포 리조트"]],
+    부산: [["서면·부산역", "지하철로 어디든 갈 수 있어요", "부산역 호텔"],
+      ["해운대·광안리", "바다와 야경을 걸어서 즐겨요", "해운대 호텔"],
+      ["남포동·자갈치", "시장과 먹거리가 바로 앞", "남포동 호텔"]],
+    강릉: [["경포·안목 바다뷰", "바다를 앞에 두고 커피 한 잔", "강릉 경포 호텔"],
+      ["강릉 시내·역 근처", "기차로 왔으면 여기가 제일 편해요", "강릉역 호텔"]],
+    여수: [["여수엑스포·돌산", "밤바다와 케이블카가 가까워요", "여수 엑스포 호텔"],
+      ["낭만포차 거리 근처", "저녁에 걸어서 나갈 수 있어요", "여수 낭만포차 호텔"]],
+    오키나와: [["나하 국제거리", "먹거리·쇼핑을 걸어서. 첫 방문에 좋아요", "나하 국제거리 호텔"],
+      ["북부 온나 리조트", "바다와 수족관이 가까운 큰 리조트", "오키나와 온나 리조트"],
+      ["중부 차탄", "미군기지 옆 미국 분위기, 차로 이동 편해요", "오키나와 차탄 호텔"]],
+    도쿄: [["신주쿠·시부야", "밤에도 볼거리가 많은 중심가", "도쿄 신주쿠 호텔"],
+      ["아사쿠사·우에노", "옛 동네 분위기, 값도 조금 싸요", "도쿄 아사쿠사 호텔"],
+      ["도쿄역·긴자", "어디로 가기든 교통이 제일 좋아요", "도쿄역 호텔"]],
+    오사카: [["난바·도톤보리", "저녁에 걸어서 먹으러 다녀요", "오사카 난바 호텔"],
+      ["우메다·신오사카", "공항·교토로 가기 편해요", "오사카 우메다 호텔"],
+      ["유니버설 근처", "테마파크를 하루 종일 즐길 때", "오사카 유니버설 호텔"]],
+    후쿠오카: [["하카타역", "공항에서 지하철 5분, 어디든 편해요", "후쿠오카 하카타 호텔"],
+      ["텐진·나카스", "쇼핑과 야타이 거리가 가까워요", "후쿠오카 텐진 호텔"]],
+    삿포로: [["삿포로역·오도리", "눈 축제장과 시내가 걸어서", "삿포로역 호텔"],
+      ["스스키노·니조시장", "먹거리가 바로 앞", "삿포로 스스키노 호텔"]],
+    다낭: [["미케비치", "바다를 앞에 두고 쉬기 좋아요", "다낭 미케비치 호텔"],
+      ["한강변 시내", "한시장·야시장이 걸어서", "다낭 한강 호텔"],
+      ["호이안", "옛 마을 등불을 밤까지 보고 싶을 때", "호이안 호텔"]],
+    나트랑: [["나짱비치", "긴 백사장 앞 리조트가 많아요", "나트랑 나짱 호텔"],
+      ["시내·담시장", "값이 싸고 먹거리가 가까워요", "나트랑 시내 호텔"]],
+    푸꾸옥: [["사오비치(북부)", "조용한 바다와 야시장", "푸꾸옥 사오비치 호텔"],
+      ["롱비치(중부)", "공항과 시내가 가까워요", "푸꾸옥 롱비치 호텔"],
+      ["선셋타운(남부)", "케이블카와 노을이 바로 앞", "푸꾸옥 선셋타운 호텔"]],
+    세부: [["막탄 리조트", "바다 앞 리조트, 공항에서 20분", "세부 막탄 리조트"],
+      ["세부 시티", "쇼핑·맛집이 많고 값이 싸요", "세부시티 호텔"]],
+    방콕: [["수쿰빗·아속", "지하철과 쇼핑몰이 가까워요", "방콕 수쿰빗 호텔"],
+      ["시암·차이나타운", "쇼핑과 길거리 음식", "방콕 시암 호텔"],
+      ["카오산(구시가지)", "값싼 숙소와 왕궁이 걸어서", "방콕 카오산 호텔"]],
+    상하이: [["와이탄·난징루", "야경과 쇼핑이 바로 앞", "상하이 와이탄 호텔"],
+      ["푸둥", "동방명주가 보이는 고층 호텔", "상하이 푸둥 호텔"]],
+    베이징: [["왕푸징·자금성", "관광지가 걸어서 이어져요", "베이징 왕푸징 호텔"],
+      ["싼리툰·차오양", "맛집과 바가 많은 동네", "베이징 싼리툰 호텔"]],
+    칭다오: [["잔교·시난", "바다와 옛 시가지가 걸어서", "칭다오 잔교 호텔"],
+      ["맥주거리 근처", "저녁에 맥주 한 잔", "칭다오 맥주거리 호텔"]],
+    장가계: [["장가계 시내", "맛집·마트가 있고 값이 싸요", "장가계 시내 호텔"],
+      ["우링위안 입구", "아침 일찍 산에 오르기 좋아요", "우링위안 호텔"]],
+    파리: [["루브르·센강변", "걸어서 주요 명소를 다녀요", "파리 루브르 호텔"],
+      ["몽마르트르", "언덕 위 분위기 좋은 동네", "파리 몽마르트르 호텔"],
+      ["라틴구역", "값이 조금 싸고 식당이 많아요", "파리 라틴구역 호텔"]],
+    로마: [["테르미니역", "기차·버스가 모이는 곳", "로마 테르미니 호텔"],
+      ["바티칸 근처", "성당·박물관 아침 관람에 좋아요", "로마 바티칸 호텔"],
+      ["트라스테베레", "저녁 식당 골목이 유명해요", "로마 트라스테베레 호텔"]],
+    런던: [["빅벤·웨스트민스터", "관광지가 걸어서 이어져요", "런던 웨스트민스터 호텔"],
+      ["코벤트가든·소호", "쇼핑·공연·식당이 모여 있어요", "런던 코벤트가든 호텔"],
+      ["킹스크로스", "기차로 다른 도시 가기 편해요", "런던 킹스크로스 호텔"]],
+    바르셀로나: [["람블라스·고딕지구", "골목과 시장이 걸어서", "바르셀로나 람블라스 호텔"],
+      ["사그라다파밀리아", "성당 아침 관람이 편해요", "바르셀로나 사그라다 호텔"]],
+    스위스: [["루체른", "호수와 산을 함께 봐요", "루체른 호텔"],
+      ["인터라켄", "산으로 가는 기차가 모여요", "인터라켄 호텔"],
+      ["체르마트", "마터호른을 방 앞에서", "체르마트 호텔"]],
+  };
+
+  /* ------------------------------------------------- 코스 만들기 도우미 */
+  function courseSigText() {
+    return [S.dest, S.region, Number(S.nights) || 0, ovExtraDays()].join("|");
+  }
+  function daysOfTrip() {
+    return Math.max(1, Math.min(NIGHTS_MAX + 2, (Number(S.nights) || 0) + 1 + ovExtraDays()));
+  }
+  /* 이름 → [위도, 경도] (모르면 null) */
+  function courseLL(nm) {
+    try {
+      return coordOfPlace(nm);
+    } catch (e) {
+      return null;
+    }
+  }
+  function kmBetween(a, b) {
+    if (!a || !b) return 0;
+    const R = 6371,
+      dLat = ((b[0] - a[0]) * Math.PI) / 180,
+      dLon = ((b[1] - a[1]) * Math.PI) / 180,
+      la1 = (a[0] * Math.PI) / 180,
+      la2 = (b[0] * Math.PI) / 180;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  const NATURE_RE = /해수욕장|해변|비치|오름|공원|폭포|산$|섬|정원|호수|강|계곡|바다|전망대|유람선|케이블카|수목원|숲|사찰|사원|신사|성당|절$/;
+  const LOCAL_RE = /시장|거리|포차|야시장|카페|타워|쇼핑|골목|온천|야타이|먹자|랜드|몰/;
+  /* 여행지의 코스 후보 — 표에 적은 곳 + 기본 일정에 나온 장소(좌표가 있는 곳) */
+  function coursePoolOf(t) {
+    const out = [];
+    const seen = {};
+    const push = function (nm, tag) {
+      const n = String(nm || "").trim();
+      if (!n || seen[n]) return;
+      if (!courseLL(n)) return;
+      seen[n] = 1;
+      out.push({ nm: n, tag: tag || "C" });
+    };
+    String(COURSE_POOL[S.dest] || "")
+      .split(",")
+      .forEach(function (x) {
+        const p = x.split("|");
+        push(p[0], p[1] || "C");
+      });
+    /* 기본 일정·맛집 목록에 있는 장소도 후보로 더한다 (코스가 더 풍성해진다) */
+    const base = (t && t.days) || [];
+    base.forEach(function (d) {
+      ((d && d.items) || []).forEach(function (x) {
+        if (!x || !x.at) return;
+        const nm = String(x.at).trim();
+        if (/숙소|호텔|공항|역$|터미널|렌터카/.test(nm)) return;
+        push(nm, NATURE_RE.test(nm) ? "N" : LOCAL_RE.test(nm) ? "L" : "C");
+      });
+    });
+    ((t && t.food) || []).forEach(function (f) {
+      if (f && f.n) push(f.n, "L");
+    });
+    return out;
+  }
+  /* 출발 기준점 (공항·역) — 동선을 여기서부터 가깝게 잇는다 */
+  function courseStart(t) {
+    const base = (t && t.days) || [];
+    const first = (base[0] && base[0].items) || [];
+    for (let i = 0; i < first.length; i++) {
+      const x = first[i];
+      if (x && x.at && /공항|역|터미널/.test(String(x.at))) {
+        const ll = courseLL(x.at);
+        if (ll) return ll;
+      }
+    }
+    const d = destXY(S.dest);
+    return d || null;
+  }
+  /* 가까운 곳부터 이어 붙이기 (짧은 동선) */
+  function nearestOrder(start, list) {
+    const rest = list.slice();
+    const out = [];
+    let cur = start;
+    while (rest.length) {
+      let bi = 0,
+        bd = 1e9;
+      rest.forEach(function (p, i) {
+        const d = kmBetween(cur, p.ll);
+        if (d < bd) {
+          bd = d;
+          bi = i;
+        }
+      });
+      const p = rest.splice(bi, 1)[0];
+      out.push(p);
+      if (p.ll) cur = p.ll;
+    }
+    return out;
+  }
+  function courseColor(tag) {
+    return tag === "N" ? "mint" : tag === "L" ? "coral" : "";
+  }
+  function courseWhy(tag) {
+    return tag === "N"
+      ? TL("바다·자연을 천천히")
+      : tag === "L"
+      ? TL("먹고 걷고 사진 찍기")
+      : TL("처음 가면 꼭 봐야 하는 곳");
+  }
+  /* 하루에 몇 곳씩 — 첫날 2, 가운데 2~3, 마지막 날 1 */
+  function courseSlots(n) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(i === 0 ? 2 : i === n - 1 ? 1 : 3);
+    return out;
+  }
+  /* 코스 하나의 일차별 일정 만들기 */
+  function makeCourseDays(key, spots, t) {
+    const n = daysOfTrip();
+    const base = (t && t.days) || [];
+    const cap = courseSlots(n);
+    const total = cap.reduce(function (a, b) {
+      return a + b;
+    }, 0);
+    const use = spots.slice(0, total);
+    const days = [];
+    let at = 0;
+    for (let d = 0; d < n; d++) {
+      const take = Math.min(cap[d], Math.ceil((use.length - at) / (n - d)) || 0);
+      const mine = use.slice(at, at + take);
+      at += take;
+      const items = [];
+      if (d === 0) {
+        /* 첫날: 도착 줄을 그대로 쓰고, 그 뒤에 가까운 곳 */
+        const arr = (base[0] && base[0].items) || [];
+        const line = arr.filter(function (x) {
+          return x && x.at && /공항|역|터미널|도착/.test(String(x.h || "")) && /공항|역|터미널/.test(String(x.at));
+        })[0];
+        if (line) items.push(Object.assign({}, line));
+      }
+      const times = d === 0 ? ["14:00", "16:30"] : d === n - 1 ? ["10:00"] : ["10:00", "14:30", "17:00"];
+      mine.forEach(function (p, i) {
+        items.push({
+          time: times[i] || "16:00",
+          h: p.nm,
+          d: courseWhy(p.tag),
+          c: courseColor(p.tag),
+          at: p.nm,
+          go: ["car", 20, ""],
+        });
+      });
+      if (!mine.length && d > 0 && d < n - 1) {
+        const free = freeDayPlan(t, d);
+        days.push(free);
+        continue;
+      }
+      if (d === n - 1) {
+        const lastItems = (base[base.length - 1] && base[base.length - 1].items) || [];
+        const back = lastItems.filter(function (x) {
+          return x && isTripEndLine(String(x.h || ""));
+        }).pop();
+        items.push(back ? Object.assign({}, back) : { time: "16:00", h: TL("집으로 출발"), d: "", c: "coral" });
+      }
+      const title =
+        d === 0
+          ? TL("도착해서 가까운 곳부터")
+          : d === n - 1
+          ? TL("천천히 돌아오는 날")
+          : key === "nature"
+          ? TL("바다·자연을 천천히")
+          : key === "local"
+          ? TL("먹고 걷는 하루")
+          : TL("제일 알찬 날");
+      days.push({ t: TL("{n}일차", { n: d + 1 }), title: title, items: items });
+    }
+    return days;
+  }
+  /* 코스 2~3개 만들기 */
+  function buildCourses(t) {
+    t = t || trip();
+    const pool = coursePoolOf(t);
+    if (!pool.length) return [];
+    const start = courseStart(t);
+    const withll = pool.map(function (p) {
+      return { nm: p.nm, tag: p.tag, ll: courseLL(p.nm) };
+    });
+    const out = [];
+    const DEFS = [
+      { key: "core", no: "①", title: TL("대표 핵심·필수 명소"), desc: TL("처음 가면 꼭 봐야 할 곳만 골랐어요") },
+      { key: "nature", no: "②", title: TL("바다·자연 힐링"), desc: TL("바다와 자연에서 쉬는 코스예요") },
+      { key: "local", no: "③", title: TL("야경·로컬 감성"), desc: TL("시장·야경·동네 골목을 도는 코스예요") },
+    ];
+    DEFS.forEach(function (d) {
+      let mine = withll.filter(function (p) {
+        return p.tag === (d.key === "core" ? "C" : d.key === "nature" ? "N" : "L");
+      });
+      if (d.key === "core") {
+        /* 대표 코스는 C가 모자라면 가까운 N·L로 채운다 */
+        if (mine.length < 4) {
+          withll.forEach(function (p) {
+            if (mine.length < 4 && mine.indexOf(p) < 0) mine.push(p);
+          });
+        }
+      }
+      if (mine.length < 2) mine = withll.slice(0, Math.min(4, withll.length));
+      if (!mine.length) return;
+      const ordered = nearestOrder(start, mine.map(function (p) {
+        return { nm: p.nm, tag: p.tag, ll: p.ll };
+      }));
+      const days = makeCourseDays(d.key, ordered, t);
+      /* 이동 거리 — 같은 날 옮겨 다니는 길을 지도 직선으로 재고, 도로는 조금 더 길어요 */
+      let km = 0;
+      days.forEach(function (day) {
+        const pts = (day.items || []).map(function (x) {
+          return x.at ? courseLL(x.at) : null;
+        }).filter(Boolean);
+        for (let i = 1; i < pts.length; i++) km += kmBetween(pts[i - 1], pts[i]);
+      });
+      out.push({
+        key: d.key,
+        no: d.no,
+        title: d.title,
+        desc: d.desc,
+        days: days,
+        spots: ordered.map(function (p) {
+          return p.nm;
+        }),
+        km: Math.round(km * 1.25),
+        count: ordered.length,
+      });
+    });
+    return out;
+  }
+  /* 고른 코스가 아직 지금 여행과 맞는지 (여행지·박수가 바뀌면 다시 만든다) */
+  function courseCurrent() {
+    const c = S.course;
+    if (!c || !c.key) return null;
+    if (c.sig !== courseSigText()) {
+      const list = buildCourses(trip());
+      const hit = list.filter(function (x) {
+        return x.key === c.key;
+      })[0];
+      if (!hit) {
+        S.course = null;
+        return null;
+      }
+      S.course = { key: hit.key, title: hit.title, sig: courseSigText(), days: hit.days };
+      save();
+    }
+    return S.course;
+  }
+  function courseDayList() {
+    const c = courseCurrent();
+    return c && Array.isArray(c.days) && c.days.length ? c.days : null;
+  }
+  /* 코스의 명소를 원래 일정의 '도착·출발' 줄에 끼워 넣는다 (비행·기차 시간은 그대로) */
+  function mergeCourseDays(courseDays, baseDays) {
+    const n = Math.max(courseDays.length, baseDays.length);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const cd = courseDays[i] || { t: "", title: "", items: [] };
+      const bd = baseDays[i] || { t: "", title: "", items: [] };
+      const baseItems = (bd.items || []).filter(Boolean);
+      const first = i === 0;
+      const last = i === n - 1;
+      const keep = baseItems.filter(function (x) {
+        const h = String((x && x.h) || "");
+        const at = String((x && x.at) || "");
+        if (first && /공항|역|터미널|도착|체크인/.test(h + " " + at)) return true;
+        if (last && (isTripEndLine(h) || /공항|출발|반납|체크아웃/.test(h))) return true;
+        return false;
+      });
+      const spots = (cd.items || []).filter(function (x) {
+        return x && x.at && !isTripEndLine(String(x.h || "")) && !/공항|역|터미널|체크인|체크아웃|반납/.test(String(x.h || "") + " " + String(x.at || ""));
+      });
+      const items = keep.filter(function (x) {
+        return !spots.some(function (s) {
+          return s.at === x.at;
+        });
+      }).concat(spots);
+      items.sort(function (a, b) {
+        return String(a.time || "").localeCompare(String(b.time || ""));
+      });
+      out.push({ t: cd.t || bd.t || "", title: cd.title || bd.title || "", items: items });
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------- 숙소 추천 */
+  function stayAreas(dest) {
+    const d = String(dest || "");
+    if (STAY_AREAS[d]) return STAY_AREAS[d];
+    if (!d) return [];
+    const over = S.region === "overseas";
+    return [
+      [TL("{d} 중심가", { d: d }), TL("먹거리와 교통이 모이는 곳이에요"), d + (over ? " 시내 호텔" : " 시내 호텔")],
+      [TL("{d} 공항·역 근처", { d: d }), TL("첫날과 마지막 날 짐 옮기기가 편해요"), d + " 공항 호텔"],
+    ];
+  }
+  function stayLinks(q) {
+    return (
+      '<div class="stay-links">' +
+      '<a class="mini sky" href="' + esc(U.yanolja(q)()) + '" target="_blank" rel="noopener noreferrer">야놀자</a>' +
+      '<a class="mini" href="' + esc(U.booking(q)()) + '" target="_blank" rel="noopener noreferrer">부킹닷컴</a>' +
+      '<a class="mini" href="' + esc(U.agoda(q)) + '" target="_blank" rel="noopener noreferrer">아고다</a>' +
+      "</div>"
+    );
+  }
+  function renderStay() {
+    const box = $("#stayBody");
+    if (!box) return;
+    if (!S.dest) {
+      box.innerHTML = '<p class="wz-lead">' + esc(TL("여행지를 먼저 골라 주세요")) + "</p>";
+      return;
+    }
+    const cur = (S.stay && S.stay.nm) || "";
+    const areas = stayAreas(S.dest);
+    let html = '<div class="stay-list">';
+    areas.forEach(function (a, i) {
+      const on = cur === a[0];
+      html +=
+        '<div class="stay-card' + (on ? " is-on" : "") + '">' +
+        '<button class="stay-pick" type="button" data-act="staypick" data-nm="' + esc(a[0]) + '" data-q="' + esc(a[2]) + '">' +
+        '<b>' + (on ? "✅ " : "") + esc(a[0]) + "</b>" +
+        '<small>' + esc(a[1]) + "</small>" +
+        "</button>" + stayLinks(a[2]) +
+        "</div>";
+    });
+    html += "</div>";
+    if (cur && areas.every(function (a) { return a[0] !== cur; })) {
+      html += '<p class="stay-cur">🏨 ' + esc(TL("고른 숙소")) + ": <b>" + esc(cur) + "</b></p>";
+    }
+    html +=
+      '<div class="custom-row stay-row">' +
+      '<input id="stayInput" type="text" maxlength="40" placeholder="' + esc(TL("호텔 이름을 직접 적어도 돼요 (예: 협재 게스트하우스)")) + '" autocomplete="off" />' +
+      '<button class="btn-ghost" type="button" data-act="stayadd">' + esc(TL("넣기")) + "</button>" +
+      "</div>";
+    box.innerHTML = html;
+  }
+
+  /* ------------------------------------------------- 현지 이동수단 */
+  function localOpts() {
+    const dom = S.region !== "overseas";
+    const car = S.mode === "car";
+    const d = S.dest || "";
+    const out = [];
+    if (dom) {
+      if (car) {
+        out.push({ key: "own", ic: "🚗", nm: TL("내 차로 이동"), d: TL("주차 되는 숙소로 잡으면 하루가 편해요. 관광지 주차장은 오전에 넣어 두면 넉넉해요."), p: TL("기름값·통행료 3~6만원"), link: "" });
+        out.push({ key: "rent", ic: "🔑", nm: TL("현지에서 렌터카"), d: TL("차를 안 가져갔거나 한 대 더 필요할 때"), p: TL("1일 5~9만원"), link: U.yanolja(d + " 렌터카") });
+      } else {
+        out.push({ key: "transit", ic: "🚇", nm: TL("지하철·버스"), d: TL("표 한 장이면 대부분 갈 수 있어요. 교통카드를 하나 사 두세요."), p: TL("1일 5천원 안쪽"), link: U.nmap(d + " 지하철") });
+        out.push({ key: "rent", ic: "🔑", nm: TL("현지에서 렌터카"), d: TL("멀리까지 돌아다닐 때 편해요"), p: TL("1일 5~9만원"), link: U.yanolja(d + " 렌터카") });
+      }
+      out.push({ key: "taxi", ic: "🚕", nm: TL("택시·기사 차량"), d: TL("운전이 부담스러우면 하루 단위로 빌려요"), p: TL("1일 18~26만원"), link: U.klook(d + " 기사 차량") });
+    } else {
+      out.push({ key: "transit", ic: "🚇", nm: TL("공항철도·지하철"), d: TL("공항에서 시내까지 한 번에 이어져요. 교통카드를 사 두면 편해요."), p: TL("1일 1~2만원"), link: U.klook(d + " 교통패스") });
+      out.push({ key: "grab", ic: "🚕", nm: TL("그랩·우버"), d: TL("앱으로 부르면 값이 미리 나와요. 밤에도 안전해요."), p: TL("한 번 3~15천원"), link: "" });
+      out.push({ key: "pickup", ic: "🧑‍✈️", nm: TL("공항 픽업·기사 차량"), d: TL("짐이 많거나 아이와 함께면 제일 편해요. 한국어로 예약해요."), p: TL("1일 12~25만원"), link: U.klook(d + " 공항 픽업") });
+      out.push({ key: "rent", ic: "🚙", nm: TL("렌터카"), d: TL("국제운전면허가 있어야 해요"), p: TL("1일 6~12만원"), link: U.klook(d + " 렌터카") });
+    }
+    return out;
+  }
+  function localCur() {
+    const opts = localOpts();
+    const hit = opts.filter(function (o) {
+      return o.key === ((S.local && S.local.key) || "");
+    })[0];
+    return hit || opts[0] || null;
+  }
+  function renderLocal() {
+    const box = $("#localBody");
+    if (!box) return;
+    if (!S.dest) return;
+    const cur = localCur();
+    const opts = localOpts();
+    let html = '<div class="stay-list">';
+    opts.forEach(function (o) {
+      const on = !!(cur && cur.key === o.key);
+      html +=
+        '<div class="stay-card' + (on ? " is-on" : "") + '">' +
+        '<button class="stay-pick" type="button" data-act="localpick" data-key="' + esc(o.key) + '">' +
+        '<b><span aria-hidden="true">' + esc(o.ic) + "</span> " + (on ? "✅ " : "") + esc(o.nm) + "</b>" +
+        "<small>" + esc(o.d) + "</small>" +
+        '<em class="stay-price">' + esc(o.p) + "</em>" +
+        "</button>" +
+        (o.link
+          ? '<div class="stay-links"><a class="mini sky" href="' + esc(o.link) + '" target="_blank" rel="noopener noreferrer">' + esc(TL("예약·가격 보기")) + "</a></div>"
+          : "") +
+        "</div>";
+    });
+    html += "</div>";
+    if (S.region !== "overseas" && S.mode === "car") {
+      html += '<p class="wz-mini-sub">' + esc(TL("내 차로 다니면 주차가 되는 숙소인지 예약할 때 꼭 확인하세요.")) + "</p>";
+    }
+    box.innerHTML = html;
+  }
+
+  /* ------------------------------------------------- 조·중·석식 */
+  const MEALS = [
+    { k: "b", nm: "조식", time: "08:00", ic: "🌅" },
+    { k: "l", nm: "중식", time: "12:00", ic: "🍚" },
+    { k: "d", nm: "석식", time: "19:00", ic: "🌙" },
+  ];
+  function mealFoods(t) {
+    return Array.isArray(t && t.food) ? t.food.filter(function (f) { return f && f.n; }) : [];
+  }
+  function mealCands(t, dayNo, kind) {
+    const foods = mealFoods(t);
+    const out = [];
+    const push = function (nm, menu, price, at, note) {
+      out.push({ nm: nm, menu: menu || "", price: price || "", at: at || "", note: note || "" });
+    };
+    if (kind === "b") {
+      push(TL("숙소 근처 아침"), TL("간단히 빵·커피"), TL("5,000원 안쪽"), "", TL("일찍 나서는 날은 편의점 도시락도 좋아요"));
+      foods.slice(0, 2).forEach(function (f) {
+        push(f.n, f.m, f.p, f.at, f.note);
+      });
+    } else {
+      const rot = foods.length ? [foods[(dayNo - 1) % foods.length], foods[(dayNo + (kind === "l" ? 1 : 2)) % foods.length]] : [];
+      rot.forEach(function (f) {
+        if (f && !out.some(function (x) { return x.nm === f.n; })) push(f.n, f.m, f.p, f.at, f.note);
+      });
+      if (!out.length) {
+        push(TL("현지 맛집 (지도에서 찾기)"), kind === "l" ? TL("대표 점심 메뉴") : TL("대표 저녁 메뉴"), "", S.dest + " 맛집", TL("사람이 많은 집이 맛집이에요"));
+      }
+    }
+    return out;
+  }
+  function mealPlan(t) {
+    const n = daysOfTrip();
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      out.push({
+        no: i + 1,
+        b: mealCands(t, i + 1, "b"),
+        l: mealCands(t, i + 1, "l"),
+        d: mealCands(t, i + 1, "d"),
+      });
+    }
+    return out;
+  }
+  function mealPick(dayNo, k) {
+    const m = S.meals && S.meals[dayNo];
+    return m && typeof m[k] === "number" ? m[k] : -1;
+  }
+  function renderMeals() {
+    const box = $("#mealBody");
+    if (!box) return;
+    const t = trip();
+    const plan = mealPlan(t);
+    let html = "";
+    plan.forEach(function (day) {
+      html += '<div class="meal-day">';
+      html +=
+        '<div class="meal-head"><span class="day-badge">' +
+        esc(TL("{n}일차", { n: day.no })) +
+        "</span><b>" +
+        esc(TL("무엇을 먹을까요?")) +
+        "</b></div>";
+      MEALS.forEach(function (m) {
+        const cands = day[m.k] || [];
+        const pick = mealPick(day.no, m.k);
+        html +=
+          '<div class="meal-row"><span class="meal-lbl">' + esc(m.ic + " " + TL(m.nm)) + "</span>" +
+          '<div class="meal-chips">';
+        cands.forEach(function (c, i) {
+          const on = i === pick;
+          html +=
+            '<button class="meal-chip' + (on ? " is-on" : "") + '" type="button" data-act="mealpick" data-day="' + day.no + '" data-k="' + m.k + '" data-i="' + i + '">' +
+            "<b>" + (on ? "✅ " : "") + esc(c.nm) + "</b>" +
+            "<small>" + esc([c.menu, c.price].filter(Boolean).join(" · ")) + "</small>" +
+            "</button>";
+        });
+        html += "</div></div>";
+      });
+      html += "</div>";
+    });
+    box.innerHTML = html;
+  }
+  /* 고른 식사를 일정에 넣는다 (같은 시간대에 이미 밥 줄이 있으면 그 줄에 붙인다) */
+  function mealsIntoDays(days) {
+    const t = trip();
+    const plan = mealPlan(t);
+    return (days || []).map(function (day, di) {
+      const no = di + 1;
+      const items = (day.items || []).map(function (x) { return Object.assign({}, x); });
+      MEALS.forEach(function (m) {
+        const idx = mealPick(no, m.k);
+        if (idx < 0) return;
+        const cand = (plan[no - 1] && plan[no - 1][m.k] && plan[no - 1][m.k][idx]) || null;
+        if (!cand) return;
+        const label = cand.nm + (cand.menu ? " · " + cand.menu : "");
+        const near = items.filter(function (x) {
+          const h = String((x && x.h) || "");
+          return h.indexOf(cand.nm) >= 0 || (m.k !== "b" && /점심|저녁|식사|국수|밥|라멘/.test(h));
+        })[0];
+        if (near) {
+          near.eat = label + (cand.price ? " (" + cand.price + ")" : "");
+          return;
+        }
+        items.push({
+          time: m.time,
+          h: m.ic + " " + TL(m.nm) + " · " + cand.nm,
+          d: [cand.menu, cand.price].filter(Boolean).join(" · "),
+          c: m.k === "b" ? "mint" : m.k === "d" ? "coral" : "",
+          at: cand.at || "",
+          eat: label,
+        });
+      });
+      items.sort(function (a, b) {
+        return String(a.time || "").localeCompare(String(b.time || ""));
+      });
+      return { t: day.t || "", title: day.title || "", items: items };
+    });
+  }
+
+  /* ------------------------------------------------- 최종 일정표 */
+  function finalSchedHTML() {
+    const t = trip();
+    const days = tripDays(t);
+    const plan = mealPlan(t);
+    const stay = (S.stay && S.stay.nm) || "";
+    const loc = localCur();
+    const c = courseCurrent();
+    let html =
+      '<div class="final-head">' +
+      "<h2>✅ " + esc(TL("확정된 여행 일정")) + "</h2>" +
+      "<p>" + esc(tripNameText(S.dest, S.nights, S.tripName)) + "</p>" +
+      '<p class="final-meta">' +
+      esc([periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style)].join(" · ")) +
+      "</p>" +
+      "</div>";
+    const rows = [
+      [TL("여행지"), S.dest ? S.dest : "-"],
+      [TL("가는 방법"), S.region === "overseas" ? TL("비행기") + (S.airport && AIR[S.airport] ? " · " + AIR[S.airport].nm : "") : MODE_IC[S.mode] + " " + TL(MODE_NM[S.mode] || "자차")],
+      [TL("숙소"), stay || TL("아직 안 골랐어요")],
+      [TL("코스"), c ? c.title : TL("기본 일정")],
+      [TL("현지 이동"), loc ? loc.nm : "-"],
+    ];
+    html += '<dl class="final-info">';
+    rows.forEach(function (r) {
+      html += "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>";
+    });
+    html += "</dl>";
+    html += '<div class="days final-days">';
+    days.forEach(function (d, di) {
+      const no = di + 1;
+      const mp = plan[no - 1] || { b: [], l: [], d: [] };
+      html += '<div class="day-card">';
+      html +=
+        '<div class="day-head"><span class="day-badge">' + esc(TL("{n}일차", { n: no })) + "</span><h3>" + esc(d.title || "") + "</h3></div>";
+      html += '<ul class="tl">';
+      (d.items || []).forEach(function (x) {
+        if (!x) return;
+        html +=
+          '<li class="' + esc(x.c || "") + '"><div class="t">' + esc(x.time || "") + '</div><div class="h">' + esc(x.h || "") + "</div>" +
+          (x.d ? '<div class="d">' + esc(x.d) + "</div>" : "") +
+          (x.eat ? '<div class="eat"><span class="ei" aria-hidden="true">🍽️</span>' + esc(x.eat) + "</div>" : "") +
+          "</li>";
+      });
+      html += "</ul>";
+      const picks = MEALS.map(function (m) {
+        const i = mealPick(no, m.k);
+        const cand = i >= 0 ? (mp[m.k] || [])[i] : null;
+        return cand ? m.ic + " " + cand.nm : "";
+      }).filter(Boolean);
+      if (picks.length) html += '<p class="final-meal">🍽️ ' + esc(picks.join(" · ")) + "</p>";
+      html += "</div>";
+    });
+    html += "</div>";
+    return html;
+  }
+
+  /* ------------------------------------------------- 4단계 동선 미리보기
+     코스를 고르기 전에도 1일차~마지막 날 전체 이동을 지도로 보여 준다. */
+  let coursePreviewPick = null;
+  let mealEdit = false;
+  function openCoursePreview(course) {
+    if (!course) return;
+    coursePreviewPick = { key: course.key };
+    const days = course.days || [];
+    const sub = TL("‘{t}’ 코스를 고르기 전에 미리 보는 거예요", { t: course.title });
+    if (window.BKOV && window.BKOV.openCourseMap) {
+      window.BKOV.openCourseMap(days, TL("{p} 동선 미리보기", { p: periodLabel(S.nights) }), sub);
+    } else {
+      toast(TL("지도를 열 수 없어요. 인터넷 연결을 확인해 주세요"));
+    }
+  }
+  function closeCoursePreview() {
+    if (window.BKOV && window.BKOV.closeCourseMap) window.BKOV.closeCourseMap();
+  }
+
+  /* ------------------------------------------------- 6단계 화면 그리기 */
+  function renderWzSteps() {
+    if (wzNow() === 2) {
+      const lead = $("#modeLead");
+      if (lead) {
+        const txt =
+          S.region === "overseas"
+            ? TL("비행기로 가요. 공항과 시각을 정하면 일정이 저절로 맞춰져요")
+            : TL("차·기차·배·버스·비행기 중에 하나만 고르면 돼요");
+        if (lead.textContent !== txt) lead.textContent = txt;
+      }
+    }
+    if (wzNow() === 3) renderStay();
+    else if (wzNow() === 4) renderCourseStep();
+    else if (wzNow() === 5) renderLocal();
+    else if (wzNow() === 6) renderMealStep();
+  }
+  function renderCourseStep() {
+    const box = $("#courseBody");
+    if (!box) return;
+    if (!S.dest) return;
+    const list = buildCourses(trip());
+    const cur = courseCurrent();
+    if (!list.length) {
+      box.innerHTML =
+        '<div class="card empty cc-none">' +
+        '<div class="big" aria-hidden="true">🧭</div>' +
+        "<h3>" + esc(TL("이 여행지는 아직 추천 코스가 없어요")) + "</h3>" +
+        "<p>" + esc(TL("지도에서 명소를 찾아 기본 일정으로 채워 드릴게요. 지금까지 고른 내용은 그대로 저장돼요.")) + "</p>" +
+        '<div class="stay-links">' +
+        '<a class="mini sky" href="' + esc(U.nmap(S.dest + " 명소")) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(TL("네이버 지도 명소")) + "</a>" +
+        '<a class="mini" href="' + esc(U.gmap(S.dest + " 관광지")) + '" target="_blank" rel="noopener noreferrer">🗺️ ' + esc(TL("구글 지도 명소")) + "</a>" +
+        "</div></div>";
+      return;
+    }
+    let html = "";
+    list.forEach(function (c) {
+      const on = !!(cur && cur.key === c.key);
+      const dayLines = c.days
+        .map(function (d, i) {
+          const nm = (d.items || [])
+            .filter(function (x) {
+              return x && x.at;
+            })
+            .map(function (x) {
+              return x.h;
+            })
+            .slice(0, 3)
+            .join(" → ");
+          return nm ? "<li><b>" + esc(TL("{n}일차", { n: i + 1 })) + "</b> " + esc(nm) + "</li>" : "";
+        })
+        .filter(Boolean)
+        .join("");
+      html +=
+        '<div class="cc-card' + (on ? " is-on" : "") + '">' +
+        '<button class="cc-pick" type="button" data-act="coursepick" data-key="' + esc(c.key) + '">' +
+        '<span class="cc-top"><b class="cc-no">' + esc(c.no) + "</b><b>" + (on ? "✅ " : "") + esc(c.title) + "</b></span>" +
+        '<small class="cc-sub">' + esc(c.desc) + "</small>" +
+        '<small class="cc-stat">🚗 ' + esc(TL("이동 약 {n}km", { n: c.km })) + " · " + esc(TL("명소 {n}곳", { n: c.count })) + "</small>" +
+        '<ul class="cc-days">' + dayLines + "</ul>" +
+        "</button>" +
+        '<button class="cc-map" type="button" data-act="coursemap" data-key="' + esc(c.key) + '">🗺️ ' +
+        esc(TL("{p} 동선 미리보기", { p: periodLabel(S.nights) })) + "</button>" +
+        "</div>";
+    });
+    box.innerHTML = html;
+  }
+  function renderMealStep() {
+    const conf = !!(S.generated && S.dest) && !mealEdit;
+    const card = $("#mealCard");
+    const done = $("#wzDoneCard");
+    if (card) card.hidden = conf;
+    if (done) done.hidden = !conf;
+    renderMeals();
+    const fin = $("#wzFinal");
+    if (fin) fin.innerHTML = conf ? finalSchedHTML() : "";
+    if (window.BKI18N && fin) window.BKI18N.apply(fin);
+  }
+  /* 고른 내용을 여행 계획에 반영하고 확정한다 (예전 '내 여행 만들기' 자리) */
+  function confirmTripPlan() {
+    if (!S.dest) {
+      toast(TL("여행지를 먼저 골라 주세요 ✈️"));
+      setWz(1);
+      return;
+    }
+    const had = schedEdited();
+    let base;
+    if (had) {
+      /* 이미 손으로 고친 일정이 있으면 그 일정을 그대로 두고 식사만 더한다 */
+      base = had.days.map(function (d) {
+        return { t: d.t || "", title: d.title || "", items: (d.items || []).map(function (x) { return Object.assign({}, x); }) };
+      });
+    } else {
+      const c = courseCurrent();
+      const plain = tripDaysBase(trip());
+      base = c ? mergeCourseDays(c.days, plain) : plain;
+    }
+    const final = dropMidReturn(numberDays(mealsIntoDays(base)));
+    S.schedEdit = {
+      sig: tripSigNow(),
+      days: final.map(function (d) {
+        return { t: d.t || "", title: d.title || "", items: (d.items || []).slice() };
+      }),
+      at: Date.now(),
+    };
+    mealEdit = false;
+    makeCourse();
+    try {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (e) {}
+  }
+
   /* ------------------------------------------------- 1 → 2 → 3 단계 */
   // 한 번에 하나만 묻는다. 초등학생도 순서대로 따라올 수 있게.
+  //  v98 — 0(중간 첫 화면)을 없앴다. 앱을 열면 곧바로 1단계 여행지 화면이다.
   function wzNow() {
     const n = Number(S.wz);
-    if (n === 0) return 0; // 첫 화면(3갈래 메뉴)
-    if (n >= 1 && n <= 3) return n;
-    return S.generated && S.dest ? 3 : 0;
+    if (n >= 1 && n <= 6) return n;
+    return S.generated && S.dest ? 6 : 1;
   }
-  // 첫 화면(새 여행 짜기 · 내 여행 이어보기 · 단체 여행 모임방)으로 돌아간다
+  // 예전 '첫 화면'으로 돌아가던 자리는 이제 1단계(여행지)로 간다
   function goPlanHome(opts) {
-    S.wz = 0;
-    save();
-    renderWz();
-    if (window.BKI18N) window.BKI18N.apply(document);
-    if (!(opts && opts.keepScroll)) {
-      try {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch (e) {}
-    }
-    pushView("");
+    setWz(1, opts);
   }
   function setWz(n, opts) {
-    n = Math.max(1, Math.min(3, Number(n) || 1));
+    n = Math.max(1, Math.min(6, Number(n) || 1));
     if (n > 1 && !S.dest) n = 1; // 여행지를 모르면 1단계로 돌아온다
     const prevWz = Number(S.wz);
     S.wz = n;
@@ -7031,26 +7843,20 @@
   }
   function renderWz() {
     const n = wzNow();
-    const home = n === 0;
     // 예약·확정 화면은 '여행짜기' 탭 안에서 연다 (하단 메뉴에는 예약하기가 없다)
     const bookView = S.tab === "book";
     document.body.dataset.wz = bookView ? "book" : String(n);
-    const homeEl = $("#planHome");
-    if (homeEl) homeEl.hidden = bookView || !home;
     const bar = $(".wz-bar");
-    if (bar) bar.hidden = bookView || home;
-    const backHome = $("#wzHomeBtn");
-    if (backHome) backHome.hidden = home || bookView;
-    if (home && !bookView) renderPlanHome();
+    if (bar) bar.hidden = bookView;
     $$(".wz-tab").forEach((b) => {
       const k = Number(b.dataset.step);
-      const on = !bookView && !home && k === n;
+      const on = !bookView && k === n;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on);
       b.classList.toggle("is-locked", k > 1 && !S.dest);
     });
     $$(".wz-page").forEach((p) => {
-      const on = !bookView && !home && Number(p.dataset.wz) === n;
+      const on = !bookView && Number(p.dataset.wz) === n;
       p.classList.toggle("is-on", on);
       if (on) p.removeAttribute("hidden");
       else p.setAttribute("hidden", "");
@@ -7062,47 +7868,16 @@
     }
     if (bookView) renderBook();
     renderWzDone();
+    if (!bookView) renderWzSteps();
     ovSync();
   }
 
-  /* ---------------------------------------- 여행짜기 첫 화면 (3갈래 메뉴)
-     앱을 열면 무엇을 할지 두 가지부터 고르게 한다.
-     ✈️ 새 여행 짜기 · 📋 내 여행 (개인 여행 + 단체 여행을 한 곳에서) */
+  /* 예전 '무엇을 할까요?' 첫 화면은 없어졌다 (앱을 열면 바로 1단계 여행지 화면) */
   function myTripCount() {
     return savedList().length + roomChoices().length;
   }
-  function planHomeHTML() {
-    const nAll = myTripCount();
-    return (
-      '<div class="ph-head">' +
-      '<h2 class="ph-q">' + esc(TL("무엇을 할까요?")) + "</h2>" +
-      '<p class="ph-lead">' + esc(TL("새 여행을 짜거나, 저장해 둔 여행과 단체 여행을 한 곳에서 볼 수 있어요")) + "</p>" +
-      "</div>" +
-      '<div class="ph-list is-two">' +
-      '<button class="ph-btn is-main" type="button" data-act="newplan">' +
-      '<span class="ph-ic" aria-hidden="true">✈️</span>' +
-      '<span class="ph-tx"><b>' + esc(TL("새 여행 짜기")) + "</b><small>" + esc(TL("어디로 갈지 처음부터 고르기")) + "</small></span>" +
-      '<span class="ph-go" aria-hidden="true">›</span></button>' +
-      '<button class="ph-btn" type="button" data-act="mytrips">' +
-      '<span class="ph-ic" aria-hidden="true">📋</span>' +
-      '<span class="ph-tx"><b>' + esc(TL("내 여행")) + "</b><small>" + esc(TL("개인 여행·단체 여행 함께 보기")) + "</small></span>" +
-      (nAll ? '<span class="ph-n">' + esc(TL("{n}건", { n: nAll })) + "</span>" : "") +
-      '<span class="ph-go" aria-hidden="true">›</span></button>' +
-      "</div>"
-    );
-  }
-  function renderPlanHome() {
-    const box = $("#planHome");
-    if (!box) return;
-    const html = planHomeHTML();
-    if (box.dataset.sig !== html) {
-      box.innerHTML = html;
-      box.dataset.sig = html;
-    }
-  }
-  // 3단계는 방금 짠 내 여행 요약과 다음 할 일 버튼만 보여 준다 (단체방 목록은 보이지 않는다)
+  // 6단계의 마지막: 방금 짠 내 여행 요약과 다음 할 일 버튼
   function renderWzDone() {
-    renderPlanHome(); // 첫 화면의 '단체 여행 모임방' 방 개수도 함께 맞춘다
     const sum = $("#wzDoneSum");
     // 모임방 일정은 예약하기에 뜨지 않으므로 3단계에서도 예약 버튼을 감춘다
     const roomPlan = !!(S.dest && S.generated && planFromRoom());
@@ -7442,7 +8217,7 @@
     S.planFrom = "me";
     S.planSig = "";
     S.seen = { plan: true, book: false, pack: false, room: false, go: false };
-    S.wz = 3;
+    S.wz = 6;
     // 일정 수정으로 들어왔으면 같은 여행 기록을 그대로 덮어쓴다
     const editId = S.editId || "";
     if (editId) S.savedId = editId;
@@ -7483,16 +8258,16 @@
     }
     // 어느 기록을 고치는지 적어 둔다 — '내 여행 만들기!'를 누르면 이 id로 덮어쓴다
     S.editId = S.savedId || savedKeyOf(S.dest, S.date);
-    S.wz = 2;
+    S.wz = 1;
     save();
     renderBook();
     renderPack();
     goTab("plan", { smooth: true });
-    setWz(2, { keepScroll: true });
+    setWz(1, { keepScroll: true });
     try {
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (e) {}
-    toast(TL("날짜·인원·이름을 고친 뒤 ‘내 여행 만들기!’를 누르면 저장돼요 ✏️"));
+    toast(TL("날짜·인원·이름을 고친 뒤 ‘✅ 여행 일정 확정하기’를 누르면 저장돼요 ✏️"));
   }
 
   /* ======================================================================
@@ -8954,10 +9729,10 @@
       const to = el.dataset.val || el.dataset.tab;
       // 📋 내 여행 탭은 언제나 목록부터 (방은 목록에서 눌러 들어간다)
       if (to === "room" && window.BKROOM && window.BKROOM.listView) window.BKROOM.listView();
-      // 완성된 여행을 보던 중에 '여행짜기'를 누르면 3갈래 첫 화면부터 보여 준다
-      if (to === "plan" && wzNow() === 3) {
+      // 완성된 여행을 보던 중에 '여행짜기'를 누르면 그 여행의 확정 일정(6단계)부터 보여 준다
+      if (to === "plan" && S.generated && S.dest) {
         goTab("plan", { smooth: true, noHistory: true });
-        goPlanHome({ keepScroll: true });
+        setWz(6, { keepScroll: true });
         return;
       }
       goTab(to, { smooth: true });
@@ -8974,9 +9749,9 @@
       return;
     }
     if (act === "planback") {
-      // 예약·확정 화면에서 일정짜기(3단계)로 돌아간다
+      // 예약·확정 화면에서 일정짜기(6단계 · 확정 일정)로 돌아간다
       goTab("plan", { smooth: true });
-      if (S.dest && S.generated) setWz(3, { keepScroll: true });
+      if (S.dest && S.generated) setWz(6, { keepScroll: true });
       return;
     }
     if (act === "newplan") {
@@ -9043,11 +9818,6 @@
         toast(TL("여행지를 먼저 골라 주세요 ✈️"));
         return;
       }
-      if (step === 3 && !S.generated) {
-        toast(TL("내 여행 만들기를 한 번 눌러 주세요 ✨"));
-        setWz(2);
-        return;
-      }
       setWz(step);
       return;
     }
@@ -9058,7 +9828,121 @@
         if (grid && grid.scrollIntoView) grid.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-      setWz(2);
+      const typed = ($("#customDest") && $("#customDest").value || "").trim();
+      if (typed) {
+        addCustomName(typed.slice(0, 20), S.region);
+        if (!S.customArea || typeof S.customArea !== "object") S.customArea = {};
+        S.customArea[typed.slice(0, 20)] = curArea().id;
+        setPickedDest(typed.slice(0, 20), S.region);
+        if ($("#customDest")) $("#customDest").value = "";
+        save();
+        renderDests();
+      }
+      setWz(Math.min(6, wzNow() + 1));
+      return;
+    }
+    /* ---- v98 3~6단계에서 고르는 것들 ---- */
+    if (act === "staypick") {
+      S.stay = { nm: el.dataset.nm || "", q: el.dataset.q || "" };
+      save();
+      renderStay();
+      if (window.BKI18N) window.BKI18N.apply($("#stayBody") || document);
+      toast(TL("숙소 자리를 골랐어요 🏨"));
+      return;
+    }
+    if (act === "stayadd") {
+      const inp = $("#stayInput");
+      const v = (inp && inp.value || "").trim().slice(0, 40);
+      if (!v) {
+        toast(TL("숙소 이름을 적어 주세요"));
+        if (inp) inp.focus();
+        return;
+      }
+      S.stay = { nm: v, q: v };
+      save();
+      renderStay();
+      toast(TL("숙소를 ‘{n}’으로 적어 두었어요 🏨", { n: v }));
+      return;
+    }
+    if (act === "localpick") {
+      S.local = { key: el.dataset.key || "" };
+      save();
+      renderLocal();
+      if (window.BKI18N) window.BKI18N.apply($("#localBody") || document);
+      return;
+    }
+    if (act === "coursepick") {
+      const key = el.dataset.key || "";
+      const hit = buildCourses(trip()).filter(function (x) {
+        return x.key === key;
+      })[0];
+      if (!hit) return;
+      S.course = { key: hit.key, title: hit.title, sig: courseSigText(), days: hit.days };
+      S.schedEdit = null; // 코스를 새로 고르면 예전에 고친 일정은 버린다
+      save();
+      renderCourseStep();
+      if (window.BKI18N) window.BKI18N.apply($("#courseBody") || document);
+      toast(TL("‘{n}’ 코스를 골랐어요 🧭", { n: hit.title }));
+      return;
+    }
+    if (act === "coursemap") {
+      const key = el.dataset.key || "";
+      const hit = buildCourses(trip()).filter(function (x) {
+        return x.key === key;
+      })[0];
+      if (!hit) return;
+      openCoursePreview(hit);
+      return;
+    }
+    if (act === "coursemapok") {
+      closeCoursePreview();
+      if (coursePreviewPick) {
+        const key = coursePreviewPick.key;
+        const hit = buildCourses(trip()).filter(function (x) {
+          return x.key === key;
+        })[0];
+        if (hit) {
+          S.course = { key: hit.key, title: hit.title, sig: courseSigText(), days: hit.days };
+          S.schedEdit = null;
+          save();
+          renderCourseStep();
+          toast(TL("‘{n}’ 코스를 골랐어요 🧭", { n: hit.title }));
+        }
+      }
+      return;
+    }
+    if (act === "mealpick") {
+      const day = Number(el.dataset.day) || 1;
+      const k = el.dataset.k || "l";
+      const i = Number(el.dataset.i);
+      if (!S.meals || typeof S.meals !== "object") S.meals = {};
+      const cur = S.meals[day] || {};
+      cur[k] = cur[k] === i ? -1 : i;
+      S.meals[day] = cur;
+      save();
+      renderMeals();
+      if (window.BKI18N) window.BKI18N.apply($("#mealBody") || document);
+      return;
+    }
+    if (act === "mealall") {
+      const plan = mealPlan(trip());
+      S.meals = {};
+      plan.forEach(function (d) {
+        S.meals[d.no] = { b: d.b.length ? 0 : -1, l: d.l.length ? 0 : -1, d: d.d.length ? 0 : -1 };
+      });
+      save();
+      renderMeals();
+      if (window.BKI18N) window.BKI18N.apply($("#mealBody") || document);
+      toast(TL("추천대로 아침·점심·저녁을 다 골랐어요 🍽️"));
+      return;
+    }
+    if (act === "tripconfirm") {
+      confirmTripPlan();
+      return;
+    }
+    if (act === "mealedit") {
+      mealEdit = true;
+      renderWz();
       return;
     }
     if (act === "wzback") {
@@ -9133,14 +10017,30 @@
     }
     if (act === "dest") {
       // 다른 여행지를 고르면 새 예약방이다 — 고른 곳을 바로 기기에 저장해 둔다
+      const before = S.dest;
       setPickedDest(el.dataset.val, S.region);
+      if (before !== S.dest) {
+        // 여행지가 바뀌면 그곳에 맞춰 고른 숙소·코스·식사는 새로 고른다
+        S.course = null;
+        S.meals = {};
+        S.local = { key: "" };
+        if (S.stay && S.stay.nm && !(STAY_AREAS[S.dest] || []).some(function (a) { return a[0] === S.stay.nm; })) S.stay = { nm: "", q: "" };
+      }
       save();
       renderDests();
       renderHeader();
       renderAfterTripChange();
-      // 도시를 골랐으면 바로 2단계로 (한 번만 누르면 다음으로)
-      if (wzNow() === 1) setWz(2);
-      else renderWz();
+      renderWz();
+      // 고른 뒤에는 같은 1단계 아래 '언제·몇 명' 칸으로 내려 준다 (한 번만 누르면 다음으로)
+      if (wzNow() === 1) {
+        const dates = $("#dateIn");
+        if (dates && dates.scrollIntoView) {
+          try {
+            dates.scrollIntoView({ behavior: "smooth", block: "center" });
+          } catch (e) {}
+        }
+        toast(TL("{d} 좋아요! 언제 갈지 골라 주세요 🗓️", { d: S.dest }));
+      }
       return;
     }
     if (act === "air") {
@@ -10146,9 +11046,9 @@
     // 준비물 탭은 여행과 상관없는 내 체크리스트라 여행이 없어도 열린다
     if (["book", "go"].indexOf(S.tab) >= 0 && (!S.generated || !S.dest)) S.tab = "plan";
     if (S.seen) S.seen[S.tab] = true;
-    // 앱을 새로 열면 완성된 여행이어도 3갈래 첫 화면부터 (만들고 있던 단계라면 그 단계 그대로)
-    if (wzNow() === 3) {
-      S.wz = 0;
+    // 앱을 새로 열면 완성된 여행이어도 1단계(여행지 대시보드)부터 보여 준다
+    if (S.generated) {
+      S.wz = 1;
       save();
     }
     const dIn = $("#dateIn");
@@ -10285,7 +11185,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 97;
+  window.BK_APP_VER = 98;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

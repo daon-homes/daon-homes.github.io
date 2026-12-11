@@ -16,8 +16,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=97" />
-<link rel="stylesheet" href="overseas.css?v=97c" />
+<link rel="stylesheet" href="style.css?v=98" />
+<link rel="stylesheet" href="overseas.css?v=98" />
 </head>
 <body>
 
@@ -52,36 +52,39 @@
 </header>
 
 <main>
-  <!-- ============================ 탭 1 · 여행짜기 (1 → 2 → 3) ============================ -->
+  <!-- ============================ 탭 1 · 여행짜기 (1 → 6단계) ============================ -->
   <section class="panel is-on" data-panel="plan" aria-label="여행 짜기">
     <div class="wrap">
 
-      <!-- 첫 화면 · 3갈래 메뉴 (새 여행 짜기 · 내 여행 이어보기 · 단체 여행 모임방) -->
-      <div class="plan-home" id="planHome" hidden></div>
-
-      <!-- 1·2·3단계로 들어와도 언제든 첫 화면으로 -->
-      <button class="wz-home" type="button" id="wzHomeBtn" data-act="planhome" hidden><span aria-hidden="true">←</span> 첫 화면</button>
-
-      <!-- 3단계 표시 -->
-      <div class="wz-bar" role="group" aria-label="여행 짜기 3단계">
+      <!-- 6단계 표시 (v98) -->
+      <div class="wz-bar six" role="group" aria-label="여행 짜기 6단계">
         <button class="wz-tab is-on" type="button" data-act="wzstep" data-step="1" aria-pressed="true">
-          <b>1</b><span>어디 갈까요?</span>
+          <b>1</b><span>여행지</span>
         </button>
         <button class="wz-tab" type="button" data-act="wzstep" data-step="2" aria-pressed="false">
-          <b>2</b><span>언제·몇 명?</span>
+          <b>2</b><span>뭐 타고</span>
         </button>
         <button class="wz-tab" type="button" data-act="wzstep" data-step="3" aria-pressed="false">
-          <b>3</b><span>예약·확정</span>
+          <b>3</b><span>숙소</span>
+        </button>
+        <button class="wz-tab" type="button" data-act="wzstep" data-step="4" aria-pressed="false">
+          <b>4</b><span>코스</span>
+        </button>
+        <button class="wz-tab" type="button" data-act="wzstep" data-step="5" aria-pressed="false">
+          <b>5</b><span>현지이동</span>
+        </button>
+        <button class="wz-tab" type="button" data-act="wzstep" data-step="6" aria-pressed="false">
+          <b>6</b><span>식사</span>
         </button>
       </div>
 
-      <!-- ============================ 1단계 · 어디로 ============================ -->
+      <!-- ============================ 1단계 · 여행지 (앱 첫 화면) ============================ -->
       <div class="wz-page is-on" data-wz="1">
         <div id="planRoom" class="wz-room"></div>
 
         <div class="card wz-card">
           <h2 class="wz-q">어디로 가시나요?</h2>
-          <p class="wz-lead">한 곳만 콕 누르면 다음으로 넘어가요</p>
+          <p class="wz-lead">권역을 고르고 여행지를 콕 누르면 돼요</p>
 
           <!-- v97 — 여행지 고르기: 국내 · 일본 · 동남아 · 중국 · 유럽 (5개 권역) -->
           <div class="seg seg-area" id="areaSeg" role="group" aria-label="어느 지역으로 갈까요">
@@ -94,56 +97,14 @@
 
           <div class="dest-grid" id="destGrid"></div>
 
-          <!-- 국내: 어떻게 가는지 네 가지 중 하나를 여기서 바로 정한다 -->
-          <div class="mode-block" id="modeBox">
-            <p class="sub-label">어떻게 가나요? <span class="opt" id="modePickHint">누르면 바로 정해져요</span></p>
-            <div class="mode-pick" id="modeRow" role="group" aria-label="이동수단"></div>
-            <p class="mode-note" id="modeNote"></p>
-          </div>
-
           <div class="custom-row">
             <input id="customDest" type="text" placeholder="목록에 없으면 도시 이름을 직접 적어도 돼요 (예: 오사카, 파리)" maxlength="20" autocomplete="off" />
             <button class="btn-ghost" type="button" id="customAdd">넣기</button>
           </div>
-
-          <!-- 출발지·이동수단은 기본값으로 두고, 필요할 때만 펼쳐요 -->
-          <details class="wz-more" id="departBox">
-            <summary><span id="departSum">출발지 바꾸기</span><i aria-hidden="true">▾</i></summary>
-            <div class="wz-more-body">
-              <p class="wz-mini-title" id="departTitle">어디서, 어떻게 가나요?</p>
-              <p class="wz-mini-sub" id="departSub">출발 도시와 이동수단을 고르면 가는 방법을 맞춰 드려요</p>
-
-              <!-- 국내여행: 출발 도시 + 이동수단 -->
-              <div id="orgWrap" hidden>
-                <div class="loc-row">
-                  <button class="btn-loc" type="button" data-act="loc"><span aria-hidden="true">📍</span> 현재 위치 쓰기</button>
-                  <span class="loc-note">한 번만 확인하고 저장해요</span>
-                </div>
-                <div class="chip-row org-chips" id="originRow" role="group" aria-label="출발 도시"></div>
-                <div class="custom-row">
-                  <input id="originInput" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 인천)" maxlength="20" autocomplete="off" />
-                  <button class="btn-ghost" type="button" data-act="originadd">넣기</button>
-                </div>
-                <p class="air-hint" id="originHint" aria-live="polite"></p>
-              </div>
-
-              <!-- 해외여행 · 국내 비행기: 공항 선택 -->
-              <div id="airWrap">
-                <div class="air-grid" id="airGrid" role="group" aria-label="출발 공항"></div>
-                <p class="air-hint" id="airHint"></p>
-              </div>
-            </div>
-          </details>
-
-          <button class="wz-next" type="button" data-act="wznext">다음으로 <span aria-hidden="true">👉</span></button>
         </div>
 
-        <div id="destInfoPlan"></div>
-      </div>
-
-      <!-- ============================ 2단계 · 언제·몇 명 ============================ -->
-      <div class="wz-page" data-wz="2" hidden>
-        <div class="card wz-card">
+        <!-- 1단계 아래: 언제·몇 명 -->
+        <div class="card wz-card wz-when">
           <h2 class="wz-q">언제, 몇 명이 가나요?</h2>
           <p class="wz-lead">날짜를 몰라도 괜찮아요. 나중에 정해도 돼요</p>
 
@@ -200,16 +161,115 @@
           </div>
           <p class="name-hint" id="tripNameHint"></p>
 
+          <button class="wz-next" type="button" data-act="wznext">다음으로 <span aria-hidden="true">👉</span></button>
+        </div>
+
+        <div id="destInfoPlan"></div>
+      </div>
+
+      <!-- ============================ 2단계 · 뭐 타고 ============================ -->
+      <div class="wz-page" data-wz="2" hidden>
+        <div class="card wz-card">
+          <h2 class="wz-q">뭐 타고 갈까요?</h2>
+          <p class="wz-lead" id="modeLead">국내는 차·기차·배·버스·비행기 중에 골라요</p>
+
+          <!-- 국내: 어떻게 가는지 네 가지 중 하나를 여기서 바로 정한다 -->
+          <div class="mode-block" id="modeBox">
+            <p class="sub-label">어떻게 가나요? <span class="opt" id="modePickHint">누르면 바로 정해져요</span></p>
+            <div class="mode-pick" id="modeRow" role="group" aria-label="이동수단"></div>
+            <p class="mode-note" id="modeNote"></p>
+          </div>
+
+          <!-- 출발지·공항은 기본값으로 두고, 필요할 때만 펼쳐요 -->
+          <details class="wz-more" id="departBox">
+            <summary><span id="departSum">출발지 바꾸기</span><i aria-hidden="true">▾</i></summary>
+            <div class="wz-more-body">
+              <p class="wz-mini-title" id="departTitle">어디서, 어떻게 가나요?</p>
+              <p class="wz-mini-sub" id="departSub">출발 도시와 이동수단을 고르면 가는 방법을 맞춰 드려요</p>
+
+              <!-- 국내여행: 출발 도시 + 이동수단 -->
+              <div id="orgWrap" hidden>
+                <div class="loc-row">
+                  <button class="btn-loc" type="button" data-act="loc"><span aria-hidden="true">📍</span> 현재 위치 쓰기</button>
+                  <span class="loc-note">한 번만 확인하고 저장해요</span>
+                </div>
+                <div class="chip-row org-chips" id="originRow" role="group" aria-label="출발 도시"></div>
+                <div class="custom-row">
+                  <input id="originInput" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 인천)" maxlength="20" autocomplete="off" />
+                  <button class="btn-ghost" type="button" data-act="originadd">넣기</button>
+                </div>
+                <p class="air-hint" id="originHint" aria-live="polite"></p>
+              </div>
+
+              <!-- 해외여행 · 국내 비행기: 공항 선택 -->
+              <div id="airWrap">
+                <div class="air-grid" id="airGrid" role="group" aria-label="출발 공항"></div>
+                <p class="air-hint" id="airHint"></p>
+              </div>
+            </div>
+          </details>
+
           <div class="wz-nav">
             <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
-            <button class="wz-go" type="button" id="makeBtn"><span aria-hidden="true">✨</span> 내 여행 만들기!</button>
+            <button class="wz-go" type="button" data-act="wznext">다음 <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </div>
 
-      <!-- ============================ 3단계 · 완성 ============================ -->
+      <!-- ============================ 3단계 · 숙소 ============================ -->
       <div class="wz-page" data-wz="3" hidden>
-        <div class="card wz-done">
+        <div class="card wz-card">
+          <h2 class="wz-q">어디에 묵을까요?</h2>
+          <p class="wz-lead">마음에 드는 곳을 콕 누르면 예약 화면으로 이어져요</p>
+          <div id="stayBody"></div>
+          <div class="wz-nav">
+            <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
+            <button class="wz-go" type="button" data-act="wznext">다음 <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================ 4단계 · 코스 (최적 코스 + 동선 미리보기) ============================ -->
+      <div class="wz-page" data-wz="4" hidden>
+        <div class="card wz-card">
+          <h2 class="wz-q">어떤 코스로 다닐까요?</h2>
+          <p class="wz-lead" id="courseLead">이동이 짧은 코스 2~3개를 골라 드려요. 미리 지도로 볼 수 있어요</p>
+          <div id="courseBody"></div>
+          <div class="wz-nav">
+            <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
+            <button class="wz-go" type="button" data-act="wznext">다음 <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================ 5단계 · 현지 이동 ============================ -->
+      <div class="wz-page" data-wz="5" hidden>
+        <div class="card wz-card">
+          <h2 class="wz-q">현지에서는 어떻게 다닐까요?</h2>
+          <p class="wz-lead">하나만 고르면 돼요</p>
+          <div id="localBody"></div>
+          <div class="wz-nav">
+            <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
+            <button class="wz-go" type="button" data-act="wznext">다음 <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================ 6단계 · 조·중·석식 + 확정 ============================ -->
+      <div class="wz-page" data-wz="6" hidden>
+        <div class="card wz-card" id="mealCard">
+          <h2 class="wz-q">아침·점심·저녁을 골라요</h2>
+          <p class="wz-lead">추천대로 한 번에 골라도 돼요</p>
+          <div id="mealBody"></div>
+          <button class="wz-oneshot" type="button" data-act="mealall"><span aria-hidden="true">🍽️</span> 추천대로 한 번에 고르기</button>
+          <div class="wz-nav">
+            <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
+            <button class="wz-go" type="button" data-act="tripconfirm">✅ 여행 일정 확정하기</button>
+          </div>
+        </div>
+
+        <div class="card wz-done" id="wzDoneCard" hidden>
+          <div id="wzFinal"></div>
           <p class="wz-done-sum" id="wzDoneSum"></p>
 
           <button class="wz-big primary" id="wzBookBtn" type="button" data-act="tab" data-val="book"><span aria-hidden="true">🎫</span> 예약·확정하기</button>
@@ -217,6 +277,7 @@
           <button class="wz-big" type="button" data-act="tab" data-val="pack"><span aria-hidden="true">✅</span> 준비물 챙기기</button>
           <p class="wz-room-note" id="wzRoomNote" hidden>모임방 일정은 예약하기에 표시되지 않아요. 개인 여행을 새로 만들면 예약하기가 열려요.</p>
 
+          <button class="wz-big" type="button" data-act="mealedit"><span aria-hidden="true">🍽️</span> 식사 다시 고르기</button>
           <button class="wz-big" type="button" data-act="shareapp"><span aria-hidden="true">📤</span> 친구에게 앱 추천하기</button>
           <button class="wz-mini" type="button" id="planReset" data-act="reset" hidden><span aria-hidden="true">↺</span> 처음부터 다시 고르기</button>
         </div>
@@ -368,9 +429,9 @@
 <input type="file" id="rmChatPhoto" accept="image/*,.heic,.heif" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=97b"></script>
-<script src="app.js?v=97c"></script>
-<script src="overseas.js?v=97b"></script>
-<script src="room.js?v=97c"></script>
+<script src="i18n.js?v=98"></script>
+<script src="app.js?v=98"></script>
+<script src="overseas.js?v=98"></script>
+<script src="room.js?v=98"></script>
 </body>
 </html>

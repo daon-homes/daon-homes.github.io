@@ -9166,3 +9166,446 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   background: #f2faff;
   border-radius: 12px;
 }
+
+/* ==========================================================================
+  · v98 — 6단계 여행 짜기 (여행지 · 뭐 타고 · 숙소 · 코스 · 현지이동 · 식사)
+  ========================================================================== */
+
+/* 6칸 단계 표시 — 좁은 화면에서도 글자가 세로로 꺾이지 않게 */
+.wz-bar.six {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.wz-bar.six .wz-tab {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 46px;
+  padding: 5px 1px;
+  border-radius: 11px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.wz-bar.six .wz-tab b {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  font-size: 11.5px;
+}
+
+/* 1단계 '언제·몇 명' 카드 — 여행지 카드와 살짝 떨어지게 */
+.wz-when {
+  margin-top: 10px;
+}
+
+/* ---------- 3단계 숙소 · 5단계 현지 이동 카드 ---------- */
+.stay-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.stay-card {
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.stay-card.is-on {
+  border-color: #38b6a0;
+  background: #f2fdfa;
+  box-shadow: 0 10px 20px -18px rgba(20, 140, 120, 0.9);
+}
+
+.stay-pick {
+  display: block;
+  width: 100%;
+  padding: 11px 12px 8px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stay-pick b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.stay-pick small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.stay-price {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef7ff;
+  color: #276b91;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.stay-links {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 10px;
+  flex-wrap: wrap;
+}
+
+.stay-links .mini {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.stay-cur {
+  margin: 8px 2px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.stay-row {
+  margin-top: 10px;
+}
+
+/* ---------- 4단계 코스 카드 ---------- */
+.cc-card {
+  margin-top: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.cc-card:first-child {
+  margin-top: 4px;
+}
+
+.cc-card.is-on {
+  border-color: #2f9fe0;
+  background: #f4fbff;
+  box-shadow: 0 12px 22px -20px rgba(20, 110, 170, 0.9);
+}
+
+.cc-pick {
+  display: block;
+  width: 100%;
+  padding: 12px 13px 10px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cc-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cc-no {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #eaf5ff;
+  color: #1c6c9b;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.cc-card.is-on .cc-no {
+  background: #d9f2ff;
+}
+
+.cc-top > b:last-child {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.cc-sub {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.cc-stat {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef7ff;
+  color: #276b91;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.cc-days {
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.cc-days li {
+  font-size: 12.5px;
+  color: #3f5b72;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.cc-days li b {
+  display: inline-block;
+  min-width: 44px;
+  color: #1c6c9b;
+  font-weight: 800;
+}
+
+.cc-map {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-top: 1px dashed #cfe6f6;
+  background: #f7fcff;
+  color: #1c6c9b;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.cc-map:active {
+  background: #eaf7ff;
+}
+
+.cc-none {
+  margin-top: 4px;
+}
+
+/* ---------- 6단계 조·중·석식 ---------- */
+.meal-day {
+  margin-top: 12px;
+  padding: 11px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.meal-day:first-child {
+  margin-top: 2px;
+}
+
+.meal-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.meal-head b {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-2);
+}
+
+.meal-row {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.meal-lbl {
+  font-size: 13px;
+  font-weight: 800;
+  color: #2c6f8f;
+  letter-spacing: -0.02em;
+}
+
+.meal-chips {
+  display: grid;
+  gap: 6px;
+}
+
+.meal-chip {
+  display: block;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.meal-chip b {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.meal-chip small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.meal-chip.is-on {
+  border-color: #e2a03a;
+  background: #fffaef;
+}
+
+.wz-oneshot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  border: 1.5px dashed #f0c479;
+  border-radius: 14px;
+  background: #fffaf0;
+  color: #8a6318;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+/* ---------- 확정된 여행 일정표 ---------- */
+.final-head {
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.final-head h2 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.final-head p {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.final-head .final-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.final-info {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 5px 8px;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f5fbff;
+  border: 1px solid #e2f1fb;
+  text-align: left;
+}
+
+.final-info dt {
+  color: #2c6f8f;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.final-info dd {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.final-days {
+  text-align: left;
+}
+
+.final-meal {
+  margin-top: 6px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #fff8e8;
+  border: 1px solid #ffeec6;
+  color: #8a6318;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* 동선 미리보기 지도 창 아래 '이 코스로 선택하기' */
+.bko-mapfoot {
+  margin-top: 10px;
+}
+
+.bko-pickbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #63c9b4 0%, #2f9fe0 130%);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: 0 14px 24px -18px rgba(27, 127, 199, 1);
+  cursor: pointer;
+}

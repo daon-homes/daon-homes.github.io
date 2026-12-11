@@ -1902,32 +1902,13 @@
     );
   }
 
-  /* 새 모임방 만들기 — 목록 위에 만들기 칸을 펼친다 */
-  function newRoomCardHTML() {
-    var nick = esc(savedNick());
-    var name = esc(suggestName());
-    return (
-      '<div class="card mt-new">' +
-      '<div class="block-head"><span class="step-no">👥</span><div><h2>새 모임방 만들기</h2>' +
-      "<p>방장이 한 번만 만들면 돼요</p></div></div>" +
-      '<div class="rm-field"><label for="rmName">방 이름</label>' +
-      '<input class="rm-in" id="rmName" maxlength="24" value="' + name + '" placeholder="예: 봉강 가족여행" /></div>' +
-      '<div class="rm-field"><label for="rmNick">내 이름</label>' +
-      '<input class="rm-in" id="rmNick" maxlength="12" value="' + nick + '" placeholder="예: 영철" /></div>' +
-      '<div class="rm-field"><label for="rmCode">방 코드 (비우면 자동으로 만들어져요)</label>' +
-      '<input class="rm-in rm-code-in" id="rmCode" maxlength="12" value="" placeholder="예: BG7K2" autocapitalize="characters" autocomplete="off" /></div>' +
-      '<button class="rm-cta" type="button" data-act="rmCreate">👥 모임방 만들기</button>' +
-      '<button class="rm-btn ghost mt-new-x" type="button" data-act="rmNewCancel">그만두기</button>' +
-      "</div>"
-    );
-  }
+  /* v98 — '새 모임방 만들기' 칸은 없앴다 (기존 단체 여행 목록·열기·삭제만 남긴다) */
 
   /* 📋 내 여행 화면 (개인 여행 + 단체 여행) */
   function myTripsHTML() {
     var rooms = roomListSorted();
     var trips = personalTrips();
     return (
-      (rmView === "new" ? newRoomCardHTML() : "") +
       inviteBannerHTML() +
       '<div class="card mt-card">' +
       '<div class="mt-sec">' +
@@ -1944,7 +1925,6 @@
       "</div>" +
       '<div class="mt-acts">' +
       '<button class="rm-btn mint" type="button" data-act="newplan"><span aria-hidden="true">✈️</span> 새 여행 짜기</button>' +
-      '<button class="rm-btn sky" type="button" data-act="rmNewCard"><span aria-hidden="true">👥</span> 새 모임방</button>' +
       '<button class="rm-btn ghost" type="button" data-act="rmJoinNew"><span aria-hidden="true">🔑</span> 코드로 들어가기</button>' +
       "</div>" +
       '<p class="rm-note">' +
@@ -3527,7 +3507,6 @@
       '<p class="rm-mem-stat">내 모임방 <b>' + list.length + "개</b> · 방마다 대화·일정·사진이 따로 저장돼요</p>" +
       (rows ? '<div class="rm-roomset">' + rows + "</div>" : '<p class="rm-empty">아직 다른 방이 없어요.</p>') +
       '<div class="rm-set-btns">' +
-      '<button class="rm-btn mint" type="button" data-act="rmNewRoom">＋ 새 여행방</button>' +
       '<button class="rm-btn ghost" type="button" data-act="rmJoinNew">🔑 코드로 들어가기</button>' +
       "</div>";
   }
@@ -3888,22 +3867,6 @@
       window.scrollTo({ top: 0, behavior: "auto" });
       return;
     }
-    if (act === "rmNewCard") {
-      rmView = "new";
-      render();
-      var nn = $("#rmName");
-      if (nn) {
-        try {
-          nn.focus();
-        } catch (e) {}
-      }
-      return;
-    }
-    if (act === "rmNewCancel") {
-      rmView = "list";
-      render();
-      return;
-    }
     if (act === "rmSavedOpen") {
       var bld = bridge();
       var ti = Number(el.dataset.i);
@@ -3944,28 +3907,6 @@
     }
     if (act === "rmJoinNew") {
       openRooms("join");
-      return;
-    }
-    if (act === "rmNewRoom") {
-      var rnEl = $("#rmRooms");
-      if (rnEl) rnEl.hidden = true;
-      document.body.style.overflow = "";
-      CUR = null;
-      rmView = "new";
-      saveCur();
-      stopPoll();
-      UI.day = 1;
-      UI.editId = "";
-      pickSel = {};
-      saveUI();
-      render();
-      var rnIn = $("#rmName");
-      if (rnIn) {
-        try {
-          rnIn.focus();
-        } catch (e) {}
-      }
-      toast("새 여행방을 만들어 보세요");
       return;
     }
     if (act === "rmJoinGo") {

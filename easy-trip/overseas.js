@@ -2352,9 +2352,11 @@
   }
 
   /* 지도 상태 */
-  var MAPS = { map: null, layer: null, day: 0, pts: [], marks: [], geoLeft: 14, fitted: false };
+  var MAPS = { map: null, layer: null, day: 0, pts: [], marks: [], geoLeft: 14, fitted: false, base: null, preview: null };
   function mapSourceDays() {
     var s = S();
+    /* v98 — 4단계의 '동선 미리보기': 코스 일정을 그대로 지도에 그린다 (확정 전에도) */
+    if (MAPS.preview && MAPS.preview.days && MAPS.preview.days.length) return MAPS.preview.days;
     if (!s || !s.dest) return [];
     try {
       if (window.BKTRIP && window.BKTRIP.sched) {
@@ -2442,8 +2444,19 @@
     var days = mapSourceDays();
     var sub = document.getElementById("bkoMapSub");
     var s = S() || {};
+    var pv = MAPS.preview;
+    var ttl = document.getElementById("bkoMapTitle");
+    if (ttl) ttl.textContent = pv && pv.title ? "🗺️ " + pv.title : "🗺️ 이동 동선 지도";
+    var foot = document.getElementById("bkoMapFoot");
+    if (foot) {
+      foot.hidden = !pv;
+      foot.innerHTML = pv
+        ? '<button type="button" class="bko-pickbtn" data-act="coursemapok">✅ 이 코스로 선택하기</button>'
+        : "";
+    }
     if (sub) {
-      sub.innerHTML = esc(s.dest || "") + " · " + esc(days.length + "일") +
+      sub.innerHTML = (pv && pv.sub ? esc(pv.sub) + "<br>" : "") +
+        esc(s.dest || "") + " · " + esc(days.length + "일") +
         " · 장소 " + esc(md.length + "곳") + "<br>번호는 가는 순서예요. 아래 타임라인을 누르면 지도가 그 곳으로 움직여요.";
     }
     var chips = document.getElementById("bkoMapDays");
@@ -2601,7 +2614,6 @@
     MAPS.base = null;
     var s = S();
     if (!s || !s.dest) return;
-    ensureOverlays();
     MAPS.day = 0;
     MAPS.geoLeft = 14;
     MAPS.fitted = false;
@@ -2617,6 +2629,23 @@
       }
       drawMap();
     });
+  }
+  /* v98 — 4단계 '코스 동선 미리보기': 고른 코스의 1일차~마지막 날을 지도에 그린다 */
+  function openCourseMap(days, title, sub) {
+    var s = S();
+    if (!s || !s.dest) return;
+    ensureOverlays();
+    MAPS.preview = { days: Array.isArray(days) ? days : [], title: title || "", sub: sub || "" };
+    openMap();
+  }
+  function closeMapSheet() {
+    MAPS.preview = null;
+    var el = document.getElementById("bkoMap");
+    if (el) {
+      el.hidden = true;
+      el.classList.remove("is-on");
+    }
+    if (!$$(".bko-sheet.is-on").length) document.body.classList.remove("bko-lock");
   }
   /* 일정 위의 🗺️ 단추 (app.js 일정 카드에서 부른다) */
   /* 이동 동선 지도 — 국내·해외 모두 (일정이 있으면 연다) */
@@ -2638,12 +2667,13 @@
         '<div class="bko-sheet" id="bkoAir" hidden role="dialog" aria-modal="true" aria-label="공항 고르기"><div class="bko-sheet-in" id="bkoAirIn"></div></div>' +
         '<div class="bko-sheet" id="bkoShare" hidden role="dialog" aria-modal="true" aria-label="공유용 화면"><div class="bko-sheet-in" id="bkoShareIn"></div></div>' +
         '<div class="bko-sheet bko-sheet-wide" id="bkoMap" hidden role="dialog" aria-modal="true" aria-label="이동 동선 지도"><div class="bko-sheet-in bko-map-in">' +
-          '<div class="bko-sheet-head"><b>🗺️ 이동 동선 지도</b><button type="button" class="bko-x" data-bko="mapx">닫기</button></div>' +
+          '<div class="bko-sheet-head"><b id="bkoMapTitle">🗺️ 이동 동선 지도</b><button type="button" class="bko-x" data-bko="mapx">닫기</button></div>' +
           '<p class="bko-sub" id="bkoMapSub"></p>' +
           '<div class="bko-chips bko-mapdays" id="bkoMapDays"></div>' +
           '<div class="bko-mapbox" id="bkoMapCanv"></div>' +
           '<div class="bko-legline" id="bkoMapLegs"></div>' +
           '<div id="bkoMapCards" class="bko-mapcards bko-timeline"></div>' +
+          '<div class="bko-mapfoot" id="bkoMapFoot" hidden></div>' +
           '<p class="bko-fine">지도: OpenStreetMap · 사진: 위키백과 공개 자료. 핀이 안 보이면 인터넷 연결을 확인해 주세요. ' +
             "좌표를 못 찾은 장소는 아래 카드에서 구글 지도로 확인할 수 있어요.</p>" +
         "</div></div>" +
@@ -3155,7 +3185,7 @@
     }
     if (a === "guide") { if (r) { sheet("bkoGuide", true); renderGuide(); } return; }
     if (a === "map") { openMap(); return; }
-    if (a === "mapx") { sheet("bkoMap", false); return; }
+    if (a === "mapx") { closeMapSheet(); return; }
     if (a === "mapday") {
       MAPS.day = num(el.getAttribute("data-d"));
       MAPS.fitted = false;
@@ -3459,6 +3489,9 @@
     mapBtn: mapBtn,
     openSpot: openSpot,
     openMap: openMap,
+    /* v98 — 4단계 'N박 M일 동선 미리보기' (코스 일정을 지도에 미리 그린다) */
+    openCourseMap: openCourseMap,
+    closeCourseMap: closeMapSheet,
     isSpotRow: isSpotRow,
     extraDays: function () {
       try {
