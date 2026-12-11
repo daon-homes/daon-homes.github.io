@@ -1382,6 +1382,27 @@
     return base + "?room=" + encodeURIComponent(code);
   }
 
+  /* 이 방 여행 기준 D-Day · 현지 시각 · 날씨 — 날짜가 없으면 시각·날씨만 나온다 */
+  function glanceHTML(R) {
+    var b = bridge();
+    if (!b || !b.glance) return "";
+    var t = roomTrip(R || room());
+    if (!t || !t.dest) return "";
+    try {
+      return b.glance(t.dest, t.startDate || "", t.nights || 0, t.region) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+  function glanceAfterRender() {
+    var b = bridge();
+    if (!b || !b.glanceAfter) return;
+    var t = roomTrip(room());
+    try {
+      b.glanceAfter(t && t.dest ? t.dest : "");
+    } catch (e) {}
+  }
+
   function headHTML(R) {
     var nick = myNick(R);
     var n = memberList(R).length;
@@ -1406,6 +1427,8 @@
       '<button class="rm-btn sky" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행안내 도우미</button>' +
       '<button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">다른 방 보기</button>' +
       "</div>" +
+      /* v101 — 그 방 여행의 D-Day · 현지 시각 · 지금 날씨 (앱과 같은 값) */
+      glanceHTML(R) +
       /* v99 — 이 방의 시간 계획표를 그대로 지도에 그리는 큰 버튼 (가장 잘 보이는 자리) */
       '<button class="rm-mapbig" type="button" data-act="rmMap"><span aria-hidden="true">🗺️</span> 이동 동선 지도</button>' +
       modeBadgeHTML(R) +
@@ -1450,6 +1473,47 @@
     } else {
       toast("지도를 열 수 없어요. 인터넷 연결을 확인해 주세요");
     }
+  }
+
+  /* v101 — 한 줄을 위/아래 줄과 맞바꾼다.
+     시간표는 시각 순서로 보여 주므로 '시각을 맞바꾸는 것'이 곧 순서 바꾸기다.
+     (두 줄 시각이 같으면 updated 순서로 자리를 정한다) */
+  function ttSwap(day, id, dir) {
+    var R = room();
+    if (!R || !id) return false;
+    var d = Math.max(1, Math.min(10, Number(day) || 0));
+    var list = ttItems(R, d);
+    var idx = -1;
+    for (var k = 0; k < list.length; k++) {
+      if (list[k] && list[k].id === id) {
+        idx = k;
+        break;
+      }
+    }
+    if (idx < 0) return false;
+    var j = idx + (dir < 0 ? -1 : 1);
+    if (j < 0 || j >= list.length) return false;
+    var a = list[idx];
+    var b = list[j];
+    var ta = String(a.time || "");
+    var tb = String(b.time || "");
+    var t = now();
+    if (ta === tb) {
+      /* 시각이 같으면 정렬 기준(updated)으로 자리를 바꾼다 */
+      var up = dir < 0 ? b : a;
+      var dn = dir < 0 ? a : b;
+      up.updated = t;
+      dn.updated = t + 1;
+    } else {
+      a.time = tb;
+      b.time = ta;
+      a.updated = t;
+      b.updated = t;
+    }
+    UI.editId = "";
+    persist();
+    if (document.body.dataset.tab === "room") render();
+    return true;
   }
 
   function inviteBannerHTML() {
@@ -1515,13 +1579,27 @@
   }
   function ttHTML(R) {
     var items = ttItems(R, UI.day);
+    var b = bridge();
     var rows = items
-      .map(function (it) {
+      .map(function (it, i) {
         var kind = itemKind(it);
         var sub = [];
         if (it.place) sub.push("📍 " + esc(it.place));
         if (it.who) sub.push("🙋 " + esc(it.who));
+        /* v101 — 앞 장소에서 여기까지 몇 분·몇 km인지 (원더로그·트리플 장점) */
+        var hop = "";
+        if (i > 0 && b && b.movePill) {
+          var prev = items[i - 1];
+          var pill = prev && prev.place && it.place ? b.movePill(prev.place, it.place) : "";
+          if (pill) hop = '<li class="rm-hop">' + pill + "</li>";
+        }
+        var ord =
+          '<span class="rm-ord">' +
+          '<button type="button" data-act="rmTUp" data-id="' + esc(it.id) + '" aria-label="순서 위로"' + (i > 0 ? "" : " disabled") + ">↑</button>" +
+          '<button type="button" data-act="rmTDown" data-id="' + esc(it.id) + '" aria-label="순서 아래로"' + (i < items.length - 1 ? "" : " disabled") + ">↓</button>" +
+          "</span>";
         return (
+          hop +
           '<li class="rm-item' + (kind === "eat" ? " is-eat" : kind === "spot" ? " is-spot" : "") + '">' +
           '<span class="rm-time">' + esc(it.time || "--:--") + "</span>" +
           '<div class="rm-ibody">' +
@@ -1530,6 +1608,7 @@
           (sub.length ? '<p class="rm-sub">' + sub.join(" · ") + "</p>" : "") +
           "</div>" +
           '<div class="rm-iacts">' +
+          ord +
           '<button type="button" data-act="rmTEdit" data-id="' + esc(it.id) + '" aria-label="일정 고치기">✏️</button>' +
           '<button type="button" data-act="rmTDel" data-id="' + esc(it.id) + '" aria-label="일정 지우기">🗑</button>' +
           "</div></li>"
@@ -2053,6 +2132,7 @@
     box.innerHTML = roomDetailHTML(R);
     hydratePhotos();
     hydrateMemPhotos();
+    glanceAfterRender();
     if (document.body.dataset.tab === "chat") renderChat();
     // 시간표가 바뀌었으면(내가 고쳤거나 다른 폰이 고쳤거나) 열려 있는 여행안내 도우미도 맞춘다
     var gb = bridge();
@@ -3754,6 +3834,14 @@
       render();
       return;
     }
+    /* v101 — ↑ / ↓ : 같은 날 안에서 앞뒤 일정과 순서 바꾸기 */
+    if (act === "rmTUp" || act === "rmTDown") {
+      if (!R) return;
+      var moved = ttSwap(UI.day, el.dataset.id || "", act === "rmTUp" ? -1 : 1);
+      render();
+      toast(moved ? "순서를 바꿨어요 — 이동시간도 다시 계산했어요" : "이 순서에서는 더 옮길 수 없어요");
+      return;
+    }
     if (act === "rmDayAdd") {
       if (!R) return;
       if (R.days >= 10) {
@@ -4420,7 +4508,10 @@
       if (!items.length) return null;
       return { code: R.code, name: R.name || "", items: items };
     },
-    /* 여행안내 도우미에서 방 일정을 그 자리에서 고치기·지우기·넣기 */
+    /* 여행안내 도우미에서 방 일정을 그 자리에서 고치기·지우기·넣고, 순서 바꾸기 */
+    ttSwap: function (day, id, dir) {
+      return ttSwap(day, id, dir);
+    },
     ttSet: function (day, id, o) {
       var R = room();
       if (!R || !id || !o) return false;

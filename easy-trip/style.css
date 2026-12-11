@@ -10079,3 +10079,294 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   color: #7b93aa;
   word-break: keep-all;
 }
+
+/* ==========================================================================
+   v101 — 메이저 여행앱의 좋은 점만 골라 얹은 작은 배지들
+   ① 장소 사이 이동시간·거리  ② 순서 ↑/↓  ③ D-Day·현지 시각·날씨  ⑤ 방문 꿀팁
+   ========================================================================== */
+
+/* ---------- ③ D-Day · 현지 시각 · 날씨 한 줄 ---------- */
+.glance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.gl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1f9ff;
+  border: 1px solid #d9ecfa;
+  color: #2b6f95;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.gl-chip.day {
+  background: #eaf9f1;
+  border-color: #c9ebd9;
+  color: #0d7a62;
+  font-variant-numeric: tabular-nums;
+}
+
+.gl-chip.day.is-live {
+  background: #fff2ec;
+  border-color: #ffd8ca;
+  color: #c9522f;
+}
+
+.gl-chip .gl-clock {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.gl-chip.wx:empty {
+  display: none;
+}
+
+/* ---------- ① 장소 사이 이동시간·거리 배지 ---------- */
+.mv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f6fbff;
+  border: 1px dashed #d3e6f5;
+  color: #5b7b93;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfs-hop,
+.go-hop,
+.rm-hop {
+  list-style: none;
+  margin: 1px 0 2px;
+}
+
+.cfs-hop {
+  padding-left: 38px;
+}
+
+.go-hop {
+  padding-left: 46px;
+}
+
+.rm-hop {
+  padding-left: 52px;
+  padding-top: 2px;
+}
+
+.rm-hop .mv-pill {
+  border-style: solid;
+  border-color: #e4f0f9;
+}
+
+/* ---------- ② 일정 순서 ↑ / ↓ ---------- */
+.cfs-list li span.cfs-ord {
+  flex: 0 0 auto;
+  min-width: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: -1px;
+  align-self: flex-start;
+}
+
+.cfs-ord button {
+  width: 22px;
+  height: 14px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid #dbeaf6;
+  background: #f4f9fd;
+  color: #56718c;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.cfs-ord button:active {
+  background: #e6f4ff;
+  color: #2f86b8;
+}
+
+.gi-ord,
+.rm-ord {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gi-ord button {
+  min-width: 27px;
+  height: 13px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid #dbeaf6;
+  background: #f4f9fd;
+  color: #56718c;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.rm-ord button {
+  width: 27px;
+  height: 15px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid #dbeaf6;
+  background: #f6fbff;
+  color: #56718c;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.cfs-ord button[disabled],
+.gi-ord button[disabled],
+.rm-ord button[disabled] {
+  opacity: 0.3;
+}
+
+/* 도우미 줄은 단추 자리를 조금 더 넣어 준다 (↑↓ + ✏️ + ×) */
+.day-card .tl li.has-acts {
+  padding-right: 104px;
+}
+
+/* ---------- ⑤ 장소별 베스트 방문 시간 꿀팁 ---------- */
+.tip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fff9ec;
+  border: 1px solid #f5e4bd;
+  color: #8a6a1f;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.tip-pill.sm {
+  font-size: 10px;
+  padding: 0 6px;
+}
+
+.cfs-txt .tip-pill {
+  margin-bottom: 2px;
+}
+
+.ss-tip {
+  display: block;
+  margin-top: 2px;
+}
+
+.h-tip {
+  margin-top: 2px;
+}
+
+/* ---------- ④ 📋 일정표 카톡 복사 ---------- */
+.cfs-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 8px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 1px solid #cdeadd;
+  background: #eff9f4;
+  color: #0d7a62;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.cfs-share:active {
+  background: #e2f5ec;
+}
+
+/* ---------- 6단계 확정 일정표(.fx)의 순서 바꾸기 · 이동 배지 ---------- */
+.tl.fx,
+.tl.fx li {
+  position: relative;
+}
+
+.fx-ord {
+  position: absolute;
+  right: 0;
+  top: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fx-ord button {
+  width: 23px;
+  height: 15px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid #dbeaf6;
+  background: #f6fbff;
+  color: #56718c;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.fx-ord button:active {
+  background: #e6f4ff;
+  color: #2f86b8;
+}
+
+.fx-ord button[disabled] {
+  opacity: 0.28;
+}
+
+.tl.fx li.fx-spot,
+.tl.fx li.fx-move,
+.tl.fx li.fx-eat {
+  padding-right: 26px;
+}
+
+li.fx-hop {
+  list-style: none;
+  margin: 0 0 3px;
+  padding-left: 24px;
+}
+
+li.fx-hop::before {
+  display: none;
+}
+
+.fx-hint {
+  margin: -2px 0 10px;
+  font-size: 11.5px;
+  color: #7b93aa;
+  text-align: center;
+}
+
+.fx-spot .tip-pill {
+  margin-top: 5px;
+}

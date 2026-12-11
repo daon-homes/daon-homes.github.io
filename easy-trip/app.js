@@ -5204,6 +5204,7 @@
       confirmCardHTML() +
       (S.confirmed ? bookToggleHTML() : "");
     ovSync();
+    glanceAfterRender();
   }
 
   /* 확정된 뒤에는 예약 내역을 접어 두고, 작은 토글로만 펼쳐 본다 */
@@ -5771,6 +5772,317 @@
   }
 
   // "09:30" → 570 (시간 순으로 섞기). 못 읽는 시간은 -1
+  /* ======================================================================
+     v101 — 전세계 메이저 여행앱의 좋은 점만 골라 한 줄씩 얹는다.
+       ① 장소 사이 이동시간·거리 배지 (원더로그·트리플)
+       ② 일정 순서 ↑ / ↓ 한 번에 바꾸기 (원더로그·트리플)
+       ③ D-Day · 현지 시각 · 날씨 요약 바 (트립잇·구글 트래블)
+       ④ 📋 일정표 카톡 복사 (트리플)
+       ⑤ 장소별 베스트 방문 시간 꿀팁 (마이리얼트립·클룩)
+     화면 구조·6단계 흐름은 그대로 두고, 필요한 자리에 작은 배지만 더한다.
+     ====================================================================== */
+  const P2 = function (n) {
+    return (Number(n) < 10 ? "0" : "") + Number(n);
+  };
+
+  /* ---------- ① 장소 사이 이동시간·거리 배지 ---------- */
+  function mvLL(name) {
+    const nm = String(name || "").trim();
+    if (!nm) return null;
+    try {
+      const ll = courseLL(nm);
+      if (ll) return ll;
+    } catch (e) {}
+    try {
+      const p = coordOfPlace(nm);
+      if (p) return p;
+    } catch (e) {}
+    return null;
+  }
+  /* 두 장소 사이 어림 이동 — 2km 안쪽은 도보, 그 밖은 차 (앱의 다른 계산과 같은 기준)
+     400km가 넘으면 차로 가는 길이 아니므로 배지를 붙이지 않는다 (비행·기차로 이동) */
+  function mvBetween(aName, bName) {
+    const a = mvLL(aName);
+    const b = mvLL(bName);
+    if (!a || !b) return null;
+    const km = kmBetween(a, b) * 1.25;
+    if (!(km > 0.03) || km > 400) return null;
+    if (km <= 2) return { ic: "🚶", walk: true, mins: Math.max(3, Math.round((km / 4.5) * 60)), km: km };
+    return { ic: "🚗", walk: false, mins: Math.max(2, Math.round((km / 38) * 60)), km: km };
+  }
+  function mvKmText(km) {
+    return km >= 1 ? (Math.round(km * 10) / 10).toFixed(1) + "km" : Math.round(km * 1000) + "m";
+  }
+  /* `🚶 도보 약 15분 · 1.1km` / `🚗 약 18분 · 7.4km` */
+  function mvPillHTML(aName, bName) {
+    const m = mvBetween(aName, bName);
+    if (!m) return "";
+    return (
+      '<span class="mv-pill" title="지도에서 잰 어림값이에요"><span aria-hidden="true">' + m.ic + "</span> " +
+      esc(TL(m.walk ? "도보 약 {t}" : "약 {t}", { t: fmtDur(m.mins) })) + " · " + esc(mvKmText(m.km)) +
+      "</span>"
+    );
+  }
+
+  /* ---------- ② 일정 순서 ↑ / ↓ ---------- */
+  /* 같은 날 안에서 두 줄을 맞바꾼다 — 시각은 그 자리에 그대로 두고 내용만 바꿔,
+     일정표가 시간 순서대로 남고 이동시간·거리·지도 동선이 바로 다시 계산된다. */
+  function schedMoveItem(d, i, dir) {
+    const e = schedEnsure();
+    const day = e.days[d];
+    if (!day || !Array.isArray(day.items)) return false;
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= day.items.length) return false;
+    const a = day.items[i];
+    const b = day.items[j];
+    if (!a || !b) return false;
+    const ta = String(a.time || "");
+    const tb = String(b.time || "");
+    if (ta && tb) {
+      day.items[i] = Object.assign({}, b, { time: ta });
+      day.items[j] = Object.assign({}, a, { time: tb });
+    } else {
+      day.items[i] = b;
+      day.items[j] = a;
+    }
+    e.at = Date.now();
+    return true;
+  }
+
+  /* ---------- ⑤ 장소별 베스트 방문 시간 꿀팁 ---------- */
+  /* 이름만 보고 한 줄을 고른다 — 배지 하나라 읽기 쉽고, 정보가 없으면 붙이지 않는다 */
+  function bestTip(name) {
+    const nm = String(name || "");
+    if (!nm) return null;
+    if (/(야경|야시장|타워|전망대|노을|일몰|달빛|디피랑|스카이|마천루|루프탑)/.test(nm))
+      return { ic: "🌃", t: "야경·19시 이후 추천" };
+    if (/(박물관|미술관|과학관|수족관|아쿠아리움|궁|궁궐|전당|유적|유산원|테마파크|랜드|월드|엑스포|전시)/.test(nm))
+      return { ic: "🎟️", t: "사전 예약 추천" };
+    if (/(해수욕장|해변|비치|바다|항$|항 |호수|공원|산$|계곡|숲|오름|섬$|사찰|사원|신사|성당|절$|폭포|정원|수목원|국립공원)/.test(nm))
+      return { ic: "🌅", t: "오전 방문 추천" };
+    if (/(카페|찻집|시장|거리|골목|먹자|상점|쇼핑|몰$)/.test(nm)) return { ic: "☕", t: "오후 휴식 추천" };
+    return null;
+  }
+  function tipPillHTML(name, sm) {
+    const tip = bestTip(name);
+    if (!tip) return "";
+    return (
+      '<span class="tip-pill' + (sm ? " sm" : "") + '"><span aria-hidden="true">' + tip.ic + "</span> " + esc(TL(tip.t)) + "</span>"
+    );
+  }
+
+  /* ---------- ③ D-Day · 현지 시각 · 날씨 ---------- */
+  /* 날짜·박수를 직접 넘길 수도 있게 만든다 — 모임방 머리는 그 방 여행 기준으로 보여 준다 */
+  function ddayTextOf(dateStr, nights) {
+    const st = parseDate(dateStr);
+    if (!st) return "";
+    const now = new Date();
+    const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const b = new Date(st.getFullYear(), st.getMonth(), st.getDate());
+    const diff = Math.round((b - a) / 86400000);
+    const n = Math.max(0, Number(nights) || 0);
+    if (diff > 0) return "D-" + diff;
+    if (diff === 0) return TL("여행 D-DAY");
+    if (-diff <= n) return TL("여행 {n}일차", { n: -diff + 1 });
+    return TL("여행 다녀왔어요");
+  }
+  function ddayText() {
+    return ddayTextOf(S.date, S.nights);
+  }
+  /* 나라 코드 → 표준 시간대 (없으면 경도로 어림한다) */
+  const TZ_OF_CC = {
+    jp: "Asia/Tokyo", kr: "Asia/Seoul", cn: "Asia/Shanghai", tw: "Asia/Taipei", hk: "Asia/Hong_Kong",
+    mo: "Asia/Macau", th: "Asia/Bangkok", vn: "Asia/Ho_Chi_Minh", sg: "Asia/Singapore", id: "Asia/Jakarta",
+    my: "Asia/Kuala_Lumpur", ph: "Asia/Manila", fr: "Europe/Paris", it: "Europe/Rome", gb: "Europe/London",
+    es: "Europe/Madrid", cz: "Europe/Prague", tr: "Europe/Istanbul", ae: "Asia/Dubai", us: "America/New_York",
+    ca: "America/Toronto", au: "Australia/Sydney", ch: "Europe/Zurich", gu: "Pacific/Guam", mp: "Pacific/Saipan",
+  };
+  function destZone(name, region) {
+    if (!name) return "";
+    try {
+      const m = window.BKOV && window.BKOV.cityMeta ? window.BKOV.cityMeta(name) : null;
+      if (m && m.cc && TZ_OF_CC[m.cc]) return TZ_OF_CC[m.cc];
+    } catch (e) {}
+    const rg = region == null ? S.region : region;
+    if (rg !== "overseas") return "Asia/Seoul";
+    return "";
+  }
+  /* 목적지의 지금 시각 "14:20" — 나라를 모르면 경도로 시차를 어림한다 */
+  function destClockOf(name, region) {
+    const tz = destZone(name, region);
+    if (tz) {
+      try {
+        return new Intl.DateTimeFormat("ko-KR", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+      } catch (e) {}
+    }
+    const xy = destXY(name);
+    if (!xy) return "";
+    const off = Math.round(xy[1] / 15) * 60;
+    const now = new Date();
+    const m = (now.getUTCHours() * 60 + now.getUTCMinutes() + off + 1440) % 1440;
+    return P2(Math.floor(m / 60)) + ":" + P2(m % 60);
+  }
+  function destClock(name) {
+    return destClockOf(name, S.region);
+  }
+  function wxFace(code) {
+    const c = Number(code);
+    if (!isFinite(c)) return { ic: "🌤️", t: "" };
+    if (c === 0) return { ic: "☀️", t: "맑음" };
+    if (c <= 2) return { ic: "🌤️", t: "구름 조금" };
+    if (c === 3) return { ic: "☁️", t: "흐림" };
+    if (c === 45 || c === 48) return { ic: "🌫️", t: "안개" };
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { ic: "🌧️", t: "비" };
+    if (c >= 71 && c <= 77) return { ic: "🌨️", t: "눈" };
+    if (c >= 95) return { ic: "⛈️", t: "천둥" };
+    return { ic: "🌤️", t: "" };
+  }
+  const GLANCE_WX_KEY = "bkTravel.glanceWx.v2";
+  function glanceWxGet(key) {
+    try {
+      const o = JSON.parse(localStorage.getItem(GLANCE_WX_KEY) || "null");
+      if (o && o.key === key && Date.now() - (Number(o.at) || 0) < 20 * 60 * 1000) return o;
+    } catch (e) {}
+    return null;
+  }
+  function glanceWxChip(d) {
+    if (!d || typeof d.t !== "number") return "";
+    const f = wxFace(d.code);
+    return '<span aria-hidden="true">' + f.ic + "</span> " + Math.round(d.t) + "°";
+  }
+  function glanceWxFill(dest, d) {
+    const list = document.querySelectorAll(".gl-wx");
+    const html = glanceWxChip(d);
+    for (let i = 0; i < list.length; i++) {
+      const dd = list[i].getAttribute("data-dest") || "";
+      if (dest && dd && dd !== String(dest)) continue;
+      list[i].innerHTML = html;
+    }
+  }
+  /* 지금 날씨 한 줄 — 인터넷이 없으면 조용히 비워 둔다 (요약 바의 다른 칩은 그대로) */
+  function glanceWxLoad(dest) {
+    const name = String(dest || S.dest || "");
+    if (!name) return;
+    const xy = destXY(name);
+    if (!xy) return;
+    const key = name + "|" + new Date().toISOString().slice(0, 10);
+    const got = glanceWxGet(key);
+    if (got) {
+      glanceWxFill(name, { t: got.t, code: got.code });
+      return;
+    }
+    try {
+      fetch(
+        "https://api.open-meteo.com/v1/forecast?latitude=" + xy[0] + "&longitude=" + xy[1] +
+          "&current=temperature_2m,weather_code&timezone=auto",
+        { cache: "no-store" }
+      )
+        .then(function (r) {
+          return r && r.ok ? r.json() : null;
+        })
+        .then(function (j) {
+          const c = j && j.current;
+          if (!c || typeof c.temperature_2m !== "number") return;
+          const d = { t: c.temperature_2m, code: c.weather_code };
+          try {
+            localStorage.setItem(GLANCE_WX_KEY, JSON.stringify({ key: key, at: Date.now(), t: d.t, code: d.code }));
+          } catch (e) {}
+          glanceWxFill(name, d);
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  let glanceTimer = 0;
+  function glanceTick() {
+    const list = document.querySelectorAll(".gl-clock");
+    for (let i = 0; i < list.length; i++) {
+      const dest = list[i].getAttribute("data-dest") || S.dest;
+      const clk = destClock(dest);
+      if (clk) list[i].textContent = clk;
+    }
+  }
+  function glanceAfterRender(dest) {
+    try {
+      glanceWxLoad(dest);
+    } catch (e) {}
+    glanceTick();
+    if (!glanceTimer) glanceTimer = setInterval(glanceTick, 30000);
+  }
+  /* `D-45 · 🕒 현지 14:20 · ☀️ 27°` — 알약 세 개짜리 한 줄 */
+  function glanceHTMLFor(dest, dateStr, nights, region) {
+    const name = String(dest || "");
+    if (!name) return "";
+    const dd = ddayTextOf(dateStr, nights);
+    const clk = destClockOf(name, region);
+    let html = '<div class="glance">';
+    if (dd)
+      html += '<span class="gl-chip day' + (/D-DAY|일차/.test(dd) ? " is-live" : "") + '">' + esc(dd) + "</span>";
+    if (clk)
+      html +=
+        '<span class="gl-chip clock"><span aria-hidden="true">🕒</span> ' + esc(TL("현지")) +
+        ' <b class="gl-clock" data-dest="' + esc(name) + '">' + esc(clk) + "</b></span>";
+    html +=
+      '<span class="gl-chip wx gl-wx" data-dest="' + esc(name) + '">' +
+      glanceWxChip(glanceWxGet(name + "|" + new Date().toISOString().slice(0, 10))) +
+      "</span>";
+    return html + "</div>";
+  }
+  function glanceHTML() {
+    return S.generated && S.dest ? glanceHTMLFor(S.dest, S.date, S.nights, S.region) : "";
+  }
+
+  /* ---------- ④ 📋 일정표 카톡 복사 ---------- */
+  function scheduleShareText() {
+    const t = trip();
+    const days = tripDays(t);
+    const out = [];
+    const title = myTripName().replace(/\s*·\s*/g, " ");
+    out.push("[BK TRAVEL] " + title + " 일정 요약");
+    const head = [datePlanText(), TL("{n}명", { n: paxCount() }), TL(S.style)].filter(Boolean).join(" · ");
+    if (head) out.push("🗓️ " + head);
+    out.push("");
+    days.forEach(function (d, di) {
+      const items = (d.items || []).filter(Boolean);
+      if (!items.length) return;
+      out.push("▶ " + (di + 1) + "일차" + (d.title ? " · " + d.title : ""));
+      items.forEach(function (x) {
+        const time = String(x.time || "").trim();
+        const h = String(x.h || "").trim();
+        const at = String(x.at || "").trim();
+        if (!h && !at) return;
+        const name = h || at;
+        const place = at && at !== name && name.indexOf(at) < 0 ? " 📍" + at : "";
+        out.push("· " + [time, name].filter(Boolean).join(" ") + place);
+      });
+      out.push("");
+    });
+    const stay = (S.stay && S.stay.nm) || "";
+    if (stay) out.push("🏨 숙소 · " + stay);
+    const food = (foodList(t) || [])
+      .slice(0, 3)
+      .map(function (f) {
+        return f && f.n ? String(f.n) : "";
+      })
+      .filter(Boolean);
+    if (food.length) out.push("🍽️ 맛집 · " + food.join(", "));
+    out.push("");
+    out.push("✈️ BK TRAVEL로 만든 일정이에요");
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function copyScheduleForKakao() {
+    const txt = scheduleShareText();
+    const done = function () {
+      toast(TL("일정표가 복사됐어요. 카톡방에 붙여넣기 하세요!"));
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(txt)).then(done).catch(function () {
+        fallbackCopy(txt, done);
+      });
+    } else {
+      fallbackCopy(txt, done);
+    }
+  }
+
   function clockMin(s) {
     const m = String(s || "").match(/(\d{1,2})\s*[:시]\s*(\d{1,2})?/);
     if (!m) return -1;
@@ -5800,13 +6112,18 @@
     const eat = isEatRow(it);
     const spot = isSpotRow(it);
     let h =
-      '<li class="' + (it.c || "") + (it.rm ? " rm" : "") + (eat ? " is-eat" : spot ? " is-spot" : "") + '"><div class="t">' + esc(it.time) + '</div><div class="h">' +
+      '<li class="' + (it.c || "") + (it.rm ? " rm" : "") + (eat ? " is-eat" : spot ? " is-spot" : "") +
+      (acts ? " has-acts" : "") + '"><div class="t">' + esc(it.time) + '</div><div class="h">' +
       (it.rm ? '<span class="rm-tag">👥 우리 방</span>' : "") +
       (spot ? '<span class="fx-spot-b sm"><span aria-hidden="true">🏞️</span> ' + esc(TL("명소")) + "</span>" : "") +
       esc(it.h) + "</div>";
     if (it.d) h += '<div class="d">' + esc(it.d) + "</div>";
     if (it.pl) h += '<div class="d">📍 ' + esc(it.pl) + "</div>";
     if (it.who) h += '<div class="d">🙋 ' + esc(it.who) + "</div>";
+    if (spot) {
+      const tip = tipPillHTML([it.at, it.h].filter(Boolean).join(" "), true);
+      if (tip) h += '<div class="h-tip">' + tip + "</div>";
+    }
     if (it.eat) h += '<div class="eat"><span class="ei" aria-hidden="true">🍽️</span>' + esc(it.eat) + "</div>";
     if (it.at) {
       h +=
@@ -6043,11 +6360,19 @@
     if (!goEdit || goEdit.day !== day || goEdit.src !== it.src) return false;
     return it.src === "rm" ? goEdit.id === it.id : goEdit.i === it.i;
   }
-  function goActsHTML(it, day) {
+  function goActsHTML(it, day, canUp, canDown) {
     const id = it.src === "rm" ? ' data-id="' + esc(it.id) + '"' : ' data-i="' + it.i + '"';
     const armed = it.src === "rm" && goDelArm === day + ":" + it.id;
+    /* ↑ / ↓ — 같은 날 안에서 앞뒤 줄과 순서를 바꿔요 (모임방 시간표는 방 사람 모두에게 바뀜) */
+    const ord =
+      '<span class="gi-ord">' +
+      '<button type="button" data-act="goUp" data-src="' + it.src + '" data-day="' + day + '"' + id +
+      ' aria-label="순서 위로"' + (canUp ? "" : " disabled") + ">↑</button>" +
+      '<button type="button" data-act="goDown" data-src="' + it.src + '" data-day="' + day + '"' + id +
+      ' aria-label="순서 아래로"' + (canDown ? "" : " disabled") + ">↓</button></span>";
     return (
       '<div class="gi-acts">' +
+      ord +
       '<button type="button" data-act="goEdit" data-src="' + it.src + '" data-day="' + day + '"' + id + ' aria-label="일정 고치기">✏️</button>' +
       '<button type="button" class="' + (armed ? "is-armed" : "") + '" data-act="goDel" data-src="' + it.src + '" data-day="' + day + '"' + id +
       ' aria-label="일정 지우기">' + (armed ? TL("한 번 더") : it.src === "rm" ? "🗑" : "×") + "</button>" +
@@ -6139,7 +6464,18 @@
               inner += goEditHTML(b);
               return;
             }
-            inner += dayItemHTML(t, b, i > 0 ? blocks[i - 1] : null, goActsHTML(b, day), true);
+            // 앞 장소에서 여기까지 몇 분·몇 km인지 (좌표가 둘 다 있을 때만)
+            if (i > 0 && blocks[i - 1].at && b.at) {
+              const pill = mvPillHTML(blocks[i - 1].at, b.at);
+              if (pill) inner += '<li class="go-hop">' + pill + "</li>";
+            }
+            inner += dayItemHTML(
+              t,
+              b,
+              i > 0 ? blocks[i - 1] : null,
+              goActsHTML(b, day, i > 0, i < blocks.length - 1),
+              true
+            );
           } catch (e) {
             goErrs.push(day + "일차 " + (i + 1) + "번 일정 — " + ((e && e.message) || e));
           }
@@ -6406,6 +6742,7 @@
       /* 번역을 못 해도 우리말 화면은 그대로 보인다 */
     }
     ovSync();
+    glanceAfterRender();
     // 모임방에서 일차를 골라 열었으면 그 일차 카드로 내려간다
     if (goJumpDay) {
       const d = goJumpDay;
@@ -6757,8 +7094,8 @@
     );
   }
 
-  /* 일정 한 줄 — 장소가 있으면 길안내 칩까지 붙인다 */
-  function cfsItemHTML(it, t, prev, d, i) {
+  /* 일정 한 줄 — 장소가 있으면 길안내 칩까지 붙이고, 오른쪽에 ↑/↓로 순서를 바꾼다 */
+  function cfsItemHTML(it, t, prev, d, i, canUp, canDown) {
     if (!it) return "";
     if (cfEdit && cfEdit.d === d && cfEdit.i === i) return cfsEditHTML(it, d, i);
     let nav = "";
@@ -6781,13 +7118,24 @@
       '<b>' + esc(it.time || "--:--") + "</b>" +
       '<span class="cfs-txt">' + esc(it.h || "") +
       (it.at ? "<small>📍 " + esc(it.at) + "</small>" : "") +
+      (isSpotRow(it) ? tipPillHTML([it.at, it.h].filter(Boolean).join(" "), true) : "") +
       (nav ? '<span class="cfs-nav">' + nav + spot + "</span>" : "") +
       "</span>" +
       '<span class="cfs-acts">' +
       '<button type="button" data-act="cfEdit" data-d="' + d + '" data-i="' + i + '" aria-label="일정 고치기">✏️</button>' +
       '<button type="button" data-act="cfDel" data-d="' + d + '" data-i="' + i + '" aria-label="일정 지우기">×</button>' +
+      "</span>" +
+      '<span class="cfs-ord">' +
+      '<button type="button" data-act="cfUp" data-d="' + d + '" data-i="' + i + '" aria-label="순서 위로"' + (canUp ? "" : " disabled") + ">↑</button>" +
+      '<button type="button" data-act="cfDown" data-d="' + d + '" data-i="' + i + '" aria-label="순서 아래로"' + (canDown ? "" : " disabled") + ">↓</button>" +
       "</span></li>"
     );
+  }
+
+  /* 위/아래 줄과 맞바꿀 수 있는지 (같은 날 안에서만) */
+  function cfsHopHTML(prevName, thisName) {
+    const pill = mvPillHTML(prevName, thisName);
+    return pill ? '<li class="cfs-hop">' + pill + "</li>" : "";
   }
 
   /* ＋ 일정 추가 — 일차 · 시간 · 일정 이름 · 장소 */
@@ -6826,7 +7174,10 @@
           (items.length
             ? items
                 .map(function (it, ii) {
-                  return cfsItemHTML(it, t, ii > 0 ? items[ii - 1] : null, di, ii);
+                  const prev = ii > 0 ? items[ii - 1] : null;
+                  // 앞 장소에서 여기까지 몇 분·몇 km인지 작은 배지로 잇는다
+                  const hop = prev && prev.at && it.at ? cfsHopHTML(prev.at, it.at) : "";
+                  return hop + cfsItemHTML(it, t, prev, di, ii, ii > 0, ii < items.length - 1);
                 })
                 .join("")
             : '<li class="cfs-rest"><span>' + esc(TL("아직 일정이 없어요")) + "</span></li>") +
@@ -6836,6 +7187,7 @@
       .join("");
     return (
       '<div class="card cf-sched" id="cfSched">' +
+      glanceHTML() +
       // 여행지·박수·날짜는 바로 위 요약 카드에 이미 있어서 여기서 또 쓰지 않는다
       '<div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b>" +
       (function () {
@@ -6850,7 +7202,8 @@
       (cfAdd
         ? cfsAddFormHTML(list)
         : '<button class="cfs-add" type="button" data-act="cfAddOpen">＋ ' + esc(TL("일정 추가")) + "</button>") +
-      '<p class="cfs-hint">' + esc(TL("✏️로 고치고 ×로 지울 수 있어요")) + "</p>" +
+      '<p class="cfs-hint">' + esc(TL("✏️로 고치고 ×로 지울 수 있어요 · ↑↓로 순서를 바꿔요")) + "</p>" +
+      '<button class="cfs-share" type="button" data-act="cfShare">📋 ' + esc(TL("일정표 카톡 복사")) + "</button>" +
       '<button class="cf-cta cfs-go" type="button" data-act="guideopen">' +
         (simpleGuide() ? "🏞️ " + esc(TL("명소 추천 보기")) : "🧭 " + esc(TL("지도·맛집·길찾기 자세히 보기"))) + "</button>" +
       "</div>"
@@ -8515,6 +8868,7 @@
       '<b class="fx-name">' + esc(place || title) + "</b></div>" +
       (!same ? '<div class="fx-h">' + esc(title) + "</div>" : "") +
       (x.d ? '<div class="fx-d">' + esc(x.d) + "</div>" : "") +
+      tipPillHTML([place, title].filter(Boolean).join(" "), true) +
       (nav ? '<div class="fx-nav"><span class="cap">🧭 ' + esc(TL("길찾기")) + "</span>" + nav + "</div>" : "") +
       "</li>"
     );
@@ -8540,6 +8894,26 @@
     );
   }
 
+  /* v101 — 일정표(6단계 마지막 화면) 한 줄의 ↑/↓ 단추 */
+  function fxOrdHTML(d, i, total) {
+    if (d == null) return "";
+    return (
+      '<span class="fx-ord">' +
+      '<button type="button" data-act="fxUp" data-d="' + d + '" data-i="' + i + '" aria-label="순서 위로"' + (i > 0 ? "" : " disabled") + ">↑</button>" +
+      '<button type="button" data-act="fxDown" data-d="' + d + '" data-i="' + i + '" aria-label="순서 아래로"' + (i < total - 1 ? "" : " disabled") + ">↓</button>" +
+      "</span>"
+    );
+  }
+  /* 줄 하나를 그리고, 그 앞에 앞 장소에서 오는 이동시간·거리를 잉는다 */
+  function fxRowHTML(x, t, prev, d, i, total) {
+    let pill = "";
+    if (prev && prev.at && x && x.at) pill = mvPillHTML(prev.at, x.at);
+    return (
+      (pill ? '<li class="fx-hop">' + pill + "</li>" : "") +
+      (schedRowHTML(x, t, prev) || "").replace(/<\/li>$/, fxOrdHTML(d, i, total) + "</li>")
+    );
+  }
+
   function finalSchedHTML() {
     const t = trip();
     const days = tripDays(t);
@@ -8547,6 +8921,7 @@
     const loc = localCur();
     const c = courseCurrent();
     let html =
+      glanceHTML() +
       '<div class="final-head">' +
       '<p class="final-done-badge">✅ ' + esc(TL("여행 일정 확정 완료!")) + "</p>" +
       "<h2>" + esc(tripNameText(S.dest, S.nights, S.tripName)) + "</h2>" +
@@ -8566,6 +8941,8 @@
       html += "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>";
     });
     html += "</dl>";
+    html += '<button class="cfs-share" type="button" data-act="cfShare">📋 ' + esc(TL("일정표 카톡 복사")) + "</button>";
+    html += '<p class="fx-hint">' + esc(TL("↑↓ 로 일정 순서를 바꾸면 이동시간도 다시 계산해요")) + "</p>";
     html += '<div class="days final-days">';
     days.forEach(function (d, di) {
       const no = di + 1;
@@ -8585,7 +8962,7 @@
       }
       html += '<ul class="tl fx">';
       items.forEach(function (x, ii) {
-        html += schedRowHTML(x, t, ii > 0 ? items[ii - 1] : null);
+        html += fxRowHTML(x, t, ii > 0 ? items[ii - 1] : null, di, ii, items.length);
       });
       html += "</ul>";
       html += "</div>";
@@ -8694,6 +9071,7 @@
     const fin = $("#wzFinal");
     if (fin) fin.innerHTML = conf ? finalSchedHTML() : "";
     if (window.BKI18N && fin) window.BKI18N.apply(fin);
+    if (conf) glanceAfterRender();
   }
   /* 고른 내용을 여행 계획에 반영하고 확정한다 (예전 '내 여행 만들기' 자리) */
   function confirmTripPlan() {
@@ -9807,7 +10185,9 @@
           '<button class="ss-main" type="button" data-act="spotadd" data-n="' + esc(sp.nm) + '">' +
           '<span class="ss-ic th-' + esc(sp.th) + '" aria-hidden="true">' + spotIcon(sp) + "</span>" +
           '<span class="ss-tx"><b>' + esc(sp.nm) + "</b>" +
-          '<small>' + esc(SPOT_THEME_NM[sp.th] || "") + (sp.desc ? " · " + esc(sp.desc) : "") + "</small></span>" +
+          '<small>' + esc(SPOT_THEME_NM[sp.th] || "") + (sp.desc ? " · " + esc(sp.desc) : "") + "</small>" +
+          (tipPillHTML(sp.nm, true) ? '<span class="ss-tip">' + tipPillHTML(sp.nm, true) + "</span>" : "") +
+          "</span>" +
           '<span class="ss-plus">' + (at ? "✅ " + esc(TL("{n}일차", { n: at })) : "＋") + "</span>" +
           "</button>" +
           '<a class="ss-ph" href="' + esc(imgSearch(sp.nm + " " + (S.region === "overseas" ? "" : "여행") + " 사진")) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(sp.nm + " 사진 보기") + '">📷</a>' +
@@ -11398,6 +11778,40 @@
       schedDelItem(Number(el.dataset.d) || 0, Number(el.dataset.i) || 0);
       return;
     }
+    /* v101 — ↑ / ↓ : 같은 날 안에서 앞뒤 일정과 맞바꾸기 */
+    if (act === "cfUp" || act === "cfDown") {
+      const d = Number(el.dataset.d) || 0;
+      const i = Number(el.dataset.i) || 0;
+      cfEdit = null;
+      if (!schedMoveItem(d, i, act === "cfUp" ? -1 : 1)) {
+        toast(TL("이 순서에서는 더 옮길 수 없어요"));
+        return;
+      }
+      schedAfterChange();
+      toast(TL("순서를 바꿨어요 — 이동시간도 다시 계산했어요"));
+      return;
+    }
+    /* v101 — 📋 일정표 카톡 복사 */
+    if (act === "cfShare") {
+      copyScheduleForKakao();
+      return;
+    }
+    /* v101 — 6단계 확정 일정표의 ↑ / ↓ */
+    if (act === "fxUp" || act === "fxDown") {
+      const d = Number(el.dataset.d) || 0;
+      const i = Number(el.dataset.i) || 0;
+      const sy = window.scrollY;
+      if (!schedMoveItem(d, i, act === "fxUp" ? -1 : 1)) {
+        toast(TL("이 순서에서는 더 옮길 수 없어요"));
+        return;
+      }
+      schedAfterChange();
+      renderWz();
+      renderWzDone();
+      window.scrollTo(0, sy);
+      toast(TL("순서를 바꿨어요 — 이동시간도 다시 계산했어요"));
+      return;
+    }
     if (act === "cfAddOpen") {
       cfAdd = true;
       cfEdit = null;
@@ -11519,6 +11933,32 @@
       }
       goEdit = null;
       schedDelItem(day - 1, Number(el.dataset.i) || 0);
+      return;
+    }
+    /* v101 — 도우미에서도 ↑ / ↓ 로 그 자리에서 순서 바꾸기 */
+    if (act === "goUp" || act === "goDown") {
+      const day = Number(el.dataset.day) || 1;
+      const dir = act === "goUp" ? -1 : 1;
+      goEdit = null;
+      goDelArm = "";
+      const sy = window.scrollY;
+      if (el.dataset.src === "rm") {
+        const ok =
+          window.BKROOM && window.BKROOM.ttSwap ? window.BKROOM.ttSwap(day, el.dataset.id || "", dir) : false;
+        if (ok && window.BKROOM.render) window.BKROOM.render();
+        renderGo();
+        window.scrollTo(0, sy);
+        toast(ok ? TL("이 방 일정 순서를 바꿨어요 ⏰") : TL("이 순서에서는 더 옮길 수 없어요"));
+        return;
+      }
+      if (!schedMoveItem(day - 1, Number(el.dataset.i) || 0, dir)) {
+        window.scrollTo(0, sy);
+        toast(TL("이 순서에서는 더 옮길 수 없어요"));
+        return;
+      }
+      schedAfterChange();
+      window.scrollTo(0, sy);
+      toast(TL("순서를 바꿨어요 — 이동시간도 다시 계산했어요"));
       return;
     }
     if (act === "goAddOpen") {
@@ -12103,6 +12543,27 @@
   /* ---------------------------------------------- 모임방(room.js) 연결 통로 */
   // room.js는 이 다리만 통해 여행 정보를 읽고 화면을 움직인다.
   window.BKROOM_BRIDGE = {
+    /* v101 — 모임방 머리의 D-Day · 현지 시각 · 날씨 줄과 장소 사이 이동 배지
+       (앱과 똑같은 값·똑같은 모양을 쓰려고 app.js가 만들어 준다) */
+    glance: function (dest, date, nights, region) {
+      try {
+        return dest ? glanceHTMLFor(dest, date, nights, region) : glanceHTML();
+      } catch (e) {
+        return "";
+      }
+    },
+    glanceAfter: function (dest) {
+      try {
+        glanceAfterRender(dest);
+      } catch (e) {}
+    },
+    movePill: function (a, b) {
+      try {
+        return mvPillHTML(a, b);
+      } catch (e) {
+        return "";
+      }
+    },
     state: function () {
       return { dest: S.dest, region: S.region, nights: S.nights, generated: S.generated, tab: S.tab };
     },
@@ -12555,7 +13016,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 100;
+  window.BK_APP_VER = 101;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

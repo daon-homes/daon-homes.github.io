@@ -7,7 +7,7 @@
    · version.json 은 캐시하지 않는다 — 새 버전 확인이 캐시에 가려지면 안 된다.
    · 새 버전이 배포되면 activate 에서 예전 캐시를 지운다.
    ========================================================================== */
-var CACHE = "bk-travel-v100";
+var CACHE = "bk-travel-v101";
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
