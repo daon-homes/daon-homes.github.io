@@ -1914,8 +1914,10 @@ body[data-tab="room"] .app-head {
 
 .tip b {
   display: block;
+  flex: 0 0 auto;
   font-size: 12.5px;
   font-weight: 800;
+  word-break: keep-all;
 }
 
 .tip .d {
