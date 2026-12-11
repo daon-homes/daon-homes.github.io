@@ -1040,8 +1040,6 @@
       pushNow();
     }, PUSH_MS);
   }
-    }, 500);
-  }
 
   var pollTimer = null;
   var syncing = false;
