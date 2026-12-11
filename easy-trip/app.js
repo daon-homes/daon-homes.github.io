@@ -6974,7 +6974,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 80;
+  window.BK_APP_VER = 81;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
