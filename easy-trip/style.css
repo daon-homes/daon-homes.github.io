@@ -9936,3 +9936,145 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   font-weight: 800;
   word-break: keep-all;
 }
+
+/* ==========================================================================
+   v100 · 🏞️ 추천 명소 시트 (여행지 카드 → 앱 안 목록 → 일정에 바로 추가)
+   ========================================================================== */
+.ss-modal .rm-modal-card {
+  max-height: 88vh;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.ss-n {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b7a99;
+  background: #eef6fd;
+  border-radius: 999px;
+  padding: 2px 8px;
+  vertical-align: 2px;
+}
+.ss-lead {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #53708c;
+  word-break: keep-all;
+}
+.ss-days {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.ss-day {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #d8e8f6;
+  background: #f7fbfe;
+  color: #33556f;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.ss-day.is-on {
+  background: linear-gradient(135deg, #2ea3ff, #2fc1a8);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 16px -10px rgba(20, 120, 200, 0.9);
+}
+.ss-hint {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7b93aa;
+}
+.ss-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ss-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.ss-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid #e2eefa;
+  background: #fbfdff;
+  text-align: left;
+}
+.ss-row.is-in .ss-main {
+  background: #f2fdfa;
+  border-color: #c8efe7;
+}
+.ss-ic {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  background: #eef6fd;
+}
+.ss-ic.th-c { background: #eaf3ff; }
+.ss-ic.th-n { background: #e4faf5; }
+.ss-ic.th-l { background: #f1ecff; }
+.ss-ic.th-f { background: #fff3e6; }
+.ss-ic.th-m { background: #fff0f6; }
+.ss-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ss-tx b {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1d3b57;
+  letter-spacing: -0.02em;
+}
+.ss-tx small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #6b869e;
+  word-break: keep-all;
+}
+.ss-plus {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 900;
+  color: #1f8fd8;
+  padding-left: 4px;
+}
+.ss-row.is-in .ss-plus { color: #17a98f; }
+.ss-ph {
+  flex: 0 0 auto;
+  width: 38px;
+  border-radius: 14px;
+  border: 1px solid #e2eefa;
+  background: #f7fbfe;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  text-decoration: none;
+}
+.ss-empty,
+.ss-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #7b93aa;
+  word-break: keep-all;
+}

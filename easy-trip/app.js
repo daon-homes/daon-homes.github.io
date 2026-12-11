@@ -7283,14 +7283,79 @@
 
   /* ------------------------------------------------- 코스 만들기 도우미 */
   function courseSigText() {
-    return [S.dest, S.region, Number(S.nights) || 0, ovExtraDays()].join("|");
+    /* v100 — 코스 만드는 방법이 바뀌면 예전에 고른 코스도 다시 만든다 */
+    return [S.dest, S.region, Number(S.nights) || 0, ovExtraDays(), "v100"].join("|");
   }
   function daysOfTrip() {
     return Math.max(1, Math.min(NIGHTS_MAX + 2, (Number(S.nights) || 0) + 1 + ovExtraDays()));
   }
+  /* ------------------------------------------------------------
+     v100 — 테마별 장소 표 (courses-data.js · window.BK_SPOTS)
+     도시마다 테마 5가지(핵심 c / 자연 n / 야경·로컬 l / 미식 f / 가족 m)의
+     실제 장소와 좌표를 미리 넣어 두었다. 코스는 여기서 테마별로 다른 곳을 고른다.
+     ------------------------------------------------------------ */
+  const THEME_TAG = { core: "c", nature: "n", local: "l", food: "f", family: "m" };
+  const THEME_ALT = { core: "c", nature: "n", local: "l", food: "f", family: "m" };
+  let THEME_LL_MAP = null;
+  let THEME_LL_DEST = { dest: "", map: null };
+  function themeTable() {
+    const t = window.BK_SPOTS;
+    return t && typeof t === "object" ? t : null;
+  }
+  function themeSpots(dest) {
+    const tb = themeTable();
+    const list = tb && dest ? tb[dest] : null;
+    if (!Array.isArray(list) || !list.length) return [];
+    const out = [];
+    list.forEach(function (x) {
+      if (!x || !x[0]) return;
+      out.push({
+        nm: String(x[0]),
+        th: String(x[1] || "c"),
+        alt: String(x[2] || ""),
+        desc: String(x[3] || ""),
+        ll: [Number(x[4]), Number(x[5])],
+      });
+    });
+    return out;
+  }
+  /* 지금 여행지의 장소 이름 → 좌표 (도시끼리 같은 이름이 있어도 지금 도시 것을 쓴다) */
+  function themeDestMap() {
+    const d = S.dest || "";
+    if (THEME_LL_DEST.dest === d && THEME_LL_DEST.map) return THEME_LL_DEST.map;
+    const map = {};
+    themeSpots(d).forEach(function (sp) {
+      const k = llKey(sp.nm);
+      if (k) map[k] = sp.ll;
+    });
+    THEME_LL_DEST = { dest: d, map: map };
+    return map;
+  }
+  function themeLL(nm) {
+    const k = llKey(nm);
+    if (!k) return null;
+    const here = themeDestMap();
+    if (here && here[k]) return here[k];
+    if (!THEME_LL_MAP) {
+      THEME_LL_MAP = {};
+      const tb = themeTable();
+      if (tb) {
+        Object.keys(tb).forEach(function (city) {
+          (tb[city] || []).forEach(function (x) {
+            if (!x || !x[0]) return;
+            const kk = llKey(x[0]);
+            if (kk && !THEME_LL_MAP[kk]) THEME_LL_MAP[kk] = [Number(x[4]), Number(x[5])];
+          });
+        });
+      }
+    }
+    return THEME_LL_MAP[k] ? THEME_LL_MAP[k] : null;
+  }
   /* 이름 → [위도, 경도] (모르면 null) */
   function courseLL(nm) {
     try {
+      const hit = themeLL(nm);
+      if (hit) return hit;
       return coordOfPlace(nm);
     } catch (e) {
       return null;
@@ -7404,10 +7469,28 @@
   }
   /* 하루에 몇 곳씩 — 첫날 2, 가운데 2~3, 마지막 날 1 */
   function courseSlots(n) {
-    /* v99 — 하루에 명소가 2~3곳은 들어가게 (식사만 세 줄이고 명소가 한 줄인 느낌을 없앤다) */
+    /* v100 — 하루 2곳을 기본으로, 짧은 여행은 3곳까지. 마지막 날은 돌아가는 날이라 1곳 */
     const out = [];
-    for (let i = 0; i < n; i++) out.push(n === 1 ? 3 : i === 0 ? 2 : i === n - 1 ? 2 : 3);
+    for (let i = 0; i < n; i++) {
+      if (n === 1) out.push(3);
+      else if (i === 0) out.push(2);
+      else if (i === n - 1) out.push(1);
+      else out.push(n <= 4 ? 3 : 2);
+    }
     return out;
+  }
+  /* 테마별 하루 이름 — 같은 코스라도 테마에 맞는 말로 */
+  const DAY_TITLES = {
+    core: ["도착해서 대표 명소부터", "꼭 봐야 할 핵심 몰아 보기", "랜드마크를 따라", "마지막 핵심 한 곳"],
+    nature: ["바다부터 보며 출발", "자연 속으로 들어가기", "물빛과 숲을 따라", "노을 보고 마무리"],
+    local: ["저녁 골목부터 천천히", "시장 골목 한 바퀴", "야경을 따라 걷기", "마지막 야시장"],
+    food: ["도착하자마자 한 끼", "시장 먹거리 투어", "카페와 디저트", "마지막 한 접시"],
+    family: ["아이와 가볍게 출발", "온 가족 체험", "신나는 하루", "마무리 체험"],
+  };
+  function courseDayTitle(key, d, n) {
+    if (d === n - 1) return TL("천천히 돌아오는 날");
+    const list = DAY_TITLES[key] || DAY_TITLES.core;
+    return list[Math.min(d, list.length - 1)];
   }
   /* 코스 하나의 일차별 일정 만들기 */
   function courseSpread(cap, total) {
@@ -7433,13 +7516,22 @@
       return a + b;
     }, 0);
     const use = spots.slice(0, total);
-    const spread = courseSpread(cap, use.length);
+    const start = courseStart(t);
+    /* 첫날은 앞쪽 후보(그 테마의 대표) 중에서 출발지(공항·역)에 가까운 곳부터 —
+       멀리 있는 곳은 일정이 넉넉한 가운데 날로 보낸다 */
+    const firstPool = use.slice(0, Math.min(use.length, Math.max((cap[0] || 2) + 2, 4)));
+    const firstPicks = nearestOrder(start, firstPool).slice(0, cap[0] || 2);
+    const rest = use.filter(function (p) {
+      return firstPicks.indexOf(p) < 0;
+    });
     const days = [];
     let at = 0;
     for (let d = 0; d < n; d++) {
-      const take = spread[d] || 0;
-      const mine = use.slice(at, at + take);
-      at += take;
+      const take = cap[d] || 0;
+      const raw = d === 0 ? firstPicks : rest.slice(at, at + take);
+      /* 그날 안에서는 서로 가까운 순서로 (숙소·출발지에서 시작) */
+      const mine = nearestOrder(start, raw);
+      if (d > 0) at += take;
       const items = [];
       if (d === 0) {
         /* 첫날: 도착 줄을 그대로 쓰고, 그 뒤에 가까운 곳 */
@@ -7449,16 +7541,29 @@
         })[0];
         if (line) items.push(Object.assign({}, line));
       }
-      const times = d === 0 ? ["14:00", "16:30"] : d === n - 1 ? ["09:30", "13:00"] : ["10:00", "14:30", "17:00"];
+      /* 시각 — 오전·오후·저녁 흐름으로 (하루 2곳이면 오전과 오후) */
+      const times =
+        d === 0 ? ["14:30", "17:00", "18:30"] : d === n - 1 ? ["09:30", "12:00", "14:30"] : ["10:00", "15:00", "18:00"];
+      let prevLL = items.length && items[0].at ? courseLL(items[0].at) : start;
       mine.forEach(function (p, i) {
+        /* 앞 장소에서 여기까지 대략 몇 분·몇 km 인지 (도로는 직선보다 조금 길다) */
+        let mins = 15;
+        let dist = "";
+        const here = p.ll || courseLL(p.nm);
+        if (prevLL && here) {
+          const straight = kmBetween(prevLL, here) * 1.25;
+          mins = Math.max(8, Math.min(150, Math.round((straight / 38) * 60)));
+          dist = straight >= 1 ? straight.toFixed(0) + "km" : Math.round(straight * 1000) + "m";
+        }
         items.push({
           time: times[i] || "16:00",
           h: p.nm,
-          d: courseWhy(p.tag),
+          d: p.desc || courseWhy(p.tag),
           c: courseColor(p.tag),
           at: p.nm,
-          go: ["car", 20, ""],
+          go: [directKm(prevLL, here) > 1.2 ? "car" : "walk", mins, dist],
         });
+        if (here) prevLL = here;
       });
       if (!mine.length && d > 0 && d < n - 1) {
         const free = freeDayPlan(t, d);
@@ -7472,26 +7577,16 @@
         }).pop();
         items.push(back ? Object.assign({}, back) : { time: "16:00", h: TL("집으로 출발"), d: "", c: "coral" });
       }
-      const title =
-        d === 0
-          ? TL("도착해서 가까운 곳부터")
-          : d === n - 1
-          ? TL("천천히 돌아오는 날")
-          : key === "nature"
-          ? TL("바다·자연을 천천히")
-          : key === "local"
-          ? TL("먹고 걷는 하루")
-          : key === "food"
-          ? TL("카페·맛집·쇼핑으로")
-          : key === "family"
-          ? TL("온 가족이 함께")
-          : TL("제일 알찬 날");
-      days.push({ t: TL("{n}일차", { n: d + 1 }), title: title, items: items });
+      days.push({ t: TL("{n}일차", { n: d + 1 }), title: courseDayTitle(key, d, n), items: items });
     }
     return days;
   }
-  /* 코스 2~3개 만들기 */
-  function buildCourses(t) {
+  function directKm(a, b) {
+    if (!a || !b) return 0;
+    return kmBetween(a, b) * 1.25;
+  }
+  /* 예전 방식 — 테마 표에 없는 여행지(직접 넣은 곳·기본 도시)는 이 길로 간다 */
+  function buildCoursesLegacy(t) {
     t = t || trip();
     const pool = coursePoolOf(t);
     if (!pool.length) return [];
@@ -7576,6 +7671,120 @@
       });
     });
     return out;
+  }
+
+  /* 다른 테마에서 한 곳 빌리기 — 테마에 어울리는 곳(alt)을 먼저, 이미 고른 곳과 가까운 곳을 먼저.
+     같은 상대 테마에서는 한 곳만 빌린다 → 두 코스가 겹치는 곳은 최대 2곳(서로 한 곳씩) */
+  function pickBorrow(key, mine, spots, used) {
+    const tag = THEME_TAG[key];
+    const have = {};
+    const fromTheme = {};
+    mine.forEach(function (p) {
+      have[p.nm] = 1;
+      if (p.src && p.src !== tag) fromTheme[p.src] = (fromTheme[p.src] || 0) + 1;
+    });
+    let best = null;
+    let bs = 1e9;
+    spots.forEach(function (sp) {
+      if (sp.th === tag || have[sp.nm] || used[sp.nm]) return;
+      if ((fromTheme[sp.th] || 0) >= 1) return;
+      let score = sp.alt.indexOf(tag) >= 0 ? 0 : 40;
+      let near = 1e8;
+      mine.forEach(function (p) {
+        const d = kmBetween(p.ll, sp.ll);
+        if (d < near) near = d;
+      });
+      if (!isFinite(near)) near = 0;
+      score += near * 0.05;
+      if (score < bs) {
+        bs = score;
+        best = sp;
+      }
+    });
+    return best;
+  }
+
+  /* v100 — 테마 코스 5개: 테마마다 다른 장소·다른 동선·다른 거리 */
+  function buildCourses(t) {
+    t = t || trip();
+    const DEFS = [
+      { key: "core", no: "①", title: TL("대표 핵심·필수 명소"), desc: TL("처음 가면 꼭 봐야 할 랜드마크만 모았어요") },
+      { key: "nature", no: "②", title: TL("자연·바다 힐링"), desc: TL("해변·산·전망대에서 쉬어 가는 코스예요") },
+      { key: "local", no: "③", title: TL("야경·로컬 감성"), desc: TL("야시장·유람선·전통 골목을 도는 코스예요") },
+      { key: "food", no: "④", title: TL("미식·카페·쇼핑 투어"), desc: TL("시장·맛집 거리·카페·쇼핑을 잇는 코스예요") },
+      { key: "family", no: "⑤", title: TL("가족·체험 액티비티"), desc: TL("테마파크·수족관·체험·박물관으로 즐기는 코스예요") },
+    ];
+    const spots = themeSpots(S.dest).filter(function (sp) {
+      return Array.isArray(sp.ll) && isFinite(sp.ll[0]) && isFinite(sp.ll[1]);
+    });
+    if (!spots.length) return buildCoursesLegacy(t);
+    const start = courseStart(t);
+    const n = daysOfTrip();
+    const need = courseSlots(n).reduce(function (a, b) {
+      return a + b;
+    }, 0);
+    /* 1) 테마별 내 장소를 먼저 (표에 적힌 순서가 곧 추천 순서) */
+    const picks = {};
+    const used = {};
+    DEFS.forEach(function (d) {
+      picks[d.key] = spots
+        .filter(function (sp) {
+          return sp.th === THEME_TAG[d.key];
+        })
+        .map(function (sp) {
+          return Object.assign({}, sp, { src: sp.th });
+        });
+    });
+    /* 2) 모자란 코스는 다른 테마에서 번갈아 한 곳씩 빌려 채운다 */
+    let grew = true;
+    while (grew) {
+      grew = false;
+      DEFS.forEach(function (d) {
+        if (picks[d.key].length >= need) return;
+        const c = pickBorrow(d.key, picks[d.key], spots, used);
+        if (!c) return;
+        used[c.nm] = d.key;
+        picks[d.key].push(Object.assign({}, c, { src: c.th }));
+        grew = true;
+      });
+    }
+    const out = [];
+    DEFS.forEach(function (d) {
+      const mine = picks[d.key].slice(0, need);
+      if (mine.length < 2) return;
+      /* 우선순위(그 테마의 대표부터) 그대로 넘긴다 — 일차 배치·동선은 makeCourseDays가 만든다 */
+      const days = makeCourseDays(d.key, mine, t);
+      let km = 0;
+      let prev = null;
+      days.forEach(function (day) {
+        (day.items || []).forEach(function (x) {
+          const ll = x && x.at ? courseLL(x.at) : null;
+          if (!ll) return;
+          if (prev) km += kmBetween(prev, ll);
+          prev = ll;
+        });
+      });
+      out.push({
+        key: d.key,
+        no: d.no,
+        title: d.title,
+        desc: d.desc,
+        days: days,
+        spots: mine.map(function (p) {
+          return p.nm;
+        }),
+        km: Math.round(km * 1.25),
+        count: days.reduce(function (a, dd) {
+          return a + (dd.items || []).filter(function (x) {
+            return x && x.at && mine.some(function (p) {
+              return p.nm === x.at;
+            });
+          }).length;
+        }, 0),
+        kind: d.key === "food" ? "food" : "spot",
+      });
+    });
+    return out.length ? out : buildCoursesLegacy(t);
   }
   /* 고른 코스가 아직 지금 여행과 맞는지 (여행지·박수가 바뀌면 다시 만든다) */
   function courseCurrent() {
@@ -9241,6 +9450,11 @@
   function coordOfPlace(name) {
     const raw = String(name || "").trim();
     if (!raw) return null;
+    /* v100 — 테마 코스 표(도시별 실제 장소·좌표)에 있으면 그것을 먼저 쓴다 */
+    try {
+      const th = themeLL(raw);
+      if (th) return th;
+    } catch (e) {}
     const k = llKey(raw);
     for (let i = 0; i < SPOT_LL_KEYED.length; i++) {
       if (SPOT_LL_KEYED[i].k === k) return SPOT_LL_KEYED[i].v;
@@ -9280,20 +9494,58 @@
   function imgSearch(q) {
     return "https://search.naver.com/search.naver?where=image&sm=tab_jum&query=" + enc(q);
   }
+  /* v100 — 해외 여행지는 구글 지도로 연다 (네이버 지도에는 없는 도시가 많다) */
+  const CC_NM = {
+    jp: "Japan", vn: "Vietnam", th: "Thailand", sg: "Singapore", id: "Indonesia", my: "Malaysia",
+    tw: "Taiwan", hk: "Hong Kong", mo: "Macau", ph: "Philippines", fr: "France", it: "Italy",
+    gb: "United Kingdom", es: "Spain", cz: "Czechia", tr: "Turkey", ae: "United Arab Emirates",
+    us: "United States", gu: "Guam", mp: "Northern Mariana Islands", au: "Australia", ca: "Canada",
+    ch: "Switzerland", cn: "China", kr: "South Korea",
+  };
+  function mapQueryFor(name) {
+    const nm = String(name || "").trim();
+    if (!nm) return "";
+    let en = "";
+    let cc = "";
+    try {
+      const m = window.BKOV && window.BKOV.cityMeta ? window.BKOV.cityMeta(nm) : null;
+      if (m) {
+        en = String(m.en || "");
+        cc = String(m.cc || "");
+      }
+    } catch (e) {}
+    if (!en || en === nm) return nm;
+    return cc && CC_NM[cc] ? en + ", " + CC_NM[cc] : en;
+  }
+  /* 여행지 지도 링크 — 국내는 네이버, 해외는 구글(현지 도시·국가명) */
+  function destMapHref(name) {
+    const nm = String(name || "");
+    if (!nm) return U.gmap("");
+    const abroad = S.region === "overseas" || isAbroad(nm);
+    return abroad ? U.gmap(mapQueryFor(nm)) : U.nmap(nm + " 여행");
+  }
+  /* 장소 지도 링크 — 해외는 구글, 국내는 네이버 */
+  function placeMapHref(name) {
+    const nm = String(name || "");
+    const abroad = S.region === "overseas" || isAbroad(S.dest || "");
+    return abroad ? U.gmap(mapQueryFor(nm)) : U.nmap(nm);
+  }
   function destInfoHTML(name, compact) {
     if (!name) return "";
     const t = DEST[name];
     const p = placeInfo(name);
     const ph = PHOTO[name];
     const xy = destXY(name);
-    const abroad = isAbroad(name);
+    const abroad = S.region === "overseas" || isAbroad(name);
     const where = p && p.abroad ? (p.country || "해외") : p && p.reg && REG_LABEL[p.reg] ? "대한민국 " + REG_LABEL[p.reg] : abroad ? "해외" : "대한민국";
     const spot = (p && p.spot) || "";
     const why = (p && p.why) || "";
     const food = (p && p.food) || "";
-    const mapNaver = U.nmap(name + (abroad ? "" : " 여행"));
-    const mapGoogle = U.gmap(name);
-    const photoSearch = imgSearch(name + " 여행 명소");
+    const mapQ = abroad ? mapQueryFor(name) : name + " 여행";
+    const mapNaver = abroad ? U.gmap(mapQ) : U.nmap(mapQ);
+    const mapLabel = abroad ? TL("구글 지도") : TL("네이버 지도");
+    const mapGoogle = U.gmap(mapQueryFor(name));
+    const photoSearch = imgSearch(name + (abroad ? "" : " 여행") + " 명소");
     const ytCards = [
       ["🎬", "여행 브이로그 코스", name + " 여행 브이로그 코스"],
       ["🍽️", "맛집 · 가볼만한 곳", name + " 맛집 가볼만한 곳"],
@@ -9301,8 +9553,8 @@
     ];
     const btns =
       '<div class="di-btns">' +
-      '<a class="mini sky" href="' + esc(mapNaver) + '" target="_blank" rel="noopener noreferrer">📍 네이버 지도</a>' +
-      '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>' +
+      '<a class="mini sky" href="' + esc(mapNaver) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(mapLabel) + "</a>" +
+      (abroad ? "" : '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>') +
       "</div>";
 
     if (compact) {
@@ -9316,8 +9568,8 @@
         '<div class="di-top-txt"><b>' + esc(name) + "</b><span>" + esc(where) + (spot ? " · " + esc(spot) : "") + "</span></div>" +
         "</div>" +
         '<div class="di-btns">' +
-        '<a class="mini sky" href="' + esc(mapNaver) + '" target="_blank" rel="noopener noreferrer">📍 지도</a>' +
-        '<a class="mini" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 명소 사진</a>' +
+        '<button class="mini sky" type="button" data-act="spotsheet">🏞️ 추천 명소</button>' +
+        '<a class="mini" href="' + esc(mapNaver) + '" target="_blank" rel="noopener noreferrer">📍 지도</a>' +
         '<a class="mini mint" href="' + esc(ytSearch(name + " 여행 브이로그")) + '" target="_blank" rel="noopener noreferrer">🎬 유튜브</a>' +
         "</div>" +
         '<p class="di-more">' +
@@ -9356,8 +9608,9 @@
         : '<p class="di-spot">대표 명소 사진은 아래 버튼에서 바로 볼 수 있어요.</p>') +
       (why ? '<p class="di-why">' + esc(why) + "</p>" : "") +
       '<div class="di-btns">' +
-      '<a class="mini sky" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 명소 사진 더 보기</a>' +
-      (spot ? '<a class="mini" href="' + esc(U.nmap(spot)) + '" target="_blank" rel="noopener noreferrer">🧭 명소 위치</a>' : "") +
+      '<button class="mini sky" type="button" data-act="spotsheet">🏞️ 추천 명소 보기</button>' +
+      '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">📍 명소 위치</a>' +
+      '<a class="mini" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 사진 더 보기</a>' +
       "</div>" +
       "</div>" +
 
@@ -9381,6 +9634,160 @@
     const box = $("#destInfoPlan");
     if (!box) return;
     box.innerHTML = S.dest ? destInfoHTML(S.dest, true) : "";
+    if (window.BKI18N) window.BKI18N.apply(box);
+  }
+
+  /* ======================================================================
+     v100 — 🏞️ 추천 명소 시트
+     · 여행지 카드의 버튼을 누르면 외부 이미지 검색으로 나가지 않고 앱 안에서 목록을 보여 준다
+     · 명소를 누르면 지금 짜고 있는 일정의 알맞은 일차에 바로 들어간다 (일차를 직접 골라도 된다)
+     ====================================================================== */
+  const SPOT_ICON = { c: "🏛️", n: "🌊", l: "🌙", f: "🍜", m: "🎡" };
+  const SPOT_THEME_NM = { c: "핵심 명소", n: "자연·바다", l: "야경·로컬", f: "미식·카페", m: "가족·체험" };
+  let SHEET_SPOT = { dest: "", day: 0 };
+
+  /* 받침에 따라 '이/가' '은/는' 을 골라 쓴다 (바나힐이 / 오행산이 · 센소지가) */
+  function josa(word, withFinal, noFinal) {
+    const s = String(word || "");
+    const ch = s.charCodeAt(s.length - 1);
+    if (!isFinite(ch) || ch < 0xac00 || ch > 0xd7a3) return s + noFinal;
+    return s + ((ch - 0xac00) % 28 ? withFinal : noFinal);
+  }
+
+  /* 시트에 넣을 명소 목록 — 테마 표가 없으면 기본 일정에 나온 곳으로 채운다 */
+  function spotSheetList(dest) {
+    const list = themeSpots(dest);
+    if (list.length) return list;
+    const out = [];
+    const seen = {};
+    const t = trip();
+    ((t && t.days) || []).forEach(function (d) {
+      ((d && d.items) || []).forEach(function (x) {
+        const nm = String((x && x.at) || "").trim();
+        if (!nm || seen[nm]) return;
+        if (/공항|역$|터미널|숙소|호텔|집|체크인/.test(nm)) return;
+        const ll = courseLL(nm);
+        if (!ll) return;
+        seen[nm] = 1;
+        out.push({ nm: nm, th: "c", alt: "", desc: String(x.d || ""), ll: ll });
+      });
+    });
+    const p = placeInfo(dest);
+    if (p && p.spot && !seen[p.spot]) {
+      const ll = courseLL(p.spot);
+      if (ll) out.unshift({ nm: p.spot, th: "c", alt: "", desc: p.why || "", ll: ll });
+    }
+    return out;
+  }
+  function spotInTrip(name) {
+    const nm = String(name || "").trim();
+    if (!nm) return 0;
+    const days = mapBaseDays() || [];
+    for (let i = 0; i < days.length; i++) {
+      const items = (days[i] && days[i].items) || [];
+      for (let j = 0; j < items.length; j++) {
+        if (String((items[j] && items[j].at) || "").trim() === nm) return i + 1;
+      }
+    }
+    return 0;
+  }
+  /* 자동 — 사람이 가장 적은 일차. 첫날(도착)·마지막 날(돌아가는 날)은 뒤로 미룬다 */
+  function spotAutoDay() {
+    const days = mapBaseDays() || [];
+    const n = Math.max(1, daysOfTrip());
+    const order = [];
+    for (let i = 2; i <= n - 1; i++) order.push(i);
+    if (n >= 3) order.push(1);
+    else order.push(1);
+    let best = order[0] || 1;
+    let bc = 1e9;
+    order.forEach(function (i) {
+      const items = ((days[i - 1] && days[i - 1].items) || []).filter(function (x) {
+        const h = String((x && x.h) || "");
+        return !/공항|도착|출발|체크인|체크아웃|숙소|호텔|집으로/.test(h);
+      });
+      if (items.length < bc) {
+        bc = items.length;
+        best = i;
+      }
+    });
+    return best;
+  }
+  function openSpotSheet() {
+    const box = $("#spotSheet");
+    if (!box || !S.dest) return;
+    SHEET_SPOT = { dest: S.dest, day: 0 };
+    renderSpotSheet();
+    box.hidden = false;
+    if (window.BKI18N) window.BKI18N.apply(box);
+  }
+  function closeSpotSheet() {
+    const box = $("#spotSheet");
+    if (box) box.hidden = true;
+  }
+  function renderSpotSheet() {
+    const box = $("#spotBody");
+    const head = $("#spotTitle");
+    if (!box) return;
+    const dest = SHEET_SPOT.dest || S.dest || "";
+    const list = spotSheetList(dest);
+    if (head) {
+      head.innerHTML =
+        "🏞️ " + esc(TL("{d} 추천 명소", { d: dest })) +
+        (list.length ? ' <small class="ss-n">' + esc(TL("{n}곳", { n: list.length })) + "</small>" : "");
+    }
+    const days = Math.max(1, daysOfTrip());
+    const cur = SHEET_SPOT.day;
+    let html = '<p class="ss-lead">' + esc(TL("명소를 누르면 지금 짜고 있는 일정에 바로 들어가고, 지도 동선에도 함께 보여요.")) + "</p>";
+    html += '<div class="ss-days" role="group" aria-label="' + esc(TL("넣을 일차")) + '">';
+    html += '<button class="ss-day' + (cur === 0 ? " is-on" : "") + '" type="button" data-act="spotday" data-d="0">' + esc(TL("자동")) + "</button>";
+    for (let i = 1; i <= days; i++) {
+      html +=
+        '<button class="ss-day' + (cur === i ? " is-on" : "") + '" type="button" data-act="spotday" data-d="' + i + '">' +
+        esc(TL("{n}일차", { n: i })) + "</button>";
+    }
+    html += "</div>";
+    html += '<p class="ss-hint">' + esc(cur ? TL("{n}일차에 넣어요", { n: cur }) : TL("자동 — 사람이 가장 적은 일차에 넣어요")) + "</p>";
+    if (!list.length) {
+      html += '<p class="ss-empty">' + esc(TL("이 여행지는 아직 추천 명소 목록이 없어요.")) + "</p>";
+    } else {
+      html += '<div class="ss-list">';
+      list.forEach(function (sp) {
+        const at = spotInTrip(sp.nm);
+        html +=
+          '<div class="ss-row' + (at ? " is-in" : "") + '">' +
+          '<button class="ss-main" type="button" data-act="spotadd" data-n="' + esc(sp.nm) + '">' +
+          '<span class="ss-ic th-' + esc(sp.th) + '" aria-hidden="true">' + (SPOT_ICON[sp.th] || "📍") + "</span>" +
+          '<span class="ss-tx"><b>' + esc(sp.nm) + "</b>" +
+          '<small>' + esc(SPOT_THEME_NM[sp.th] || "") + (sp.desc ? " · " + esc(sp.desc) : "") + "</small></span>" +
+          '<span class="ss-plus">' + (at ? "✅ " + esc(TL("{n}일차", { n: at })) : "＋") + "</span>" +
+          "</button>" +
+          '<a class="ss-ph" href="' + esc(imgSearch(sp.nm + " " + (S.region === "overseas" ? "" : "여행") + " 사진")) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(sp.nm + " 사진 보기") + '">📷</a>' +
+          "</div>";
+      });
+      html += "</div>";
+    }
+    html += '<p class="ss-note">' + esc(TL("넣은 곳은 일정 화면과 🗺️ 이동 동선 지도에 바로 나타나요. 빼고 싶으면 일정에서 지우면 돼요.")) + "</p>";
+    box.innerHTML = html;
+  }
+  /* 명소를 지금 일정에 넣는다 — 넣은 뒤 바로 토스트로 알려 준다 */
+  function spotSheetAdd(name) {
+    const nm = String(name || "").trim();
+    if (!nm) return false;
+    if (spotInTrip(nm)) {
+      toast(nm + TL("은(는) 이미 일정에 있어요"));
+      return true;
+    }
+    const day = SHEET_SPOT.day || spotAutoDay();
+    /* 첫날은 도착하고 나서 넣도록 오후 시각으로 */
+    const ok = mapAddStop(day, nm, day === 1 && daysOfTrip() > 1 ? "spot:pm" : "spot", null);
+    if (!ok) {
+      toast(TL("일정에 넣지 못했어요. 잠시 뒤 다시 해 보세요"));
+      return false;
+    }
+    toast(josa(nm, "이", "가") + " " + TL("{n}일차 일정에 추가됐어요", { n: day }));
+    renderSpotSheet();
+    return true;
   }
 
   // 가까운 기차역 후보
@@ -10441,6 +10848,24 @@
     }
     if (act === "planhome") {
       goPlanHome();
+      return;
+    }
+    /* v100 — 여행지 카드의 🏞️ 추천 명소 시트 */
+    if (act === "spotsheet") {
+      openSpotSheet();
+      return;
+    }
+    if (act === "spotclose") {
+      closeSpotSheet();
+      return;
+    }
+    if (act === "spotday") {
+      SHEET_SPOT.day = Number(el.dataset.d) || 0;
+      renderSpotSheet();
+      return;
+    }
+    if (act === "spotadd") {
+      spotSheetAdd(el.dataset.n);
       return;
     }
     if (act === "planback") {
@@ -11764,6 +12189,14 @@
     mapDays: mapDaysData,
     mapAdd: mapAddData,
     addStop: mapAddStop,
+    /* v100 — 테마 코스 5개 (검사·화면 공통) */
+    courses: function () {
+      try {
+        return buildCourses(trip());
+      } catch (e) {
+        return [];
+      }
+    },
     /* v99 — 지도에 숙소(호텔·풀빌라) 핀을 찍고 일차별로 고른다 */
     stays: function () {
       try {
@@ -11909,11 +12342,11 @@
       day.items.forEach(function (x) {
         if (x && x.time) used[x.time] = 1;
       });
-      const startT = food ? (k === "food:b" ? "08:00" : k === "food:d" ? "19:00" : "12:00") : "11:00";
+      const startT = food ? (k === "food:b" ? "08:00" : k === "food:d" ? "19:00" : "12:00") : k === "spot:pm" ? "15:00" : "11:00";
       const time = freeTime(used, startT);
       const item = food
         ? { time: time, h: "🍽️ " + raw, d: TL("지도에서 담은 맛집"), at: raw, c: "coral", eat: raw }
-        : { time: time, h: raw, d: TL("지도에서 담은 명소"), at: raw, c: "mint" };
+        : { time: time, h: raw, d: TL(k === "spot:pm" ? "추천 명소에서 담았어요" : "지도에서 담은 명소"), at: raw, c: "mint" };
       day.items.push(item);
       day.items.sort(function (a, b) {
         return String(a.time || "").localeCompare(String(b.time || ""));
@@ -12074,7 +12507,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 99;
+  window.BK_APP_VER = 100;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

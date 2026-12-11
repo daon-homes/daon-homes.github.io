@@ -3970,6 +3970,8 @@
     openMealMap: openMealMap,
     openStayMap: openStayMap,
     isSpotRow: isSpotRow,
+    /* v100 — 여행지 영문명·나라코드 (app.js가 지도 검색어를 만들 때 쓴다) */
+    cityMeta: cityMeta,
     extraDays: function () {
       try {
         var s = S();
