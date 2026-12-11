@@ -2387,6 +2387,9 @@
       const on = Number(b.dataset.val) === S.nights;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on);
+      // 해외 '기내 1박'이면 같은 숙박일수라도 총 일수가 하루 길다 — 칩 이름도 같이 맞춘다
+      const lbl = periodLabel(Number(b.dataset.val) || 0);
+      if (b.textContent !== lbl) b.textContent = lbl;
     });
     // 박수 조절 버튼 (1박 ~ 30박)
     const nNow = $("#nightsNow");
