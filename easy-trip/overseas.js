@@ -738,12 +738,14 @@
     var checkOut = toMin(p.hotel.checkout) || 11 * 60;
     ld.push(it(Math.min(checkOut, leaveHotel - 60), "체크아웃 · 짐 정리", "여권·충전기·지갑을 마지막으로 확인", p.hotel.name || "숙소", "coral"));
     if (leaveHotel - checkOut > 120) {
-      ld.push(it(Math.max(checkOut + 30, leaveHotel - 180), "마지막 쇼핑 · 기념품", "면세 한도와 액체류 규정을 확인하세요", s.dest));
-      ld.push(it(Math.max(checkOut + 90, leaveHotel - 120), "점심", "", s.dest));
+      ld.push(it(checkOut + 60, "마지막 쇼핑 · 기념품", "면세 한도와 액체류 규정을 확인하세요", s.dest));
+      ld.push(it(checkOut + 150, "점심", "", s.dest));
+      if (leaveHotel - checkOut > 330) ld.push(it(Math.max(checkOut + 240, leaveHotel - 90), "숙소 근처에서 쉬기", "공항 가기 전에 짐을 다시 확인해요", p.hotel.name || "숙소"));
     }
     ld.push(it(leaveHotel, "숙소에서 공항으로 출발", "약 " + num(p.transferMin) + "분 걸려요", c.arr.nm, "coral"));
-    ld.push(it(retDepMin - 150, "공항 도착 · 수속", "출발 3시간 전 도착을 권해요", c.arr.nm));
-    ld.push(it(retDepMin - 90, "수하물 맡기기 · 보안검색", "면세점에서 산 액체류는 기내 가방에", ""));
+    ld.push(it(retDepMin - 180, "공항 도착 (출발 3시간 전)", "국제선은 2.5~3시간 전 도착을 권해요", c.arr.nm));
+    ld.push(it(retDepMin - 155, "항공사 수속 · 수하물 맡기기", "무게 기준은 항공사 예약 확인서에서 확인", ""));
+    ld.push(it(retDepMin - 100, "보안검색 · 출국심사", "면세점에서 산 액체류는 기내 가방에", ""));
     ld.push(it(retDepMin - 40, "탑승구 확인", "전광판에서 최신 탑승구를 확인", c.arr.nm));
     ld.push(it(retDepMin, "탑승 · 귀국 출발" + (p.type === "redeye" ? " (기내에서 1박)" : ""), c.arr.nm + " → " + c.dep.nm + " · 비행 약 " + hmText(c.flight), c.arr.nm));
     if (p.type !== "redeye") {
@@ -1251,7 +1253,7 @@
               (x.map ? '<a class="bko-map" href="' + esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(x.map)) + '" target="_blank" rel="noopener noreferrer">지도</a>' : "") +
               "</span></li>";
           }).join("") + "</ul>" +
-          '<p class="bko-rain">☔ 비가 오면: ' + esc((d.indoor || []).slice(0, 2).join(" · ")) + "</p>" +
+          (d.isArrival ? "" : '<p class="bko-rain">☔ 비가 오면: ' + esc((d.indoor || []).slice(0, 2).join(" · ")) + "</p>") +
           weatherLine(c, d.ymd) +
           "</section>";
       }).join("") +
@@ -1300,7 +1302,11 @@
       $$("[data-bko-wxday]").forEach(function (el) {
         var ymd = el.getAttribute("data-bko-wxday");
         var d = w.days && w.days[ymd];
-        if (!d) return;
+        if (!d) {
+          el.className = "bko-wx far";
+          el.textContent = "이 날짜의 예보 자료가 아직 없어요. 출발 전에 다시 확인해 주세요.";
+          return;
+        }
         var t = wxIcon(d.c) + " " + wxCodeText(d.c) +
           (d.p != null ? " · 비 올 확률 " + Math.round(d.p) + "%" : "") +
           (d.hi != null ? " · " + Math.round(d.hi) + "°/" + Math.round(d.lo) + "°" : "");
@@ -1549,7 +1555,7 @@
         '<button type="button" data-bko="help"><span aria-hidden="true">🆘</span><b>도움이 필요해요</b><small>긴급 연락처</small></button>' +
       "</div>" +
 
-      '<div class="bko-fl"><div><span aria-hidden="true">✈️</span> ' + esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.city) + " 출발 → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(c.arr.city) + " 도착</div>" +
+      '<div class="bko-fl"><div><span aria-hidden="true">✈️</span> ' + esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.nm) + " 출발 → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(c.arr.city) + " 도착</div>" +
       "<div>" + esc(dateKo(c.retLocalYmd)) + " " + esc(c.retHm) + " " + esc(c.arr.city) + " 출발 → " + esc(retLine) + "</div>" +
       '<small>비행 약 ' + esc(hmText(c.flight)) + " · 시차 " + esc(diffLabel(c.diffMin)) + " · 현지 시각 기준</small></div>" +
 
