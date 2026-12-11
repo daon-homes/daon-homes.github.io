@@ -6527,9 +6527,10 @@
   }
 
   function renderPlanRoom() {
+    /* v98 — 첫 화면(1단계)은 권역 대시보드만 깔끔하게. 📋 내 여행은 위 헤더와 아래 탭에 있다 */
     const box = $("#planRoom");
     if (!box) return;
-    box.innerHTML = savedChipHTML();
+    box.innerHTML = "";
   }
 
   /* ---------------------------------------- 내가 100% 끝낸 여행 기록
