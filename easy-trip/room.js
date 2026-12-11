@@ -3592,6 +3592,8 @@
         }, 800);
       }
     } catch (e) {}
+    // 3단계('내 모임방 바로 가기')가 이 목록을 먼저 그려 두었으면 다시 맞춘다
+    if (window.BKROOM_BRIDGE && window.BKROOM_BRIDGE.refreshRooms) window.BKROOM_BRIDGE.refreshRooms();
     if (inviteCode && window.BKROOM_BRIDGE) window.BKROOM_BRIDGE.goTab("room");
   }
 

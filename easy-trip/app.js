@@ -3336,7 +3336,10 @@
       } catch (e) {}
     }
     if (name === "room" && window.BKROOM) window.BKROOM.render();
-    if (name === "plan") renderPlanRoom();
+    if (name === "plan") {
+      renderPlanRoom();
+      renderWzDone(); // 3단계의 '내 모임방 바로 가기' 목록도 새로 맞춘다
+    }
     if (name === "pack") renderPack();
     if (name === "go") renderGo();
     if (name === "album") renderAlbum();
@@ -5212,6 +5215,10 @@
       goTab(n, { noHash: true });
     },
     toast: toast,
+    // room.js가 방 목록을 읽어 간 뒤 3단계 목록을 새로 그린다
+    refreshRooms: function () {
+      renderWzDone();
+    },
     // 모임방에서 쓰는 통로
     inferTrip: inferRoomTrip,
     applyRoomTrip: adoptRoomTrip,
