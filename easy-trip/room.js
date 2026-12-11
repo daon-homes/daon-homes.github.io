@@ -1003,20 +1003,43 @@
   }
 
   var pushTimer = null;
+  // 이 방을 서버에서 한 번이라도 확인했는지 (code → true)
+  // 확인 전에 올리면, 내 폰의 빈 방이 다른 폰의 일정·날짜를 덮어쓴다.
+  var pulledOnce = {};
   function schedulePush() {
     if (!remoteOn()) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(function () {
       var R = room();
       if (!R) return;
-      remotePush(JSON.parse(JSON.stringify(R)))
-        .then(function () {
-          UI.sync = { at: now(), ok: true };
-        })
-        .catch(function () {
-          UI.sync = { at: now(), ok: false };
-        })
-        .then(updateSyncBadge);
+      var pushNow = function () {
+        var cur = room();
+        if (!cur) return;
+        remotePush(JSON.parse(JSON.stringify(cur)))
+          .then(function () {
+            UI.sync = { at: now(), ok: true };
+          })
+          .catch(function () {
+            UI.sync = { at: now(), ok: false };
+          })
+          .then(updateSyncBadge);
+      };
+      if (!pulledOnce[R.code]) {
+        if (syncing) {
+          // 지금 확인 중이면 그 결과 뒤에 다시 시도한다
+          pushTimer = setTimeout(schedulePush, 1500);
+          return;
+        }
+        // 먼저 서버 자료를 받아 합친 뒤에 올린다 (빈 방으로 덮어쓰기 방지)
+        pull().then(function (ok) {
+          if (ok) pushNow();
+          else if (!document.hidden) pushTimer = setTimeout(schedulePush, 5000); // 연결이 안 되면 잠시 뒤 다시
+        });
+        return;
+      }
+      pushNow();
+    }, PUSH_MS);
+  }
     }, 500);
   }
 
@@ -1122,16 +1145,17 @@
 
   function pull() {
     var R = room();
-    if (!R || !remoteOn() || syncing) return;
-    if (document.hidden) return;
+    if (!R || !remoteOn() || syncing) return Promise.resolve(false);
+    if (document.hidden) return Promise.resolve(false);
     syncing = true;
     var before = stable(R);
-    remoteGet(R.code)
+    return remoteGet(R.code)
       .then(function (data) {
         UI.sync = { at: now(), ok: true };
+        pulledOnce[R.code] = true; // 서버에 없어도 '확인은 했다'
         if (!data) {
           schedulePush();
-          return;
+          return true;
         }
         var merged = mergeRoom(R, data);
         var changed = stable(merged) !== before;
@@ -1140,14 +1164,17 @@
         backupRoomPhotos(merged);
         if (changed) render();
         else updateSyncBadge();
+        return true;
       })
       .catch(function () {
         UI.sync = { at: now(), ok: false };
         updateSyncBadge();
+        return false;
       })
-      .then(function () {
+      .then(function (ok) {
         syncing = false;
         maybeReload();
+        return ok;
       });
   }
 
