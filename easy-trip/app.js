@@ -6992,7 +6992,8 @@
     S.confirmSig = r.confirmed ? tripSigNow() : "";
     S.schedEdit = r.sched && Array.isArray(r.sched.days) ? Object.assign({}, r.sched, { sig: tripSigNow() }) : null;
     S.bookOpen = false;
-    S.wz = 3;
+    /* 불러온 여행은 확정 일정(6단계)부터 보여 준다 */
+    S.wz = 6;
     rememberPick(S.dest, S.region, true);
     save();
     quietNav(function () {
