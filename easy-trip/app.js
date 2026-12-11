@@ -1604,7 +1604,7 @@
     if (!t || !t.dest || !code) return false;
     if (!force && S.generated && !planFromRoom()) return false; // 내가 만든 계획은 그대로 둔다
     // 1단계에서 방금 내가 고른 여행지는 방 여행으로 덮지 않는다 (고른 곳이 그대로 유지되게)
-    if (!force && !S.generated && S.planFrom === "pick" && wzNow() >= 1) return false;
+    if (!force && !S.generated && S.planFrom === "pick" && !!S.dest) return false;
     const sig = tripSig(t);
     if (!force && S.generated && S.planFrom === "room:" + code && S.planSig === sig) return false;
     const before = S.dest + "|" + S.nights + "|" + paxCount();
