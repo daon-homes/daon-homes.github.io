@@ -4440,6 +4440,17 @@ body[data-tab="room"] .app-head {
   .tools {
     grid-template-columns: 1fr;
   }
+  /* 좁은 폰에서는 요약 카드 버튼을 아래 줄로 내려 여행 이름이 잘리지 않게 */
+  .summary {
+    flex-wrap: wrap;
+  }
+  .summary .txt {
+    flex: 1 1 calc(100% - 58px);
+  }
+  .sum-btns {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
