@@ -2375,6 +2375,8 @@
     return (buildDays(s, r).days || []);
   }
   var GEN_PLACE = /^(숙소|숙소로|숙소 근처|호텔|집|집으로|시내|역|마트|편의점|공항|터미널|근처|여기)$/;
+  /* v100 — 집으로 오는 줄(한국 도착·인천공항)은 여행지 지도에 찍으면 지도가 아주 멀리 축소되므로 뺀다 */
+  var HOME_PLACE = /한국 도착|인천공항|김포공항|집 도착|귀국|귀가/;
   function mapPoints(day) {
     var out = [];
     mapSourceDays().forEach(function (d, di) {
@@ -2385,6 +2387,7 @@
         var place = String(x.at || "").trim();
         if (!place) return;
         if (GEN_PLACE.test(place)) return; // '숙소' 같은 일반 말은 지도에 찍지 않는다
+        if (HOME_PLACE.test(place + " " + String(x.h || ""))) return;
         out.push({
           day: no,
           time: String(x.time || x.t || ""),
@@ -2883,6 +2886,21 @@
     if (!box) return;
     MAPS.pts = mapPoints(MAPS.day);
     MAPS.pts.forEach(function (p) { p.ll = coordBuilt(p.place); });
+    /* v100 — 여행지에서 너무 먼 핀(집·다른 나라)은 동선 지도를 엉망으로 만들므로 뺀다 */
+    try {
+      var sD = S() || {};
+      if (sD.dest && sD.region === "overseas") {
+        var ctr = window.BKTRIP && window.BKTRIP.coord ? window.BKTRIP.coord(sD.dest) : null;
+        if (ctr) {
+          MAPS.pts = MAPS.pts.filter(function (p) {
+            if (!p.ll) return true;
+            var dy = (p.ll[0] - ctr[0]) * 111;
+            var dx = (p.ll[1] - ctr[1]) * 111 * Math.cos((ctr[0] * Math.PI) / 180);
+            return Math.sqrt(dx * dx + dy * dy) < 600;
+          });
+        }
+      }
+    } catch (e) {}
     if (!MAPS.base) {
       var s0 = S() || {};
       if (!s0.dest) {
