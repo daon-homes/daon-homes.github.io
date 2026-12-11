@@ -565,17 +565,19 @@
   /* ---------------------------------------------------- 여행 추억 앨범 열기 */
   var memView = "";
 
-  /* 추억앨범 탭의 첫 화면 (여행별 사진첩 목록) */
+  /* 추억앨범 탭의 첫 화면 (여행별 사진첩 목록) — 여기서 사진을 넣고 지운다 */
   function albumTabHTML() {
-    var l = memSorted();
+    var l = albumTrips().sort(function (a, b) {
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
     var head =
       '<div class="card rm-mem">' +
-      '<div class="block-head"><span class="step-no">📸</span><div><h2>지난 여행 추억 앨범</h2>' +
-      "<p>여행별로 모아 둔 사진이에요</p></div></div>";
+      '<div class="block-head"><span class="step-no">📸</span><div><h2>여행 추억 앨범</h2>' +
+      "<p>사진을 넣을 여행을 고르면 바로 올릴 수 있어요</p></div></div>";
     if (!l.length) {
       return (
         head +
-        '<p class="rm-empty">아직 모인 사진이 없어요<br>모임방 <b>📸 단체 앨범</b>에 사진을 올리면 여기에 저절로 모여요.</p>' +
+        '<p class="rm-empty">아직 사진첩이 없어요<br>모임방을 만들거나 개인 여행을 만들면 여기에 생겨요.</p>' +
         "</div>"
       );
     }
@@ -594,7 +596,7 @@
     return (
       head +
       '<div class="rm-mem-list">' + rows + "</div>" +
-      '<p class="rm-mem-note">사진을 누르면 장소·지도로 다시 볼 수 있어요.</p>' +
+      '<p class="rm-mem-note">여행을 누르면 사진을 넣고, 시간·장소·지도로 다시 볼 수 있어요.</p>' +
       "</div>"
     );
   }
@@ -615,7 +617,7 @@
   }
 
   function memSorted() {
-    return memories()
+    return albumTrips()
       .slice()
       .sort(function (a, b) {
         return (b.updatedAt || 0) - (a.updatedAt || 0);
@@ -625,7 +627,7 @@
   function memListHTML(l) {
     if (!l.length) {
       return (
-        '<p class="rm-empty">아직 모인 사진이 없어요.<br>모임방 <b>📸 단체 앨범</b>에 사진을 올리면 여기에 저절로 모여요.</p>'
+        '<p class="rm-empty">아직 사진첩이 없어요.</p>'
       );
     }
     var rows = l
@@ -660,11 +662,17 @@
     return (
       '<p class="rm-mem-stat">사진 <b>' + ps.length + "장</b>" +
       (memSpan(trip) ? " · " + esc(memSpan(trip)) : "") +
-      " · " + (Number(trip.days) || 1) + "일 일정 · 코드 " + esc(trip.code) + "</p>" +
+      " · " + (Number(trip.days) || 1) + "일 일정" +
+      (String(trip.code).indexOf("my:") === 0 ? "" : " · 코드 " + esc(trip.code)) + "</p>" +
+      '<input class="rm-in rm-memo-in" id="rmMemMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
+      '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
+      '<input type="file" id="rmMemFile" accept="image/*" multiple data-code="' + esc(trip.code) + '" /></label>' +
+      '<p class="rm-hint">찍은 시간·위치·장소는 저절로 남아요.' +
+      (String(trip.code).indexOf("my:") === 0 ? " 내 폰에만 저장돼요." : " 모임방 여행은 일행과 바로 나눠요.") + "</p>" +
       (ps.length
         ? '<div class="rm-mem-grid">' + cells + "</div>"
-        : '<p class="rm-empty">아직 모인 사진이 없어요.</p>') +
-      '<p class="rm-mem-note">사진을 누르면 장소·지도로 다시 볼 수 있어요.</p>'
+        : '<p class="rm-empty">아직 사진이 없어요. 첫 사진을 올려 보세요 📷</p>') +
+      '<p class="rm-mem-note">사진을 누르면 시간·장소·지도로 다시 보거나 지울 수 있어요.</p>'
     );
   }
 
@@ -713,6 +721,7 @@
       '<div id="rmLbMapBox">' + mapBtnsHTML(p) + "</div>";
     $("#rmLbActs").innerHTML =
       '<a class="rm-btn sky" id="rmLbDl" download="bk-travel-' + esc(p.id) + '.jpg" href="' + esc(p.url || "") + '">⬇️ 저장</a>' +
+      '<button class="rm-btn ghost" type="button" data-act="rmMemDel" data-code="' + esc(code) + '" data-id="' + esc(p.id) + '">🗑 지우기</button>' +
       '<button class="rm-btn ghost" type="button" data-act="rmLbClose">닫기</button>';
     el.hidden = false;
     document.body.style.overflow = "hidden";
@@ -935,20 +944,6 @@
     });
   }
 
-  /* 공용 저장소에서 이 방을 지운다 (방장이 방을 삭제할 때만 부른다) */
-  function remoteDelete(code) {
-    var c = cfg();
-    if (!c.url || !c.key) return Promise.resolve(false);
-    return fetch(c.url + "/rest/v1/bk_rooms?code=eq." + encodeURIComponent(code), {
-      method: "DELETE",
-      headers: Object.assign(sbHeaders(c), { Prefer: "return=minimal" }),
-      cache: "no-store",
-    }).then(function (r) {
-      if (!r.ok) throw new Error("del_" + r.status);
-      return true;
-    });
-  }
-
   function remoteTest(url, key) {
     url = String(url || "").trim().replace(/\/+$/, "");
     key = String(key || "").trim();
@@ -1025,7 +1020,7 @@
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
     // 아직 저장하지 않은 글 (입력 중이거나 남아 있는 글)
-    var drafts = ["rmChatIn", "rmTTitle", "rmTPlace", "rmTWho", "rmCkIn", "rmPhMemo", "customDest", "originInput"];
+    var drafts = ["rmChatIn", "rmTTitle", "rmTPlace", "rmTWho", "rmCkIn", "customDest", "originInput"];
     for (var i = 0; i < drafts.length; i++) {
       var el = $("#" + drafts[i]);
       if (el && String(el.value || "").trim()) return true;
@@ -1305,7 +1300,6 @@
   function headHTML(R) {
     var nick = myNick(R);
     var n = memberList(R).length;
-    var leaveArmed = leaveArm && now() - leaveArm < 5000;
     return (
       '<div class="card rm-head">' +
       '<div class="rm-head-top">' +
@@ -1321,11 +1315,7 @@
       '<button class="rm-btn sky" type="button" data-act="rmCopyMsg">💬 카톡 공유</button>' +
       "</div>" +
       '<div class="rm-me">내 이름 <b>' + esc(nick || "이름 없음") + "</b>" +
-      '<button type="button" data-act="rmSettings">바꾸기</button>' +
-      '<span class="rm-sep" aria-hidden="true">·</span>' +
-      '<button class="rm-quit' + (leaveArmed ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
-      (leaveArmed ? "정말 나갈까요?" : "나가기") + "</button>" +
-      '<button class="rm-del-btn" type="button" data-act="rmDelAsk"><span aria-hidden="true">🗑️</span> 방 삭제</button></div>' +
+      '<button type="button" data-act="rmSettings">바꾸기</button></div>' +
       // 여행안내 도우미는 방 머리 안 버튼 하나로만 둔다 (위의 방 이름·인원과 겹치는 ✈️ 여행 한 줄은 두지 않는다)
       '<div class="rm-go-row">' +
       '<button class="rm-btn sky" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행안내 도우미</button>' +
@@ -1352,7 +1342,6 @@
       '<div class="rm-jump">' +
       '<button type="button" data-act="rmChatOpen">💬 대화방</button>' +
       '<button type="button" data-act="rmJump" data-val="tt">⏰ 시간표</button>' +
-      '<button type="button" data-act="rmJump" data-val="ph">📸 사진</button>' +
       "</div>"
     );
   }
@@ -1396,22 +1385,6 @@
     );
   }
 
-  /* 🗺️ 이 방 여행 새로 짜기 — 이 방 전용으로 여행짜기 1단계부터 새로 시작하고,
-     예약하기 → 확정까지 마치면 그 일정이 이 방의 시간 계획표에 그대로 저장된다.
-     (직접 ＋ 일정 넣기로 하나씩 적는 길은 그대로 둔다) */
-  function ttPlanCtaHTML(R) {
-    var has = ttCount(R) > 0;
-    return (
-      '<div class="rm-plan-cta' + (has ? " is-small" : "") + '">' +
-      '<button class="rm-btn mint" type="button" data-act="rmPlanNew"><span aria-hidden="true">🗺️</span> 이 방 여행 새로 짜기</button>' +
-      '<p>' +
-      (has
-        ? "여행지를 새로 골라 확정하면 이 계획표가 새 일정으로 바뀌어요"
-        : "여행지·날짜·인원을 고르고 예약·확정하면 이 계획표에 그대로 들어가요") +
-      "</p></div>"
-    );
-  }
-
   function ttHTML(R) {
     var items = ttItems(R, UI.day);
     var rows = items
@@ -1439,8 +1412,7 @@
       dayChips(R) +
       (items.length
         ? '<ul class="rm-tl">' + rows + "</ul>"
-        : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나, <b>이 방 여행을 새로 짜서</b> 채워 보세요.</p>') +
-      ttPlanCtaHTML(R) +
+        : '<p class="rm-empty">아직 일정이 없어요.<br>아래 <b>＋ 일정 넣기</b>로 하나씩 적어 보세요.</p>') +
       (ttCount(R)
         ? '<div class="rm-ttfoot"><button class="rm-clear' + (ttClearArmed() ? " is-armed" : "") +
           '" type="button" data-act="rmTTClear">' +
@@ -1577,36 +1549,6 @@
     );
   }
 
-  function phHTML(R) {
-    var list = (R.photos || [])
-      .filter(function (x) {
-        return !x.deleted;
-      })
-      .sort(function (a, b) {
-        return (a.at || 0) - (b.at || 0);
-      });
-    var cells = list
-      .map(function (p) {
-        return (
-          '<button class="rm-ph" type="button" data-act="rmOpen" data-id="' + esc(p.id) + '" aria-label="' + esc(p.nick || "") + ' 사진 크게 보기">' +
-          '<img data-pid="' + esc(p.id) + '"' + (p.url ? ' src="' + esc(p.url) + '"' : "") + ' alt="" loading="lazy" />' +
-          '<span class="rm-ph-by">' + esc(p.nick || "사진") + "</span></button>"
-        );
-      })
-      .join("");
-    return (
-      '<div class="card" id="rmSecPh">' +
-      '<div class="block-head"><span class="step-no">3</span><div><h2>📸 단체 앨범</h2>' +
-      "<p>사진만 고르면 시간·장소가 저절로 남아요</p></div></div>" +
-      '<input class="rm-in rm-memo-in" id="rmPhMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
-      '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
-      '<input type="file" id="rmPhFile" accept="image/*" multiple /></label>' +
-      '<p class="rm-hint">찍은 시간·위치·장소 이름은 저절로 남아요.</p>' +
-      (list.length ? '<div class="rm-grid">' + cells + "</div>" : '<p class="rm-empty">아직 사진이 없어요. 첫 사진을 올려 보세요 📷</p>') +
-      "</div>"
-    );
-  }
-
   function sizeText(n) {
     n = Number(n) || 0;
     if (n >= 1048576) return (n / 1048576).toFixed(1) + "MB";
@@ -1734,7 +1676,6 @@
       '<div class="chat-room-acts">' +
       '<span class="chat-room-now">👥 ' + esc(R.name || R.code) + "</span>" +
       '<button class="rm-btn ghost" type="button" data-act="rmLeaveAsk"><span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "나가기") + "</button>" +
-      '<button class="rm-btn danger" type="button" data-act="rmDelAsk"><span aria-hidden="true">🗑️</span> 방 삭제</button>' +
       "</div></div>"
     );
   }
@@ -1916,7 +1857,7 @@
     var box = $("#roomBody");
     if (!box || !box.contains(a)) return false;
     // 값만 살려서 다시 그리는 칸들은 기다리지 않는다
-    if (a.id === "rmChatIn" || a.id === "rmPhMemo") return false;
+    if (a.id === "rmChatIn") return false;
     return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   }
 
@@ -1938,7 +1879,7 @@
     syncTripToApp();
     // 💬 대화는 '대화방' 탭, ✅ 준비물(같이 체크)은 '준비물' 탭에서만 본다
     // (모임방은 시간 계획표 · 단체 앨범에 집중)
-    box.innerHTML = headHTML(R) + inviteBannerHTML() + jumpHTML() + ttHTML(R) + phHTML(R) + tailHTML();
+    box.innerHTML = headHTML(R) + inviteBannerHTML() + jumpHTML() + ttHTML(R) + tailHTML();
     hydratePhotos();
     hydrateMemPhotos();
     if (document.body.dataset.tab === "chat") renderChat();
@@ -2542,13 +2483,9 @@
     toast("메시지를 지웠어요");
   }
 
-  /* --------------------------------------------------- 나가기 · 방 삭제
+  /* --------------------------------------------------- 나가기
      나가기: 입장자 목록에서 빠지고 내 폰 방 목록에서도 지운다 (다시 들어가기는 코드로).
-     방 삭제: 확인을 한 번 받은 뒤 지운다. 방장이면 공용 저장소에서도 DELETE로 지운다. */
-  function isHostOf(R) {
-    return !!(R && R.hostId && R.hostId === clientId());
-  }
-
+     버튼은 💬 대화방 탭에만 둔다. */
   /* 지운 방 대신에 열 다음 방 (최근에 쓴 방부터) */
   function nextRoomAfter(code) {
     var list = Object.keys(ROOMS)
@@ -2591,64 +2528,6 @@
     var el = $("#rmModal");
     if (el) el.hidden = true;
     document.body.style.overflow = "";
-  }
-
-  /* 방 삭제 확인 창 (실수로 지우지 않게 한 번 더 묻는다) */
-  function openDeleteAsk() {
-    var R = room();
-    if (!R) return;
-    var body = $("#rmModalBody");
-    if (!body) return;
-    var host = isHostOf(R);
-    body.innerHTML =
-      '<div class="rm-del">' +
-      '<div class="rm-del-ico" aria-hidden="true">🗑️</div>' +
-      '<h3>이 방을 삭제할까요?</h3>' +
-      '<p class="rm-del-name">' + esc(R.name || R.code) +
-      ' <small>코드 ' + esc(R.code) + " · " + memberList(R).length + "명</small></p>" +
-      '<p class="rm-del-warn">' +
-      (host
-        ? "방장이라 함께 보는 공용 저장소에서도 지워져요. 대화·사진·일정이 모두 사라지고 되돌릴 수 없어요."
-        : "내 폰 목록에서만 지워요. 다른 사람들의 방과 공용 저장소는 그대로 남아요.") +
-      "</p>" +
-      '<div class="rm-del-btns">' +
-      '<button class="rm-btn ghost" type="button" data-act="rmDelCancel">그만두기</button>' +
-      '<button class="rm-btn danger" type="button" data-act="rmDelGo">삭제하기</button>' +
-      "</div></div>";
-    var ttl = $("#rmModalTitle");
-    if (ttl) ttl.textContent = "방 삭제";
-    $("#rmModal").hidden = false;
-    document.body.style.overflow = "hidden";
-    if (window.BKI18N) window.BKI18N.apply($("#rmModal"));
-  }
-
-  function doDeleteRoom() {
-    var R = room();
-    if (!R) return;
-    var code = R.code;
-    var host = isHostOf(R);
-    delete ROOMS[code];
-    saveRooms();
-    leaveArm = 0;
-    delArm = {};
-    UI.attach = false;
-    UI.editId = "";
-    UI.day = 1;
-    saveUI();
-    closeModalBox();
-    var next = nextRoomAfter(code);
-    openRoomOrEmpty(next);
-    if (host && remoteOn()) {
-      remoteDelete(code)
-        .then(function () {
-          toast("방을 삭제했어요. 공용 저장소에서도 지웠어요");
-        })
-        .catch(function () {
-          toast("이 폰에서는 지웠어요. 공용 저장소는 잠시 뒤 다시 정리해 주세요");
-        });
-      return;
-    }
-    toast(host ? "방을 삭제했어요" : "내 목록에서 이 방을 지웠어요. 다른 사람 방은 그대로예요");
   }
 
   function doLeave() {
@@ -2865,12 +2744,23 @@
     return out;
   }
 
-  function onFiles(files) {
-    var R = room();
-    if (!R) return;
+  /* 추억앨범에서 고른 여행(방 또는 내 여행)에 사진을 넣는다.
+     모임방 여행이면 방 photos에 넣고 공용 저장소(bk-photos 버킷)에도 올려 일행과 바로 나눈다. */
+  function addMemPhotos(code, files, memo) {
+    if (!code) return;
     var arr = Array.prototype.slice.call(files || []).slice(0, 12);
     if (!arr.length) return;
-    var memo = (($("#rmPhMemo") || {}).value || "").trim().slice(0, 60);
+    var list = memories();
+    var trip = memTrip(list, code);
+    if (!trip) {
+      var src = albumTrips().filter(function (t) {
+        return t.code === code;
+      })[0];
+      trip = src || { code: code, name: "여행 사진첩", days: 1, createdAt: now(), updatedAt: 0, photos: [] };
+      list.push(trip);
+    }
+    var R = ROOMS[code] || null;
+    var memoText = String(memo || "").trim().slice(0, 60);
     toast("사진을 줄이는 중이에요…");
     var geoFix = null;
     var newRecs = [];
@@ -2890,55 +2780,142 @@
             return null;
           }
           var id = uid("p");
-          return PhotoStore.put(id, dataUrl).then(function () {
-            var rec = {
-              id: id,
-              cid: clientId(),
-              nick: myNick(R) || "이름 없음",
-              memo: memo,
-              place: "",
-              at: now(),
-              takenAt: ex.takenAt || now(), // 찍은 시간(EXIF) · 없으면 지금
-              timeSrc: ex.takenAt ? "exif" : "now",
-              updated: now(),
-              url: "",
-            };
-            // 위치: 사진에 찍힌 GPS → 없으면 지금 있는 곳 (자동)
-            if (ex.lat != null && ex.lng != null && isFinite(ex.lat) && isFinite(ex.lng)) {
-              rec.lat = ex.lat;
-              rec.lng = ex.lng;
-              rec.geoSrc = "photo";
-            } else if (geoFix && typeof geoFix.lat === "number") {
-              rec.lat = geoFix.lat;
-              rec.lng = geoFix.lng;
-              rec.geoSrc = "now";
-            }
-            R.photos = R.photos || [];
-            R.photos.push(rec);
-            newRecs.push(rec);
-            added++;
-            if (!remoteOn()) return null;
-            return uploadPhoto(R, id, dataUrl)
-              .then(function (u) {
-                rec.url = u;
-              })
-              .catch(function () {});
-          });
+          var rec = {
+            id: id,
+            cid: clientId(),
+            nick: R ? myNick(R) || "이름 없음" : savedNick() || "나",
+            memo: memoText,
+            place: "",
+            at: now(),
+            takenAt: ex.takenAt || now(), // 찍은 시간(EXIF) · 없으면 지금
+            timeSrc: ex.takenAt ? "exif" : "now",
+            updated: now(),
+            url: "",
+          };
+          // 위치: 사진에 찍힌 GPS → 없으면 지금 있는 곳 (자동)
+          if (ex.lat != null && ex.lng != null && isFinite(ex.lat) && isFinite(ex.lng)) {
+            rec.lat = ex.lat;
+            rec.lng = ex.lng;
+            rec.geoSrc = "photo";
+          } else if (geoFix && typeof geoFix.lat === "number") {
+            rec.lat = geoFix.lat;
+            rec.lng = geoFix.lng;
+            rec.geoSrc = "now";
+          }
+          trip.photos = trip.photos || [];
+          trip.photos.push(rec);
+          newRecs.push(rec);
+          added++;
+          return PhotoStore.put(id, dataUrl)
+            .then(function () {
+              return MemPhoto.put(id, dataUrl);
+            })
+            .then(function () {
+              if (!R || !remoteOn()) return null;
+              return uploadPhoto(R, id, dataUrl)
+                .then(function (u) {
+                  rec.url = u;
+                })
+                .catch(function () {});
+            });
         });
       });
     });
     chain.then(function () {
-      var mi = $("#rmPhMemo");
-      if (mi) mi.value = "";
-      var fi = $("#rmPhFile");
+      trip.updatedAt = now();
+      saveMemories(list);
+      if (R) {
+        R.photos = R.photos || [];
+        newRecs.forEach(function (rec) {
+          R.photos.push(rec);
+        });
+        ROOMS[code] = R;
+        saveRooms();
+        if (remoteOn()) {
+          remotePush(JSON.parse(JSON.stringify(R))).catch(function () {});
+        }
+      }
+      var fi = $("#rmMemFile");
       if (fi) fi.value = "";
+      var mi = $("#rmMemMemo");
+      if (mi) mi.value = "";
       if (added) {
-        persist();
-        render();
+        renderMem();
+        var b = bridge();
+        if (b && b.refreshAlbum) b.refreshAlbum();
         toast(added + "장 올렸어요 📸 시간·위치도 같이 남겼어요");
-        fillPlaces(R, newRecs);
+        if (R) fillPlaces(R, newRecs);
       }
     });
+  }
+
+  /* 추억앨범에 넣을 여행 목록 — 모임방(사진 있는 방·없는 방) + 내가 만든 개인 여행 */
+  function albumTrips() {
+    var list = memories();
+    function ensure(code, name, days) {
+      var t = memTrip(list, code);
+      if (t) {
+        if (name && !t.name) t.name = name;
+        return t;
+      }
+      t = { code: code, name: name || code, days: Math.max(1, Number(days) || 1), createdAt: 0, updatedAt: 0, photos: [] };
+      list.push(t);
+      return t;
+    }
+    Object.keys(ROOMS).forEach(function (code) {
+      var R = ROOMS[code];
+      if (!R) return;
+      ensure(code, R.name || "모임방 " + code, R.days);
+    });
+    var saved = readJSON("bkTravel.savedTrips.v1", []);
+    (Array.isArray(saved) ? saved : []).forEach(function (s) {
+      if (!s || !s.id) return;
+      ensure("my:" + s.id, s.name || String(s.dest || "") + " 여행", (Number(s.nights) || 0) + 1);
+    });
+    return list.filter(function (t) {
+      return t && t.code;
+    });
+  }
+
+  /* 추억앨범에서 사진 지우기 (모임방 사진이면 방에서도 지운다) */
+  function delMemPhoto(code, id) {
+    if (!code || !id) return;
+    var list = memories();
+    var trip = memTrip(list, code);
+    if (trip) {
+      trip.photos = (trip.photos || []).filter(function (p) {
+        return p && p.id !== id;
+      });
+      trip.updatedAt = now();
+      saveMemories(list);
+    }
+    try {
+      MemPhoto.del(id);
+      PhotoStore.del(id);
+    } catch (e) {}
+    var R = ROOMS[code] || null;
+    if (R) {
+      (R.photos || []).forEach(function (p) {
+        if (p && p.id === id) {
+          p.deleted = true;
+          p.updated = now();
+        }
+      });
+      saveRooms();
+      if (remoteOn()) remotePush(JSON.parse(JSON.stringify(R))).catch(function () {});
+    }
+    lbId = "";
+    var el = $("#rmLb");
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+    var mm = $("#rmMem");
+    if (mm && !mm.hidden) {
+      document.body.style.overflow = "hidden";
+      renderMem();
+    }
+    var b = bridge();
+    if (b && b.refreshAlbum) b.refreshAlbum();
+    toast("사진을 지웠어요");
   }
 
   /* 사진에 위치가 없을 때 쓰는 현재 위치 (4초·조용히) */
@@ -3347,8 +3324,6 @@
       "<h3>내 방 목록</h3>" +
       roomListSetHTML(R) +
       '<div class="rm-set-sep"></div>' +
-      '<button class="rm-danger" type="button" data-act="rmLeave">🚪 이 방에서 나가기</button>' +
-      '<p class="rm-note" style="margin-top:8px">나가도 방 자료는 지워지지 않아요. 코드로 다시 들어올 수 있어요.</p>' +
       '<button class="rm-danger" type="button" data-act="rmWipe">이 폰에 저장한 방 자료 지우기</button>';
     $("#rmModal").hidden = false;
     document.body.style.overflow = "hidden";
@@ -3513,19 +3488,6 @@
     }
     if (act === "rmTAdd") {
       addItem();
-      return;
-    }
-    if (act === "rmPlanNew") {
-      if (!R) return;
-      var pb = bridge();
-      if (!pb || !pb.planForRoom) {
-        toast("여행짜기 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요");
-        return;
-      }
-      if (!pb.planForRoom(R.code, R.name)) {
-        toast("여행짜기 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요");
-        return;
-      }
       return;
     }
     if (act === "rmTEdit") {
@@ -3749,6 +3711,10 @@
       openMemPhoto(el.dataset.code, el.dataset.id);
       return;
     }
+    if (act === "rmMemDel") {
+      delMemPhoto(el.dataset.code, el.dataset.id);
+      return;
+    }
     if (act === "rmOpenRoom") {
       var code = el.dataset.code;
       if (!code) return;
@@ -3865,23 +3831,6 @@
       copy(SQL, "SQL 스크립트를 복사");
       return;
     }
-    if (act === "rmLeave") {
-      doLeave();
-      return;
-    }
-    if (act === "rmDelAsk") {
-      openDeleteAsk();
-      return;
-    }
-    if (act === "rmDelCancel") {
-      closeModalBox();
-      render();
-      return;
-    }
-    if (act === "rmDelGo") {
-      doDeleteRoom();
-      return;
-    }
     if (act === "rmWipe") {
       if (!CUR) return;
       var code = CUR.code;
@@ -3920,8 +3869,8 @@
   });
 
   document.addEventListener("change", function (e) {
-    if (e.target && e.target.id === "rmPhFile") {
-      onFiles(e.target.files);
+    if (e.target && e.target.id === "rmMemFile") {
+      addMemPhotos(e.target.getAttribute("data-code") || memView, e.target.files, ($("#rmMemMemo") || {}).value || "");
     }
     if (e.target && e.target.id === "rmChatPhoto") {
       sendPhotoFiles(e.target.files);
@@ -4152,11 +4101,70 @@
       var days = Math.max(1, Math.min(10, Number(R.days) || 1));
       for (var d = 1; d <= days; d++) {
         ttItems(R, d).forEach(function (it) {
-          items.push({ day: d, time: it.time || "", title: it.title || "", place: it.place || "", who: it.who || "" });
+          items.push({ id: it.id, day: d, time: it.time || "", title: it.title || "", place: it.place || "", who: it.who || "" });
         });
       }
       if (!items.length) return null;
       return { code: R.code, name: R.name || "", items: items };
+    },
+    /* 여행안내 도우미에서 방 일정을 그 자리에서 고치기·지우기·넣기 */
+    ttSet: function (day, id, o) {
+      var R = room();
+      if (!R || !id || !o) return false;
+      var d = Math.max(1, Math.min(10, Number(day) || 0));
+      var it = null;
+      ((R.timetable || {})[d] || []).forEach(function (x) {
+        if (x && x.id === id && !x.deleted) it = x;
+      });
+      if (!it) return false;
+      var t = now();
+      it.time = String(o.time || it.time || "").slice(0, 5);
+      it.title = String(o.title || "").trim().slice(0, 40) || it.title;
+      if (o.place != null) it.place = String(o.place).trim().slice(0, 40);
+      if (o.who != null) it.who = String(o.who).trim().slice(0, 12);
+      it.updated = t;
+      persist();
+      if (document.body.dataset.tab === "room") render();
+      return true;
+    },
+    ttDel: function (day, id) {
+      var R = room();
+      if (!R || !id) return false;
+      var d = Math.max(1, Math.min(10, Number(day) || 0));
+      var it = null;
+      ((R.timetable || {})[d] || []).forEach(function (x) {
+        if (x && x.id === id && !x.deleted) it = x;
+      });
+      if (!it) return false;
+      // 다른 폰에서도 사라지게 삭제 표시를 남긴다
+      it.deleted = true;
+      it.delArmed = false;
+      it.updated = now();
+      UI.editId = "";
+      persist();
+      if (document.body.dataset.tab === "room") render();
+      return true;
+    },
+    ttAdd: function (day, o) {
+      var R = room();
+      if (!R || !o) return false;
+      var title = String(o.title || "").trim().slice(0, 40);
+      if (!title) return false;
+      var d = Math.max(1, Math.min(10, Number(day) || 1));
+      R.timetable = R.timetable || {};
+      R.timetable[d] = R.timetable[d] || [];
+      R.timetable[d].push({
+        id: uid("t"),
+        time: String(o.time || "").slice(0, 5),
+        title: title,
+        place: String(o.place || "").slice(0, 40),
+        who: String(o.who || "").slice(0, 12),
+        updated: now(),
+      });
+      if (d > (Number(R.days) || 1)) R.days = d;
+      persist();
+      if (document.body.dataset.tab === "room") render();
+      return true;
     },
     // 이 방 여행을 새로 짜서 확정한 계획을 이 방 시간 계획표에 그대로 저장한다
     // ({ trip, days:[{ t, title, items:[{ time, h, at }] }] })

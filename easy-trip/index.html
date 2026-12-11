@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=81" />
+<link rel="stylesheet" href="style.css?v=82" />
 </head>
 <body>
 
@@ -69,7 +69,7 @@
           <b>2</b><span>언제·몇 명?</span>
         </button>
         <button class="wz-tab" type="button" data-act="wzstep" data-step="3" aria-pressed="false">
-          <b>3</b><span>준비 끝!</span>
+          <b>3</b><span>예약·확정</span>
         </button>
       </div>
 
@@ -201,7 +201,7 @@
         <div class="card wz-done">
           <p class="wz-done-sum" id="wzDoneSum"></p>
 
-          <button class="wz-big primary" id="wzBookBtn" type="button" data-act="tab" data-val="book"><span aria-hidden="true">🎫</span> 예약하기 보기</button>
+          <button class="wz-big primary" id="wzBookBtn" type="button" data-act="tab" data-val="book"><span aria-hidden="true">🎫</span> 예약·확정하기</button>
           <button class="wz-big guide" id="wzGuideBtn" type="button" data-act="guideopen"><span aria-hidden="true">🧭</span> 여행안내 도우미</button>
           <button class="wz-big" type="button" data-act="tab" data-val="pack"><span aria-hidden="true">✅</span> 준비물 챙기기</button>
           <p class="wz-room-note" id="wzRoomNote" hidden>모임방 일정은 예약하기에 표시되지 않아요. 개인 여행을 새로 만들면 예약하기가 열려요.</p>
@@ -209,6 +209,13 @@
           <button class="wz-big" type="button" data-act="shareapp"><span aria-hidden="true">📤</span> 친구에게 앱 추천하기</button>
           <button class="wz-mini" type="button" id="planReset" data-act="reset" hidden><span aria-hidden="true">↺</span> 처음부터 다시 고르기</button>
         </div>
+      </div>
+
+      <!-- ============================ 예약·확정 (여행짜기 안에서 이어서) ============================ -->
+      <div id="planBook" hidden>
+        <button class="wz-home" type="button" id="bookBackBtn" data-act="planback"><span aria-hidden="true">←</span> 일정짜기로</button>
+        <p class="tab-guide" data-guide="book"></p>
+        <div id="bookBody"></div>
       </div>
 
       <footer class="foot">
@@ -220,14 +227,6 @@
         <br />
         <span>이 앱은 여행 정보를 알려 주는 안내 앱이에요. 결제는 예약 사이트에서 해요.</span>
       </footer>
-    </div>
-  </section>
-
-  <!-- ============================ 탭 2 · 예약하기 ============================ -->
-  <section class="panel" data-panel="book" aria-label="예약하기">
-    <div class="wrap">
-      <p class="tab-guide" data-guide="book"></p>
-      <div id="bookBody"></div>
     </div>
   </section>
 
@@ -275,9 +274,6 @@
 <nav class="tabbar" aria-label="주요 메뉴" role="tablist">
   <button class="tab is-on" type="button" data-act="tab" data-tab="plan" role="tab" aria-selected="true">
     <span class="ic" aria-hidden="true">🏠</span><span>여행짜기</span><span class="dot-new"></span>
-  </button>
-  <button class="tab" type="button" data-act="tab" data-tab="book" role="tab" aria-selected="false">
-    <span class="ic" aria-hidden="true">🎫</span><span>예약하기</span><span class="dot-new"></span>
   </button>
   <button class="tab" type="button" data-act="tab" data-tab="room" role="tab" aria-selected="false">
     <span class="ic" aria-hidden="true">👥</span><span>모임방</span><span class="dot-new"></span>
@@ -372,8 +368,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=27"></script>
-<script src="app.js?v=76"></script>
-<script src="room.js?v=70"></script>
+<script src="i18n.js?v=28"></script>
+<script src="app.js?v=77"></script>
+<script src="room.js?v=71"></script>
 </body>
 </html>

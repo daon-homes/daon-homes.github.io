@@ -8229,120 +8229,6 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   word-break: keep-all;
 }
 
-/* ---------- 🗺️ 이 방 여행 새로 짜기 (모임방 시간 계획표) ---------- */
-.rm-plan-cta {
-  margin: 12px 0 2px;
-  padding: 12px;
-  border-radius: 15px;
-  background: linear-gradient(180deg, #f2fbfd, #eaf7ff);
-  border: 1px solid #d8eefb;
-  text-align: center;
-}
-
-.rm-plan-cta .rm-btn {
-  width: 100%;
-  height: 46px;
-  font-size: 14.5px;
-}
-
-.rm-plan-cta p {
-  margin: 8px 2px 0;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--muted);
-  word-break: keep-all;
-}
-
-.rm-plan-cta.is-small {
-  margin-top: 8px;
-  padding: 8px;
-  background: #f7fcff;
-  border-color: #e6f3fc;
-}
-
-.rm-plan-cta.is-small .rm-btn {
-  height: 40px;
-  font-size: 13px;
-}
-
-.rm-plan-cta.is-small p {
-  margin-top: 6px;
-  font-size: 11px;
-}
-
-/* ---------- 👥 이 방 여행 짜기 안내 (여행짜기 맨 위) ---------- */
-.rp-banner {
-  margin: 0 0 10px;
-  padding: 11px 12px 10px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #e8f7ff, #f3fbff);
-  border: 1px solid #cfe9fa;
-}
-
-.rp-banner.is-done {
-  background: linear-gradient(135deg, #e9fbf1, #f4fdf8);
-  border-color: #cdeedb;
-}
-
-.rp-top {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.rp-ico {
-  font-size: 20px;
-}
-
-.rp-tx {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.rp-tx b {
-  display: block;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.rp-tx small {
-  display: block;
-  margin-top: 3px;
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--muted);
-  word-break: keep-all;
-}
-
-.rp-go {
-  flex: 0 0 auto;
-  min-height: 30px;
-  padding: 0 9px;
-  border-radius: 9px;
-  border: 1px solid #bfe6d4;
-  background: #fff;
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #2f8f63;
-}
-
-.rp-exit {
-  margin-top: 8px;
-  min-height: 28px;
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #8a9aa7;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* ---------- 💬 대화방 탭 · 지금 방 나가기 / 방 삭제 ---------- */
 .chat-room-acts {
   display: flex;
@@ -8450,4 +8336,104 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   background: #e05a52;
   border-color: #e05a52;
   color: #fff;
+}
+
+/* ---------- 🧭 도우미 일차별 일정 고치기 (✏️ · × · ＋ 일정 추가) ---------- */
+
+.day-card .tl li.gi-edit,
+.day-card .tl li.gi-empty {
+  list-style: none;
+}
+
+.day-card .tl li {
+  padding-right: 70px;
+}
+
+.day-card .tl li.gi-edit {
+  padding-right: 10px;
+}
+
+.day-card .tl li.gi-empty {
+  font-size: 12.5px;
+  color: var(--muted);
+  padding-bottom: 10px;
+}
+
+.gi-acts {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.gi-acts button {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #7d8fa2;
+  background: #f4f9fd;
+  border: 1px solid #e2eef7;
+}
+
+.gi-acts button:active {
+  background: #e6f4ff;
+  color: #2f86b8;
+}
+
+.gi-acts button[data-act="goDel"] {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.gi-acts button[data-act="goDel"]:active,
+.gi-acts button[data-act="goDel"].is-armed {
+  background: #fdeeea;
+  color: var(--coral);
+  font-size: 10.5px;
+}
+
+.day-card .tl li.gi-edit {
+  display: block;
+  padding: 9px 10px 10px;
+  border-radius: 12px;
+  background: #f7fcff;
+  border: 1.5px solid #cbe6f6;
+}
+
+.day-card .tl li.gi-edit::before {
+  display: none;
+}
+
+.gi-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1.5px dashed #b9d8ea;
+  background: #f6fbff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1c6c9b;
+}
+
+.gi-add-btn:active {
+  background: #e9f5ff;
+}
+
+.gi-addform {
+  margin-top: 10px;
+  padding: 9px 10px 10px;
+  border-radius: 12px;
+  background: #f7fcff;
+  border: 1.5px solid #cbe6f6;
 }

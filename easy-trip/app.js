@@ -1153,12 +1153,9 @@
     origin: { name: "광양·순천", reg: "jeonnam", src: "default" },
     mode: "car",
     generated: false,
-    // 이 계획이 어디서 왔는지: "" (예전 저장) / "me" (내가 만든 계획) / "room:코드" (모임방 여행) / "roomplan:코드" (이 방 여행 새로 짜기)
+    // 이 계획이 어디서 왔는지: "" (예전 저장) / "me" (내가 만든 계획) / "room:코드" (모임방 여행)
     planFrom: "",
     planSig: "",
-    // 모임방에서 '이 방 여행 새로 짜기'로 들어왔을 때 그 방 (확정하면 그 방 계획표에 저장)
-    planRoom: "",
-    planRoomName: "",
     // 개인 여행(예약방) 이름 — 비워 두면 "제주도 · 2박 3일"로 부른다
     tripName: "",
     // 지금 계획이 📋 내 여행의 어느 기록인지 (취소할 때 그 기록도 함께 지운다)
@@ -1198,6 +1195,12 @@
       const raw = localStorage.getItem(KEY);
       if (!raw) return Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, packExtra: { domestic: [], overseas: [] }, seen: {} });
       const o = JSON.parse(raw);
+      // 예전의 '이 방 여행 새로 짜기' 상태는 더 이상 쓰지 않는다 (그 기능은 없어짐)
+      if (String(o.planFrom || "").indexOf("roomplan:") === 0) {
+        o.planFrom = "me";
+        o.planRoom = "";
+        o.planRoomName = "";
+      }
       // 예전 버전은 국내/해외 구분 없이 custom 배열 하나에 담았다 → 국내/해외로 나눠 옮긴다
       const buckets = { domestic: [], overseas: [] };
       const oldBuckets = o.customDests && typeof o.customDests === "object" ? o.customDests : null;
@@ -1380,14 +1383,9 @@
     S.schedEdit = { sig: tripSigNow(), days: days, at: Date.now() };
     return S.schedEdit;
   }
-  function schedAfterConfirmSync() {
-    // 이 방 여행을 새로 짜 확정한 계획이면, 고친 일정도 방에 다시 맞춰 둔다
-    if (planRoomCode() && S.confirmed) pushPlanToRoom();
-  }
   function schedAfterChange() {
     save();
     rememberTrip(); // 📋 내 여행 기록에도 같이 남긴다
-    schedAfterConfirmSync();
     renderBook();
     renderGo(); // 🧭 여행안내 도우미도 바로 새 일정으로
     renderSaved();
@@ -1444,82 +1442,6 @@
   function planFromRoom() {
     return String(S.planFrom || "").indexOf("room:") === 0;
   }
-  // '이 방 여행 새로 짜기' 모드 — 이 방 전용으로 처음부터 새 계획을 짜는 중
-  function planRoomCode() {
-    const c = String(S.planRoom || "");
-    return c && S.planFrom === "roomplan:" + c ? c : "";
-  }
-
-  /* -------------------------------------------------- 이 방 여행 새로 짜기
-     모임방의 빈 시간 계획표에서 '🗺️ 이 방 여행 새로 짜기'를 누르면 부른다.
-     이전 여행(S)과 섞이지 않게 지금 계획을 백지로 비우고 여행짜기 1단계부터 시작한다.
-     예약하기 → 확정하면 그 일정이 이 방 시간 계획표에 그대로 저장된다. */
-  function startRoomPlan(code, name) {
-    code = String(code || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 12);
-    if (!code) return false;
-    // 남기는 것: 내가 직접 넣은 여행지·준비물 목록, 예약 체크, 여권 정보 (모임방은 room.js가 따로 보관)
-    const keep = {
-      customDests: {
-        domestic: (S.customDests && S.customDests.domestic ? S.customDests.domestic : []).slice(),
-        overseas: (S.customDests && S.customDests.overseas ? S.customDests.overseas : []).slice(),
-      },
-      packExtra: {
-        domestic: (S.packExtra && S.packExtra.domestic ? S.packExtra.domestic : []).slice(),
-        overseas: (S.packExtra && S.packExtra.overseas ? S.packExtra.overseas : []).slice(),
-      },
-      bookings: S.bookings || {},
-      packs: S.packs || {},
-      packAt: S.packAt || {},
-      packReg: S.packReg || {},
-      passport: Object.assign({}, PP_EMPTY, S.passport || {}),
-      seen: {},
-    };
-    S = Object.assign({}, DEFAULT, keep, {
-      origin: Object.assign({}, DEFAULT.origin),
-      planFrom: "roomplan:" + code,
-      planRoom: code,
-      planRoomName: String(name || "").slice(0, 24),
-      tab: "plan",
-      wz: 1,
-    });
-    save();
-    convCur = "";
-    renderAll();
-    goTab("plan", { smooth: true });
-    setWz(1, { keepScroll: true });
-    try {
-      window.scrollTo({ top: 0, behavior: "auto" });
-    } catch (e) {}
-    toast("‘" + (S.planRoomName || code) + "’ 방 여행을 처음부터 새로 짜요. 확정하면 방 시간 계획표에 저장돼요");
-    return true;
-  }
-  // 방 계획 짜기를 그만두고 방으로 돌아간다 (지금 짜던 계획은 화면에 그대로 남긴다)
-  function exitRoomPlan() {
-    if (!planRoomCode()) return;
-    S.planFrom = "me";
-    S.planRoom = "";
-    S.planRoomName = "";
-    save();
-    renderAll();
-    goTab("room", { smooth: true });
-    toast("방 계획 짜기를 그만뒀어요. 지금 계획은 여행짜기에 그대로 남아 있어요");
-  }
-  // 확정한 계획을 이 방 시간 계획표에 저장한다
-  function pushPlanToRoom() {
-    const code = planRoomCode();
-    if (!code) return false;
-    if (!window.BKROOM || !window.BKROOM.applyPlan) return false;
-    const days = tripDays(trip()).map(function (d) {
-      return {
-        t: d.t || "",
-        title: d.title || "",
-        items: (d.items || []).map(function (x) {
-          return { time: x.time || "", h: x.h || "", at: x.at || x.d || "" };
-        }),
-      };
-    });
-    return window.BKROOM.applyPlan(code, { trip: currentPlanTrip(), days: days });
-  }
 
   // 방 이름에서 여행지를 알아낸다 (예: "오키나와 4박5일 여행" → 오키나와 · 4박)
   function inferRoomTrip(name, days, members) {
@@ -1566,8 +1488,6 @@
   // force: 방에서 '여행 계획·예약/여행 도우미'를 직접 눌렀을 때 (내 계획보다 방 여행을 보여 준다)
   function adoptRoomTrip(t, code, force) {
     if (!t || !t.dest || !code) return false;
-    // 이 방 여행을 처음부터 새로 짜는 중에는 그 방의 옛 여행으로 덮지 않는다
-    if (!force && planRoomCode() === String(code)) return false;
     if (!force && S.generated && !planFromRoom()) return false; // 내가 만든 계획은 그대로 둔다
     const sig = tripSig(t);
     if (!force && S.generated && S.planFrom === "room:" + code && S.planSig === sig) return false;
@@ -2946,7 +2866,7 @@
     return false;
   }
 
-  function dayItemHTML(t, it, prev) {
+  function dayItemHTML(t, it, prev, acts) {
     let h =
       '<li class="' + (it.c || "") + (it.rm ? ' rm"' : '"') + '><div class="t">' + esc(it.time) + '</div><div class="h">' +
       (it.rm ? '<span class="rm-tag">👥 우리 방</span>' : "") +
@@ -2961,6 +2881,7 @@
         "</div>";
     }
     if (it.tk) h += '<div class="acts"><span class="cap">🎫 입장권·예약</span>' + bookLinks(it.tk) + "</div>";
+    if (acts) h += acts;
     return h + "</li>";
   }
 
@@ -3140,6 +3061,144 @@
     );
   }
 
+  /* ---------------------------------------- 🧭 도우미에서 바로 일정 고치기
+     도우미를 보면서 일차별 일정의 ✏️(고치기)·×(지우기)와 ＋ 일정 추가를 쓴다.
+     단체방(모임방) 여행을 보고 있으면 그 방의 시간 계획표에,
+     개인 여행이면 이 폰의 확정 일정에 바로 저장한다. */
+  let goEdit = null; // { src: "rm" | "my", day: 1일차, id: 방 일정 id, i: 내 일정 번호 }
+  let goAdd = 0; // ＋ 일정 추가를 펼친 일차 (0이면 닫힘)
+  let goDelArm = ""; // 방 일정 두 번 눌러 지우기: "일차:id"
+
+  // 지금 도우미가 보여 주는 일정이 어느 방 것인지 (모임방 여행이 아니면 "")
+  function guideRoomCode() {
+    if (!planFromRoom()) return "";
+    const code = String(S.planFrom).slice(5);
+    if (!code || !window.BKROOM || !window.BKROOM.rooms) return "";
+    const list = window.BKROOM.rooms() || [];
+    const on = list.filter(function (r) {
+      return r && r.code === code && r.current;
+    })[0];
+    return on ? code : "";
+  }
+  function goRowEditing(it, day) {
+    if (!goEdit || goEdit.day !== day || goEdit.src !== it.src) return false;
+    return it.src === "rm" ? goEdit.id === it.id : goEdit.i === it.i;
+  }
+  function goActsHTML(it, day) {
+    const id = it.src === "rm" ? ' data-id="' + esc(it.id) + '"' : ' data-i="' + it.i + '"';
+    const armed = it.src === "rm" && goDelArm === day + ":" + it.id;
+    return (
+      '<div class="gi-acts">' +
+      '<button type="button" data-act="goEdit" data-src="' + it.src + '" data-day="' + day + '"' + id + ' aria-label="일정 고치기">✏️</button>' +
+      '<button type="button" class="' + (armed ? "is-armed" : "") + '" data-act="goDel" data-src="' + it.src + '" data-day="' + day + '"' + id +
+      ' aria-label="일정 지우기">' + (armed ? TL("한 번 더") : "×") + "</button>" +
+      "</div>"
+    );
+  }
+  // 고치기 폼 — 그 줄 자리에 그대로 열린다
+  function goEditHTML(it) {
+    return (
+      '<li class="gi-edit">' +
+      '<div class="cfs-edit-row">' +
+      '<input class="cfs-in cfs-in-time" type="time" id="goETime" value="' + esc(String(it.time || "09:00").slice(0, 5)) + '" aria-label="시간">' +
+      '<input class="cfs-in" id="goETitle" maxlength="40" value="' + esc(it.h || "") + '" placeholder="일정 이름" aria-label="일정 이름">' +
+      "</div>" +
+      '<input class="cfs-in" id="goEPlace" maxlength="40" value="' + esc(it.pl || it.at || "") + '" placeholder="장소·메모 (선택)" aria-label="장소나 메모">' +
+      '<div class="cfs-edit-btns">' +
+      '<button class="cfs-b sky" type="button" data-act="goSave">' + esc(TL("저장")) + "</button>" +
+      '<button class="cfs-b ghost" type="button" data-act="goCancel">' + esc(TL("취소")) + "</button>" +
+      "</div></li>"
+    );
+  }
+  // ＋ 일정 추가 폼
+  function goAddHTML(day) {
+    return (
+      '<div class="gi-addform">' +
+      '<div class="cfs-edit-row">' +
+      '<input class="cfs-in cfs-in-time" type="time" id="goAddTime" value="10:00" aria-label="시간">' +
+      '<input class="cfs-in" id="goAddTitle" maxlength="40" placeholder="무엇을 하나요? 예: 해변 산책" aria-label="일정 이름">' +
+      "</div>" +
+      '<input class="cfs-in" id="goAddPlace" maxlength="40" placeholder="장소·메모 (선택)" aria-label="장소나 메모">' +
+      '<div class="cfs-edit-btns">' +
+      '<button class="cfs-b sky" type="button" data-act="goAddSave" data-day="' + day + '">' + esc(TL("추가")) + "</button>" +
+      '<button class="cfs-b ghost" type="button" data-act="goAddCancel">' + esc(TL("취소")) + "</button>" +
+      "</div></div>"
+    );
+  }
+
+  /* 일차별 일정 카드 — 도우미에서는 모든 줄을 그 자리에서 고치고 지우고 넣는다.
+     rmMode(모임방 여행)면 방 시간 계획표가 일정의 기준이다. 방에 있는 줄은
+     내 계획의 같은 장소·같은 일 설명(메모·입장권·길안내)을 얹어 보여 준다. */
+  function goDaysHTML(t, shown, roomByDay, rmMode) {
+    return shown
+      .map(function (d, di) {
+        if (!d) return "";
+        const day = di + 1;
+        const base = (Array.isArray(d.items) ? d.items : []).filter(Boolean);
+        let blocks;
+        if (rmMode) {
+          blocks = (roomByDay[day] || [])
+            .map(function (x) {
+              const pl = String(x.place || "").slice(0, 40);
+              const hit =
+                base.filter(function (b) {
+                  return sameStop({ h: String(x.title || ""), pl: pl, at: pl }, b);
+                })[0] || null;
+              return {
+                src: "rm",
+                day: day,
+                id: x.id || "",
+                time: x.time || "",
+                h: String(x.title || "").slice(0, 60),
+                d: hit ? hit.d || "" : "",
+                pl: pl,
+                at: pl,
+                tm: hit ? hit.tm : "",
+                eat: hit ? hit.eat || "" : "",
+                tk: hit ? hit.tk || "" : "",
+              };
+            })
+            .filter(function (x) {
+              return !!x.h;
+            });
+        } else {
+          blocks = base.map(function (b, i) {
+            return Object.assign({}, b, { src: "my", day: day, i: i });
+          });
+        }
+        const timed = blocks.every(function (b) {
+          return clockMin(b.time) >= 0;
+        });
+        if (timed) {
+          blocks.sort(function (a, b) {
+            return clockMin(a.time) - clockMin(b.time);
+          });
+        }
+        let inner = "";
+        blocks.forEach(function (b, i) {
+          try {
+            if (goRowEditing(b, day)) {
+              inner += goEditHTML(b);
+              return;
+            }
+            inner += dayItemHTML(t, b, i > 0 ? blocks[i - 1] : null, goActsHTML(b, day));
+          } catch (e) {
+            goErrs.push(day + "일차 " + (i + 1) + "번 일정 — " + ((e && e.message) || e));
+          }
+        });
+        if (!blocks.length && goAdd !== day) inner += '<li class="gi-empty">' + esc(TL("아직 일정이 없어요")) + "</li>";
+        const add =
+          goAdd === day
+            ? goAddHTML(day)
+            : '<button class="gi-add-btn" type="button" data-act="goAddOpen" data-day="' + day + '"><span aria-hidden="true">＋</span> ' + esc(TL("일정 추가")) + "</button>";
+        return (
+          '<div class="day-card"><div class="day-head"><span class="day-badge">' + esc(d.t || day + "일차") + "</span><h3>" +
+          esc(d.title || "") + '</h3></div><ul class="tl">' + inner + "</ul>" + add + "</div>"
+        );
+      })
+      .join("");
+  }
+
   function renderGoHTML() {
     goErrs = [];
     const goTop = goTopHTML();
@@ -3183,64 +3242,10 @@
     }
 
     // 일차별 동선 — 항목 하나가 이상해도 그 항목만 빠지고 나머지는 그대로 나온다
+    // (도우미에서 그 자리에서 고치고 지우고 넣을 수 있게 모든 줄에 단추를 단다)
+    const rmMode = !!guideRoomCode();
     const days = goSec("일차별 일정", function () {
-      return shown
-        .map(function (d, di) {
-          if (!d) return "";
-          const base = (Array.isArray(d.items) ? d.items : []).filter(Boolean);
-          // 방 시간표 → 일차 동선 항목 (장소가 있으면 길안내 칩이 붙는다)
-          const roomItems = (roomByDay[di + 1] || [])
-            .map(function (x) {
-              return { time: x.time || "", h: String(x.title || "").slice(0, 60), d: "", pl: x.place || "", at: x.place || "", rm: true };
-            })
-            .filter(function (x) {
-              if (!x.h) return false;
-              return !base.some(function (b) {
-                return sameStop(x, b);
-              });
-            })
-            .filter(function (x, i, arr) {
-              return (
-                arr.findIndex(function (y) {
-                  return sameStop(x, y);
-                }) === i
-              );
-            });
-          // 내 계획 항목(이동 시간 붙은 것)과 방 항목을 시간 순으로 한 줄에
-          const blocks = base
-            .map(function (b, i) {
-              return { it: b, hopTo: base[i + 1] || null, t: clockMin(b.time) };
-            })
-            .concat(
-              roomItems.map(function (x) {
-                return { it: x, hopTo: null, t: clockMin(x.time) };
-              })
-            );
-          if (
-            blocks.every(function (b) {
-              return b.t >= 0;
-            })
-          ) {
-            blocks.sort(function (a, b) {
-              return a.t - b.t;
-            });
-          }
-          let inner = "";
-          blocks.forEach(function (b, i) {
-            try {
-              inner += dayItemHTML(t, b.it, i > 0 ? blocks[i - 1].it : null);
-              // 이동 시간은 바로 뒤가 원래 그 다음 일정일 때만 (사이에 방 일정이 끼면 뺀다)
-              if (b.hopTo && blocks[i + 1] && blocks[i + 1].it === b.hopTo) inner += hopHTML(b.hopTo.go);
-            } catch (e) {
-              goErrs.push((di + 1) + "일차 " + (i + 1) + "번 일정 — " + ((e && e.message) || e));
-            }
-          });
-          return (
-            '<div class="day-card"><div class="day-head"><span class="day-badge">' + esc(d.t || di + 1 + "일차") + "</span><h3>" +
-            esc(d.title || "") + '</h3></div><ul class="tl">' + inner + "</ul></div>"
-          );
-        })
-        .join("");
+      return goDaysHTML(t, shown, roomByDay, rmMode);
     });
 
     const emg = goSec("긴급 연락", function () {
@@ -3457,44 +3462,23 @@
   function renderTabs() {
     document.body.dataset.tab = S.tab || "plan";
     $$(".tab").forEach((b) => {
-      const on = b.dataset.tab === S.tab;
+      const id = b.dataset.tab;
+      // 예약·확정 화면은 여행짜기 탭 안에 있으니 여행짜기를 켜 둔다
+      const on = id === S.tab || (id === "plan" && S.tab === "book");
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-selected", on);
-      const id = b.dataset.tab;
       b.classList.toggle("has-new", !!S.seen && S.seen[id] === false);
     });
     $$(".panel").forEach((p) => {
-      p.classList.toggle("is-on", p.dataset.panel === S.tab);
+      const t = p.dataset.panel;
+      p.classList.toggle("is-on", t === S.tab || (t === "plan" && S.tab === "book"));
     });
-  }
-
-  /* 모임방에서 '이 방 여행 새로 짜기'로 들어왔을 때 여행짜기 맨 위에 보이는 안내 */
-  function roomPlanBannerHTML() {
-    const code = planRoomCode();
-    if (!code) return "";
-    const nm = String(S.planRoomName || "").trim() || code;
-    const done = !!(S.confirmed && S.generated && S.dest);
-    return (
-      '<div class="rp-banner' + (done ? " is-done" : "") + '">' +
-      '<div class="rp-top"><span class="rp-ico" aria-hidden="true">👥</span>' +
-      '<div class="rp-tx"><b>' + esc(nm) + " 방 여행 짜기</b>" +
-      "<small>" +
-      (done
-        ? "확정한 일정이 이 방 시간 계획표에 저장됐어요"
-        : "여기서 만든 일정은 확정하면 이 방 시간 계획표에 그대로 저장돼요") +
-      "</small></div>" +
-      (done ? '<button class="rp-go" type="button" data-act="tab" data-val="room">방 보기 ›</button>' : "") +
-      "</div>" +
-      '<button class="rp-exit" type="button" data-act="roomplanexit">그만두기</button>' +
-      "</div>"
-    );
   }
 
   function renderPlanRoom() {
     const box = $("#planRoom");
     if (!box) return;
-    // 새 여행 짜기 흐름에서는 단체방·다른 일정을 보이지 않는다 (📋 내 여행 칩만)
-    box.innerHTML = roomPlanBannerHTML() + savedChipHTML();
+    box.innerHTML = savedChipHTML();
   }
 
   /* ---------------------------------------- 내가 100% 끝낸 여행 기록
@@ -3532,7 +3516,7 @@
     return out;
   }
   function rememberTrip(idOverride) {
-    if (!S.dest || planFromRoom() || planRoomCode()) return null; // 모임방 계획은 방에만 저장한다
+    if (!S.dest || planFromRoom()) return null; // 모임방 계획은 방에만 저장한다
     const k = idOverride || S.savedId || savedKeyOf(S.dest, S.date);
     const rec = {
       id: k,
@@ -3594,7 +3578,7 @@
   // 지금 계획을 📋 내 여행에 저장해 둔다 (개인 여행을 만들 때 · 예약을 100% 마쳤을 때)
   // id를 넘기면 그 기록을 같은 자리에서 갱신한다(일정 수정)
   function saveCurrentTrip(idOverride) {
-    if (!S.generated || !S.dest || planFromRoom() || planRoomCode()) return null;
+    if (!S.generated || !S.dest || planFromRoom()) return null;
     return rememberTrip(idOverride);
   }
   // 지금 계획의 기록을 📋 내 여행에서 지운다 (취소 버튼을 눌렀을 때)
@@ -3655,9 +3639,6 @@
         '<button class="cf-cta" type="button" data-act="cfpack">✅ ' + esc(TL("준비물 챙기기")) + "</button>" +
         '<button class="cf-more" type="button" data-act="guideopen">🧭 ' + esc(TL("여행안내 도우미")) + "</button>" +
         "</div>" +
-        (planRoomCode()
-          ? '<button class="cf-undo" type="button" data-act="tab" data-val="room">👥 이 방 시간 계획표 보기</button>'
-          : "") +
         '<button class="cf-undo" type="button" data-act="cfundo">' + esc(TL("확정 취소")) + "</button></div>"      );
     }
     return (
@@ -3797,19 +3778,13 @@
     S.confirmedAt = Date.now();
     S.confirmSig = tripSigNow();
     save();
-    // 이 방 여행을 새로 짠 계획이면 이 방 시간 계획표에 그대로 저장한다
-    const toRoom = pushPlanToRoom();
     rememberTrip(); // 📋 내 여행 기록에도 confirmed: true를 남긴다
     renderBook();
     renderGuides(); // 확정되면 '예약은 위에서부터…' 안내는 감춘다
     renderSavedBtn();
     renderSaved();
     if (window.BKI18N) window.BKI18N.apply(document);
-    toast(
-      toRoom
-        ? "🎉 확정! ‘" + (String(S.planRoomName || "").trim() || S.planRoom) + "’ 방 시간 계획표에 일정을 넣었어요"
-        : TL("🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요")
-    );
+    toast(TL("🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요"));
     // 확정되면 화면 맨 위(요약 카드 + 📅 확정된 여행 일정)로 올라가서 일정이 바로 보이게 한다
     const sched = $("#cfSched");
     if (sched) {
@@ -3818,7 +3793,7 @@
         sched.classList.remove("is-flash");
       }, 2400);
     }
-    const top = $('.panel[data-panel="book"]') || $("#bookBody .summary") || sched;
+    const top = $("#bookBody") || $("#bookBody .summary") || sched;
     if (top && top.getBoundingClientRect) {
       try {
         // 화면 맨 위에 붙지 않게 12px만 남겨 두고 부드럽게 올라간다
@@ -4015,27 +3990,35 @@
   function renderWz() {
     const n = wzNow();
     const home = n === 0;
-    document.body.dataset.wz = String(n);
+    // 예약·확정 화면은 '여행짜기' 탭 안에서 연다 (하단 메뉴에는 예약하기가 없다)
+    const bookView = S.tab === "book";
+    document.body.dataset.wz = bookView ? "book" : String(n);
     const homeEl = $("#planHome");
-    if (homeEl) homeEl.hidden = !home;
+    if (homeEl) homeEl.hidden = bookView || !home;
     const bar = $(".wz-bar");
-    if (bar) bar.hidden = home;
+    if (bar) bar.hidden = bookView || home;
     const backHome = $("#wzHomeBtn");
-    if (backHome) backHome.hidden = home;
-    if (home) renderPlanHome();
+    if (backHome) backHome.hidden = home || bookView;
+    if (home && !bookView) renderPlanHome();
     $$(".wz-tab").forEach((b) => {
       const k = Number(b.dataset.step);
-      const on = !home && k === n;
+      const on = !bookView && !home && k === n;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on);
       b.classList.toggle("is-locked", k > 1 && !S.dest);
     });
     $$(".wz-page").forEach((p) => {
-      const on = !home && Number(p.dataset.wz) === n;
+      const on = !bookView && !home && Number(p.dataset.wz) === n;
       p.classList.toggle("is-on", on);
       if (on) p.removeAttribute("hidden");
       else p.setAttribute("hidden", "");
     });
+    const bk = $("#planBook");
+    if (bk) {
+      bk.hidden = !bookView;
+      bk.classList.toggle("is-on", bookView);
+    }
+    if (bookView) renderBook();
     renderWzDone();
   }
 
@@ -4090,15 +4073,8 @@
     if (guideBtn) guideBtn.hidden = !(S.dest && S.generated);
     const roomNote = $("#wzRoomNote");
     if (roomNote) {
-      const rc = planRoomCode();
-      if (rc) {
-        roomNote.hidden = false;
-        roomNote.textContent =
-          "‘" + (String(S.planRoomName || "").trim() || rc) + "’ 방 시간 계획표에 저장돼요. 예약을 확인한 뒤 아래에서 확정해 주세요.";
-      } else {
-        roomNote.hidden = !roomPlan;
-        if (roomPlan) roomNote.textContent = "모임방 일정은 예약하기에 표시되지 않아요. 개인 여행을 새로 만들면 예약하기가 열려요.";
-      }
+      roomNote.hidden = !roomPlan;
+      if (roomPlan) roomNote.textContent = "모임방 일정은 예약하기에 표시되지 않아요. 개인 여행을 새로 만들면 예약하기가 열려요.";
     }
     if (!sum) return;
     if (!S.dest) {
@@ -4284,7 +4260,7 @@
     save();
     document.body.dataset.tab = name;
     renderTabs();
-    const panel = $('.panel[data-panel="' + name + '"]');
+    const panel = $('.panel[data-panel="' + name + '"]') || (name === "book" ? $("#planBook") : null);
     if (panel) {
       window.scrollTo({ top: 0, behavior: (opts && opts.smooth) ? "smooth" : "auto" });
     }
@@ -4300,8 +4276,10 @@
     }
     if (name === "plan") {
       renderPlanRoom();
+      renderWz();
       renderWzDone(); // 3단계의 '내 모임방 바로 가기' 목록도 새로 맞춘다
     }
+    if (name === "book") renderWz(); // 예약·확정 화면은 여행짜기 탭 안에서 그린다
     if (name === "pack") renderPack();
     if (name === "go") renderGo();
     if (name === "album") renderAlbum();
@@ -4393,10 +4371,7 @@
       return;
     }
     S.generated = true;
-    // 모임방에서 '이 방 여행 새로 짜기'로 들어왔으면 그 방 계획으로 계속 진행한다
-    // (확정할 때 이 방 시간 계획표에 저장된다)
-    const roomPlan = planRoomCode();
-    S.planFrom = roomPlan ? "roomplan:" + roomPlan : "me";
+    S.planFrom = "me";
     S.planSig = "";
     S.seen = { plan: true, book: false, pack: false, room: false, go: false };
     S.wz = 3;
@@ -4414,8 +4389,7 @@
       renderSavedBtn();
     }
     // 모임방에 들어와 있으면 같은 방 사람들도 이 여행으로 바로 안내받게 한다
-    // (이 방 여행을 새로 짜는 중이면 확정할 때 방에 저장하므로 여기서는 건드리지 않는다)
-    if (!planRoomCode() && window.BKROOM && window.BKROOM.setTrip) window.BKROOM.setTrip(currentPlanTrip());
+    if (window.BKROOM && window.BKROOM.setTrip) window.BKROOM.setTrip(currentPlanTrip());
     renderBook();
     renderPack();
     renderGo();
@@ -5723,19 +5697,13 @@
       goPlanHome();
       return;
     }
-    if (act === "roomplanexit") {
-      exitRoomPlan();
+    if (act === "planback") {
+      // 예약·확정 화면에서 일정짜기(3단계)로 돌아간다
+      goTab("plan", { smooth: true });
+      if (S.dest && S.generated) setWz(3, { keepScroll: true });
       return;
     }
     if (act === "newplan") {
-      // 방 계획 짜기 중에 '새 여행 짜기'를 고르면 방과의 연결만 끊고 개인 여행으로 짜게 한다
-      if (planRoomCode()) {
-        S.planFrom = "";
-        S.planRoom = "";
-        S.planRoomName = "";
-        save();
-        renderPlanRoom();
-      }
       goTab("plan", { smooth: true, noHistory: true });
       setWz(1);
       return;
@@ -6083,6 +6051,146 @@
       cfAddDay = d;
       cfAdd = false;
       schedAddItem(d, { time: time || "10:00", h: h, at: at, d: "", c: "mint" });
+      return;
+    }
+    /* 🧭 도우미 일차별 일정 — 그 자리에서 고치기 · 지우기 · 넣기 */
+    if (act === "goEdit") {
+      goEdit = {
+        src: el.dataset.src === "rm" ? "rm" : "my",
+        day: Number(el.dataset.day) || 1,
+        id: el.dataset.id || "",
+        i: Number(el.dataset.i) || 0,
+      };
+      goAdd = 0;
+      goDelArm = "";
+      const sy = window.scrollY;
+      renderGo();
+      window.scrollTo(0, sy);
+      const ti = $("#goETitle");
+      if (ti) {
+        try {
+          ti.focus({ preventScroll: true });
+        } catch (e) {
+          ti.focus();
+        }
+      }
+      return;
+    }
+    if (act === "goCancel") {
+      goEdit = null;
+      const sy = window.scrollY;
+      renderGo();
+      window.scrollTo(0, sy);
+      return;
+    }
+    if (act === "goSave") {
+      const row = goEdit;
+      if (!row) return;
+      const time = ($("#goETime") || {}).value || "";
+      const h = (($("#goETitle") || {}).value || "").trim().slice(0, 40);
+      const place = (($("#goEPlace") || {}).value || "").trim().slice(0, 40);
+      if (!h) {
+        toast(TL("일정 이름을 적어 주세요"));
+        const ti = $("#goETitle");
+        if (ti) ti.focus();
+        return;
+      }
+      goEdit = null;
+      const sy = window.scrollY;
+      if (row.src === "rm") {
+        const ok = window.BKROOM && window.BKROOM.ttSet ? window.BKROOM.ttSet(row.day, row.id, { time: time, title: h, place: place }) : false;
+        if (ok && window.BKROOM.render) window.BKROOM.render();
+        renderGo();
+        window.scrollTo(0, sy);
+        toast(ok ? TL("이 방 일정을 고쳤어요 ✏️") : TL("방 일정을 찾지 못했어요"));
+        return;
+      }
+      schedSetItem(row.day - 1, row.i, { time: time, h: h, at: place });
+      window.scrollTo(0, sy);
+      toast("일정을 고쳤어요 ✏️");
+      return;
+    }
+    if (act === "goDel") {
+      const day = Number(el.dataset.day) || 1;
+      if (el.dataset.src === "rm") {
+        const id = el.dataset.id || "";
+        const key = day + ":" + id;
+        // 방 일정은 다른 사람도 같이 보는 일정이라 두 번 눌러야 지운다
+        if (goDelArm !== key) {
+          goDelArm = key;
+          const sy = window.scrollY;
+          renderGo();
+          window.scrollTo(0, sy);
+          toast(TL("한 번 더 누르면 이 방 일정을 지워요"));
+          setTimeout(function () {
+            if (goDelArm === key) {
+              goDelArm = "";
+              renderGo();
+            }
+          }, 3500);
+          return;
+        }
+        goDelArm = "";
+        const ok = window.BKROOM && window.BKROOM.ttDel ? window.BKROOM.ttDel(day, id) : false;
+        if (ok && window.BKROOM.render) window.BKROOM.render();
+        const sy = window.scrollY;
+        renderGo();
+        window.scrollTo(0, sy);
+        toast(ok ? TL("이 방 일정을 지웠어요") : TL("방 일정을 찾지 못했어요"));
+        return;
+      }
+      goEdit = null;
+      schedDelItem(day - 1, Number(el.dataset.i) || 0);
+      return;
+    }
+    if (act === "goAddOpen") {
+      goAdd = Number(el.dataset.day) || 1;
+      goEdit = null;
+      goDelArm = "";
+      const sy = window.scrollY;
+      renderGo();
+      window.scrollTo(0, sy);
+      const ti = $("#goAddTitle");
+      if (ti) {
+        try {
+          ti.focus({ preventScroll: true });
+        } catch (e) {
+          ti.focus();
+        }
+      }
+      return;
+    }
+    if (act === "goAddCancel") {
+      goAdd = 0;
+      const sy = window.scrollY;
+      renderGo();
+      window.scrollTo(0, sy);
+      return;
+    }
+    if (act === "goAddSave") {
+      const day = Number(el.dataset.day) || 1;
+      const time = ($("#goAddTime") || {}).value || "10:00";
+      const h = (($("#goAddTitle") || {}).value || "").trim().slice(0, 40);
+      const place = (($("#goAddPlace") || {}).value || "").trim().slice(0, 40);
+      if (!h) {
+        toast(TL("일정 이름을 적어 주세요"));
+        const ti = $("#goAddTitle");
+        if (ti) ti.focus();
+        return;
+      }
+      goAdd = 0;
+      const sy = window.scrollY;
+      if (guideRoomCode()) {
+        const ok = window.BKROOM && window.BKROOM.ttAdd ? window.BKROOM.ttAdd(day, { time: time, title: h, place: place }) : false;
+        if (ok && window.BKROOM.render) window.BKROOM.render();
+        renderGo();
+        window.scrollTo(0, sy);
+        toast(ok ? TL("이 방 일정에 넣었어요 ⏰") : TL("방 일정을 넣지 못했어요"));
+        return;
+      }
+      schedAddItem(day - 1, { time: time || "10:00", h: h, at: place, d: "", c: "mint" });
+      window.scrollTo(0, sy);
+      toast(TL("일정을 넣었어요"));
       return;
     }
     if (act === "booktoggle") {
@@ -6488,6 +6596,7 @@
       if (S.seen) S.seen[h] = true;
       save();
       renderTabs();
+      renderWz();
     }
   });
 
@@ -6524,12 +6633,6 @@
     inferTrip: inferRoomTrip,
     applyRoomTrip: adoptRoomTrip,
     plan: currentPlanTrip,
-    // 이 방 여행을 처음부터 새로 짜기 (모임방의 빈 시간 계획표에서 부른다)
-    planForRoom: function (code, name) {
-      return startRoomPlan(code, name);
-    },
-    // 지금 이 방 계획을 짜고 있는 중인지 (방 코드 또는 "")
-    planRoomCode: planRoomCode,
   };
 
   /* ------------------------------------------------------------- 시작 */
@@ -6597,7 +6700,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 76;
+  window.BK_APP_VER = 77;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
