@@ -684,6 +684,10 @@
     if (!diffMin) return "시차 없음";
     return (diffMin > 0 ? "+" : "-") + fmtDiff(diffMin);
   }
+  /* "시차 +1시간" · "시차 없음" — '시차 시차 없음'처럼 겹쳐 쓰지 않게 */
+  function diffPhrase(diffMin) {
+    return diffMin ? "시차 " + diffLabel(diffMin) : "시차 없음";
+  }
   function wd(ymdStr) {
     var p = String(ymdStr).split("-").map(Number);
     var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
@@ -717,7 +721,7 @@
     d1.push(it(depMin - 35, "탑승구 확인", "전광판·항공사 앱에서 최신 탑승구를 먼저 확인하세요", c.dep.nm));
     d1.push(it(depMin, "탑승 · 출발", c.dep.nm + " → " + c.arr.nm + " · 비행 약 " + hmText(c.flight), c.dep.nm));
     var arr = c.arrMin;
-    d1.push(it(arr, "도착 (현지 시각)", c.arr.nm + " · 시차 " + diffLabel(c.diffMin), c.arr.nm, "mint"));
+    d1.push(it(arr, "도착 (현지 시각)", c.arr.nm + " · " + diffPhrase(c.diffMin), c.arr.nm, "mint"));
     d1.push(it(arr + 20, "입국심사", "여권과 입국 신고서를 준비하세요", ""));
     var bag = arr + Math.max(30, Math.round(num(p.arriveBuffer) * 0.5));
     d1.push(it(bag, "수하물 찾기 · 세관", "내 항공편 번호를 전광판에서 확인", ""));
@@ -736,7 +740,7 @@
       d1.push(it(hmin, "숙소 체크인", p.hotel.name || "여권을 보여 주세요", p.hotel.name || "숙소", "mint"));
     }
     d1.push(it(Math.max(hmin + 90, 18 * 60), "숙소 근처 저녁", styleDinner(p.style), ""));
-    out.push({ no: 1, ymd: c.arrYmd, items: d1, note: "현지 시각 기준이에요. 비행시간 " + hmText(c.flight) + " · 시차 " + diffLabel(c.diffMin), indoor: indoor });
+    out.push({ no: 1, ymd: c.arrYmd, items: d1, note: "현지 시각 기준이에요. 비행시간 " + hmText(c.flight) + " · " + diffPhrase(c.diffMin), indoor: indoor });
 
     /* 중간 날 (관광하는 날) — 기내 1박이면 마지막 하루 전날 밤에 비행기를 탄다 */
     var prepDay = p.type === "redeye" ? c.days - 1 : c.days; // 체크아웃·출국 준비를 하는 날 번호
@@ -1290,7 +1294,7 @@
       '<div class="bko-card bko-itin" id="bkoItin">' +
       '<div class="bko-h"><b>✈️ 비행·시차 반영 일정</b><span class="bko-chip-time">' + esc(c.days + "일") + " · " + esc(totalLabel(s, r)) + "</span></div>" +
       '<p class="bko-sub">' + esc(c.dep.nm + " " + c.dep.code) + " → " + esc(c.arr.nm + " " + c.arr.code) +
-        " · 비행 약 " + esc(hmText(c.flight)) + " · 시차 " + esc(diffLabel(c.diffMin)) + "</p>" +
+        " · 비행 약 " + esc(hmText(c.flight)) + " · " + esc(diffPhrase(c.diffMin)) + "</p>" +
       (delay ? '<p class="bko-delay">⏱ 항공편 지연 ' + delay + "분을 반영했어요. <b>이미 확정된 예약은 그대로</b>이고, 아래 시간만 밀려요. 픽업 업체에도 직접 알려 주세요.</p>" : "") +
       '<div class="bko-daybar">' + built.days.map(function (d, i) {
         return '<button type="button" class="bko-daybtn' + (i === 0 ? " is-on" : "") + '" data-bko="dayjump" data-d="' + (i + 1) + '">' + (i + 1) + '일차</button>';
@@ -1646,7 +1650,7 @@
         ? '<div class="bko-fl"><div>👥 이 여행은 <b>모임방 시간 계획표</b>의 항공편·일정을 그대로 써요.</div><small>비행기 시각과 탑승구는 모임방 시간표와 항공사 앱에서 확인하세요.</small></div>'
         : '<div class="bko-fl"><div><span aria-hidden="true">✈️</span> ' + esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.nm) + " 출발 → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(c.arr.city) + " 도착</div>" +
           "<div>" + esc(dateKo(c.retLocalYmd)) + " " + esc(c.retHm) + " " + esc(c.arr.city) + " 출발 → " + esc(retLine) + "</div>" +
-          '<small>비행 약 ' + esc(hmText(c.flight)) + " · 시차 " + esc(diffLabel(c.diffMin)) + " · 현지 시각 기준</small></div>") +
+          '<small>비행 약 ' + esc(hmText(c.flight)) + " · " + esc(diffPhrase(c.diffMin)) + " · 현지 시각 기준</small></div>") +
 
       (s.fromRoom
         ? '<div class="bko-card"><p class="bko-sub" style="margin:0">👥 이 여행은 <b>모임방 시간 계획표</b>를 기준으로 움직여요. 비행·시차가 궁금하면 모임방 시간표를 먼저 보세요.</p></div>'
