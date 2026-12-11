@@ -323,6 +323,11 @@
     ["누르면 바로 확정되고 일차별 일정표가 펼쳐져요", "Tap and it's confirmed — the day-by-day plan opens right away", "押すとすぐ確定し、日ごとの予定表が開きます", "按一下就确定，按天行程表马上展开", "Nhấn là xác nhận ngay, lịch từng ngày mở ra", "Pulsa y queda confirmado: el plan por días se abre al momento"],
     ["확정 취소", "Undo confirmation", "確定を取り消す", "取消确定", "Hủy xác nhận", "Anular confirmación"],
     ["확정을 풀었어요. 예약을 다시 고를 수 있어요", "Confirmation cleared. You can change your bookings again", "確定を解除しました。予約を選び直せます", "已取消确定，可以重新选择预订", "Đã hủy xác nhận. Bạn có thể chọn lại đặt chỗ", "Confirmación anulada. Puedes cambiar tus reservas"],
+    /* ---------- 🎁 반값여행 · 지원 혜택 (접어 두는 카드) ---------- */
+    ["반값여행 · 지원 혜택 보기", "Half-price trips · support benefits", "半額旅行・支援特典を見る", "半价旅行·补贴优惠", "Xem ưu đãi du lịch nửa giá", "Ver ventajas de viaje a mitad de precio"],
+    ["이 지역에서 쓸 수 있는 혜택 {n}개 · 눌러서 보기", "{n} benefits you can use here · tap to open", "この地域で使える特典{n}件・タップで開く", "这里有{n}个可用优惠·点击查看", "{n} ưu đãi dùng được ở đây · nhấn để mở", "{n} ventajas disponibles aquí · toca para ver"],
+    ["여행과 가까운 것부터 모았어요 (2026년 12월 10일 확인)", "collected ones near this trip first (checked 10 Dec 2026)", "旅行に近いものから集めました（2026年12月10日確認）", "从离这里近的开始整理了（2026年12月10日确认）", "gom ưu đãi gần nơi này trước (kiểm tra 10/12/2026)", "reunidas primero las más cercanas (revisado 10 dic 2026)"],
+    ["전국에서 쓰는 것부터 모았어요 (2026년 12월 10일 확인)", "collected nationwide ones first (checked 10 Dec 2026)", "全国で使えるものから集めました（2026年12月10日確認）", "从全国通用的开始整理了（2026年12月10日确认）", "gom ưu đãi toàn quốc trước (kiểm tra 10/12/2026)", "reunidas primero las de todo el país (revisado 10 dic 2026)"],
     ["예약 체크를 풀어서 확정도 풀렸어요", "Booking unchecked, so the confirmation was cleared too", "予約のチェックを外したので確定も解除されました", "取消勾选后，确定也被解除了", "Đã bỏ đánh dấu nên xác nhận cũng bị hủy", "Desmarcaste una reserva y se quitó la confirmación"],
 
     /* ---------- 여행짜기 첫 화면 (3갈래 메뉴) ---------- */

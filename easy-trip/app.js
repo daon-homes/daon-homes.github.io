@@ -1990,7 +1990,9 @@
     return items;
   }
 
-  /* -------------------------------------------- 모임방 여행 불러오기 */
+  /* ---------------------------------------- 모임방 여행 불러오기
+     (새 여행 짜기 · 1단계에서는 보이지 않는다. 단체방은 첫 화면의
+      👥 단체 여행 모임방에서 고른다) */
   function roomChoices() {
     return window.BKROOM && window.BKROOM.rooms ? window.BKROOM.rooms() : [];
   }
@@ -2019,19 +2021,8 @@
       "</div>"
     );
   }
-  // 1단계 맨 위에 놓는 작은 칩 (누르면 방 목록이 펼쳐진다)
-  let wizRoomOpen = false;
   // 🧭 여행안내 도우미를 열기 전에 보던 화면 (← 돌아가기로 그리로 돌아간다)
   let goFromTab = "plan";
-  function roomChipHTML() {
-    const rows = roomPickRows();
-    if (!rows) return "";
-    return (
-      '<button class="room-chip" type="button" data-act="roomtoggle" aria-expanded="' + wizRoomOpen + '">' +
-      "👥 " + esc(TL("모임방 불러오기")) + ' <i aria-hidden="true">' + (wizRoomOpen ? "▴" : "▾") + "</i></button>" +
-      (wizRoomOpen ? '<div class="room-pick-list">' + rows + "</div>" : "")
-    );
-  }
 
   /* --------------------------------------------------------- 진행률 */
   // 국내 여행에서 예약할 것이 없는 카드는 감춘다
@@ -3113,7 +3104,8 @@
   function renderPlanRoom() {
     const box = $("#planRoom");
     if (!box) return;
-    box.innerHTML = savedChipHTML() + roomChipHTML();
+    // 새 여행 짜기 흐름에서는 단체방·다른 일정을 보이지 않는다 (📋 내 여행 칩만)
+    box.innerHTML = savedChipHTML();
   }
 
   /* ---------------------------------------- 내가 100% 끝낸 여행 기록
@@ -3592,16 +3584,6 @@
   function planHomeHTML() {
     const nSaved = savedList().length;
     const nRooms = roomChoices().length;
-    const cur =
-      S.generated && S.dest
-        ? '<button class="ph-cur" type="button" data-act="continueplan">' +
-          '<span class="ph-cur-ic" aria-hidden="true">🧳</span>' +
-          '<span class="ph-cur-tx"><small>' + esc(TL("짜 둔 여행 이어서 보기")) + "</small>" +
-          "<b>" + esc(myTripName()) + "</b>" +
-          "<em>" + esc([datePlanText(), periodLabel(S.nights), TL("{n}명", { n: paxCount() })].join(" · ")) + "</em></span>" +
-          (S.confirmed ? confirmBadgeHTML(true) : "") +
-          '<span class="ph-go" aria-hidden="true">›</span></button>'
-        : "";
     return (
       '<div class="ph-head">' +
       '<h2 class="ph-q">' + esc(TL("무엇을 할까요?")) + "</h2>" +
@@ -3622,8 +3604,7 @@
       '<span class="ph-tx"><b>' + esc(TL("단체 여행 모임방")) + "</b><small>" + esc(TL("일행과 일정·사진·대화 함께 보기")) + "</small></span>" +
       (nRooms ? '<span class="ph-n">' + esc(TL("{n}개", { n: nRooms })) + "</span>" : "") +
       '<span class="ph-go" aria-hidden="true">›</span></button>' +
-      "</div>" +
-      cur
+      "</div>"
     );
   }
   function renderPlanHome() {
@@ -3635,39 +3616,8 @@
       box.dataset.sig = html;
     }
   }
-  // 3단계: 만들어 둔(참여 중인) 모임방을 바로 띄워서 한 번에 들어가게 한다
-  function wzRoomRowsHTML() {
-    const list = roomChoices()
-      .slice()
-      .sort(function (a, b) {
-        if (!!b.current !== !!a.current) return b.current ? 1 : -1;
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
-    return list
-      .map(function (r) {
-        const when = r.dest
-          ? TL(r.dest) + " · " + (r.nights > 0 ? TL("{n}박 {m}일", { n: r.nights, m: r.nights + 1 }) : TL("당일치기")) + " · " + TL("{n}명", { n: r.pax })
-          : TL("여행지를 아직 안 정했어요");
-        return (
-          '<button class="wz-room-pick' + (r.current ? " is-on" : "") + '" type="button" data-act="wzroom" data-code="' + esc(r.code) + '">' +
-          '<b><span aria-hidden="true">👥</span> ' + esc(r.name) + (r.current ? ' <em class="wz-room-cur">' + esc(TL("지금 이 방")) + "</em>" : "") + "</b>" +
-          "<small>" + esc(when) + "</small></button>"
-        );
-      })
-      .join("");
-  }
-  function renderWzRooms() {
-    const box = $("#wzRooms");
-    if (!box) return;
-    const rows = wzRoomRowsHTML();
-    box.innerHTML =
-      '<p class="wz-rooms-t"><span aria-hidden="true">👥</span> ' + esc(TL("내 모임방 바로 가기")) + "</p>" +
-      (rows || '<p class="wz-room-empty">' + esc(TL("참여 중인 모임방이 아직 없어요")) + "</p>") +
-      '<button class="wz-room-new' + (rows ? " is-mini" : "") + '" type="button" data-act="wznewroom">' +
-      '<span aria-hidden="true">＋</span> ' + esc(TL("새 모임방 만들기")) + "</button>";
-  }
+  // 3단계는 방금 짠 내 여행 요약과 다음 할 일 버튼만 보여 준다 (단체방 목록은 보이지 않는다)
   function renderWzDone() {
-    renderWzRooms();
     renderPlanHome(); // 첫 화면의 '단체 여행 모임방' 방 개수도 함께 맞춘다
     const sum = $("#wzDoneSum");
     // 모임방 일정은 예약하기에 뜨지 않으므로 3단계에서도 예약 버튼을 감춘다
@@ -5145,6 +5095,9 @@
     );
   }
 
+  /* ------------------------- 🎁 반값여행 · 지원 혜택 (전에는 다 펼쳐 두었지만
+     예약하기 화면이 복잡해 보여, 이제는 버튼을 눌렀을 때만 펼친다) */
+  let benOpen = false;
   function renderBenefits(t) {
     if (t.region !== "domestic") return "";
     const area = areaOfDest();
@@ -5154,15 +5107,27 @@
     }).sort(function (x, y) {
       return (y.match ? 1 : 0) - (x.match ? 1 : 0) || x.i - y.i;
     });
+    const open = !!benOpen;
     return (
-      '<div class="card ben-card">' +
-      '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🎁 반값여행 · 외지인 관광 지원 혜택</h2>' +
-      "<p>" + (area ? esc(area) + " 여행과 가까운 것부터" : "전국에서 쓰는 것부터") + " 모았어요 (2026년 12월 10일 확인)</p></div></div>" +
-      '<div class="ben-list">' + list.map(function (x) { return benCard(x.b, x.match); }).join("") + "</div>" +
-      (S.dest === "제주도"
-        ? '<p class="ben-warn">제주는 반값여행·관광주민증 대상 지역이 아니에요. 대신 숙박 할인권과 항공권 특가를 확인해 보세요.</p>'
+      '<div class="card ben-card' + (open ? " is-open" : "") + '">' +
+      '<button class="ben-toggle" type="button" data-act="bentoggle" aria-expanded="' + open + '">' +
+      '<span aria-hidden="true">🎁</span> ' + esc(TL("반값여행 · 지원 혜택 보기")) +
+      ' <i aria-hidden="true">' + (open ? "▴" : "▾") + "</i></button>" +
+      '<p class="ben-sub">' +
+      esc(
+        open
+          ? (area ? area + " " + TL("여행과 가까운 것부터 모았어요 (2026년 12월 10일 확인)") : TL("전국에서 쓰는 것부터 모았어요 (2026년 12월 10일 확인)"))
+          : TL("이 지역에서 쓸 수 있는 혜택 {n}개 · 눌러서 보기", { n: list.length })
+      ) +
+      "</p>" +
+      (open
+        ? '<div class="ben-list">' + list.map(function (x) { return benCard(x.b, x.match); }).join("") + "</div>" +
+          (S.dest === "제주도"
+            ? '<p class="ben-warn">제주는 반값여행·관광주민증 대상 지역이 아니에요. 대신 숙박 할인권과 항공권 특가를 확인해 보세요.</p>'
+            : "") +
+          '<p class="ben-note">혜택은 예산이 떨어지면 일찍 끝나요. 신청 전에 꼭 공식 페이지에서 조건과 기간을 다시 확인하세요.</p>'
         : "") +
-      '<p class="ben-note">혜택은 예산이 떨어지면 일찍 끝나요. 신청 전에 꼭 공식 페이지에서 조건과 기간을 다시 확인하세요.</p></div>'
+      "</div>"
     );
   }
 
@@ -5198,11 +5163,6 @@
     }
     if (act === "homerooms") {
       goTab("room", { smooth: true });
-      return;
-    }
-    if (act === "continueplan") {
-      goTab("plan", { smooth: true, noHistory: true });
-      setWz(S.generated && S.dest ? 3 : 1);
       return;
     }
     if (act === "guideopen") {
@@ -5253,30 +5213,9 @@
       setWz(Math.max(1, wzNow() - 1));
       return;
     }
-    if (act === "roomtoggle") {
-      wizRoomOpen = !wizRoomOpen;
-      renderPlanRoom();
-      if (window.BKI18N) window.BKI18N.apply(document);
-      return;
-    }
     if (act === "invite") {
       goTab("room", { smooth: true });
       toast(TL("모임방에서 초대 링크를 복사해 일행에게 보내세요 💌"));
-      return;
-    }
-    if (act === "wzroom") {
-      // 만들어 둔 모임방을 누르면 그 방으로 바로 들어간다 (모임방 탭)
-      const code = el.dataset.code || "";
-      const b = window.BKROOM;
-      if (b && b.enter && b.enter(code)) return;
-      goTab("room", { smooth: true });
-      return;
-    }
-    if (act === "wznewroom") {
-      // 새 모임방 만들기 — 방 목록은 그대로 두고 만들기 화면을 연다
-      const b = window.BKROOM;
-      if (b && b.newRoom) return b.newRoom();
-      goTab("room", { smooth: true });
       return;
     }
     if (act === "newpersonal") {
@@ -5475,12 +5414,17 @@
       goTab("pack", { smooth: true });
       return;
     }
+    if (act === "bentoggle") {
+      benOpen = !benOpen;
+      renderBook();
+      if (window.BKI18N) window.BKI18N.apply(document);
+      return;
+    }
     if (act === "roomload") {
       const b = window.BKROOM;
       if (!b || !b.loadRoom) return;
       if (!b.loadRoom(el.dataset.code)) {
         // 여행지가 아직 없는 방이어도 그 방은 열린 상태 — 고른 모임방 화면으로 바로 보낸다
-        wizRoomOpen = false;
         renderPlanRoom();
         renderWz();
         goTab("room", { smooth: true });
@@ -5488,7 +5432,6 @@
         return;
       }
       // 방의 여행 계획·일정·체크를 그대로 가져오고, 고른 모임방을 연 채로 모임방 탭을 바로 연다
-      wizRoomOpen = false;
       renderPlanRoom();
       renderWz();
       goTab("room", { smooth: true });
