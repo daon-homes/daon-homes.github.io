@@ -7572,15 +7572,21 @@
   function dayAnchorLL(days, i) {
     const d = (days || [])[i];
     if (!d) return null;
+    /* 그날 다니는 곳들의 가운데 — 공항·터미널·반납 줄은 빼고 센다 */
     const pts = (d.items || [])
       .filter(function (x) {
-        return x && x.at;
+        const h = String((x && x.h) || "");
+        return x && x.at && !/공항|터미널|역$|반납|출발|도착|집으로/.test(h);
       })
       .map(function (x) {
         return courseLL(x.at);
       })
-      .filter(Boolean);
-    return pts.length ? pts[pts.length - 1] : null;
+      .filter(Boolean)
+      .slice(0, 4);
+    if (!pts.length) return null;
+    const la = pts.reduce(function (a, p) { return a + p[0]; }, 0) / pts.length;
+    const ln = pts.reduce(function (a, p) { return a + p[1]; }, 0) / pts.length;
+    return [la, ln];
   }
   function mealCands(t, dayNo, kind, anchor) {
     const foods = mealFoods(t);
