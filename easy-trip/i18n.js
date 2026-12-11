@@ -192,6 +192,7 @@
 
     /* ---------- 여행중 ---------- */
     ["우리 방 일정", "Our group plan", "みんなの予定", "群聊房行程", "Lịch phòng nhóm", "Plan del grupo"],
+    ["👥 우리 방", "👥 Our room", "👥 みんなの部屋", "👥 群聊房", "👥 Phòng nhóm", "👥 Sala del grupo"],
     ["모임방에서 정한 일정이에요", "This is the plan from your group room", "グループで決めた予定です", "这是群聊房定好的行程", "Lịch do phòng nhóm đặt ra", "Este es el plan de tu sala de grupo"],
     ["긴급 연락", "Emergency contacts", "緊急連絡先", "紧急联系", "Liên hệ khẩn cấp", "Contactos de emergencia"],
     ["급할 때 이 번호를 누르면 바로 걸려요", "In an emergency, tap a number to call.", "緊急時は番号をタップで発信。", "紧急时点号码即可拨打。", "Khẩn cấp thì chạm số để gọi.", "En una urgencia, toca un número para llamar."],
