@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VER = "94";
+  var VER = "95";
   var KEY = "bkOv.v1";
   var FXKEY = "bkOv.fx.v1";
   var WXKEY = "bkOv.wx.v1";
@@ -1293,6 +1293,7 @@
     return (
       '<div class="bko-card bko-itin" id="bkoItin">' +
       '<div class="bko-h"><b>✈️ 비행·시차 반영 일정</b><span class="bko-chip-time">' + esc(c.days + "일") + " · " + esc(totalLabel(s, r)) + "</span></div>" +
+      mapBtn() +
       '<p class="bko-sub">' + esc(c.dep.nm + " " + c.dep.code) + " → " + esc(c.arr.nm + " " + c.arr.code) +
         " · 비행 약 " + esc(hmText(c.flight)) + " · " + esc(diffPhrase(c.diffMin)) + "</p>" +
       (delay ? '<p class="bko-delay">⏱ 항공편 지연 ' + delay + "분을 반영했어요. <b>이미 확정된 예약은 그대로</b>이고, 아래 시간만 밀려요. 픽업 업체에도 직접 알려 주세요.</p>" : "") +
@@ -1310,6 +1311,7 @@
               '<span class="bko-time">' + esc(x.t) + "</span>" +
               '<span class="bko-tx"><b>' + esc(x.title) + "</b>" + (x.note ? "<small>" + esc(x.note) + "</small>" : "") +
               (x.map ? '<a class="bko-map" href="' + esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(x.map)) + '" target="_blank" rel="noopener noreferrer">지도</a>' : "") +
+              (spotBtn(x.at || x.map || "", x.title) || "") +
               "</span></li>";
           }).join("") + "</ul>" +
           (d.isArrival ? "" : '<p class="bko-rain">☔ 비가 오면: ' + esc((d.indoor || []).slice(0, 2).join(" · ")) + "</p>") +
@@ -1683,6 +1685,850 @@
       '<p class="bko-fine">번역은 미리 적어 둔 문장이에요. 숙소 주소는 예약 원문을 그대로 붙여 넣어 보여 주세요.</p></div>';
   }
 
+  /* ==========================================================================
+     v95 · 해외여행 전용 3가지
+       ① ✈️🏨 이동·숙소 최저가 비교(날짜·인원 자동) — 3단계 예약·확정 맨 위
+       ② ℹ️ 장소·할인 — 일정 줄에서 관광지 설명 + 할인 티켓 비교
+       ③ 🗺️ 일정 지도·사진 — 시간순 번호 핀·동선 + 실제 사진
+     확인일 2026-12-11 · 링크는 실제 사이트에서 열리는 형식만 쓴다.
+     국내여행(region !== "overseas") 화면은 이 코드를 타지 않는다.
+     ========================================================================== */
+
+  /* 여행지 → 영문명 · 아고다 도시 주소 · 나라코드 (아고다 주소는 2026-12-11 확인) */
+  var CITYEN = {
+    "도쿄": ["Tokyo", "city/tokyo-jp", "jp"],
+    "오사카": ["Osaka", "city/osaka-jp", "jp"],
+    "후쿠오카": ["Fukuoka", "city/fukuoka-jp", "jp"],
+    "삿포로": ["Sapporo", "city/sapporo-jp", "jp"],
+    "오키나와": ["Okinawa", "region/okinawa-prefecture-jp", "jp"],
+    "나하": ["Naha", "city/naha-jp", "jp"],
+    "나고야": ["Nagoya", "", "jp"],
+    "다낭": ["Da Nang", "city/da-nang-vn", "vn"],
+    "나트랑": ["Nha Trang", "city/nha-trang-vn", "vn"],
+    "하노이": ["Hanoi", "city/hanoi-vn", "vn"],
+    "호치민": ["Ho Chi Minh City", "city/ho-chi-minh-city-vn", "vn"],
+    "푸꾸옥": ["Phu Quoc", "", "vn"],
+    "호이안": ["Hoi An", "", "vn"],
+    "방콕": ["Bangkok", "city/bangkok-th", "th"],
+    "푸켓": ["Phuket", "city/phuket-th", "th"],
+    "치앙마이": ["Chiang Mai", "city/chiang-mai-th", "th"],
+    "싱가포르": ["Singapore", "city/singapore-sg", "sg"],
+    "발리": ["Bali", "city/bali-id", "id"],
+    "쿠알라룸푸르": ["Kuala Lumpur", "city/kuala-lumpur-my", "my"],
+    "코타키나발루": ["Kota Kinabalu", "", "my"],
+    "타이베이": ["Taipei", "city/taipei-tw", "tw"],
+    "가오슝": ["Kaohsiung", "", "tw"],
+    "홍콩": ["Hong Kong", "city/hong-kong-hk", "hk"],
+    "마카오": ["Macau", "city/macau-mo", "mo"],
+    "세부": ["Cebu", "city/cebu-ph", "ph"],
+    "보라카이": ["Boracay", "", "ph"],
+    "마닐라": ["Manila", "city/manila-ph", "ph"],
+    "보홀": ["Bohol", "", "ph"],
+    "파리": ["Paris", "city/paris-fr", "fr"],
+    "로마": ["Rome", "city/rome-it", "it"],
+    "런던": ["London", "city/london-gb", "gb"],
+    "바르셀로나": ["Barcelona", "city/barcelona-es", "es"],
+    "프라하": ["Prague", "city/prague-cz", "cz"],
+    "이스탄불": ["Istanbul", "city/istanbul-tr", "tr"],
+    "두바이": ["Dubai", "city/dubai-ae", "ae"],
+    "하와이": ["Honolulu", "", "us"],
+    "호놀룰루": ["Honolulu", "", "us"],
+    "뉴욕": ["New York", "region/new-york-state-us", "us"],
+    "괌": ["Guam", "city/guam-gu", "gu"],
+    "사이판": ["Saipan", "", "mp"],
+    "시드니": ["Sydney", "city/sydney-au", "au"],
+    "밴쿠버": ["Vancouver", "", "ca"],
+  };
+  function cityMeta(dest) {
+    var d = String(dest || "");
+    var hit = CITYEN[d] || null;
+    if (!hit) {
+      Object.keys(CITYEN).forEach(function (k) {
+        if (hit) return;
+        if (d && (d.indexOf(k) >= 0 || k.indexOf(d) >= 0)) hit = CITYEN[k];
+      });
+    }
+    if (hit) return { en: hit[0], agoda: hit[1], cc: hit[2] };
+    var ap = AP[defaultArrAirport(d)] || null;
+    return { en: d, agoda: "", cc: ap ? String(ap.cc || "").toLowerCase() : "" };
+  }
+  /* 인원 — 성인 값이 비어 있으면 여행 인원(s.pax) → 그래도 없으면 2명 */
+  function adultsOf(s, p) {
+    var a = num(p && p.adults);
+    var app = 0;
+    try { if (window.BKTRIP && window.BKTRIP.pax) app = num(window.BKTRIP.pax()); } catch (e) {}
+    if (!app) app = num(s && s.pax) || 2;
+    if (!a || a === 1) a = app; // 저장값이 기본값(1)이면 앱이 보여 주는 여행 인원을 쓴다
+    return Math.max(1, a || 2);
+  }
+  function ymd6(ymd) { return String(ymd || "").replace(/-/g, "").slice(2); }
+  function ymdD(ymd) { return String(ymd || "").replace(/-/g, ""); }
+
+  /* ✈️ 항공권 — 스카이스캐너 · 네이버 항공권 · 구글 항공권 */
+  function flightURLs(c, p) {
+    var a = Math.max(1, num(p.adults, 1)), ch = num(p.children), inf = num(p.infants);
+    var dep = c.dep.code, arr = c.arr.code;
+    return {
+      skyscanner: "https://www.skyscanner.co.kr/transport/flights/" + dep.toLowerCase() + "/" + arr.toLowerCase() +
+        "/" + ymd6(c.start) + "/" + ymd6(c.retLocalYmd) + "/?adults=" + a + "&cabinclass=economy",
+      naver: "https://flight.naver.com/flights/international/" + dep + "-" + arr + "-" + ymdD(c.start) +
+        "/" + arr + "-" + dep + "-" + ymdD(c.retLocalYmd) +
+        "?adult=" + a + "&child=" + ch + "&infant=" + inf + "&fareType=Y",
+      google: "https://www.google.com/travel/flights?hl=ko&curr=KRW&q=" + encodeURIComponent(
+        "Flights from " + dep + " to " + arr + " on " + c.start + " through " + c.retLocalYmd),
+    };
+  }
+  /* 🏨 숙소 — 아고다 · 부킹닷컴 · 트립닷컴 · 에어비앤비 (체크인/아웃은 숙소 N박 기준) */
+  function hotelURLs(meta, ci, co, nights, p) {
+    var a = Math.max(1, num(p.adults, 1)), ch = num(p.children);
+    var en = encodeURIComponent(meta.en);
+    return {
+      agoda: meta.agoda
+        ? "https://www.agoda.com/ko-kr/" + meta.agoda + ".html?checkIn=" + ci + "&los=" + Math.max(1, nights) + "&adults=" + a + "&rooms=1"
+        : "https://www.agoda.com/ko-kr/",
+      booking: "https://www.booking.com/searchresults.ko.html?ss=" + en + "&checkin=" + ci + "&checkout=" + co +
+        "&group_adults=" + a + "&no_rooms=1&group_children=" + ch + "&selected_currency=KRW",
+      trip: "https://kr.trip.com/hotels/list?checkin=" + ci + "&checkout=" + co +
+        "&adult=" + a + "&children=" + ch,
+      airbnb: "https://www.airbnb.co.kr/s/" + encodeURIComponent(String(meta.en).replace(/\s+/g, "-")) +
+        "/homes?checkin=" + ci + "&checkout=" + co + "&adults=" + a + (ch ? "&children=" + ch : "") + "&currency=KRW",
+    };
+  }
+  /* 🚕 현지 이동·공항 픽업·패스 — 클룩 · 마이리얼트립 · KKday */
+  function moveURLs(dest, c) {
+    var q = String(dest || "") + " 공항 픽업";
+    return {
+      klook: gu("https://www.klook.com/ko/search/result/?query=", q),
+      mrt: gu("https://www.myrealtrip.com/search?q=", q),
+      kkday: "https://www.kkday.com/ko/product/productlist/" + encodeURIComponent(q),
+    };
+  }
+
+  /* 3단계 예약·확정 맨 위 — 날짜·인원이 미리 채워진 원클릭 비교 버튼 */
+  function dealHTML(s, r) {
+    var p = r.p;
+    var c = computeTrip(s, r);
+    var meta = cityMeta(s.dest);
+    var nights = Math.max(1, num(s.nights, 1));
+    var ci = c.hotelYmd || c.start;
+    var co = c.retLocalYmd;
+    if (diffDays(ci, co) < 1) co = addDaysStr(ci, nights);
+    var pp = { adults: adultsOf(s, p), children: num(p.children), infants: num(p.infants) };
+    var fl = flightURLs(c, pp);
+    var ho = hotelURLs(meta, ci, co, diffDays(ci, co) || nights, pp);
+    var mv = moveURLs(s.dest, c);
+    var pax = pp.adults + pp.children;
+    function btn(href, nm, sub) {
+      return '<a class="bko-deal-btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(nm) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</a>";
+    }
+    return '<div class="bko-card bko-deal" id="bkoDeal">' +
+      '<div class="bko-h"><b>✈️🏨 이동·숙소 최저가 비교</b><span class="bko-chip-time">날짜·인원 자동</span></div>' +
+      '<p class="bko-sub">' + esc(dateKo(c.start)) + " ~ " + esc(mdKo(co)) + " · " + esc(c.days + "일") +
+        " · 어른 " + esc(pp.adults) + (pp.children ? "·어린이 " + esc(pp.children) : "") +
+        " · " + esc(c.dep.code + " → " + c.arr.code) + "<br>예약 사이트를 누르면 이 여행 조건이 들어간 검색 화면이 열려요.</p>" +
+
+      '<p class="bko-lbl">✈️ 항공권 <span class="bko-opt">' + esc(mdKo(c.start) + " ~ " + mdKo(c.retLocalYmd) + " · " + pax + "명") + "</span></p>" +
+      '<div class="bko-deal-row">' +
+        btn(fl.skyscanner, "스카이스캐너", "최저가 비교") +
+        btn(fl.naver, "네이버 항공권", "국내 결제") +
+        btn(fl.google, "구글 항공권", "가격 추이") +
+      "</div>" +
+
+      '<p class="bko-lbl">🏨 숙소 <span class="bko-opt">체크인 ' + esc(mdKo(ci)) + ' · 체크아웃 ' + esc(mdKo(co)) + ' (' +
+        esc(diffDays(ci, co) || nights) + "박)" + "</span></p>" +
+      '<div class="bko-deal-row four">' +
+        btn(ho.agoda, "아고다", "동남아 강세") +
+        btn(ho.booking, "부킹닷컴", "무료 취소") +
+        btn(ho.trip, "트립닷컴", "항공+숙소") +
+        btn(ho.airbnb, "에어비앤비", "집·방") +
+      "</div>" +
+
+      '<p class="bko-lbl">🚕 현지 이동·공항 픽업</p>' +
+      '<div class="bko-deal-row">' +
+        btn(mv.klook, "클룩", "픽업·패스") +
+        btn(mv.mrt, "마이리얼트립", "한국어") +
+        btn(mv.kkday, "KKday", "픽업·투어") +
+      "</div>" +
+
+      '<p class="bko-fine">버튼은 그 사이트의 검색 화면을 여는 링크예요. 앱이 실시간 최저가를 직접 불러오지는 않아요(제휴 API 없음). ' +
+        "사이트마다 도시·날짜를 한 번 더 확인해야 할 수 있어요. 예약을 마치면 아래 <b>🎫 예약 관리</b>에 상태를 적어 두세요 — 사이트를 열기만 해서는 예약으로 잡히지 않아요.</p>" +
+      "</div>";
+  }
+
+  /* ==========================================================================
+     ② ℹ️ 장소·할인 — 인기 관광지 설명 + 할인 티켓 비교
+     n: 한국어 이름 · a: 별칭(현지어·영어) · t: 한 줄 설명 · h: 추천 시간
+     f: 무료/유료 · tip: 절약 팁 · ll: [위도, 경도] (지도에 바로 찍기)
+     확인일 2026-12-11 · 값은 바뀔 수 있어 '무료/유료'와 방법만 적는다.
+     ========================================================================== */
+  var SPOTS = {
+    "도쿄": [
+      { n: "센소지", a: ["Senso-ji", "浅草寺", "아사쿠사", "Asakusa"], t: "도쿄에서 가장 오래된 절(628년). 가미나리몬 큰 등과 나카미세 상점가가 이어져요.", h: "아침 7~9시 (사람 적음)", f: "무료", tip: "경내는 무료예요. 오미쿠지·부적만 유료(동전 준비). 나카미세 상점가는 10시 넘으면 매우 붐벼요.", ll: [35.7148, 139.7967] },
+      { n: "도쿄 스카이트리", a: ["Tokyo Skytree", "東京スカイツリー", "스카이트리"], t: "높이 634m 전망 타워. 350m 전망대와 450m 회랑에서 도쿄가 한눈에 보여요.", h: "해질 무렵 (낮·밤 경치 둘 다)", f: "유료", tip: "전망대는 시간 지정 사전권이 줄이 짧아요. 클룩·마이리얼트립 사전권이 현장보다 싼 경우가 많아요.", ll: [35.7101, 139.8107] },
+      { n: "시부야 스크램블 교차로", a: ["渋谷スクランブル交差点", "Shibuya Crossing", "시부야"], t: "한 번에 수천 명이 건너는 세계에서 가장 붐비는 횡단보도. 전망대에서 내려다보면 장관이에요.", h: "저녁 6~9시 (네온 불빛)", f: "무료", tip: "거리는 무료예요. 시부야 스카이 전망대는 유료라 사전권이 싸요.", ll: [35.6595, 139.7005] },
+      { n: "우에노 공원", a: ["上野公園", "Ueno Park"], t: "박물관·미술관·동물원이 모여 있는 큰 공원. 벚꽃철에는 도쿄에서 제일 붐벼요.", h: "오전 9~11시", f: "무료", tip: "공원은 무료, 국립박물관·동물원은 유료예요. 박물관은 예약 없이 현장 발권돼요.", ll: [35.7148, 139.7736] },
+      { n: "도쿄타워", a: ["東京タワー", "Tokyo Tower"], t: "빨간 철탑 전망대. 도쿄의 옛 랜드마크예요.", h: "해질녘", f: "유료", tip: "전망대는 유료. 아래 공원·주변 산책로에서 보는 것만으로도 충분해요.", ll: [35.6586, 139.7454] },
+      { n: "도쿄 디즈니랜드", a: ["東京ディズニーランド", "Tokyo Disneyland", "디즈니랜드", "디즈니"], t: "하루를 꽉 채우는 테마파크. 마이하마역에서 디즈니 리조트 라인으로 이동해요.", h: "개장 직후 입장", f: "유료", tip: "1일권은 날짜 지정 사전권이 현장보다 싸고, 인기 어트랙션 대기시간 앱(도쿄디즈니리조트)을 꼭 켜 두세요.", ll: [35.6329, 139.8804] },
+      { n: "아키하바라", a: ["秋葉原", "Akihabara"], t: "전자제품·애니메이션 거리. 면세 상점이 많아요.", h: "오후", f: "무료", tip: "구경은 무료. 면세는 여권 필요하고, 상점마다 면세 기준이 달라요.", ll: [35.6984, 139.7731] },
+    ],
+    "오사카": [
+      { n: "오사카성", a: ["大阪城", "Osaka Castle"], t: "도요토미 히데요시가 지은 성. 천수각 전망과 공원 산책이 좋아요.", h: "아침 9~10시", f: "무료(공원)·유료(천수각)", tip: "공원은 무료, 천수각만 유료예요. 현장 발권 가능하지만 오전이 줄이 짧아요.", ll: [34.6873, 135.5262] },
+      { n: "도톤보리", a: ["道頓堀", "Dotonbori", "글리코"], t: "글리코 간판으로 유명한 맛집·야경 거리. 강변 산책로가 이어져요.", h: "저녁 7시 이후", f: "무료", tip: "거리 구경은 무료. 유명 맛집은 줄이 길어 오픈런(개장 직전 도착)이 유리해요.", ll: [34.6687, 135.5013] },
+      { n: "유니버설 스튜디오 재팬", a: ["USJ", "Universal Studios Japan", "유니버설"], t: "해리포터·마리오 테마존이 있는 대형 테마파크.", h: "개장 직후", f: "유료", tip: "1일권은 날짜 지정 사전권이 현장보다 싸요. 익스프레스 패스는 일찍 매진돼요.", ll: [34.6654, 135.4323] },
+      { n: "쿠로몬 시장", a: ["黒門市場", "Kuromon Market", "구로몬"], t: "먹거리 시장. 해산물·과일·와규 꼬치가 줄지어 있어요.", h: "오전 10~12시", f: "무료(구경)", tip: "구경은 무료. 오후엔 붐비고 값도 올라가니 오전에 가세요.", ll: [34.6650, 135.5062] },
+      { n: "가이유칸 수족관", a: ["海遊館", "Kaiyukan", "오사카 수족관"], t: "고래상어가 헤엄치는 대형 수족관. 하루 반나절이면 충분해요.", h: "오전 개장 직후", f: "유료", tip: "날짜 지정 입장권이 입장이 빨라요. 클룩 사전권이 현장보다 저렴한 편이에요.", ll: [34.6545, 135.4289] },
+      { n: "신사이바시", a: ["心斎橋", "Shinsaibashi"], t: "오사카 대표 쇼핑 거리. 약국·의류·잡화가 끝없이 이어져요.", h: "오후", f: "무료", tip: "구경은 무료. 면세는 여권이 필요하고 매장별 기준이 달라요.", ll: [34.6738, 135.5012] },
+    ],
+    "다낭": [
+      { n: "바나힐", a: ["Bà Nà Hills", "Ba Na Hills", "바나힐스", "골든브릿지", "Golden Bridge"], t: "산 위 테마파크. 케이블카를 타고 올라가 손모양 골든브릿지를 걸어요.", h: "오전 8~9시 입장", f: "유료", tip: "오후엔 케이블카 줄이 길어요. 입장+셔틀+식사 패키지가 클룩·마이리얼트립에 많아요.", ll: [15.9977, 107.9889] },
+      { n: "미케비치", a: ["Bãi biển Mỹ Khê", "My Khe Beach", "미케 비치", "미케"], t: "다낭 시내에서 가장 가까운 긴 백사장. 아침 산책과 일몰이 좋아요.", h: "오전 6~8시 · 해질녘", f: "무료", tip: "바다는 무료. 파라솔·선베드는 유료라 값과 시간을 먼저 확인하고 흥정하세요.", ll: [16.0546, 108.2470] },
+      { n: "한시장", a: ["Chợ Hàn", "Han Market", "한 시장"], t: "다낭 대표 재래시장. 커피·견과류·기념품·과일이 모여 있어요.", h: "오전 8~10시", f: "무료(구경)", tip: "구경은 무료. 값 흥정은 기본이고, 견과류·커피는 마트와 값을 비교해 보세요.", ll: [16.0678, 108.2215] },
+      { n: "용다리", a: ["Cầu Rồng", "Dragon Bridge", "금손다리", "드래곤브릿지"], t: "용 모양 다리. 주말 밤에는 불과 물을 뿜는 쇼를 해요.", h: "토·일 밤 9시", f: "무료", tip: "불꽃·물쇼는 무료예요. 사람이 몰리니 강 건너편에서 보는 게 편해요.", ll: [16.0614, 108.2270] },
+      { n: "오행산", a: ["Ngũ Hành Sơn", "Marble Mountains", "마블마운틴"], t: "대리석 산 다섯 봉우리. 동굴 사원과 전망대가 있어요.", h: "오전 7~9시", f: "유료", tip: "엘리베이터는 입장료와 별도예요. 오전이 덜 덥고 사진도 잘 나와요.", ll: [16.0039, 108.2630] },
+      { n: "호이안 올드타운", a: ["Hội An", "Hoi An Ancient Town", "호이안"], t: "등불 켜지는 옛 마을. 다낭에서 차로 1시간 거리예요.", h: "해질 무렵부터 밤", f: "유료(구시가 입장권)", tip: "구시가 입장권에 다리·회관 관람이 포함돼요. 강변 야경은 무료 구역에서도 볼 수 있어요.", ll: [15.8801, 108.3380] },
+      { n: "다낭 대성당", a: ["Danang Cathedral", "핑크성당", "Nhà thờ Con Gà"], t: "분홍색 성당. 다낭 사진 명소로 유명해요.", h: "오전", f: "무료", tip: "미사 시간에는 관광을 잠시 멈춰 주세요. 밖에서 사진만 찍어도 충분해요.", ll: [16.0668, 108.2234] },
+      { n: "참 조각 박물관", a: ["Museum of Cham Sculpture", "Bảo tàng Chăm"], t: "참파 왕국의 조각 유물을 모은 박물관. 실내라 비 오는 날 좋아요.", h: "오전", f: "유료", tip: "오디오 가이드 없이도 1시간이면 충분해요. 근처 한시장과 같이 보기 좋아요.", ll: [16.0600, 108.2230] },
+    ],
+    "방콕": [
+      { n: "왓포", a: ["วัดโพธิ์", "Wat Pho", "와불사"], t: "길이 46m 와불상이 누워 있는 사원. 방콕에서 가장 오래된 사찰이에요.", h: "오전 8~10시", f: "유료", tip: "어깨·무릎을 가리는 복장이 필요해요. 사원 안 마사지 학교는 입장료와 별도예요.", ll: [13.7465, 100.4927] },
+      { n: "왓아룬", a: ["วัดอรุณ", "Wat Arun", "새벽사원"], t: "짜오프라야강 건너편 탑. 해질 때 실루엣이 가장 예뻐요.", h: "해질녘", f: "유료", tip: "강 건너에서 보면 무료예요. 배 삯만 내고 건너가 구경하는 방법이 가성비 좋아요.", ll: [13.7437, 100.4889] },
+      { n: "왕궁", a: ["Grand Palace", "พระบรมมหาราชวัง", "에메랄드사원"], t: "타이 왕실 궁전. 안에 에메랄드 사원이 있어요.", h: "개장 직후 8:30", f: "유료", tip: "복장 규정이 엄격해 반바지·민소매는 못 들어가요. 현장 줄이 길어 개장 직후가 좋아요.", ll: [13.7500, 100.4914] },
+      { n: "카오산로드", a: ["ถนนข้าวสาร", "Khao San Road"], t: "배낭여행자 거리. 밤이면 노점·바·음악이 가득해요.", h: "밤 8시 이후", f: "무료", tip: "거리는 무료. 노점 값은 흥정 없이 정찰제인 곳이 많아요.", ll: [13.7590, 100.4975] },
+      { n: "짜뚜짝 시장", a: ["ตลาดจตุจักร", "Chatuchak", "주말시장"], t: "주말에만 열리는 초대형 시장. 옷·잡화·먹거리·식물까지 다 있어요.", h: "토·일 오전 9~11시", f: "무료(구경)", tip: "주말에만 열어요. 더울 땐 오전에 돌고 오후엔 실내(쇼핑몰)로 피하세요.", ll: [13.7990, 100.5500] },
+      { n: "아이콘시암", a: ["ไอคอนสยาม", "ICONSIAM"], t: "강변 대형 쇼핑몰. 1층 '소이쌈'은 실내 야시장이에요.", h: "오후~저녁", f: "무료", tip: "입장 무료. 무료 셔틀보트를 타고 가면 교통비를 아낄 수 있어요.", ll: [13.7263, 100.5105] },
+      { n: "시리낫 열차시장", a: ["ตลาดรถไฟศรีนครินทร์", "Talad Rot Fai", "철도시장"], t: "철길 옆 야시장. 옛 기차·자동차가 카페로 바뀌었어요.", h: "저녁 6시 이후", f: "무료", tip: "입장 무료. 공항 근처(수완나품)라 마지막 날 저녁에 들르기 좋아요.", ll: [13.7150, 100.7490] },
+      { n: "아시아티크", a: ["Asiatique", "เอเชียทีค"], t: "강변 야시장·관람차. 저녁 산책 코스로 좋아요.", h: "저녁", f: "무료", tip: "입장 무료, 무료 셔틀보트 운행. 관람차는 유료예요.", ll: [13.7040, 100.5100] },
+    ],
+    "오키나와": [
+      { n: "츄라우미 수족관", a: ["美ら海水族館", "Churaumi", "추라우미"], t: "고래상어가 헤엄치는 대수조가 있는 수족관. 하루를 잡아두면 좋아요.", h: "개장 직후 8:30", f: "유료", tip: "입장권은 편의점·클룩 사전권이 현장보다 싸요. 오전에 큰 수조를 먼저 보세요.", ll: [26.6942, 127.8779] },
+      { n: "슈리성", a: ["首里城", "Shurijo"], t: "류큐 왕국의 성. 붉은 궁전과 성벽이 볼만해요.", h: "오전 9~11시", f: "유료", tip: "공원은 무료, 정전 관람은 유료예요. 복원 공사 구간이 있을 수 있어 현장 안내를 보세요.", ll: [26.2170, 127.7192] },
+      { n: "만좌모", a: ["万座毛", "Manzamo"], t: "코끼리 모양 바위와 절벽 위 잔디밭. 바다가 한눈에 보여요.", h: "오전 · 일몰", f: "무료", tip: "무료예요. 주차장이 유료일 수 있고 오전이 덜 붐벼요.", ll: [26.5060, 127.8510] },
+      { n: "국제거리", a: ["国際通り", "Kokusai Dori"], t: "나하 시내 대표 번화가. 기념품·식당·술집이 끝까지 이어져요.", h: "저녁", f: "무료", tip: "구경은 무료. 기념품은 골목 안쪽 가게가 조금 더 싸요.", ll: [26.2160, 127.6890] },
+      { n: "아메리칸 빌리지", a: ["アメリカンビレッジ", "American Village"], t: "바닷가 쇼핑·관람차 마을. 선셋비치와 이어져 있어요.", h: "해질녘", f: "무료", tip: "입장 무료. 관람차·수족관은 유료예요.", ll: [26.3160, 127.7570] },
+      { n: "고우리대교", a: ["古宇利大橋", "Kouri Bridge"], t: "바다 위로 길게 이어지는 다리. 드라이브 코스로 유명해요.", h: "오전 · 낮", f: "무료", tip: "다리 자체는 무료. 렌터카 주차비만 들어요.", ll: [26.7050, 128.0200] },
+      { n: "마키시 시장", a: ["牧志公設市場", "Makishi Market", "제1牧志公設市場"], t: "나하 시장. 1층에서 고른 해산물을 2층에서 조리해 줘요.", h: "오전 10~12시", f: "무료(구경)", tip: "구경은 무료. 1층에서 산 것을 2층에서 조리(별도 요금)해 먹는 방식이에요.", ll: [26.2140, 127.6880] },
+    ],
+    "싱가포르": [
+      { n: "가든스 바이 더 베이", a: ["Gardens by the Bay", "슈퍼트리"], t: "거대한 슈퍼트리와 온실 정원. 밤 라이트쇼가 유명해요.", h: "저녁 7:30~8:45 (라이트쇼)", f: "무료(야외)·유료(온실)", tip: "야외 정원과 슈퍼트리 라이트쇼는 무료예요. 플라워돔·클라우드포레스트만 유료.", ll: [1.2816, 103.8636] },
+      { n: "마리나베이 샌즈 전망대", a: ["Marina Bay Sands", "스카이파크", "MBS"], t: "배 모양 옥상 전망대. 도시 야경이 한눈에 보여요.", h: "해질녘", f: "유료", tip: "전망대는 사전권이 싸요. 무료로 보려면 마리나베이 산책로에서 야경을 보세요.", ll: [1.2834, 103.8607] },
+      { n: "멀라이언 파크", a: ["Merlion Park", "멀라이언"], t: "사자 머리 분수. 마리나베이 샌즈가 배경으로 잡혀요.", h: "아침 · 해질녘", f: "무료", tip: "무료. 사람이 가장 적은 시간은 오전 8~9시예요.", ll: [1.2868, 103.8545] },
+      { n: "센토사", a: ["Sentosa"], t: "놀이공원·해변·수족관이 모인 섬 리조트.", h: "오전", f: "유료(액티비티)", tip: "섬 입장은 무료, 유니버설·수족관은 유료예요. 센토사 익스프레스보다 버스·도보가 싸요.", ll: [1.2494, 103.8303] },
+    ],
+    "타이베이": [
+      { n: "타이베이 101", a: ["Taipei 101", "台北101"], t: "높이 508m 마천루 전망대. 도심이 사방으로 보여요.", h: "해질녘", f: "유료", tip: "전망대는 유료. 아래 쇼핑몰·광장은 무료예요.", ll: [25.0339, 121.5645] },
+      { n: "스린 야시장", a: ["Shilin Night Market", "士林夜市"], t: "타이베이에서 가장 큰 야시장. 치킨커틀릿·버블티가 유명해요.", h: "저녁 6시 이후", f: "무료(구경)", tip: "구경은 무료. 값은 정찰제가 많고 현금이 편해요.", ll: [25.0880, 121.5240] },
+      { n: "국립고궁박물원", a: ["National Palace Museum", "故宮博物院"], t: "중국 황실 유물 박물관. 하루가 걸릴 만큼 볼거리가 많아요.", h: "오전 개장 직후", f: "유료", tip: "입장권은 현장·온라인 동일한 편이에요. 오전이 단체 관광객이 적어요.", ll: [25.1024, 121.5485] },
+      { n: "지우펀", a: ["Jiufen", "九份"], t: "산 위 옛 마을. 홍등이 켜지는 저녁 풍경이 유명해요.", h: "해질녘", f: "무료", tip: "마을 입장 무료. 버스보다 기차+버스가 저렴하고, 평일이 덜 붐벼요.", ll: [25.1096, 121.8447] },
+      { n: "시먼딩", a: ["Ximending", "西門町"], t: "젊은이 쇼핑·먹거리 거리. 밤에도 활기차요.", h: "저녁", f: "무료", tip: "구경은 무료. 길거리 간식은 소액권 현금을 준비하세요.", ll: [25.0421, 121.5070] },
+    ],
+    "홍콩": [
+      { n: "빅토리아 피크", a: ["Victoria Peak", "太平山頂", "피크"], t: "트램을 타고 올라가는 전망대. 홍콩 야경이 가장 유명한 곳이에요.", h: "해질녘", f: "유료(트램·전망대)", tip: "피크트램은 사전권이 줄을 줄여줘요. 무료로 보려면 침사추이 산책로에서 야경을 보세요.", ll: [22.2759, 114.1455] },
+      { n: "스타의 거리", a: ["Avenue of Stars", "星光大道", "침사추이"], t: "빅토리아 하버 야경과 밤 8시 '심포니 오브 라이트' 쇼 명소.", h: "밤 8시", f: "무료", tip: "쇼는 무료예요. 10분 전에 자리를 잡아야 잘 보여요.", ll: [22.2930, 114.1722] },
+      { n: "스타페리", a: ["Star Ferry", "天星小輪"], t: "빅토리아 하버를 건너는 작은 배. 가장 싼 유람이에요.", h: "해질녘", f: "유료(저렴)", tip: "배 삯만 내면 되고, 위층 좌석이 조금 비싸지만 뷰가 좋아요.", ll: [22.2930, 114.1680] },
+    ],
+    "세부": [
+      { n: "마젤란의 십자가", a: ["Magellan's Cross"], t: "1521년 마젤란이 세운 십자가. 세부 역사의 출발점이에요.", h: "오전", f: "무료", tip: "무료. 옆 산토니뇨 성당과 걸어서 5분이라 같이 보세요.", ll: [10.2950, 123.9020] },
+      { n: "산토니뇨 성당", a: ["Santo Niño Basilica", "Basilica del Santo Niño"], t: "필리핀에서 가장 오래된 성당. 세부의 수호성인이 모셔져 있어요.", h: "오전", f: "무료", tip: "무료지만 미사 시간에는 관광을 삼가세요.", ll: [10.2946, 123.9030] },
+      { n: "오슬롭 고래상어", a: ["Oslob", "고래상어 투어"], t: "배를 타고 고래상어와 함께 헤엄치는 체험. 세부 남쪽 3시간 거리예요.", h: "새벽 출발", f: "유료", tip: "입장·보트 요금이 따로예요. 클룩·마이리얼트립 투어가 교통까지 묶여 편해요.", ll: [9.4810, 123.3760] },
+      { n: "카와산 폭포", a: ["Kawasan Falls"], t: "에메랄드빛 계곡 폭포. 계단식 폭포를 따라 내려가요.", h: "오전", f: "유료", tip: "입장료·래프팅이 별도예요. 현장보다 투어 상품이 안전해요.", ll: [9.9167, 123.3833] },
+    ],
+    "보라카이": [
+      { n: "화이트비치", a: ["White Beach"], t: "4km 백사장. 보라카이의 중심이고 일몰이 유명해요.", h: "해질녘", f: "무료", tip: "무료. 선베드·해양스포츠는 유료이고 값 흥정이 필요해요.", ll: [11.9674, 121.9244] },
+    ],
+    "나트랑": [
+      { n: "포나가 사원", a: ["Po Nagar", "Tháp Bà Ponagar"], t: "참파 왕국 때 지은 벽돌 사원. 나트랑 강변 언덕에 있어요.", h: "오전", f: "유료", tip: "입장료가 저렴해요. 복장은 어깨·무릎을 가리는 게 좋아요.", ll: [12.2653, 109.1953] },
+      { n: "나짱 비치", a: ["Nha Trang Beach", "Bãi biển Nha Trang"], t: "시내 앞 6km 백사장. 아침 수영과 산책이 좋아요.", h: "오전 6~8시", f: "무료", tip: "무료. 파라솔은 유료라 값과 시간을 확인하세요.", ll: [12.2388, 109.1967] },
+      { n: "빈펄랜드", a: ["Vinpearl", "빈펄"], t: "케이블카로 건너는 섬 테마파크·워터파크.", h: "개장 직후", f: "유료", tip: "케이블카+입장 통합권이 대부분이에요. 사전권이 현장보다 싸요.", ll: [12.2220, 109.2100] },
+    ],
+    "푸꾸옥": [
+      { n: "사오 비치", a: ["Bãi Sao", "Sao Beach"], t: "푸꾸옥 남쪽의 하얀 모래 해변. 물이 맑아요.", h: "오전", f: "무료", tip: "무료. 그랩이 잘 안 잡히니 렌터카·투어 차량을 미리 잡으세요.", ll: [10.0520, 103.9960] },
+      { n: "푸꾸옥 야시장", a: ["Phu Quoc Night Market", "Chợ đêm Phú Quốc"], t: "해산물·기념품 노점. 저녁 먹거리 골목이에요.", h: "저녁 6시 이후", f: "무료(구경)", tip: "구경은 무료. 해산물은 무게로 값을 매기니 주문 전에 확인하세요.", ll: [10.2170, 103.9590] },
+    ],
+    "발리": [
+      { n: "울루와투 사원", a: ["Uluwatu Temple", "Pura Luhur Uluwatu"], t: "절벽 위 사원. 해질녘 켁차크 댄스 공연이 유명해요.", h: "해질녘", f: "유료", tip: "입장료와 공연권이 따로예요. 원숭이가 안경·모자를 잘 잡아가니 조심하세요.", ll: [-8.8291, 115.0849] },
+      { n: "우붓 시장", a: ["Ubud Market", "Pasar Ubud", "우붓"], t: "발리 전통 시장. 바구니·천·기념품이 가득해요.", h: "오전", f: "무료(구경)", tip: "구경은 무료. 첫 가격에서 반 이상 부르니 흥정하세요.", ll: [-8.5070, 115.2626] },
+      { n: "스미냑 비치", a: ["Seminyak Beach"], t: "서핑과 일몰로 유명한 해변. 비치클럽이 이어져요.", h: "해질녘", f: "무료", tip: "해변은 무료. 비치클럽은 최소 주문이 있으니 입구 안내를 확인하세요.", ll: [-8.6913, 115.1601] },
+    ],
+    "파리": [
+      { n: "에펠탑", a: ["Eiffel Tower", "Tour Eiffel"], t: "파리의 상징. 밤이면 매시 정각에 반짝이는 조명쇼를 해요.", h: "해질녘 (조명쇼는 밤 9시부터)", f: "유료(전망대)", tip: "탑 아래 공원에서 보는 것과 조명쇼는 무료예요. 전망대는 공식 사이트 예약이 가장 싸요.", ll: [48.8584, 2.2945] },
+      { n: "루브르 박물관", a: ["Louvre", "Musée du Louvre"], t: "모나리자가 있는 세계 최대 미술관. 하루로도 부족해요.", h: "개장 직후 · 수요일 야간", f: "유료", tip: "온라인 사전 예약이 필수예요(현장 발권 줄이 김). 수요일 밤 개장을 노리면 덜 붐벼요.", ll: [48.8606, 2.3376] },
+      { n: "노트르담 대성당", a: ["Notre-Dame", "Notre Dame"], t: "고딕 성당의 대표작. 시테섬 한가운데 있어요.", h: "오전", f: "무료", tip: "입장은 무료(사전 예약제 운영). 복원 상황에 따라 입장 방식이 달라요.", ll: [48.8530, 2.3499] },
+      { n: "몽마르트르 사크레쾨르", a: ["Montmartre", "Sacré-Cœur"], t: "언덕 위 흰 성당. 파리 시내가 내려다보여요.", h: "오전 · 해질녘", f: "무료", tip: "성당 입장은 무료. 돔 전망대만 유료예요.", ll: [48.8867, 2.3431] },
+      { n: "개선문", a: ["Arc de Triomphe", "샹젤리제"], t: "샹젤리제 끝의 개선문. 위에 오르면 도로가 별 모양으로 뻗어 보여요.", h: "해질녘", f: "유료(전망대)", tip: "밖에서 보는 것은 무료. 지하 보도로만 갈 수 있어요.", ll: [48.8738, 2.2950] },
+    ],
+    "로마": [
+      { n: "콜로세움", a: ["Colosseum", "Colosseo"], t: "로마 제국 원형경기장. 포로 로마노와 이어져 있어요.", h: "개장 직후", f: "유료", tip: "공식 사이트 사전 예약이 필수예요. 콜로세움+포로 로마노 통합권이 이득이에요.", ll: [41.8902, 12.4922] },
+      { n: "트레비 분수", a: ["Trevi Fountain", "Fontana di Trevi"], t: "동전을 던지는 분수. 밤 조명이 예뻐요.", h: "이른 아침 (사람 적음)", f: "무료", tip: "무료. 낮에는 사람이 너무 많아 사진 찍기 어려워요.", ll: [41.9009, 12.4833] },
+      { n: "판테온", a: ["Pantheon", "Pantheon Rome"], t: "천장에 구멍이 뚫린 2천 년 된 건물. 비가 오면 안에 비가 내려요.", h: "오전", f: "유료", tip: "주말엔 사전 예약이 필요해요. 근처 광장 카페는 값이 비싸니 조심하세요.", ll: [41.8986, 12.4769] },
+      { n: "성 베드로 대성당", a: ["St. Peter's Basilica", "바티칸"], t: "바티칸의 거대한 성당. 돔에 오르면 로마가 내려다보여요.", h: "이른 아침", f: "무료(돔은 유료)", tip: "성당 입장은 무료지만 복장 규정(어깨·무릎)이 있어요. 돔 전망대는 별도 요금.", ll: [41.9022, 12.4539] },
+    ],
+    "런던": [
+      { n: "대영박물관", a: ["British Museum"], t: "로제타석·이집트 미라가 있는 박물관. 상설전이 무료예요.", h: "개장 직후", f: "무료", tip: "상설전은 무료예요. 인기 특별전만 유료이고, 예약은 온라인이 빨라요.", ll: [51.5194, -0.1270] },
+      { n: "타워브리지", a: ["Tower Bridge"], t: "배가 지나가면 다리가 열리는 런던의 상징.", h: "오전 · 해질녘", f: "무료(다리)", tip: "다리 위를 걷는 것은 무료, 내부 전시관은 유료예요.", ll: [51.5055, -0.0754] },
+      { n: "런던아이", a: ["London Eye"], t: "템스강변 대관람차. 한 바퀴에 30분 걸려요.", h: "해질녘", f: "유료", tip: "사전 예약이 현장보다 싸요. 낮보다 해질녘 표가 비싸니 비교해 보세요.", ll: [51.5033, -0.1196] },
+      { n: "웨스트민스터 사원", a: ["Westminster Abbey", "빅벤"], t: "빅벤·국회의사당이 모인 구역. 사원 안에 왕실 무덤이 있어요.", h: "오전", f: "무료(밖)·유료(사원)", tip: "빅벤과 국회의사당은 밖에서 무료 구경. 사원 내부는 유료예요.", ll: [51.5007, -0.1246] },
+    ],
+    "하와이": [
+      { n: "와이키키 비치", a: ["Waikiki Beach"], t: "호놀룰루 대표 해변. 서핑과 일몰이 유명해요.", h: "오전 · 해질녘", f: "무료", tip: "해변은 무료. 서핑 강습·선베드는 유료라 시간당 값을 확인하세요.", ll: [21.2793, -157.8295] },
+      { n: "다이아몬드 헤드", a: ["Diamond Head"], t: "분화구를 걸어 올라가는 짧은 트레킹. 와이키키가 내려다보여요.", h: "이른 아침 (예약 필요)", f: "유료", tip: "입장은 사전 예약제예요. 오전 일찍이 시원하고 사람도 적어요.", ll: [21.2620, -157.8058] },
+      { n: "진주만", a: ["Pearl Harbor"], t: "아리조나 기념관이 있는 역사 유적. 배를 타고 기념관에 들어가요.", h: "오전", f: "무료(예약)", tip: "기념관 무료지만 시간 지정 예약이 필요해요. 일찍 마감돼요.", ll: [21.3649, -157.9500] },
+      { n: "하나우마 베이", a: ["Hanauma Bay"], t: "화산 분화구 안의 스노클링 명소.", h: "오전", f: "유료(예약)", tip: "입장 인원 제한으로 사전 예약이 필요해요. 화·수요일 휴무인 경우가 있어요.", ll: [21.2688, -157.6940] },
+    ],
+  };
+
+  /* 별칭 색인 — 앞글자·현지어 발음이 달라도 같은 곳으로 찾는다 */
+  var SPOT_IDX = null;
+  function normName(s) {
+    var t = String(s || "").toLowerCase();
+    try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
+    t = t.replace(/đ/g, "d");
+    try { return t.replace(new RegExp("[^\\p{L}\\p{N}]+", "gu"), ""); } catch (e2) { return t.replace(/[^0-9a-z가-힣]+/g, ""); }
+  }
+  function spotIndex() {
+    if (SPOT_IDX) return SPOT_IDX;
+    var list = [];
+    Object.keys(SPOTS).forEach(function (city) {
+      (SPOTS[city] || []).forEach(function (st) {
+        var keys = [st.n].concat(st.a || []);
+        list.push({ city: city, st: st, keys: keys.map(normName).filter(function (k) { return k.length > 1; }) });
+      });
+    });
+    SPOT_IDX = list;
+    return list;
+  }
+  function findSpot(name, dest) {
+    var q = normName(name);
+    if (!q || q.length < 2) return null;
+    var all = spotIndex();
+    var inCity = [], other = [];
+    all.forEach(function (r) {
+      var hit = r.keys.some(function (k) { return k === q || (q.length > 2 && q.indexOf(k) >= 0) || (k.length > 2 && k.indexOf(q) >= 0); });
+      if (!hit) return;
+      if (dest && (r.city === dest || String(dest).indexOf(r.city) >= 0)) inCity.push({ r: r, st: r.st });
+      else other.push({ r: r, st: r.st });
+    });
+    if (inCity.length) return inCity[0].st;
+    if (other.length) return other[0].st;
+    return null;
+  }
+
+  /* 일정 줄에 [ℹ️ 장소·할인] 단추를 붙일지 — 실제 관광지·체험·쇼핑 명소만 */
+  var NOT_SPOT = /출발|도착|체크인|체크아웃|탑승|수속|심사|수하물|짐 |짐$|집으로|공항|숙소|아침|점심|저녁|야식|식사|쉬기|휴식|카페에서|이동|기다리|정리|환전|짐 맡기기/;
+  var YES_SPOT = /관광|산책|야시장|시장|해변|비치|사원|절|성당|신사|궁|성 |박물관|미술관|전망|공원|거리|쇼핑|투어|체험|온천|수족관|타워|다리|호수|폭포|섬|테마파크|워터파크|야경|불꽃|공연|마켓|아울렛|몰|해수욕|유적|광장|운하|골든|브릿지|나이트|클럽|트레킹|스노클|서핑/;
+  function isSpotRow(title, note, at) {
+    if (!at && !title) return false;
+    var t = String(title || "");
+    if (NOT_SPOT.test(t)) return false;
+    if (findSpot(at || t, S() && S().dest)) return true;
+    var hay = t + " " + String(note || "") + " " + String(at || "");
+    return YES_SPOT.test(hay);
+  }
+  /* app.js 일정 줄에서 부르는 단추 — 해외여행이 아니면 빈 문자열 */
+  function spotBtn(name, title) {
+    var s = S();
+    if (!s || s.region !== "overseas" || !s.dest) return "";
+    var place = String(name || "").trim();
+    if (!place) return "";
+    if (!isSpotRow(title || place, "", place)) return "";
+    return '<button type="button" class="bko-spotbtn" data-bko="spot" data-n="' + esc(place) + '" aria-label="' +
+      esc(place + " 설명과 할인 보기") + '">ℹ️ 장소·할인</button>';
+  }
+  /* 사진 — 위키백과 공개 API(키 없음). 못 찾으면 빈 값 */
+  var PH_KEY = "bkOv.ph.v1";
+  var PH = null;
+  function phStore() {
+    if (PH) return PH;
+    try { PH = JSON.parse(localStorage.getItem(PH_KEY) || "{}"); } catch (e) { PH = {}; }
+    if (!PH || typeof PH !== "object") PH = {};
+    return PH;
+  }
+  /* 사진은 한 번에 하나씩, 0.7초 간격으로 받는다 (위키백과가 몰아치면 429로 막힌다) */
+  var phQueue = [], phTimer = 0, phLast = 0;
+  function photoOf(query, cb) {
+    var q = String(query || "").trim();
+    if (!q) { cb(""); return; }
+    var store = phStore();
+    var key = normName(q);
+    if (store[key] && Date.now() - (store[key].at || 0) < 30 * 86400000) { cb(store[key].u || ""); return; }
+    phQueue.push({ key: key, q: q, cb: cb });
+    phRun();
+  }
+  function phRun() {
+    if (phTimer || !phQueue.length) return;
+    var gap = Math.max(0, 700 - (Date.now() - phLast));
+    phTimer = setTimeout(function () {
+      phTimer = 0;
+      var job = phQueue.shift();
+      if (!job) return;
+      phLast = Date.now();
+      var store = phStore();
+      var save = function (u, keep) {
+        // 일시적인 막힘(429·5xx)은 저장하지 않는다 — 다음에 다시 시도
+        if (keep !== false) {
+          store[job.key] = { u: u || "", at: Date.now() };
+          try { localStorage.setItem(PH_KEY, JSON.stringify(store)); } catch (e) {}
+        }
+        try { job.cb(u || ""); } catch (e) {}
+        phRun();
+      };
+      var parseAction = function (txt) {
+        var u = "";
+        try {
+          var j = JSON.parse(txt || "{}");
+          var pages = (j.query && j.query.pages) || {};
+          Object.keys(pages).forEach(function (k) {
+            var p = pages[k];
+            if (!u && p && p.thumbnail && p.thumbnail.source) u = p.thumbnail.source;
+          });
+        } catch (e) {}
+        return u;
+      };
+      var get = function (url, cb) {
+        var x = new XMLHttpRequest();
+        x.open("GET", url, true);
+        x.timeout = 8000;
+        x.onload = function () { cb(x.status, x.responseText); };
+        x.onerror = x.ontimeout = function () { cb(0, ""); };
+        x.send();
+      };
+      /* 위키백과에 잠깐 막히면(429) 2.5초 뒤 한 번만 다시 물어본다 */
+      var ask = function (lang, then, retried) {
+        var url = "https://" + lang + ".wikipedia.org/w/api.php?action=query&format=json&origin=*" +
+          "&generator=search&gsrsearch=" + encodeURIComponent(job.q) + "&gsrlimit=1&gsrnamespace=0" +
+          "&prop=pageimages&piprop=thumbnail&pithumbsize=640";
+        get(url, function (st, txt) {
+          if (st === 429 && !retried) {
+            setTimeout(function () { ask(lang, then, true); }, 2500);
+            return;
+          }
+          then(st === 200 ? parseAction(txt) : "", st === 200);
+        });
+      };
+      ask("ko", function (u1, ok1) {
+        if (u1) { save(u1); return; }
+        if (!ok1) { save("", false); return; } // 위키백과가 잠시 막으면 저장하지 않는다
+        ask("en", function (u2, ok2) { save(u2, ok2); });
+      });
+    }, gap);
+  }
+  /* 사진은 관광지로 아는 곳만 먼저 찾는다 — 숙소·공항·이동 줄은 아이콘 카드로 */
+  function paintCardPhoto(id, place, dest) {
+    var st = findSpot(place, dest);
+    var el = document.getElementById(id);
+    if (!st) {
+      if (el) el.innerHTML = '<div class="bko-photo-none">🖼️</div>';
+      return;
+    }
+    paintPhoto(id, st.n);
+  }
+
+  /* 할인 티켓·후기 링크 */
+  function spotLinks(name, dest) {
+    var q = String(dest || "") + " " + String(name || "");
+    return {
+      klook: gu("https://www.klook.com/ko/search/result/?query=", q),
+      mrt: gu("https://www.myrealtrip.com/search?q=", q),
+      kkday: "https://www.kkday.com/ko/product/productlist/" + encodeURIComponent(q),
+      google: "https://www.google.com/search?q=" + encodeURIComponent(String(dest || "") + " " + name + " 입장권 할인"),
+      review: "https://www.tripadvisor.co.kr/Search?q=" + encodeURIComponent(String(dest || "") + " " + name),
+      photos: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(String(dest || "") + " " + name),
+      map: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(String(name || "")),
+    };
+  }
+  function photoBox(id, name, dest) {
+    var lk = spotLinks(name, dest);
+    return '<div class="bko-photo" id="' + id + '"><div class="bko-photo-none">📷 사진 불러오는 중…</div></div>' +
+      '<p class="bko-fine" style="margin-top:4px">사진: 위키백과 공개 자료 · 못 찾으면 <a href="' + esc(lk.photos) +
+      '" target="_blank" rel="noopener noreferrer">구글 지도 사진</a>에서 봐요.</p>';
+  }
+  function paintPhoto(id, name) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    photoOf(name, function (u) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!u) {
+        var lk = spotLinks(name, S() && S().dest);
+        el.innerHTML = '<div class="bko-photo-none">🖼️ 사진을 못 찾았어요<br><b>' + esc(name) + '</b><br>' +
+          '<a class="bko-mini" href="' + esc(lk.photos) + '" target="_blank" rel="noopener noreferrer">구글 지도 사진 보기</a></div>';
+        return;
+      }
+      el.innerHTML = '<img src="' + esc(u) + '" alt="' + esc(name) + ' 사진" loading="lazy" referrerpolicy="no-referrer">';
+    });
+  }
+
+  /* ℹ️ 장소·할인 시트 내용 */
+  function spotSheetHTML(name, dest) {
+    var st = findSpot(name, dest);
+    var lk = spotLinks(name, dest);
+    var head = '<div class="bko-sheet-head"><b>ℹ️ ' + esc(st ? st.n : name) + '</b>' +
+      '<button type="button" class="bko-x" data-bko="spotx">닫기</button></div>';
+    var body = '<p class="bko-sub" style="margin:2px 0 8px">' + esc(dest) + " · " + esc(name) + "</p>" +
+      photoBox("bkoSpotPhoto", (st ? st.n : name));
+    if (st) {
+      body = '<div class="bko-card" style="margin:10px 0 12px">' +
+        photoBox("bkoSpotPhoto", st.n) +
+        '<p class="bko-spot-line"><b>어떤 곳이에요?</b><br>' + esc(st.t) + "</p>" +
+        '<div class="bko-2col" style="margin-top:8px">' +
+          '<div class="bko-spot-fact"><span>추천 시간</span><b>' + esc(st.h) + "</b></div>" +
+          '<div class="bko-spot-fact"><span>입장</span><b class="' + (/무료/.test(st.f) && !/유료\(/.test(st.f) ? "free" : "") + '">' + esc(st.f) + "</b></div>" +
+        "</div>" +
+        '<p class="bko-tip"><b>💡 아끼는 방법</b><br>' + esc(st.tip) + "</p>" +
+        "</div>";
+    } else {
+      body += '<div class="bko-card" style="margin:10px 0 12px">' +
+        '<p class="bko-spot-line"><b>내장 목록에 없는 장소예요.</b><br>현장 매표소보다 클룩·마이리얼트립 사전 바우처가 보통 더 저렴하고 줄을 안 서도 돼요. ' +
+        "아래 버튼으로 이 장소의 할인권과 후기를 바로 찾아볼 수 있어요.</p>" +
+        '<p class="bko-fine">사진·설명은 위키백과·구글 지도에서 직접 확인해 주세요.</p></div>';
+    }
+    body += '<p class="bko-lbl">🎫 사전 할인권 가격 비교</p>' +
+      '<div class="bko-deal-row">' +
+        '<a class="bko-deal-btn" href="' + esc(lk.klook) + '" target="_blank" rel="noopener noreferrer">클룩<small>할인권 검색</small></a>' +
+        '<a class="bko-deal-btn" href="' + esc(lk.mrt) + '" target="_blank" rel="noopener noreferrer">마이리얼트립<small>한국어</small></a>' +
+        '<a class="bko-deal-btn" href="' + esc(lk.kkday) + '" target="_blank" rel="noopener noreferrer">KKday<small>투어·패스</small></a>' +
+      "</div>" +
+      '<p class="bko-lbl">🔎 더 알아보기</p>' +
+      '<div class="bko-deal-row">' +
+        '<a class="bko-deal-btn ghost" href="' + esc(lk.map) + '" target="_blank" rel="noopener noreferrer">구글 지도<small>위치·사진</small></a>' +
+        '<a class="bko-deal-btn ghost" href="' + esc(lk.review) + '" target="_blank" rel="noopener noreferrer">트립어드바이저<small>후기</small></a>' +
+        '<a class="bko-deal-btn ghost" href="' + esc(lk.google) + '" target="_blank" rel="noopener noreferrer">구글 검색<small>가격·후기</small></a>' +
+      "</div>" +
+      '<p class="bko-fine">실시간 티켓 최저가는 각 사이트 제휴 API가 없어 앱이 직접 불러오지 않고, 버튼을 누르면 해당 관광지 할인권 검색 화면으로 바로 연결돼요. ' +
+        "입장료·운영시간은 계절·행사에 따라 달라질 수 있으니 결제 전에 사이트에서 확인해 주세요.</p>";
+    return head + body;
+  }
+  function openSpot(name, dest, keepMap) {
+    ensureOverlays();
+    var box = document.getElementById("bkoSpotIn");
+    if (!box) return;
+    box.innerHTML = spotSheetHTML(name, dest || (S() && S().dest));
+    var el = document.getElementById("bkoSpot");
+    if (!el) return;
+    if (keepMap) el.classList.add("bko-stack");
+    else el.classList.remove("bko-stack");
+    sheet("bkoSpot", true, !!keepMap);
+    paintPhoto("bkoSpotPhoto", (findSpot(name, dest) ? findSpot(name, dest).n : name));
+  }
+
+  /* ==========================================================================
+     ③ 🗺️ 일정 지도·사진 — 시간순 번호 핀 + 동선 + 실제 사진
+     지도: Leaflet 1.9.4 + OpenStreetMap 타일 (이 창을 열 때만 CDN에서 받는다)
+     좌표: 내장 좌표 → 없으면 Nominatim(무료) 검색, 결과는 이 폰에 저장
+     ========================================================================== */
+  var LFT = { css: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", js: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", busy: false, q: [] };
+  function loadLeaflet(cb) {
+    if (window.L && window.L.map) { cb(true); return; }
+    LFT.q.push(cb);
+    if (LFT.busy) return;
+    LFT.busy = true;
+    var fire = function (ok) {
+      LFT.busy = false;
+      var q = LFT.q;
+      LFT.q = [];
+      q.forEach(function (f) { try { f(ok); } catch (e) {} });
+    };
+    if (!document.getElementById("bkoLftCss")) {
+      var l = document.createElement("link");
+      l.id = "bkoLftCss"; l.rel = "stylesheet"; l.href = LFT.css;
+      document.head.appendChild(l);
+    }
+    if (window.L && window.L.map) { fire(true); return; }
+    var sc = document.getElementById("bkoLftJs");
+    if (sc) {
+      sc.addEventListener("load", function () { fire(!!(window.L && window.L.map)); });
+      sc.addEventListener("error", function () { fire(false); });
+      return;
+    }
+    sc = document.createElement("script");
+    sc.id = "bkoLftJs"; sc.async = true; sc.src = LFT.js;
+    sc.onload = function () { fire(!!(window.L && window.L.map)); };
+    sc.onerror = function () { fire(false); };
+    document.head.appendChild(sc);
+  }
+
+  /* 이름 → 좌표 (내장) — 관광지 DB·공항·도시 중심 */
+  var GEONAME = {
+    "나하공항": [26.20, 127.65], "인천공항": [37.46, 126.44], "다낭공항": [16.04, 108.20],
+    "수완나품공항": [13.69, 100.75], "나리타공항": [35.77, 140.39], "간사이공항": [34.43, 135.23],
+    "신치토세공항": [42.78, 141.69], "후쿠오카공항": [33.59, 130.45], "창이공항": [1.36, 103.99],
+    "타오위안공항": [25.08, 121.23], "홍콩공항": [22.31, 113.92], "막탄세부공항": [10.31, 123.98],
+    "깜라인공항": [11.99, 109.22], "푸꾸옥공항": [10.17, 103.99], "발리공항": [8.75, 115.17],
+    "하네다공항": [35.55, 139.78], "김해공항": [35.18, 128.94], "제주공항": [33.51, 126.49],
+  };
+  function coordBuilt(place) {
+    var s = S() || {};
+    var nm = String(place || "").trim();
+    if (!nm) return null;
+    var st = findSpot(nm, s.dest);
+    if (st && st.ll) return st.ll;
+    var fix = GEONAME[normName(nm)];
+    if (fix) return fix;
+    var code = null;
+    Object.keys(AP).forEach(function (c) {
+      if (code) return;
+      var a = AP[c];
+      if (nm.indexOf(a.nm) >= 0 || (a.nm.length > 2 && a.nm.indexOf(nm) >= 0)) code = c;
+    });
+    if (code) return [AP[code].lat, AP[code].lon];
+    var city = cityMeta(s.dest);
+    if (city && s.dest && normName(nm) === normName(s.dest)) {
+      var d = AP[defaultArrAirport(s.dest)];
+      if (d) return [d.lat, d.lon];
+    }
+    return null;
+  }
+
+  /* 이름 → 좌표 (OpenStreetMap Nominatim · 초당 1건 · 이 폰에 저장) */
+  var GEO_KEY = "bkOv.geo.v1";
+  var GEO = null;
+  function geoStore() {
+    if (GEO) return GEO;
+    try { GEO = JSON.parse(localStorage.getItem(GEO_KEY) || "{}"); } catch (e) { GEO = {}; }
+    if (!GEO || typeof GEO !== "object") GEO = {};
+    return GEO;
+  }
+  var geoQueue = [], geoTimer = 0, geoLast = 0;
+  function geocode(place, cb) {
+    var q = String(place || "").trim();
+    if (!q) { cb(null); return; }
+    var store = geoStore();
+    var k = normName(q);
+    if (store[k]) { cb(store[k].ll && store[k].ll.length === 2 ? store[k].ll : null); return; }
+    geoQueue.push({ k: k, q: q, cb: cb });
+    geoRun();
+  }
+  function geoRun() {
+    if (geoTimer || !geoQueue.length) return;
+    var gap = Math.max(0, 1200 - (Date.now() - geoLast));
+    geoTimer = setTimeout(function () {
+      geoTimer = 0;
+      var job = geoQueue.shift();
+      if (!job) return;
+      geoLast = Date.now();
+      var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ko&q=" + encodeURIComponent(job.q);
+      var x = new XMLHttpRequest();
+      x.open("GET", url, true);
+      x.timeout = 9000;
+      var finish = function (ll) {
+        var store = geoStore();
+        store[job.k] = { ll: ll, at: Date.now() };
+        try { localStorage.setItem(GEO_KEY, JSON.stringify(store)); } catch (e) {}
+        try { job.cb(ll); } catch (e) {}
+        geoRun();
+      };
+      x.onload = function () {
+        var ll = null;
+        try {
+          var j = JSON.parse(x.responseText || "[]");
+          if (j && j[0] && j[0].lat) ll = [Number(j[0].lat), Number(j[0].lon)];
+        } catch (e) {}
+        finish(ll);
+      };
+      x.onerror = x.ontimeout = function () { finish(null); };
+      x.send();
+    }, gap);
+  }
+
+  /* 지도 상태 */
+  var MAPS = { map: null, layer: null, day: 0, pts: [], marks: [], geoLeft: 14, fitted: false };
+  function mapSourceDays() {
+    var s = S();
+    if (!s || s.region !== "overseas" || !s.dest) return [];
+    try {
+      if (window.BKTRIP && window.BKTRIP.sched) {
+        var list = window.BKTRIP.sched();
+        if (Array.isArray(list) && list.length) return list;
+      }
+    } catch (e) {}
+    var r = rec({ create: true });
+    return (buildDays(s, r).days || []);
+  }
+  function mapPoints(day) {
+    var out = [];
+    mapSourceDays().forEach(function (d, di) {
+      var no = di + 1;
+      if (day && no !== day) return;
+      ((d && d.items) || []).forEach(function (x) {
+        if (!x) return;
+        var place = String(x.at || "").trim();
+        if (!place) return;
+        out.push({
+          day: no,
+          time: String(x.time || x.t || ""),
+          title: String(x.h || x.title || ""),
+          note: String(x.d || x.note || ""),
+          place: place,
+          ll: null,
+        });
+      });
+    });
+    return out;
+  }
+
+  function mapPopupHTML(pt, idx) {
+    var name = pt.place;
+    var st = findSpot(name, (S() || {}).dest);
+    var lk = spotLinks(name, (S() || {}).dest);
+    return '<div class="bko-mp">' +
+      '<div class="bko-photo small" id="bkoMpPh' + idx + '"></div>' +
+      '<div class="bko-mp-b"><b>' + idx + '. ' + esc(pt.title || name) + '</b>' +
+      '<span>' + esc(pt.day + "일차 " + pt.time) + " · " + esc(name) + "</span>" +
+      (st ? '<i>' + esc(st.t) + "</i>" : "") +
+      '<div class="bko-mp-l">' +
+        '<a class="bko-mini" href="' + esc(lk.map) + '" target="_blank" rel="noopener noreferrer">구글 지도</a>' +
+        '<a class="bko-mini" href="' + esc(lk.klook) + '" target="_blank" rel="noopener noreferrer">할인 티켓</a>' +
+      "</div></div></div>";
+  }
+  function mapCardHTML(pt, idx) {
+    var st = findSpot(pt.place, (S() || {}).dest);
+    return '<div class="bko-mc" data-bko="mappt" data-i="' + idx + '">' +
+      '<div class="bko-mc-no">' + idx + '</div>' +
+      '<div class="bko-mc-ph" id="bkoMcPh' + idx + '"></div>' +
+      '<div class="bko-mc-t"><b>' + esc(pt.title || pt.place) + '</b>' +
+      '<span>' + esc(pt.day + "일차 " + pt.time) + " · " + esc(pt.place) + "</span>" +
+      (st ? '<small>' + esc(st.t) + '</small>' : "") +
+      "</div>" +
+      '<button type="button" class="bko-spotbtn" data-bko="spot" data-n="' + esc(pt.place) + '" data-keep="1">ℹ️</button>' +
+      "</div>";
+  }
+
+  function renderMapShell() {
+    var md = mapPoints(0);
+    var days = mapSourceDays();
+    var sub = document.getElementById("bkoMapSub");
+    var s = S() || {};
+    if (sub) {
+      sub.innerHTML = esc(s.dest || "") + " · " + esc(days.length + "일") +
+        " · 장소 " + esc(md.length + "곳") + "<br>번호는 시간 순서예요. 핀이나 아래 카드를 누르면 사진·설명·할인권이 보여요.";
+    }
+    var chips = document.getElementById("bkoMapDays");
+    if (chips) {
+      var html = '<button type="button" class="bko-chip is-on" data-bko="mapday" data-d="0">전체</button>';
+      days.forEach(function (d, i) {
+        html += '<button type="button" class="bko-chip' + (MAPS.day === i + 1 ? " is-on" : "") + '" data-bko="mapday" data-d="' + (i + 1) + '">' + (i + 1) + '일차</button>';
+      });
+      chips.innerHTML = html;
+    }
+    var cards = document.getElementById("bkoMapCards");
+    if (cards) {
+      cards.innerHTML = md.length
+        ? md.map(function (pt, i) { return mapCardHTML(pt, i + 1); }).join("")
+        : '<p class="bko-empty">이 일정에는 장소가 적힌 줄이 없어요.</p>';
+      MAPS.phLeft = 10;
+      md.forEach(function (pt, i) {
+        if (MAPS.phLeft <= 0) return;
+        MAPS.phLeft--;
+        paintCardPhoto("bkoMcPh" + (i + 1), pt.place, s.dest);
+      });
+    }
+  }
+
+  function pinLabel(pt) {
+    var t = String(pt.title || "").replace(/\s+/g, " " ).trim();
+    if (t.length > 10) t = t.slice(0, 10) + "…";
+    return pt.time + (t ? " " + t : "");
+  }
+  function drawMapPins(fit) {
+    if (!MAPS.map || !window.L) return;
+    var L = window.L;
+    if (MAPS.layer) { MAPS.map.removeLayer(MAPS.layer); }
+    MAPS.layer = L.layerGroup().addTo(MAPS.map);
+    MAPS.marks = [];
+    var line = [];
+    var shown = MAPS.pts.filter(function (p) { return !!p.ll; });
+    var many = shown.length > 8;
+    /* 같은 자리(공항·숙소)에 여러 줄이 겹치면 번호가 가려진다 — 조금씩 둘레로 밀어 둔다 */
+    var seen = {};
+    MAPS.pts.forEach(function (p) {
+      if (!p.ll) return;
+      var k = p.ll[0].toFixed(4) + "," + p.ll[1].toFixed(4);
+      seen[k] = (seen[k] || 0) + 1;
+      p.dup = seen[k] - 1;
+    });
+    MAPS.pts.forEach(function (pt, i) {
+      if (!pt.ll) return;
+      var no = i + 1;
+      var icon = L.divIcon({
+        className: "bko-pinbox",
+        html: '<div class="bko-pin"><b>' + no + "</b>" + (many ? "" : '<i>' + esc(pinLabel(pt)) + "</i>") + "</div>",
+        iconSize: [26, 26], iconAnchor: [13 + (pt.dup ? Math.round(20 * Math.cos(pt.dup * 1.9)) : 0), 13 + (pt.dup ? Math.round(20 * Math.sin(pt.dup * 1.9)) : 0)],
+      });
+      var mk = L.marker(pt.ll, { icon: icon, title: pt.time + " " + (pt.title || pt.place), riseOnHover: true }).addTo(MAPS.layer);
+      mk.bindTooltip(esc(pinLabel(pt)), { direction: "top", offset: [0, -12], className: "bko-pin-tip" });
+      mk.bindPopup(mapPopupHTML(pt, no), { maxWidth: 260, minWidth: 220 });
+      mk.on("popupopen", function () { paintCardPhoto("bkoMpPh" + no, pt.place, (S() || {}).dest); });
+      MAPS.marks[i] = mk;
+      line.push(pt.ll);
+    });
+    if (line.length > 1) {
+      L.polyline(line, { color: "#2e9be8", weight: 3, opacity: 0.7, lineJoin: "round" }).addTo(MAPS.layer);
+    }
+    if (fit && line.length) {
+      try { MAPS.map.fitBounds(line, { padding: [28, 28], maxZoom: 15 }); } catch (e) {}
+    }
+  }
+  function drawMap() {
+    var box = document.getElementById("bkoMapCanv");
+    if (!box) return;
+    MAPS.pts = mapPoints(MAPS.day);
+    MAPS.pts.forEach(function (p) { p.ll = coordBuilt(p.place); });
+    if (!(window.L && window.L.map)) {
+      box.innerHTML = '<div class="bko-map-fail">지도를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.<br>(아래 카드에서는 장소 사진과 할인권을 그대로 볼 수 있어요)</div>';
+      return;
+    }
+    var L = window.L;
+    if (!MAPS.map) {
+      box.innerHTML = "";
+      MAPS.map = L.map(box, { zoomControl: true, attributionControl: true });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+      }).addTo(MAPS.map);
+    } else {
+      MAPS.map.invalidateSize();
+    }
+    drawMapPins(true);
+    /* 내장에 없는 곳만 천천히 찾아서 하나씩 찍는다 (초당 1건) */
+    var need = [];
+    MAPS.pts.forEach(function (p, i) { if (!p.ll) need.push(i); });
+    need.slice(0, MAPS.geoLeft).forEach(function (i) {
+      MAPS.geoLeft--;
+      geocode(MAPS.pts[i].place, function (ll) {
+        if (!ll || !MAPS.pts[i]) return;
+        MAPS.pts[i].ll = ll;
+        drawMapPins(!MAPS.fitted);
+        MAPS.fitted = true;
+      });
+    });
+  }
+  function openMap() {
+    var s = S();
+    if (!s || s.region !== "overseas" || !s.dest) return;
+    ensureOverlays();
+    MAPS.day = 0;
+    MAPS.geoLeft = 14;
+    MAPS.fitted = false;
+    sheet("bkoMap", true);
+    renderMapShell();
+    var box = document.getElementById("bkoMapCanv");
+    if (box) box.innerHTML = '<div class="bko-map-load">지도를 불러오는 중…</div>';
+    loadLeaflet(function (ok) {
+      if (!ok) {
+        var b = document.getElementById("bkoMapCanv");
+        if (b) b.innerHTML = '<div class="bko-map-fail">지도를 불러오지 못했어요(인터넷 확인).<br>아래 카드에서 장소 사진·할인권은 그대로 볼 수 있어요.</div>';
+        return;
+      }
+      drawMap();
+    });
+  }
+  /* 일정 위의 🗺️ 단추 (app.js 일정 카드에서 부른다) */
+  function mapBtn(where) {
+    var s = S();
+    if (!s || s.region !== "overseas" || !s.generated) return "";
+    return '<button type="button" class="bko-mapbtn" data-bko="map">🗺️ 일정 지도·사진 보기</button>';
+  }
+
   /* ------------------------------------------------------------- 전체 화면 창 */
   function ensureOverlays() {
     if (!document.getElementById("bkoGuide")) {
@@ -1693,19 +2539,32 @@
         '<div class="bko-sheet" id="bkoHelp" hidden role="dialog" aria-modal="true" aria-label="도움이 필요해요"><div class="bko-sheet-in" id="bkoHelpIn"></div></div>' +
         '<div class="bko-sheet" id="bkoHome" hidden role="dialog" aria-modal="true" aria-label="숙소로 돌아가기"><div class="bko-sheet-in" id="bkoHomeIn"></div></div>' +
         '<div class="bko-sheet" id="bkoAir" hidden role="dialog" aria-modal="true" aria-label="공항 고르기"><div class="bko-sheet-in" id="bkoAirIn"></div></div>' +
-        '<div class="bko-sheet" id="bkoShare" hidden role="dialog" aria-modal="true" aria-label="공유용 화면"><div class="bko-sheet-in" id="bkoShareIn"></div></div>'
+        '<div class="bko-sheet" id="bkoShare" hidden role="dialog" aria-modal="true" aria-label="공유용 화면"><div class="bko-sheet-in" id="bkoShareIn"></div></div>' +
+        '<div class="bko-sheet bko-sheet-wide" id="bkoMap" hidden role="dialog" aria-modal="true" aria-label="일정 지도·사진"><div class="bko-sheet-in bko-map-in">' +
+          '<div class="bko-sheet-head"><b>🗺️ 일정 지도·사진</b><button type="button" class="bko-x" data-bko="mapx">닫기</button></div>' +
+          '<p class="bko-sub" id="bkoMapSub"></p>' +
+          '<div class="bko-chips bko-mapdays" id="bkoMapDays"></div>' +
+          '<div class="bko-mapbox" id="bkoMapCanv"></div>' +
+          '<div id="bkoMapCards" class="bko-mapcards"></div>' +
+          '<p class="bko-fine">지도: OpenStreetMap · 사진: 위키백과 공개 자료. 핀이 안 보이면 인터넷 연결을 확인해 주세요. ' +
+            "좌표를 못 찾은 장소는 아래 카드에서 구글 지도로 확인할 수 있어요.</p>" +
+        "</div></div>" +
+        '<div class="bko-sheet" id="bkoSpot" hidden role="dialog" aria-modal="true" aria-label="장소 정보와 할인"><div class="bko-sheet-in" id="bkoSpotIn"></div></div>'
       );
     }
   }
-  function sheet(id, on) {
+  function sheet(id, on, stack) {
     var el = document.getElementById(id);
     if (!el) return;
     el.hidden = !on;
     if (on) {
       // 창은 하나만 — 도움말에서 숙소 창을 열면 도움말은 닫는다
-      $$(".bko-sheet").forEach(function (x) {
-        if (x !== el) { x.hidden = true; x.classList.remove("is-on"); }
-      });
+      // (stack: 지도 위에 장소·할인 창을 겹쳐 올릴 때는 아래 창을 닫지 않는다)
+      if (!stack) {
+        $$(".bko-sheet").forEach(function (x) {
+          if (x !== el) { x.hidden = true; x.classList.remove("is-on"); }
+        });
+      }
       el.classList.add("is-on");
       document.body.classList.add("bko-lock");
       try { el.scrollTop = 0; } catch (e) {}
@@ -2082,6 +2941,7 @@
   function bookHTML(s, r) {
     return '<div class="bko-bookwrap">' +
       '<div class="bko-top"><div><b>🌏 해외여행 준비</b>' + savedLine(r) + '</div><span class="bko-only">이 여행에만</span></div>' +
+      dealHTML(s, r) +
       '<details class="bko-fold">' + "<summary>🚕 공항 픽업 · 차량 예약 <small>" + esc(pickupSummary(r)) + "</small></summary>" + transfersHTML(r) + "</details>" +
       '<details class="bko-fold">' + "<summary>🎫 예약 관리 <small>상태 · 취소 기한 · 공유용 화면</small></summary>" + bookingsHTML(r) + "</details>" +
       '<details class="bko-fold">' + "<summary>💰 경비 · 환율 · 정산 <small>" + (expenseTotals(r).all ? won(expenseTotals(r).all) : "기록 없음") + "</small></summary>" + moneyHTML(r) + "</details>" +
@@ -2196,6 +3056,43 @@
       return;
     }
     if (a === "guide") { if (r) { sheet("bkoGuide", true); renderGuide(); } return; }
+    if (a === "map") { openMap(); return; }
+    if (a === "mapx") { sheet("bkoMap", false); return; }
+    if (a === "mapday") {
+      MAPS.day = num(el.getAttribute("data-d"));
+      MAPS.fitted = false;
+      MAPS.geoLeft = 14;
+      $$("#bkoMapDays .bko-chip").forEach(function (b) { b.classList.toggle("is-on", b === el); });
+      var cs = document.getElementById("bkoMapCards");
+      var mp = mapPoints(MAPS.day);
+      if (cs) {
+        cs.innerHTML = mp.length ? mp.map(function (pt, i) { return mapCardHTML(pt, i + 1); }).join("") : '<p class="bko-empty">이 날은 장소가 적힌 줄이 없어요.</p>';
+        MAPS.phLeft = 10;
+        mp.forEach(function (pt, i) {
+          if (MAPS.phLeft <= 0) return;
+          MAPS.phLeft--;
+          paintCardPhoto("bkoMcPh" + (i + 1), pt.place, s && s.dest);
+        });
+      }
+      if (MAPS.map) drawMap();
+      return;
+    }
+    if (a === "mappt") {
+      var pi = num(el.getAttribute("data-i")) - 1;
+      var mk = MAPS.marks[pi];
+      var pt2 = MAPS.pts[pi];
+      if (mk && MAPS.map && pt2 && pt2.ll) {
+        try { MAPS.map.flyTo(pt2.ll, Math.max(15, MAPS.map.getZoom()), { duration: 0.6 }); } catch (e) {}
+        setTimeout(function () { try { mk.openPopup(); } catch (e2) {} }, 450);
+      }
+      return;
+    }
+    if (a === "spot") {
+      var keep = !!el.getAttribute("data-keep") || !!document.querySelector("#bkoMap.is-on");
+      openSpot(el.getAttribute("data-n"), s && s.dest, keep);
+      return;
+    }
+    if (a === "spotx") { sheet("bkoSpot", false); return; }
     if (a === "gclose") { sheet("bkoGuide", false); return; }
     if (a === "gtts") {
       if (!r) return;
@@ -2459,6 +3356,12 @@
 
   window.BKOV = {
     refresh: refresh,
+    /* v95 — 일정 줄의 [ℹ️ 장소·할인] · 일정 카드의 [🗺️ 일정 지도·사진] 단추 (app.js가 부름) */
+    spotBtn: spotBtn,
+    mapBtn: mapBtn,
+    openSpot: openSpot,
+    openMap: openMap,
+    isSpotRow: isSpotRow,
     extraDays: function () {
       try {
         var s = S();

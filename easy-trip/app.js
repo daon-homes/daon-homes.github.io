@@ -4859,6 +4859,7 @@
       h +=
         '<div class="acts"><span class="cap">🧭 길안내</span>' +
         (allMap ? navLinks4(it.at, prev && prev.at, it.tm) : navLinks(t, it.at, prev && prev.at, it.tm)) +
+        (t && t.region === "overseas" && window.BKOV && window.BKOV.spotBtn ? window.BKOV.spotBtn(it.at, it.h) : "") +
         "</div>";
     }
     if (it.tk) h += '<div class="acts"><span class="cap">🎫 입장권·예약</span>' + bookLinks(it.tk) + "</div>";
@@ -5749,12 +5750,21 @@
     } catch (e) {
       nav = "";
     }
+    // 해외여행만: 관광지·체험·쇼핑 명소 줄에 [ℹ️ 장소·할인] 단추를 붙인다
+    let spot = "";
+    try {
+      if (it.at && t && t.region === "overseas" && window.BKOV && window.BKOV.spotBtn) {
+        spot = window.BKOV.spotBtn(it.at, it.h);
+      }
+    } catch (e) {
+      spot = "";
+    }
     return (
       '<li class="cfs-item">' +
       '<b>' + esc(it.time || "--:--") + "</b>" +
       '<span class="cfs-txt">' + esc(it.h || "") +
       (it.at ? "<small>📍 " + esc(it.at) + "</small>" : "") +
-      (nav ? '<span class="cfs-nav">' + nav + "</span>" : "") +
+      (nav ? '<span class="cfs-nav">' + nav + spot + "</span>" : "") +
       "</span>" +
       '<span class="cfs-acts">' +
       '<button type="button" data-act="cfEdit" data-d="' + d + '" data-i="' + i + '" aria-label="일정 고치기">✏️</button>' +
@@ -5810,7 +5820,15 @@
     return (
       '<div class="card cf-sched" id="cfSched">' +
       // 여행지·박수·날짜는 바로 위 요약 카드에 이미 있어서 여기서 또 쓰지 않는다
-      '<div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b></div>" +
+      '<div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b>" +
+      (function () {
+        try {
+          return S.region === "overseas" && window.BKOV && window.BKOV.mapBtn ? window.BKOV.mapBtn() : "";
+        } catch (e) {
+          return "";
+        }
+      })() +
+      "</div>" +
       '<ul class="cfs-days">' + rows + "</ul>" +
       (cfAdd
         ? cfsAddFormHTML(list)
@@ -8905,6 +8923,22 @@
       const t = getTrip(dest, "overseas");
       return t && t.days ? t.days : [];
     },
+    /* 여행 인원 (해외 비교 카드가 앱과 같은 인원을 쓰도록) */
+    pax: function () {
+      try {
+        return paxCount();
+      } catch (e) {
+        return 1;
+      }
+    },
+    /* 지금 화면에 보이는 일정 그대로 (해외 일정 지도가 쓴다 — 손댄 일정 포함) */
+    sched: function () {
+      try {
+        return tripDays(trip());
+      } catch (e) {
+        return [];
+      }
+    },
   };
 
   /* ------------------------------------------------------------- 시작 */
@@ -9053,7 +9087,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 94;
+  window.BK_APP_VER = 95;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

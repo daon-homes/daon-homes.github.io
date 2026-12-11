@@ -204,6 +204,107 @@
 .bko-move b { color: var(--ink); }
 .bko-move span { margin-left: auto; font-weight: 800; color: #8a5a10; }
 
+/* ---- v95 · 이동·숙소 비교 카드 ---- */
+.bko-deal { border-color: #cfeafa; background: linear-gradient(165deg, #f6fcff 0%, #ffffff 60%); }
+.bko-deal-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bko-deal-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 46px; padding: 8px 4px; text-align: center; text-decoration: none;
+  border: 1.5px solid #cfe8fa; border-radius: 13px; background: #fff;
+  font-size: 13.5px; font-weight: 800; color: var(--sky-deep); line-height: 1.25; word-break: keep-all;
+}
+.bko-deal-btn small { font-size: 11px; font-weight: 600; color: #8b9bad; }
+.bko-deal-btn:active { background: var(--sky-soft); }
+.bko-deal-btn.ghost { border-color: var(--line); color: var(--ink-2); }
+.bko-deal-btn.ghost small { color: #9aa9b8; }
+
+.bko-deal-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bko-deal-row.four .bko-deal-btn { font-size: 12.5px; padding: 8px 2px; }
+.bko-deal-row.four .bko-deal-btn small { font-size: 10.5px; }
+
+/* 일정 줄의 [ℹ️ 장소·할인] */
+.bko-spotbtn {
+  display: inline-block; vertical-align: middle; margin-left: 4px;
+  font-size: 11.5px; font-weight: 700; color: #17685a;
+  background: #eefaf6; border: 1px solid #c9efe7; border-radius: 999px; padding: 2px 8px;
+}
+.bko-spotbtn:active { background: #dff5ee; }
+
+/* 일정 카드·확정 일정의 🗺️ 단추 */
+.bko-mapbtn {
+  display: block; width: 100%; margin: 4px 0 10px;
+  border: 1.5px solid #cfe8fa; border-radius: 14px; background: linear-gradient(120deg, #eef8ff, #f2fdfa);
+  padding: 12px; font-size: 15px; font-weight: 900; color: #1f6f9e; text-align: center;
+}
+.bko-mapbtn:active { background: #e2f3ff; }
+.cfs-mapb {
+  display: block; width: 100%; margin: 6px 0 8px; border: 1.5px solid #cfe8fa; border-radius: 13px;
+  background: linear-gradient(120deg, #eef8ff, #f2fdfa); padding: 10px; font-size: 14.5px;
+  font-weight: 900; color: #1f6f9e;
+}
+.cfs-nav .bko-spotbtn { margin-top: 3px; }
+.acts .bko-spotbtn { margin-top: 4px; }
+
+/* ---- v95 · 장소·할인 시트 ---- */
+.bko-spot-line { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); margin: 6px 0 0; word-break: keep-all; }
+.bko-spot-line b { color: var(--ink); font-size: 15px; }
+.bko-spot-fact { display: flex; flex-direction: column; gap: 1px; background: #f6fbff; border: 1px solid #e2f0fa; border-radius: 11px; padding: 7px 9px; }
+.bko-spot-fact span { font-size: 11.5px; color: #7b8da3; }
+.bko-spot-fact b { font-size: 13.5px; color: var(--ink); line-height: 1.35; }
+.bko-spot-fact b.free { color: #17685a; }
+.bko-photo { width: 100%; border-radius: 14px; overflow: hidden; background: #f1f7fc; }
+.bko-photo img { display: block; width: 100%; height: auto; max-height: 220px; object-fit: cover; }
+.bko-photo.small { max-height: 116px; }
+.bko-photo.small img { max-height: 116px; }
+.bko-photo-none {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 96px; padding: 12px; text-align: center;
+  font-size: 12.5px; color: #7b8da3; line-height: 1.45;
+}
+.bko-photo-none b { font-size: 14px; color: var(--ink-2); }
+.bko-sheet.bko-stack { z-index: 320; }
+
+/* ---- v95 · 일정 지도 ---- */
+.bko-sheet-wide .bko-map-in { max-width: 560px; }
+.bko-mapdays { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
+.bko-mapbox { height: 44vh; min-height: 240px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #eef5fb; margin-bottom: 10px; }
+.bko-map-load, .bko-map-fail { display: flex; align-items: center; justify-content: center; height: 100%; padding: 16px; text-align: center; font-size: 13.5px; color: #7b8da3; line-height: 1.5; }
+.bko-pinbox { background: transparent; border: 0; }
+.bko-pin { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.bko-pin i {
+  font-style: normal; font-size: 10.5px; font-weight: 700; color: #1f4f70;
+  background: rgba(255, 255, 255, 0.94); border: 1px solid #cfe8fa; border-radius: 7px;
+  padding: 1px 4px; max-width: 96px; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 1px 4px rgba(16, 60, 93, 0.18);
+}
+.bko-pin b {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%; background: #2e9be8; color: #fff;
+  font-size: 12.5px; font-weight: 900; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(16, 60, 93, 0.35);
+}
+.bko-pin-tip.leaflet-tooltip {
+  background: rgba(255, 255, 255, 0.94); border: 1px solid #cfe8fa; border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(16, 60, 93, 0.14); color: #1f4f70; font-size: 11.5px; font-weight: 700;
+  padding: 2px 6px; white-space: nowrap;
+}
+.bko-pin-tip.leaflet-tooltip::before { border-right-color: #cfe8fa; }
+.bko-mp { width: 100%; }
+.bko-mp-b { padding: 6px 2px 2px; }
+.bko-mp-b b { display: block; font-size: 14px; color: var(--ink); }
+.bko-mp-b span { display: block; font-size: 12px; color: #6b7d92; margin-top: 1px; }
+.bko-mp-b i { display: block; font-style: normal; font-size: 12px; color: #4a6b8a; line-height: 1.45; margin-top: 4px; }
+.bko-mp-l { display: flex; gap: 6px; margin-top: 6px; }
+.bko-mapcards { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.bko-mc { display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 8px 9px; }
+.bko-mc-no { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: #2e9be8; color: #fff; font-size: 12.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.bko-mc-ph { flex: 0 0 auto; width: 62px; height: 52px; border-radius: 10px; overflow: hidden; background: #f1f7fc; }
+.bko-mc-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bko-mc-ph .bko-photo-none { min-height: 52px; padding: 2px; font-size: 17px; }
+.bko-mc-t { flex: 1 1 auto; min-width: 0; }
+.bko-mc-t b { display: block; font-size: 13.5px; color: var(--ink); line-height: 1.35; }
+.bko-mc-t span { display: block; font-size: 11.5px; color: #6b7d92; margin-top: 1px; }
+.bko-mc-t small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11.5px; color: #8b9bad; line-height: 1.4; margin-top: 2px; }
+
 /* ---- 준비물 ---- */
 .bko-checks li { font-size: 14px; color: var(--ink-2); line-height: 1.65; padding: 7px 0; border-bottom: 1px dotted #e8f1fa; word-break: keep-all; }
 .bko-checks li:last-child { border-bottom: 0; }
