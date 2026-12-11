@@ -7910,6 +7910,10 @@
       setWz(1);
       return;
     }
+    /* 해외여행은 '확정' 전에는 비행·시차 일정을 못 만든다 — 먼저 확정 상태로 두고 일정을 짠다 */
+    S.generated = true;
+    S.planFrom = "me";
+    S.planSig = "";
     const had = schedEdited();
     let base;
     if (had) {
