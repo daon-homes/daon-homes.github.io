@@ -2431,8 +2431,7 @@
       '<span class="bko-tl-time">' + esc(pt.time || "") + "</span>" +
       '<span class="bko-tl-dot" style="background:' + col.bg + ";border-color:" + col.bg + '">' + idx + "</span>" +
       '<span class="bko-tl-b"><b>' + esc(pt.title || pt.place) + "</b>" +
-      "<small>" + esc(pt.day + "일차") + (pt.place ? " · " + esc(pt.place) : "") +
-      (st ? " · " + esc(st.t) : "") + "</small></span>" +
+      "<small>" + esc(pt.day + "일차") + (pt.place ? " · " + esc(pt.place) : "") + "</small></span>" +
       '<button type="button" class="bko-spotbtn" data-bko="spot" data-n="' + esc(pt.place) + '" data-keep="1">ℹ️</button>' +
       "</div>"
     );
@@ -2575,6 +2574,15 @@
       MAPS.map.invalidateSize();
     }
     drawMapPins(true);
+    // 창이 올라오는 애니메이션 중에 만들면 지도 칸 크기가 0으로 잡혀 빈 화면이 된다 — 잠시 뒤 한 번 더 맞춘다
+    setTimeout(function () {
+      try {
+        if (!MAPS.map) return;
+        MAPS.map.invalidateSize();
+        drawMapPins(!MAPS.fitted);
+        MAPS.fitted = true;
+      } catch (e) {}
+    }, 260);
     /* 내장에 없는 곳만 천천히 찾아서 하나씩 찍는다 (초당 1건) */
     var need = [];
     MAPS.pts.forEach(function (p, i) { if (!p.ll) need.push(i); });
