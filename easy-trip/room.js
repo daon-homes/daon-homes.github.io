@@ -1443,9 +1443,10 @@
       (items.length
         ? '<ul class="rm-tl">' + rows + "</ul>"
         : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나 <b>기본 일정 불러오기</b>를 눌러 보세요.</p>') +
-      // 일정이 있으면 이 시간 계획표 그대로 여행안내 도우미를 연다
+      // 일정이 있으면 이 시간 계획표 그대로, 없으면 그냥 여행안내 도우미를 연다
       (roomTrip(R)
-        ? '<button class="rm-btn sky rm-guide" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 이 일정으로 여행안내 도우미 열기</button>'
+        ? '<button class="rm-btn sky rm-guide" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> ' +
+          (items.length ? "이 일정으로 여행안내 도우미 열기" : "여행안내 도우미 열기") + "</button>"
         : "") +
       (ttCount(R)
         ? '<div class="rm-ttfoot"><button class="rm-clear' + (ttClearArmed() ? " is-armed" : "") +
