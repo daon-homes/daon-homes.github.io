@@ -3443,15 +3443,15 @@
       .then(function (full) {
         if (!full) throw new Error("ocr_img");
         // 같은 사진을 여러 방법으로 바꿔 가며 읽는다 (위에서 잘 읽히면 일찍 끝난다)
-        const bottom = ocrCrop(full, 0.5, 1);
+        //  ※ ocrGray 는 넘긴 캔버스를 그 자리에서 바꾸므로, 변형마다 사진을 새로 잘라 쓴다
         const vars = [
-          ocrScale(ocrGray(bottom, "bin"), 1700), // ① 아래 절반, 흑백
+          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin"), 1700), // ① 아래 절반, 흑백
           ocrScale(ocrGray(ocrCrop(full, 0.45, 1), "gray"), 1700), // ② 회색조(사진이 어두울 때)
-          ocrScale(ocrGray(full, "gray"), 1200), // ③ 사진 전체
-          ocrScale(ocrGray(bottom, "bin"), 2400), // ④ 더 크게
-          ocrScale(ocrGray(ocrRotate(bottom, -1.5), "bin"), 1700), // ⑤ 살짝 기운 사진
-          ocrScale(ocrGray(ocrRotate(bottom, 1.5), "bin"), 1700),
-          ocrScale(ocrGray(bottom, "bin", 0.85), 1700), // ⑦ 글자가 흐릴 때
+          ocrScale(ocrGray(ocrCrop(full, 0, 1), "gray"), 1200), // ③ 사진 전체
+          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin"), 2400), // ④ 더 크게
+          ocrScale(ocrGray(ocrRotate(ocrCrop(full, 0.5, 1), -1.5), "bin"), 1700), // ⑤ 살짝 기운 사진
+          ocrScale(ocrGray(ocrRotate(ocrCrop(full, 0.5, 1), 1.5), "bin"), 1700),
+          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin", 0.85), 1700), // ⑦ 글자가 흐릴 때
         ];
         return ppOcrRead(vars);
       })
