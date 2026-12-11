@@ -162,7 +162,7 @@
     ["여행별로 모아 둔 사진이에요", "Photos gathered trip by trip", "旅行ごとに集めた写真です", "按旅行整理的照片", "Ảnh gom theo từng chuyến đi", "Fotos reunidas viaje a viaje"],
     ["여행별로 모아 둔 사진을 다시 볼 수 있어요", "Look back at photos from each trip", "旅行ごとに集めた写真をまた見られます", "可以再看每次旅行的照片", "Xem lại ảnh của từng chuyến đi", "Vuelve a ver las fotos de cada viaje"],
     ["모임방 단체 앨범에 사진을 올리면 여기에 저절로 모여요", "Photos you add to the group album gather here by themselves", "グループのアルバムに写真を上げるとここに自動で集まります", "在群相册上传照片，就会自动汇总到这里", "Ảnh đăng vào album nhóm sẽ tự gom về đây", "Las fotos del álbum del grupo se reúnen aquí solas"],
-    ["사진을 누르면 장소·지도로 다시 볼 수 있어요", "Tap a photo to see its place and map again", "写真をタップすると場所・地図でもう一度見られます", "点照片可以再看地点和地图", "Chạm ảnh để xem lại nơi chụp và bản đồ", "Toca una foto para ver el lugar y el mapa"],
+    ["사진을 누르면 장소·지도로 다시 볼 수 있어요.", "Tap a photo to see its place and map again", "写真をタップすると場所・地図でもう一度見られます", "点照片可以再看地点和地图", "Chạm ảnh để xem lại nơi chụp và bản đồ", "Toca una foto para ver el lugar y el mapa"],
     ["아직 모인 사진이 없어요", "No photos gathered yet", "まだ写真が集まっていません", "还没有汇总的照片", "Chưa có ảnh nào được gom", "Aún no hay fotos reunidas"],
 
     /* ---------- 준비물 ---------- */
