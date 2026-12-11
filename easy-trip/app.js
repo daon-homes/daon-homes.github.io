@@ -1500,24 +1500,114 @@
     const items = V[k % V.length].map(function (it) {
       return { time: it.time, h: TL(it.h), d: it.d ? TL(it.d) : "", c: it.c || "", at: it.at || "" };
     });
-    return { title: TL("여유 일정"), items: items };
+    return { title: TL("여유 일정"), free: 1, items: items };
   }
   // 지금 여행의 1일차 ~ 마지막 날 (기본 코스보다 길면 여유 일정으로 채운다)
-  /* 공항으로·집으로·귀국 줄 — 중간 일차에 남아 있으면 안 되는 줄 */
-  function isReturnLine(h) {
-    return /공항으로|공항 도착|집으로|귀국|한국 도착/.test(String(h || ""));
+  /* 집으로 돌아가는 줄에만 쓰는 말 — '○○공항 도착'(여행지에 닿는 줄)은 여기 없다 */
+  const HOME_RE = /공항으로|집으로|집 도착|귀가|귀국|귀경|한국 도착|인천공항 도착/;
+  const LEAVE_RE = /출발|반납/;
+  const CHECKOUT_RE = /체크아웃|체크 아웃/;
+  const CHECKIN_RE = /체크인|체크 인/;
+  /* 여행지에 닿는 줄 — 첫날 '제주공항 도착'은 도착이지 귀가가 아니다 */
+  function isArrivalLine(h) {
+    const s = String(h || "");
+    return /도착|내려/.test(s) && !HOME_RE.test(s);
   }
-  /* 마지막 날에만 공항·귀국 줄을 남긴다 (사용자가 고친 일정에도 같이 적용) */
+  /* 공항으로·집으로·귀국 줄 — 중간 일차에 남아 있으면 안 되는 줄.
+     o.first(첫날)면 '출발'은 집에서 출발하는 줄일 수 있어 그대로 둔다.
+     같은 날 다시 체크인하는 날(숙소를 옮기는 날)의 체크아웃도 그대로 둔다. */
+  function isReturnLine(h, o) {
+    const s = String(h || "").replace(/\s+/g, " ");
+    if (!s) return false;
+    if (isArrivalLine(s)) return false;
+    if (HOME_RE.test(s)) return true;
+    const first = !!(o && o.first);
+    if (CHECKOUT_RE.test(s)) {
+      const move = ((o && o.dayItems) || []).some(function (x) {
+        return CHECKIN_RE.test(String((x && (x.h || x.title)) || ""));
+      });
+      return !move;
+    }
+    return !first && LEAVE_RE.test(s);
+  }
+  /* 여행이 끝나는 줄(마지막 날 기준) — 체크아웃은 빼고 귀가·출발만 */
+  function isTripEndLine(h) {
+    const s = String(h || "").replace(/\s+/g, " ");
+    if (!s || isArrivalLine(s)) return false;
+    return HOME_RE.test(s) || LEAVE_RE.test(s);
+  }
+  /* 마지막 날에만 공항·귀국 줄을 남긴다 (기본 코스·사용자가 고친 일정 모두)
+     · 첫날: 여행지 '도착' 줄은 그대로 두고 집으로 가는 줄만 지운다
+     · 가운데 날: 공항으로·집으로·귀가·출발·체크아웃 줄을 지운다
+     · 마지막 날: 출발(귀가) 시간 뒤에 남은 관광·낮잠·저녁 줄을 잘라 낸다 */
   function dropMidReturn(days) {
     const last = days.length - 1;
     return days.map(function (d, i) {
-      if (i === last) return d;
-      const items = d.items || [];
+      const items = (d.items || []).filter(Boolean);
+      if (i === last) {
+        let cut = -1;
+        items.forEach(function (x, k) {
+          if (isTripEndLine(x && x.h)) cut = k;
+        });
+        if (cut < 0 || cut === items.length - 1) {
+          return Object.assign({}, d, { items: items });
+        }
+        return Object.assign({}, d, { items: items.slice(0, cut + 1) });
+      }
       const kept = items.filter(function (x) {
-        return !isReturnLine(x && x.h);
+        return !isReturnLine(x && x.h, { first: i === 0, dayItems: items });
       });
-      return kept.length === items.length ? d : { t: d.t, title: d.title || "", items: kept };
+      if (kept.length === items.length) return Object.assign({}, d, { items: items });
+      return Object.assign({}, d, { items: kept });
     });
+  }
+  /* 1일차부터 마지막 날까지 번호를 다시 매긴다 (가운데 날을 끼워 넣었을 때) */
+  function numberDays(days) {
+    return days.map(function (d, i) {
+      return Object.assign({}, d, { t: TL("{n}일차", { n: i + 1 }) });
+    });
+  }
+  /* 기본 코스(보통 2~3일)를 여행 일수에 맞춘다.
+     · 첫날(도착)은 그대로 두고
+     · 모자란 가운데 날만 여유 일정으로 채우고
+     · 기본 코스의 마지막 날(돌아오는 날)은 진짜 마지막 날 자리에 그대로 놓는다 */
+  function fitBaseDays(base, n, t) {
+    const src = (base || []).filter(Boolean).map(function (d) {
+      const c = {
+        t: d.t || "",
+        title: d.title || "",
+        note: d.note || "",
+        items: (d.items || []).filter(Boolean).map(function (x) {
+          return Object.assign({}, x);
+        }),
+      };
+      if (d.free) c.free = 1;
+      return c;
+    });
+    if (!src.length) return null;
+    const lastDay = src[src.length - 1];
+    /* 당일치기 — 첫날 도착 코스에서 돌아가는 시간 전까지만 남기고 귀가 줄로 끝낸다 */
+    if (n <= 1) {
+      const back =
+        (lastDay.items || []).filter(function (x) {
+          return isTripEndLine(x && x.h);
+        }).pop() || { time: "17:00", h: TL("집으로"), d: "", c: "coral" };
+      const bt = String((back && back.time) || "17:00");
+      const items = (src[0].items || [])
+        .filter(function (x) {
+          return x && String(x.time || "") <= bt;
+        })
+        .map(function (x) {
+          return Object.assign({}, x);
+        });
+      items.push(Object.assign({}, back));
+      return [{ t: "", title: TL("다녀오는 날"), items: items }];
+    }
+    const out = src.slice(0, src.length - 1).slice(0, n - 1);
+    const firstLen = out.length;
+    for (let i = firstLen; i < n - 1; i++) out.push(freeDayPlan(t, i - firstLen));
+    out.push(lastDay);
+    return out;
   }
   /* 해외여행은 비행·시차를 넣은 일정(overseas.js의 buildDays)을 그대로 쓴다.
      그래서 3단계 '📅 확정된 여행 일정'과 여행안내 도우미 일정이 서로 다르지 않다. */
@@ -1545,47 +1635,36 @@
     const n = Math.max(1, Math.min(NIGHTS_MAX + 2, (Number(S.nights) || 0) + 1 + ovExtraDays()));
     /* 해외여행: 비행·시차 반영 일정이 있으면 그것을 그대로 쓴다 */
     const ov = ovTripDays(t);
-    if (ov) {
+    if (ov && ov.length) {
       const out = ov.slice();
-      for (let i = out.length; i < n; i++) {
-        const d = freeDayPlan(t, i - out.length);
-        d.t = i + 1 + "일차";
-        out.push(d);
+      if (out.length > n) {
+        const tail = out[out.length - 1];
+        out.length = Math.max(1, n - 1);
+        out.push(tail);
+      } else if (out.length < n) {
+        /* 모자란 날은 진짜 마지막 날(귀국일) 앞에 끼워 넣는다 */
+        const tail = out.pop();
+        const firstLen = out.length;
+        for (let i = firstLen; i < n - 1; i++) out.push(freeDayPlan(t, i - firstLen));
+        out.push(tail);
       }
-      return dropMidReturn(out);
+      return dropMidReturn(numberDays(out));
     }
     const base = (t && t.days) || [];
-    /* 기본 코스(보통 3일)보다 여행이 길면, 기본 코스 마지막 날에 있던
-       '공항으로·집으로' 줄은 중간 일차에 남기지 않고 진짜 마지막 날로 옮긴다. */
-    const longer = n > base.length;
-    const moved = [];
-    const out = base.slice(0, n).map(function (d, i) {
-      const items = (d.items || []).slice();
-      if (!longer || i === n - 1) return { t: d.t || "", title: d.title || "", items: items };
-      const kept = items.filter(function (x) {
-        if (isReturnLine(x && x.h)) {
-          moved.push(x);
-          return false;
-        }
-        return true;
-      });
-      return { t: d.t || "", title: d.title || "", items: kept };
-    });
-    for (let i = out.length; i < n; i++) {
-      const d = freeDayPlan(t, i - base.length);
-      d.t = i + 1 + "일차";
-      out.push(d);
+    let out = fitBaseDays(base, n, t);
+    if (!out) {
+      /* 기본 코스가 없는 여행지 — 첫날 도착, 가운데는 여유 일정, 마지막 날 귀가 */
+      out = [];
+      for (let i = 0; i < n; i++) out.push(freeDayPlan(t, i));
+      if (out.length) {
+        out[out.length - 1] = {
+          t: "",
+          title: TL("돌아오는 날"),
+          items: [{ time: "14:00", h: TL("집으로"), d: "", c: "coral" }],
+        };
+      }
     }
-    if (moved.length) {
-      const last = out[out.length - 1];
-      last.items = (last.items || []).concat(moved.map(function (x) {
-        return Object.assign({}, x);
-      }));
-      last.items.sort(function (a, b) {
-        return String((a && a.time) || "").localeCompare(String((b && b.time) || ""));
-      });
-    }
-    return dropMidReturn(out);
+    return dropMidReturn(numberDays(out));
   }
 
   /* ---------------- 📅 확정 일정 직접 고치기 (수정 · 추가 · 삭제)
@@ -2554,14 +2633,19 @@
   }
 
   /* 🧭 여행안내 도우미 바로 열기 줄 — 여행이 정해지면 요약 카드 아래에 붙는다
-     (하단 메뉴에서 '여행중'을 빼서, 도우미는 이 버튼으로만 연다) */
+     (하단 메뉴에서 '여행중'을 빼서, 도우미는 이 버튼으로만 연다)
+     국내여행은 도우미 대신 '명소 추천'으로 부른다. */
+  function simpleGuide() {
+    return S.region === "domestic" && !planFromRoom() && !!S.generated && !!S.dest;
+  }
   function guideBarHTML() {
     if (!S.generated || !S.dest) return "";
+    const sp = simpleGuide();
     return (
       '<button class="guide-bar" type="button" data-act="guideopen">' +
-      '<span class="gb-ic" aria-hidden="true">🧭</span>' +
-      '<span class="gb-txt"><b>' + esc(TL("여행안내 도우미")) + "</b><small>" +
-      esc(TL("지도·맛집·일차별 일정을 한 번에")) + "</small></span>" +
+      '<span class="gb-ic" aria-hidden="true">' + (sp ? "🏞️" : "🧭") + '</span>' +
+      '<span class="gb-txt"><b>' + esc(TL(sp ? "명소 추천" : "여행안내 도우미")) + "</b><small>" +
+      esc(TL(sp ? "여행지 명소·길찾기만 간단히" : "지도·맛집·일차별 일정을 한 번에")) + "</small></span>" +
       '<span class="gb-go" aria-hidden="true">›</span></button>'
     );
   }
@@ -4971,10 +5055,12 @@
   function goTopHTML() {
     // 모임방에서 연 도우미면 '← 모임방으로' 로 돌아간다
     const back = guideRoomCode() ? "모임방으로" : "돌아가기";
+    const sp = simpleGuide();
     return (
       '<div class="go-top">' +
       '<button class="go-back" type="button" data-act="goback"><span aria-hidden="true">←</span> ' + esc(TL(back)) + "</button>" +
-      '<b class="go-top-t"><span aria-hidden="true">🧭</span> ' + esc(TL("여행안내 도우미")) + "</b>" +
+      '<b class="go-top-t"><span aria-hidden="true">' + (sp ? "🏞️" : "🧭") + "</span> " +
+      esc(TL(sp ? "명소 추천" : "여행안내 도우미")) + "</b>" +
       "</div>"
     );
   }
@@ -5211,6 +5297,43 @@
     return s + "</div>";
   }
 
+  /* 🏞️ 국내여행 — 날씨·교통·숙소·예약 카드를 늘어놓지 않고 '추천 명소'만 간단히.
+     일차별로 가는 순서대로 명소와 특징, 네이버·카카오·티맵 길찾기만 보여 준다. */
+  function goSpotHTML(t) {
+    const list = tripDays(t) || [];
+    const skip = /숙소|체크인|체크아웃|짐|출발|반납|도착|낮잠|야식|아침|점심|저녁/;
+    let days = "";
+    list.forEach(function (d, di) {
+      const items = (d.items || []).filter(function (x) {
+        if (!x || !String(x.at || "").trim()) return false;
+        if (isReturnLine(x.h, { first: di === 0 })) return false;
+        return !skip.test(String(x.h || ""));
+      });
+      const head =
+        '<div class="day-head"><span class="day-badge">' + esc(TL("{n}일차", { n: di + 1 })) + "</span><h3>" +
+        esc(d.title || "") + "</h3></div>";
+      const body = items.length
+        ? '<ul class="tl">' +
+          items
+            .map(function (x, i) {
+              return dayItemHTML(t, x, i > 0 ? items[i - 1] : null, null, false);
+            })
+            .join("") +
+          "</ul>"
+        : '<p class="spot-free">' + esc(TL("이날은 비워 두었어요. 가고 싶은 곳을 하나만 골라 보세요.")) +
+          ' <a class="lnk" href="' + esc(U.nmap(S.dest + " 명소")) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(TL("지도에서 명소 보기")) + "</a></p>";
+      days += '<div class="day-card">' + head + body + "</div>";
+    });
+    return (
+      '<div class="card spot-lead"><div class="block-head" style="margin-bottom:0"><div>' +
+      '<h2 style="font-size:15px">🏞️ ' + esc(TL("{d} 추천 명소", { d: S.dest })) + "</h2>" +
+      "<p>" + esc(TL("일차별로 가는 순서대로 골랐어요. 명소 옆 지도 버튼으로 길찾기를 열어요.")) + "</p>" +
+      "</div></div></div>" +
+      '<div class="days">' + days + "</div>"
+    );
+  }
+
   function renderGoHTML() {
     goErrs = [];
     const goTop = goTopHTML();
@@ -5231,6 +5354,13 @@
 
     const rs = goTry("모임방 일정", roomSchedule, null);
     const over = t.region === "overseas";
+    /* 국내여행: 복잡한 여행안내 도우미(날씨·교통·숙소·예약 카드) 대신 추천 명소만.
+       해외여행과 모임방 여행은 예전 도우미 그대로 둔다. */
+    if (t.region === "domestic" && !planFromRoom()) {
+      return goTop + goSec("추천 명소", function () {
+        return goSpotHTML(t);
+      }) + goErrLine();
+    }
     const lang = LANG[t.lang] || LANG.en;
     const shown = goTry("일차 목록", function () {
       return tripDays(t);
@@ -5688,7 +5818,7 @@
         '<p class="cf-done-txt">🎉 ' + esc(TL("여행이 확정됐어요! 이제 준비물을 챙겨 보세요")) + "</p>" +
         '<div class="cf-acts">' +
         '<button class="cf-cta" type="button" data-act="cfpack">✅ ' + esc(TL("준비물 챙기기")) + "</button>" +
-        '<button class="cf-more" type="button" data-act="guideopen">🧭 ' + esc(TL("여행안내 도우미")) + "</button>" +
+        '<button class="cf-more" type="button" data-act="guideopen">' + (simpleGuide() ? "🏞️ " : "🧭 ") + esc(TL(simpleGuide() ? "명소 추천" : "여행안내 도우미")) + "</button>" +
         "</div>" +
         '<button class="cf-undo" type="button" data-act="cfundo">' + esc(TL("확정 취소")) + "</button></div>"      );
     }
@@ -5834,7 +5964,8 @@
         ? cfsAddFormHTML(list)
         : '<button class="cfs-add" type="button" data-act="cfAddOpen">＋ ' + esc(TL("일정 추가")) + "</button>") +
       '<p class="cfs-hint">' + esc(TL("✏️로 고치고 ×로 지울 수 있어요")) + "</p>" +
-      '<button class="cf-cta cfs-go" type="button" data-act="guideopen">🧭 ' + esc(TL("지도·맛집·길찾기 자세히 보기")) + "</button>" +
+      '<button class="cf-cta cfs-go" type="button" data-act="guideopen">' +
+        (simpleGuide() ? "🏞️ " + esc(TL("명소 추천 보기")) : "🧭 " + esc(TL("지도·맛집·길찾기 자세히 보기"))) + "</button>" +
       "</div>"
     );
   }
@@ -6138,9 +6269,15 @@
     const roomPlan = !!(S.dest && S.generated && planFromRoom());
     const bookBtn = $("#wzBookBtn");
     if (bookBtn) bookBtn.hidden = roomPlan;
-    // 여행이 정해져 있을 때만 🧭 여행안내 도우미 버튼을 보여 준다
+    // 여행이 정해져 있을 때만 🧭 여행안내 도우미 버튼을 보여 준다 (국내는 🏞️ 명소 추천)
     const guideBtn = $("#wzGuideBtn");
-    if (guideBtn) guideBtn.hidden = !(S.dest && S.generated);
+    if (guideBtn) {
+      const sp = !!(S.dest && S.generated && S.region === "domestic" && !planFromRoom());
+      const label = sp ? "명소 추천 보기" : "여행안내 도우미";
+      const html = '<span aria-hidden="true">' + (sp ? "🏞️" : "🧭") + "</span> " + esc(TL(label));
+      if (guideBtn.innerHTML !== html) guideBtn.innerHTML = html;
+      guideBtn.hidden = !(S.dest && S.generated);
+    }
     const roomNote = $("#wzRoomNote");
     if (roomNote) {
       roomNote.hidden = !roomPlan;
@@ -6654,12 +6791,13 @@
   };
   const MODES = [
     { id: "car", nm: "자차", ic: "🚗" },
-    { id: "plane", nm: "비행기", ic: "✈️" },
+    { id: "train", nm: "기차", ic: "🚄" },
+    { id: "ferry", nm: "배", ic: "🚢" },
     { id: "bus", nm: "버스", ic: "🚌" },
-    { id: "train", nm: "기차", ic: "🚆" },
+    { id: "plane", nm: "비행기", ic: "✈️" },
   ];
-  const MODE_NM = { car: "자차", bus: "버스", train: "기차", plane: "비행기" };
-  const MODE_IC = { car: "🚗", bus: "🚌", train: "🚆", plane: "✈️" };
+  const MODE_NM = { car: "자차", train: "기차", ferry: "배", bus: "버스", plane: "비행기" };
+  const MODE_IC = { car: "🚗", train: "🚄", ferry: "🚢", bus: "🚌", plane: "✈️" };
 
   // 목적지 좌표 (화면에 있는 네 곳)
   const DESTXY = {
@@ -7124,10 +7262,13 @@
   function modeNote() {
     const m = S.mode || "car";
     if (m === "plane") return "비행기를 고르면 아래에서 <b>출발 공항</b>도 같이 골라 주세요.";
-    if (S.dest === "제주도" && m !== "plane") {
-      return "제주도는 기차로 갈 수 없어요. 차나 버스를 고르면 <b>배로 가는 방법</b>을 같이 알려 드려요.";
+    if (m === "ferry") return "배로 가면 <b>항구까지 가는 길</b>과 여객선 예매처를 함께 알려 드려요.";
+    if (S.dest === "제주도" && m === "train") return "제주도는 기차로 갈 수 없어요. <b>배</b>나 <b>비행기</b>를 골라 주세요.";
+    if (S.dest === "제주도" && m === "bus") return "버스로 항구까지 간 뒤 배를 타요. <b>배</b>를 고르면 배편을 같이 알려 드려요.";
+    if (m === "car") {
+      if (S.dest === "제주도") return "제주도는 차를 배에 싣고 건너가요. 배편 예약처를 같이 알려 드려요.";
+      return "자차로 가면 유류비·통행료와 막히는 시간을 같이 알려 드려요.";
     }
-    if (m === "car") return "자차로 가면 유류비·통행료와 막히는 시간을 같이 알려 드려요.";
     if (m === "bus") return "고속·시외버스 예매처와 걸리는 시간을 알려 드려요.";
     return "가까운 기차역과 코레일·SRT 예매처를 알려 드려요.";
   }
@@ -7210,6 +7351,7 @@
   function transportLabel() {
     const m = S.mode || "car";
     if (m === "plane") return "항공권";
+    if (m === "ferry") return "여객선 (배편)";
     if (m === "car") return S.dest === "제주도" ? "배 · 차량 선적" : "자차 · 길안내";
     if (m === "bus") return "고속 · 시외버스";
     return "기차 (코레일 · SRT)";
@@ -7414,9 +7556,57 @@
     );
   }
 
+  /* 🚢 배로 가는 길 — 가까운 항구와 여객선 예매처 */
+  function ferryCard(t) {
+    const o = originObj();
+    const ports = (PORTS[o.reg] || PORTS.jeonnam).slice();
+    const near = ports
+      .map(function (pt) {
+        return { pt: pt, km: o.la ? Math.round(kmDist(o, pt) * 1.25) : 0 };
+      })
+      .sort(function (a, b) {
+        return (a.km || 9999) - (b.km || 9999);
+      });
+    const best = near[0] || null;
+    const names = ports
+      .map(function (x) {
+        return x.nm.replace(" 여객터미널", "");
+      })
+      .join("·");
+    const destTxt = S.dest === "제주도" ? "제주항·성산항" : S.dest + " 가는 항구";
+    const head =
+      '<p class="step-desc">' + esc(o.name) + "에서 " + esc(S.dest) + "까지 배로 건너가요. " +
+      (best && best.km
+        ? "가까운 항구는 <b>" + esc(best.pt.nm.replace(" 여객터미널", "")) + "</b>이고 차로 약 <b>" +
+          fmtDur(Math.round((best.km / 50) * 60 + 5)) + "</b>(" + best.km + "km) 걸려요. "
+        : "") +
+      "여객선은 " + esc(names) + "에서 떠나 " + esc(destTxt) + "에 닿아요.</p>" +
+      '<div class="tip">💡 <b>배로 갈 때</b> · 배는 하루 몇 번 없어요. 차를 함께 실으면 값이 크게 오르니 미리 예약하세요. 항구에는 출발 40분 전에 도착하세요.</div>' +
+      '<div class="cost-row"><span>예상 비용</span><b>여객선사에 문의 (사람·차 따로)</b></div>';
+    return (
+      head +
+      '<div class="links links-air">' +
+      ports
+        .map(function (pt) {
+          return linkHTML(L(pt.nm.replace(" 여객터미널", "") + " 위치", U.nmap(pt.nm), 1));
+        })
+        .join("") +
+      linkHTML(
+        L(
+          "여객선 예매 찾아보기",
+          "https://search.naver.com/search.naver?where=nexearch&query=" +
+            enc(o.name.replace("·", " ") + " " + S.dest + " 여객선 예매")
+        )
+      ) +
+      "</div>" +
+      '<p class="cond-note">배 시간표와 차량 요금은 여객선사마다 달라요. 항구 이름을 누르면 위치가 열려요.</p>'
+    );
+  }
+
   function transportHTML(t, s) {
     const m = S.mode || "car";
     if (m === "plane") return planeCard(t);
+    if (m === "ferry") return originChips() + ferryCard(t);
     if (S.dest === "제주도") return jejuNoModeCard();
     const p = routePlan(t);
     let body;
@@ -7429,6 +7619,7 @@
   function transportCost(t) {
     const m = S.mode || "car";
     if (m === "plane") return { label: "항공권", val: "그날그날 달라요" };
+    if (m === "ferry") return { label: "여객선", val: "여객선사에 문의" };
     if (S.dest === "제주도") return { label: "배 (차 포함)", val: "여객선사에 문의" };
     const p = routePlan(t);
     if (!p.km) return { label: MODE_NM[m], val: "지도에서 확인" };
@@ -7529,6 +7720,32 @@
     );
   }
 
+  /* 🚢 배로 가는 길 — 배 타는 항구와 항구까지 가는 길 */
+  function ferryRouteCard(t) {
+    const o = originObj();
+    const ports = PORTS[o.reg] || PORTS.jeonnam;
+    const portStops = ports
+      .map(function (pt) {
+        return stopHTML({
+          name: pt.nm.replace(" 여객터미널", ""),
+          tag: "배 타는 항구",
+          spot: pt.nm,
+          why: o.name + "에서 가까운 여객터미널이에요. 차를 실으면 미리 예약해야 해요.",
+          stay: "배 타기 전 40분",
+          food: "항구 근처 횟집 · 물회 (지도에서 찾기)",
+          fq: pt.nm.replace(" 여객터미널", "") + " 맛집",
+        });
+      })
+      .join("");
+    return (
+      '<div class="card route-card">' +
+      '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🚢 가는 길 · 배 타는 항구</h2>' +
+      "<p>" + esc(o.name) + " → " + esc(S.dest) + " · 🚢 배 기준이에요</p></div></div>" +
+      '<div class="stop-list">' + portStops + "</div>" +
+      '<p class="route-note">배는 하루 몇 번 없어요. 출발 한 시간 전에 항구에 도착하세요.</p></div>'
+    );
+  }
+
   function jejuRouteCard(t) {
     const o = originObj();
     const ports = PORTS[o.reg] || PORTS.jeonnam;
@@ -7567,6 +7784,7 @@
   function renderRoute(t) {
     if (t.region !== "domestic") return "";
     if ((S.mode || "car") === "plane") return airRouteCard(t);
+    if ((S.mode || "car") === "ferry" && S.dest !== "제주도") return ferryRouteCard(t);
     if (S.dest === "제주도") return jejuRouteCard(t);
     const p = routePlan(t);
     const m = S.mode || "car";
@@ -9087,7 +9305,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 95;
+  window.BK_APP_VER = 96;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

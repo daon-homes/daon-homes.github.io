@@ -5581,8 +5581,8 @@ body[data-tab="room"] .app-head {
 
 .mode-pick {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .mode-pick .mode-pick-btn {
@@ -5592,7 +5592,7 @@ body[data-tab="room"] .app-head {
   justify-content: center;
   gap: 3px;
   min-height: 62px;
-  padding: 8px 4px;
+  padding: 8px 2px;
   border: 1.5px solid #d9e7f2;
   border-radius: 14px;
   background: #fff;
@@ -5611,8 +5611,27 @@ body[data-tab="room"] .app-head {
 }
 
 .mode-pick .mode-pick-btn b {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
+}
+
+/* 🏞️ 국내여행 · 명소 추천 화면 */
+.spot-lead {
+  padding: 15px 16px;
+  background: linear-gradient(120deg, #f1fbf6, #eef8ff);
+  border-color: #d9f0e6;
+}
+
+.spot-free {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.spot-free .lnk {
+  margin-left: 4px;
 }
 
 .mode-pick .mode-pick-btn.is-on {
