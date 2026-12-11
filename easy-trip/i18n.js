@@ -360,6 +360,7 @@
     ["저장해 둔 여행·확정 일정 보기", "See saved trips and confirmed plans", "保存した旅行・確定プランを見る", "查看保存的旅行和已确定行程", "Xem chuyến đã lưu và lịch đã xác nhận", "Ver viajes guardados y planes confirmados"],
     ["단체 여행 모임방", "Group trip room", "グループ旅行の部屋", "集体旅行群聊房", "Phòng nhóm du lịch", "Sala de viaje en grupo"],
     ["일행과 일정·사진·대화 함께 보기", "Share plans, photos and chat with your group", "仲間と予定・写真・会話を共有", "和同伴一起看行程、照片和聊天", "Cùng nhóm xem lịch, ảnh và trò chuyện", "Comparte plan, fotos y chat con el grupo"],
+    ["일행과 일정·대화 함께 보기", "Share plans and chat with your group", "仲間と予定・会話を共有", "和同伴一起看行程和聊天", "Cùng nhóm xem lịch và trò chuyện", "Comparte plan y chat con el grupo"],
     ["짜 둔 여행 이어서 보기", "Pick up your trip", "作った旅行の続き", "继续做过的旅行", "Tiếp tục chuyến đang làm", "Sigue con tu viaje"],
     ["첫 화면", "Home", "最初の画面", "首页", "Màn hình đầu", "Inicio"],
     ["안 적어도 돼요", "optional", "書かなくてもOK", "可以不填", "không cần điền", "opcional"],

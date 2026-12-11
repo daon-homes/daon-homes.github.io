@@ -4045,7 +4045,7 @@
       '<span class="ph-go" aria-hidden="true">›</span></button>' +
       '<button class="ph-btn" type="button" data-act="homerooms">' +
       '<span class="ph-ic" aria-hidden="true">👥</span>' +
-      '<span class="ph-tx"><b>' + esc(TL("단체 여행 모임방")) + "</b><small>" + esc(TL("일행과 일정·사진·대화 함께 보기")) + "</small></span>" +
+      '<span class="ph-tx"><b>' + esc(TL("단체 여행 모임방")) + "</b><small>" + esc(TL("일행과 일정·대화 함께 보기")) + "</small></span>" +
       (nRooms ? '<span class="ph-n">' + esc(TL("{n}개", { n: nRooms })) + "</span>" : "") +
       '<span class="ph-go" aria-hidden="true">›</span></button>' +
       "</div>"
