@@ -1172,6 +1172,10 @@
     packs: {},
     packAt: {},
     packExtra: { domestic: [], overseas: [] },
+    // 📅 확정 일정을 직접 고친 것 (여행 서명과 함께 보관) — { sig, days, at }
+    schedEdit: null,
+    // 확정된 뒤 예약 내역을 펼쳐 보고 있는지
+    bookOpen: false,
     seen: {},
     // 여권·예약 정보: 기기(localStorage)에만 저장한다. 서버로 보내지 않는다.
     passport: { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", open: false },
@@ -1334,7 +1338,7 @@
     return { title: TL("여유 일정"), items: items };
   }
   // 지금 여행의 1일차 ~ 마지막 날 (기본 코스보다 길면 여유 일정으로 채운다)
-  function tripDays(t) {
+  function tripDaysRaw(t) {
     const n = Math.max(1, Math.min(NIGHTS_MAX + 1, (Number(S.nights) || 0) + 1));
     const base = (t && t.days) || [];
     const out = base.slice(0, n);
@@ -1344,6 +1348,78 @@
       out.push(d);
     }
     return out;
+  }
+
+  /* ---------------- 📅 확정 일정 직접 고치기 (수정 · 추가 · 삭제)
+     손댄 일정은 이 폰(S.schedEdit)에 여행 서명과 함께 남긴다.
+     서명이 바뀌면(여행지·날짜·박수…) 예전에 고친 일정은 쓰지 않는다. */
+  function schedEdited() {
+    const e = S.schedEdit;
+    if (!e || !Array.isArray(e.days) || !e.days.length) return null;
+    if (e.sig !== tripSigNow()) return null;
+    return e;
+  }
+  // 지금 부러 쓰는 일정을 그대로 떠서 고쳐 쓴다 (처음 고칠 때 한 번만)
+  function schedEnsure() {
+    const e = schedEdited();
+    if (e) return e;
+    const days = tripDaysRaw(trip()).map(function (d) {
+      return {
+        t: d.t || "",
+        title: d.title || "",
+        items: (d.items || []).map(function (x) {
+          return Object.assign({}, x);
+        }),
+      };
+    });
+    S.schedEdit = { sig: tripSigNow(), days: days, at: Date.now() };
+    return S.schedEdit;
+  }
+  function schedAfterChange() {
+    save();
+    rememberTrip(); // 📋 내 여행 기록에도 같이 남긴다
+    renderBook();
+    renderGo(); // 🧭 여행안내 도우미도 바로 새 일정으로
+    renderSaved();
+    if (window.BKI18N) window.BKI18N.apply(document);
+  }
+  function schedSetItem(d, i, patch) {
+    const e = schedEnsure();
+    const day = e.days[d];
+    if (!day || !day.items || !day.items[i]) return;
+    day.items[i] = Object.assign({}, day.items[i], patch);
+    e.at = Date.now();
+    schedAfterChange();
+  }
+  function schedDelItem(d, i) {
+    const e = schedEnsure();
+    const day = e.days[d];
+    if (!day || !day.items || !day.items[i]) return;
+    day.items.splice(i, 1);
+    e.at = Date.now();
+    schedAfterChange();
+    toast(TL("일정을 지웠어요"));
+  }
+  function schedAddItem(d, item) {
+    const e = schedEnsure();
+    while (e.days.length <= d) e.days.push({ t: e.days.length + 1 + "일차", title: "", items: [] });
+    const day = e.days[d];
+    day.items = day.items || [];
+    day.items.push(item);
+    day.items.sort(function (a, b) {
+      return String(a.time || "").localeCompare(String(b.time || ""));
+    });
+    e.at = Date.now();
+    schedAfterChange();
+    toast(TL("일정을 넣었어요"));
+  }
+
+  function tripDays(t) {
+    const e = schedEdited();
+    if (!e) return tripDaysRaw(t);
+    return e.days.map(function (d) {
+      return { t: d.t || "", title: d.title || "", items: (d.items || []).slice() };
+    });
   }
 
   /* ------------------------------------------- 모임방 여행 ↔ 내 계획 맞추기
@@ -1862,16 +1938,21 @@
     return linkedRoomCode() && window.BKROOM && window.BKROOM.checks ? window.BKROOM.checks() : [];
   }
   // 모임방에서 체크한 것을 이 폰 준비물에 반영 (더 최근 것만)
+  function packKeyFromRoomCheck(c) {
+    if (!c) return "";
+    if (c.pk && c.pk.indexOf("pk:") === 0) return c.pid ? S.dest + "::" + c.pid : "";
+    return c.pk || "";
+  }
   function pullPackFromRoom() {
     if (!linkedRoomCode()) return false;
     let ch = false;
     roomChecks().forEach(function (c) {
-      if (!c || !c.pk) return;
-      if (c.pk.indexOf("pk:") === 0) return; // 방에서 골라 등록한 것은 이 폰 목록 키가 아니에요
+      const key = packKeyFromRoomCheck(c);
+      if (!key) return;
       const at = Number(c.updated) || 0;
-      if (at > (Number(S.packAt[c.pk]) || 0)) {
-        S.packs[c.pk] = !!c.done;
-        S.packAt[c.pk] = at;
+      if (at > (Number(S.packAt[key]) || 0)) {
+        S.packs[key] = !!c.done;
+        S.packAt[key] = at;
         ch = true;
       }
     });
@@ -1971,15 +2052,18 @@
     });
     if (!linkedRoomCode()) return items;
     const have = {};
+    const byId = {};
     const seen = {};
     const norm = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
     items.forEach(function (it) {
       have[packKeyOf(it)] = 1;
+      byId[it.id] = 1;
       seen[norm(it.t)] = 1;
     });
-    // 모임방에서 골라 등록한 것도 내 목록에 보여 준다 (같은 이름이 이미 있으면 한 번만)
+    // 모임방에서 골라 등록한 것도 내 목록에 보여 준다 (같은 것은 한 번만)
     roomChecks().forEach(function (c) {
       if (!c || !c.text) return;
+      if (c.pid && byId[c.pid]) return; // 같은 준비물은 내 목록 항목 하나로 본다
       if (c.pk && have[c.pk]) return; // 내 목록과 연결된 것은 이미 들어 있어요
       if (seen[norm(c.text)]) return;
       seen[norm(c.text)] = 1;
@@ -2561,13 +2645,12 @@
       })
       .join("");
 
-    box.innerHTML =
-      summaryHTML(t) +
-      (S.confirmed ? "" : guideBarHTML()) +
-      confirmedScheduleHTML() +
+    // 확정된 여행은 예약 카드·진행률을 접어 두고, 필요할 때만 펼쳐 본다
+    const foldBook = !!S.confirmed && !S.bookOpen;
+    const details =
       (t.region === "overseas" ? ppHTML() : "") +
       '<div class="card progress-card">' +
-      '<div class="progress-top"><h3>예약 진행률</h3><span class="pct">' + pct + "%</span></div>" +
+      '<div class="progress-top"><h3>' + esc(TL("예약 진행률")) + '</h3><span class="pct">' + pct + "%</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="progress-sub">' + esc(TL("{a}단계 중 {b}단계 끝났어요", { a: total, b: done })) +
       (done === total ? esc(" · " + TL("이제 준비물만 챙기면 돼요 🎉")) : "") + "</p></div>" +
@@ -2582,12 +2665,30 @@
               "</div>"
             : "")) +
       '<div class="steps">' + steps + "</div>" +
-      confirmCardHTML() +
       renderBenefits(t) +
-      '<div class="card budget"><h3>총 예상 경비</h3><div class="amt">' + esc(t.budget.total) +
+      '<div class="card budget"><h3>' + esc(TL("총 예상 경비")) + '</h3><div class="amt">' + esc(t.budget.total) +
       '</div><ul>' + costItems + '</ul><p style="margin-top:10px;font-size:11.5px;color:#cfe2f0;line-height:1.5">' +
       esc(t.budget.note) + "</p></div>" +
-      '<p class="fine">결제는 예약 사이트에서 해요. 금액은 어림값이에요.</p>';
+      '<p class="fine">' + esc(TL("결제는 예약 사이트에서 해요. 금액은 어림값이에요.")) + "</p>";
+
+    box.innerHTML =
+      summaryHTML(t) +
+      (S.confirmed ? "" : guideBarHTML()) +
+      confirmedScheduleHTML() +
+      (foldBook ? "" : details) +
+      confirmCardHTML() +
+      (S.confirmed ? bookToggleHTML() : "");
+  }
+
+  /* 확정된 뒤에는 예약 내역을 접어 두고, 작은 토글로만 펼쳐 본다 */
+  function bookToggleHTML() {
+    return (
+      '<div class="book-toggle-wrap">' +
+      '<button class="book-toggle" type="button" data-act="booktoggle" aria-expanded="' + !!S.bookOpen + '">' +
+      (S.bookOpen ? "🎫 " + esc(TL("예약 내역 접기")) + ' <span aria-hidden="true">▲</span>'
+                  : "🎫 " + esc(TL("예약 내역 다시 보기")) + ' <span aria-hidden="true">▾</span>') +
+      "</button></div>"
+    );
   }
 
   function renderPack() {
@@ -3341,6 +3442,8 @@
       mode: S.mode || "",
       bookings: pickPrefixed(S.bookings, S.dest),
       packs: pickPrefixed(S.packs, S.dest),
+      // 확정 일정을 고친 게 있으면 기록에도 함께 저장 → 다시 불러와도 그대로
+      sched: schedEdited() ? JSON.parse(JSON.stringify(S.schedEdit)) : null,
       confirmed: !!S.confirmed,
       confirmedAt: Number(S.confirmedAt) || 0,
       savedAt: Date.now(),
@@ -3363,6 +3466,7 @@
         old.style === rec.style &&
         JSON.stringify(old.bookings || {}) === JSON.stringify(rec.bookings) &&
         JSON.stringify(old.packs || {}) === JSON.stringify(rec.packs) &&
+        JSON.stringify(old.sched || null) === JSON.stringify(rec.sched || null) &&
         !!old.confirmed === !!rec.confirmed;
       if (same) {
         if (S.savedId !== k) {
@@ -3474,59 +3578,106 @@
     );
   }
   /* 📅 확정된 여행 일정 — 여행을 확정하면 예약하기 화면 맨 위에
-     일차별 핵심 일정(시간 + 코스)이 저절로 펼쳐져 보인다.
-     맨 아래 버튼으로 🧭 여행안내 도우미 전체 화면에 이어진다. */
-  /* 확정된 일정의 한 줄 — 장소가 있으면 바로 길안내 칩을 붙인다
-     (도우미 화면으로 가지 않아도 여기서 바로 네비/지도를 누를 수 있게) */
-  function schedItemsHTML(items, t) {
-    const all = Array.isArray(items) ? items : [];
-    const show = all.slice(0, 4);
-    let s = show
-      .map(function (it, i) {
-        if (!it) return "";
-        const prev = i > 0 ? show[i - 1] : null;
-        let nav = "";
-        try {
-          if (it.at) nav = navLinks(t || trip(), it.at, prev && prev.at, it.tm, "sch");
-        } catch (e) {
-          nav = "";
-        }
-        return (
-          '<li><b>' + esc(it.time || "--:--") + "</b><span>" + esc(it.h || "") +
-          (it.at ? "<small>📍 " + esc(it.at) + "</small>" : "") +
-          (nav ? '<span class="cfs-nav">' + nav + "</span>" : "") +
-          "</span></li>"
-        );
+     일차별 일정이 펼쳐지고, 줄마다 ✏️(고치기) · ×(지우기)로 바로 손볼 수 있다.
+     맨 아래에서는 일정을 더 넣을 수 있고, 🧭 여행안내 도우미로 이어진다. */
+  let cfEdit = null; // { d, i } — 지금 고치고 있는 일정
+  let cfAdd = false; // ＋ 일정 추가 폼을 펼쳤는지
+  let cfAddDay = 0; // 추가할 때 고른 일차
+
+  /* 고치기 중인 한 줄 — 시간 · 일정 이름 · 장소를 바로 적어 저장 */
+  function cfsEditHTML(it, d, i) {
+    return (
+      '<li class="cfs-item is-editing">' +
+      '<div class="cfs-edit-row">' +
+      '<input class="cfs-in cfs-in-time" type="time" id="cfETime" value="' + esc(it.time || "09:00") + '" aria-label="시간">' +
+      '<input class="cfs-in" id="cfETitle" maxlength="40" value="' + esc(it.h || "") + '" placeholder="일정 이름" aria-label="일정 이름">' +
+      "</div>" +
+      '<input class="cfs-in" id="cfEPlace" maxlength="40" value="' + esc(it.at || "") + '" placeholder="장소·메모 (선택)" aria-label="장소나 메모">' +
+      '<div class="cfs-edit-btns">' +
+      '<button class="cfs-b sky" type="button" data-act="cfSave" data-d="' + d + '" data-i="' + i + '">' + esc(TL("저장")) + "</button>" +
+      '<button class="cfs-b ghost" type="button" data-act="cfCancel">' + esc(TL("취소")) + "</button>" +
+      "</div></li>"
+    );
+  }
+
+  /* 일정 한 줄 — 장소가 있으면 길안내 칩까지 붙인다 */
+  function cfsItemHTML(it, t, prev, d, i) {
+    if (!it) return "";
+    if (cfEdit && cfEdit.d === d && cfEdit.i === i) return cfsEditHTML(it, d, i);
+    let nav = "";
+    try {
+      if (it.at) nav = navLinks(t || trip(), it.at, prev && prev.at, it.tm, "sch");
+    } catch (e) {
+      nav = "";
+    }
+    return (
+      '<li class="cfs-item">' +
+      '<b>' + esc(it.time || "--:--") + "</b>" +
+      '<span class="cfs-txt">' + esc(it.h || "") +
+      (it.at ? "<small>📍 " + esc(it.at) + "</small>" : "") +
+      (nav ? '<span class="cfs-nav">' + nav + "</span>" : "") +
+      "</span>" +
+      '<span class="cfs-acts">' +
+      '<button type="button" data-act="cfEdit" data-d="' + d + '" data-i="' + i + '" aria-label="일정 고치기">✏️</button>' +
+      '<button type="button" data-act="cfDel" data-d="' + d + '" data-i="' + i + '" aria-label="일정 지우기">×</button>' +
+      "</span></li>"
+    );
+  }
+
+  /* ＋ 일정 추가 — 일차 · 시간 · 일정 이름 · 장소 */
+  function cfsAddFormHTML(list) {
+    const opts = list
+      .map(function (d, i) {
+        return '<option value="' + i + '"' + (i === (cfAddDay || 0) ? " selected" : "") + ">" + esc(TL("{n}일차", { n: i + 1 })) + "</option>";
       })
       .join("");
-    if (all.length > show.length) {
-      s += '<li class="cfs-rest"><span>' + esc(TL("외 {n}곳 더 있어요", { n: all.length - show.length })) + "</span></li>";
-    }
-    return s;
+    return (
+      '<div class="cfs-addform">' +
+      '<p class="cfs-add-t">' + esc(TL("어느 날에 넣을까요?")) + "</p>" +
+      '<div class="cfs-edit-row">' +
+      '<select class="cfs-in cfs-in-day" id="cfAddDay" aria-label="일차">' + opts + "</select>" +
+      '<input class="cfs-in cfs-in-time" type="time" id="cfAddTime" value="10:00" aria-label="시간">' +
+      "</div>" +
+      '<input class="cfs-in" id="cfAddTitle" maxlength="40" placeholder="무엇을 하나요? 예: 해변 산책" aria-label="일정 이름">' +
+      '<input class="cfs-in" id="cfAddPlace" maxlength="40" placeholder="장소·메모 (선택)" aria-label="장소나 메모">' +
+      '<div class="cfs-edit-btns">' +
+      '<button class="cfs-b sky" type="button" data-act="cfAddSave">' + esc(TL("추가")) + "</button>" +
+      '<button class="cfs-b ghost" type="button" data-act="cfAddCancel">' + esc(TL("취소")) + "</button>" +
+      "</div></div>"
+    );
   }
+
   function confirmedScheduleHTML() {
     if (!S.confirmed || !S.generated || !S.dest || planFromRoom()) return "";
     const t = trip();
     const list = tripDays(t);
-    const CAP = 12;
     const rows = list
-      .slice(0, CAP)
-      .map(function (d, i) {
+      .map(function (d, di) {
+        const items = d.items || [];
         return (
-          '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: i + 1 })) + "</span>" +
-          '<ul class="cfs-list">' + schedItemsHTML(d.items, t) + "</ul></li>"
+          '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: di + 1 })) + "</span>" +
+          '<ul class="cfs-list">' +
+          (items.length
+            ? items
+                .map(function (it, ii) {
+                  return cfsItemHTML(it, t, ii > 0 ? items[ii - 1] : null, di, ii);
+                })
+                .join("")
+            : '<li class="cfs-rest"><span>' + esc(TL("아직 일정이 없어요")) + "</span></li>") +
+          "</ul></li>"
         );
       })
-      .join("") +
-      (list.length > CAP
-        ? '<li class="cfs-rest"><span>' + esc(TL("외 {n}일 더 있어요", { n: list.length - CAP })) + "</span></li>"
-        : "");
+      .join("");
     return (
       '<div class="card cf-sched" id="cfSched">' +
       '<div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b>" +
       '<span class="cfs-period">' + esc(TL(S.dest) + " · " + periodLabel(S.nights)) + "</span></div>" +
       '<p class="cfs-date"><span aria-hidden="true">🗓️</span> ' + esc(datePlanText()) + "</p>" +
       '<ul class="cfs-days">' + rows + "</ul>" +
+      (cfAdd
+        ? cfsAddFormHTML(list)
+        : '<button class="cfs-add" type="button" data-act="cfAddOpen">＋ ' + esc(TL("일정 추가")) + "</button>") +
+      '<p class="cfs-hint">' + esc(TL("✏️로 고치고 ×로 지울 수 있어요")) + "</p>" +
       '<button class="cf-cta cfs-go" type="button" data-act="guideopen">🧭 ' + esc(TL("지도·맛집·길찾기 자세히 보기")) + "</button>" +
       "</div>"
     );
@@ -3679,6 +3830,8 @@
     S.confirmed = !!r.confirmed;
     S.confirmedAt = Number(r.confirmedAt) || 0;
     S.confirmSig = r.confirmed ? tripSigNow() : "";
+    S.schedEdit = r.sched && Array.isArray(r.sched.days) ? Object.assign({}, r.sched, { sig: tripSigNow() }) : null;
+    S.bookOpen = false;
     S.wz = 3;
     save();
     quietNav(function () {
@@ -5713,6 +5866,88 @@
       goTab("pack", { smooth: true });
       return;
     }
+    /* 📅 확정 일정 — 고치기 · 지우기 · 추가 */
+    if (act === "cfEdit") {
+      cfEdit = { d: Number(el.dataset.d) || 0, i: Number(el.dataset.i) || 0 };
+      cfAdd = false;
+      renderBook();
+      if (window.BKI18N) window.BKI18N.apply(document);
+      const ti = $("#cfETitle");
+      if (ti) ti.focus();
+      return;
+    }
+    if (act === "cfCancel") {
+      cfEdit = null;
+      renderBook();
+      if (window.BKI18N) window.BKI18N.apply(document);
+      return;
+    }
+    if (act === "cfSave") {
+      const d = Number(el.dataset.d) || 0;
+      const i = Number(el.dataset.i) || 0;
+      const time = (($("#cfETime") || {}).value || "").trim();
+      const h = (($("#cfETitle") || {}).value || "").trim();
+      const at = (($("#cfEPlace") || {}).value || "").trim();
+      if (!h) {
+        toast(TL("일정 이름을 적어 주세요"));
+        const ti = $("#cfETitle");
+        if (ti) ti.focus();
+        return;
+      }
+      const list = tripDays(trip());
+      const old = ((list[d] || {}).items || [])[i] || {};
+      const patch = { time: time || "09:00", h: h, at: at };
+      if (String(old.at || "") !== at) patch.tm = ""; // 장소가 바뀌면 이동수단도 다시 고르게
+      cfEdit = null;
+      schedSetItem(d, i, patch);
+      toast(TL("일정을 고쳤어요 ✏️"));
+      return;
+    }
+    if (act === "cfDel") {
+      cfEdit = null;
+      schedDelItem(Number(el.dataset.d) || 0, Number(el.dataset.i) || 0);
+      return;
+    }
+    if (act === "cfAddOpen") {
+      cfAdd = true;
+      cfEdit = null;
+      const day = Number(el.dataset.d);
+      if (!isNaN(day) && day >= 0) cfAddDay = day;
+      renderBook();
+      if (window.BKI18N) window.BKI18N.apply(document);
+      const t = $("#cfAddTitle");
+      if (t) t.focus();
+      return;
+    }
+    if (act === "cfAddCancel") {
+      cfAdd = false;
+      renderBook();
+      if (window.BKI18N) window.BKI18N.apply(document);
+      return;
+    }
+    if (act === "cfAddSave") {
+      const d = Number((($("#cfAddDay") || {}).value)) || 0;
+      const time = (($("#cfAddTime") || {}).value || "10:00").trim();
+      const h = (($("#cfAddTitle") || {}).value || "").trim();
+      const at = (($("#cfAddPlace") || {}).value || "").trim();
+      if (!h) {
+        toast(TL("일정 이름을 적어 주세요"));
+        const t = $("#cfAddTitle");
+        if (t) t.focus();
+        return;
+      }
+      cfAddDay = d;
+      cfAdd = false;
+      schedAddItem(d, { time: time || "10:00", h: h, at: at, d: "", c: "mint" });
+      return;
+    }
+    if (act === "booktoggle") {
+      S.bookOpen = !S.bookOpen;
+      save();
+      renderBook();
+      if (window.BKI18N) window.BKI18N.apply(document);
+      return;
+    }
     if (act === "bentoggle") {
       benOpen = !benOpen;
       renderBook();
@@ -6155,9 +6390,78 @@
     } catch (e) {}
   }
 
+  /* ======================================================================
+     ✨ 새 버전 자동 새로고침
+     ----------------------------------------------------------------------
+     version.json 의 v 값이 지금 실행 중인 앱(BK_APP_VER)보다 높으면
+     짧게 안내하고 화면을 저절로 새로 불러온다. (수정한 것이 바로 보이게)
+     · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
+     · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
+     ====================================================================== */
+  window.BK_APP_VER = 73;
+  let verTimer = null;
+  let verBusy = false;
+  function checkNewVersion() {
+    if (verBusy) return;
+    verBusy = true;
+    const done = function () {
+      verBusy = false;
+    };
+    let p;
+    try {
+      p = fetch("./version.json?_=" + Date.now(), { cache: "no-store" });
+    } catch (e) {
+      done();
+      return;
+    }
+    p.then(function (r) {
+      return r && r.ok ? r.json() : null;
+    })
+      .then(function (j) {
+        done();
+        const v = j && Number(j.v);
+        if (!v || !isFinite(v)) return;
+        if (v === window.BK_APP_VER) return;
+        let jumped = "";
+        try {
+          jumped = sessionStorage.getItem("bkReloadFor") || "";
+        } catch (e) {}
+        if (jumped === String(v)) return; // 방금 이 버전으로 새로고침함 — 되풀이하지 않는다
+        try {
+          sessionStorage.setItem("bkReloadFor", String(v));
+        } catch (e) {}
+        const el = $("#toast");
+        if (el) {
+          el.textContent = TL("새 버전으로 업데이트해요 ✨");
+          el.classList.add("is-on");
+        }
+        setTimeout(function () {
+          try {
+            window.location.reload();
+          } catch (e) {}
+        }, 800);
+      })
+      .catch(function () {
+        done();
+      });
+  }
+  function startVersionWatch() {
+    checkNewVersion();
+    window.addEventListener("focus", checkNewVersion);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) checkNewVersion();
+    });
+    if (verTimer) clearInterval(verTimer);
+    verTimer = setInterval(checkNewVersion, 90000); // 90초마다 (너무 잦지 않게)
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", function () {
+      init();
+      startVersionWatch();
+    });
   } else {
     init();
+    startVersionWatch();
   }
 })();

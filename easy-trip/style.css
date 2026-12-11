@@ -3334,6 +3334,25 @@ body[data-tab="room"] .app-head {
   gap: 7px;
 }
 
+.rm-pick-more {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin: 8px 0 2px;
+  border-radius: 10px;
+  border: 1px dashed #b9d8ea;
+  background: #fff;
+  color: var(--sky-deep);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.rm-pick-more b {
+  font-weight: 900;
+  color: var(--muted);
+}
+
 .rm-pick-item {
   display: flex;
   align-items: center;
@@ -7802,18 +7821,18 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .cfs-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
+  gap: 3px;
+  margin-top: 2px;
 }
 
 .cfs-nav .lnk {
   display: inline-flex;
   align-items: center;
-  padding: 3px 7px;
+  padding: 2px 6px;
   border-radius: 999px;
   border: 1px solid #d7e8f4;
   background: #f6fbff;
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 800;
   color: #2b6f95;
   text-decoration: none;
@@ -7856,6 +7875,193 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   min-height: 48px;
   font-size: 14.5px;
   border-radius: 14px;
+}
+
+/* ---------- 📅 확정 일정 고치기 (✏️ · × · ＋ 일정 추가) ---------- */
+
+.cfs-list li.cfs-item {
+  align-items: flex-start;
+  padding: 3px 0;
+}
+
+.cfs-item .cfs-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 위의 `.cfs-list li span` 규칙보다 세게 잡아 준다 (버튼이 늘어나지 않게) */
+.cfs-list li span.cfs-acts {
+  flex: 0 0 auto;
+  min-width: auto;
+  display: flex;
+  gap: 3px;
+  margin-top: -2px;
+  align-self: flex-start;
+}
+
+.cfs-acts button {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  line-height: 1;
+  color: #7d8fa2;
+  background: #f4f9fd;
+  border: 1px solid #e2eef7;
+}
+
+.cfs-acts button:active {
+  background: #e6f4ff;
+  color: #2f86b8;
+}
+
+.cfs-acts button[data-act="cfDel"] {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.cfs-acts button[data-act="cfDel"]:active {
+  background: #fdeeea;
+  color: var(--coral);
+}
+
+.cfs-list li.is-editing {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #f7fcff;
+  border: 1.5px solid #cbe6f6;
+}
+
+.cfs-edit-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.cfs-in {
+  width: 100%;
+  height: 38px;
+  margin-bottom: 6px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.cfs-in:focus {
+  border-color: var(--sky);
+  outline: none;
+}
+
+.cfs-edit-row .cfs-in {
+  margin-bottom: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cfs-edit-row .cfs-in-time {
+  flex: 0 0 92px;
+}
+
+.cfs-edit-row .cfs-in-day {
+  flex: 0 0 96px;
+  padding: 0 6px;
+}
+
+.cfs-edit-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cfs-b {
+  flex: 1 1 0;
+  min-height: 38px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cfs-b.sky {
+  flex: 1.4 1 0;
+  background: linear-gradient(135deg, #2e9be8, #49b4f0);
+  color: #fff;
+}
+
+.cfs-b.ghost {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  color: var(--ink-2);
+}
+
+.cfs-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 8px;
+  border-radius: 12px;
+  border: 1.5px dashed #b9d8ea;
+  background: #f6fbff;
+  color: #1c6c9b;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.cfs-add:active {
+  background: #e6f4ff;
+}
+
+.cfs-addform {
+  margin: 0 0 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f7fcff;
+  border: 1.5px solid #cbe6f6;
+}
+
+.cfs-add-t {
+  margin: 0 0 7px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #2f86b8;
+}
+
+.cfs-hint {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted-2);
+  text-align: right;
+}
+
+/* ---------- 🎫 확정 뒤 예약 내역 접어 두기 ---------- */
+
+.book-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 2px 0 14px;
+}
+
+.book-toggle {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid #d7e8f4;
+  background: #fff;
+  color: #3f6b8a;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.book-toggle:active {
+  background: #eef8ff;
 }
 
 /* hidden 속성이 붙으면 확실히 감춘다 (display 지정이 이기지 않게) */

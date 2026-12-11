@@ -1457,6 +1457,7 @@
      방에서 필요한 것만 체크해서 '같이 체크'에 넣는다.
      여행지(국내/해외)에 맞는 추천 목록을 보여 주고, 이미 넣은 것은 '등록됨'으로 표시. */
   var pickSel = {}; /* 지금 골라 둔 것 (id) — 화면을 다시 그려도 그대로 */
+  var pickMore = false; /* '다른 준비물 더 보기'를 펼쳤는지 */
 
   var PICK_OVER = [
     { g: "꼭 챙겨요", id: "passport", t: "여권" },
@@ -1514,26 +1515,37 @@
     rows.forEach(function (o) {
       if (groups.indexOf(o.g) < 0) groups.push(o.g);
     });
-    var body = groups
-      .map(function (g) {
-        var cells = rows
-          .filter(function (o) {
-            return o.g === g;
-          })
-          .map(function (o) {
-            var there = pickInRoom(R, o.id);
-            var on = there || !!pickSel[o.id];
-            return (
-              '<button class="rm-pick-item' + (on ? " is-on" : "") + (there ? " is-there" : "") +
-              '" type="button" data-act="rmPickSel" data-id="' + esc(o.id) + '" aria-pressed="' + !!on + '">' +
-              '<span class="box">✓</span><span class="lbl">' + esc(o.t) +
-              (there ? '<small>등록됨</small>' : "") + "</span></button>"
-            );
-          })
-          .join("");
-        return '<p class="rm-pick-g">' + esc(g) + '</p><div class="rm-pick-grid">' + cells + "</div>";
-      })
-      .join("");
+    function groupHTML(g) {
+      var cells = rows
+        .filter(function (o) {
+          return o.g === g;
+        })
+        .map(function (o) {
+          var there = pickInRoom(R, o.id);
+          var on = there || !!pickSel[o.id];
+          return (
+            '<button class="rm-pick-item' + (on ? " is-on" : "") + (there ? " is-there" : "") +
+            '" type="button" data-act="rmPickSel" data-id="' + esc(o.id) + '" aria-pressed="' + !!on + '">' +
+            '<span class="box">✓</span><span class="lbl">' + esc(o.t) +
+            (there ? '<small>등록됨</small>' : "") + "</span></button>"
+          );
+        })
+        .join("");
+      return '<p class="rm-pick-g">' + esc(g) + '</p><div class="rm-pick-grid">' + cells + "</div>";
+    }
+    // 처음에는 '꼭 챙겨요'만 보여 주고, 나머지는 접어 둔다 (한 화면에 다 보이게)
+    var mainG = groups[0] || "";
+    var restG = groups.slice(1);
+    var restN = rows.filter(function (o) {
+      return restG.indexOf(o.g) >= 0;
+    }).length;
+    var body = mainG ? groupHTML(mainG) : "";
+    if (restG.length) {
+      body +=
+        '<button class="rm-pick-more" type="button" data-act="rmPickMore" aria-expanded="' + !!pickMore + '">' +
+        (pickMore ? "다른 준비물 접기" : "다른 준비물 더 보기 <b>" + restN + "</b>") + "</button>";
+      if (pickMore) body += restG.map(groupHTML).join("");
+    }
     var n = Object.keys(pickSel).filter(function (k) {
       return pickSel[k] && !pickInRoom(R, k);
     }).length;
@@ -2197,7 +2209,7 @@
         return x.id === id;
       })[0];
       if (!o || pickInRoom(R, id)) return;
-      R.checks.push({ id: uid("k"), text: o.t, done: false, by: "", at: 0, updated: t, pk: pickKey(id) });
+      R.checks.push({ id: uid("k"), text: o.t, done: false, by: "", at: 0, updated: t, pk: pickKey(id), pid: id });
       added++;
     });
     pickSel = {};
@@ -3385,8 +3397,7 @@
     if (act === "rmPickToggle") {
       UI.pick = !UI.pick;
       render();
-      var pk = $("#rmSecCk");
-      if (pk && UI.pick) scrollTo(pk);
+      if (UI.pick) scrollTo("#rmSecCk");
       return;
     }
     if (act === "rmPickSel") {
@@ -3398,6 +3409,11 @@
     }
     if (act === "rmPickAdd") {
       addPicked();
+      return;
+    }
+    if (act === "rmPickMore") {
+      pickMore = !pickMore;
+      render();
       return;
     }
     if (act === "rmPickClear") {
@@ -3833,7 +3849,7 @@
           return c && !c.deleted;
         })
         .map(function (c) {
-          return { id: c.id, pk: c.pk || "", text: c.text || "", done: !!c.done, updated: Number(c.updated) || 0 };
+          return { id: c.id, pk: c.pk || "", pid: c.pid || "", text: c.text || "", done: !!c.done, updated: Number(c.updated) || 0 };
         });
     },
     // 준비물 목록을 모임방 같이 체크에 넣는다 (없는 것만, 더 최근 것이면 상태도 맞춘다)
@@ -3879,11 +3895,17 @@
       if (!R || !o) return;
       R.checks = R.checks || [];
       var t = now();
+      // 준비물 탭의 id(passport 등)를 방에서 골라 등록한 항목과 맞춘다
+      var pid = o.pid || (o.pk && o.pk.indexOf("::") > 0 ? String(o.pk).split("::").pop() : "");
       var c = null;
       for (var i = 0; i < R.checks.length; i++) {
         var x = R.checks[i];
         if (!x) continue;
         if (o.id && x.id === o.id) {
+          c = x;
+          break;
+        }
+        if (!o.id && pid && x.pid === pid && !x.deleted) {
           c = x;
           break;
         }
@@ -3893,7 +3915,7 @@
         }
       }
       if (!c && o.pk) {
-        c = { id: uid("k"), text: String(o.text || "").slice(0, 40), done: false, by: "", at: 0, updated: t, pk: o.pk };
+        c = { id: uid("k"), text: String(o.text || "").slice(0, 40), done: false, by: "", at: 0, updated: t, pk: o.pk, pid: pid };
         R.checks.push(c);
       }
       if (!c) return;

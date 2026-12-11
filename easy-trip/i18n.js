@@ -402,6 +402,8 @@
     ["🧳 준비물 골라서 등록하기", "🧳 Pick packing items to add", "🧳 持ち物を選んで登録", "🧳 挑选行李并添加", "🧳 Chọn đồ cần mang để thêm", "🧳 Elegir cosas que añadir"],
     ["필요한 것만 골라 등록하세요. 고른 것만 이 방 목록에 들어가요.", "Pick only what you need. Only what you choose goes on this room's list.", "必要なものだけ選んで登録してください。選んだものだけがこのルームのリストに入ります。", "只挑需要的。只有你选的会加入这个房间的清单。", "Chỉ chọn thứ bạn cần. Chỉ món bạn chọn mới vào danh sách phòng này.", "Elige solo lo que necesitas. Solo lo elegido entra en la lista de esta sala."],
     ["선택한 항목 등록", "Add selected", "選んだ項目を登録", "添加所选", "Thêm mục đã chọn", "Añadir seleccionados"],
+    ["다른 준비물 더 보기", "More packing items", "ほかの持ち物を見る", "查看其他物品", "Xem đồ khác", "Más cosas para llevar"],
+    ["다른 준비물 접기", "Hide more items", "ほかの持ち物を閉じる", "收起其他物品", "Thu gọn", "Ocultar el resto"],
     ["고른 것 지우기", "Clear selection", "選んだものを消す", "清除所选", "Bỏ chọn", "Quitar selección"],
     ["등록됨", "Added", "登録済み", "已添加", "Đã thêm", "Añadido"],
     ["아직 준비물이 없어요.", "No items yet.", "まだ持ち物がありません。", "还没有行李项。", "Chưa có món nào.", "Aún no hay nada."],
@@ -436,7 +438,23 @@
     ["✅ 내 준비물만", "✅ Only mine", "✅ 自分の分だけ", "✅ 只看我的", "✅ Chỉ của tôi", "✅ Solo lo mío"],
     ["추천 준비물 더 보기", "More suggested items", "おすすめの持ち物をもっと見る", "查看更多推荐物品", "Xem thêm đồ gợi ý", "Más cosas sugeridas"],
     ["아직 챙긴 게 없어요. 아래에서 골라 추가해 보세요.", "Nothing packed yet. Pick some below.", "まだ何も用意していません。下から選んで追加してみてください。", "还没有准备任何东西。在下面挑几样添加吧。", "Chưa chuẩn bị gì. Hãy chọn ở dưới để thêm.", "Aún no has preparado nada. Elige abajo para añadir."],
-    ["모임방에서 정한 것", "Set in the group room", "グループで決めたもの", "群聊房里定的", "Do phòng nhóm đặt", "Fijado en la sala"]
+    ["모임방에서 정한 것", "Set in the group room", "グループで決めたもの", "群聊房里定的", "Do phòng nhóm đặt", "Fijado en la sala"],
+
+    /* ---------- 📅 확정 일정 고치기 · 예약 내역 숨기기 ---------- */
+    ["일정 추가", "Add an item", "予定を追加", "添加行程", "Thêm lịch", "Añadir plan"],
+    ["어느 날에 넣을까요?", "Which day?", "どの日に入れますか？", "加到哪一天？", "Thêm vào ngày nào?", "¿Qué día?"],
+    ["무엇을 하나요? 예: 해변 산책", "What's the plan? e.g. Beach walk", "何をしますか？例：ビーチ散歩", "做什么？例：海边散步", "Làm gì? Ví dụ: đi dạo biển", "¿Qué harás? Ej.: paseo por la playa"],
+    ["일정 이름", "Plan name", "予定の名前", "行程名称", "Tên lịch", "Nombre del plan"],
+    ["일정 이름을 적어 주세요", "Please type the plan name", "予定の名前を入れてください", "请填写行程名称", "Hãy nhập tên lịch", "Escribe el nombre del plan"],
+    ["일정을 고쳤어요 ✏️", "Plan updated ✏️", "予定を直しました ✏️", "已修改行程 ✏️", "Đã sửa lịch ✏️", "Plan actualizado ✏️"],
+    ["일정을 지웠어요", "Plan removed", "予定を消しました", "已删除行程", "Đã xóa lịch", "Plan eliminado"],
+    ["일정을 넣었어요", "Plan added", "予定を入れました", "已添加行程", "Đã thêm lịch", "Plan añadido"],
+    ["✏️로 고치고 ×로 지울 수 있어요", "Tap ✏️ to edit, × to delete", "✏️で直して×で消せます", "点✏️修改，点×删除", "✏️ để sửa, × để xóa", "Toca ✏️ para editar, × para borrar"],
+    ["아직 일정이 없어요", "No plans yet", "まだ予定がありません", "还没有行程", "Chưa có lịch", "Aún no hay planes"],
+    ["장소·메모 (선택)", "Place or note (optional)", "場所・メモ（任意）", "地点或备注（可选）", "Địa điểm · ghi chú (không bắt buộc)", "Lugar o nota (opcional)"],
+    ["예약 내역 다시 보기", "Show booking details", "予約内容をもう一度見る", "再看预订内容", "Xem lại đặt chỗ", "Ver las reservas otra vez"],
+    ["예약 내역 접기", "Hide booking details", "予約内容を閉じる", "收起预订内容", "Thu gọn đặt chỗ", "Ocultar las reservas"],
+    ["새 버전으로 업데이트해요 ✨", "Updating to the newest version ✨", "新しいバージョンに更新します ✨", "正在更新到新版本 ✨", "Đang cập nhật phiên bản mới ✨", "Actualizando a la última versión ✨"]
   ];
 
   /* ---------- 사전 만들기 ---------- */
