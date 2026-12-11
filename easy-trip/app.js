@@ -8609,6 +8609,11 @@
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "dateIn") {
+      // 반쯤 지운 날짜(예: 2027-03-1)를 그대로 받으면 엉뚱한 일정이 된다 — 온전한 날짜만 받는다
+      if (e.target.value && !/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) {
+        renderPlanState();
+        return;
+      }
       S.date = e.target.value;
       save();
       renderPlanState();
@@ -8616,6 +8621,11 @@
     }
     // 도착일을 고르면 며칠(숙박일)이 저절로 맞춰진다. 국내·해외 같은 방식.
     if (e.target && e.target.id === "dateOutIn") {
+      if (e.target.value && !/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) {
+        renderPlanState();
+        toast(TL("날짜를 끝까지 골라 주세요"));
+        return;
+      }
       const d0 = parseDate(S.date);
       const d1 = parseDate(e.target.value);
       if (!d1) return;

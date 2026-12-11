@@ -2327,7 +2327,7 @@
       fetchClimate(c.arr, month, function (cl) {
         if (!cl) { el.textContent = "평균 자료를 못 받았어요"; el.disabled = false; return; }
         day.classList.remove("far");
-        day.innerHTML = "🌡 <b>최근 3년(" + cl.avg.years + "년) " + month + "월 평균 참고 — 예보 아님</b> · 낮 " +
+        day.innerHTML = "🌡 <b>최근 " + cl.avg.years + "년 " + month + "월 평균 참고 — 예보 아님</b> · 낮 " +
           Math.round(cl.avg.hi) + "° / 밤 " + Math.round(cl.avg.lo) + "°" +
           (cl.avg.days ? " · 비 온 날 " + Math.round((cl.avg.rainyDays / cl.avg.days) * 100) + "%" : "") +
           ' <small>· 실측 자료(Open-Meteo Archive) ' + stampOf(cl.at) + " 조회</small>";
