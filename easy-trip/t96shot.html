@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<title>BK TRAVEL v96 390x844</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  iframe { display: block; width: 390px; height: 844px; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="fr" src="index.html#go" title="app"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var y = Number(q.get("y") || 0);
+  var fr = document.getElementById("fr");
+  function place() { try { fr.contentWindow.scrollTo(0, y); } catch (e) {} }
+  fr.addEventListener("load", function () {
+    place();
+    setTimeout(place, 200);
+    setTimeout(place, 600);
+  });
+})();
+</script>
+</body>
+</html>
