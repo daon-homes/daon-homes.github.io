@@ -6,7 +6,8 @@
 :root {
   --ink: #10243e;
   --ink-2: #3d5570;
-  --muted: #7c8ea6;
+  --muted: #48596f;
+  --muted-2: #64748b;
   --sky: #2e9be8;
   --sky-deep: #1b7fc7;
   --sky-soft: #e8f5ff;
@@ -515,7 +516,7 @@ body[data-tab="room"] .app-head {
 }
 
 .custom-row input::placeholder {
-  color: #a7b6c8;
+  color: #66788d;
   font-size: 13px;
 }
 
@@ -581,7 +582,7 @@ body[data-tab="room"] .app-head {
 }
 
 .chip.is-on small {
-  color: #3aa08e;
+  color: #0d7a62;
 }
 
 /* ---------- 정확한 인원 조절 ---------- */
@@ -632,7 +633,7 @@ body[data-tab="room"] .app-head {
 }
 
 .pax-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.55;
 }
 
 .pax-num {
@@ -676,7 +677,7 @@ body[data-tab="room"] .app-head {
 .sub-label .opt {
   font-size: 10.5px;
   font-weight: 700;
-  color: #a9bccc;
+  color: #66788d;
   letter-spacing: 0;
 }
 
@@ -708,7 +709,7 @@ body[data-tab="room"] .app-head {
 
 .name-row input::placeholder {
   font-weight: 600;
-  color: #b8c9d8;
+  color: #66788d;
 }
 
 .name-row input:focus {
@@ -1291,7 +1292,7 @@ body[data-tab="room"] .app-head {
 
 .btn-link .out {
   font-size: 11px;
-  opacity: 0.75;
+  opacity: 1;
 }
 
 .check {
@@ -1367,7 +1368,7 @@ body[data-tab="room"] .app-head {
 .budget h3 {
   font-size: 12.5px;
   font-weight: 700;
-  color: #9fc0d8;
+  color: #bcd7ea;
   letter-spacing: 0.04em;
   margin-bottom: 4px;
 }
@@ -1381,7 +1382,7 @@ body[data-tab="room"] .app-head {
 .budget .amt small {
   font-size: 13px;
   font-weight: 600;
-  color: #b9d3e5;
+  color: #d6e6f2;
   margin-left: 4px;
 }
 
@@ -1397,7 +1398,7 @@ body[data-tab="room"] .app-head {
   justify-content: space-between;
   gap: 8px;
   font-size: 12.5px;
-  color: #c7ddec;
+  color: #dfeaf4;
   min-width: 0;
 }
 
@@ -1498,15 +1499,15 @@ body[data-tab="room"] .app-head {
 }
 
 .pack-item.is-done .lbl {
-  color: var(--muted);
+  color: #5a6e84;
   text-decoration: line-through;
-  text-decoration-color: #b9d8cf;
+  text-decoration-color: #8fbcae;
 }
 
 .pack-item .del {
   flex: 0 0 auto;
   font-size: 15px;
-  color: #c2d1e0;
+  color: #64748b;
   padding: 6px;
 }
 
@@ -1732,7 +1733,7 @@ body[data-tab="room"] .app-head {
 .mini.coral {
   border-color: transparent;
   background: var(--coral-soft);
-  color: #d2533e;
+  color: #c2412c;
 }
 
 .mini:active {
@@ -1821,7 +1822,7 @@ body[data-tab="room"] .app-head {
 .lnk.tk {
   border-color: #ffe0d6;
   background: #fff4ef;
-  color: #d2533e;
+  color: #c2412c;
 }
 
 /* ---------- 맛집·입장권·꿀팁 카드 ---------- */
@@ -1883,9 +1884,9 @@ body[data-tab="room"] .app-head {
 
 .food-note {
   margin-top: 10px;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.5;
-  color: #a8bccf;
+  color: #64748b;
   word-break: keep-all;
 }
 
@@ -2099,7 +2100,7 @@ body[data-tab="room"] .app-head {
 
 .foot .dot {
   margin: 0 6px;
-  color: #cbd9e7;
+  color: #8fa3b8;
 }
 
 /* ---------- tab bar ---------- */
@@ -2114,11 +2115,11 @@ body[data-tab="room"] .app-head {
   grid-template-columns: repeat(6, 1fr);
   gap: 0;
   padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px));
-  background: rgba(255, 255, 255, 0.94);
-  border-top: 1px solid var(--line);
-  box-shadow: 0 -12px 30px -22px rgba(16, 36, 62, 0.5);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.99);
+  border-top: 1px solid #d5e4f1;
+  box-shadow: 0 -12px 30px -22px rgba(16, 36, 62, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .tabbar::before {
@@ -2137,28 +2138,35 @@ body[data-tab="room"] .app-head {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-height: 50px;
   border-radius: 13px;
-  color: #93a6ba;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  /* 흐린 회색 대신 진한 슬레이트 — 안 보이던 탭 이름이 또렷하게 */
+  color: #2f4359;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   padding: 4px 0;
-  transition: color 0.18s, background 0.18s;
+  opacity: 1;
+  transition: color 0.18s, background 0.18s, box-shadow 0.18s;
 }
 
+/* 아이콘은 흐리게(투명도·회색 처리) 하지 않고 컬러 그대로 보여 준다 */
 .tab .ic {
-  font-size: 17px;
+  font-size: 19px;
   line-height: 1;
-  transition: transform 0.2s, opacity 0.2s;
-  opacity: 0.5;
+  opacity: 1;
+  filter: none;
+  -webkit-filter: none;
+  transition: transform 0.2s;
 }
 
 .tab.is-on {
-  color: var(--sky-deep);
-  background: linear-gradient(180deg, rgba(232, 245, 255, 0.9), rgba(232, 245, 255, 0));
+  color: #0369a1;
+  font-weight: 800;
+  background: linear-gradient(180deg, #dcefff 0%, #cfe8fc 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(3, 105, 161, 0.35);
 }
 
 .tab.is-on .ic {
@@ -2242,7 +2250,7 @@ body[data-tab="room"] .app-head {
 
 .rm-in::placeholder {
   font-weight: 600;
-  color: #a9bacd;
+  color: #66788d;
 }
 
 .rm-in:focus {
@@ -2405,7 +2413,7 @@ body[data-tab="room"] .app-head {
 .rm-sep {
   padding: 0 3px;
   font-weight: 700;
-  color: #b9cddd;
+  color: #7d92a8;
 }
 
 .rm-code {
@@ -2601,7 +2609,7 @@ body[data-tab="room"] .app-head {
   flex: 0 0 auto;
   font-size: 18px;
   font-weight: 800;
-  color: #b9cddd;
+  color: #5f7c93;
 }
 
 .rm-mem-stat {
@@ -2641,7 +2649,7 @@ body[data-tab="room"] .app-head {
 
 .rm-mem-photo.is-gone img,
 .rm-mem-photo.is-gone {
-  opacity: 0.35;
+  opacity: 0.55;
 }
 
 .rm-mem-ph-when {
@@ -3160,9 +3168,9 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-ck.is-done .rm-ck-t {
-  color: #7c8ea6;
+  color: #5a6e84;
   text-decoration: line-through;
-  text-decoration-color: #c3d6e6;
+  text-decoration-color: #a3b7c9;
 }
 
 .rm-x {
@@ -3170,7 +3178,7 @@ body[data-tab="room"] .app-head {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  color: #b3c4d6;
+  color: #64748b;
   font-size: 13px;
   line-height: 1;
 }
@@ -3339,7 +3347,7 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: #eef3f7;
   border: 1px solid #e2eaf1;
-  color: #66798a;
+  color: #4a5d70;
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1.4;
@@ -3482,7 +3490,7 @@ body[data-tab="room"] .app-head {
   justify-content: center;
   font-size: 22px;
   line-height: 1;
-  opacity: 0.45;
+  opacity: 0.8;
 }
 
 .rm-ph-msg img[src] {
@@ -3565,7 +3573,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid #e6eef5;
   border-radius: 999px;
   background: #fff;
-  color: #8798a8;
+  color: #64748b;
   font-size: 10.5px;
   font-weight: 800;
   line-height: 1.5;
@@ -3699,7 +3707,7 @@ body[data-tab="room"] .app-head {
 .rm-lb-when {
   font-size: 11.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .rm-lb-f {
@@ -3713,7 +3721,7 @@ body[data-tab="room"] .app-head {
   flex: 0 0 52px;
   font-size: 11.5px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .rm-lb-f .rm-in {
@@ -3741,12 +3749,12 @@ body[data-tab="room"] .app-head {
   margin-top: 7px;
   font-size: 11.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.9);
   word-break: break-all;
 }
 
 .rm-lb-geo.is-off {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .rm-lb-memo {
@@ -4256,7 +4264,7 @@ body[data-tab="room"] .app-head {
   margin: 10px 0 0;
   font-size: 11.5px;
   line-height: 1.5;
-  color: #6d8aa5;
+  color: #4b6b85;
   word-break: keep-all;
 }
 
@@ -4376,7 +4384,7 @@ body[data-tab="room"] .app-head {
 }
 
 .mode-btn.is-on .m2 {
-  color: #3aa08e;
+  color: #0d7a62;
 }
 
 .idp-note {
@@ -4404,11 +4412,11 @@ body[data-tab="room"] .app-head {
     grid-template-columns: 1fr;
   }
   .tab {
-    font-size: 8.5px;
-    letter-spacing: -0.06em;
+    font-size: 9.5px;
+    letter-spacing: -0.04em;
   }
   .tab .ic {
-    font-size: 16px;
+    font-size: 17px;
   }
   .chip {
     padding: 0 11px;
@@ -4658,7 +4666,7 @@ body[data-tab="room"] .app-head {
   padding: 0 10px;
   border-radius: 10px;
   background: #f4f8fc;
-  color: #7c8ea6;
+  color: #64748b;
   font-size: 11.5px;
   font-weight: 800;
 }
@@ -4736,7 +4744,7 @@ body[data-tab="room"] .app-head {
 
 .pp-copy.is-off {
   background: #f2f6fa;
-  color: #b9c7d6;
+  color: #6b7f95;
 }
 
 .pp-actions {
@@ -5271,9 +5279,9 @@ body[data-tab="room"] .app-head {
 
 .stop-credit {
   margin: 6px 0 0;
-  font-size: 9.5px;
+  font-size: 10.5px;
   line-height: 1.4;
-  color: #a8bccf;
+  color: #64748b;
   word-break: keep-all;
 }
 
@@ -5354,7 +5362,7 @@ body[data-tab="room"] .app-head {
 
 .di-photo.is-empty span {
   font-size: 26px;
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 .di-spot {
@@ -5690,7 +5698,7 @@ body[data-tab="room"] .app-head {
 .pack-rm {
   flex: 0 0 auto;
   font-size: 12px;
-  opacity: 0.7;
+  opacity: 0.9;
 }
 
 /* ---------- 여행중 · 준비물 미니 카드 ---------- */
@@ -5828,8 +5836,8 @@ body[data-tab="room"] .app-head {
 
 .lang-btn i {
   font-style: normal;
-  font-size: 9px;
-  color: #8aa6bb;
+  font-size: 10px;
+  color: #5c7b93;
 }
 
 .lang-btn:active {
@@ -5970,10 +5978,10 @@ body[data-tab="room"] .app-head {
   border: 1px solid var(--line);
   background: #fff;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #93aabd;
+  color: #3b566e;
   box-shadow: 0 8px 18px -16px rgba(19, 71, 116, 0.6);
   cursor: pointer;
   min-width: 0;
@@ -5995,7 +6003,7 @@ body[data-tab="room"] .app-head {
   font-size: 10.5px;
   font-weight: 900;
   background: #eaf4fc;
-  color: #7fa3bb;
+  color: #33607d;
 }
 
 .wz-tab.is-on {
@@ -6011,7 +6019,7 @@ body[data-tab="room"] .app-head {
 }
 
 .wz-tab.is-locked {
-  opacity: 0.6;
+  opacity: 0.88;
 }
 
 .wz-page {
@@ -6075,7 +6083,7 @@ body[data-tab="room"] .app-head {
   padding: 11px 13px;
   font-size: 12.5px;
   font-weight: 800;
-  color: #4d7f9f;
+  color: #355e79;
   cursor: pointer;
   list-style: none;
 }
@@ -6087,7 +6095,7 @@ body[data-tab="room"] .app-head {
 .wz-more > summary i {
   font-style: normal;
   font-size: 11px;
-  color: #90b2c8;
+  color: #5c7b93;
   transition: transform 0.18s;
 }
 
@@ -6274,7 +6282,7 @@ body[data-tab="room"] .app-head {
   font-family: inherit;
   font-size: 11.5px;
   font-weight: 700;
-  color: #7c8ea6;
+  color: #5a6e84;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -6304,7 +6312,7 @@ body[data-tab="room"] .app-head {
 .room-chip i {
   font-style: normal;
   font-size: 10px;
-  color: #8aa6bb;
+  color: #5c7b93;
 }
 
 .room-pick-list {
@@ -6454,7 +6462,7 @@ body[data-tab="room"] .app-head {
   flex: 0 0 auto;
   font-size: 10.5px;
   font-weight: 700;
-  color: #9fb4c6;
+  color: #64748b;
 }
 
 .saved-meta {
@@ -6490,7 +6498,7 @@ body[data-tab="room"] .app-head {
 .saved-del {
   border: 1px solid var(--line);
   background: #fff;
-  color: #93a6b8;
+  color: #64748b;
 }
 
 /* 머리말의 '📋 내 여행' 버튼 (어느 탭에서든 내 완료된 여행 보기) */
@@ -6546,7 +6554,7 @@ body[data-tab="room"] .app-head {
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 800;
-  color: #4d7f9f;
+  color: #355e79;
   cursor: pointer;
 }
 
