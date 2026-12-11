@@ -6864,10 +6864,11 @@
     toast(TL("확정을 풀었어요. 예약을 다시 고를 수 있어요"));
   }
   function savedChipHTML() {
-    const n = savedList().length;
+    // 📋 내 여행 — 헤더·탭과 같은 통합 화면을 연다 (개인 여행 + 단체 여행 전체 숫자)
+    const n = myTripCount();
     if (!n) return "";
     return (
-      '<button class="room-chip saved-chip" type="button" data-act="savedopen">' +
+      '<button class="room-chip saved-chip" type="button" data-act="mytrips">' +
       esc(TL("📋 내 여행 ({n})", { n: n })) +
       "</button>"
     );

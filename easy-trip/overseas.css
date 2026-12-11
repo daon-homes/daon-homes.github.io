@@ -413,3 +413,8 @@ body.bko-lock { overflow: hidden; }
   .bko-gdl dd { font-size: 17px; }
   .bko-ph-lo { font-size: 17px; }
 }
+
+/* v97 · 🗺️ 이동 동선 지도 — 좁은 화면에서도 일차 칩 글자가 세로로 꺾이지 않게 */
+.bko-mapdays { gap: 5px; }
+.bko-mapdays .bko-chip { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; font-size: 13px; }
+.bko-mapdays .bko-chip-dot { width: 6px; height: 6px; margin-right: 4px; }
