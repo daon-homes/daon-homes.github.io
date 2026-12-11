@@ -1980,7 +1980,7 @@
   function storeField(path, val) {
     var r = rec({ create: true });
     if (!r) return null;
-    setPath(r.p, path, val);
+    setPath(r.p, String(path).replace(/^p\./, ""), val);
     if (path === "p.type") {
       if (val === "redeye" && r.p.retTime === "18:00") r.p.retTime = "23:30";
       if (val !== "redeye" && r.p.retTime === "23:30") r.p.retTime = "18:00";
