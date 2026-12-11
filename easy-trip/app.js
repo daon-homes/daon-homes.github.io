@@ -3265,8 +3265,12 @@
     // 구조 확인 — 성별 자리(21번째)가 M·F·< 이고 국적 자리에 글자가 있어야 진짜 MRZ 2번째 줄이다
     const sex = s.charAt(20);
     if (sex !== "M" && sex !== "F" && sex !== "<") return null;
-    if (!/[A-Z]/.test(s.slice(11, 14))) return null;
+    if (!/[A-Z]/.test(s.slice(10, 13))) return null;
     const out = { score: 0, strong: {} };
+    const natRaw = s.slice(10, 13); // 국적·발급국 칸 (3자)
+    const natClean = natRaw.replace(/</g, "");
+    if (/^[A-Z]{3}$/.test(natRaw)) out.nat = natRaw; // 1번째 줄 머리를 떼는 데 쓴다
+    else if (/^[A-Z]{1,2}$/.test(natClean)) out.nat = natClean; // 독일처럼 짧은 코드(D<<)
     const no = mrzFix(s.slice(0, 9), s.charAt(9), MRZ_ALNUM, 2);
     if (no) {
       const clean = no.v.replace(/<+$/, "");
@@ -3296,54 +3300,124 @@
     }
     return out;
   }
-  // 1번째 줄: P< + 발급국(3) + 성<<이름
-  function mrzParseLine1(line) {
-    let s = String(line || "").toUpperCase().replace(/[^A-Z0-9<]/g, "");
-    if (s.length !== 44) return null; // 44자가 아니면 잘린 줄이라 이름을 믿지 않는다
-    if (!/^P[<K]/.test(s)) return null;
-    let rest = s.replace(/^P<?/, "");
-    if (rest.length > 3) rest = rest.slice(3); // 발급국 3글자 (KOR)
-    rest = rest.replace(/^<+/, "").replace(/[0-9]+/g, "<");
-    if (!rest) return null;
-    const parts = rest.split(/<+/).filter(function (x) {
+  /* ---- 1번째 줄 머리(문서종류 2자 + 발급국 3자) 떼어내기 ----
+     ICAO 9303 TD3 1번째 줄은 언제나  P + (문서종류 1자: <, M, O, V …) + 발급국 3자(KOR, USA …)
+     로 시작한다. 사진 OCR 은 이 자리의 '<' 를 M·O·K·E 로 잘못 읽거나 아예 빠뜨리고,
+     앞에 글자를 하나 더 끼워 넣기도 한다. 그래서 "몇 글자째부터 성인지"를 글자 수로
+     세지 않고, 2번째 줄에서 읽은 국적(예: KOR)과 나라 코드 목록으로 찾아낸다. */
+  const MRZ_ISO3 =
+    " AFG ALB DZA AND AGO ATG ARG ARM AUS AUT AZE BHS BHR BGD BRB BLR BEL BLZ BEN BTN BOL BIH BWA BRA BRN BGR BFA BDI CPV KHM CMR CAN CAF TCD CHL CHN COL COM COG COD CRI CIV HRV CUB CYP CZE DNK DJI DMA DOM ECU EGY SLV GNQ ERI EST SWZ ETH FJI FIN FRA GAB GMB GEO DEU GHA GRC GRD GTM GIN GNB GUY HTI HND HKG HUN ISL IND IDN IRN IRQ IRL ISR ITA JAM JPN JOR KAZ KEN KIR PRK KOR KWT KGZ LAO LVA LBN LSO LBR LBY LIE LTU LUX MAC MDG MWI MYS MDV MLI MLT MHL MRT MUS MEX FSM MDA MCO MNG MNE MAR MOZ MMR NAM NRU NPL NLD NZL NIC NER NGA MKD NOR OMN PAK PLW PAN PNG PRY PER PHL POL PRT QAT ROU RUS RWA KNA LCA VCT WSM SMR STP SAU SEN SRB SYC SLE SGP SVK SVN SLB SOM ZAF SSD ESP LKA SDN SUR SWE CHE SYR TWN TJK TZA THA TLS TGO TON TTO TUN TUR TKM TUV UGA UKR ARE GBR USA URY UZB VUT VAT VEN VNM YEM ZMB ZWE UNO EUE RKS HKG ANT SCG XKX XOM ";
+  // 나라 코드가 3글자보다 짧은 발급국 (독일 여권은 P<D<<… 처럼 'D' 하나 + 채움으로 시작한다)
+  const MRZ_SHORT = " D ";
+  function mrzSame3(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    let d = 0;
+    for (let i = 0; i < a.length; i++) if (a.charAt(i) !== b.charAt(i) && ++d > 1) return false;
+    return d <= 1;
+  }
+  // 국가코드가 끝나는 자리(=성이 시작하는 자리)를 돌려준다. 못 찾으면 -1
+  function mrzHeaderEnd(s, nat) {
+    const n = String(nat || "").toUpperCase();
+    let best = -1;
+    let bestSc = -99;
+    // 짧은 발급국 코드(독일 D)는 채움표시 하나가 빠지면 'D<M…' 처럼 보인다 → 성을 그 자리에서 시작
+    for (let st = 1; st <= 3 && st + 2 < s.length; st++) {
+      if (MRZ_SHORT.indexOf(" " + s.charAt(st) + " ") < 0) continue;
+      if (s.charAt(st + 1) !== "<" || !/[A-Z]/.test(s.charAt(st + 2))) continue;
+      if (!/^[A-Z<]{0,3}$/.test(s.slice(1, st))) continue;
+      if (bestSc < 4) {
+        bestSc = 4;
+        best = st + 2;
+      }
+    }
+    for (let st = 1; st <= 4 && st + 3 <= s.length; st++) {
+      if (!/^[A-Z<]{0,3}$/.test(s.slice(1, st))) continue; // 그 사이는 문서종류 자리뿐이다
+      const m3 = /^([A-Z]{1,3})(<*)$/.exec(s.slice(st, st + 3));
+      if (!m3) continue; // 발급국 칸(3자) 안에 글자 + 채움만 있어야 한다
+      const code = m3[1];
+      if (!/[A-Z]/.test(s.slice(st + 3, st + 6))) continue; // 국가코드 뒤에 성이 이어져야 한다
+      const exact = !!n && code === n;
+      const near = !exact && code.length === 3 && mrzSame3(code, n);
+      const iso = MRZ_ISO3.indexOf(" " + code + " ") >= 0;
+      const short = MRZ_SHORT.indexOf(" " + code + " ") >= 0;
+      // 확실한 단서(국적·나라 코드)가 있거나, 문서종류 자리가 '<' 이면 머리로 본다
+      //  ('PLEASE…' 같은 보통 글줄을 여권 1번째 줄로 착각하지 않게)
+      if (!exact && !near && !iso && !short && s.charAt(1) !== "<") continue;
+      let sc = 1;
+      if (exact) sc += 6;
+      else if (near) sc += 4;
+      if (iso || short) sc += 3;
+      if (sc > bestSc) {
+        bestSc = sc;
+        best = st + 3;
+      }
+    }
+    return best;
+  }
+  // '<' 를 K·E 로 잘못 읽은 꼬리(KKKK…, EEE…, KEKE…)를 잘라낸다
+  function mrzCutFill(tok) {
+    const s = String(tok || "");
+    let run = 0;
+    let start = 0;
+    let k = 0;
+    let e = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charAt(i);
+      if (c === "K" || c === "E") {
+        if (!run) start = i;
+        run++;
+        if (c === "K") k++;
+        else e++;
+      } else {
+        run = 0;
+        k = 0;
+        e = 0;
+      }
+      if (run >= 4 || (run === 3 && (k === 3 || e === 3))) return s.slice(0, start);
+    }
+    return s;
+  }
+  // 성·이름 칸(머리 떼고 남은 부분)을 토막내어 다듬는다
+  function mrzNameTokens(rest) {
+    const clean = function (t) {
+      return mrzCutFill(String(t || "").toUpperCase().replace(/[^A-Z]/g, ""));
+    };
+    const parts = String(rest || "").replace(/^<+/, "").replace(/[0-9]+/g, "<").split(/<+/).map(clean).filter(function (x) {
       return !!x;
     });
-    const clean = function (t) {
-      return String(t || "").replace(/[^A-Z]/g, "").slice(0, 34);
-    };
-    const last = parts.length ? clean(parts[0]) : "";
-    const first = parts.length > 1
-      ? parts.slice(1).map(clean).filter(function (x) {
-          return !!x;
-        }).join(" ")
-      : "";
+    // 이름 뒤에 공백으로 떨어진 한 글자 K·E 는 채움 기호를 잘못 읽은 것 (PARK·KIM·LEE 는 그대로)
+    while (parts.length > 1 && /^[KE]$/.test(parts[parts.length - 1])) parts.pop();
+    return parts;
+  }
+  function mrzNameFromRest(rest) {
+    const parts = mrzNameTokens(rest);
+    if (!parts.length) return null;
+    const last = parts[0].slice(0, 34);
+    const first = parts.slice(1).join(" ").slice(0, 30);
     if (last.length < 2 || last.length > 24) return null;
     if (first.length > 30) return null;
     return { last: last, first: first };
   }
-  // 보조 — 사진에서는 뒤쪽 '<' 채움표시가 잘려 44자가 안 되는 일이 많다.
-  //        'P< + 나라(3글자) + 성<이름' 모양이 또렷하면 이름만이라도 채운다.
-  function mrzParseLine1Loose(line) {
+  // 1번째 줄: P< + 발급국(3) + 성<<이름
+  function mrzParseLine1(line, nat) {
     let s = String(line || "").toUpperCase().replace(/[^A-Z0-9<]/g, "");
+    if (s.length < 44) return null; // 44자보다 짧으면 잘린 줄이라 보조 파서가 맡는다
+    s = s.slice(0, 44);
+    if (s.charAt(0) !== "P" || s.indexOf("<") < 0) return null;
+    const end = mrzHeaderEnd(s, nat);
+    if (end < 0) return null;
+    return mrzNameFromRest(s.slice(end));
+  }
+  // 보조 — 사진에서는 뒤쪽 '<' 채움표시가 잘려 44자가 안 되는 일이 많다.
+  //        'P + 문서종류 + 나라(3글자) + 성<이름' 모양이 또렷하면 이름만이라도 채운다.
+  function mrzParseLine1Loose(line, nat) {
+    const s = String(line || "").toUpperCase().replace(/[^A-Z0-9<]/g, "");
     if (s.length < 10) return null;
+    if (s.charAt(0) !== "P") return null;
     if ((s.match(/</g) || []).length < 2) return null;
-    const m = /^P<{0,2}([A-Z]{3})([A-Z<]+)/.exec(s);
-    if (!m) return null;
-    const parts = m[2].replace(/[0-9]+/g, "<").split(/<+/).filter(function (x) {
-      return !!x;
-    });
-    const clean = function (t) {
-      return String(t || "").replace(/[^A-Z]/g, "").slice(0, 34);
-    };
-    const last = parts.length ? clean(parts[0]) : "";
-    const first = parts.length > 1
-      ? parts.slice(1).map(clean).filter(function (x) {
-          return !!x;
-        }).join(" ")
-      : "";
-    if (last.length < 2 || last.length > 24) return null;
-    if (first.length > 30) return null;
-    return { last: last, first: first };
+    const end = mrzHeaderEnd(s, nat);
+    if (end < 0) return null;
+    return mrzNameFromRest(s.slice(end));
   }
   // 긴 줄에서 44자 후보를 뽑는다 (두 줄이 한 줄로 붙어 나온 경우도 여기서 걸린다)
   function mrzCandidates(text) {
@@ -3354,7 +3428,9 @@
       const t = s.length > 44 ? s.slice(0, 44) : s;
       // OCR 은 뒤쪽 '<' 채움표시를 자주 빠뜨린다 — 번호·날짜(28자)만 있으면 받는다
       if (t.length < 28) return;
-      if (/^P[<K]/.test(t)) one.push(t); // TD3 1번째 줄은 언제나 P< 로 시작한다
+      // TD3 1번째 줄은 P 로 시작한다. 사진에서는 두 번째 글자(<, M, O…)가 빠지거나
+      //  다른 글자로 읽히므로 P 하나만 보고 후보에 넣고, 진짜 모양은 파서가 따진다
+      if (/^P[A-Z<]/.test(t) && t.indexOf("<") >= 0) one.push(t);
       const dig = (t.match(/[0-9]/g) || []).length;
       if (dig >= 7 && /^[A-Z0-9]{6}/.test(t)) two.push(t);
     };
@@ -3396,8 +3472,9 @@
       }
     }
     let best1 = null;
+    const nat = (best2 && best2.nat) || "";
     for (let j = 0; j < cand.one.length; j++) {
-      const r = mrzParseLine1(cand.one[j]);
+      const r = mrzParseLine1(cand.one[j], nat);
       if (r) {
         const sc = (r.last ? 2 : 0) + (r.first ? 1 : 0);
         if (!best1 || sc > best1.sc) best1 = { last: r.last, first: r.first, sc: sc };
@@ -3407,7 +3484,7 @@
     if (!best1 && res.no && res.birth && res.expiry) {
       const lines = String(text || "").toUpperCase().replace(/[^A-Z0-9<\n]/g, "").split(/\n+/);
       for (let j2 = 0; j2 < lines.length; j2++) {
-        const r2 = mrzParseLine1Loose(lines[j2]);
+        const r2 = mrzParseLine1Loose(lines[j2], nat);
         if (r2) {
           best1 = { last: r2.last, first: r2.first, sc: (r2.last ? 2 : 0) + (r2.first ? 1 : 0) };
           break;
@@ -3475,7 +3552,7 @@
       return step(0);
     });
   }
-  function ppOcrApply(res) {
+  function ppOcrApply(res, force) {
     const p = pp();
     let n = 0;
     const put = function (k, v, strong) {
@@ -3483,7 +3560,10 @@
       if (!nv) return;
       const old = String(p[k] || "").trim();
       if (old === nv) return;
-      if (old && !strong) return; // 직접 넣어 둔 값은 확실할 때만 바꾼다
+      // force = '글자 다시 읽기' 를 직접 눌렀을 때.
+      //   성·이름은 새로 읽은 값으로 바로 갈아 준다. (예전에 잘못 읽혀 저장된 RMA·KKKK… 같은 값 고침)
+      //   여권번호·날짜는 체크숫자로 확인된(strong) 값만 갈아 준다.
+      if (old && !strong && !(force && (k === "last" || k === "first"))) return;
       p[k] = nv;
       n++;
     };
@@ -3499,7 +3579,9 @@
       ppOcrState = p.ocr;
       afterPpSaved(
         res.any
-          ? "여권 정보가 이미 들어 있어서 그대로 두었어요. 사진만 새로 저장했어요"
+          ? force
+            ? "사진에서 다시 읽은 값이 지금 칸과 같아서 그대로 두었어요"
+            : "여권 정보가 이미 들어 있어서 그대로 두었어요. 사진에서 다시 읽으려면 '🔍 글자 다시 읽기'를 눌러 주세요"
           : "여권 사진은 저장됐어요. 글자가 흐려 직접 한 번만 확인해 주세요"
       );
       return;
@@ -3507,9 +3589,13 @@
     p.ocr = "ok";
     save();
     ppOcrState = "ok";
-    afterPpSaved("✅ 여권 정보까지 자동으로 채웠어요! 틀린 글자가 없는지 한 번만 확인해 주세요");
+    afterPpSaved(
+      force
+        ? "✅ 사진에서 글자를 다시 읽어 칸을 새로 채웠어요! 틀린 글자가 없는지 한 번만 확인해 주세요"
+        : "✅ 여권 정보까지 자동으로 채웠어요! 틀린 글자가 없는지 한 번만 확인해 주세요"
+    );
   }
-  function ppOcrStart(getFull) {
+  function ppOcrStart(getFull, force) {
     const myRun = ++ppOcrRun;
     let done = false;
     ppOcrState = "run";
@@ -3520,7 +3606,7 @@
       if (done || myRun !== ppOcrRun) return;
       done = true;
       clearTimeout(ppOcrTimer);
-      if (ok) ppOcrApply(res);
+      if (ok) ppOcrApply(res, force);
       else {
         const p = pp();
         p.ocr = "fail";
@@ -8121,8 +8207,9 @@
     }
     if (act === "ppocr") {
       // 저장해 둔 여권 사진으로 글자를 다시 읽는다
+      //  · 직접 누른 '다시 읽기' 이므로, 칸이 이미 차 있어도 새로 읽은 성·이름으로 갱신한다
       if (!pp().photo || ppOcrState === "run") return;
-      ppOcrStart(ocrFullFromPhoto);
+      ppOcrStart(ocrFullFromPhoto, true);
       return;
     }
     if (act === "ppdelphoto") {
@@ -8517,7 +8604,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 85;
+  window.BK_APP_VER = 86;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
