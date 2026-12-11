@@ -8616,8 +8616,11 @@
         "<h3>" + esc(TL("이 여행지는 아직 추천 코스가 없어요")) + "</h3>" +
         "<p>" + esc(TL("지도에서 명소를 찾아 기본 일정으로 채워 드릴게요. 지금까지 고른 내용은 그대로 저장돼요.")) + "</p>" +
         '<div class="stay-links">' +
-        '<a class="mini sky" href="' + esc(U.nmap(S.dest + " 명소")) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(TL("네이버 지도 명소")) + "</a>" +
-        '<a class="mini" href="' + esc(U.gmap(S.dest + " 관광지")) + '" target="_blank" rel="noopener noreferrer">🗺️ ' + esc(TL("구글 지도 명소")) + "</a>" +
+        '<a class="mini sky" href="' + esc(destMapHref(S.dest)) + '" target="_blank" rel="noopener noreferrer">📍 ' +
+        esc(S.region === "overseas" ? TL("구글 지도 명소") : TL("네이버 지도 명소")) + "</a>" +
+        (S.region === "overseas"
+          ? ""
+          : '<a class="mini" href="' + esc(U.gmap(S.dest + " 관광지")) + '" target="_blank" rel="noopener noreferrer">🗺️ ' + esc(TL("구글 지도 명소")) + "</a>") +
         "</div></div>";
       return;
     }
@@ -9578,7 +9581,7 @@
         "</div>" +
         '<p class="di-more">' +
           (abroad
-            ? "아래 <b>🧭 여행안내 도우미</b>에서 사진·영상까지 크게 볼 수 있어요"
+            ? "<b>🏞️ 추천 명소</b>를 누르면 명소를 골라 일정에 바로 넣을 수 있어요"
             : "아래 <b>🏞️ 명소 추천</b>에서 일차별 명소와 길찾기를 볼 수 있어요") +
           "</p>" +
         "</div>"
