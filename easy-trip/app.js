@@ -5301,7 +5301,7 @@
      일차별로 가는 순서대로 명소와 특징, 네이버·카카오·티맵 길찾기만 보여 준다. */
   function goSpotHTML(t) {
     const list = tripDays(t) || [];
-    const skip = /숙소|체크인|체크아웃|짐|출발|반납|도착|낮잠|야식|아침|점심|저녁/;
+    const skip = /숙소|체크인|체크아웃|짐|출발|반납|도착|낮잠/;
     let days = "";
     list.forEach(function (d, di) {
       const items = (d.items || []).filter(function (x) {
