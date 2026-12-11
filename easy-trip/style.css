@@ -762,6 +762,19 @@ body[data-tab="room"] .app-head {
   font-weight: 600;
 }
 
+
+.date-row-out {
+  margin-top: 8px;
+}
+
+.date-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #7b8da3;
+  word-break: keep-all;
+}
+
 .date-out {
   margin-top: 8px;
   font-size: 12.5px;

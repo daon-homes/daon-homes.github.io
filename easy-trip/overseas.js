@@ -1636,9 +1636,9 @@
     if (i === 7) extra = '<p class="bko-gtip">환승(경유)이면 ‘Transfer’ 표지를 따라가세요. 짐을 다시 맡겨야 하는지 안내를 꼭 확인하세요.</p>';
     if (i === 11) {
       var tr = pickupFor(r, "in");
-      extra = '<p class="bko-gtip">' + (tr
-        ? "예약한 차량: " + esc(tr.company || "기록한 차량") + " · " + esc(tr.date || c.arrYmd) + " " + esc(tr.time || c.arrHm) + " (현지 시각)" + (tr.meetAt ? " · " + esc(tr.meetAt) : "")
-        : "픽업을 예약하지 않았다면 공항 택시 승차장이나 그랩 승차장으로 가세요.") + "</p>";
+      if (tr) {
+        extra = '<p class="bko-gtip">예약한 차량: ' + esc(tr.company || "기록한 차량") + " · " + esc(tr.date || c.arrYmd) + " " + esc(tr.time || c.arrHm) + " (현지 시각)" + (tr.meetAt ? " · " + esc(tr.meetAt) : "") + "</p>";
+      }
     }
     if (i === 12) extra = '<p class="bko-gtip">' + (r.p.hotel.name ? "숙소: " + esc(r.p.hotel.name) : "숙소 이름을 2단계 ‘더 자세히 정하기’에 적어 두면 여기에 보여요.") + "</p>";
     var html =
@@ -2020,6 +2020,8 @@
     var s = S();
     if (a === "type") {
       storeField("p.type", el.getAttribute("data-v"));
+      // 기내 1박이면 도착일이 하루 뒤로 밀린다 — 2단계의 도착일 칸도 같이 맞춘다
+      if (window.BKTRIP && window.BKTRIP.syncDates) window.BKTRIP.syncDates();
       refresh(true);
       return;
     }

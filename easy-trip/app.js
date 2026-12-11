@@ -1452,6 +1452,12 @@
   function dateRangeText() {
     return rangeTextOf(S.date, S.nights);
   }
+  // 여행 마지막 날(도착일) — 출발일 + 숙박일 + (해외 기내 1박이면 하루 더)
+  function tripEndYmd() {
+    const d = parseDate(S.date);
+    if (!d) return "";
+    return ymd(addDays(d, Math.max(0, Number(S.nights) || 0) + ovExtraDays()));
+  }
   // 여행 날짜 한 줄 — 아직 안 골랐으면 앱이 미리 잡아 둔 안내 날짜(2주 뒤)를 '예정'으로 보여 준다
   function datePlanText() {
     const picked = dateRangeText();
@@ -2413,6 +2419,14 @@
     });
     const dIn = $("#dateIn");
     if (dIn && dIn.value !== S.date) dIn.value = S.date || "";
+    // 도착일 칸: 출발일 + 며칠로 저절로 채운다 (사용자가 고친 값은 위 계산을 따른다)
+    const dOut = $("#dateOutIn");
+    if (dOut) {
+      const end = tripEndYmd();
+      if (document.activeElement !== dOut && dOut.value !== end) dOut.value = end;
+      dOut.min = S.date || "";
+      dOut.disabled = !S.date;
+    }
     // 여행(예약방) 이름 — 치고 있는 중에는 건드리지 않는다
     const nmIn = $("#tripName");
     if (nmIn && document.activeElement !== nmIn && nmIn.value !== (S.tripName || "")) {
@@ -8597,6 +8611,27 @@
       renderPlanState();
       renderAfterTripChange();
     }
+    // 도착일을 고르면 며칠(숙박일)이 저절로 맞춰진다. 국내·해외 같은 방식.
+    if (e.target && e.target.id === "dateOutIn") {
+      const d0 = parseDate(S.date);
+      const d1 = parseDate(e.target.value);
+      if (!d1) return;
+      if (!d0) {
+        toast(TL("출발일을 먼저 골라 주세요"));
+        renderPlanState();
+        return;
+      }
+      let diff = Math.round((d1.getTime() - d0.getTime()) / 86400000);
+      if (diff < 0) {
+        toast(TL("도착일이 출발일보다 빨라서 출발일로 맞췄어요"));
+        diff = 0;
+      }
+      const nights = Math.max(0, Math.min(NIGHTS_MAX, diff - ovExtraDays()));
+      S.nights = nights;
+      save();
+      renderPlanState();
+      renderAfterTripChange();
+    }
     // 여권 사진 고르기 (카메라·앨범)
     if (e.target && e.target.dataset && e.target.dataset.ppfile) {
       const f = e.target.files && e.target.files[0];
@@ -8775,6 +8810,9 @@
       save();
       renderPlanState();
     },
+    syncDates: function () {
+      renderPlanState();
+    },
     tripDays: function (dest) {
       const t = getTrip(dest, "overseas");
       return t && t.days ? t.days : [];
@@ -8797,6 +8835,13 @@
     if (dIn) {
       const t = new Date();
       dIn.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    }
+    const dOutInit = $("#dateOutIn");
+    if (dOutInit) {
+      const t2 = new Date();
+      dOutInit.min = t2.getFullYear() + "-" + String(t2.getMonth() + 1).padStart(2, "0") + "-" + String(t2.getDate()).padStart(2, "0");
+      dOutInit.disabled = !S.date;
+      if (S.date) dOutInit.value = tripEndYmd();
     }
     migratePackStandalone(); // 예전 여행별 준비물 체크를 내 체크리스트로 한 번 옮긴다
     // 저장된 자료를 읽지 못했을 때는 바로 덮어쓰지 않는다 (원본은 KEY + '.bak' 에 백업됨)
