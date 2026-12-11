@@ -7154,7 +7154,10 @@
       if (!courseLL(n)) return;
       /* '협재'와 '협재해수욕장'처럼 같은 곳을 두 번 넣지 않는다 (이름 끝의 흔한 말만 떼고 견준다) */
       const norm = function (s) {
-        return String(s).replace(/\s+/g, "").replace(/(해수욕장|해변|비치|공항|여객터미널|터미널|시장|거리|호텔|리조트)$/, "");
+        const base = String(s).replace(/\s+/g, "").replace(/(해수욕장|해변|비치|공항|여객터미널|터미널|시장|거리|호텔|리조트)$/, "");
+        /* '제주 동문시장'과 '동문시장'은 같은 곳 — 여행지 이름이 앞에 붙은 것도 같게 본다 */
+        const dn = String(S.dest || "").replace(/\s+/g, "");
+        return dn && base.indexOf(dn) === 0 && base.length > dn.length ? base.slice(dn.length) : base;
       };
       for (let i = 0; i < out.length; i++) {
         if (norm(out[i].nm) === norm(n)) {
