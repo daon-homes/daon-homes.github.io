@@ -1111,6 +1111,23 @@
   }
 
   /* ---------------------------------------------------------------- 2단계 */
+  function calcInner(c, p) {
+    return '<div><span>비행시간</span><b>약 ' + esc(hmText(c.flight)) + '</b></div>' +
+      '<div><span>시차</span><b>' + esc(diffLabel(c.diffMin)) + '</b></div>' +
+      '<div><span>현지 도착</span><b>' + esc(mdKo(c.arrYmd) + " " + c.arrHm) + '</b></div>' +
+      '<div><span>한국 도착</span><b>' + esc(mdKo(c.retArrYmd) + " " + c.retArrHm) +
+      (c.retArrYmd !== c.retLocalYmd ? " <i>(+1일)</i>" : "") + '</b></div>';
+  }
+  function updateCalc() {
+    var s = S();
+    var r = rec({ create: true });
+    if (!s || !r) return;
+    var box = document.getElementById("bkoCalcBox");
+    if (box) box.innerHTML = calcInner(computeTrip(s, r), r.p);
+    paintSaved();
+    var H = hosts();
+    if (H.go && !H.go.hidden) refresh(true);
+  }
   function seg2() {
     var s = S();
     if (!s || s.region !== "overseas") return "";
@@ -1146,15 +1163,10 @@
         '<label class="bko-field"><span>귀국편 출발 시각 (현지)</span><input type="time" data-bkof="p.retTime" value="' + esc(p.retTime) + '"></label>' +
       "</div>" +
 
-      '<div class="bko-calcbox">' +
-        '<div><span>비행시간</span><b>약 ' + esc(hmText(c.flight)) + '</b></div>' +
-        '<div><span>시차</span><b>' + esc(diffLabel(c.diffMin)) + '</b></div>' +
-        '<div><span>현지 도착</span><b>' + esc(mdKo(arrDate) + " " + c.arrHm) + '</b></div>' +
-        '<div><span>한국 도착</span><b>' + esc(mdKo(c.retArrYmd) + " " + c.retArrHm) + (c.retArrYmd !== addDaysStr(c.start, c.days - 1) ? " <i>(+1일)</i>" : "") + '</b></div>' +
-      "</div>" +
+      '<div class="bko-calcbox" id="bkoCalcBox">' + calcInner(c, p) + "</div>" +
       '<p class="bko-fine">비행시간은 직항 평균값이에요. 항공편·계절에 따라 달라질 수 있어요(확인일 2026-12-11, 항공사 공개 스케줄 통상값). 예약한 항공편 시각은 항공사 앱에서 확인해 주세요.</p>' +
 
-      '<details class="bko-more"' + (p.__open ? " open" : "") + '>' +
+      '<details class="bko-more"' + (p.moreOpen ? " open" : "") + '>' +
         '<summary>＋ 더 자세히 정하기 <small>인원·예산·숙소·걷기·알레르기</small></summary>' +
         '<div class="bko-more-body">' +
           '<p class="bko-lbl">인원</p>' +
@@ -2244,6 +2256,16 @@
     return o;
   }
 
+  /* 자세히 보기(details)를 열어 둔 상태를 기억한다 — 다시 그려도 접히지 않게 */
+  document.addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (!d || !d.classList || !d.classList.contains("bko-more")) return;
+    var r = rec({ create: true });
+    if (!r) return;
+    r.p.moreOpen = !!d.open;
+    saveSoon();
+  }, true);
+
   /* -------------------------------------------------------------- 입력·변경 */
   document.addEventListener("input", function (e) {
     var el = e.target;
@@ -2258,7 +2280,9 @@
     if (!el || !el.getAttribute) return;
     if (el.getAttribute("data-bkof")) {
       storeField(el.getAttribute("data-bkof"), fieldVal(el));
-      refresh(true);
+      // 입력칸에서 다른 칸으로 넘어갈 때 화면을 통째로 다시 그리면 포커스가 사라지므로,
+      // 계산값·저장 시각만 새로 맞춘다. (칩·인원·공항처럼 누르는 것은 위 click 쪽에서 다시 그린다)
+      updateCalc();
       return;
     }
     if (el.id === "bkoAirQ") {
