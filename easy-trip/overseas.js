@@ -2344,6 +2344,7 @@
     var r = rec({ create: true });
     return (buildDays(s, r).days || []);
   }
+  var GEN_PLACE = /^(숙소|숙소로|숙소 근처|호텔|집|집으로|시내|역|마트|편의점|공항|터미널|근처|여기)$/;
   function mapPoints(day) {
     var out = [];
     mapSourceDays().forEach(function (d, di) {
@@ -2353,6 +2354,7 @@
         if (!x) return;
         var place = String(x.at || "").trim();
         if (!place) return;
+        if (GEN_PLACE.test(place)) return; // '숙소' 같은 일반 말은 지도에 찍지 않는다
         out.push({
           day: no,
           time: String(x.time || x.t || ""),
@@ -2366,6 +2368,13 @@
     return out;
   }
 
+  function distKm(a, b) {
+    if (!a || !b) return 0;
+    var R = 6371, dLat = (b[0] - a[0]) * Math.PI / 180, dLon = (b[1] - a[1]) * Math.PI / 180;
+    var la1 = a[0] * Math.PI / 180, la2 = b[0] * Math.PI / 180;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
   function mapPopupHTML(pt, idx) {
     var name = pt.place;
     var st = findSpot(name, (S() || {}).dest);
@@ -2473,6 +2482,10 @@
     if (!box) return;
     MAPS.pts = mapPoints(MAPS.day);
     MAPS.pts.forEach(function (p) { p.ll = coordBuilt(p.place); });
+    if (!MAPS.base) {
+      var cc0 = computeTrip(S(), rec({ create: true }));
+      MAPS.base = cc0 && cc0.arr ? [cc0.arr.lat, cc0.arr.lon] : null;
+    }
     if (!(window.L && window.L.map)) {
       box.innerHTML = '<div class="bko-map-fail">지도를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.<br>(아래 카드에서는 장소 사진과 할인권을 그대로 볼 수 있어요)</div>';
       return;
@@ -2496,6 +2509,7 @@
       MAPS.geoLeft--;
       geocode(MAPS.pts[i].place, function (ll) {
         if (!ll || !MAPS.pts[i]) return;
+        if (MAPS.base && distKm(MAPS.base, ll) > 400) return; // 엉뚱한 동네 결과는 버린다
         MAPS.pts[i].ll = ll;
         drawMapPins(!MAPS.fitted);
         MAPS.fitted = true;
@@ -2503,6 +2517,7 @@
     });
   }
   function openMap() {
+    MAPS.base = null;
     var s = S();
     if (!s || s.region !== "overseas" || !s.dest) return;
     ensureOverlays();
