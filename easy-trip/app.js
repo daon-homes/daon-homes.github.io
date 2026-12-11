@@ -7361,8 +7361,14 @@
       return null;
     }
   }
-  function kmBetween(a, b) {
-    if (!a || !b) return 0;
+  /* '서울역'처럼 타는 곳인 줄 — '자연보호구역'의 '역'은 역이 아니다 (v100) */
+  function isTransitLine(s) {
+    const t = String(s || "");
+    if (/공항|터미널|체크인|체크아웃|반납|숙소|호텔|렌터카/.test(t)) return true;
+    if (/구역|지역|번역|면역|영역/.test(t)) return false;
+    return /역(?:$|에서|까지|으로|앞|뒤|\s)/.test(t);
+  }
+  function kmBetween(a, b) {    if (!a || !b) return 0;
     const R = 6371,
       dLat = ((b[0] - a[0]) * Math.PI) / 180,
       dLon = ((b[1] - a[1]) * Math.PI) / 180,
@@ -7512,6 +7518,15 @@
     const n = daysOfTrip();
     const base = (t && t.days) || [];
     const cap = courseSlots(n);
+    /* 돌아오는 비행기·기차가 새벽이나 오전이면 마지막 날에는 명소를 넣지 않는다 */
+    if (n >= 3) {
+      const lastBase = (base[base.length - 1] && base[base.length - 1].items) || [];
+      const back0 = lastBase.filter(function (x) {
+        return x && isTripEndLine(String(x.h || ""));
+      }).pop();
+      const mt = back0 && /^(\d{1,2}):(\d{2})/.exec(String(back0.time || ""));
+      if (mt && Number(mt[1]) * 60 + Number(mt[2]) <= 11 * 60) cap[n - 1] = 0;
+    }
     const total = cap.reduce(function (a, b) {
       return a + b;
     }, 0);
@@ -7768,23 +7783,26 @@
           prev = ll;
         });
       });
+      const placed = [];
+      days.forEach(function (dd) {
+        (dd.items || []).forEach(function (x) {
+          const nm = String((x && x.at) || "");
+          if (!nm || placed.indexOf(nm) >= 0) return;
+          const hit = mine.some(function (p) {
+            return p.nm === nm;
+          });
+          if (hit) placed.push(nm);
+        });
+      });
       out.push({
         key: d.key,
         no: d.no,
         title: d.title,
         desc: d.desc,
         days: days,
-        spots: mine.map(function (p) {
-          return p.nm;
-        }),
+        spots: placed,
         km: Math.round(km * 1.25),
-        count: days.reduce(function (a, dd) {
-          return a + (dd.items || []).filter(function (x) {
-            return x && x.at && mine.some(function (p) {
-              return p.nm === x.at;
-            });
-          }).length;
-        }, 0),
+        count: placed.length,
         kind: d.key === "food" ? "food" : "spot",
       });
     });
@@ -7832,7 +7850,7 @@
         return false;
       });
       const spots = (cd.items || []).filter(function (x) {
-        return x && x.at && !isTripEndLine(String(x.h || "")) && !/공항|역|터미널|체크인|체크아웃|반납/.test(String(x.h || "") + " " + String(x.at || ""));
+        return x && x.at && !isTripEndLine(String(x.h || "")) && !isTransitLine(String(x.h || "") + " " + String(x.at || ""));
       });
       const items = keep.filter(function (x) {
         return !spots.some(function (s) {
