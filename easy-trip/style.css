@@ -6157,25 +6157,6 @@ body[data-tab="room"] .app-head {
   transform: scale(0.99);
 }
 
-/* 준비물 · 모임방 연결 표시 */
-.pack-link {
-  margin-top: 8px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: var(--mint-soft);
-  color: #0d7a62;
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-  word-break: keep-all;
-}
-
-.pack-rm {
-  flex: 0 0 auto;
-  font-size: 12px;
-  opacity: 0.9;
-}
-
 /* ---------- 여행중 · 준비물 미니 카드 ---------- */
 .pack-mini {
   padding: 13px 14px;

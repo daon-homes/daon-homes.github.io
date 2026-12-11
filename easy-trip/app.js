@@ -1934,58 +1934,24 @@
   }
 
   /* ------------------------------------------------------- 준비물 목록 */
-  // 국내와 해외를 확실히 나눈다. 단체 모임방에 들어와 있으면 모임방 '같이 체크'와
-  // 양쪽으로 맞춘다(모임방 → 준비물, 준비물 → 모임방).
+  // 준비물 탭은 이 폰에서만 쓴다 — 모임방 '같이 체크'와는 엮지 않는다.
+  // (방에서 예전에 정해 둔 항목이 준비물 탭에 섞여 뜨지 않게)
   function linkedRoomCode() {
     return planFromRoom() ? String(S.planFrom).slice(5) : "";
   }
   function packKeyOf(it) {
     return S.dest + "::" + it.id;
   }
-  function roomChecks() {
-    return linkedRoomCode() && window.BKROOM && window.BKROOM.checks ? window.BKROOM.checks() : [];
-  }
-  // 모임방에서 체크한 것을 이 폰 준비물에 반영 (더 최근 것만)
-  function packKeyFromRoomCheck(c) {
-    if (!c) return "";
-    if (c.pk && c.pk.indexOf("pk:") === 0) return c.pid ? S.dest + "::" + c.pid : "";
-    return c.pk || "";
-  }
-  function pullPackFromRoom() {
-    if (!linkedRoomCode()) return false;
-    let ch = false;
-    roomChecks().forEach(function (c) {
-      const key = packKeyFromRoomCheck(c);
-      if (!key) return;
-      const at = Number(c.updated) || 0;
-      if (at > (Number(S.packAt[key]) || 0)) {
-        S.packs[key] = !!c.done;
-        S.packAt[key] = at;
-        ch = true;
-      }
-    });
-    if (ch) save();
-    return ch;
-  }
-  // 모임방 '같이 체크'에는 자동으로 넣지 않는다 — 방에서 '🧳 준비물 골라서 등록하기'로
-  // 필요한 것만 골라 넣는다 (목록이 30개씩 부풀지 않게).
   function setPackDone(it, on) {
     if (!it) return;
-    if (it.rm) {
-      if (window.BKROOM && window.BKROOM.packCheck) window.BKROOM.packCheck({ id: it.cid, done: on });
-      return;
-    }
     const key = packKeyOf(it);
     S.packs[key] = on;
     S.packAt[key] = Date.now();
     save();
-    if (linkedRoomCode() && window.BKROOM && window.BKROOM.packCheck) {
-      window.BKROOM.packCheck({ pk: key, text: it.t, done: on });
-    }
   }
 
   /* 🧳 준비물 고정 목록 — 여행지(국내·해외)·이동수단·인원이 달라도 늘 같은 16가지.
-     준비물 탭 한 곳에서 쓰는 목록이다 (모임방과는 체크 상태만 맞춘다). */
+     준비물 탭 한 곳에서 쓰는 목록이다 (모임방과 엮지 않고 이 폰에서만 쓴다). */
   const PACK_FIXED = [
     { id: "passport", t: "여권", s: "6개월 이상 남아 있어야 해요" },
     { id: "id", t: "신분증", s: "운전면허증이나 주민등록증" },
@@ -2017,32 +1983,12 @@
     return list;
   }
 
-  // 준비물 화면에 그릴 것 (내 목록 + 모임방에서만 만든 체크)
+  // 준비물 화면에 그릴 것 — 고정 16개 + 내가 직접 적은 것. 등록·체크 상태는 이 폰에만 둔다.
   function packView(t) {
-    const items = packItems(t).map(function (it) {
+    return packItems(t).map(function (it) {
       const key = packKeyOf(it);
       return Object.assign({}, it, { done: !!S.packs[key], reg: !!(S.packReg && S.packReg[key]) });
     });
-    if (!linkedRoomCode()) return items;
-    const have = {};
-    const byId = {};
-    const seen = {};
-    const norm = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
-    items.forEach(function (it) {
-      have[packKeyOf(it)] = 1;
-      byId[it.id] = 1;
-      seen[norm(it.t)] = 1;
-    });
-    // 모임방에서 골라 등록한 것도 내 목록에 보여 준다 (같은 것은 한 번만)
-    roomChecks().forEach(function (c) {
-      if (!c || !c.text) return;
-      if (c.pid && byId[c.pid]) return; // 같은 준비물은 내 목록 항목 하나로 본다
-      if (c.pk && have[c.pk]) return; // 내 목록과 연결된 것은 이미 들어 있어요
-      if (seen[norm(c.text)]) return;
-      seen[norm(c.text)] = 1;
-      items.push({ g: "모임방에서 정한 것", id: "rm:" + c.id, cid: c.id, rm: true, t: c.text, s: "", done: !!c.done });
-    });
-    return items;
   }
 
   /* ---------------------------------------- 모임방 여행 불러오기
@@ -2704,11 +2650,10 @@
       return;
     }
     const t = trip();
-    pullPackFromRoom(); // 모임방에서 체크한 것부터 받아 온다
     maybeRemember(); // 예약이 다 끝난 여행이면 준비물 체크까지 기록에 맞춰 둔다
     const items = packView(t);
-    // 이 일정에 등록된 것(골라서 등록·체크·직접 추가·모임방에서 정한 것)만 보여 준다
-    const keyOf = (it) => !!it.reg || !!it.done || !!it.custom || !!it.rm;
+    // 이 일정에 등록된 것(골라서 등록·체크·직접 추가)만 보여 준다
+    const keyOf = (it) => !!it.reg || !!it.done || !!it.custom;
     const shown = items.filter(keyOf);
     const rest = items.filter((it) => !keyOf(it));
     const doneN = shown.filter((it) => it.done).length;
@@ -2724,7 +2669,6 @@
       '<p class="progress-sub">' +
       esc(total === 0 ? TL("아래에서 골라서 등록해 보세요") : doneN === total ? TL("다 챙겼어요! 즐거운 여행 되세요 🎉") : TL("체크한 것만 다시 보면 돼요")) +
       "</p>" +
-      (linkedRoomCode() ? '<p class="pack-link">' + esc(TL("👥 모임방 같이 체크와 함께 쓰고 있어요")) + "</p>" : "") +
       "</div>";
 
     if (!shown.length) {
@@ -2779,7 +2723,6 @@
                 '" aria-pressed="' + on + '" style="display:flex;align-items:center;gap:11px;flex:1 1 auto;min-width:0;text-align:left;padding:0;background:none">' +
                 '<span class="box">✓</span><span class="lbl">' + esc(it.t) +
                 (it.s ? "<small>" + esc(it.s) + "</small>" : "") + "</span></button>" +
-                (it.rm ? '<span class="pack-rm" aria-hidden="true">👥</span>' : "") +
                 (it.custom
                   ? '<button class="del" type="button" data-act="packdel" data-idx="' + it.idx + '" aria-label="삭제">✕</button>'
                   : it.reg
@@ -3371,7 +3314,6 @@
 
   /* 여행중 탭 · 준비물 몇 개 챙겼는지 + 바로 체크 */
   function packMiniHTML(t) {
-    pullPackFromRoom();
     const all = packView(t);
     if (!all.length) return "";
     const done = all.filter(function (x) {
@@ -6700,7 +6642,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 77;
+  window.BK_APP_VER = 78;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
