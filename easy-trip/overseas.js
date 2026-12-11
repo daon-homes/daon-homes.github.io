@@ -1,0 +1,2276 @@
+/* ==========================================================================
+   BK TRAVEL · 해외여행 고도화 모듈 (overseas.js)
+   --------------------------------------------------------------------------
+   · 국내여행 화면·흐름은 건드리지 않는다. S.region === "overseas" 일 때만 그린다.
+   · 기존 저장(easyTrip.v1)은 읽기만 하고, 해외 전용 자료는 따로 저장한다(bkOv.v1).
+   · 공식 API/제휴 권한이 없는 것은 '연결 화면 열기'로만 두고, 예약 완료로 처리하지 않는다.
+   · 실시간 조회값(환율·예보)과 예상값(비행시간·시차·요금)을 화면에서 구분해 표시한다.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var VER = "93";
+  var KEY = "bkOv.v1";
+  var FXKEY = "bkOv.fx.v1";
+  var WXKEY = "bkOv.wx.v1";
+  var CLKEY = "bkOv.climate.v1";
+
+  /* ------------------------------------------------------------- 작은 도구 */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : (d || 0); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function nowStamp() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function stampOf(ms) {
+    if (!ms) return "";
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function addDaysStr(ymdStr, n) {
+    var p = String(ymdStr || "").split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1));
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+  }
+  function dateKo(ymdStr) {
+    var p = String(ymdStr || "").split("-").map(Number);
+    if (p.length !== 3 || !p[0]) return "";
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    var dow = ["일", "월", "화", "수", "목", "금", "토"][d.getUTCDay()];
+    return (p[1]) + "월 " + p[2] + "일(" + dow + ")";
+  }
+  function mdKo(ymdStr) {
+    var p = String(ymdStr || "").split("-").map(Number);
+    return p.length === 3 ? p[1] + "/" + p[2] : "";
+  }
+  function diffDays(a, b) {
+    var pa = String(a).split("-").map(Number), pb = String(b).split("-").map(Number);
+    var da = Date.UTC(pa[0], pa[1] - 1, pa[2]), db = Date.UTC(pb[0], pb[1] - 1, pb[2]);
+    return Math.round((db - da) / 86400000);
+  }
+  function hhmm(mins) {
+    mins = Math.round(num(mins)) % 1440;
+    if (mins < 0) mins += 1440;
+    return pad(Math.floor(mins / 60)) + ":" + pad(mins % 60);
+  }
+  function hmText(mins) {
+    mins = Math.max(0, Math.round(num(mins)));
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (!h) return m + "분";
+    return h + "시간" + (m ? " " + m + "분" : "");
+  }
+  function localMs(ymdStr, hhmmStr, offMin) {
+    var p = String(ymdStr).split("-").map(Number);
+    var t = String(hhmmStr || "00:00").split(":").map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2], num(t[0]), num(t[1])) - offMin * 60000;
+  }
+  function wallOf(utcMs, offMin) {
+    var d = new Date(utcMs + offMin * 60000);
+    return {
+      ymd: d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()),
+      min: d.getUTCHours() * 60 + d.getUTCMinutes(),
+      hm: pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()),
+    };
+  }
+
+  /* --------------------------------------------------------------- 공항 자료
+     f = 인천 출발 직항 평균 비행시간(분). 항공편·계절에 따라 달라지는 '평균값'이다.
+     확인일 2026-12-11 · 출처: 항공사/공항 공개 스케줄의 통상 소요시간(직항 기준). */
+  var AP = {};
+  function A(code, nm, city, cc, tz, lat, lon, f, lang, cur, kind) {
+    AP[code] = { code: code, nm: nm, city: city, cc: cc, tz: tz, lat: lat, lon: lon, f: f, lang: lang, cur: cur, kind: kind || "dest" };
+  }
+  /* 한국 출발 공항 */
+  A("ICN", "인천공항", "서울·인천", "KR", "Asia/Seoul", 37.46, 126.44, 0, "ko", "KRW", "origin");
+  A("GMP", "김포공항", "서울", "KR", "Asia/Seoul", 37.56, 126.79, 0, "ko", "KRW", "origin");
+  A("PUS", "김해공항", "부산", "KR", "Asia/Seoul", 35.18, 128.94, 0, "ko", "KRW", "origin");
+  A("CJJ", "청주공항", "청주", "KR", "Asia/Seoul", 36.72, 127.50, 0, "ko", "KRW", "origin");
+  A("TAE", "대구공항", "대구", "KR", "Asia/Seoul", 35.89, 128.66, 0, "ko", "KRW", "origin");
+  A("MWX", "무안공항", "무안", "KR", "Asia/Seoul", 34.99, 126.38, 0, "ko", "KRW", "origin");
+  A("KWJ", "광주공항", "광주", "KR", "Asia/Seoul", 35.13, 126.81, 0, "ko", "KRW", "origin");
+  A("RSU", "여수공항", "여수", "KR", "Asia/Seoul", 34.84, 127.62, 0, "ko", "KRW", "origin");
+  A("CJU", "제주공항", "제주", "KR", "Asia/Seoul", 33.51, 126.49, 0, "ko", "KRW", "origin");
+
+  /* 일본 */
+  A("OKA", "나하공항", "오키나와", "JP", "Asia/Tokyo", 26.20, 127.65, 140, "ja", "JPY");
+  A("NRT", "나리타공항", "도쿄", "JP", "Asia/Tokyo", 35.77, 140.39, 145, "ja", "JPY");
+  A("HND", "하네다공항", "도쿄", "JP", "Asia/Tokyo", 35.55, 139.78, 135, "ja", "JPY");
+  A("KIX", "간사이공항", "오사카", "JP", "Asia/Tokyo", 34.43, 135.23, 100, "ja", "JPY");
+  A("FUK", "후쿠오카공항", "후쿠오카", "JP", "Asia/Tokyo", 33.59, 130.45, 80, "ja", "JPY");
+  A("CTS", "신치토세공항", "삿포로", "JP", "Asia/Tokyo", 42.78, 141.69, 160, "ja", "JPY");
+  A("NGO", "주부국제공항", "나고야", "JP", "Asia/Tokyo", 34.86, 136.81, 105, "ja", "JPY");
+
+  /* 베트남 */
+  A("DAD", "다낭공항", "다낭", "VN", "Asia/Ho_Chi_Minh", 16.04, 108.20, 270, "vi", "VND");
+  A("HAN", "노이바이공항", "하노이", "VN", "Asia/Ho_Chi_Minh", 21.22, 105.81, 290, "vi", "VND");
+  A("SGN", "떤선녓공항", "호치민", "VN", "Asia/Ho_Chi_Minh", 10.82, 106.66, 310, "vi", "VND");
+  A("CXR", "깜라인공항", "나트랑", "VN", "Asia/Ho_Chi_Minh", 11.99, 109.22, 290, "vi", "VND");
+  A("PQC", "푸꾸옥공항", "푸꾸옥", "VN", "Asia/Ho_Chi_Minh", 10.17, 103.99, 320, "vi", "VND");
+
+  /* 태국 */
+  A("BKK", "수완나품공항", "방콕", "TH", "Asia/Bangkok", 13.69, 100.75, 350, "th", "THB");
+  A("DMK", "돈므앙공항", "방콕", "TH", "Asia/Bangkok", 13.91, 100.61, 345, "th", "THB");
+  A("HKT", "푸켓공항", "푸켓", "TH", "Asia/Bangkok", 8.11, 98.32, 370, "th", "THB");
+  A("CNX", "치앙마이공항", "치앙마이", "TH", "Asia/Bangkok", 18.77, 98.96, 330, "th", "THB");
+
+  /* 싱가포르·말레이시아·인도네시아·필리핀 */
+  A("SIN", "창이공항", "싱가포르", "SG", "Asia/Singapore", 1.36, 103.99, 390, "en", "SGD");
+  A("KUL", "쿠알라룸푸르공항", "쿠알라룸푸르", "MY", "Asia/Kuala_Lumpur", 2.74, 101.71, 410, "en", "MYR");
+  A("BKI", "코타키나발루공항", "코타키나발루", "MY", "Asia/Kuala_Lumpur", 5.94, 116.05, 330, "en", "MYR");
+  A("DPS", "발리공항", "발리", "ID", "Asia/Makassar", -8.75, 115.17, 425, "en", "IDR");
+  A("CGK", "수카르노하타공항", "자카르타", "ID", "Asia/Jakarta", -6.13, 106.66, 425, "en", "IDR");
+  A("CEB", "막탄세부공항", "세부", "PH", "Asia/Manila", 10.31, 123.98, 260, "en", "PHP");
+  A("TAG", "보홀 팡라오공항", "보홀", "PH", "Asia/Manila", 9.57, 123.77, 270, "en", "PHP");
+  A("MNL", "니노이아키노공항", "마닐라", "PH", "Asia/Manila", 14.51, 121.02, 245, "en", "PHP");
+  A("CRK", "클락공항", "클락", "PH", "Asia/Manila", 15.19, 120.56, 240, "en", "PHP");
+
+  /* 중국·대만·홍콩 */
+  A("TPE", "타오위안공항", "타이베이", "TW", "Asia/Taipei", 25.08, 121.23, 160, "zh", "TWD");
+  A("KHH", "가오슝공항", "가오슝", "TW", "Asia/Taipei", 22.58, 120.35, 185, "zh", "TWD");
+  A("HKG", "홍콩공항", "홍콩", "HK", "Asia/Hong_Kong", 22.31, 113.92, 220, "zh", "HKD");
+  A("MFM", "마카오공항", "마카오", "MO", "Asia/Macau", 22.15, 113.59, 230, "zh", "MOP");
+  A("PVG", "푸둥공항", "상하이", "CN", "Asia/Shanghai", 31.14, 121.81, 120, "zh", "CNY");
+  A("PEK", "베이징 서우두", "베이징", "CN", "Asia/Shanghai", 40.08, 116.58, 125, "zh", "CNY");
+  A("TAO", "칭다오 공항", "칭다오", "CN", "Asia/Shanghai", 36.27, 120.37, 90, "zh", "CNY");
+  A("XIY", "시안 공항", "시안", "CN", "Asia/Shanghai", 34.44, 108.75, 180, "zh", "CNY");
+
+  /* 미주·태평양 */
+  A("GUM", "괌공항", "괌", "GU", "Pacific/Guam", 13.48, 144.80, 250, "en", "USD");
+  A("SPN", "사이판공항", "사이판", "MP", "Pacific/Saipan", 15.12, 145.73, 260, "en", "USD");
+  A("HNL", "호놀룰루공항", "하와이", "US", "Pacific/Honolulu", 21.32, -157.92, 520, "en", "USD");
+  A("JFK", "뉴욕 JFK", "뉴욕", "US", "America/New_York", 40.64, -73.78, 870, "en", "USD");
+  A("LAX", "로스앤젤레스공항", "로스앤젤레스", "US", "America/Los_Angeles", 33.94, -118.41, 680, "en", "USD");
+  A("SFO", "샌프란시스코공항", "샌프란시스코", "US", "America/Los_Angeles", 37.62, -122.38, 650, "en", "USD");
+  A("SEA", "시애틀공항", "시애틀", "US", "America/Los_Angeles", 47.45, -122.31, 630, "en", "USD");
+  A("YVR", "밴쿠버공항", "밴쿠버", "CA", "America/Vancouver", 49.19, -123.18, 600, "en", "CAD");
+
+  /* 유럽·중동 */
+  A("CDG", "파리 샤를드골", "파리", "FR", "Europe/Paris", 49.01, 2.55, 850, "fr", "EUR");
+  A("LHR", "런던 히드로", "런던", "GB", "Europe/London", 51.47, -0.45, 870, "en", "GBP");
+  A("FCO", "로마 피우미치노", "로마", "IT", "Europe/Rome", 41.80, 12.25, 740, "it", "EUR");
+  A("BCN", "바르셀로나 엘프라트", "바르셀로나", "ES", "Europe/Madrid", 41.30, 2.08, 800, "es", "EUR");
+  A("MAD", "마드리드 바라하스", "마드리드", "ES", "Europe/Madrid", 40.47, -3.56, 830, "es", "EUR");
+  A("PRG", "프라하 바츨라프", "프라하", "CZ", "Europe/Prague", 50.10, 14.26, 780, "en", "CZK");
+  A("IST", "이스탄불공항", "이스탄불", "TR", "Europe/Istanbul", 41.28, 28.75, 680, "en", "TRY");
+  A("DXB", "두바이공항", "두바이", "AE", "Asia/Dubai", 25.25, 55.36, 580, "en", "AED");
+
+  /* 오세아니아 */
+  A("SYD", "시드니공항", "시드니", "AU", "Australia/Sydney", -33.94, 151.18, 620, "en", "AUD");
+  A("MEL", "멜버른공항", "멜버른", "AU", "Australia/Melbourne", -37.67, 144.84, 660, "en", "AUD");
+  A("BNE", "브리즈번공항", "브리즈번", "AU", "Australia/Brisbane", -27.38, 153.12, 590, "en", "AUD");
+  A("AKL", "오클랜드공항", "오클랜드", "NZ", "Pacific/Auckland", -37.01, 174.79, 690, "en", "NZD");
+
+  /* 몽골 */
+  A("UBN", "칭기즈칸공항", "울란바토르", "MN", "Asia/Ulaanbaatar", 47.65, 106.82, 210, "en", "MNT");
+
+  /* 여행지 이름 → 공항 코드 (앱의 기본 여행지 + 직접 입력한 곳) */
+  var CITY = {
+    "오키나와": ["OKA"], "도쿄": ["NRT", "HND"], "다낭": ["DAD"], "호이안": ["DAD"],
+    "방콕": ["BKK", "DMK"], "푸켓": ["HKT"], "치앙마이": ["CNX"],
+    "하노이": ["HAN"], "호치민": ["SGN"], "나트랑": ["CXR"], "푸꾸옥": ["PQC"],
+    "세부": ["CEB"], "보홀": ["TAG"], "마닐라": ["MNL"], "클락": ["CRK"],
+    "발리": ["DPS"], "자카르타": ["CGK"], "싱가포르": ["SIN"],
+    "쿠알라룸푸르": ["KUL"], "말레이시아": ["KUL"], "코타키나발루": ["BKI"],
+    "타이베이": ["TPE"], "대만": ["TPE"], "가오슝": ["KHH"],
+    "홍콩": ["HKG"], "마카오": ["MFM"], "상하이": ["PVG"], "베이징": ["PEK"],
+    "칭다오": ["TAO"], "시안": ["XIY"],
+    "괌": ["GUM"], "사이판": ["SPN"], "하와이": ["HNL"], "호놀룰루": ["HNL"],
+    "뉴욕": ["JFK"], "로스앤젤레스": ["LAX"], "LA": ["LAX"], "샌프란시스코": ["SFO"],
+    "시애틀": ["SEA"], "밴쿠버": ["YVR"],
+    "파리": ["CDG"], "런던": ["LHR"], "로마": ["FCO"], "바르셀로나": ["BCN"],
+    "마드리드": ["MAD"], "프라하": ["PRG"], "이스탄불": ["IST"], "두바이": ["DXB"],
+    "시드니": ["SYD"], "멜버른": ["MEL"], "브리즈번": ["BNE"], "오클랜드": ["AKL"],
+    "울란바토르": ["UBN"], "몽골": ["UBN"],
+  };
+
+  /* 출발 공항별 비행시간 보정(분). 직항이 없는 곳은 인천 기준에서 조금 더 걸린다. */
+  var ORIGIN_DELTA = { ICN: 0, GMP: -5, PUS: 15, CJJ: 20, TAE: 25, MWX: 20, KWJ: 15, RSU: 20, CJU: 25 };
+
+  function flightMin(depCode, arrCode) {
+    var a = AP[arrCode];
+    if (!a) return 0;
+    return Math.max(40, num(a.f) + num(ORIGIN_DELTA[depCode], 0));
+  }
+
+  /* ------------------------------------------------------------ 나라별 안내
+     이동수단 지원 여부: 2026-12-11 기준 공개 정보. 실제 지원은 앱/도시에서 최종 확인. */
+  var COUNTRY = {
+    JP: { name: "일본", cur: "JPY", police: "110", amb: "119", fire: "119",
+      ride: [
+        { n: "전철·지하철 (IC카드)", s: "ok", d: "공항→시내는 전철이 가장 정확해요. 스이카·이코카 카드를 충전해 쓰세요." },
+        { n: "공항 리무진 버스", s: "ok", d: "짐이 많을 때 편해요. 나리타·하네다 모두 있어요." },
+        { n: "Uber", s: "part", d: "도쿄 등 일부 도시에서 '택시 호출'만 돼요. 일반 차량 호출은 없어요." },
+        { n: "Grab", s: "no", d: "일본에서는 쓰지 않아요." },
+        { n: "카카오T", s: "no", d: "국내 전용이라 해외 호출은 안 돼요." },
+      ],
+      taxi: "공항 택시는 비싸요(나리타→도쿄 2만엔 안팎). 전철을 먼저 보세요." },
+    VN: { name: "베트남", cur: "VND", police: "113", amb: "115", fire: "114",
+      ride: [
+        { n: "Grab", s: "ok", d: "공항 픽업·시내 이동 모두 편해요. 앱에 도착 시간을 미리 넣어 두세요." },
+        { n: "Xanh SM (전기택시)", s: "ok", d: "베트남 현지 택시 앱이에요. Grab과 함께 비교해 보세요." },
+        { n: "공항 기사차량 (클룩·마이리얼트립)", s: "ok", d: "이름표 마중을 신청할 수 있어요. 가족·짐이 많을 때 좋아요." },
+        { n: "Uber", s: "no", d: "2018년에 Grab에 넘기고 철수했어요." },
+        { n: "카카오T", s: "no", d: "국내 전용이라 해외 호출은 안 돼요." },
+      ],
+      taxi: "공항 택시는 '미터 켜기'를 꼭 말하세요. Grab이 요금이 미리 정해져 마음이 편해요." },
+    TH: { name: "태국", cur: "THB", police: "191", amb: "1669", fire: "199",
+      ride: [
+        { n: "Grab", s: "ok", d: "공항·시내 모두 잘 돼요. 수완나품 공항은 지정 승차장에서 만나요." },
+        { n: "공항 택시 (공식 카운터)", s: "ok", d: "번호표를 받고 타요. 통행료는 따로 내요." },
+        { n: "Bolt", s: "check", d: "도시마다 지원 여부가 달라요. 앱에서 확인해 주세요." },
+        { n: "Uber", s: "no", d: "동남아에서는 Grab에 넘기고 철수했어요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "택시는 미터를 켜 달라고 말하세요. 흥정 요금은 비쌀 수 있어요." },
+    SG: { name: "싱가포르", cur: "SGD", police: "999", amb: "995", fire: "995",
+      ride: [
+        { n: "MRT·버스", s: "ok", d: "창이공항은 MRT로 시내까지 바로 가요. 교통카드(ez-link)를 쓰세요." },
+        { n: "Grab", s: "ok", d: "공항 픽업 승차장이 따로 있어요. 앱 안내를 따라가세요." },
+        { n: "공항 택시", s: "ok", d: "택시 승차장 줄이 길 수 있어요. 심야 할증이 있어요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "공항에서 시내까지 약 20~30분, 20~30싱가포르달러 안팎이에요." },
+    MY: { name: "말레이시아", cur: "MYR", police: "999", amb: "999", fire: "999",
+      ride: [
+        { n: "Grab", s: "ok", d: "공항·시내 모두 잘 돼요. 쿠알라룸푸르 공항은 KLIA Ekspres 기차도 편해요." },
+        { n: "공항 기차 (KLIA Ekspres)", s: "ok", d: "쿠알라룸푸르 시내까지 30분이에요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "공항 택시는 쿠폰을 사서 타는 방식이에요. Grab이 더 간단해요." },
+    PH: { name: "필리핀", cur: "PHP", police: "911", amb: "911", fire: "911",
+      ride: [
+        { n: "Grab", s: "ok", d: "세부·마닐라 공항 모두 지정 승차장에서 만나요. 앱에 목적지를 먼저 넣으세요." },
+        { n: "공항 택시 (옐로·화이트)", s: "ok", d: "공식 택시만 타세요. 문 앞에 있는 비공식 차량은 피하세요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "세부 공항에서 시내까지 30~40분이에요. 밤늦게는 Grab을 권해요." },
+    ID: { name: "인도네시아", cur: "IDR", police: "110", amb: "118", fire: "113",
+      ride: [
+        { n: "Grab", s: "ok", d: "발리·자카르타에서 잘 돼요. 공항 승차장 안내를 따라가세요." },
+        { n: "Gojek", s: "ok", d: "현지 앱이에요. 오토바이·차량 모두 불러요." },
+        { n: "Blue Bird 택시", s: "ok", d: "미터를 쓰는 정식 택시예요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "공항 택시는 정식 카운터에서 사세요. Grab이 요금이 미리 나와 편해요." },
+    TW: { name: "대만", cur: "TWD", police: "110", amb: "119", fire: "119",
+      ride: [
+        { n: "MRT·공항철도", s: "ok", d: "타오위안 공항에서 타이베이까지 공항철도로 40분이에요." },
+        { n: "Uber", s: "ok", d: "타이베이에서 쓸 수 있어요." },
+        { n: "공항 택시", s: "ok", d: "정해진 요금으로 가요. 짐이 많으면 편해요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "타이베이 시내는 MRT와 버스가 싸고 정확해요." },
+    HK: { name: "홍콩", cur: "HKD", police: "999", amb: "999", fire: "999",
+      ride: [
+        { n: "공항철도 (Airport Express)", s: "ok", d: "공항에서 센트럴까지 24분이에요." },
+        { n: "Uber", s: "ok", d: "홍콩에서 쓸 수 있어요." },
+        { n: "택시", s: "ok", d: "색깔별로 가는 지역이 달라요(빨강=시내)." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "짐이 많으면 공항철도가 편해요. 택시는 통행료를 따로 내요." },
+    CN: { name: "중국", cur: "CNY", police: "110", amb: "120", fire: "119",
+      ride: [
+        { n: "디디추싱(DiDi)", s: "ok", d: "중국에서 가장 흔한 호출 앱이에요. 중국어 앱으로 설치해야 해요." },
+        { n: "지하철·공항철도", s: "ok", d: "상하이·베이징은 공항철도가 빨라요." },
+        { n: "Uber·Grab", s: "no", d: "중국에서는 쓸 수 없어요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "택시는 미터를 켜요. 목적지를 중국어로 보여 주세요." },
+    GU: { name: "괌", cur: "USD", police: "911", amb: "911", fire: "911",
+      ride: [
+        { n: "호텔 셔틀·공항 셔틀", s: "ok", d: "대부분 호텔이 공항 셔틀을 운영해요. 예약 때 확인하세요." },
+        { n: "Uber", s: "ok", d: "괌에서 쓸 수 있어요. 다만 차가 많지 않아 대기 시간이 길 수 있어요." },
+        { n: "택시", s: "ok", d: "공항 택시 승차장에서 타요." },
+        { n: "카카오T·Grab", s: "no", d: "괌에서는 쓰지 않아요." },
+      ],
+      taxi: "밤늦게 도착하면 호텔 셔틀을 미리 예약하는 게 안전해요." },
+    MP: { name: "사이판", cur: "USD", police: "911", amb: "911", fire: "911",
+      ride: [
+        { n: "호텔 셔틀", s: "ok", d: "대부분 호텔이 공항 픽업을 해 줘요. 예약 확인서에서 확인하세요." },
+        { n: "공항 택시", s: "ok", d: "차가 많지 않아 미리 예약하는 편이 좋아요." },
+        { n: "Uber·Grab", s: "no", d: "사이판에서는 쓰지 않아요." },
+      ],
+      taxi: "렌터카가 편한 곳이에요. 공항에서 바로 빌릴 수 있어요." },
+    US: { name: "미국", cur: "USD", police: "911", amb: "911", fire: "911",
+      ride: [
+        { n: "우버·리프트", s: "ok", d: "공항 지정 승차장에서 만나요. 앱에 터미널을 넣으세요." },
+        { n: "공항철도·버스", s: "ok", d: "도시마다 달라요. 짐이 많으면 우버가 편해요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "팁(15~20%)이 따로 있어요. 요금에 미리 넣어 두세요." },
+    CA: { name: "캐나다", cur: "CAD", police: "911", amb: "911", fire: "911",
+      ride: [
+        { n: "우버", s: "ok", d: "밴쿠버 공항에서 시내까지 30분 안팎이에요." },
+        { n: "공항철도 (Canada Line)", s: "ok", d: "밴쿠버는 공항철도가 편해요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "팁이 따로 있어요. 카드 결제하면 팁 화면이 나와요." },
+    FR: { name: "프랑스", cur: "EUR", police: "112", amb: "112", fire: "112",
+      ride: [
+        { n: "RER·지하철", s: "ok", d: "파리 샤를드골에서 시내까지 RER B로 35분이에요." },
+        { n: "우버·Bolt", s: "ok", d: "공항 지정 승차장에서 만나요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "택시는 정식 승차장에서만 타세요. 공항→시내 50~70유로 안팎이에요." },
+    GB: { name: "영국", cur: "GBP", police: "999", amb: "999", fire: "999",
+      ride: [
+        { n: "히드로 익스프레스·지하철", s: "ok", d: "히드로에서 패딩턴까지 15분이에요." },
+        { n: "우버·Bolt", s: "ok", d: "공항 승차장 안내를 따라가세요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "블랙캡 택시는 비싸요. 지하철이 빠르고 싸요." },
+    IT: { name: "이탈리아", cur: "EUR", police: "112", amb: "118", fire: "115",
+      ride: [
+        { n: "공항 기차 (레오나르도 익스프레스)", s: "ok", d: "로마 피우미치노에서 테르미니역까지 32분이에요." },
+        { n: "우버·택시", s: "ok", d: "공식 택시 승차장에서 타세요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "택시는 정해진 요금이 있어요. 출발 전에 금액을 확인하세요." },
+    ES: { name: "스페인", cur: "EUR", police: "112", amb: "112", fire: "112",
+      ride: [
+        { n: "지하철·공항버스", s: "ok", d: "바르셀로나 공항버스는 광장까지 바로 가요." },
+        { n: "우버·Bolt·Cabify", s: "ok", d: "도시마다 조금 달라요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "짐이 많으면 공항버스가 편해요." },
+    CZ: { name: "체코", cur: "CZK", police: "112", amb: "112", fire: "112",
+      ride: [
+        { n: "공항버스·지하철", s: "ok", d: "프라하 공항버스가 지하철역까지 데려다줘요." },
+        { n: "우버·Bolt", s: "ok", d: "공항 승차장에서 만나요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "환전은 공항보다 시내가 유리해요. 카드가 잘 돼요." },
+    TR: { name: "튀르키예", cur: "TRY", police: "112", amb: "112", fire: "112",
+      ride: [
+        { n: "우버·BiTaksi", s: "ok", d: "이스탄불 공항에서 시내까지 40~60분이에요." },
+        { n: "공항버스(Havaist)", s: "ok", d: "큰 짐이 있으면 편해요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "택시 요금 흥정이 있을 수 있어요. 우버를 권해요." },
+    AE: { name: "아랍에미리트", cur: "AED", police: "999", amb: "998", fire: "997",
+      ride: [
+        { n: "Careem(우버 계열)", s: "ok", d: "두바이에서 가장 편해요." },
+        { n: "지하철·공항철도", s: "ok", d: "두바이 메트로가 공항과 연결돼요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "택시는 미터를 켜요. 카드 결제도 돼요." },
+    AU: { name: "호주", cur: "AUD", police: "000", amb: "000", fire: "000",
+      ride: [
+        { n: "우버·DiDi", s: "ok", d: "공항 지정 승차장에서 만나요." },
+        { n: "공항철도·버스", s: "ok", d: "시드니는 공항철도가 시내까지 13분이에요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "공항 통행료가 따로 붙어요. 요금에 포함되는지 확인하세요." },
+    NZ: { name: "뉴질랜드", cur: "NZD", police: "111", amb: "111", fire: "111",
+      ride: [
+        { n: "우버", s: "ok", d: "오클랜드 공항에서 시내까지 30분 안팎이에요." },
+        { n: "공항버스(SkyBus)", s: "ok", d: "시내 주요 지점에 서요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "공항버스가 저렴해요." },
+    MN: { name: "몽골", cur: "MNT", police: "101", amb: "103", fire: "101",
+      ride: [
+        { n: "공항 셔틀·택시", s: "ok", d: "울란바토르 공항에서 시내까지 40분 안팎이에요." },
+        { n: "우버·Grab", s: "check", d: "지원이 넓지 않아요. 호텔에 픽업을 부탁하는 게 확실해요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "호텔 픽업을 미리 예약하는 게 가장 안전해요." },
+  };
+
+  function country(c) { return COUNTRY[c] || COUNTRY.US; }
+
+  /* ------------------------------------------------------------- 현지어 카드
+     5문장 × 8개 언어. 알레르기 문장은 사용자가 적은 것만 {x} 자리에 넣는다. */
+  var PHRASES = [
+    { id: "hotel", ko: "숙소로 데려다 주세요", t: {
+      en: "Please take me to my hotel.", ja: "ホテルまで連れて行ってください。",
+      vi: "Làm ơn đưa tôi đến khách sạn.", th: "กรุณาพาไปที่โรงแรมของฉัน",
+      es: "Lléveme a mi hotel, por favor.", zh: "请带我去我的酒店。",
+      fr: "Emmenez-moi à mon hôtel, s'il vous plaît.", id: "Tolong antar saya ke hotel.",
+      it: "Mi porti al mio hotel, per favore." } },
+    { id: "resv", ko: "제 예약을 확인해 주세요", t: {
+      en: "Please check my reservation.", ja: "予約を確認してください。",
+      vi: "Vui lòng kiểm tra đặt phòng của tôi.", th: "กรุณาตรวจสอบการจองของฉัน",
+      es: "Por favor, confirme mi reserva.", zh: "请确认我的预订。",
+      fr: "Vérifiez ma réservation, s'il vous plaît.", id: "Tolong periksa reservasi saya.",
+      it: "Controlli la mia prenotazione, per favore." } },
+    { id: "way", ko: "이곳으로 가려면 어디로 가야 하나요?", t: {
+      en: "How do I get to this place?", ja: "ここへはどう行けばいいですか？",
+      vi: "Tôi đi đến chỗ này bằng cách nào?", th: "ไปที่นี่อย่างไรคะ/ครับ",
+      es: "¿Cómo llego a este lugar?", zh: "请问这个地方怎么走？",
+      fr: "Comment aller à cet endroit ?", id: "Bagaimana cara ke tempat ini?",
+      it: "Come arrivo in questo posto?" } },
+    { id: "help", ko: "도움이 필요해요", t: {
+      en: "I need help.", ja: "助けてください。",
+      vi: "Tôi cần giúp đỡ.", th: "ฉันต้องการความช่วยเหลือ",
+      es: "Necesito ayuda.", zh: "我需要帮助。",
+      fr: "J'ai besoin d'aide.", id: "Saya butuh bantuan.",
+      it: "Ho bisogno di aiuto." } },
+    { id: "allergy", ko: "음식 알레르기가 있어요", t: {
+      en: "I am allergic to {x}. Please don't put {x} in my food.", ja: "{x}のアレルギーがあります。料理に{x}を入れないでください。",
+      vi: "Tôi bị dị ứng với {x}. Xin đừng cho {x} vào món ăn.", th: "ฉันแพ้{x} กรุณาอย่าใส่{x}ในอาหาร",
+      es: "Soy alérgico/a a {x}. Por favor, sin {x}.", zh: "我对{x}过敏，请不要放{x}。",
+      fr: "Je suis allergique à {x}. Sans {x}, s'il vous plaît.", id: "Saya alergi {x}. Tolong jangan pakai {x}.",
+      it: "Sono allergico/a a {x}. Per favore, senza {x}." } },
+  ];
+  var LNAME = { en: "영어", ja: "일본어", vi: "베트남어", th: "태국어", es: "스페인어", zh: "중국어", fr: "프랑스어", id: "인도네시아어", it: "이탈리아어", ko: "한국어" };
+  var SCODE = { en: "en-US", ja: "ja-JP", vi: "vi-VN", th: "th-TH", es: "es-ES", zh: "zh-CN", fr: "fr-FR", id: "id-ID", it: "it-IT", ko: "ko-KR" };
+
+  /* ------------------------------------------------------- 따라가기 13단계 */
+  var STEPS = [
+    { ic: "🏠", t: "집에서 출발", where: "현관 → 공항으로 가는 차·버스·기차", prep: "여권, 항공권(휴대폰), 지갑, 휴대폰 충전", show: "없어요. 여권은 가방에 넣어 두세요", tip: "비행기 출발 3시간 전까지 공항에 닿도록 집에서 나가요." },
+    { ic: "🛫", t: "공항 도착", where: "출국장이 있는 층 (국제선 출발층)", prep: "여권, 항공권 예약 확인서", show: "여권", tip: "공항 전광판에서 내 항공사 이름과 출발 시각을 먼저 찾으세요." },
+    { ic: "🧾", t: "항공사 수속 (체크인)", where: "내 항공사 카운터 (전광판에 번호가 있어요)", prep: "여권, 예약한 이름과 같은 이름", show: "여권", tip: "짐을 맡기면서 좌석과 탑승구를 같이 확인해 두세요." },
+    { ic: "🧳", t: "수하물 맡기기", where: "항공사 카운터에서 그대로", prep: "가방 무게 확인 (항공사 기준)", show: "여권, 예약 확인서", tip: "보조배터리·배터리는 위탁 수하물에 넣으면 안 돼요. 기내 가방에 넣으세요." },
+    { ic: "🛂", t: "보안검색·출국심사", where: "보안검색대 → 출국심사 창구", prep: "여권, 탑승권. 액체류는 1L 비닐봉지에", show: "여권, 탑승권", tip: "줄이 길어요. 탑승 40분 전에는 통과해 있도록 서두르세요." },
+    { ic: "🖥️", t: "탑승구 확인", where: "전광판에서 내 항공편 탑승구 번호", prep: "탑승권, 여권 (손에 들고)", show: "탑승권", tip: "탑승구는 바뀔 수 있어요. 공항 전광판과 항공사 앱을 꼭 다시 보세요." },
+    { ic: "✈️", t: "탑승", where: "탑승구 줄 → 비행기", prep: "탑승권, 여권. 기내 가방은 머리 위 선반에", show: "탑승권", tip: "탑승은 출발 20~30분 전에 닫혀요. 늦으면 못 타요." },
+    { ic: "🛬", t: "목적지 공항 도착", where: "비행기에서 내려 '입국(Arrivals)' 표지를 따라가기", prep: "여권, 입국 신고서(기내에서 받아 미리 쓰세요)", show: "여권", tip: "환승(경유)이라면 'Transfer' 표지를 따라가세요. 짐을 다시 맡겨야 하는지 안내를 확인하세요." },
+    { ic: "🛃", t: "입국심사", where: "입국심사(Immigration) 창구", prep: "여권, 도착 카드·입국 신고서", show: "여권", tip: "지문·얼굴 촬영을 할 수 있어요. 줄이 길면 30분 넘게 걸려요." },
+    { ic: "🎒", t: "수하물 찾기", where: "수하물 찾는 곳 (내 항공편 번호 전광판)", prep: "캐리어 색·모양 기억해 두기", show: "수하물표(가방에 붙은 스티커)", tip: "가방이 안 나오면 그 자리에서 항공사 직원에게 수하물표를 보여 주세요." },
+    { ic: "🚦", t: "세관", where: "세관 (Nothing to declare / 신고 없음)", prep: "신고할 물건이 있는지 확인", show: "여권 (요청할 때만)", tip: "음식물·식물은 반입이 안 되는 것이 많아요. 신고할 게 없으면 그냥 지나가면 돼요." },
+    { ic: "🚕", t: "픽업 차량 만나기", where: "도착장(Arrivals) 나가서 기사님이 기다리는 곳", prep: "예약 확인서, 숙소 주소(현지어)", show: "예약 확인서, 이름표", tip: "예약이 없으면 공항 택시 승차장이나 그랩 승차장으로 가세요." },
+    { ic: "🏨", t: "숙소 체크인", where: "호텔 프런트 (로비)", prep: "여권, 예약 확인서, 결제 카드", show: "여권, 예약 확인서", tip: "체크인 시간보다 일러도 짐을 맡아 줘요. 보증금을 카드로 잡아 둘 수 있어요." },
+  ];
+
+  /* ==========================================================================
+     저장 — 해외 전용 자료만 따로 담는다. 앱의 easyTrip.v1 은 절대 덮어쓰지 않는다.
+     ========================================================================== */
+  function loadAll() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { o = null; }
+    if (!o || typeof o !== "object") o = {};
+    if (!o.trips || typeof o.trips !== "object") o.trips = {};
+    if (!o.fx) o.fx = null;
+    return o;
+  }
+  var DB = loadAll();
+  var saveTimer = 0;
+  function saveNow() {
+    try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {}
+  }
+  function saveSoon() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveTimer = 0; saveNow(); }, 250);
+  }
+
+  function S() {
+    var b = window.BKTRIP;
+    try { return b && b.state ? b.state() : null; } catch (e) { return null; }
+  }
+
+  /* 지금 여행의 해외 자료 칸 — 여행지 + 숙박일수로 묶는다(날짜만 바꿔도 입력이 살아 있게). */
+  function recKey(s) {
+    if (!s || !s.dest) return "";
+    return String(s.dest) + "|" + num(s.nights) + "|" + String(s.region || "overseas");
+  }
+  function blankRec() {
+    return {
+      p: null, transfers: [], expenses: [], bookings: [],
+      guide: { step: 0, done: {}, tts: false },
+      savedAt: 0,
+    };
+  }
+  function rec(opts) {
+    var s = S();
+    if (!s || s.region !== "overseas" || !s.dest) return null;
+    var k = recKey(s);
+    var r = DB.trips[k];
+    if (!r) {
+      if (!(opts && opts.create)) return null;
+      r = blankRec();
+      DB.trips[k] = r;
+    }
+    ["transfers", "expenses", "bookings"].forEach(function (f) {
+      if (!Array.isArray(r[f])) r[f] = [];
+    });
+    if (!r.guide || typeof r.guide !== "object") r.guide = { step: 0, done: {}, tts: false };
+    if (!r.guide.done || typeof r.guide.done !== "object") r.guide.done = {};
+    r.p = planOf(s, r.p);
+    return r;
+  }
+  function planOf(s, cur) {
+    var p = cur && typeof cur === "object" ? cur : {};
+    var o = {
+      type: p.type === "redeye" ? "redeye" : "std",
+      dep: p.dep || (s && s.airport) || "ICN",
+      arr: p.arr || defaultArrAirport((s && s.dest) || ""),
+      outTime: p.outTime || "08:30",
+      retTime: p.retTime || (p.type === "redeye" ? "23:30" : "18:00"),
+      adults: num(p.adults, s ? num(s.pax, 2) : 2),
+      children: num(p.children, 0),
+      infants: num(p.infants, 0),
+      elderly: !!p.elderly,
+      walk: p.walk || "보통",
+      budgetTotal: p.budgetTotal == null ? "" : String(p.budgetTotal),
+      budgetPer: p.budgetPer == null ? "" : String(p.budgetPer),
+      hotel: {
+        name: (p.hotel && p.hotel.name) || "",
+        addr: (p.hotel && p.hotel.addr) || "",
+        phone: (p.hotel && p.hotel.phone) || "",
+        checkin: (p.hotel && p.hotel.checkin) || "15:00",
+        checkout: (p.hotel && p.hotel.checkout) || "11:00",
+      },
+      style: p.style || (s && s.style) || "휴양·힐링",
+      arriveBuffer: num(p.arriveBuffer, 60),
+      transferMin: num(p.transferMin, 40),
+      members: Array.isArray(p.members) && p.members.length ? p.members.slice() : [],
+      insurance: p.insurance || { name: "", tel: "" },
+      companionTel: p.companionTel || "",
+      allergy: p.allergy || "",
+      updated: num(p.updated, 0),
+    };
+    if (!o.adults) o.adults = 1;
+    return o;
+  }
+  function defaultArrAirport(dest) {
+    var list = CITY[dest];
+    if (list && list.length) return list[0];
+    return "DAD";
+  }
+  function depAir(s) {
+    var p = rec();
+    var code = (p && p.p.dep) || (s && s.airport) || "ICN";
+    return AP[code] || AP.ICN;
+  }
+  function arrAir(s) {
+    var p = rec();
+    var code = (p && p.p.arr) || defaultArrAirport((s && s.dest) || "");
+    return AP[code] || AP[defaultArrAirport((s && s.dest) || "")] || AP.DAD;
+  }
+  function totalDays(s) {
+    var p = rec();
+    var n = Math.max(0, num(s && s.nights));
+    if (p && p.p.type === "redeye") return n + 2;
+    return n + 1;
+  }
+  function members(s) {
+    var r = rec({ create: true });
+    if (!r) return ["나"];
+    var p = r.p;
+    if (!p.members || !p.members.length) {
+      var n = Math.max(1, num(p.adults, 1) + num(p.children, 0));
+      var arr = ["나"];
+      for (var i = 1; i < n; i++) arr.push("동행" + i);
+      p.members = arr;
+    }
+    return p.members;
+  }
+  function paxAll(r) {
+    return Math.max(1, num(r.p.adults, 1) + num(r.p.children, 0));
+  }
+
+  /* ------------------------------------------------------------- 시간대 계산 */
+  var TZ_FALLBACK = {
+    "Asia/Seoul": 540, "Asia/Tokyo": 540, "Asia/Ho_Chi_Minh": 420, "Asia/Bangkok": 420,
+    "Asia/Singapore": 480, "Asia/Kuala_Lumpur": 480, "Asia/Makassar": 480, "Asia/Jakarta": 420,
+    "Asia/Manila": 480, "Asia/Taipei": 480, "Asia/Hong_Kong": 480, "Asia/Macau": 480,
+    "Asia/Shanghai": 480, "Pacific/Guam": 600, "Pacific/Saipan": 600, "Pacific/Honolulu": -600,
+    "America/New_York": -300, "America/Los_Angeles": -480, "America/Vancouver": -480,
+    "Europe/Paris": 60, "Europe/London": 0, "Europe/Rome": 60, "Europe/Madrid": 60,
+    "Europe/Prague": 60, "Europe/Istanbul": 180, "Asia/Dubai": 240, "Australia/Sydney": 660,
+    "Australia/Melbourne": 660, "Australia/Brisbane": 600, "Pacific/Auckland": 780,
+    "Asia/Ulaanbaatar": 480,
+  };
+  function tzOff(tz, utcMs) {
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "longOffset" }).formatToParts(new Date(utcMs));
+      var nm = "";
+      for (var i = 0; i < parts.length; i++) if (parts[i].type === "timeZoneName") nm = parts[i].value;
+      var m = nm.match(/GMT([+-])(\d{1,2})(?::?(\d{2}))?/);
+      if (!m) return 0;
+      var v = num(m[2]) * 60 + num(m[3]);
+      return m[1] === "-" ? -v : v;
+    } catch (e) {
+      return num(TZ_FALLBACK[tz], 0);
+    }
+  }
+  function offAt(tz, ymdStr) {
+    var p = String(ymdStr).split("-").map(Number);
+    return tzOff(tz, Date.UTC(p[0], p[1] - 1, p[2], 12, 0));
+  }
+
+  /* --------------------------------------------------------------- 일정 계산 */
+  function startYmd(s, p) {
+    return s && s.date ? s.date : addDaysStr(todayStr(), 14);
+  }
+  function computeTrip(s, r) {
+    var p = r.p;
+    var dep = AP[p.dep] || AP.ICN;
+    var arr = AP[p.arr] || AP.DAD;
+    var nights = Math.max(0, num(s.nights));
+    var start = startYmd(s, p);
+    var outDepOff = offAt(dep.tz, start);
+    var outArrOff = offAt(arr.tz, start);
+    var flight = flightMin(dep.code, arr.code);
+    var depUtc = localMs(start, p.outTime, outDepOff);
+    var arrUtc = depUtc + flight * 60000;
+    var arrWall = wallOf(arrUtc, outArrOff);
+    var hotelMin = arrWall.min + num(p.arriveBuffer) + num(p.transferMin);
+    var hotelYmd = arrWall.ymd;
+    if (hotelMin >= 1440) { hotelYmd = addDaysStr(hotelYmd, 1); hotelMin -= 1440; }
+
+    // 귀국: 보통은 마지막 날, 기내 1박은 마지막 하루 전 밤에 출발
+    var retLocalYmd = p.type === "redeye" ? addDaysStr(start, Math.max(1, nights)) : addDaysStr(start, Math.max(1, nights));
+    var retDepOff = offAt(arr.tz, retLocalYmd);
+    var retDepUtc = localMs(retLocalYmd, p.retTime, retDepOff);
+    var retArrUtc = retDepUtc + flight * 60000;
+    var retWall = wallOf(retArrUtc, outDepOff);
+    var days = totalDays(s);
+
+    // 현지 시각 기준 날짜 차이(출발일 대비)
+    var arrDayIdx = Math.max(0, diffDays(start, arrWall.ymd));
+    var retDayIdx = Math.max(0, diffDays(start, retWall.ymd));
+
+    return {
+      dep: dep, arr: arr, nights: nights, start: start, days: days,
+      flight: flight, diffMin: outArrOff - outDepOff,
+      depUtc: depUtc, depHm: p.outTime, outDepOff: outDepOff,
+      arrUtc: arrUtc, arrYmd: arrWall.ymd, arrMin: arrWall.min, arrHm: arrWall.hm,
+      arrDayIdx: arrDayIdx,
+      hotelYmd: hotelYmd, hotelMin: hotelMin, hotelHm: hhmm(hotelMin),
+      retLocalYmd: retLocalYmd, retHm: p.retTime,
+      retArrYmd: retWall.ymd, retArrMin: retWall.min, retArrHm: retWall.hm,
+      retDayIdx: retDayIdx,
+      arriveBuffer: num(p.arriveBuffer), transferMin: num(p.transferMin),
+    };
+  }
+
+  function fmtDiff(mins) {
+    var m = Math.abs(num(mins));
+    var h = Math.floor(m / 60), mm = m % 60;
+    return (h ? h + "시간" : "") + (mm ? " " + mm + "분" : "") || "0분";
+  }
+  function diffLabel(diffMin) {
+    if (!diffMin) return "시차 없음";
+    return (diffMin > 0 ? "+" : "-") + fmtDiff(diffMin);
+  }
+  function wd(ymdStr) {
+    var p = String(ymdStr).split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return ["일", "월", "화", "수", "목", "금", "토"][d.getUTCDay()];
+  }
+
+  /* 기본 일정 — 비행·입국·이동 시간을 실제 계산값으로 채운다.
+     1일차는 공항에서 시작하고, 중간 날은 여행지 기본 코스를 쓰며,
+     마지막 날은 출국 시간에서 거꾸로 계산한다. (중간에 공항 가는 오류 없음) */
+  function buildDays(s, r) {
+    var c = computeTrip(s, r);
+    var p = r.p;
+    var out = [];
+    var destDays = safeDestDays(s.dest);
+    var indoor = INDOOR[s.dest] || INDOOR.__;
+
+    /* 1일차 */
+    var d1 = [];
+    var depMin = toMin(p.outTime);
+    d1.push(it(depMin - 180, "집에서 출발", "공항에는 비행기 출발 3시간 전까지 도착해요", ""));
+    d1.push(it(depMin - 150, "공항 도착 · 내 항공사 찾기", c.dep.nm + " " + c.dep.code, ""));
+    d1.push(it(depMin - 120, "항공사 수속(체크인)", "여권과 예약 확인서를 보여 주세요", c.dep.nm));
+    d1.push(it(depMin - 90, "수하물 맡기기", "무게 기준은 항공사 예약 확인서에서 확인", ""));
+    d1.push(it(depMin - 60, "보안검색 · 출국심사", "액체류는 1L 비닐봉지에 넣어요", ""));
+    d1.push(it(depMin - 35, "탑승구 확인", "전광판·항공사 앱에서 최신 탑승구를 먼저 확인하세요", c.dep.nm));
+    d1.push(it(depMin, "탑승 · 출발", c.dep.nm + " → " + c.arr.nm + " · 비행 약 " + hmText(c.flight), c.dep.nm));
+    var arr = c.arrMin;
+    d1.push(it(arr, "도착 (현지 시각)", c.arr.nm + " · 시차 " + diffLabel(c.diffMin), c.arr.nm, "mint"));
+    d1.push(it(arr + 20, "입국심사", "여권과 입국 신고서를 준비하세요", ""));
+    var bag = arr + Math.max(30, Math.round(num(p.arriveBuffer) * 0.5));
+    d1.push(it(bag, "수하물 찾기 · 세관", "내 항공편 번호를 전광판에서 확인", ""));
+    var pick = arr + num(p.arriveBuffer);
+    var tr = pickupFor(r, "in");
+    if (tr) {
+      d1.push(it(pick, "픽업 차량 만나기", (tr.company || "예약 차량") + " · " + (tr.meet || "도착장에서 기사님을 만나요"), c.arr.nm, "coral"));
+    } else {
+      d1.push(it(pick, "공항에서 숙소로 이동", "택시·그랩 승차장 또는 공항철도 · 약 " + num(p.transferMin) + "분", c.arr.nm));
+    }
+    var hmin = c.hotelMin;
+    if (toMin(p.hotel.checkin) > hmin) {
+      d1.push(it(hmin, "숙소에 짐 맡기기", "체크인 전이라 짐만 맡아요 (체크인 " + p.hotel.checkin + ")", p.hotel.name || "숙소"));
+      d1.push(it(toMin(p.hotel.checkin), "숙소 체크인", p.hotel.name || "", p.hotel.name || "숙소", "mint"));
+    } else {
+      d1.push(it(hmin, "숙소 체크인", p.hotel.name || "여권을 보여 주세요", p.hotel.name || "숙소", "mint"));
+    }
+    d1.push(it(Math.max(hmin + 90, 18 * 60), "숙소 근처 저녁", styleDinner(p.style), ""));
+    out.push({ no: 1, ymd: c.arrYmd, items: d1, note: "현지 시각 기준이에요. 비행시간 " + hmText(c.flight) + " · 시차 " + diffLabel(c.diffMin), indoor: indoor });
+
+    /* 중간 날 */
+    for (var d = 2; d < c.days; d++) {
+      var ymd = addDaysStr(c.start, d - 1);
+      var isLast = d === c.days;
+      if (isLast) continue;
+      var base = destDays[Math.min(d - 1, destDays.length - 1)] || null;
+      var items = [];
+      items.push(it(8 * 60 + 30, "아침 · 숙소에서 나서기", "오늘 갈 곳을 지도에 미리 찍어 두세요", ""));
+      if (base && base.items && base.items.length) {
+        base.items.forEach(function (x) {
+          if (!x || !x.h) return;
+          items.push({ t: x.time || "", title: x.h, note: x.d || "", at: x.at || "", c: x.c || "", map: x.at || "" });
+        });
+      } else {
+        items.push(it(10 * 60, "오늘의 첫 장소", styleSpot(p.style), s.dest));
+        items.push(it(13 * 60, "점심", "사람이 많은 집이 맛집이에요", s.dest));
+        items.push(it(15 * 60 + 30, "두 번째 장소", "한 곳에 오래 머물러요", s.dest));
+        items.push(it(19 * 60, "저녁", styleDinner(p.style), ""));
+      }
+      items.push(it(21 * 60, "숙소로 돌아와 쉬기", "내일 짐도 조금 정리해요", p.hotel.name || "숙소", "mint"));
+      out.push({ no: d, ymd: ymd, items: items, note: "", indoor: indoor });
+    }
+
+    /* 마지막 날 */
+    var lastYmd = addDaysStr(c.start, c.days - 1);
+    var retDepMin = toMin(p.retTime);
+    var leaveHotel = retDepMin - 180 - num(p.transferMin);
+    if (leaveHotel < 0) leaveHotel += 1440;
+    var ld = [];
+    var checkOut = toMin(p.hotel.checkout) || 11 * 60;
+    ld.push(it(Math.min(checkOut, leaveHotel - 60), "체크아웃 · 짐 정리", "여권·충전기·지갑을 마지막으로 확인", p.hotel.name || "숙소", "coral"));
+    if (leaveHotel - checkOut > 120) {
+      ld.push(it(Math.max(checkOut + 30, leaveHotel - 180), "마지막 쇼핑 · 기념품", "면세 한도와 액체류 규정을 확인하세요", s.dest));
+      ld.push(it(Math.max(checkOut + 90, leaveHotel - 120), "점심", "", s.dest));
+    }
+    ld.push(it(leaveHotel, "숙소에서 공항으로 출발", "약 " + num(p.transferMin) + "분 걸려요", c.arr.nm, "coral"));
+    ld.push(it(retDepMin - 150, "공항 도착 · 수속", "출발 3시간 전 도착을 권해요", c.arr.nm));
+    ld.push(it(retDepMin - 90, "수하물 맡기기 · 보안검색", "면세점에서 산 액체류는 기내 가방에", ""));
+    ld.push(it(retDepMin - 40, "탑승구 확인", "전광판에서 최신 탑승구를 확인", c.arr.nm));
+    ld.push(it(retDepMin, "탑승 · 귀국 출발", c.arr.nm + " → " + c.dep.nm, c.arr.nm));
+    ld.push(it(c.retArrMin, "한국 도착" + (c.retArrYmd !== lastYmd ? " (날짜 변경)" : ""), c.dep.nm + " · 입국심사·수하물 약 40분", c.dep.nm, "mint"));
+    out.push({ no: c.days, ymd: c.retArrYmd, items: ld, note: p.type === "redeye" ? "기내에서 1박 · " + dateKo(c.retArrYmd) + " " + c.retArrHm + " 한국 도착" : "", indoor: indoor, isReturn: true });
+
+    // 날짜·순번 정리
+    out.forEach(function (day, i) {
+      day.no = i === out.length - 1 ? c.days : i + 1;
+      if (i > 0 && i < out.length - 1) day.no = i + 1;
+    });
+    return { c: c, days: out };
+  }
+  function it(min, title, note, at, c) {
+    var m = ((Math.round(min) % 1440) + 1440) % 1440;
+    return { t: hhmm(m), title: title, note: note || "", at: at || "", c: c || "", map: at || "" };
+  }
+  function toMin(v) {
+    var p = String(v || "00:00").split(":").map(Number);
+    return num(p[0]) * 60 + num(p[1]);
+  }
+  function styleDinner(st) {
+    if (/맛집/.test(st)) return "현지에서 줄 서는 집 한 곳";
+    if (/액티비티/.test(st)) return "가볍게 먹고 일찍 쉬기";
+    return "숙소 근처에서 편하게";
+  }
+  function styleSpot(st) {
+    if (/액티비티/.test(st)) return "체험·액티비티 한 가지";
+    if (/맛집/.test(st)) return "시장·먹자골목";
+    if (/관광/.test(st)) return "대표 관광지 한 곳";
+    return "바다·공원에서 쉬기";
+  }
+  var INDOOR = {
+    "다낭": ["롯데마트·빈컴플라자(실내 쇼핑)", "다낭 박물관(참 박물관)", "한시장 지붕 아래 골목"],
+    "오키나와": ["츄라우미 수족관(실내 위주)", "이온몰 라이카무", "오키나와 월드(동굴·공연)"],
+    "도쿄": ["도쿄 국립박물관", "시부야 스카이 전망대", "긴자·이케부쿠로 대형 쇼핑몰"],
+    "방콕": ["아이콘시암", "씨라이프 방콕 수족관", "터미널21 쇼핑몰"],
+    "세부": ["SM몰·아얄라몰", "세부 박물관", "호텔 스파·실내 수영장"],
+    "싱가포르": ["주얼 창이", "S.E.A. 수족관", "가든즈 바이 더 베이 플라워돔"],
+    "타이베이": ["타이베이 101 전망대", "국립고궁박물원", "시먼딩·대형 쇼핑몰"],
+    "홍콩": ["IFC몰·타임스퀘어", "홍콩 과학관", "MTR로 연결되는 지하 상가"],
+    "괌": ["GPO 아울렛", "괌 프리미엄 아울렛", "호텔 실내 수영장"],
+    "파리": ["루브르 박물관", "오르세 미술관", "갤러리 라파예트"],
+    "런던": ["대영박물관", "내셔널 갤러리", "코벤트가든 쇼핑"],
+    "__": ["큰 쇼핑몰·마트", "현지 박물관·미술관", "호텔 근처 카페에서 쉬기"],
+  };
+  function safeDestDays(dest) {
+    try {
+      var b = window.BKTRIP;
+      if (b && b.tripDays) {
+        var dd = b.tripDays(dest);
+        if (Array.isArray(dd) && dd.length) return dd;
+      }
+    } catch (e) {}
+    return [];
+  }
+  function pickupFor(r, dir) {
+    var list = (r && r.transfers) || [];
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (!t) continue;
+      if (dir === "in" && t.seg === "arrival" && t.status !== "취소") return t;
+      if (dir === "out" && t.seg === "depart" && t.status !== "취소") return t;
+    }
+    return null;
+  }
+
+  /* ------------------------------------------------------------- 환율 (실시간)
+     open.er-api.com — 키가 필요 없는 공개 API. 실패하면 아래 기준값을 쓰고 그렇게 표시한다. */
+  var FX_FALLBACK = {
+    KRW: 1, USD: 1320, JPY: 8.6, VND: 0.0524, THB: 39.5, SGD: 980, MYR: 300,
+    IDR: 0.084, PHP: 23.2, TWD: 42.4, HKD: 169, MOP: 164, CNY: 186,
+    EUR: 1530, GBP: 1770, CZK: 62, TRY: 46, AED: 359, AUD: 880, NZD: 810,
+    CAD: 960, MNT: 0.39,
+  };
+  var FX_DATE = "2026-12-11";
+  var fxBusy = false;
+  function fxState() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(FXKEY) || "null"); } catch (e) {}
+    if (!o || !o.rates || typeof o.rates !== "object") {
+      return { rates: FX_FALLBACK, src: "기준값(고정)", at: 0, date: FX_DATE };
+    }
+    return o;
+  }
+  function rateOf(cur) {
+    var st = fxState();
+    var r = st.rates && st.rates[cur];
+    if (!r) r = FX_FALLBACK[cur] || 1;
+    return num(r, 1);
+  }
+  function fxLabel() {
+    var st = fxState();
+    var when = st.at ? stampOf(st.at) : st.date;
+    if (st.src === "실시간") {
+      return "실시간 환율(open.er-api.com) 조회 " + when + " · 카드·ATM 수수료 미포함";
+    }
+    return "1단위당 원화 · 기준값(확인일 " + (st.date || FX_DATE) + ") · 실시간 조회 실패 · 카드·ATM 수수료 미포함";
+  }
+  function fetchFx(force) {
+    var st = fxState();
+    if (fxBusy) return;
+    if (!force && st.at && Date.now() - st.at < 6 * 3600 * 1000) return;
+    fxBusy = true;
+    fetch("https://open.er-api.com/v6/latest/KRW", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        fxBusy = false;
+        if (!j || !j.rates) return;
+        var rates = { KRW: 1 };
+        Object.keys(FX_FALLBACK).forEach(function (c) {
+          if (c === "KRW") return;
+          var v = j.rates[c];
+          if (v) rates[c] = 1 / v;
+        });
+        var out = { rates: rates, src: "실시간", at: Date.now(), date: todayStr() };
+        try { localStorage.setItem(FXKEY, JSON.stringify(out)); } catch (e) {}
+        DB.fx = out;
+        paintFxLine();
+      })
+      .catch(function () { fxBusy = false; });
+  }
+  function won(v) {
+    var n = Math.round(num(v));
+    return n.toLocaleString("ko-KR") + "원";
+  }
+  function money(v, cur) {
+    var d = { JPY: 0, VND: 0, IDR: 0, KRW: 0, THB: 0, PHP: 0, TWD: 0, MOP: 0, MNT: 0, CZK: 0 }[cur] == null ? 2 : 0;
+    var n = Number(v) || 0;
+    var s = d === 0 ? Math.round(n).toLocaleString("ko-KR") : n.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return s + " " + ({ KRW: "원", USD: "$", JPY: "엔", VND: "동", THB: "밧", SGD: "싱가포르달러", MYR: "링깃", IDR: "루피아", PHP: "페소", TWD: "타이완달러", HKD: "홍콩달러", MOP: "마카오파타카", CNY: "위안", EUR: "유로", GBP: "파운드", CZK: "코루나", TRY: "리라", AED: "디르함", AUD: "호주달러", NZD: "뉴질랜드달러", CAD: "캐나다달러", MNT: "투그릭" }[cur] || cur);
+  }
+
+  /* --------------------------------------------------------------- 날씨 (실시간)
+     Open-Meteo — 키가 필요 없는 공개 API. 16일 안쪽만 예보가 있고, 그 밖은 '예보 아님'으로 표시.
+     먼 날짜의 '최근 3년 평균'은 사용자가 버튼을 눌렀을 때만 받아 온다. */
+  var wxBusy = {};
+  function wxCache(key, ttl) {
+    try {
+      var o = JSON.parse(localStorage.getItem(WXKEY) || "{}") || {};
+      var v = o[key];
+      if (v && Date.now() - num(v.at) < (ttl || 3 * 3600 * 1000)) return v;
+    } catch (e) {}
+    return null;
+  }
+  function wxCachePut(key, val) {
+    try {
+      var o = JSON.parse(localStorage.getItem(WXKEY) || "{}") || {};
+      o[key] = Object.assign({ at: Date.now() }, val);
+      localStorage.setItem(WXKEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function wxCodeText(c) {
+    c = num(c);
+    if (c === 0) return "맑음";
+    if (c <= 2) return "대체로 맑음";
+    if (c === 3) return "흐림";
+    if (c === 45 || c === 48) return "안개";
+    if (c >= 51 && c <= 57) return "이슬비";
+    if (c >= 61 && c <= 67) return "비";
+    if (c >= 71 && c <= 77) return "눈";
+    if (c >= 80 && c <= 82) return "소나기";
+    if (c >= 85 && c <= 86) return "눈 소나기";
+    if (c >= 95) return "뇌우";
+    return "구름";
+  }
+  function wxIcon(c) {
+    c = num(c);
+    if (c === 0 || c === 1) return "☀️";
+    if (c === 2 || c === 3) return "⛅";
+    if (c >= 51 && c <= 67) return "🌧️";
+    if (c >= 80 && c <= 82) return "🌦️";
+    if (c >= 71 && c <= 86) return "🌨️";
+    if (c >= 95) return "⛈️";
+    return "☁️";
+  }
+  function fetchForecast(a, startYmd, endYmd, cb) {
+    var key = "f:" + a.code + ":" + startYmd;
+    var hit = wxCache(key, 2 * 3600 * 1000);
+    if (hit && hit.days) { cb(hit); return; }
+    if (wxBusy[key]) return;
+    wxBusy[key] = true;
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + a.lat + "&longitude=" + a.lon +
+      "&daily=weather_code,precipitation_probability_max,temperature_2m_max,temperature_2m_min" +
+      "&timezone=auto&start_date=" + startYmd + "&end_date=" + endYmd;
+    fetch(url, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        wxBusy[key] = false;
+        var daily = j && j.daily;
+        if (!daily || !daily.time) { cb(null); return; }
+        var out = { days: {}, at: Date.now() };
+        daily.time.forEach(function (d, i) {
+          out.days[d] = {
+            c: daily.weather_code ? daily.weather_code[i] : 0,
+            p: daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null,
+            hi: daily.temperature_2m_max ? daily.temperature_2m_max[i] : null,
+            lo: daily.temperature_2m_min ? daily.temperature_2m_min[i] : null,
+          };
+        });
+        wxCachePut(key, out);
+        cb(out);
+      })
+      .catch(function () { wxBusy[key] = false; cb(null); });
+  }
+  function fetchClimate(a, month, cb) {
+    var key = "c:" + a.code + ":" + month;
+    var hit = wxCache(key, 30 * 24 * 3600 * 1000);
+    if (hit && hit.avg) { cb(hit); return; }
+    if (wxBusy[key]) return;
+    wxBusy[key] = true;
+    var yy = new Date().getFullYear();
+    var jobs = [];
+    for (var k = 1; k <= 3; k++) {
+      var y = yy - k;
+      var s = y + "-" + pad(month) + "-01";
+      var e = y + "-" + pad(month) + "-" + pad(new Date(Date.UTC(y, month, 0)).getUTCDate());
+      jobs.push(
+        fetch("https://archive-api.open-meteo.com/v1/archive?latitude=" + a.lat + "&longitude=" + a.lon +
+          "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&start_date=" + s + "&end_date=" + e,
+          { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      );
+    }
+    Promise.all(jobs).then(function (list) {
+      wxBusy[key] = false;
+      var hi = 0, lo = 0, n = 0, rainy = 0, days = 0;
+      list.forEach(function (j) {
+        var dd = j && j.daily;
+        if (!dd || !dd.time) return;
+        dd.time.forEach(function (t, i) {
+          if (dd.temperature_2m_max && dd.temperature_2m_max[i] != null) { hi += dd.temperature_2m_max[i]; lo += dd.temperature_2m_min[i]; n++; }
+          if (dd.precipitation_sum && dd.precipitation_sum[i] != null) { days++; if (dd.precipitation_sum[i] >= 1) rainy++; }
+        });
+      });
+      if (!n) { cb(null); return; }
+      var out = { avg: { hi: hi / n, lo: lo / n, rainyDays: rainy, days: days, years: 3 }, at: Date.now() };
+      wxCachePut(key, out);
+      cb(out);
+    });
+  }
+
+  /* ------------------------------------------------------- 경비 · 정산 계산 */
+  var CATS = ["교통", "숙박", "식비", "입장료", "쇼핑", "기타"];
+  function money0(r, x) {
+    var cur = x.cur || (AP[r.p.arr] ? AP[r.p.arr].cur : "USD");
+    if (x.krw != null && x.krw !== "") return num(x.krw);
+    return num(x.amt) * rateOf(cur);
+  }
+  function expenseTotals(r) {
+    var cur = AP[r.p.arr] ? AP[r.p.arr].cur : "USD";
+    var tot = { all: 0, shared: 0, personal: 0, byCat: {}, byLocal: {} };
+    (r.expenses || []).forEach(function (x) {
+      var krw = money0(r, x);
+      tot.all += krw;
+      if (x.who === "공통" || !x.who) tot.shared += krw; else tot.personal += krw;
+      tot.byCat[x.cat || "기타"] = (tot.byCat[x.cat || "기타"] || 0) + krw;
+      var c = x.cur || cur;
+      tot.byLocal[c] = (tot.byLocal[c] || 0) + num(x.amt);
+    });
+    return tot;
+  }
+  function settle(r) {
+    var ms = members();
+    var paid = {}, used = {};
+    ms.forEach(function (m) { paid[m] = 0; used[m] = 0; });
+    var shared = 0;
+    (r.expenses || []).forEach(function (x) {
+      var krw = money0(r, x);
+      var who = x.who && paid[x.who] != null ? x.who : ms[0];
+      paid[who] += krw;
+      if (x.who === "공통" || !x.who || x.split === "shared") shared += krw;
+      else used[who] += krw;
+    });
+    var per = ms.length ? shared / ms.length : 0;
+    var bal = {};
+    ms.forEach(function (m) { bal[m] = paid[m] - (used[m] + per); });
+    var debt = [], cred = [];
+    ms.forEach(function (m) {
+      var v = Math.round(bal[m]);
+      if (v < -1) debt.push({ m: m, v: -v });
+      if (v > 1) cred.push({ m: m, v: v });
+    });
+    debt.sort(function (a, b) { return b.v - a.v; });
+    cred.sort(function (a, b) { return b.v - a.v; });
+    var moves = [];
+    var i = 0, j = 0;
+    while (i < debt.length && j < cred.length) {
+      var v = Math.min(debt[i].v, cred[j].v);
+      moves.push({ from: debt[i].m, to: cred[j].m, v: v });
+      debt[i].v -= v; cred[j].v -= v;
+      if (debt[i].v <= 1) i++;
+      if (cred[j].v <= 1) j++;
+    }
+    return { paid: paid, used: used, shared: shared, per: per, moves: moves };
+  }
+
+  /* ==========================================================================
+     화면 그리기
+     ========================================================================== */
+  var TRANSFER_SEGS = [
+    { id: "home2icn", t: "집 → 출국 공항", hint: "국내 구간이에요. 자차·공항버스·기차 중에서 골라요." },
+    { id: "arrival", t: "해외 공항 → 숙소", hint: "도착 픽업. 이름표 마중을 신청하면 더 편해요." },
+    { id: "during", t: "여행 중 이동", hint: "숙소 ↔ 관광지. 하루 단위로 예약해요." },
+    { id: "depart", t: "숙소 → 귀국 공항", hint: "샌딩. 비행기 출발 3시간 전 도착으로 계산해요." },
+    { id: "icn2home", t: "귀국 공항 → 집", hint: "도착 시간에 맞춰 차·버스·기차를 잡아요." },
+  ];
+  var T_STATUS = ["미예약", "예약 요청", "예약 확정", "기사 배정", "기사 도착", "취소"];
+  var B_STATUS = ["미예약", "예약 확정", "취소"];
+
+  function gu(url, q) { return url + encodeURIComponent(q || ""); }
+  function grabURL(cc) {
+    var m = { VN: "vn", TH: "th", SG: "sg", MY: "my", PH: "ph", ID: "id", KH: "kh", MM: "mm" };
+    return m[cc] ? "https://www.grab.com/" + m[cc] + "/" : "https://www.grab.com/";
+  }
+  function companyLinks(cc, city) {
+    var c = country(cc);
+    var out = [];
+    c.ride.forEach(function (x) {
+      var link = null;
+      if (/^Grab/.test(x.n)) link = grabURL(cc);
+      if (/Uber|우버/.test(x.n)) link = "https://www.uber.com/global/en/";
+      if (/Grab|Uber/.test(x.n) && x.s === "no") link = null;
+      out.push({ n: x.n, s: x.s, d: x.d, link: link });
+    });
+    if (!out.some(function (x) { return x.n === "클룩 공항 픽업"; })) {
+      out.push({ n: "클룩 공항 픽업", s: "ok", d: "한국어로 예약·결제할 수 있어요. 이름표 마중을 고를 수 있어요.", link: gu("https://www.klook.com/ko/search/result/?query=", city + " 공항 픽업") });
+    }
+    if (!out.some(function (x) { return x.n === "마이리얼트립 기사차량"; })) {
+      out.push({ n: "마이리얼트립 기사차량", s: "ok", d: "기사 포함 차량을 한국어로 예약해요.", link: gu("https://www.myrealtrip.com/search?q=", city + " 공항 픽업") });
+    }
+    return out;
+  }
+  function sBadge(s) {
+    var m = { ok: ["지원", "ok"], part: ["일부 지원", "part"], check: ["확인 필요", "check"], no: ["미지원", "no"] };
+    var v = m[s] || m.check;
+    return '<span class="bko-sup ' + v[1] + '">' + v[0] + "</span>";
+  }
+
+  function savedLine(r) {
+    var at = r && r.savedAt ? stampOf(r.savedAt) : "";
+    return '<span class="bko-saved" id="bkoSaved">' + (at ? "마지막 저장: " + esc(at) : "아직 저장된 해외 자료가 없어요") +
+      (at ? ' · <b>오프라인 열람 가능</b>' : "") + "</span>";
+  }
+  function paintSaved() {
+    var r = rec();
+    var els = $$("#bkoSaved");
+    var txt = r && r.savedAt ? "마지막 저장: " + stampOf(r.savedAt) + " · 오프라인 열람 가능" : "";
+    els.forEach(function (e) { e.innerHTML = txt; });
+  }
+
+  /* ---------------------------------------------------------------- 2단계 */
+  function seg2() {
+    var s = S();
+    if (!s || s.region !== "overseas") return "";
+    var r = rec({ create: true });
+    if (!r) return "";
+    var p = r.p;
+    var c = computeTrip(s, r);
+    var nights = num(s.nights);
+    var stdLabel = (nights || 0) + "박 " + (nights + 1) + "일";
+    var reLabel = (nights || 0) + "박 " + (nights + 2) + "일 · 기내 1박";
+    var arrDate = c.arrYmd;
+    return (
+      '<div class="bko-card bko-step2">' +
+      '<div class="bko-h"><b>✈️ 해외여행 조건</b>' + savedLine(r) + "</div>" +
+      '<p class="bko-sub">비행시간·시차를 넣으면 1일차부터 마지막 날까지 일정이 자동으로 맞춰져요. 지금 화면은 국내여행에 나오지 않아요.</p>' +
+      '<p class="bko-lbl">일정 유형</p>' +
+      '<div class="bko-seg" role="group" aria-label="일정 유형">' +
+        '<button type="button" class="bko-segbtn' + (p.type !== "redeye" ? " is-on" : "") + '" data-bko="type" data-v="std"><b>🏨 숙소에서</b><small>' + esc(stdLabel) + '</small></button>' +
+        '<button type="button" class="bko-segbtn' + (p.type === "redeye" ? " is-on" : "") + '" data-bko="type" data-v="redeye"><b>✈️ 기내 1박 포함</b><small>' + esc(reLabel) + '</small></button>' +
+      "</div>" +
+      '<p class="bko-note2">' + (p.type === "redeye"
+        ? "마지막 날 밤에 비행기를 타고 다음 날 아침 한국에 도착해요. 숙소는 " + esc(nights + "박") + "만 잡으면 돼요."
+        : "숙소 " + esc(nights + "박") + "을 잡고 " + esc(nights + 1) + "일째에 돌아와요.") + "</p>" +
+
+      '<p class="bko-lbl">오가는 공항</p>' +
+      '<div class="bko-air">' +
+        '<button type="button" class="bko-airbtn" data-bko="ap" data-w="dep"><span>🛫 출발</span><b>' + esc(c.dep.nm) + "</b><small>" + esc(c.dep.code) + "</small></button>" +
+        '<span class="bko-arrow" aria-hidden="true">⇄</span>' +
+        '<button type="button" class="bko-airbtn" data-bko="ap" data-w="arr"><span>🛬 도착</span><b>' + esc(c.arr.nm) + "</b><small>" + esc(c.arr.code) + "</small></button>" +
+      "</div>" +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>출국편 출발 시각</span><input type="time" data-bkof="p.outTime" value="' + esc(p.outTime) + '"></label>' +
+        '<label class="bko-field"><span>귀국편 출발 시각 (현지)</span><input type="time" data-bkof="p.retTime" value="' + esc(p.retTime) + '"></label>' +
+      "</div>" +
+
+      '<div class="bko-calcbox">' +
+        '<div><span>비행시간</span><b>약 ' + esc(hmText(c.flight)) + '</b></div>' +
+        '<div><span>시차</span><b>' + esc(diffLabel(c.diffMin)) + '</b></div>' +
+        '<div><span>현지 도착</span><b>' + esc(mdKo(arrDate) + " " + c.arrHm) + '</b></div>' +
+        '<div><span>한국 도착</span><b>' + esc(mdKo(c.retArrYmd) + " " + c.retArrHm) + (c.retArrYmd !== addDaysStr(c.start, c.days - 1) ? " <i>(+1일)</i>" : "") + '</b></div>' +
+      "</div>" +
+      '<p class="bko-fine">비행시간은 직항 평균값이에요. 항공편·계절에 따라 달라질 수 있어요(확인일 2026-12-11, 항공사 공개 스케줄 통상값). 예약한 항공편 시각은 항공사 앱에서 확인해 주세요.</p>' +
+
+      '<details class="bko-more"' + (p.__open ? " open" : "") + '>' +
+        '<summary>＋ 더 자세히 정하기 <small>인원·예산·숙소·걷기·알레르기</small></summary>' +
+        '<div class="bko-more-body">' +
+          '<p class="bko-lbl">인원</p>' +
+          paxRow("성인", "adults", p.adults) + paxRow("어린이 (만 2~11세)", "children", p.children) + paxRow("유아 (만 2세 미만)", "infants", p.infants) +
+          '<label class="bko-check"><input type="checkbox" data-bkof="p.elderly" data-kind="bool"' + (p.elderly ? " checked" : "") + '> 고령자(65세 이상)와 함께 가요</label>' +
+          '<p class="bko-lbl">걷기 선호도</p>' +
+          chipRow("p.walk", ["여유", "보통", "많이"], p.walk) +
+          '<p class="bko-lbl">예산 <span class="bko-opt">안 적어도 돼요</span></p>' +
+          '<div class="bko-2col">' +
+            '<label class="bko-field"><span>전체 예산(원)</span><input type="number" inputmode="numeric" min="0" step="10000" data-bkof="p.budgetTotal" value="' + esc(p.budgetTotal) + '" placeholder="예: 3000000"></label>' +
+            '<label class="bko-field"><span>1인 예산(원)</span><input type="number" inputmode="numeric" min="0" step="10000" data-bkof="p.budgetPer" value="' + esc(p.budgetPer) + '" placeholder="예: 750000"></label>' +
+          "</div>" +
+          '<p class="bko-lbl">숙소</p>' +
+          '<label class="bko-field"><span>숙소 이름</span><input type="text" maxlength="60" data-bkof="p.hotel.name" value="' + esc(p.hotel.name) + '" placeholder="예: 리버사이드 호텔 다낭"></label>' +
+          '<label class="bko-field"><span>숙소 주소 (현지어로 붙여 넣으면 기사님께 보여 주기 좋아요)</span><input type="text" maxlength="120" data-bkof="p.hotel.addr" value="' + esc(p.hotel.addr) + '" placeholder="예: 36 Bach Dang, Hai Chau, Da Nang"></label>' +
+          '<label class="bko-field"><span>숙소 전화 (없으면 비워 두세요)</span><input type="tel" maxlength="30" data-bkof="p.hotel.phone" value="' + esc(p.hotel.phone) + '" placeholder="예: +84 236 123 4567"></label>' +
+          '<div class="bko-2col">' +
+            '<label class="bko-field"><span>체크인</span><input type="time" data-bkof="p.hotel.checkin" value="' + esc(p.hotel.checkin) + '"></label>' +
+            '<label class="bko-field"><span>체크아웃</span><input type="time" data-bkof="p.hotel.checkout" value="' + esc(p.hotel.checkout) + '"></label>' +
+          "</div>" +
+          '<p class="bko-lbl">여행 스타일</p>' +
+          chipRow("p.style", ["휴양·힐링", "맛집·관광", "관광", "액티비티"], p.style, true) +
+          '<p class="bko-lbl">공항에서 걸리는 시간 <span class="bko-opt">바꿔도 돼요</span></p>' +
+          '<div class="bko-2col">' +
+            '<label class="bko-field"><span>입국심사·수하물 (분)</span><input type="number" min="15" max="180" step="5" data-bkof="p.arriveBuffer" value="' + esc(p.arriveBuffer) + '"></label>' +
+            '<label class="bko-field"><span>공항 → 숙소 (분)</span><input type="number" min="5" max="240" step="5" data-bkof="p.transferMin" value="' + esc(p.transferMin) + '"></label>' +
+          "</div>" +
+          '<p class="bko-lbl">알레르기 <span class="bko-opt">현지어 카드에 이 내용만 그대로 넣어요</span></p>' +
+          '<label class="bko-field"><input type="text" maxlength="40" data-bkof="p.allergy" value="' + esc(p.allergy) + '" placeholder="예: 땅콩, 새우"></label>' +
+          '<p class="bko-lbl">동행자 이름 <span class="bko-opt">정산할 때 써요 (쉼표로 구분)</span></p>' +
+          '<label class="bko-field"><input type="text" maxlength="120" data-bkof="p.members" data-kind="list" value="' + esc((p.members || []).join(", ")) + '" placeholder="예: 나, 아내, 첫째"></label>' +
+          '<p class="bko-lbl">보험·비상 연락</p>' +
+          '<div class="bko-2col">' +
+            '<label class="bko-field"><span>여행자보험 이름</span><input type="text" maxlength="40" data-bkof="p.insurance.name" value="' + esc(p.insurance.name) + '" placeholder="예: OO해상 여행자보험"></label>' +
+            '<label class="bko-field"><span>보험사 긴급전화</span><input type="tel" maxlength="30" data-bkof="p.insurance.tel" value="' + esc(p.insurance.tel) + '" placeholder="예: +82-2-123-4567"></label>' +
+          "</div>" +
+          '<label class="bko-field"><span>동행자 연락처</span><input type="tel" maxlength="30" data-bkof="p.companionTel" value="' + esc(p.companionTel) + '" placeholder="예: 010-0000-0000"></label>' +
+          '<p class="bko-fine">여권번호 같은 민감한 정보는 여기 적지 않아요. 준비물 탭의 여권 카드(이 폰에만 저장)를 쓰세요.</p>' +
+        "</div>" +
+      "</details>" +
+      "</div>"
+    );
+  }
+  function paxRow(label, k, v) {
+    return '<div class="bko-pax"><span>' + esc(label) + '</span><div class="bko-pax-btns">' +
+      '<button type="button" data-bko="pax" data-k="' + k + '" data-d="-1" aria-label="' + esc(label) + ' 줄이기">−</button>' +
+      '<b>' + num(v) + "</b>" +
+      '<button type="button" data-bko="pax" data-k="' + k + '" data-d="1" aria-label="' + esc(label) + ' 늘리기">＋</button>' +
+      "</div></div>";
+  }
+  function chipRow(field, vals, cur, isStyle) {
+    return '<div class="bko-chips">' + vals.map(function (v) {
+      return '<button type="button" class="bko-chip' + (v === cur ? " is-on" : "") + '" data-bko="' + (isStyle ? "style" : "chip") + '" data-f="' + esc(field) + '" data-v="' + esc(v) + '" aria-pressed="' + (v === cur) + '">' + esc(v) + "</button>";
+    }).join("") + "</div>";
+  }
+
+  /* ------------------------------------------------------------ 일정 카드 */
+  function itinHTML(s, r) {
+    var built = buildDays(s, r);
+    var c = built.c;
+    var p = r.p;
+    var delay = num(p.delayMin);
+    return (
+      '<div class="bko-card bko-itin" id="bkoItin">' +
+      '<div class="bko-h"><b>✈️ 비행·시차 반영 일정</b><span class="bko-chip-time">' + esc(c.days + "일") + " · " + esc(totalLabel(s, r)) + "</span></div>" +
+      '<p class="bko-sub">' + esc(c.dep.nm + " " + c.dep.code) + " → " + esc(c.arr.nm + " " + c.arr.code) +
+        " · 비행 약 " + esc(hmText(c.flight)) + " · 시차 " + esc(diffLabel(c.diffMin)) + "</p>" +
+      (delay ? '<p class="bko-delay">⏱ 항공편 지연 ' + delay + "분을 반영했어요. <b>이미 확정된 예약은 그대로</b>이고, 아래 시간만 밀려요. 픽업 업체에도 직접 알려 주세요.</p>" : "") +
+      '<div class="bko-daybar">' + built.days.map(function (d, i) {
+        return '<button type="button" class="bko-daybtn' + (i === 0 ? " is-on" : "") + '" data-bko="dayjump" data-d="' + (i + 1) + '">' + (i + 1) + '일차</button>';
+      }).join("") + "</div>" +
+      built.days.map(function (d, i) {
+        return '<section class="bko-day" id="bkoDay' + (i + 1) + '"' + (i ? " hidden" : "") + ">" +
+          '<div class="bko-day-head"><b>' + (i + 1) + "일차</b><span>" + esc(dateKo(d.ymd)) + "</span>" +
+          (d.isReturn && c.retArrYmd !== addDaysStr(c.start, c.days - 1) ? '<i class="bko-badge">+1일 날짜 변경</i>' : "") +
+          (d.ymd !== d.ymd ? "" : "") + "</div>" +
+          (d.note ? '<p class="bko-day-note">' + esc(d.note) + "</p>" : "") +
+          '<ul class="bko-items">' + d.items.map(function (x) {
+            return '<li class="bko-item' + (x.c ? " " + x.c : "") + '">' +
+              '<span class="bko-time">' + esc(x.t) + "</span>" +
+              '<span class="bko-tx"><b>' + esc(x.title) + "</b>" + (x.note ? "<small>" + esc(x.note) + "</small>" : "") +
+              (x.map ? '<a class="bko-map" href="' + esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(x.map)) + '" target="_blank" rel="noopener noreferrer">지도</a>' : "") +
+              "</span></li>";
+          }).join("") + "</ul>" +
+          '<p class="bko-rain">☔ 비가 오면: ' + esc((d.indoor || []).slice(0, 2).join(" · ")) + "</p>" +
+          weatherLine(c, d.ymd) +
+          "</section>";
+      }).join("") +
+      '<div class="bko-adjust">' +
+        '<p class="bko-lbl">항공편이 늦어지거나 관광지를 못 가게 되면</p>' +
+        '<div class="bko-chips">' +
+          [0, 30, 60, 120].map(function (m) {
+            return '<button type="button" class="bko-chip' + (delay === m ? " is-on" : "") + '" data-bko="delay" data-m="' + m + '">' + (m ? "+" + (m >= 60 ? m / 60 + "시간" : m + "분") : "지연 없음") + "</button>";
+          }).join("") +
+        "</div>" +
+        '<p class="bko-fine">지연을 넣으면 도착·픽업·숙소 도착 시간만 다시 계산해요. 확정된 예약(항공권·숙소)은 지우지 않아요. 자동 변경은 공식 제휴 API가 없어 지원하지 않으니, 픽업 업체·숙소에 직접 연락해 주세요.</p>' +
+      "</div>" +
+      "</div>"
+    );
+  }
+  function totalLabel(s, r) {
+    var n = Math.max(0, num(s.nights));
+    if (r.p.type === "redeye") return n + "박 " + (n + 2) + "일(기내 1박)";
+    return n + "박 " + (n + 1) + "일";
+  }
+  function weatherLine(c, ymd) {
+    var today = todayStr();
+    var gap = diffDays(today, ymd);
+    if (gap > 15) {
+      return '<p class="bko-wx far" data-bko-wxday="' + esc(ymd) + '">🌡 예보는 아직 없어요(비행 16일 전부터 나와요). <b>최근 3년 평균 참고(예보 아님)</b> — ' +
+        '<button type="button" class="bko-mini" data-bko="climate">평균 날씨 보기</button></p>';
+    }
+    if (gap < 0) return '<p class="bko-wx far">지난 날짜예요.</p>';
+    return '<p class="bko-wx" data-bko-wxday="' + esc(ymd) + '">🌤 예보 불러오는 중…</p>';
+  }
+  function fillWeather(s, r) {
+    var built = buildDays(s, r);
+    var c = built.c;
+    var today = todayStr();
+    var startGap = diffDays(today, c.start);
+    if (startGap > 15 || startGap < -1) return;
+    var endY = addDaysStr(c.start, c.days - 1);
+    fetchForecast(c.arr, c.start, endY, function (w) {
+      if (!w) {
+        $$("[data-bko-wxday]").forEach(function (el) {
+          if (el.classList.contains("far")) return;
+          el.textContent = "날씨를 불러오지 못했어요. 출발 전에 다시 확인해 주세요.";
+        });
+        return;
+      }
+      $$("[data-bko-wxday]").forEach(function (el) {
+        var ymd = el.getAttribute("data-bko-wxday");
+        var d = w.days && w.days[ymd];
+        if (!d) return;
+        var t = wxIcon(d.c) + " " + wxCodeText(d.c) +
+          (d.p != null ? " · 비 올 확률 " + Math.round(d.p) + "%" : "") +
+          (d.hi != null ? " · " + Math.round(d.hi) + "°/" + Math.round(d.lo) + "°" : "");
+        el.innerHTML = '<span class="bko-live">예보</span> ' + esc(t) + ' <small>· 실시간 예보(Open-Meteo) ' + stampOf(w.at) + " 조회 · 바뀔 수 있어요</small>";
+      });
+    });
+  }
+
+  /* ------------------------------------------------------- 공항 픽업·차량 */
+  function transfersHTML(r) {
+    var s = S();
+    var c = computeTrip(s, r);
+    var city = c.arr.city;
+    var country = c.arr.cc;
+    var list = r.transfers || [];
+    var out = '<div class="bko-card"><div class="bko-h"><b>🚕 공항 픽업 · 샌딩 · 기사 포함 차량</b></div>' +
+      '<p class="bko-sub">' + esc(countryOf(country).name) + " · " + esc(city) + "에서 쓸 수 있는 이동수단이에요. <b>앱·예약 화면을 열기만 해서는 예약이 되지 않아요.</b> 예약이 끝나면 아래에서 상태를 직접 골라 주세요.</p>";
+
+    // 추천 이동수단
+    out += '<div class="bko-ride">' + companyLinks(country, city).map(function (x) {
+      return '<div class="bko-ride-row"><div><b>' + esc(x.n) + "</b> " + sBadge(x.s) + "<small>" + esc(x.d) + "</small></div>" +
+        (x.link ? '<a class="bko-mini" href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">앱 열기</a>' : "") + "</div>";
+    }).join("") + "</div>" +
+    '<p class="bko-fine">지원 여부는 2026-12-11 기준 공개 정보예요. 도시·시간대에 따라 달라질 수 있으니 앱에서 마지막으로 확인해 주세요. 카카오T는 국내 전용이라 해외 호출은 되지 않아요.</p>' +
+    '<p class="bko-tip">💡 ' + esc(countryOf(country).taxi) + "</p>";
+
+    TRANSFER_SEGS.forEach(function (seg) {
+      var mine = list.filter(function (t) { return t && t.seg === seg.id; });
+      var pick = seg.id === "arrival" ? c.arrHm : "";
+      out += '<div class="bko-tseg"><div class="bko-tseg-head"><b>' + esc(seg.t) + "</b><span>" + esc(seg.hint) + "</span></div>";
+      if (mine.length) {
+        out += mine.map(function (t) {
+          return '<div class="bko-titem">' +
+            '<div class="bko-trow"><b>' + esc(t.company || "직접 기록") + "</b>" +
+            '<span class="bko-st st-' + statusKey(t.status) + '">' + esc(t.status || "미예약") + "</span></div>" +
+            '<div class="bko-tmeta">' + [t.date, t.time, t.flight, t.airport ? t.airport + (t.terminal ? " " + t.terminal : "") : "", t.car, t.meet ? "이름표 마중" : ""].filter(Boolean).map(esc).join(" · ") + "</div>" +
+            (t.price ? '<div class="bko-tmeta">요금 ' + esc(t.price) + (t.inc ? " · 포함: " + esc(t.inc) : "") + "</div>" : '<div class="bko-tmeta">요금: 확인 필요</div>') +
+            (t.note ? '<div class="bko-tmeta">' + esc(t.note) + "</div>" : "") +
+            '<div class="bko-tacts">' +
+              '<button type="button" class="bko-mini" data-bko="tstatus" data-id="' + esc(t.id) + '" data-v="' + esc(nextStatus(t.status)) + '">상태 → ' + esc(nextStatus(t.status)) + "</button>" +
+              (t.phone ? '<a class="bko-mini" href="tel:' + esc(String(t.phone).replace(/[^0-9+]/g, "")) + '">기사님께 전화</a>' : "") +
+              '<button type="button" class="bko-mini danger" data-bko="tdel" data-id="' + esc(t.id) + '">지우기</button>' +
+            "</div>" +
+            (seg.id === "arrival" && t.status !== "취소"
+              ? '<div class="bko-meet">📍 만나는 곳: ' + esc(t.meetAt || (c.arr.nm + " 도착장(Arrivals) 나가서")) + " · " + esc(t.date || c.arrYmd) + " " + esc(t.time || c.arrHm) + " (현지 시각)</div>"
+              : "") +
+            "</div>";
+        }).join("");
+      }
+      out += '<button type="button" class="bko-addbtn" data-bko="tform" data-seg="' + seg.id + '">＋ ' + esc(seg.t) + " 기록하기</button>" +
+        '<div class="bko-form" id="bkoTForm-' + seg.id + '" hidden></div>' +
+        "</div>";
+    });
+    out += '<p class="bko-fine">자동 예약·항공편 지연 자동 반영은 그랩·우버·클룩 등과의 공식 제휴 API 권한이 없어 지원하지 않아요. 지연되면 위 상태를 직접 바꾸고 업체에 전화해 주세요. 출국편은 비행기 출발 3시간 전 공항 도착으로 계산했어요.</p></div>';
+    return out;
+  }
+  function countryOf(cc) { return country(cc); }
+  function statusKey(s) {
+    return { "미예약": "none", "예약 요청": "req", "예약 확정": "ok", "기사 배정": "ok", "기사 도착": "ok", "취소": "cancel" }[s] || "none";
+  }
+  function nextStatus(s) {
+    var i = T_STATUS.indexOf(s || "未");
+    if (i < 0) i = 0;
+    if (i >= T_STATUS.length - 1) return T_STATUS[0];
+    return T_STATUS[i + 1];
+  }
+  function transferForm(seg) {
+    var s = S();
+    var r = rec();
+    var c = computeTrip(s, r);
+    var cc = c.arr.cc;
+    var links = companyLinks(cc, c.arr.city).filter(function (x) { return x.link; });
+    var id = "t" + Date.now().toString(36);
+    var suggested = seg === "arrival" ? c.arrHm : seg === "depart" ? hhmm(toMin(r.p.retTime) - 180) : "";
+    return '<div class="bko-form-in">' +
+      '<p class="bko-lbl">어디에 예약할까요?</p>' +
+      '<div class="bko-links">' + links.map(function (x) { return '<a class="bko-mini" href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">' + esc(x.n) + " 열기</a>"; }).join("") + "</div>" +
+      '<p class="bko-fine">링크는 공식 앱·예약 화면을 여는 것뿐이에요. 예약을 마친 뒤 아래에 적어 주세요.</p>' +
+      '<label class="bko-field"><span>업체·기사 이름</span><input type="text" maxlength="40" data-tf="company" placeholder="예: Grab / 클룩 공항픽업 / OO기사님"></label>' +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>날짜</span><input type="date" data-tf="date" value="' + esc(seg === "arrival" ? c.arrYmd : seg === "depart" ? c.retLocalYmd : c.start) + '"></label>' +
+        '<label class="bko-field"><span>시간 (현지)</span><input type="time" data-tf="time" value="' + esc(suggested) + '"></label>' +
+      "</div>" +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>항공편명</span><input type="text" maxlength="12" data-tf="flight" placeholder="예: VN431"></label>' +
+        '<label class="bko-field"><span>공항·터미널</span><input type="text" maxlength="30" data-tf="airport" value="' + esc(seg === "arrival" ? c.arr.nm + " " + c.arr.code : "") + '" placeholder="예: 다낭공항 T1"></label>' +
+      "</div>" +
+      '<label class="bko-field"><span>숙소·도착지 주소</span><input type="text" maxlength="120" data-tf="addr" value="' + esc(r.p.hotel.addr) + '" placeholder="현지 주소를 붙여 넣으세요"></label>' +
+      '<div class="bko-3col">' +
+        '<label class="bko-field"><span>성인</span><input type="number" min="1" max="20" data-tf="adults" value="' + esc(r.p.adults) + '"></label>' +
+        '<label class="bko-field"><span>어린이</span><input type="number" min="0" max="10" data-tf="children" value="' + esc(r.p.children) + '"></label>' +
+        '<label class="bko-field"><span>수하물</span><input type="number" min="0" max="20" data-tf="bags" value="3"></label>' +
+      "</div>" +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>차량 크기</span><input type="text" maxlength="20" data-tf="car" placeholder="예: 4인승 세단 / 7인승 밴"></label>' +
+        '<label class="bko-field"><span>카시트</span><input type="text" maxlength="20" data-tf="seat" placeholder="예: 1개 필요"></label>' +
+      "</div>" +
+      '<label class="bko-check"><input type="checkbox" data-tf="meet"> 도착장 이름표 마중 (기사님이 이름표를 들고 기다림)</label>' +
+      '<label class="bko-field"><span>만나는 곳 (터미널·층·출구)</span><input type="text" maxlength="60" data-tf="meetAt" placeholder="예: T2 도착장 3번 출구"></label>' +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>요금</span><input type="text" maxlength="40" data-tf="price" placeholder="예: 350,000동 (약 18,000원)"></label>' +
+        '<label class="bko-field"><span>요금에 포함된 것</span><input type="text" maxlength="60" data-tf="inc" placeholder="예: 통행료·주차비 포함"></label>' +
+      "</div>" +
+      '<label class="bko-field"><span>기사 연락처·차량번호</span><input type="tel" maxlength="30" data-tf="phone" placeholder="배정되면 적어 두세요"></label>' +
+      '<label class="bko-field"><span>취소 기한·무료 대기</span><input type="text" maxlength="60" data-tf="note" placeholder="예: 24시간 전 무료 취소 · 60분 무료 대기"></label>' +
+      '<label class="bko-field"><span>상태</span><select data-tf="status">' + T_STATUS.map(function (x) { return '<option>' + esc(x) + "</option>"; }).join("") + "</select></label>" +
+      '<p class="bko-fine">요금·무료 대기·취소 규정은 업체 화면에서 확인한 값만 적어 주세요. 확인하지 못한 값은 비워 두면 화면에 ‘확인 필요’로 표시돼요.</p>' +
+      '<div class="bko-form-btns"><button type="button" class="bko-btn ghost" data-bko="tcancel" data-seg="' + seg + '">그만두기</button>' +
+      '<button type="button" class="bko-btn" data-bko="tsave" data-seg="' + seg + '" data-id="' + id + '">저장</button></div>' +
+      "</div>";
+  }
+
+  /* ------------------------------------------------------------ 예약 관리 */
+  function bookingsHTML(r) {
+    var share = !!r.share;
+    var list = r.bookings || [];
+    var out = '<div class="bko-card"><div class="bko-h"><b>🎫 예약 관리</b>' +
+      '<button type="button" class="bko-mini' + (share ? " is-on" : "") + '" data-bko="share">' + (share ? "공유용 화면 (개인정보 숨김)" : "공유용 화면 보기") + "</button></div>" +
+      '<p class="bko-sub">상태를 색이 아니라 <b>글자</b>로도 보여 드려요. 예약 사이트를 열기만 해서는 절대 <b>예약 확정</b>으로 바꾸지 않아요 — 직접 골라 주세요.</p>';
+    if (!list.length) out += '<p class="bko-empty">아직 기록한 예약이 없어요.</p>';
+    out += list.map(function (b) {
+      return '<div class="bko-bit"><div class="bko-trow"><b>' + esc(b.title || b.kind || "예약") + '</b><span class="bko-st st-' + statusKey(b.status) + '">' + esc(b.status || "미예약") + "</span></div>" +
+        '<div class="bko-tmeta">' + [b.kind, b.date, b.amt ? (share ? "금액 숨김" : b.amt) : "금액 확인 필요"].filter(Boolean).map(esc).join(" · ") + "</div>" +
+        (b.ref ? '<div class="bko-tmeta">예약번호: ' + (share ? "••••••" : esc(b.ref)) + "</div>" : "") +
+        (b.cancelBy ? '<div class="bko-tmeta">취소 기한: ' + esc(b.cancelBy) + "</div>" : "") +
+        (b.note ? '<div class="bko-tmeta">' + esc(b.note) + "</div>" : "") +
+        '<div class="bko-tacts">' +
+          (b.link ? '<a class="bko-mini" href="' + esc(b.link) + '" target="_blank" rel="noopener noreferrer">예약 화면</a>' : "") +
+          '<button type="button" class="bko-mini" data-bko="bstatus" data-id="' + esc(b.id) + '">상태 바꾸기</button>' +
+          '<button type="button" class="bko-mini danger" data-bko="bdel" data-id="' + esc(b.id) + '">지우기</button>' +
+        "</div></div>";
+    }).join("");
+    out += '<button type="button" class="bko-addbtn" data-bko="bform">＋ 예약 기록하기</button><div class="bko-form" id="bkoBForm" hidden></div>' +
+      '<p class="bko-fine">공유용 화면에서는 예약번호·전화번호·금액을 가려요. 예약번호와 여권 정보는 이 폰(localStorage)에만 저장되고 서버로 보내지 않아요.</p></div>';
+    return out;
+  }
+  function bookingForm() {
+    var id = "b" + Date.now().toString(36);
+    return '<div class="bko-form-in">' +
+      '<label class="bko-field"><span>무엇을 예약했나요?</span><input type="text" maxlength="50" data-bf="title" placeholder="예: 다낭 리버사이드 호텔 3박"></label>' +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>종류</span><select data-bf="kind"><option>항공</option><option>숙소</option><option>투어·입장권</option><option>차량</option><option>기타</option></select></label>' +
+        '<label class="bko-field"><span>날짜·시간</span><input type="text" maxlength="30" data-bf="date" placeholder="예: 12/12 08:30"></label>' +
+      "</div>" +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>금액</span><input type="text" maxlength="30" data-bf="amt" placeholder="예: 320,000원 / 250 USD"></label>' +
+        '<label class="bko-field"><span>예약번호</span><input type="text" maxlength="40" data-bf="ref" placeholder="공유 화면에서는 가려져요"></label>' +
+      "</div>" +
+      '<label class="bko-field"><span>예약 확인 링크</span><input type="url" maxlength="300" data-bf="link" placeholder="https://..."></label>' +
+      '<label class="bko-field"><span>취소 기한</span><input type="text" maxlength="40" data-bf="cancelBy" placeholder="예: 12/9 18:00까지 무료 취소"></label>' +
+      '<label class="bko-field"><span>메모</span><input type="text" maxlength="80" data-bf="note" placeholder="예: 조식 포함, 2층 짐 보관"></label>' +
+      '<label class="bko-field"><span>상태</span><select data-bf="status">' + B_STATUS.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("") + "</select></label>" +
+      '<div class="bko-form-btns"><button type="button" class="bko-btn ghost" data-bko="bcancel">그만두기</button>' +
+      '<button type="button" class="bko-btn" data-bko="bsave" data-id="' + id + '">저장</button></div></div>';
+  }
+
+  /* ------------------------------------------------------- 경비·환율·정산 */
+  function moneyHTML(r) {
+    var s = S();
+    var cur = AP[r.p.arr] ? AP[r.p.arr].cur : "USD";
+    var tot = expenseTotals(r);
+    var st = settle(r);
+    var n = paxAll(r);
+    var budget = num(r.p.budgetTotal) || num(r.p.budgetPer) * n;
+    var out = '<div class="bko-card"><div class="bko-h"><b>💰 경비 · 환율 · 정산</b><span class="bko-chip-time">' + (tot.all ? won(tot.all) : "기록 없음") + "</span></div>" +
+      '<p class="bko-sub">적용 환율: 1 ' + esc(cur) + " ≈ " + esc(won(rateOf(cur))) + " · " + esc(fxLabel()) + "</p>";
+    if (budget) {
+      out += '<div class="bko-budget"><div><span>예산</span><b>' + won(budget) + "</b></div><div><span>지금까지</span><b>" + won(tot.all) + "</b></div>" +
+        '<div><span>남은 예산</span><b class="' + (budget - tot.all < 0 ? "over" : "") + '">' + won(budget - tot.all) + "</b></div></div>";
+    }
+    out += '<div class="bko-totals"><div><span>전체</span><b>' + won(tot.all) + "</b></div><div><span>1인당</span><b>" + won(tot.all / n) + "</b></div>" +
+      '<div><span>공통</span><b>' + won(tot.shared) + "</b></div><div><span>개인</span><b>" + won(tot.personal) + "</b></div></div>";
+    if (tot.all) {
+      out += '<ul class="bko-cats">' + CATS.filter(function (c) { return tot.byCat[c]; }).map(function (c) {
+        return "<li><span>" + esc(c) + "</span><b>" + won(tot.byCat[c]) + "</b><i style=\"width:" + Math.min(100, Math.round((tot.byCat[c] / tot.all) * 100)) + '%"></i></li>';
+      }).join("") + "</ul>";
+    }
+    (r.expenses || []).forEach(function (x) {
+      out += '<div class="bko-exp"><div class="bko-trow"><b>' + esc(x.title || x.cat) + '</b><span>' + esc(won(money0(r, x))) + "</span></div>" +
+        '<div class="bko-tmeta">' + [x.cat, x.amt ? money(x.amt, x.cur || cur) : "", x.who || "공통", x.date].filter(Boolean).map(esc).join(" · ") + "</div>" +
+        '<div class="bko-tacts"><button type="button" class="bko-mini danger" data-bko="xdel" data-id="' + esc(x.id) + '">지우기</button></div></div>';
+    });
+    out += '<button type="button" class="bko-addbtn" data-bko="xform">＋ 경비 쓰기</button><div class="bko-form" id="bkoXForm" hidden></div>';
+    if (st.moves.length) {
+      out += '<div class="bko-settle"><p class="bko-lbl">정산하면 이렇게 나눠요</p>' +
+        st.moves.map(function (m) { return '<div class="bko-move"><b>' + esc(m.from) + "</b> → <b>" + esc(m.to) + "</b><span>" + won(m.v) + "</span></div>"; }).join("") +
+        '<p class="bko-fine">공통 경비는 함께 간 사람 수로 똑같이 나눴어요. 개인 경비는 쓴 사람 것으로 계산했어요.</p></div>';
+    }
+    out += '<p class="bko-fine">원화 환산은 예상값이에요. 실제 카드 결제 금액과 다를 수 있고 카드 수수료·ATM 수수료는 들어 있지 않아요.</p></div>';
+    return out;
+  }
+  function expenseForm(r) {
+    var cur = AP[r.p.arr] ? AP[r.p.arr].cur : "USD";
+    var ms = members();
+    var id = "x" + Date.now().toString(36);
+    return '<div class="bko-form-in">' +
+      '<label class="bko-field"><span>무엇에 썼나요?</span><input type="text" maxlength="50" data-xf="title" placeholder="예: 공항 픽업 차량"></label>' +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>구분</span><select data-xf="cat">' + CATS.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("") + "</select></label>" +
+        '<label class="bko-field"><span>날짜</span><input type="date" data-xf="date" value="' + esc(todayStr()) + '"></label>' +
+      "</div>" +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>현지 금액</span><input type="number" min="0" step="0.01" data-xf="amt" placeholder="예: 350000"></label>' +
+        '<label class="bko-field"><span>통화</span><select data-xf="cur">' + Object.keys(FX_FALLBACK).map(function (c) { return '<option' + (c === cur ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>" +
+      "</div>" +
+      '<label class="bko-field"><span>원화 환산 (비우면 환율로 계산)</span><input type="number" min="0" step="1" data-xf="krw" placeholder="직접 적어도 돼요"></label>' +
+      '<div class="bko-2col">' +
+        '<label class="bko-field"><span>결제한 사람</span><select data-xf="who">' + ms.map(function (m) { return "<option>" + esc(m) + "</option>"; }).join("") + '<option value="공통">공통 (나중에 나눔)</option></select></label>' +
+        '<label class="bko-field"><span>나누는 방식</span><select data-xf="split"><option value="shared">함께 나눔</option><option value="personal">내가 낸 개인 경비</option></select></label>' +
+      "</div>" +
+      '<div class="bko-form-btns"><button type="button" class="bko-btn ghost" data-bko="xcancel">그만두기</button>' +
+      '<button type="button" class="bko-btn" data-bko="xsave" data-id="' + id + '">저장</button></div></div>';
+  }
+
+  /* --------------------------------------------------------------- 준비물 탭 */
+  function packOverseasHTML(r) {
+    var c = computeTrip(S(), r);
+    var today = todayStr();
+    var visaUnknown = true;
+    return '<div class="bko-card"><div class="bko-h"><b>🌏 해외여행 준비 확인</b><span class="bko-chip-time">' + esc(c.arr.city) + "</span></div>" +
+      '<ul class="bko-checks">' +
+      '<li><b>여권</b> — 만료까지 6개월 이상 남았는지 확인해요. (아래 여권 카드에 사진·번호를 이 폰에만 저장)</li>' +
+      '<li><b>입국 요건·비자</b> — <span class="bko-unknown">확인 필요</span> 국적·목적지·경유지·여행일에 따라 달라요. 외교부 해외안전여행(0404.go.kr)과 항공사 안내에서 직접 확인해 주세요. <a href="https://www.0404.go.kr" target="_blank" rel="noopener noreferrer">공식 사이트 열기</a></li>' +
+      '<li><b>항공권·숙소 예약 확인서</b> — 오프라인에서도 보이도록 이 화면을 한 번 열어 두세요.</li>' +
+      '<li><b>여행자보험</b> — 가입했으면 보험사 긴급전화를 ‘도움이 필요해요’에 적어 두세요.</li>' +
+      '<li><b>통신</b> — 로밍·eSIM 중 무엇을 쓸지 정하고, 출국 전에 설치·개통해 두세요.</li>' +
+      '<li><b>오프라인 열람</b> — 이 앱은 마지막으로 저장한 일정·숙소 주소·현지어 카드·긴급 연락처를 인터넷 없이도 보여 줘요. ' + (r.savedAt ? "마지막 저장: " + esc(stampOf(r.savedAt)) : "아직 저장 전이에요.") + "</li>" +
+      "</ul>" +
+      '<p class="bko-fine">입국 요건은 앱이 자동으로 판정하지 않아요(공식 API 없음). 확인일 2026-12-11 · 확인하지 못한 항목은 ‘확인 필요’로 남겨 두었어요.</p></div>';
+  }
+
+  /* ----------------------------------------------------------- Go 화면 묶음 */
+  function goHTML(s, r) {
+    if (r.guide) r.guide = r.guide || {};
+    var c = computeTrip(s, r);
+    var lang = c.arr.lang;
+    var retLine = dateKo(c.retArrYmd) + " " + c.retArrHm + " " + c.dep.nm + " 도착" + (c.retArrYmd !== addDaysStr(c.start, c.days - 1) ? " (+1일)" : "");
+    return '<div class="bko-gowrap">' +
+      '<div class="bko-top"><div><b>🌏 해외여행 도우미</b>' + savedLine(r) + '</div><span class="bko-only">해외여행 전용</span></div>' +
+
+      '<button type="button" class="bko-hero" data-bko="guide"><span class="ic" aria-hidden="true">🚶</span>' +
+        '<span class="tx"><b>초보자 따라가기 모드</b><small>집에서 숙소 체크인까지 13단계 · 큰 글씨</small></span><span aria-hidden="true">›</span></button>' +
+
+      '<div class="bko-quick">' +
+        '<button type="button" data-bko="homemap"><span aria-hidden="true">🏠</span><b>숙소로 돌아가기</b><small>주소·지도·택시</small></button>' +
+        '<button type="button" data-bko="help"><span aria-hidden="true">🆘</span><b>도움이 필요해요</b><small>긴급 연락처</small></button>' +
+      "</div>" +
+
+      '<div class="bko-fl"><div><span aria-hidden="true">✈️</span> ' + esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.city) + " 출발 → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(c.arr.city) + " 도착</div>" +
+      "<div>" + esc(dateKo(c.retLocalYmd)) + " " + esc(c.retHm) + " " + esc(c.arr.city) + " 출발 → " + esc(retLine) + "</div>" +
+      '<small>비행 약 ' + esc(hmText(c.flight)) + " · 시차 " + esc(diffLabel(c.diffMin)) + " · 현지 시각 기준</small></div>" +
+
+      (itinHTML(s, r)) +
+      transfersHTML(r) +
+      phrasesHTML(s, r) +
+      "</div>";
+  }
+  function phrasesHTML(s, r) {
+    var c = computeTrip(s, r);
+    var lang = c.arr.lang;
+    if (!PHRASES[0].t[lang]) lang = "en";
+    return '<div class="bko-card bko-phrases"><div class="bko-h"><b>🗣️ 보여 주고 들려주는 현지어 카드</b><span class="bko-chip-time">' + esc(LNAME[lang]) + "</span></div>" +
+      '<p class="bko-sub">큰 글씨로 보여 주고, 🔊를 누르면 휴대폰이 읽어 줘요. 인터넷·소리가 안 되면 글자만 보여 주세요.</p>' +
+      PHRASES.map(function (p) {
+        var t = p.t[lang] || p.t.en;
+        var txt = t;
+        var missing = false;
+        if (p.id === "allergy") {
+          if (!String(r.p.allergy || "").trim()) { missing = true; txt = "（아래에 알레르기를 먼저 적어 주세요）"; }
+          else txt = t.replace(/\{x\}/g, r.p.allergy);
+        }
+        return '<div class="bko-phrase"><div class="bko-ph-ko">' + esc(p.ko) + "</div>" +
+          '<div class="bko-ph-lo">' + esc(txt) + "</div>" +
+          '<div class="bko-ph-btns">' +
+            '<button type="button" class="bko-mini" data-bko="speak" data-id="' + p.id + '"' + (missing ? " disabled" : "") + ">🔊 듣기</button>" +
+            '<button type="button" class="bko-mini" data-bko="big" data-id="' + p.id + '"' + (missing ? " disabled" : "") + ">🔍 크게 보기</button>" +
+          "</div></div>";
+      }).join("") +
+      '<p class="bko-fine">번역은 미리 적어 둔 문장이에요. 숙소 주소는 예약 원문을 그대로 붙여 넣어 보여 주세요.</p></div>';
+  }
+
+  /* ------------------------------------------------------------- 전체 화면 창 */
+  function ensureOverlays() {
+    if (!document.getElementById("bkoGuide")) {
+      document.body.insertAdjacentHTML("beforeend",
+        '<div class="bko-sheet" id="bkoGuide" hidden role="dialog" aria-modal="true" aria-label="초보자 따라가기 모드"><div class="bko-sheet-in" id="bkoGuideIn"></div></div>' +
+        '<div class="bko-sheet" id="bkoPhrase" hidden role="dialog" aria-modal="true" aria-label="현지어 카드"><div class="bko-sheet-in" id="bkoPhraseIn"></div></div>' +
+        '<div class="bko-sheet bko-sheet-dark" id="bkoBig" hidden role="dialog" aria-modal="true" aria-label="큰 글씨로 보기"><div class="bko-sheet-in" id="bkoBigIn"></div></div>' +
+        '<div class="bko-sheet" id="bkoHelp" hidden role="dialog" aria-modal="true" aria-label="도움이 필요해요"><div class="bko-sheet-in" id="bkoHelpIn"></div></div>' +
+        '<div class="bko-sheet" id="bkoHome" hidden role="dialog" aria-modal="true" aria-label="숙소로 돌아가기"><div class="bko-sheet-in" id="bkoHomeIn"></div></div>' +
+        '<div class="bko-sheet" id="bkoAir" hidden role="dialog" aria-modal="true" aria-label="공항 고르기"><div class="bko-sheet-in" id="bkoAirIn"></div></div>' +
+        '<div class="bko-sheet" id="bkoShare" hidden role="dialog" aria-modal="true" aria-label="공유용 화면"><div class="bko-sheet-in" id="bkoShareIn"></div></div>'
+      );
+    }
+  }
+  function sheet(id, on) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = !on;
+    if (on) {
+      el.classList.add("is-on");
+      document.body.classList.add("bko-lock");
+      try { el.scrollTop = 0; } catch (e) {}
+    } else {
+      el.classList.remove("is-on");
+      if (!$$(".bko-sheet.is-on").length) document.body.classList.remove("bko-lock");
+    }
+  }
+  function closeSheets() {
+    $$(".bko-sheet").forEach(function (el) { el.hidden = true; el.classList.remove("is-on"); });
+    document.body.classList.remove("bko-lock");
+    stopSpeak();
+  }
+
+  /* ------------------------------------------------------- 따라가기 모드 그리기 */
+  function renderGuide() {
+    var r = rec({ create: true });
+    if (!r) return;
+    var g = r.guide;
+    var i = clamp(num(g.step), 0, STEPS.length - 1);
+    var st = STEPS[i];
+    var done = g.done || {};
+    var pct = Math.round(((i + (done[i] ? 1 : 0)) / STEPS.length) * 100);
+    var s = S();
+    var c = computeTrip(s, r);
+    var extra = "";
+    if (i === 7) extra = '<p class="bko-gtip">환승(경유)이면 ‘Transfer’ 표지를 따라가세요. 짐을 다시 맡겨야 하는지 안내를 꼭 확인하세요.</p>';
+    if (i === 11) {
+      var tr = pickupFor(r, "in");
+      extra = '<p class="bko-gtip">' + (tr
+        ? "예약한 차량: " + esc(tr.company || "기록한 차량") + " · " + esc(tr.date || c.arrYmd) + " " + esc(tr.time || c.arrHm) + " (현지 시각)" + (tr.meetAt ? " · " + esc(tr.meetAt) : "")
+        : "픽업을 예약하지 않았다면 공항 택시 승차장이나 그랩 승차장으로 가세요.") + "</p>";
+    }
+    if (i === 12) extra = '<p class="bko-gtip">' + (r.p.hotel.name ? "숙소: " + esc(r.p.hotel.name) : "숙소 이름을 2단계 ‘더 자세히 정하기’에 적어 두면 여기에 보여요.") + "</p>";
+    var html =
+      '<div class="bko-ghead">' +
+        '<button type="button" class="bko-x" data-bko="gclose" aria-label="닫기">✕ 닫기</button>' +
+        '<b class="bko-gcount">' + (i + 1) + " / " + STEPS.length + " 단계</b>" +
+        '<button type="button" class="bko-tts' + (g.tts ? " is-on" : "") + '" data-bko="gtts" aria-pressed="' + !!g.tts + '">' + (g.tts ? "🔊 읽어주기 켜짐" : "🔇 읽어주기 꺼짐") + "</button>" +
+      "</div>" +
+      '<div class="bko-gbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="bko-gcard">' +
+        '<div class="bko-gic" aria-hidden="true">' + st.ic + "</div>" +
+        '<p class="bko-gnum">' + (i + 1) + "단계</p>" +
+        "<h2>" + esc(st.t) + "</h2>" +
+        '<dl class="bko-gdl">' +
+          "<dt>어디로 가나요?</dt><dd>" + esc(st.where) + "</dd>" +
+          "<dt>무엇을 준비하나요?</dt><dd>" + esc(st.prep) + "</dd>" +
+          "<dt>무엇을 보여주나요?</dt><dd>" + esc(st.show) + "</dd>" +
+        "</dl>" +
+        '<p class="bko-gtip">' + esc(st.tip) + "</p>" + extra +
+        (num(r.p.children) + num(r.p.infants) > 0 ? '<p class="bko-gtip kid">👨‍👩‍👧 어린이와 함께라면 보호자와 한 번 더 확인하고 움직여요.</p>' : "") +
+      "</div>" +
+      '<div class="bko-gbtns">' +
+        '<button type="button" class="bko-gback" data-bko="gprev"' + (i === 0 ? " disabled" : "") + ">← 이전</button>" +
+        '<button type="button" class="bko-gnext" data-bko="gnext">' + (i === STEPS.length - 1 ? "✅ 다 왔어요" : "✅ 완료, 다음 →") + "</button>" +
+      "</div>" +
+      '<button type="button" class="bko-gskip" data-bko="gskip">이 단계 건너뛰기</button>' +
+      '<div class="bko-gdots">' + STEPS.map(function (x, k) {
+        return '<button type="button" class="bko-gdot' + (k === i ? " is-on" : "") + (done[k] ? " is-done" : "") + '" data-bko="gjump" data-i="' + k + '" aria-label="' + (k + 1) + "단계 " + esc(x.t) + '">' + (k + 1) + "</button>";
+      }).join("") + "</div>" +
+      '<p class="bko-gfoot">탑승구·터미널은 바뀔 수 있어요. 공항 전광판과 항공사 앱을 먼저 확인하세요.</p>';
+    var box = document.getElementById("bkoGuideIn");
+    if (box) box.innerHTML = html;
+    if (g.tts) speak(st.t + ". " + st.where + ". " + st.prep, "ko-KR");
+  }
+
+  /* ------------------------------------------------------------- 음성 재생 */
+  var voice = null;
+  function pickVoice(code) {
+    try {
+      var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      for (var i = 0; i < vs.length; i++) if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(code.slice(0, 2)) === 0) return vs[i];
+    } catch (e) {}
+    return null;
+  }
+  function speak(text, code) {
+    try {
+      if (!window.speechSynthesis || !text) { return false; }
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = code || "ko-KR";
+      u.rate = 0.85;
+      var v = pickVoice(u.lang);
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function stopSpeak() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+  function speakCard(id) {
+    var r = rec();
+    if (!r) return;
+    var c = computeTrip(S(), r);
+    var lang = c.arr.lang;
+    if (!PHRASES[0].t[lang]) lang = "en";
+    var p = PHRASES.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    var t = p.t[lang] || p.t.en;
+    if (id === "allergy") {
+      if (!String(r.p.allergy || "").trim()) { toastOv("알레르기를 먼저 적어 주세요"); return; }
+      t = t.replace(/\{x\}/g, r.p.allergy);
+    }
+    var ok = speak(t, SCODE[lang] || "en-US");
+    if (!ok) toastOv("이 휴대폰에서는 소리 재생이 안 돼요. 글자를 크게 보여 주세요.");
+  }
+  function bigCard(id) {
+    var r = rec();
+    if (!r) return;
+    var c = computeTrip(S(), r);
+    var lang = c.arr.lang;
+    if (!PHRASES[0].t[lang]) lang = "en";
+    var p = PHRASES.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    var t = p.t[lang] || p.t.en;
+    if (id === "allergy") t = t.replace(/\{x\}/g, r.p.allergy || "");
+    var box = document.getElementById("bkoBigIn");
+    if (!box) return;
+    box.innerHTML =
+      '<div class="bko-big">' +
+      '<button type="button" class="bko-x" data-bko="bigclose">✕ 닫기</button>' +
+      '<p class="bko-big-ko">' + esc(p.ko) + "</p>" +
+      '<p class="bko-big-lo">' + esc(t) + "</p>" +
+      '<button type="button" class="bko-big-speak" data-bko="speak" data-id="' + p.id + '">🔊 다시 듣기</button>' +
+      '<p class="bko-big-hint">이 화면을 상대방에게 보여 주세요.</p></div>';
+    sheet("bkoBig", true);
+  }
+  function toastOv(msg) {
+    var el = document.getElementById("toast");
+    if (el) {
+      el.textContent = msg;
+      el.classList.add("is-on");
+      setTimeout(function () { el.classList.remove("is-on"); }, 2200);
+    }
+  }
+
+  /* --------------------------------------------------------- 도움이 필요해요 */
+  function renderHelp() {
+    var s = S();
+    var r = rec({ create: true });
+    var c = computeTrip(s, r);
+    var co = country(c.arr.cc);
+    var box = document.getElementById("bkoHelpIn");
+    if (!box) return;
+    box.innerHTML =
+      '<div class="bko-sheet-head"><b>🆘 도움이 필요해요</b><button type="button" class="bko-x" data-bko="closeall">✕ 닫기</button></div>' +
+      '<div class="bko-help">' +
+      '<a class="bko-call red" href="tel:112"><span>대한민국 경찰</span><b>112</b></a>' +
+      '<a class="bko-call red" href="tel:119"><span>대한민국 구급·소방</span><b>119</b></a>' +
+      '<a class="bko-call" href="tel:+82232100404"><span>영사콜센터 (24시간, 한국어)</span><b>+82-2-3210-0404</b></a>' +
+      '<a class="bko-call" href="tel:' + esc(String(co.police).replace(/[^0-9+]/g, "")) + '"><span>' + esc(co.name) + " 경찰</span><b>" + esc(co.police) + "</b></a>" +
+      '<a class="bko-call" href="tel:' + esc(String(co.amb).replace(/[^0-9+]/g, "")) + '"><span>' + esc(co.name) + " 구급</span><b>" + esc(co.amb) + "</b></a>" +
+      (co.fire !== co.amb ? '<a class="bko-call" href="tel:' + esc(String(co.fire).replace(/[^0-9+]/g, "")) + '"><span>' + esc(co.name) + " 소방</span><b>" + esc(co.fire) + "</b></a>" : "") +
+      (r.p.insurance && r.p.insurance.tel ? '<a class="bko-call" href="tel:' + esc(String(r.p.insurance.tel).replace(/[^0-9+]/g, "")) + '"><span>여행자보험 ' + esc(r.p.insurance.name) + "</span><b>" + esc(r.p.insurance.tel) + "</b></a>" : "") +
+      (r.p.companionTel ? '<a class="bko-call" href="tel:' + esc(String(r.p.companionTel).replace(/[^0-9+]/g, "")) + '"><span>동행자</span><b>' + esc(r.p.companionTel) + "</b></a>" : "") +
+      "</div>" +
+      '<p class="bko-fine">번호는 2026-12-11 기준 공개 정보예요. 출국 전 외교부 해외안전여행(0404.go.kr)에서 다시 확인해 주세요. 버튼을 누르면 <b>전화가 걸릴 뿐</b>, 신고·접수가 끝난 것은 아니에요.</p>' +
+      '<p class="bko-fine">보험사·동행자 번호는 2단계 ‘더 자세히 정하기’에 적어 두면 여기에 나와요.</p>' +
+      '<a class="bko-linkwide" href="https://www.0404.go.kr" target="_blank" rel="noopener noreferrer">외교부 해외안전여행 열기</a>' +
+      '<button type="button" class="bko-linkwide" data-bko="homemap">🏠 숙소로 돌아가기</button>';
+    sheet("bkoHelp", true);
+  }
+
+  /* ------------------------------------------------------- 숙소로 돌아가기 */
+  function renderHomeSheet() {
+    var s = S();
+    var r = rec({ create: true });
+    if (!r) return;
+    var c = computeTrip(s, r);
+    var h = r.p.hotel;
+    var q = h.addr || (h.name ? h.name + " " + c.arr.city : c.arr.nm);
+    var taxi = companyLinks(c.arr.cc, c.arr.city).filter(function (x) { return x.link && /Grab|Uber/.test(x.n); })[0];
+    var box = document.getElementById("bkoHomeIn");
+    if (!box) return;
+    var saved = r.savedAddr || "";
+    box.innerHTML =
+      '<div class="bko-sheet-head"><b>🏠 숙소로 돌아가기</b><button type="button" class="bko-x" data-bko="closeall">✕ 닫기</button></div>' +
+      '<div class="bko-homecard">' +
+        '<p class="bko-lbl">숙소</p>' +
+        "<h2>" + esc(h.name || "숙소 이름이 아직 없어요") + "</h2>" +
+        '<p class="bko-addr">' + esc(h.addr || "2단계 ‘더 자세히 정하기’에 숙소 주소를 적어 두면 여기에 보여요.") + "</p>" +
+        (h.phone ? '<a class="bko-call" href="tel:' + esc(String(h.phone).replace(/[^0-9+]/g, "")) + '"><span>숙소에 전화</span><b>' + esc(h.phone) + "</b></a>" : "") +
+        '<a class="bko-linkwide" href="' + esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q)) + '" target="_blank" rel="noopener noreferrer">🗺️ 지도에서 숙소 보기 (인터넷 필요)</a>' +
+        (taxi ? '<a class="bko-linkwide" href="' + esc(taxi.link) + '" target="_blank" rel="noopener noreferrer">🚕 ' + esc(taxi.n) + "로 숙소까지</a>" : "") +
+        '<p class="bko-fine">지도·택시 앱은 인터넷이 필요해요. 인터넷이 없으면 위 주소를 기사님께 보여 주세요.</p>' +
+      "</div>" +
+      '<div class="bko-homecard">' +
+        '<p class="bko-lbl">지금 있는 곳을 직접 적어 주세요 <span class="bko-opt">위치 권한을 안 켜도 돼요</span></p>' +
+        '<label class="bko-field"><input type="text" maxlength="80" id="bkoNowPlace" value="' + esc(saved) + '" placeholder="예: 공항 T2 3번 출구 / 시내 마트 앞"></label>' +
+        '<button type="button" class="bko-linkwide" data-bko="nowmap">여기서 숙소까지 길 찾기</button>' +
+        '<p class="bko-fine">휴대폰 위치는 자동으로 읽지 않아요. 위치 권한이 없으면 이렇게 직접 적어 주세요.</p>' +
+      "</div>" +
+      '<button type="button" class="bko-linkwide" data-bko="help">🆘 도움이 필요해요</button>';
+    sheet("bkoHome", true);
+  }
+
+  /* --------------------------------------------------------------- 공항 고르기 */
+  function renderAirSheet(which) {
+    var r = rec({ create: true });
+    var c = computeTrip(S(), r);
+    var box = document.getElementById("bkoAirIn");
+    if (!box) return;
+    var list = Object.keys(AP).map(function (k) { return AP[k]; });
+    var groups = {};
+    list.forEach(function (a) {
+      var g = a.kind === "origin" ? "한국 출발 공항" : country(a.cc).name;
+      (groups[g] = groups[g] || []).push(a);
+    });
+    var order = ["한국 출발 공항"]. concat(Object.keys(groups).filter(function (g) { return g !== "한국 출발 공항"; }));
+    box.innerHTML =
+      '<div class="bko-sheet-head"><b>' + (which === "dep" ? "🛫 출발 공항" : "🛬 도착 공항") + "</b>" +
+      '<button type="button" class="bko-x" data-bko="closeall">✕ 닫기</button></div>' +
+      '<label class="bko-field"><input type="search" id="bkoAirQ" placeholder="공항·도시 이름으로 찾기 (예: 다낭, DAD)" autocomplete="off"></label>' +
+      '<div class="bko-airlist" id="bkoAirList">' + order.map(function (g) {
+        if (!groups[g]) return "";
+        return '<p class="bko-lbl">' + esc(g) + "</p>" + groups[g].map(function (a) {
+          var on = which === "dep" ? a.code === c.dep.code : a.code === c.arr.code;
+          return '<button type="button" class="bko-airpick' + (on ? " is-on" : "") + '" data-bko="apset" data-w="' + which + '" data-c="' + a.code + '" data-q="' + esc((a.nm + a.city + a.code + country(a.cc).name).toLowerCase()) + '">' +
+            "<b>" + esc(a.nm) + "</b><span>" + esc(a.city) + " · " + esc(a.code) + "</span>" +
+            (a.kind === "origin" ? "<small>한국</small>" : "<small>" + esc(country(a.cc).name) + "</small>") + "</button>";
+        }).join("");
+      }).join("") + "</div>" +
+      '<p class="bko-fine">비행시간은 인천 출발 직항 평균값이에요. 다른 공항에서 출발하면 조금 더 걸릴 수 있어요.</p>';
+    sheet("bkoAir", true);
+  }
+
+  /* ----------------------------------------------------------- 공유용 화면 */
+  function renderShare() {
+    var r = rec();
+    if (!r) return;
+    var s = S();
+    var c = computeTrip(s, r);
+    var box = document.getElementById("bkoShareIn");
+    if (!box) return;
+    box.innerHTML =
+      '<div class="bko-sheet-head"><b>공유용 화면 (예약번호 숨김)</b><button type="button" class="bko-x" data-bko="closeall">✕ 닫기</button></div>' +
+      '<div class="bko-card"><b>' + esc(s.dest) + " · " + esc(totalLabel(s, r)) + "</b>" +
+      "<p>" + esc(dateKo(c.start)) + " 출발 · " + esc(c.dep.nm) + " → " + esc(c.arr.nm) + "</p>" +
+      (r.bookings || []).map(function (b) {
+        return '<div class="bko-bit"><div class="bko-trow"><b>' + esc(b.title) + '</b><span class="bko-st st-' + statusKey(b.status) + '">' + esc(b.status) + "</span></div>" +
+          '<div class="bko-tmeta">' + esc(b.date || "") + " · 금액 숨김 · 예약번호 숨김</div></div>";
+      }).join("") +
+      '<p class="bko-fine">이 화면에는 예약번호·금액·전화번호가 나오지 않아요. 일행에게 보여 줄 때 쓰세요.</p></div>';
+    sheet("bkoShare", true);
+  }
+
+  /* ==========================================================================
+     앱 화면에 붙이기 (국내여행이면 아무것도 하지 않는다)
+     ========================================================================== */
+  var SIG = "";
+  function mkHost(id, parent, before) {
+    var el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = id;
+      el.className = "bko-host";
+      parent.insertBefore(el, before || null);
+    }
+    return el;
+  }
+  function hosts() {
+    var out = {};
+    var page2 = $('.wz-page[data-wz="2"]');
+    if (page2) {
+      var card = page2.querySelector(".wz-card");
+      if (card) out.step2 = mkHost("bkOvStep2", card, card.querySelector(".wz-nav"));
+    }
+    var go = $("#goBody");
+    if (go && go.parentNode) out.go = mkHost("bkOvGo", go.parentNode, go);
+    var book = $("#bookBody");
+    if (book && book.parentNode) out.book = mkHost("bkOvBook", book.parentNode, book);
+    var pack = $("#packBody");
+    if (pack && pack.parentNode) out.pack = mkHost("bkOvPack", pack.parentNode, pack.nextSibling);
+    return out;
+  }
+  function refresh(force) {
+    ensureOverlays();
+    var s = S();
+    var over = !!(s && s.region === "overseas" && s.dest);
+    var H = hosts();
+    var r = over ? rec({ create: true }) : null;
+    var sig = over
+      ? [s.region, s.dest, s.nights, s.date, s.style, s.pax, s.fromRoom ? 1 : 0,
+         r && r.p.type, r && r.p.dep, r && r.p.arr, r && r.p.adults, r && r.p.infants,
+         r && r.p.children, r && r.p.outTime, r && r.p.retTime, r && r.p.arriveBuffer,
+         r && r.p.transferMin, r && r.p.elderly, r && r.p.walk, r && r.p.delayMin,
+         r && (r.transfers || []).length, r && (r.expenses || []).length,
+         r && (r.bookings || []).length, r && r.share ? 1 : 0].join("|")
+      : "off";
+    var need = force || sig !== SIG;
+    SIG = sig;
+
+    if (H.step2) {
+      H.step2.hidden = !(s && s.region === "overseas");
+      if (!H.step2.hidden && need) H.step2.innerHTML = seg2();
+      if (!H.step2.hidden) H.step2.hidden = false;
+    }
+    if (H.go) {
+      var goOn = over && s.generated;
+      H.go.hidden = !goOn;
+      if (goOn && need) {
+        H.go.innerHTML = goHTML(s, r);
+        fillWeather(s, r);
+        syncAppDays(s);
+      }
+      if (!goOn) H.go.innerHTML = "";
+    }
+    if (H.book) {
+      var bookOn = over && s.generated;
+      H.book.hidden = !bookOn;
+      if (bookOn && need) {
+        H.book.innerHTML = bookHTML(s, r);
+        bindOpen(H.book);
+      }
+      if (!bookOn) H.book.innerHTML = "";
+    }
+    if (H.pack) {
+      H.pack.hidden = !over;
+      if (over && need) H.pack.innerHTML = packOverseasHTML(r);
+      if (!over) H.pack.innerHTML = "";
+    }
+    if (over && r) fetchFx(false);
+  }
+  function syncAppDays(s) {
+    var go = $("#goBody");
+    if (!go) return;
+    var hide = !s.fromRoom;
+    var days = go.querySelector(".days");
+    var bar = go.querySelector(".go-daybar");
+    if (days) days.hidden = hide;
+    if (bar) bar.hidden = hide;
+    var ph = go.querySelector('#phrasesCard');
+    if (ph) ph.style.display = "none";
+    $$('[data-act="phrases"]', go).forEach(function (b) { if (b.closest) { var t = b.closest(".tool"); if (t) t.hidden = true; } });
+  }
+  function bookHTML(s, r) {
+    return '<div class="bko-bookwrap">' +
+      '<div class="bko-top"><div><b>🌏 해외여행 준비</b>' + savedLine(r) + '</div><span class="bko-only">이 여행에만</span></div>' +
+      '<details class="bko-fold" open>' + "<summary>🚕 공항 픽업 · 차량 예약 <small>도착 픽업·샌딩·기사 포함 차량</small></summary>" + transfersHTML(r) + "</details>" +
+      '<details class="bko-fold">' + "<summary>🎫 예약 관리 <small>상태 · 취소 기한 · 공유용 화면</small></summary>" + bookingsHTML(r) + "</details>" +
+      '<details class="bko-fold">' + "<summary>💰 경비 · 환율 · 정산 <small>" + (expenseTotals(r).all ? won(expenseTotals(r).all) : "기록 없음") + "</small></summary>" + moneyHTML(r) + "</details>" +
+      '<p class="bko-fine">항공권·숙소·투어는 예약 사이트에서 직접 결제해요. 이 앱은 예약 상태를 적어 두고 잊지 않게 도와드려요.</p>' +
+      "</div>";
+  }
+  var OPEN = {};
+  function bindOpen(root) {
+    $$("details.bko-fold", root).forEach(function (d) {
+      var k = d.querySelector("summary") ? d.querySelector("summary").textContent.slice(0, 12) : "";
+      if (k && OPEN[k] != null) d.open = OPEN[k];
+      d.addEventListener("toggle", function () { if (k) OPEN[k] = d.open; });
+    });
+  }
+
+  /* --------------------------------------------------------------- 값 저장 */
+  function setPath(obj, path, val) {
+    var ps = path.split(".");
+    var o = obj;
+    for (var i = 0; i < ps.length - 1; i++) {
+      if (!o[ps[i]] || typeof o[ps[i]] !== "object") o[ps[i]] = {};
+      o = o[ps[i]];
+    }
+    o[ps[ps.length - 1]] = val;
+  }
+  function fieldVal(el) {
+    var kind = el.getAttribute("data-kind");
+    if (kind === "bool") return !!el.checked;
+    if (kind === "list") return String(el.value || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+    if (el.type === "number") return el.value === "" ? "" : num(el.value);
+    return el.value;
+  }
+  function storeField(path, val) {
+    var r = rec({ create: true });
+    if (!r) return null;
+    setPath(r.p, path, val);
+    if (path === "p.type") {
+      if (val === "redeye" && r.p.retTime === "18:00") r.p.retTime = "23:30";
+      if (val !== "redeye" && r.p.retTime === "23:30") r.p.retTime = "18:00";
+    }
+    r.p.updated = Date.now();
+    r.savedAt = Date.now();
+    saveSoon();
+    paintSaved();
+    return r;
+  }
+
+  /* ------------------------------------------------------------------ 클릭 */
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest ? e.target.closest("[data-bko]") : null;
+    if (!el) return;
+    var a = el.getAttribute("data-bko");
+    var r = rec({ create: true });
+    var s = S();
+    if (a === "type") {
+      storeField("p.type", el.getAttribute("data-v"));
+      refresh(true);
+      return;
+    }
+    if (a === "ap") { renderAirSheet(el.getAttribute("data-w")); return; }
+    if (a === "apset") {
+      var w = el.getAttribute("data-w"), code = el.getAttribute("data-c");
+      var rr = rec({ create: true });
+      if (w === "dep") {
+        rr.p.dep = code;
+        if (window.BKTRIP && window.BKTRIP.setAirport) window.BKTRIP.setAirport(code);
+      } else {
+        rr.p.arr = code;
+      }
+      rr.p.updated = Date.now(); rr.savedAt = Date.now(); saveNow();
+      // 출발·도착이 같으면 반대쪽을 비워 둔다
+      if (rr.p.dep === rr.p.arr) { if (w === "dep") rr.p.arr = defaultArrAirport(s.dest); else rr.p.dep = "ICN"; }
+      saveNow();
+      sheet("bkoAir", false);
+      refresh(true);
+      return;
+    }
+    if (a === "pax") {
+      var k = el.getAttribute("data-k"), d = num(el.getAttribute("data-d"));
+      var rr2 = rec({ create: true });
+      var min = k === "adults" ? 1 : 0;
+      rr2.p[k] = clamp(num(rr2.p[k]) + d, min, k === "infants" ? 6 : 20);
+      rr2.p.members = [];
+      rr2.p.updated = Date.now(); rr2.savedAt = Date.now(); saveNow();
+      refresh(true);
+      return;
+    }
+    if (a === "chip") {
+      storeField(el.getAttribute("data-f"), el.getAttribute("data-v"));
+      refresh(true);
+      return;
+    }
+    if (a === "style") {
+      storeField("p.style", el.getAttribute("data-v"));
+      if (window.BKTRIP && window.BKTRIP.setStyle) window.BKTRIP.setStyle(el.getAttribute("data-v"));
+      refresh(true);
+      return;
+    }
+    if (a === "delay") {
+      storeField("p.delayMin", num(el.getAttribute("data-m")));
+      refresh(true);
+      return;
+    }
+    if (a === "dayjump") {
+      var n = el.getAttribute("data-d");
+      $$(".bko-day").forEach(function (x) { x.hidden = true; });
+      var sec = document.getElementById("bkoDay" + n);
+      if (sec) sec.hidden = false;
+      $$(".bko-daybtn").forEach(function (b) { b.classList.toggle("is-on", b === el); });
+      return;
+    }
+    if (a === "guide") { if (r) { sheet("bkoGuide", true); renderGuide(); } return; }
+    if (a === "gclose") { sheet("bkoGuide", false); return; }
+    if (a === "gtts") {
+      if (!r) return;
+      r.guide.tts = !r.guide.tts; r.savedAt = Date.now(); saveNow(); renderGuide();
+      if (r.guide.tts) toastOv("읽어주기를 켰어요. 다음 단계부터 소리로 읽어 줘요.");
+      else stopSpeak();
+      return;
+    }
+    if (a === "gnext") {
+      if (!r) return;
+      var i = num(r.guide.step);
+      r.guide.done[i] = true;
+      if (i >= STEPS.length - 1) {
+        r.savedAt = Date.now(); saveNow(); sheet("bkoGuide", false);
+        toastOv("🎉 숙소 체크인까지 다 왔어요!");
+        return;
+      }
+      r.guide.step = i + 1; r.savedAt = Date.now(); saveNow(); renderGuide();
+      return;
+    }
+    if (a === "gprev") { if (r && num(r.guide.step) > 0) { r.guide.step = num(r.guide.step) - 1; saveNow(); renderGuide(); } return; }
+    if (a === "gskip") {
+      if (!r) return;
+      r.guide.step = clamp(num(r.guide.step) + 1, 0, STEPS.length - 1);
+      r.savedAt = Date.now(); saveNow(); renderGuide();
+      return;
+    }
+    if (a === "gjump") { if (r) { r.guide.step = num(el.getAttribute("data-i")); saveNow(); renderGuide(); } return; }
+    if (a === "speak") { speakCard(el.getAttribute("data-id")); return; }
+    if (a === "big") { bigCard(el.getAttribute("data-id")); return; }
+    if (a === "bigclose") { sheet("bkoBig", false); return; }
+    if (a === "help") { renderHelp(); return; }
+    if (a === "homemap") { renderHomeSheet(); return; }
+    if (a === "nowmap") {
+      var place = (document.getElementById("bkoNowPlace") || {}).value || "";
+      if (r) { r.savedAddr = place; r.savedAt = Date.now(); saveNow(); }
+      var h = r ? r.p.hotel : { addr: "", name: "" };
+      var dest = h.addr || h.name;
+      if (!place.trim()) { toastOv("지금 있는 곳을 먼저 적어 주세요"); return; }
+      if (!dest) { toastOv("숙소 주소를 2단계에 먼저 적어 주세요"); return; }
+      var url = "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(place) + "&destination=" + encodeURIComponent(dest) + "&travelmode=transit";
+      try { window.open(url, "_blank", "noopener"); } catch (e2) {}
+      return;
+    }
+    if (a === "closeall") { closeSheets(); return; }
+    if (a === "share") {
+      if (!r) return;
+      r.share = !r.share; r.savedAt = Date.now(); saveNow();
+      refresh(true);
+      if (r.share) renderShare();
+      return;
+    }
+    if (a === "tform") {
+      var seg = el.getAttribute("data-seg");
+      var box = document.getElementById("bkoTForm-" + seg);
+      if (box) { box.innerHTML = transferForm(seg); box.hidden = false; el.hidden = true; }
+      return;
+    }
+    if (a === "tcancel") {
+      var seg2 = el.getAttribute("data-seg");
+      var box2 = document.getElementById("bkoTForm-" + seg2);
+      if (box2) { box2.hidden = true; box2.innerHTML = ""; }
+      var add = $('[data-bko="tform"][data-seg="' + seg2 + '"]');
+      if (add) add.hidden = false;
+      return;
+    }
+    if (a === "tsave") {
+      var seg3 = el.getAttribute("data-seg");
+      var form = el.closest(".bko-form");
+      if (!r || !form) return;
+      var obj = collect(form, "tf");
+      obj.id = el.getAttribute("data-id");
+      obj.seg = seg3;
+      obj.at = Date.now();
+      r.transfers.push(obj);
+      r.savedAt = Date.now(); saveNow(); refresh(true);
+      toastOv("저장했어요. 예약이 끝나면 상태를 바꿔 주세요.");
+      return;
+    }
+    if (a === "tstatus") {
+      var id = el.getAttribute("data-id");
+      (r.transfers || []).forEach(function (t) { if (t.id === id) t.status = el.getAttribute("data-v"); });
+      r.savedAt = Date.now(); saveNow(); refresh(true);
+      return;
+    }
+    if (a === "tdel") {
+      var id2 = el.getAttribute("data-id");
+      r.transfers = (r.transfers || []).filter(function (t) { return t.id !== id2; });
+      r.savedAt = Date.now(); saveNow(); refresh(true);
+      return;
+    }
+    if (a === "bform") {
+      var bf = document.getElementById("bkoBForm");
+      if (bf) { bf.innerHTML = bookingForm(); bf.hidden = false; el.hidden = true; }
+      return;
+    }
+    if (a === "bcancel") {
+      var bf2 = document.getElementById("bkoBForm");
+      if (bf2) { bf2.hidden = true; bf2.innerHTML = ""; }
+      var addb = $('[data-bko="bform"]');
+      if (addb) addb.hidden = false;
+      return;
+    }
+    if (a === "bsave") {
+      var f2 = el.closest(".bko-form");
+      if (!r || !f2) return;
+      var ob = collect(f2, "bf");
+      ob.id = el.getAttribute("data-id");
+      r.bookings.push(ob);
+      r.savedAt = Date.now(); saveNow(); refresh(true);
+      return;
+    }
+    if (a === "bstatus") {
+      var bid = el.getAttribute("data-id");
+      (r.bookings || []).forEach(function (b) {
+        if (b.id !== bid) return;
+        var i2 = B_STATUS.indexOf(b.status || B_STATUS[0]);
+        b.status = B_STATUS[(i2 + 1) % B_STATUS.length];
+      });
+      r.savedAt = Date.now(); saveNow(); refresh(true);
+      return;
+    }
+    if (a === "bdel") {
+      var bid2 = el.getAttribute("data-id");
+      r.bookings = (r.bookings || []).filter(function (b) { return b.id !== bid2; });
+      r.savedAt = Date.now(); saveNow(); refresh(true);
+      return;
+    }
+    if (a === "xform") {
+      var xf = document.getElementById("bkoXForm");
+      if (xf && r) { xf.innerHTML = expenseForm(r); xf.hidden = false; el.hidden = true; }
+      return;
+    }
+    if (a === "xcancel") {
+      var xf2 = document.getElementById("bkoXForm");
+      if (xf2) { xf2.hidden = true; xf2.innerHTML = ""; }
+      var addx = $('[data-bko="xform"]');
+      if (addx) addx.hidden = false;
+      return;
+    }
+    if (a === "xsave") {
+      var f3 = el.closest(".bko-form");
+      if (!r || !f3) return;
+      var ox = collect(f3, "xf");
+      ox.id = el.getAttribute("data-id");
+      ox.at = Date.now();
+      r.expenses.push(ox);
+      r.savedAt = Date.now(); saveNow(); refresh(true);
+      return;
+    }
+    if (a === "xdel") {
+      var xid = el.getAttribute("data-id");
+      r.expenses = (r.expenses || []).filter(function (x) { return x.id !== xid; });
+      r.savedAt = Date.now(); saveNow(); refresh(true);
+      return;
+    }
+    if (a === "climate") {
+      var day = el.closest("[data-bko-wxday]");
+      var ymd = day ? day.getAttribute("data-bko-wxday") : "";
+      if (!r || !ymd) return;
+      var c = computeTrip(s, r);
+      var month = Number(ymd.split("-")[1]);
+      el.disabled = true;
+      el.textContent = "불러오는 중…";
+      fetchClimate(c.arr, month, function (cl) {
+        if (!cl) { el.textContent = "평균 자료를 못 받았어요"; el.disabled = false; return; }
+        day.classList.remove("far");
+        day.innerHTML = "🌡 <b>최근 3년(" + cl.avg.years + "년) " + month + "월 평균 참고 — 예보 아님</b> · 낮 " +
+          Math.round(cl.avg.hi) + "° / 밤 " + Math.round(cl.avg.lo) + "°" +
+          (cl.avg.days ? " · 비 온 날 " + Math.round((cl.avg.rainyDays / cl.avg.days) * 100) + "%" : "") +
+          ' <small>· 실측 자료(Open-Meteo Archive) ' + stampOf(cl.at) + " 조회</small>";
+      });
+      return;
+    }
+  });
+
+  function collect(form, pref) {
+    var o = {};
+    $$("[data-" + pref + "]", form).forEach(function (el) {
+      var k = el.getAttribute("data-" + pref);
+      if (el.type === "checkbox") o[k] = !!el.checked;
+      else if (el.type === "number") o[k] = el.value === "" ? "" : num(el.value);
+      else o[k] = el.value;
+    });
+    return o;
+  }
+
+  /* -------------------------------------------------------------- 입력·변경 */
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var path = el.getAttribute("data-bkof");
+    if (!path) return;
+    var r = storeField(path, fieldVal(el));
+    if (path === "p.members" && r) r.p.members = fieldVal(el);
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    if (el.getAttribute("data-bkof")) {
+      storeField(el.getAttribute("data-bkof"), fieldVal(el));
+      refresh(true);
+      return;
+    }
+    if (el.id === "bkoAirQ") {
+      var q = String(el.value || "").toLowerCase().trim();
+      $$("#bkoAirList .bko-airpick").forEach(function (b) {
+        var hay = b.getAttribute("data-q") || "";
+        b.hidden = !!q && hay.indexOf(q) < 0;
+      });
+    }
+  });
+
+  /* ------------------------------------------------------------ 시작·연결 */
+  function registerSW() {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    try {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    } catch (e) {}
+  }
+
+  window.BKOV = {
+    refresh: refresh,
+    extraDays: function () {
+      try {
+        var s = S();
+        if (!s || s.region !== "overseas") return 0;
+        var r = rec();
+        return r && r.p.type === "redeye" ? 1 : 0;
+      } catch (e) { return 0; }
+    },
+    close: closeSheets,
+    savedAt: function () { var r = rec(); return r ? r.savedAt : 0; },
+  };
+
+  function boot() {
+    ensureOverlays();
+    refresh(true);
+    fetchFx(false);
+    registerSW();
+    try {
+      if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = function () {};
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

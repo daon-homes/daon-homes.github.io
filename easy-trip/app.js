@@ -1402,10 +1402,18 @@
     return "<b>" + esc(s) + "</b>";
   }
   const NIGHTS_MAX = 30; // 30박 31일까지
+  // 해외 '기내 1박' 일정은 하루가 더 있다 (해외 모듈이 알려 준다 · 국내는 늘 0)
+  function ovExtraDays() {
+    try {
+      return window.BKOV && window.BKOV.extraDays ? (window.BKOV.extraDays() ? 1 : 0) : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
   function periodLabel(n) {
     const v = Math.max(0, Math.min(NIGHTS_MAX, Number(n) || 0));
     if (v === 0) return TL("당일치기");
-    return TL("{n}박 {m}일", { n: v, m: v + 1 });
+    return TL("{n}박 {m}일", { n: v, m: v + 1 + ovExtraDays() });
   }
   // 여행(예약방) 이름 — 직접 넣은 이름이 없으면 "제주도 · 2박 3일"로 부른다
   function tripNameText(dest, nights, name) {
@@ -1439,7 +1447,7 @@
     const d = parseDate(dstr);
     if (!d) return "";
     const n = Math.max(0, Number(nights) || 0);
-    return n === 0 ? fmtDate(d) : fmtDate(d) + " ~ " + fmtDate(addDays(d, n));
+    return n === 0 ? fmtDate(d) : fmtDate(d) + " ~ " + fmtDate(addDays(d, n + ovExtraDays()));
   }
   function dateRangeText() {
     return rangeTextOf(S.date, S.nights);
@@ -1490,7 +1498,7 @@
   }
   // 지금 여행의 1일차 ~ 마지막 날 (기본 코스보다 길면 여유 일정으로 채운다)
   function tripDaysRaw(t) {
-    const n = Math.max(1, Math.min(NIGHTS_MAX + 1, (Number(S.nights) || 0) + 1));
+    const n = Math.max(1, Math.min(NIGHTS_MAX + 2, (Number(S.nights) || 0) + 1 + ovExtraDays()));
     const base = (t && t.days) || [];
     const out = base.slice(0, n);
     for (let i = out.length; i < n; i++) {
@@ -2427,6 +2435,7 @@
       out.classList.toggle("is-empty", !txt);
     }
     renderOrigin();
+    ovSync();
   }
 
   function summaryHTML(t) {
@@ -4152,6 +4161,7 @@
       (foldBook ? "" : details) +
       confirmCardHTML() +
       (S.confirmed ? bookToggleHTML() : "");
+    ovSync();
   }
 
   /* 확정된 뒤에는 예약 내역을 접어 두고, 작은 토글로만 펼쳐 본다 */
@@ -5295,6 +5305,7 @@
     } catch (e3) {
       /* 번역을 못 해도 우리말 화면은 그대로 보인다 */
     }
+    ovSync();
     // 모임방에서 일차를 골라 열었으면 그 일차 카드로 내려간다
     if (goJumpDay) {
       const d = goJumpDay;
@@ -5968,6 +5979,7 @@
     }
     if (bookView) renderBook();
     renderWzDone();
+    ovSync();
   }
 
   /* ---------------------------------------- 여행짜기 첫 화면 (3갈래 메뉴)
@@ -6054,6 +6066,7 @@
     renderAlbum();
     if (window.BKROOM && window.BKROOM.renderChat) window.BKROOM.renderChat();
     if (window.BKI18N) window.BKI18N.apply(document);
+    ovSync();
   }
 
   /* ------------------------------------------------- 추억앨범 (여행별 사진첩)
@@ -6233,6 +6246,7 @@
     if (name === "album") renderAlbum();
     renderGuides();
     if (window.BKI18N) window.BKI18N.apply(document);
+    ovSync();
     // 뒤로가기 기록을 하나 쌓아 둔다 (앱이 뜨기 전·되돌리는 중·같은 화면이면 쌓지 않는다)
     if (!(opts && (opts.noHistory || opts.noHash)) && prevTab !== name) pushView("");
   }
@@ -8732,6 +8746,41 @@
     plan: currentPlanTrip,
   };
 
+  /* ---------------------------------------------- 해외여행 모듈(overseas.js) 연결
+     국내여행일 때는 해외 모듈이 스스로 아무것도 그리지 않는다. */
+  function ovSync(force) {
+    try {
+      if (window.BKOV && window.BKOV.refresh) window.BKOV.refresh(!!force);
+    } catch (e) {}
+  }
+  window.BKTRIP = {
+    state: function () {
+      return {
+        region: S.region, dest: S.dest, nights: S.nights, date: S.date,
+        people: S.people, pax: S.pax, style: S.style, airport: S.airport,
+        tripName: S.tripName, generated: S.generated, tab: S.tab,
+        fromRoom: !!planFromRoom(),
+      };
+    },
+    setAirport: function (code) {
+      if (!AIR[code]) return false;
+      S.airport = code;
+      save();
+      renderAirs();
+      renderPlanState();
+      return true;
+    },
+    setStyle: function (v) {
+      S.style = v;
+      save();
+      renderPlanState();
+    },
+    tripDays: function (dest) {
+      const t = getTrip(dest, "overseas");
+      return t && t.days ? t.days : [];
+    },
+  };
+
   /* ------------------------------------------------------------- 시작 */
   function init() {
     const h = (location.hash || "").replace("#", "");
@@ -8871,7 +8920,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 92;
+  window.BK_APP_VER = 93;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
