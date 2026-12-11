@@ -1029,6 +1029,108 @@
     list.push(name);
   }
 
+  /* --------------------------------------- 1단계에서 고른 여행지 기억하기
+     국내/해외를 오가거나, 지도·명소 사진을 보고 돌아오거나, 앱을 다시 열어도
+     1단계에서 방금 고른 여행지가 풀리지 않고 그대로 남아 있게 권역별로 기억해 둔다. */
+  function normPicks(o) {
+    const out = { domestic: "", overseas: "" };
+    if (o && typeof o === "object") {
+      ["domestic", "overseas"].forEach(function (r) {
+        const v = o[r];
+        if (typeof v === "string" && v.trim()) out[r] = v.trim().slice(0, 20);
+      });
+    }
+    return out;
+  }
+  function normPickMeta(o) {
+    const out = { domestic: null, overseas: null };
+    if (o && typeof o === "object") {
+      ["domestic", "overseas"].forEach(function (r) {
+        const m = o[r];
+        if (m && typeof m === "object" && m.dest) out[r] = m;
+      });
+    }
+    return out;
+  }
+  function picks() {
+    if (!S.picks || typeof S.picks !== "object") S.picks = { domestic: "", overseas: "" };
+    if (typeof S.picks.domestic !== "string") S.picks.domestic = "";
+    if (typeof S.picks.overseas !== "string") S.picks.overseas = "";
+    return S.picks;
+  }
+  function pickMeta() {
+    if (!S.pickMeta || typeof S.pickMeta !== "object") S.pickMeta = { domestic: null, overseas: null };
+    return S.pickMeta;
+  }
+  // 이 여행지가 어느 권역(국내/해외) 것인지
+  function regionOfDest(name) {
+    name = String(name || "");
+    if (!name) return "";
+    const t = DEST[name];
+    if (t) return t.region === "overseas" ? "overseas" : "domestic";
+    if (customList("overseas").indexOf(name) >= 0) return "overseas";
+    if (customList("domestic").indexOf(name) >= 0) return "domestic";
+    return isAbroad(name) ? "overseas" : "domestic";
+  }
+  // 지금 고른 여행지(+이름·확정 상태)를 그 권역의 기억으로 남긴다
+  function rememberPick(name, region, withMeta) {
+    name = String(name || "");
+    if (!name) return;
+    const r = region === "overseas" || region === "domestic" ? region : regionOfDest(name) || S.region;
+    if (!r) return;
+    picks()[r] = name;
+    if (!withMeta) return;
+    pickMeta()[r] = {
+      dest: name,
+      tripName: String(S.tripName || ""),
+      savedId: String(S.savedId || ""),
+      confirmed: !!S.confirmed,
+      confirmedAt: Number(S.confirmedAt) || 0,
+      confirmSig: String(S.confirmSig || ""),
+      planFrom: String(S.planFrom || ""),
+      planSig: String(S.planSig || ""),
+      generated: !!S.generated,
+    };
+  }
+  // 그 권역에 기억해 둔 여행지 — 아직 목록에 있는 것만 되살린다
+  function rememberedDest(region) {
+    const r = region === "overseas" ? "overseas" : "domestic";
+    const n = picks()[r];
+    if (!n) return "";
+    if (regionOfDest(n) !== r) return "";
+    const list = REGION_DESTS[r] || [];
+    if (list.indexOf(n) >= 0 || customList(r).indexOf(n) >= 0) return n;
+    // 목록에서 사라진 여행지면 기억도 지운다
+    picks()[r] = "";
+    pickMeta()[r] = null;
+    return "";
+  }
+  // 1단계에서 여행지를 새로 골랐다 — 고른 곳을 기억하고, 앞 여행의 이름·확정은 떼어 낸다
+  function setPickedDest(name, region) {
+    name = String(name || "").slice(0, 20);
+    if (!name) return false;
+    const r = region === "overseas" || region === "domestic" ? region : regionOfDest(name) || S.region;
+    if (S.dest !== name) {
+      S.tripName = "";
+      S.savedId = "";
+      S.confirmed = false;
+      S.confirmedAt = 0;
+      S.confirmSig = "";
+      // 모임방 여행을 보다가 새 여행지를 골랐다면, 이제부터는 내가 짜는 여행이다
+      // (방 여행이 이 선택을 다시 덮어쓰지 못하게 여기서 갈라 놓는다)
+      if (planFromRoom()) {
+        S.planFrom = "pick";
+        S.planSig = "";
+        S.generated = false;
+      }
+    }
+    S.dest = name;
+    if (r) S.region = r;
+    rememberPick(name, r, true);
+    convCur = "";
+    return true;
+  }
+
   /* --------------------------------------------------- 직접 입력 여행지 */
   function genericTrip(name, region) {
     const dom = region !== "overseas";
@@ -1142,6 +1244,9 @@
     dest: "",
     // 직접 추가한 여행지: 국내/해외를 따로 보관한다(해외 탭에 국내 지명이 섞이지 않게)
     customDests: { domestic: [], overseas: [] },
+    // 1단계에서 국내/해외별로 마지막에 고른 여행지 — 권역을 오갔다 와도 방금 고른 곳이 그대로 남는다
+    picks: { domestic: "", overseas: "" },
+    pickMeta: { domestic: null, overseas: null },
     nights: 1,
     date: "",
     people: "2명",
@@ -1195,7 +1300,7 @@
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (!raw) return Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, packExtra: { domestic: [], overseas: [] }, seen: {} });
+      if (!raw) return Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, picks: { domestic: "", overseas: "" }, pickMeta: { domestic: null, overseas: null }, packExtra: { domestic: [], overseas: [] }, seen: {} });
       const o = JSON.parse(raw);
       // 예전의 '이 방 여행 새로 짜기' 상태는 더 이상 쓰지 않는다 (그 기능은 없어짐)
       if (String(o.planFrom || "").indexOf("roomplan:") === 0) {
@@ -1225,13 +1330,20 @@
       delete o.custom;
       const merged = Object.assign({}, DEFAULT, o, {
         customDests: buckets,
+        picks: normPicks(o.picks),
+        pickMeta: normPickMeta(o.pickMeta),
         packExtra: Object.assign({ domestic: [], overseas: [] }, o.packExtra || {}),
         seen: o.seen || {},
         passport: Object.assign({}, PP_EMPTY, o.passport || {}),
       });
+      // 짜던 단계였는데 여행지가 비어 있으면, 그 권역에서 마지막에 고른 곳을 다시 살린다
+      if (!merged.dest && Number(merged.wz) >= 1 && Number(merged.wz) <= 2) {
+        const p = merged.picks[merged.region === "overseas" ? "overseas" : "domestic"];
+        if (p) merged.dest = String(p).slice(0, 20);
+      }
       return merged;
     } catch (e) {
-      return Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, packExtra: { domestic: [], overseas: [] }, seen: {} });
+      return Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, picks: { domestic: "", overseas: "" }, pickMeta: { domestic: null, overseas: null }, packExtra: { domestic: [], overseas: [] }, seen: {} });
     }
   }
 
@@ -1491,6 +1603,8 @@
   function adoptRoomTrip(t, code, force) {
     if (!t || !t.dest || !code) return false;
     if (!force && S.generated && !planFromRoom()) return false; // 내가 만든 계획은 그대로 둔다
+    // 1단계에서 방금 내가 고른 여행지는 방 여행으로 덮지 않는다 (고른 곳이 그대로 유지되게)
+    if (!force && !S.generated && S.planFrom === "pick" && wzNow() >= 1) return false;
     const sig = tripSig(t);
     if (!force && S.generated && S.planFrom === "room:" + code && S.planSig === sig) return false;
     const before = S.dest + "|" + S.nights + "|" + paxCount();
@@ -4015,6 +4129,7 @@
     S.schedEdit = r.sched && Array.isArray(r.sched.days) ? Object.assign({}, r.sched, { sig: tripSigNow() }) : null;
     S.bookOpen = false;
     S.wz = 3;
+    rememberPick(S.dest, S.region, true);
     save();
     quietNav(function () {
       closeSaved();
@@ -4455,7 +4570,7 @@
         return;
       }
       addCustomName(name, S.region);
-      S.dest = name;
+      setPickedDest(name, S.region);
       if ($("#customDest")) $("#customDest").value = "";
     }
     if (!S.dest) {
@@ -5916,20 +6031,36 @@
       return;
     }
     if (act === "region") {
-      S.region = el.dataset.region;
-      if (S.dest) {
-        const known = DEST[S.dest];
-        if (known && known.region !== S.region) S.dest = "";
-        else if (!known && customList(S.region).indexOf(S.dest) < 0) S.dest = "";
+      const next = el.dataset.region === "overseas" ? "overseas" : "domestic";
+      if (next === S.region) return; // 이미 그 권역을 보고 있으면 화면을 건드리지 않는다
+      // 지금 고른 곳을 그 권역의 기억으로 남긴다 (해외 → 국내 → 해외로 돌아와도 그대로)
+      const before = S.dest;
+      if (before) rememberPick(before, regionOfDest(before) || S.region, true);
+      S.region = next;
+      // 이 권역에서 마지막에 골라 둔 여행지가 있으면 그 선택을 그대로 되살린다
+      const dest = before && regionOfDest(before) === next ? before : rememberedDest(next);
+      S.dest = dest;
+      if (dest !== before) {
+        const m = dest ? pickMeta()[next] : null;
+        const same = !!(m && m.dest === dest);
+        S.tripName = same ? String(m.tripName || "") : "";
+        S.savedId = same ? String(m.savedId || "") : "";
+        S.confirmed = same ? !!m.confirmed : false;
+        S.confirmedAt = same ? Number(m.confirmedAt) || 0 : 0;
+        S.confirmSig = same ? String(m.confirmSig || "") : "";
+        if (same) {
+          S.planFrom = String(m.planFrom || "");
+          S.planSig = String(m.planSig || "");
+          S.generated = !!m.generated && !!S.dest;
+        } else if (planFromRoom() && !S.dest) {
+          // 여행지가 없는 권역으로 넘어왔다 — 이제 방 여행이 아니라 새로 고르는 중이다
+          S.planFrom = "pick";
+          S.planSig = "";
+          S.generated = false;
+        }
       }
-      // 여행지가 바뀌면 앞 여행의 이름은 따라가지 않는다
-      if (!S.dest) {
-        S.tripName = "";
-        S.savedId = "";
-        S.confirmed = false;
-        S.confirmedAt = 0;
-        S.confirmSig = "";
-      }
+      if (!S.confirmed) S.confirmSig = "";
+      if (S.dest) rememberPick(S.dest, next, true);
       save();
       renderDests();
       renderOrigin();
@@ -5938,16 +6069,8 @@
       return;
     }
     if (act === "dest") {
-      // 다른 여행지를 고르면 새 예약방이다 — 앞 여행의 이름은 지운다
-      if (S.dest && S.dest !== el.dataset.val) {
-        S.tripName = "";
-        S.savedId = "";
-        S.confirmed = false;
-        S.confirmedAt = 0;
-        S.confirmSig = "";
-      }
-      S.dest = el.dataset.val;
-      convCur = "";
+      // 다른 여행지를 고르면 새 예약방이다 — 고른 곳을 바로 기기에 저장해 둔다
+      setPickedDest(el.dataset.val, S.region);
       save();
       renderDests();
       renderHeader();
@@ -6584,8 +6707,7 @@
       return;
     }
     addCustomName(name, S.region);
-    S.dest = name;
-    convCur = "";
+    setPickedDest(name, S.region);
     save();
     renderDests();
     renderHeader();
@@ -6765,6 +6887,14 @@
     }
     renderAll();
     goTab(S.tab, { noHash: true });
+    restoreViewSpot();
+    // 지도·명소 사진을 보고 돌아올 때 보던 자리로 다시 오게 (앱을 벗어날 때 자리를 적어 둔다)
+    try {
+      window.addEventListener("pagehide", saveViewSpot);
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) saveViewSpot();
+      });
+    } catch (e) {}
 
     // 휴대폰 뒤로가기(popstate): 앱을 연 화면을 첫 기록으로 남긴다
     try {
@@ -6804,6 +6934,38 @@
     } catch (e) {}
   }
 
+  /* ------------------------------------------ 앱을 벗어났다 돌아올 때 보던 자리
+     📍 지도·📸 명소 사진을 눌렀다 돌아오면, 화면이 맨 위로 튀지 않고
+     보던 단계·스크롤 자리 그대로 다시 보이게 한다. */
+  const VIEW_KEY = "easyTrip.view.v1";
+  function saveViewSpot() {
+    try {
+      localStorage.setItem(VIEW_KEY, JSON.stringify({
+        y: Math.round(window.scrollY || 0),
+        tab: S.tab || "plan",
+        wz: Number(S.wz) || 0,
+        at: Date.now(),
+      }));
+    } catch (e) {}
+  }
+  function restoreViewSpot() {
+    let v = null;
+    try {
+      v = JSON.parse(localStorage.getItem(VIEW_KEY) || "null");
+    } catch (e) {}
+    if (!v || !v.at) return;
+    if (Date.now() - Number(v.at) > 6 * 3600 * 1000) return; // 6시간 넘게 지났으면 위에서 본다
+    if (String(v.tab) !== String(S.tab) || Number(v.wz) !== Number(wzNow())) return;
+    if (Number(v.wz) < 1 || Number(v.wz) > 2) return;
+    const y = Math.max(0, Number(v.y) || 0);
+    if (y < 40) return;
+    setTimeout(function () {
+      try {
+        window.scrollTo(0, y);
+      } catch (e) {}
+    }, 60);
+  }
+
   /* ======================================================================
      ✨ 새 버전 자동 새로고침
      ----------------------------------------------------------------------
@@ -6812,7 +6974,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 79;
+  window.BK_APP_VER = 80;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
