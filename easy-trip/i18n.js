@@ -337,6 +337,8 @@
     ["{d} 예정", "{d} (planned)", "{d}予定", "{d}（预定）", "{d} (dự kiến)", "{d} (previsto)"],
     ["지도·맛집·길찾기 자세히 보기", "See map, food and directions", "地図・グルメ・ルートを詳しく", "查看地图·美食·路线", "Xem bản đồ, đồ ăn, chỉ đường", "Ver mapa, comida y ruta"],
     ["외 {n}곳 더 있어요", "{n} more places", "ほか{n}か所", "还有{n}处", "Còn {n} nơi nữa", "{n} lugares más"],
+    ["여행안내 도우미 다시 그리기", "Draw the guide again", "ガイドをもう一度表示", "重新显示指南", "Hiện lại hướng dẫn", "Volver a mostrar la guía"],
+    ["안내를 다 불러오지 못했어요. 일정은 위에 그대로 있어요.", "Some help couldn't load. Your plan is right above.", "案内の一部を読み込めませんでした。予定は上にあります。", "部分说明未能加载，行程仍在上面。", "Không tải hết phần hướng dẫn. Lịch vẫn ở trên.", "No se cargó toda la ayuda. Tu plan está arriba."],
     ["{n}건", "{n}", "{n}件", "{n}件", "{n} mục", "{n}"],
     ["{n}개", "{n}", "{n}件", "{n}个", "{n} cái", "{n}"],
 

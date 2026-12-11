@@ -2770,22 +2770,63 @@
     );
   }
 
-  function renderGo() {
-    const box = $("#goBody");
-    if (!box) return;
-    // 하단 메뉴에 '여행중'이 없으므로, 도우미 화면 맨 위에 돌아가기 길을 둔다
-    const goTop =
+  /* 🧭 여행안내 도우미 화면 맨 위 줄 (← 돌아가기 · 제목) */
+  function goTopHTML() {
+    return (
       '<div class="go-top">' +
       '<button class="go-back" type="button" data-act="goback"><span aria-hidden="true">←</span> ' + esc(TL("돌아가기")) + "</button>" +
       '<b class="go-top-t"><span aria-hidden="true">🧭</span> ' + esc(TL("여행안내 도우미")) + "</b>" +
-      "</div>";
+      "</div>"
+    );
+  }
+  /* 어떤 이유로 도우미를 다 그리지 못해도 화면이 비지 않게 하는 마지막 카드.
+     여행 이름·날짜·일차별 핵심 일정만은 반드시 보여 준다. */
+  function goSafeHTML() {
+    let head = "";
+    try {
+      if (S.generated && S.dest) head = summaryHTML(trip());
+    } catch (e) {
+      head = "";
+    }
+    let days = "";
+    try {
+      const t = trip();
+      const list = t.days || [];
+      const n = Math.max(1, Math.min(list.length || 1, (Number(S.nights) || 0) + 1));
+      const rows = list
+        .slice(0, n)
+        .map(function (d, i) {
+          return (
+            '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: i + 1 })) + "</span>" +
+            '<ul class="cfs-list">' + schedItemsHTML(d.items) + "</ul></li>"
+          );
+        })
+        .join("");
+      if (rows) {
+        days =
+          '<div class="card cf-sched"><div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b></div>" +
+          '<p class="cfs-date"><span aria-hidden="true">🗓️</span> ' + esc(datePlanText()) + "</p>" +
+          '<ul class="cfs-days">' + rows + "</ul>" +
+          '<button class="cf-cta" type="button" data-act="goagain">🧭 ' + esc(TL("여행안내 도우미 다시 그리기")) + "</button></div>";
+      }
+    } catch (e) {
+      days = "";
+    }
+    return (
+      head +
+      days +
+      '<p class="fine" style="text-align:center">' + esc(TL("안내를 다 불러오지 못했어요. 일정은 위에 그대로 있어요.")) + "</p>"
+    );
+  }
+  function renderGoHTML() {
+    const goTop = goTopHTML();
     if (!S.generated || !S.dest) {
-      box.innerHTML =
+      return (
         goTop +
         roomPickCardHTML() +
         (S.dest ? destInfoHTML(S.dest) : "") +
-        emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "일정·지도·회화·환율을 모아 드려요.");
-      return;
+        emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "일정·지도·회화·환율을 모아 드려요.")
+      );
     }
     const t = trip();
     const rs = roomSchedule();
@@ -2845,7 +2886,7 @@
         '</div></div>'
       : '';
 
-    box.innerHTML =
+    return (
       goTop +
       summaryHTML(t) +
       (rs
@@ -2890,7 +2931,32 @@
       "<p>급할 때 이 번호를 누르면 바로 걸려요</p></div></div>" +
       '<div class="emg">' + emg +
       '<a href="tel:+82232100404"><span>영사콜센터 (24시간)</span><b>02-3210-0404</b></a></div></div>' +
-      '<p class="fine" style="text-align:center">일정과 비용은 어림값이에요. 문 여는 시간은 그날 확인해 주세요.</p>';
+      '<p class="fine" style="text-align:center">일정과 비용은 어림값이에요. 문 여는 시간은 그날 확인해 주세요.</p>'
+    );
+  }
+  /* 여행안내 도우미 그리기 — 어떤 경우에도 화면이 비지 않게 두 겹으로 막는다 */
+  function renderGo() {
+    const box = $("#goBody");
+    if (!box) return;
+    let html = "";
+    try {
+      html = renderGoHTML();
+    } catch (e) {
+      html = "";
+    }
+    if (!html || html.indexOf("go-top") < 0) {
+      try {
+        html = goTopHTML() + goSafeHTML();
+      } catch (e2) {
+        html =
+          goTopHTML() +
+          '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("여행 중에 쓸 도우미예요")) + "</h3>" +
+          "<p>" + esc(TL("일정·지도·회화·환율을 모아 드려요.")) + "</p>" +
+          '<button class="cta" type="button" data-act="tab" data-val="plan">' + esc(TL("✈️ 여행 만들러 가기")) + "</button></div>";
+      }
+    }
+    box.innerHTML = html;
+    if (window.BKI18N) window.BKI18N.apply(box);
   }
 
   function rateOf(code) {
@@ -3232,11 +3298,13 @@
     document.body.style.overflow = "hidden";
     const ok = $("#cfOk");
     if (ok && ok.focus) setTimeout(function () { ok.focus(); }, 30);
+    pushView("cfModal");
   }
   function closeConfirmAsk() {
     const el = $("#cfModal");
     if (el) el.hidden = true;
     document.body.style.overflow = "";
+    popModalEntry();
   }
   // all = 확인 창에서 '모두 완료로 확정'을 눌렀을 때 (남은 카드도 한꺼번에 체크)
   function doConfirmTrip(all) {
@@ -3351,11 +3419,13 @@
     el.hidden = false;
     document.body.style.overflow = "hidden";
     if (window.BKI18N) window.BKI18N.apply(el);
+    pushView("savedModal");
   }
   function closeSaved() {
     const el = $("#savedModal");
     if (el) el.hidden = true;
     document.body.style.overflow = "";
+    popModalEntry();
   }
   function loadSavedTrip(i) {
     const r = savedList()[i];
@@ -3421,6 +3491,7 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (e) {}
     }
+    pushView("");
   }
   function setWz(n, opts) {
     n = Math.max(1, Math.min(3, Number(n) || 1));
@@ -3438,6 +3509,8 @@
         } catch (e) {}
       }
     }
+    // 단계를 옮기면 뒤로가기 기록도 하나 쌓는다
+    pushView("");
   }
   function renderWz() {
     const n = wzNow();
@@ -3638,7 +3711,80 @@
     copyText(text + "\n" + APP_URL, "추천 문구를");
   }
 
-  /* ------------------------------------------------------------ 탭 이동 */
+  /* ------------------------------------------------------------ 탭 이동
+     휴대폰 뒤로가기: 화면(탭·단계·모달)을 옮길 때마다 기록을 하나씩 쌓고,
+     뒤로가기를 누르면 바로 전 화면으로 돌아간다. */
+  let histReady = false; // 앱이 다 뜨기 전에는 기록을 쌓지 않는다
+  let histLock = false; // popstate로 복원하는 중에는 다시 쌓지 않는다
+  let navDepth = 0; // 앱이 쌓은 기록 수 (0이면 앱 안에서 돌아갈 곳이 없음)
+  const APP_MODALS = ["savedModal", "resetModal", "cfModal", "rmModal", "rmRooms", "rmMem", "rmLb", "langModal"];
+  function openModalId() {
+    for (let i = 0; i < APP_MODALS.length; i++) {
+      const el = document.getElementById(APP_MODALS[i]);
+      if (el && !el.hidden) return APP_MODALS[i];
+    }
+    return "";
+  }
+  // 지금 화면을 기록으로 남긴다 (modal: 지금 열린 창)
+  function viewState(modalId) {
+    return { v: 1, tab: S.tab || "plan", wz: wzNow(), modal: modalId == null ? openModalId() : modalId };
+  }
+  function pushView(modalId) {
+    if (!histReady || histLock) return;
+    try {
+      history.pushState(viewState(modalId), "");
+      navDepth += 1;
+    } catch (e) {}
+  }
+  function replaceView() {
+    try {
+      history.replaceState(viewState(""), "");
+    } catch (e) {}
+  }
+  // 창을 닫을 때는 그 창 기록을 하나 되돌린다 (뒤로가기 기록이 쌓이지 않게)
+  function popModalEntry() {
+    if (!histReady || histLock) return;
+    try {
+      if (navDepth > 0 && history.state && history.state.modal) history.back();
+    } catch (e) {}
+  }
+  function closeAllModals() {
+    APP_MODALS.forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el && !el.hidden) el.hidden = true;
+    });
+    document.body.style.overflow = "";
+  }
+  // 뒤로가기로 되돌아왔을 때 그 화면을 그대로 다시 그린다
+  function onPopState(e) {
+    histLock = true;
+    try {
+      const st = e && e.state;
+      closeAllModals();
+      navDepth = Math.max(0, navDepth - 1);
+      if (!st || !st.tab) {
+        // 앱을 열기 전으로 되돌아감 — 첫 화면(3갈래)으로
+        S.wz = 0;
+        if (S.tab !== "plan") goTab("plan", { smooth: true });
+        renderWz();
+        return;
+      }
+      if (st.tab !== S.tab) goTab(st.tab, { smooth: true });
+      if (st.tab === "plan") {
+        S.wz = typeof st.wz === "number" ? st.wz : 0;
+        save();
+        renderWz();
+      }
+      if (st.modal === "savedModal") openSaved();
+      else if (st.modal === "resetModal") openReset();
+      else if (st.modal === "cfModal") openConfirmAsk();
+      if (window.BKI18N) window.BKI18N.apply(document);
+    } catch (e2) {
+      /* 복원 중 문제가 생겨도 앱은 그대로 쓴다 */
+    } finally {
+      histLock = false;
+    }
+  }
   function goTab(name, opts) {
     if (["plan", "book", "pack", "room", "go", "album"].indexOf(name) < 0) return;
     // 도우미를 열기 전에 보던 화면을 기억해 둔다 (← 돌아가기가 그리로 간다)
@@ -3654,7 +3800,8 @@
     }
     if (location.hash !== "#" + name && !(opts && opts.noHash)) {
       try {
-        history.replaceState(null, "", "#" + name);
+        // 지금 기록의 화면 상태는 그대로 두고 주소의 #탭 이름만 맞춘다
+        history.replaceState(history.state, "", "#" + name);
       } catch (e) {}
     }
     if (name === "room" && window.BKROOM) window.BKROOM.render();
@@ -3667,6 +3814,8 @@
     if (name === "album") renderAlbum();
     renderGuides();
     if (window.BKI18N) window.BKI18N.apply(document);
+    // 뒤로가기 기록을 하나 쌓아 둔다 (앱이 뜨기 전·되돌리는 중에는 쌓지 않는다)
+    if (!(opts && (opts.noHistory || opts.noHash))) pushView("");
   }
 
   /* -------------------------------------------------------------- 토스트 */
@@ -3689,11 +3838,13 @@
     document.body.style.overflow = "hidden";
     const ok = $("#resetOk");
     if (ok && ok.focus) setTimeout(function () { ok.focus(); }, 30);
+    pushView("resetModal");
   }
   function closeReset() {
     const el = $("#resetModal");
     if (el) el.hidden = true;
     document.body.style.overflow = "";
+    popModalEntry();
   }
   function doResetPlan() {
     // 남기는 것: 내가 직접 넣은 여행지·준비물 목록, 내 여권 정보 (모임방은 room.js가 따로 보관)
@@ -4964,7 +5115,7 @@
       const to = el.dataset.val || el.dataset.tab;
       // 완성된 여행을 보던 중에 '여행짜기'를 누르면 3갈래 첫 화면부터 보여 준다
       if (to === "plan" && wzNow() === 3) {
-        goTab("plan", { smooth: true });
+        goTab("plan", { smooth: true, noHistory: true });
         goPlanHome({ keepScroll: true });
         return;
       }
@@ -4976,7 +5127,7 @@
       return;
     }
     if (act === "newplan") {
-      goTab("plan", { smooth: true });
+      goTab("plan", { smooth: true, noHistory: true });
       setWz(1);
       return;
     }
@@ -4989,7 +5140,7 @@
       return;
     }
     if (act === "continueplan") {
-      goTab("plan", { smooth: true });
+      goTab("plan", { smooth: true, noHistory: true });
       setWz(S.generated && S.dest ? 3 : 1);
       return;
     }
@@ -4998,7 +5149,19 @@
       return;
     }
     if (act === "goback") {
+      // 앱 안에서 쌓아 둔 기록이 있으면 그 기록을 하나 되돌린다 (휴대폰 뒤로가기와 같은 동작)
+      if (histReady && navDepth > 0) {
+        try {
+          history.back();
+          return;
+        } catch (e) {}
+      }
       goTab(goFromTab || "plan", { smooth: true });
+      return;
+    }
+    if (act === "goagain") {
+      renderGo();
+      if (window.BKI18N) window.BKI18N.apply($("#goBody") || document);
       return;
     }
     if (act === "wzstep") {
@@ -5583,6 +5746,7 @@
 
   // 탭 해시로 바로 열기
   window.addEventListener("hashchange", function () {
+    if (histLock) return; // 뒤로가기로 복원하는 중에는 해시가 화면을 바꾸지 않게
     const h = (location.hash || "").replace("#", "");
     if (["plan", "book", "pack", "room", "go", "album"].indexOf(h) >= 0 && h !== S.tab) {
       S.tab = h;
@@ -5645,6 +5809,13 @@
     }
     renderAll();
     goTab(S.tab, { noHash: true });
+
+    // 휴대폰 뒤로가기(popstate): 앱을 연 화면을 첫 기록으로 남긴다
+    try {
+      replaceView();
+      histReady = true;
+      window.addEventListener("popstate", onPopState);
+    } catch (e) {}
 
     // 언어를 바꾸면 날짜·숫자 표기까지 그 언어로 다시 그린다
     if (window.BKI18N) {
