@@ -7440,10 +7440,15 @@ body[data-tab="room"] .app-head {
   .head-right {
     gap: 4px;
     max-width: 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
-  /* 좀은 화면에서는 영문 태그라인을 잠시 접어 '내 여행·언어' 버튼이 한 줄에 들어가게 */
+  /* 좁은 화면에서는 영문 태그라인을 잠시 접어 '내 여행·언어' 버튼이 한 줄에 들어가게 */
   .brand-sub {
+    display: none;
+  }
+  /* 글씨를 키운 만큼 장식 아이콘만 잠시 접는다 — 버튼 이름은 그대로 보인다 */
+  .saved-head > span[aria-hidden],
+  .lang-btn > span[aria-hidden] {
     display: none;
   }
   .lang-btn {
