@@ -530,6 +530,7 @@
       children: num(p.children, 0),
       infants: num(p.infants, 0),
       elderly: !!p.elderly,
+      transfer: !!p.transfer,
       walk: p.walk || "보통",
       budgetTotal: p.budgetTotal == null ? "" : String(p.budgetTotal),
       budgetPer: p.budgetPer == null ? "" : String(p.budgetPer),
@@ -1206,6 +1207,7 @@
           '<p class="bko-lbl">인원</p>' +
           paxRow("성인", "adults", p.adults) + paxRow("어린이 (만 2~11세)", "children", p.children) + paxRow("유아 (만 2세 미만)", "infants", p.infants) +
           '<label class="bko-check"><input type="checkbox" data-bkof="p.elderly" data-kind="bool"' + (p.elderly ? " checked" : "") + '> 고령자(65세 이상)와 함께 가요</label>' +
+          '<label class="bko-check"><input type="checkbox" data-bkof="p.transfer" data-kind="bool"' + (p.transfer ? " checked" : "") + '> 환승(경유)이 있어요 — 짐 재수령·재수속을 확인해요</label>' +
           '<p class="bko-lbl">걷기 선호도</p>' +
           chipRow("p.walk", ["여유", "보통", "많이"], p.walk) +
           '<p class="bko-lbl">예산 <span class="bko-opt">안 적어도 돼요</span></p>' +
@@ -1652,6 +1654,10 @@
     if (!el) return;
     el.hidden = !on;
     if (on) {
+      // 창은 하나만 — 도움말에서 숙소 창을 열면 도움말은 닫는다
+      $$(".bko-sheet").forEach(function (x) {
+        if (x !== el) { x.hidden = true; x.classList.remove("is-on"); }
+      });
       el.classList.add("is-on");
       document.body.classList.add("bko-lock");
       try { el.scrollTop = 0; } catch (e) {}
@@ -1678,7 +1684,8 @@
     var s = S();
     var c = computeTrip(s, r);
     var extra = "";
-    if (i === 7) extra = '<p class="bko-gtip">환승(경유)이면 ‘Transfer’ 표지를 따라가세요. 짐을 다시 맡겨야 하는지 안내를 꼭 확인하세요.</p>';
+    if (i === 7) extra = '<p class="bko-gtip">환승(경유)이면 ‘Transfer’ 표지를 따라가세요. 짐을 다시 맡겨야 하는지 안내를 꼭 확인하세요.</p>' +
+      (r.p.transfer ? '<div class="bko-gtip kid"><b>환승 체크 4가지</b><br>① 내려서 ‘Transfer’ 표지를 따라가기<br>② 짐을 다시 찾아야 하는지 안내판 확인<br>③ 환승 데스크에서 탑승권 다시 받기<br>④ 보안검색을 한 번 더 할 수 있어요</div>' : "");
     if (i === 11) {
       var tr = pickupFor(r, "in");
       if (tr) {
@@ -1835,7 +1842,7 @@
         '<p class="bko-addr">' + esc(h.addr || "2단계 ‘더 자세히 정하기’에 숙소 주소를 적어 두면 여기에 보여요.") + "</p>" +
         (h.phone ? '<a class="bko-call" href="tel:' + esc(String(h.phone).replace(/[^0-9+]/g, "")) + '"><span>숙소에 전화</span><b>' + esc(h.phone) + "</b></a>" : "") +
         '<a class="bko-linkwide" href="' + esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q)) + '" target="_blank" rel="noopener noreferrer">🗺️ 지도에서 숙소 보기 (인터넷 필요)</a>' +
-        (taxi ? '<a class="bko-linkwide" href="' + esc(taxi.link) + '" target="_blank" rel="noopener noreferrer">🚕 ' + esc(taxi.n) + "로 숙소까지</a>" : "") +
+        (taxi ? '<a class="bko-linkwide" href="' + esc(taxi.link) + '" target="_blank" rel="noopener noreferrer">🚕 택시 앱으로 숙소까지 (' + esc(taxi.n) + ")</a>" : "") +
         '<p class="bko-fine">지도·택시 앱은 인터넷이 필요해요. 인터넷이 없으면 위 주소를 기사님께 보여 주세요.</p>' +
       "</div>" +
       '<div class="bko-homecard">' +
