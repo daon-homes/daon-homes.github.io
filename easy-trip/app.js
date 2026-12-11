@@ -7343,7 +7343,11 @@
         if (mine.length >= Math.min(slots, withll.length)) return;
         if (mine.indexOf(p) >= 0) return;
         const fit =
-          d.key === "core" ? true : d.key === "nature" ? NATURE_RE.test(p.nm) : LOCAL_RE.test(p.nm);
+          d.key === "core"
+            ? p.tag === "C" || p.tag === "N"
+            : d.key === "nature"
+            ? NATURE_RE.test(p.nm)
+            : LOCAL_RE.test(p.nm);
         if (fit) mine.push(p);
       });
       /* 그래도 너무 적으면 다른 곳으로 채워 하루가 텅 비지 않게 한다 */
@@ -7354,15 +7358,8 @@
         });
       }
       if (!mine.length) return;
-      const chain = nearestOrder(start, mine.map(function (p) {
+      const ordered = nearestOrder(start, mine.map(function (p) {
         return { nm: p.nm, tag: p.tag, ll: p.ll };
-      }));
-      /* 밥집·시장은 그날 뒤쪽에 두어 '도착하자마자 식당만' 가지 않게 한다 */
-      const FOODISH = /국수|맛집|아이스크림|해녀의집|흑돈가|카페|시장|거리|포차/;
-      const ordered = chain.filter(function (p) {
-        return !FOODISH.test(p.nm);
-      }).concat(chain.filter(function (p) {
-        return FOODISH.test(p.nm);
       }));
       const days = makeCourseDays(d.key, ordered, t);
       /* 이동 거리 — 같은 날 옮겨 다니는 길을 지도 직선으로 재고, 도로는 조금 더 길어요 */
