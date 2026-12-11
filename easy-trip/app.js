@@ -3401,26 +3401,30 @@
     }
     return best;
   }
-  // '<' 를 K·E 로 잘못 읽은 꼬리(KKKK…, EEE…, KEKE…)를 잘라낸다
+  /* '<' 를 K·E·S·X·C 로 잘못 읽은 꼬리(KKKK…, EEE…, SSS…, XXXX…, KEKE…, KESC…)를 잘라낸다
+     · 같은 글자가 3번 이상 이어지면(KKK…, EEE…, SSS…) 그 자리부터 끝은 채움표시로 본다
+     · 채움 후보 글자(K·E·S·X·C)가 4자 이상 이어져도(KEKE…, KESC…) 그 자리부터 끝은 채움표시로 본다
+     JESSICA·CASSIE·ALEX·CHRIS·LUCAS 처럼 3연속·4연속이 없는 실제 이름은 그대로 남는다 */
+  const MRZ_FILL = "KESXC";
   function mrzCutFill(tok) {
     const s = String(tok || "");
     let run = 0;
+    let same = 0;
     let start = 0;
-    let k = 0;
-    let e = 0;
     for (let i = 0; i < s.length; i++) {
       const c = s.charAt(i);
-      if (c === "K" || c === "E") {
-        if (!run) start = i;
-        run++;
-        if (c === "K") k++;
-        else e++;
-      } else {
+      if (MRZ_FILL.indexOf(c) < 0) {
         run = 0;
-        k = 0;
-        e = 0;
+        same = 0;
+        continue;
       }
-      if (run >= 4 || (run === 3 && (k === 3 || e === 3))) return s.slice(0, start);
+      if (!run) {
+        start = i;
+        same = 1;
+      } else if (c === s.charAt(i - 1)) same++;
+      else same = 1;
+      run++;
+      if (same >= 3 || run >= 4) return s.slice(0, start);
     }
     return s;
   }
@@ -3432,15 +3436,26 @@
     const parts = String(rest || "").replace(/^<+/, "").replace(/[0-9]+/g, "<").split(/<+/).map(clean).filter(function (x) {
       return !!x;
     });
-    // 이름 뒤에 공백으로 떨어진 한 글자 K·E 는 채움 기호를 잘못 읽은 것 (PARK·KIM·LEE 는 그대로)
-    while (parts.length > 1 && /^[KE]$/.test(parts[parts.length - 1])) parts.pop();
+    // 이름 뒤에 공백으로 떨어진 한 글자 K·E·S·X·C 는 채움 기호를 잘못 읽은 것 (PARK·KIM·LEE 는 그대로)
+    while (parts.length > 1 && /^[KESXC]$/.test(parts[parts.length - 1])) parts.pop();
     return parts;
   }
   function mrzNameFromRest(rest) {
-    const parts = mrzNameTokens(rest);
+    // 성·이름 사이 '<' 두 개 가운데 하나가 X 로 읽혀 이름 앞에 붙은 경우(KIM<XCHULSOO → KIM<<CHULSOO)
+    //  이름 칸 안에서는 '<' 한 개가 원래 이름 구분자라서(ALEXANDER<XAVIER) 성 바로 뒤에서만 되돌린다
+    const raw = String(rest || "")
+      .replace(/^<+/, "")
+      .replace(/^([A-Z]{1,24})<X(?=[A-Z]{2,})/, "$1<<");
+    const parts = mrzNameTokens(raw);
     if (!parts.length) return null;
     const last = parts[0].slice(0, 34);
-    const first = parts.slice(1).join(" ").slice(0, 30);
+    // 맨 앞 '<' 가 X·K·E 로 읽혀 이름 앞에 고립된 한 글자가 붙은 경우(X YEONGCHUL → YEONGCHUL)
+    //  J·M·S 같은 실제 이니셜은 건드리지 않는다 (뒤에 두 글자 이상 이름이 이어질 때만)
+    const first = parts
+      .slice(1)
+      .join(" ")
+      .replace(/^[XKE]\s+(?=[A-Z]{2,})/, "")
+      .slice(0, 30);
     if (last.length < 2 || last.length > 24) return null;
     if (first.length > 30) return null;
     return { last: last, first: first };
@@ -8734,7 +8749,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 89;
+  window.BK_APP_VER = 90;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
