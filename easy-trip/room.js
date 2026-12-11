@@ -1876,10 +1876,10 @@
     if (t.dest) meta.push(t.dest);
     return (
       '<li class="mt-row">' +
-      '<button class="mt-open" type="button" data-act="mtTripOpen" data-i="' + i + '">' +
+      '<button class="mt-open" type="button" data-act="rmSavedOpen" data-i="' + i + '">' +
       '<b><span aria-hidden="true">✈️</span> ' + esc(nm) + (t.confirmed ? ' <i class="mt-chip">확정</i>' : "") + "</b>" +
       "<small>" + esc(meta.join(" · ")) + "</small></button>" +
-      '<button class="mt-del" type="button" data-act="mtTripDelAsk" data-i="' + i + '" aria-label="이 여행 삭제">삭제</button>' +
+      '<button class="mt-del" type="button" data-act="rmSavedDelAsk" data-i="' + i + '" aria-label="이 여행 삭제">삭제</button>' +
       "</li>"
     );
   }
@@ -1894,10 +1894,10 @@
     if (R.updatedAt) meta.push(fmtDay(R.updatedAt));
     return (
       '<li class="mt-row is-room">' +
-      '<button class="mt-open" type="button" data-act="mtRoomOpen" data-code="' + esc(R.code) + '">' +
+      '<button class="mt-open" type="button" data-act="rmRoomOpen" data-code="' + esc(R.code) + '">' +
       '<b><span aria-hidden="true">👥</span> ' + esc(R.name || R.code) + "</b>" +
       "<small>" + esc(meta.join(" · ")) + "</small></button>" +
-      '<button class="mt-del" type="button" data-act="mtRoomDelAsk" data-code="' + esc(R.code) + '" aria-label="이 모임방 삭제">삭제</button>' +
+      '<button class="mt-del" type="button" data-act="rmDelAsk" data-code="' + esc(R.code) + '" aria-label="이 모임방 삭제">삭제</button>' +
       "</li>"
     );
   }
@@ -1917,7 +1917,7 @@
       '<div class="rm-field"><label for="rmCode">방 코드 (비우면 자동으로 만들어져요)</label>' +
       '<input class="rm-in rm-code-in" id="rmCode" maxlength="12" value="" placeholder="예: BG7K2" autocapitalize="characters" autocomplete="off" /></div>' +
       '<button class="rm-cta" type="button" data-act="rmCreate">👥 모임방 만들기</button>' +
-      '<button class="rm-btn ghost mt-new-x" type="button" data-act="mtNewCancel">그만두기</button>' +
+      '<button class="rm-btn ghost mt-new-x" type="button" data-act="rmNewCancel">그만두기</button>' +
       "</div>"
     );
   }
@@ -1944,7 +1944,7 @@
       "</div>" +
       '<div class="mt-acts">' +
       '<button class="rm-btn mint" type="button" data-act="newplan"><span aria-hidden="true">✈️</span> 새 여행 짜기</button>' +
-      '<button class="rm-btn sky" type="button" data-act="mtNewOpen"><span aria-hidden="true">👥</span> 새 모임방</button>' +
+      '<button class="rm-btn sky" type="button" data-act="rmNewCard"><span aria-hidden="true">👥</span> 새 모임방</button>' +
       '<button class="rm-btn ghost" type="button" data-act="rmJoinNew"><span aria-hidden="true">🔑</span> 코드로 들어가기</button>' +
       "</div>" +
       '<p class="rm-note">' +
@@ -1958,7 +1958,7 @@
   /* 방 하나를 열었을 때 — 머리 · 시간표 · 대화 · 삭제 */
   function roomDetailHTML(R) {
     return (
-      '<button class="mt-back" type="button" data-act="mtList">‹ 내 여행 목록</button>' +
+      '<button class="mt-back" type="button" data-act="rmListBack">‹ 내 여행 목록</button>' +
       inviteBannerHTML() +
       headHTML(R) +
       jumpHTML() +
@@ -1967,7 +1967,7 @@
       '<div class="mt-danger">' +
       '<button class="mt-leave-btn' + (leaveArm && now() - leaveArm < 5000 ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
       '<span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "이 모임방 나가기") + "</button>" +
-      '<button class="mt-danger-btn" type="button" data-act="mtRoomDelAsk" data-code="' + esc(R.code) + '">' +
+      '<button class="mt-danger-btn" type="button" data-act="rmDelAsk" data-code="' + esc(R.code) + '">' +
       '<span aria-hidden="true">🗑️</span> 이 모임방 삭제</button>' +
       "<p>나가면 내 목록에서 빠지고, 삭제하면 일정·대화·체크리스트가 모두 사라져요.</p></div>" +
       tailHTML()
@@ -2719,8 +2719,8 @@
       '<p class="rm-conf-name">' + esc(name) + "</p>" +
       '<p class="rm-conf-warn">' + warn + "</p>" +
       '<div class="rm-conf-btns">' +
-      '<button class="rm-btn ghost" type="button" data-act="mtCfmCancel">그만두기</button>' +
-      '<button class="rm-btn danger" type="button" data-act="mtCfmGo">' + esc(go) + "</button>" +
+      '<button class="rm-btn ghost" type="button" data-act="rmCfmCancel">그만두기</button>' +
+      '<button class="rm-btn danger" type="button" data-act="rmCfmGo">' + esc(go) + "</button>" +
       "</div></div>";
     var ttl = $("#rmModalTitle");
     if (ttl) ttl.textContent = c.kind === "room" ? "모임방 삭제" : "여행 삭제";
@@ -3882,13 +3882,13 @@
       return;
     }
     /* ---------- 📋 내 여행 (개인 여행 + 단체 여행) ---------- */
-    if (act === "mtList") {
+    if (act === "rmListBack") {
       rmView = "list";
       render();
       window.scrollTo({ top: 0, behavior: "auto" });
       return;
     }
-    if (act === "mtNewOpen") {
+    if (act === "rmNewCard") {
       rmView = "new";
       render();
       var nn = $("#rmName");
@@ -3899,38 +3899,38 @@
       }
       return;
     }
-    if (act === "mtNewCancel") {
+    if (act === "rmNewCancel") {
       rmView = "list";
       render();
       return;
     }
-    if (act === "mtTripOpen") {
+    if (act === "rmSavedOpen") {
       var bld = bridge();
       var ti = Number(el.dataset.i);
       if (bld && bld.savedLoad) bld.savedLoad(ti);
       return;
     }
-    if (act === "mtTripDelAsk") {
+    if (act === "rmSavedDelAsk") {
       openConfirm({ kind: "trip", i: Number(el.dataset.i) });
       return;
     }
-    if (act === "mtRoomOpen") {
+    if (act === "rmRoomOpen") {
       var mcode = normCode(el.dataset.code);
       if (!mcode || !ROOMS[mcode]) return;
       rmView = "room";
       doJoin(mcode, myNick() || savedNick() || "나");
       return;
     }
-    if (act === "mtRoomDelAsk") {
+    if (act === "rmDelAsk") {
       openConfirm({ kind: "room", code: normCode(el.dataset.code) });
       return;
     }
-    if (act === "mtCfmCancel") {
+    if (act === "rmCfmCancel") {
       closeConfirm();
       render();
       return;
     }
-    if (act === "mtCfmGo") {
+    if (act === "rmCfmGo") {
       doConfirm();
       return;
     }
