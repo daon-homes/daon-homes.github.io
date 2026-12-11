@@ -6585,6 +6585,11 @@
       packs: pickPrefixed(S.packs, S.dest),
       // 확정 일정을 고친 게 있으면 기록에도 함께 저장 → 다시 불러와도 그대로
       sched: schedEdited() ? JSON.parse(JSON.stringify(S.schedEdit)) : null,
+      // v98 — 3~6단계에서 고른 숙소·코스·현지 이동·식사도 함께 (다시 불러와도 그대로)
+      stay: S.stay ? { nm: S.stay.nm || "", q: S.stay.q || "" } : null,
+      course: S.course ? { key: S.course.key, title: S.course.title, sig: "", days: S.course.days } : null,
+      local: S.local ? { key: S.local.key || "" } : null,
+      meals: S.meals ? JSON.parse(JSON.stringify(S.meals)) : null,
       confirmed: !!S.confirmed,
       confirmedAt: Number(S.confirmedAt) || 0,
       savedAt: Date.now(),
@@ -6608,6 +6613,10 @@
         JSON.stringify(old.bookings || {}) === JSON.stringify(rec.bookings) &&
         JSON.stringify(old.packs || {}) === JSON.stringify(rec.packs) &&
         JSON.stringify(old.sched || null) === JSON.stringify(rec.sched || null) &&
+        JSON.stringify(old.stay || null) === JSON.stringify(rec.stay || null) &&
+        JSON.stringify(old.course || null) === JSON.stringify(rec.course || null) &&
+        JSON.stringify(old.local || null) === JSON.stringify(rec.local || null) &&
+        JSON.stringify(old.meals || null) === JSON.stringify(rec.meals || null) &&
         !!old.confirmed === !!rec.confirmed;
       if (same) {
         if (S.savedId !== k) {
@@ -6991,6 +7000,11 @@
     S.confirmedAt = Number(r.confirmedAt) || 0;
     S.confirmSig = r.confirmed ? tripSigNow() : "";
     S.schedEdit = r.sched && Array.isArray(r.sched.days) ? Object.assign({}, r.sched, { sig: tripSigNow() }) : null;
+    /* 3~6단계에서 고른 숙소·코스·현지 이동·식사도 그대로 되살린다 */
+    S.stay = r.stay && typeof r.stay === "object" ? { nm: String(r.stay.nm || ""), q: String(r.stay.q || "") } : { nm: "", q: "" };
+    S.course = r.course && r.course.key && Array.isArray(r.course.days) ? { key: r.course.key, title: r.course.title || "", sig: courseSigText(), days: r.course.days } : null;
+    S.local = r.local && typeof r.local === "object" ? { key: String(r.local.key || "") } : { key: "" };
+    S.meals = r.meals && typeof r.meals === "object" && !Array.isArray(r.meals) ? r.meals : {};
     S.bookOpen = false;
     /* 불러온 여행은 확정 일정(6단계)부터 보여 준다 */
     S.wz = 6;
