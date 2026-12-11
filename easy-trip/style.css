@@ -1528,6 +1528,79 @@ body[data-tab="room"] .app-head {
   color: var(--muted);
 }
 
+/* ---------- ✅ 내 준비물만 보기 / 추천 준비물 더 보기 ---------- */
+
+.pack-filter-row {
+  display: flex;
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.pack-filter {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.pack-filter.is-on {
+  border-color: #7cc6ea;
+  background: #eaf7ff;
+  color: var(--sky-deep);
+}
+
+.pack-none {
+  margin: 4px 0 12px;
+  padding: 16px 6px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.pack-rest {
+  padding: 4px 10px 10px;
+}
+
+.pack-rest-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 4px;
+  background: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sky-deep);
+  text-align: left;
+}
+
+.pack-rest-toggle b {
+  font-weight: 900;
+  color: var(--muted);
+}
+
+.pack-rest-toggle .arw {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.pack-rest-toggle.is-open {
+  border-bottom: 1px dashed var(--line-2);
+  margin-bottom: 10px;
+}
+
 .empty {
   text-align: center;
   padding: 34px 18px 30px;
@@ -3194,6 +3267,162 @@ body[data-tab="room"] .app-head {
 .rm-x:active {
   background: #fdeeea;
   color: var(--coral);
+}
+
+/* ---------- 🧳 준비물 골라서 등록하기 ---------- */
+
+.rm-pick-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1.5px dashed #b9d8ea;
+  background: #f4fbff;
+  color: var(--sky-deep);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.rm-pick-toggle.is-on {
+  border-style: solid;
+  border-color: #8cc8e8;
+  background: #e7f6ff;
+}
+
+.rm-pick-toggle:active {
+  background: #dcefff;
+}
+
+.rm-pick {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f8fcff;
+  border: 1px solid #d7e9f6;
+}
+
+.rm-pick-hint {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.rm-pick-g {
+  margin: 10px 0 6px;
+  padding-left: 2px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.rm-pick-g:first-of-type {
+  margin-top: 0;
+}
+
+.rm-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.rm-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  text-align: left;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.rm-pick-item .box {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.7px solid #b3c9db;
+  background: #fff;
+  color: transparent;
+  font-size: 12px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.rm-pick-item .lbl {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.rm-pick-item .lbl small {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rm-pick-item.is-on {
+  border-color: #7cc6ea;
+  background: #eaf7ff;
+}
+
+.rm-pick-item.is-on .box {
+  background: linear-gradient(135deg, #2e9be8, #49b4f0);
+  border-color: transparent;
+  color: #fff;
+}
+
+.rm-pick-item.is-there {
+  border-color: #cfe8dc;
+  background: #f2fbf6;
+}
+
+.rm-pick-item.is-there .box {
+  background: linear-gradient(135deg, var(--mint), #43cbb1);
+  border-color: transparent;
+  color: #fff;
+}
+
+.rm-pick-foot {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rm-pick-foot .rm-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.rm-pick-foot .rm-btn b {
+  font-weight: 900;
+}
+
+.rm-pick-foot .rm-btn.ghost {
+  flex: 0 0 auto;
+  padding: 0 12px;
 }
 
 /* ---------- 단체 앨범 ---------- */

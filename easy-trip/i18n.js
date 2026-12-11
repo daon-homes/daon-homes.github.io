@@ -396,7 +396,47 @@
     ["{n}박 {m}일", "{n} nights, {m} days", "{n}泊{m}日", "{m}天{n}晚", "{m} ngày {n} đêm", "{m} días, {n} noches"],
     ["{a}단계 중 {b}단계 끝났어요", "{b} of {a} steps done", "{a}ステップ中{b}完了", "{a}步中完成{b}步", "{b}/{a} bước đã xong", "{b} de {a} pasos hechos"],
     ["{n}개를 챙겼어요", "{n} packed", "{n}個そろいました", "已带{n}件", "Đã xếp {n} món", "{n} listos"],
-    ["{n}일차", "Day {n}", "{n}日目", "第{n}天", "Ngày {n}", "Día {n}"]
+    ["{n}일차", "Day {n}", "{n}日目", "第{n}天", "Ngày {n}", "Día {n}"],
+
+    /* ---------- 모임방 · 🧳 준비물 골라서 등록하기 ---------- */
+    ["🧳 준비물 골라서 등록하기", "🧳 Pick packing items to add", "🧳 持ち物を選んで登録", "🧳 挑选行李并添加", "🧳 Chọn đồ cần mang để thêm", "🧳 Elegir cosas que añadir"],
+    ["필요한 것만 골라 등록하세요. 고른 것만 이 방 목록에 들어가요.", "Pick only what you need. Only what you choose goes on this room's list.", "必要なものだけ選んで登録してください。選んだものだけがこのルームのリストに入ります。", "只挑需要的。只有你选的会加入这个房间的清单。", "Chỉ chọn thứ bạn cần. Chỉ món bạn chọn mới vào danh sách phòng này.", "Elige solo lo que necesitas. Solo lo elegido entra en la lista de esta sala."],
+    ["선택한 항목 등록", "Add selected", "選んだ項目を登録", "添加所选", "Thêm mục đã chọn", "Añadir seleccionados"],
+    ["고른 것 지우기", "Clear selection", "選んだものを消す", "清除所选", "Bỏ chọn", "Quitar selección"],
+    ["등록됨", "Added", "登録済み", "已添加", "Đã thêm", "Añadido"],
+    ["아직 준비물이 없어요.", "No items yet.", "まだ持ち物がありません。", "还没有行李项。", "Chưa có món nào.", "Aún no hay nada."],
+    ["아래에서 골라서 등록해 보세요.", "Pick some below to add them.", "下から選んで登録してみてください。", "在下面挑几样添加吧。", "Hãy chọn ở dưới để thêm.", "Elige abajo para añadirlas."],
+    ["꼭 챙겨요", "Must pack", "必ず持つ", "必带", "Bắt buộc", "Imprescindible"],
+    ["있으면 좋아요", "Nice to have", "あると便利", "有更好", "Nên có", "Útil"],
+    ["함께 챙겨요", "For the group", "みんなで", "一起带", "Cả nhóm", "Para el grupo"],
+    ["여권", "Passport", "パスポート", "护照", "Hộ chiếu", "Pasaporte"],
+    ["환전 · 트래블카드", "Currency · travel card", "両替・トラベルカード", "换汇·旅行卡", "Đổi tiền · thẻ du lịch", "Cambio · tarjeta de viaje"],
+    ["유심 · eSIM", "SIM · eSIM", "SIM・eSIM", "SIM卡·eSIM", "SIM · eSIM", "SIM · eSIM"],
+    ["콘센트 어댑터", "Plug adapter", "コンセント変換プラグ", "电源转换插头", "Đầu chuyển phích cắm", "Adaptador de enchufe"],
+    ["상비약", "Basic medicine", "常備薬", "常备药", "Thuốc cơ bản", "Botiquín básico"],
+    ["해외여행자보험", "Travel insurance", "海外旅行保険", "海外旅行保险", "Bảo hiểm du lịch", "Seguro de viaje"],
+    ["휴대폰 충전기", "Phone charger", "スマホ充電器", "手机充电器", "Sạc điện thoại", "Cargador del móvil"],
+    ["보조배터리", "Power bank", "モバイルバッテリー", "充电宝", "Pin dự phòng", "Batería portátil"],
+    ["여권 사본 · 사진", "Passport copy · photo", "パスポートのコピー・写真", "护照复印件·照片", "Bản sao hộ chiếu · ảnh", "Copia del pasaporte · foto"],
+    ["입국 신고 · 비자 확인", "Arrival form · visa check", "入国申告・ビザ確認", "入境申报·签证确认", "Khai báo nhập cảnh · visa", "Declaración de entrada · visado"],
+    ["멀티 어댑터", "Multi adapter", "マルチ変換プラグ", "多功能转换插头", "Ổ cắm đa năng", "Adaptador múltiple"],
+    ["우산 · 모자", "Umbrella · hat", "傘・帽子", "雨伞·帽子", "Ô · mũ", "Paraguas · sombrero"],
+    ["세면도구", "Toiletries", "洗面用具", "洗漱用品", "Đồ vệ sinh", "Artículos de aseo"],
+    ["선크림 · 선글라스", "Sunscreen · sunglasses", "日焼け止め・サングラス", "防晒霜·墨镜", "Kem chống nắng · kính râm", "Protector solar · gafas"],
+    ["예약 확인증 모아 두기", "Collect booking confirmations", "予約確認書をまとめる", "集中保存预订确认单", "Gom xác nhận đặt chỗ", "Reunir las confirmaciones"],
+    ["공용 상비약 · 물티슈", "Shared medicine · wet wipes", "共用の常備薬・ウェットティッシュ", "公用常备药·湿巾", "Thuốc chung · khăn ướt", "Botiquín común · toallitas"],
+    ["신분증", "ID card", "身分証明書", "身份证", "Giấy tờ tùy thân", "Documento de identidad"],
+    ["지갑 · 카드", "Wallet · cards", "財布・カード", "钱包·卡", "Ví · thẻ", "Cartera · tarjetas"],
+    ["교통카드 · 주차비", "Transit card · parking", "交通カード・駐車料金", "交通卡·停车费", "Thẻ giao thông · phí đỗ xe", "Tarjeta de transporte · parking"],
+    ["기차 · 버스 표", "Train · bus ticket", "電車・バスのチケット", "火车·汽车票", "Vé tàu · xe", "Billete de tren · bus"],
+    ["간식 · 물", "Snacks · water", "おやつ・水", "零食·水", "Đồ ăn vặt · nước", "Snacks · agua"],
+
+    /* ---------- 준비물 · 골라 보기 ---------- */
+    ["전체 보기", "Show all", "すべて表示", "查看全部", "Xem tất cả", "Ver todo"],
+    ["✅ 내 준비물만", "✅ Only mine", "✅ 自分の分だけ", "✅ 只看我的", "✅ Chỉ của tôi", "✅ Solo lo mío"],
+    ["추천 준비물 더 보기", "More suggested items", "おすすめの持ち物をもっと見る", "查看更多推荐物品", "Xem thêm đồ gợi ý", "Más cosas sugeridas"],
+    ["아직 챙긴 게 없어요. 아래에서 골라 추가해 보세요.", "Nothing packed yet. Pick some below.", "まだ何も用意していません。下から選んで追加してみてください。", "还没有准备任何东西。在下面挑几样添加吧。", "Chưa chuẩn bị gì. Hãy chọn ở dưới để thêm.", "Aún no has preparado nada. Elige abajo para añadir."],
+    ["모임방에서 정한 것", "Set in the group room", "グループで決めたもの", "群聊房里定的", "Do phòng nhóm đặt", "Fijado en la sala"]
   ];
 
   /* ---------- 사전 만들기 ---------- */

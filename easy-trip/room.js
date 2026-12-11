@@ -2,7 +2,8 @@
    BK TRAVEL · 👥 모임방 (room.js)
    --------------------------------------------------------------------------
    한 방에서 같이 쓰는 것
-     ① ⏰ 시간 계획표   ② ✅ 같이 체크   ③ 📸 단체 앨범   ④ 💬 단체 대화방
+     ① 💬 단체 대화방   ② ⏰ 시간 계획표   ③ 📸 단체 앨범   ④ ✅ 같이 체크
+     (✅ 같이 체크는 맨 끝 — 필요한 준비물만 골라서 등록한다)
    저장 방식
      · 기본: 이 폰에만 저장 (localStorage + 사진은 IndexedDB)  → '내 폰 미리보기 모드'
      · 공용 저장소(Supabase)를 연결하면: 모든 폰에서 4초마다 새로 고쳐 함께 봄 → '실시간 공유 중'
@@ -859,12 +860,6 @@
     return Math.max(1, Math.min(10, n + 1));
   }
 
-  function seedChecks() {
-    return ["숙소 예약 확인", "렌터카 바우처 인쇄", "환전 (현금 조금)", "상비약 챙기기"].map(function (t) {
-      return { id: uid("k"), text: t, done: false, by: "", at: 0, updated: now(), mine: false };
-    });
-  }
-
   function newRoom(code, name, nick) {
     var cid = clientId();
     var R = {
@@ -873,7 +868,8 @@
       hostId: cid,
       days: defaultDays(),
       timetable: {},
-      checks: seedChecks(),
+      // 새 방의 '같이 체크'는 비어 있는 채로 시작한다 (필요한 것만 골라서 등록)
+      checks: [],
       chat: [],
       photos: [],
       members: {},
@@ -1369,8 +1365,8 @@
       '<div class="rm-jump">' +
       '<button type="button" data-act="rmJump" data-val="ch">💬 대화</button>' +
       '<button type="button" data-act="rmJump" data-val="tt">⏰ 시간표</button>' +
-      '<button type="button" data-act="rmJump" data-val="ck">✓ 체크</button>' +
       '<button type="button" data-act="rmJump" data-val="ph">📸 사진</button>' +
+      '<button type="button" data-act="rmJump" data-val="ck">✓ 체크</button>' +
       "</div>"
     );
   }
@@ -1457,6 +1453,101 @@
     );
   }
 
+  /* ---- 🧳 준비물 골라서 등록하기 ----
+     방에서 필요한 것만 체크해서 '같이 체크'에 넣는다.
+     여행지(국내/해외)에 맞는 추천 목록을 보여 주고, 이미 넣은 것은 '등록됨'으로 표시. */
+  var pickSel = {}; /* 지금 골라 둔 것 (id) — 화면을 다시 그려도 그대로 */
+
+  var PICK_OVER = [
+    { g: "꼭 챙겨요", id: "passport", t: "여권" },
+    { g: "꼭 챙겨요", id: "money", t: "환전 · 트래블카드" },
+    { g: "꼭 챙겨요", id: "sim", t: "유심 · eSIM" },
+    { g: "꼭 챙겨요", id: "plug", t: "콘센트 어댑터" },
+    { g: "꼭 챙겨요", id: "med", t: "상비약" },
+    { g: "꼭 챙겨요", id: "ins", t: "해외여행자보험" },
+    { g: "꼭 챙겨요", id: "charger", t: "휴대폰 충전기" },
+    { g: "꼭 챙겨요", id: "batt", t: "보조배터리" },
+    { g: "있으면 좋아요", id: "passcopy", t: "여권 사본 · 사진" },
+    { g: "있으면 좋아요", id: "entry", t: "입국 신고 · 비자 확인" },
+    { g: "있으면 좋아요", id: "adaptor", t: "멀티 어댑터" },
+    { g: "있으면 좋아요", id: "umbrella", t: "우산 · 모자" },
+    { g: "있으면 좋아요", id: "wash", t: "세면도구" },
+    { g: "있으면 좋아요", id: "sun", t: "선크림 · 선글라스" },
+    { g: "함께 챙겨요", id: "doc", t: "예약 확인증 모아 두기" },
+    { g: "함께 챙겨요", id: "groupmed", t: "공용 상비약 · 물티슈" },
+  ];
+
+  var PICK_DOM = [
+    { g: "꼭 챙겨요", id: "id", t: "신분증" },
+    { g: "꼭 챙겨요", id: "wallet", t: "지갑 · 카드" },
+    { g: "꼭 챙겨요", id: "transit", t: "교통카드 · 주차비" },
+    { g: "꼭 챙겨요", id: "med", t: "상비약" },
+    { g: "꼭 챙겨요", id: "charger", t: "휴대폰 충전기" },
+    { g: "꼭 챙겨요", id: "batt", t: "보조배터리" },
+    { g: "있으면 좋아요", id: "ticket", t: "기차 · 버스 표" },
+    { g: "있으면 좋아요", id: "umbrella", t: "우산 · 모자" },
+    { g: "있으면 좋아요", id: "wash", t: "세면도구" },
+    { g: "있으면 좋아요", id: "snack", t: "간식 · 물" },
+    { g: "함께 챙겨요", id: "doc", t: "예약 확인증 모아 두기" },
+    { g: "함께 챙겨요", id: "groupmed", t: "공용 상비약 · 물티슈" },
+  ];
+
+  function pickRows(R) {
+    var t = roomTrip(R);
+    return t && t.region === "domestic" ? PICK_DOM : PICK_OVER;
+  }
+
+  function pickKey(id) {
+    return "pk:" + id;
+  }
+
+  function pickInRoom(R, id) {
+    var k = pickKey(id);
+    return (R.checks || []).some(function (x) {
+      return x && !x.deleted && x.pk === k;
+    });
+  }
+
+  function pickHTML(R) {
+    var rows = pickRows(R);
+    var groups = [];
+    rows.forEach(function (o) {
+      if (groups.indexOf(o.g) < 0) groups.push(o.g);
+    });
+    var body = groups
+      .map(function (g) {
+        var cells = rows
+          .filter(function (o) {
+            return o.g === g;
+          })
+          .map(function (o) {
+            var there = pickInRoom(R, o.id);
+            var on = there || !!pickSel[o.id];
+            return (
+              '<button class="rm-pick-item' + (on ? " is-on" : "") + (there ? " is-there" : "") +
+              '" type="button" data-act="rmPickSel" data-id="' + esc(o.id) + '" aria-pressed="' + !!on + '">' +
+              '<span class="box">✓</span><span class="lbl">' + esc(o.t) +
+              (there ? '<small>등록됨</small>' : "") + "</span></button>"
+            );
+          })
+          .join("");
+        return '<p class="rm-pick-g">' + esc(g) + '</p><div class="rm-pick-grid">' + cells + "</div>";
+      })
+      .join("");
+    var n = Object.keys(pickSel).filter(function (k) {
+      return pickSel[k] && !pickInRoom(R, k);
+    }).length;
+    return (
+      '<div class="rm-pick">' +
+      '<p class="rm-pick-hint">필요한 것만 골라 등록하세요. 고른 것만 이 방 목록에 들어가요.</p>' +
+      body +
+      '<div class="rm-pick-foot">' +
+      '<button class="rm-btn sky" type="button" data-act="rmPickAdd">선택한 항목 등록 <b>' + n + "</b></button>" +
+      '<button class="rm-btn ghost" type="button" data-act="rmPickClear">고른 것 지우기</button>' +
+      "</div></div>"
+    );
+  }
+
   function ckHTML(R) {
     var list = (R.checks || []).filter(function (x) {
       return !x.deleted;
@@ -1481,13 +1572,16 @@
       .join("");
     return (
       '<div class="card" id="rmSecCk">' +
-      '<div class="block-head"><span class="step-no">3</span><div><h2>✅ 같이 체크</h2>' +
+      '<div class="block-head"><span class="step-no">4</span><div><h2>✅ 같이 체크</h2>' +
       "<p>체크하면 누가 했는지 남아요</p></div></div>" +
       '<div class="rm-prog"><div class="rm-prog-top"><b>' + done + " / " + list.length + " 했어요</b><span>" + pct + "%</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-      (list.length ? '<ul class="rm-checks">' + rows + "</ul>" : '<p class="rm-empty">할 일을 적어 넣어 보세요.</p>') +
+      (list.length ? '<ul class="rm-checks">' + rows + "</ul>" : '<p class="rm-empty">아직 준비물이 없어요.<br>아래에서 골라서 등록해 보세요.</p>') +
       '<div class="custom-row"><input id="rmCkIn" maxlength="40" placeholder="예: 렌터카 바우처 인쇄" />' +
       '<button class="btn-ghost" type="button" data-act="rmCkAdd">추가</button></div>' +
+      '<button class="rm-pick-toggle' + (UI.pick ? " is-on" : "") + '" type="button" data-act="rmPickToggle" aria-expanded="' + (UI.pick ? "true" : "false") + '">' +
+      "🧳 준비물 골라서 등록하기</button>" +
+      (UI.pick ? pickHTML(R) : "") +
       "</div>"
     );
   }
@@ -1511,7 +1605,7 @@
       .join("");
     return (
       '<div class="card" id="rmSecPh">' +
-      '<div class="block-head"><span class="step-no">4</span><div><h2>📸 단체 앨범</h2>' +
+      '<div class="block-head"><span class="step-no">3</span><div><h2>📸 단체 앨범</h2>' +
       "<p>사진만 고르면 시간·장소가 저절로 남아요</p></div></div>" +
       '<input class="rm-in rm-memo-in" id="rmPhMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
       '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
@@ -1782,7 +1876,7 @@
     }
     syncTripToApp();
     box.innerHTML =
-      headHTML(R) + tripBarHTML(R) + inviteBannerHTML() + jumpHTML() + chHTML(R) + ttHTML(R) + ckHTML(R) + phHTML(R) + tailHTML();
+      headHTML(R) + tripBarHTML(R) + inviteBannerHTML() + jumpHTML() + chHTML(R) + ttHTML(R) + phHTML(R) + ckHTML(R) + tailHTML();
 
     var n = $("#rmChatIn");
     if (n) {
@@ -2081,6 +2175,40 @@
     c.updated = now();
     persist();
     render();
+  }
+
+  /* 골라 둔 준비물을 '같이 체크'에 등록한다 */
+  function addPicked() {
+    var R = room();
+    if (!R) return;
+    var rows = pickRows(R);
+    var ids = Object.keys(pickSel).filter(function (k) {
+      return pickSel[k];
+    });
+    if (!ids.length) {
+      toast("먼저 등록할 준비물을 골라 주세요");
+      return;
+    }
+    R.checks = R.checks || [];
+    var t = now();
+    var added = 0;
+    ids.forEach(function (id) {
+      var o = rows.filter(function (x) {
+        return x.id === id;
+      })[0];
+      if (!o || pickInRoom(R, id)) return;
+      R.checks.push({ id: uid("k"), text: o.t, done: false, by: "", at: 0, updated: t, pk: pickKey(id) });
+      added++;
+    });
+    pickSel = {};
+    if (!added) {
+      render();
+      toast("이미 다 들어 있어요 👍");
+      return;
+    }
+    persist();
+    render();
+    toast(added + "개를 같이 체크에 넣었어요 ✅");
   }
 
   function delCheck(id) {
@@ -3252,6 +3380,29 @@
     }
     if (act === "rmCkDel") {
       delCheck(el.dataset.id);
+      return;
+    }
+    if (act === "rmPickToggle") {
+      UI.pick = !UI.pick;
+      render();
+      var pk = $("#rmSecCk");
+      if (pk && UI.pick) scrollTo(pk);
+      return;
+    }
+    if (act === "rmPickSel") {
+      var pid = el.dataset.id || "";
+      if (!R || !pid || pickInRoom(R, pid)) return;
+      pickSel[pid] = !pickSel[pid];
+      render();
+      return;
+    }
+    if (act === "rmPickAdd") {
+      addPicked();
+      return;
+    }
+    if (act === "rmPickClear") {
+      pickSel = {};
+      render();
       return;
     }
     if (act === "rmSend") {

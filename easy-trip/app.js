@@ -1867,6 +1867,7 @@
     let ch = false;
     roomChecks().forEach(function (c) {
       if (!c || !c.pk) return;
+      if (c.pk.indexOf("pk:") === 0) return; // 방에서 골라 등록한 것은 이 폰 목록 키가 아니에요
       const at = Number(c.updated) || 0;
       if (at > (Number(S.packAt[c.pk]) || 0)) {
         S.packs[c.pk] = !!c.done;
@@ -1877,18 +1878,8 @@
     if (ch) save();
     return ch;
   }
-  // 이 폰 목록을 모임방 '같이 체크'에 넣는다 (없는 것만 추가)
-  //  ※ 모임방에 이미 체크 항목이 있으면 기본 준비물을 밀어 넣지 않는다(방 목록을 부풀리지 않기).
-  function pushPackToRoom(items) {
-    if (!linkedRoomCode() || !window.BKROOM || !window.BKROOM.packSeed) return;
-    if (roomChecks().length) return;
-    window.BKROOM.packSeed(
-      items.map(function (it) {
-        const key = packKeyOf(it);
-        return { pk: key, text: it.t, done: !!S.packs[key], at: Number(S.packAt[key]) || 0 };
-      })
-    );
-  }
+  // 모임방 '같이 체크'에는 자동으로 넣지 않는다 — 방에서 '🧳 준비물 골라서 등록하기'로
+  // 필요한 것만 골라 넣는다 (목록이 30개씩 부풀지 않게).
   function setPackDone(it, on) {
     if (!it) return;
     if (it.rm) {
@@ -1980,11 +1971,18 @@
     });
     if (!linkedRoomCode()) return items;
     const have = {};
+    const seen = {};
+    const norm = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
     items.forEach(function (it) {
       have[packKeyOf(it)] = 1;
+      seen[norm(it.t)] = 1;
     });
+    // 모임방에서 골라 등록한 것도 내 목록에 보여 준다 (같은 이름이 이미 있으면 한 번만)
     roomChecks().forEach(function (c) {
-      if (!c || c.pk || !c.text) return; // 내 목록과 연결된 것은 이미 들어 있어요
+      if (!c || !c.text) return;
+      if (c.pk && have[c.pk]) return; // 내 목록과 연결된 것은 이미 들어 있어요
+      if (seen[norm(c.text)]) return;
+      seen[norm(c.text)] = 1;
       items.push({ g: "모임방에서 정한 것", id: "rm:" + c.id, cid: c.id, rm: true, t: c.text, s: "", done: !!c.done });
     });
     return items;
@@ -2606,13 +2604,12 @@
     pullPackFromRoom(); // 모임방에서 체크한 것부터 받아 온다
     maybeRemember(); // 예약이 다 끝난 여행이면 준비물 체크까지 기록에 맞춰 둔다
     const items = packView(t);
-    const mine = items.filter((it) => !it.rm);
-    pushPackToRoom(mine); // 이 폰 목록은 모임방 '같이 체크'에도 들어간다
     const doneN = items.filter((it) => it.done).length;
-    const groups = {};
-    items.forEach((it) => {
-      (groups[it.g] = groups[it.g] || []).push(it);
-    });
+    // ✅ 내 준비물만 보기 — 이미 챙긴 것·내가 넣은 것·모임에서 정한 것만 남긴다
+    const onlyMine = !!S.packOnly;
+    const keyOf = (it) => !!it.done || !!it.custom || !!it.rm;
+    const shown = onlyMine ? items.filter(keyOf) : items;
+    const rest = onlyMine ? items.filter((it) => !keyOf(it)) : [];
     let html =
       summaryHTML(t) +
       guideBarHTML() +
@@ -2622,30 +2619,26 @@
       '<div class="bar"><i style="width:' + Math.round((doneN / Math.max(items.length, 1)) * 100) + '%"></i></div>' +
       '<p class="progress-sub">' + (doneN === items.length ? esc(TL("다 챙겼어요! 즐거운 여행 되세요 🎉")) : esc(TL("체크한 것만 다시 보면 돼요"))) + "</p>" +
       (linkedRoomCode() ? '<p class="pack-link">' + esc(TL("👥 모임방 같이 체크와 함께 쓰고 있어요")) + "</p>" : "") +
+      '<div class="pack-filter-row">' +
+      '<button class="pack-filter' + (!onlyMine ? " is-on" : "") + '" type="button" data-act="packfilter" data-val="all" aria-pressed="' + !onlyMine + '">' + esc(TL("전체 보기")) + "</button>" +
+      '<button class="pack-filter' + (onlyMine ? " is-on" : "") + '" type="button" data-act="packfilter" data-val="mine" aria-pressed="' + onlyMine + '">' + esc(TL("✅ 내 준비물만")) + "</button>" +
+      "</div>" +
       "</div>";
 
-    Object.keys(groups).forEach((g) => {
+    if (onlyMine && !shown.length) {
+      html += '<p class="pack-none">' + esc(TL("아직 챙긴 게 없어요. 아래에서 골라 추가해 보세요.")) + "</p>";
+    }
+    html += packGroupsHTML(shown);
+
+    if (onlyMine && rest.length) {
       html +=
-        '<div class="pack-group"><h3>' + esc(g) + "</h3><div class=\"pack-list\">" +
-        groups[g]
-          .map((it) => {
-            const on = !!it.done;
-            return (
-              '<div class="pack-item' + (on ? " is-done" : "") + '">' +
-              '<button class="pack-tap" type="button" data-act="pack" data-id="' + esc(it.id) +
-              '" aria-pressed="' + on + '" style="display:flex;align-items:center;gap:11px;flex:1 1 auto;min-width:0;text-align:left;padding:0;background:none">' +
-              '<span class="box">✓</span><span class="lbl">' + esc(it.t) +
-              (it.s ? "<small>" + esc(it.s) + "</small>" : "") + "</span></button>" +
-              (it.rm ? '<span class="pack-rm" aria-hidden="true">👥</span>' : "") +
-              (it.custom
-                ? '<button class="del" type="button" data-act="packdel" data-idx="' + it.idx + '" aria-label="삭제">✕</button>'
-                : "") +
-              "</div>"
-            );
-          })
-          .join("") +
-        "</div></div>";
-    });
+        '<div class="card pack-rest">' +
+        '<button class="pack-rest-toggle' + (S.packOpenRest ? " is-open" : "") + '" type="button" data-act="packfolder" aria-expanded="' + !!S.packOpenRest + '">' +
+        esc(TL("추천 준비물 더 보기")) + ' <b>' + rest.length + "</b>" +
+        '<span class="arw" aria-hidden="true">' + (S.packOpenRest ? "▲" : "▼") + "</span></button>" +
+        (S.packOpenRest ? packGroupsHTML(rest) : "") +
+        "</div>";
+    }
 
     html +=
       '<div class="card"><div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">직접 추가하기</h2>' +
@@ -2655,6 +2648,44 @@
       '<p class="fine" style="text-align:center"><button type="button" data-act="packreset" style="color:#5a6e84;text-decoration:underline;font-size:11.5px;padding:8px">체크 모두 지우기</button></p>';
 
     box.innerHTML = html;
+  }
+
+  // 준비물 목록을 그룹별로 그린다
+  function packGroupsHTML(list) {
+    const groups = {};
+    const order = [];
+    (list || []).forEach((it) => {
+      if (!groups[it.g]) {
+        groups[it.g] = [];
+        order.push(it.g);
+      }
+      groups[it.g].push(it);
+    });
+    return order
+      .map((g) => {
+        return (
+          '<div class="pack-group"><h3>' + esc(g) + "</h3><div class=\"pack-list\">" +
+          groups[g]
+            .map((it) => {
+              const on = !!it.done;
+              return (
+                '<div class="pack-item' + (on ? " is-done" : "") + '">' +
+                '<button class="pack-tap" type="button" data-act="pack" data-id="' + esc(it.id) +
+                '" aria-pressed="' + on + '" style="display:flex;align-items:center;gap:11px;flex:1 1 auto;min-width:0;text-align:left;padding:0;background:none">' +
+                '<span class="box">✓</span><span class="lbl">' + esc(it.t) +
+                (it.s ? "<small>" + esc(it.s) + "</small>" : "") + "</span></button>" +
+                (it.rm ? '<span class="pack-rm" aria-hidden="true">👥</span>' : "") +
+                (it.custom
+                  ? '<button class="del" type="button" data-act="packdel" data-idx="' + it.idx + '" aria-label="삭제">✕</button>'
+                  : "") +
+                "</div>"
+              );
+            })
+            .join("") +
+          "</div></div>"
+        );
+      })
+      .join("");
   }
 
   /* -------------------------------------------- 이동·길안내·예약 버튼 */
@@ -5746,8 +5777,23 @@
       toast("준비물에 넣었어요 ✅");
       return;
     }
+    if (act === "packfilter") {
+      S.packOnly = el.dataset.val === "mine";
+      save();
+      const sy = window.scrollY;
+      renderPack();
+      window.scrollTo(0, sy);
+      return;
+    }
+    if (act === "packfolder") {
+      S.packOpenRest = !S.packOpenRest;
+      save();
+      const sy2 = window.scrollY;
+      renderPack();
+      window.scrollTo(0, sy2);
+      return;
+    }
     if (act === "packreset") {
-      const t0 = trip();
       Object.keys(S.packs).forEach((k) => {
         if (k.indexOf(S.dest + "::") === 0) {
           S.packs[k] = false;
@@ -5755,7 +5801,6 @@
         }
       });
       save();
-      if (linkedRoomCode()) pushPackToRoom(packItems(t0));
       renderPack();
       renderGo();
       toast("체크를 모두 지웠어요");
