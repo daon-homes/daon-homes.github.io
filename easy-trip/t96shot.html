@@ -23,10 +23,15 @@
   function place() {
     try { fr.contentWindow.scrollTo(0, y); } catch (e) {}
   }
+  var py = Number(q.get("py") || 0);
+  function placeParent() {
+    try { window.scrollTo(0, py); } catch (e) {}
+  }
   fr.addEventListener("load", function () {
     place();
-    setTimeout(place, 200);
-    setTimeout(place, 600);
+    placeParent();
+    setTimeout(function () { place(); placeParent(); }, 200);
+    setTimeout(function () { place(); placeParent(); }, 600);
   });
 })();
 </script>
