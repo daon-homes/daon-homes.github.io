@@ -142,7 +142,6 @@
     /* ---------- 공통 ---------- */
     ["바꾸기", "Change", "変更", "更改", "Đổi", "Cambiar"],
     ["일정 수정", "Edit plan", "予定を修正", "修改行程", "Sửa lịch trình", "Editar plan"],
-    ["삭제", "Delete", "削除", "删除", "Xóa", "Eliminar"],
     ["여행 일정을 삭제할까요?", "Delete this trip?", "旅行の予定を削除しますか？", "要删除这个行程吗？", "Xóa lịch trình này?", "¿Eliminar este viaje?"],
     ["지금 여행과 예약·준비물 체크, 📋 내 여행에 저장된 기록까지 지워지고 처음 화면으로 돌아가요. 모임방 대화·사진과 여권 정보는 그대로예요.", "This deletes this trip, the booking and packing checks and its record in My trips, and goes back to the start. Group chat, photos and passport info stay.", "今の旅行と予約・持ち物チェック、「マイ旅行」の記録まで消えて最初の画面に戻ります。グループの会話・写真とパスポート情報は残ります。", "现在的旅行和预订、行李勾选，以及“我的旅行”里的记录都会被删除，回到首页。群聊、照片和护照信息保留。", "Xóa chuyến này, dấu đặt chỗ/đồ mang và cả ghi chú trong Chuyến của tôi, rồi về màn hình đầu. Chat, ảnh nhóm và hộ chiếu vẫn giữ.", "Se borra este viaje, las marcas de reservas y equipaje y su registro en Mis viajes, y vuelve al inicio. El chat, las fotos y el pasaporte se mantienen."],
     ["삭제하기", "Delete", "削除する", "删除", "Xóa", "Eliminar"],
