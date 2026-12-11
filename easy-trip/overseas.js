@@ -2435,7 +2435,7 @@
 
   function pinLabel(pt) {
     var t = String(pt.title || "").replace(/\s+/g, " " ).trim();
-    if (t.length > 10) t = t.slice(0, 10) + "…";
+    if (t.length > 8) t = t.slice(0, 8) + "…";
     return pt.time + (t ? " " + t : "");
   }
   function drawMapPins(fit) {
@@ -2474,7 +2474,7 @@
       L.polyline(line, { color: "#2e9be8", weight: 3, opacity: 0.7, lineJoin: "round" }).addTo(MAPS.layer);
     }
     if (fit && line.length) {
-      try { MAPS.map.fitBounds(line, { padding: [28, 28], maxZoom: 15 }); } catch (e) {}
+      try { MAPS.map.fitBounds(line, { padding: [42, 42], maxZoom: 15 }); } catch (e) {}
     }
   }
   function drawMap() {
