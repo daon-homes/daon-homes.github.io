@@ -226,11 +226,16 @@ body.bko-lock { overflow: hidden; }
 .bko-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 10px; }
 .bko-sheet-head b { font-size: 16px; color: var(--ink); }
 .bko-sheet-dark .bko-sheet-head b { color: #fff; }
+.bko-xcalc { margin-top: 8px; border: 1px dashed #d5e8f7; border-radius: 10px; padding: 4px 8px 8px; background: #f8fcff; }
+.bko-xcalc > summary { list-style: none; cursor: pointer; font-size: 11px; font-weight: 700; color: var(--sky-deep); padding: 6px 0; }
+.bko-xcalc > summary::-webkit-details-marker { display: none; }
+.bko-xcalc .bko-mini { margin-top: 6px; }
+
 .bko-x { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
 
 /* 따라가기 */
 .bko-ghead { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: -14px; background: #fff; padding: 4px 0 8px; z-index: 2; }
-.bko-gcount { font-size: 13px; color: var(--ink); }
+.bko-gcount { font-size: 17px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
 .bko-tts { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 11px; font-size: 11.5px; color: var(--ink-2); font-weight: 700; }
 .bko-tts.is-on { background: var(--mint-soft); border-color: #bfe9df; color: #17685a; }
 .bko-gbar { height: 8px; border-radius: 99px; background: #eaf3fb; overflow: hidden; }
@@ -258,7 +263,12 @@ body.bko-lock { overflow: hidden; }
 
 /* 큰 글씨 카드 */
 .bko-big { position: relative; min-height: 72vh; display: flex; flex-direction: column; justify-content: center; padding: 40px 6px; text-align: center; }
-.bko-big .bko-x { position: absolute; top: 0; right: 0; background: transparent; border-color: rgba(255, 255, 255, 0.4); color: #fff; }
+.bko-big .bko-xcalc { margin-top: 8px; border: 1px dashed #d5e8f7; border-radius: 10px; padding: 4px 8px 8px; background: #f8fcff; }
+.bko-xcalc > summary { list-style: none; cursor: pointer; font-size: 11px; font-weight: 700; color: var(--sky-deep); padding: 6px 0; }
+.bko-xcalc > summary::-webkit-details-marker { display: none; }
+.bko-xcalc .bko-mini { margin-top: 6px; }
+
+.bko-x { position: absolute; top: 0; right: 0; background: transparent; border-color: rgba(255, 255, 255, 0.4); color: #fff; }
 .bko-big-ko { font-size: 16px; color: #9fc0da; font-weight: 700; text-align: center; }
 .bko-big-lo { font-size: 34px; line-height: 1.4; font-weight: 900; color: #fff; margin: 12px auto 0; word-break: break-word; text-align: center; max-width: 340px; }
 .bko-big-speak { display: block; margin: 24px auto 0; border-radius: 999px; padding: 14px 22px; font-size: 16px; font-weight: 800; background: #fff; color: #0d1b2a; }

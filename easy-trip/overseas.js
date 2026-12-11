@@ -1412,7 +1412,9 @@
     var cc = c.arr.cc;
     var links = companyLinks(cc, c.arr.city).filter(function (x) { return x.link; });
     var id = "t" + Date.now().toString(36);
-    var suggested = seg === "arrival" ? c.arrHm : seg === "depart" ? hhmm(toMin(r.p.retTime) - 180) : "";
+    var suggested = seg === "arrival" ? c.arrHm
+      : seg === "depart" ? hhmm(toMin(r.p.retTime) - 180 - num(r.p.transferMin))
+      : "";
     return '<div class="bko-form-in">' +
       '<p class="bko-lbl">어디에 예약할까요?</p>' +
       '<div class="bko-links">' + links.map(function (x) { return '<a class="bko-mini" href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">' + esc(x.n) + " 열기</a>"; }).join("") + "</div>" +
@@ -1540,8 +1542,16 @@
         '<label class="bko-field"><span>구분</span><select data-xf="cat">' + CATS.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("") + "</select></label>" +
         '<label class="bko-field"><span>날짜</span><input type="date" data-xf="date" value="' + esc(todayStr()) + '"></label>' +
       "</div>" +
+      '<details class="bko-xcalc"><summary>🏨 숙박비는 1박 가격으로 계산하기</summary>' +
+        '<div class="bko-3col">' +
+          '<label class="bko-field"><span>1박 가격</span><input type="number" min="0" step="0.01" data-xc="per"></label>' +
+          '<label class="bko-field"><span>객실 수</span><input type="number" min="1" step="1" data-xc="rooms" value="1"></label>' +
+          '<label class="bko-field"><span>숙박일</span><input type="number" min="1" step="1" data-xc="nights" value="3"></label>' +
+        "</div>" +
+        '<button type="button" class="bko-mini" data-bko="xcalc">계산해서 금액에 넣기</button>' +
+      "</details>" +
       '<div class="bko-2col">' +
-        '<label class="bko-field"><span>현지 금액</span><input type="number" min="0" step="0.01" data-xf="amt" placeholder="예: 350000"></label>' +
+        '<label class="bko-field"><span>현지 금액</span><input type="number" min="0" step="0.01" data-xf="amt" id="bkoXAmt" placeholder="예: 350000"></label>' +
         '<label class="bko-field"><span>통화</span><select data-xf="cur">' + Object.keys(FX_FALLBACK).map(function (c) { return '<option' + (c === cur ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>" +
       "</div>" +
       '<label class="bko-field"><span>원화 환산 (비우면 환율로 계산)</span><input type="number" min="0" step="1" data-xf="krw" placeholder="직접 적어도 돼요"></label>' +
@@ -1689,7 +1699,7 @@
           "<dt>무엇을 준비하나요?</dt><dd>" + esc(st.prep) + "</dd>" +
           "<dt>무엇을 보여주나요?</dt><dd>" + esc(st.show) + "</dd>" +
         "</dl>" +
-        '<p class="bko-gtip">' + esc(st.tip) + "</p>" + extra +
+        (i === 11 && pickupFor(r, "in") ? "" : '<p class="bko-gtip">' + esc(st.tip) + "</p>") + extra +
         (num(r.p.children) + num(r.p.infants) > 0 ? '<p class="bko-gtip kid">👨‍👩‍👧 어린이와 함께라면 보호자와 한 번 더 확인하고 움직여요.</p>' : "") +
       "</div>" +
       '<div class="bko-gbtns">' +
@@ -2276,6 +2286,18 @@
       ox.at = Date.now();
       r.expenses.push(ox);
       r.savedAt = Date.now(); saveNow(); refresh(true);
+      return;
+    }
+    if (a === "xcalc") {
+      var box3 = el.closest(".bko-form");
+      if (!box3) return;
+      var per = num((box3.querySelector('[data-xc="per"]') || {}).value);
+      var rooms = num((box3.querySelector('[data-xc="rooms"]') || {}).value, 1);
+      var nights = num((box3.querySelector('[data-xc="nights"]') || {}).value, 1);
+      var amtIn = box3.querySelector("#bkoXAmt");
+      if (!per || !amtIn) { toastOv("1박 가격을 먼저 적어 주세요"); return; }
+      amtIn.value = String(Math.round(per * Math.max(1, rooms) * Math.max(1, nights)));
+      toastOv("1박 " + per + " × " + rooms + "실 × " + nights + "일 = " + amtIn.value);
       return;
     }
     if (a === "xdel") {
