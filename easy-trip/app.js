@@ -5813,13 +5813,22 @@
   function mvKmText(km) {
     return km >= 1 ? (Math.round(km * 10) / 10).toFixed(1) + "km" : Math.round(km * 1000) + "m";
   }
+  /* 걸리는 시간 — 6개 언어로도 단위가 맞게 ("4분" · "4 min" · "4分") */
+  function mvDurText(mins) {
+    const m = Math.max(1, Math.round(mins));
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    if (!h) return TL("{n}분", { n: m });
+    if (!r) return TL("{h}시간", { h: h });
+    return TL("{h}시간 {m}분", { h: h, m: r });
+  }
   /* `🚶 도보 약 15분 · 1.1km` / `🚗 약 18분 · 7.4km` */
   function mvPillHTML(aName, bName) {
     const m = mvBetween(aName, bName);
     if (!m) return "";
     return (
       '<span class="mv-pill" title="지도에서 잰 어림값이에요"><span aria-hidden="true">' + m.ic + "</span> " +
-      esc(TL(m.walk ? "도보 약 {t}" : "약 {t}", { t: fmtDur(m.mins) })) + " · " + esc(mvKmText(m.km)) +
+      esc(TL(m.walk ? "도보 약 {t}" : "약 {t}", { t: mvDurText(m.mins) })) + " · " + esc(mvKmText(m.km)) +
       "</span>"
     );
   }
@@ -7202,7 +7211,7 @@
       (cfAdd
         ? cfsAddFormHTML(list)
         : '<button class="cfs-add" type="button" data-act="cfAddOpen">＋ ' + esc(TL("일정 추가")) + "</button>") +
-      '<p class="cfs-hint">' + esc(TL("✏️로 고치고 ×로 지울 수 있어요 · ↑↓로 순서를 바꿔요")) + "</p>" +
+      '<p class="cfs-hint">' + esc(TL("✏️로 고치고 ×로 지울 수 있어요")) + "</p>" +
       '<button class="cfs-share" type="button" data-act="cfShare">📋 ' + esc(TL("일정표 카톡 복사")) + "</button>" +
       '<button class="cf-cta cfs-go" type="button" data-act="guideopen">' +
         (simpleGuide() ? "🏞️ " + esc(TL("명소 추천 보기")) : "🧭 " + esc(TL("지도·맛집·길찾기 자세히 보기"))) + "</button>" +

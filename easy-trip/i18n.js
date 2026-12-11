@@ -555,7 +555,30 @@
     ["장소·메모 (선택)", "Place or note (optional)", "場所・メモ（任意）", "地点或备注（可选）", "Địa điểm · ghi chú (không bắt buộc)", "Lugar o nota (opcional)"],
     ["예약 내역 다시 보기", "Show booking details", "予約内容をもう一度見る", "再看预订内容", "Xem lại đặt chỗ", "Ver las reservas otra vez"],
     ["예약 내역 접기", "Hide booking details", "予約内容を閉じる", "收起预订内容", "Thu gọn đặt chỗ", "Ocultar las reservas"],
-    ["새 버전으로 업데이트해요 ✨", "Updating to the newest version ✨", "新しいバージョンに更新します ✨", "正在更新到新版本 ✨", "Đang cập nhật phiên bản mới ✨", "Actualizando a la última versión ✨"]
+    ["새 버전으로 업데이트해요 ✨", "Updating to the newest version ✨", "新しいバージョンに更新します ✨", "正在更新到新版本 ✨", "Đang cập nhật phiên bản mới ✨", "Actualizando a la última versión ✨"],
+
+    /* ---------- v101 — 메이저 여행앱 장점(이동 배지·순서·요약 바·꿀팁) ---------- */
+    ["현지", "Local", "現地", "当地", "Giờ địa phương", "Hora local"],
+    ["{n}분", "{n} min", "{n}分", "{n}分钟", "{n} phút", "{n} min"],
+    ["{h}시간", "{h} h", "{h}時間", "{h}小时", "{h} giờ", "{h} h"],
+    ["{h}시간 {m}분", "{h} h {m} min", "{h}時間{m}分", "{h}小时{m}分", "{h} giờ {m} phút", "{h} h {m} min"],
+    ["약 {t}", "about {t}", "約{t}", "约{t}", "khoảng {t}", "unos {t}"],
+    ["도보 약 {t}", "walk about {t}", "徒歩約{t}", "步行约{t}", "đi bộ khoảng {t}", "andando unos {t}"],
+    ["여행 D-DAY", "Trip D-DAY", "旅行 D-DAY", "旅行 D-DAY", "Ngày khởi hành", "Día del viaje"],
+    ["여행 {n}일차", "Day {n} of the trip", "旅行{n}日目", "旅行第{n}天", "Ngày {n} của chuyến đi", "Día {n} del viaje"],
+    ["여행 다녀왔어요", "Trip finished", "旅行から帰りました", "旅行已结束", "Đã đi xong", "Viaje terminado"],
+    ["일정표 카톡 복사", "Copy plan for KakaoTalk", "予定表をカカオにコピー", "复制行程到Kakao", "Sao chép lịch để gửi Kakao", "Copiar plan para KakaoTalk"],
+    ["일정표가 복사됐어요. 카톡방에 붙여넣기 하세요!", "Plan copied. Paste it in your KakaoTalk chat!", "予定表をコピーしました。カカオトークに貼り付けてください！", "行程已复制，请粘贴到Kakao聊天！", "Đã sao chép. Hãy dán vào chat Kakao nhé!", "¡Plan copiado! Pégalo en tu chat de KakaoTalk."],
+    ["순서를 바꿨어요 — 이동시간도 다시 계산했어요", "Order changed — travel time recalculated", "順番を変えました — 移動時間も計算し直しました", "已调整顺序，移动时间也重新计算了", "Đã đổi thứ tự — thời gian di chuyển cũng tính lại", "Orden cambiado — el tiempo de viaje se recalculó"],
+    ["이 순서에서는 더 옮길 수 없어요", "It can't move further in this order", "これ以上は動かせません", "这个顺序无法再移动", "Không thể chuyển thêm", "No se puede mover más"],
+    ["이 방 일정 순서를 바꿨어요 ⏰", "Group plan order changed ⏰", "この部屋の予定の順番を変えました ⏰", "已调整群聊房行程顺序 ⏰", "Đã đổi thứ tự lịch phòng này ⏰", "Orden del plan del grupo cambiado ⏰"],
+    ["↑↓ 로 일정 순서를 바꾸면 이동시간도 다시 계산해요", "Tap ↑↓ to change the order — travel times recalculate", "↑↓で順番を変えると移動時間も計算し直します", "用↑↓调整顺序，移动时间会自动重算", "Nhấn ↑↓ để đổi thứ tự — thời gian di chuyển tính lại", "Toca ↑↓ para cambiar el orden: el tiempo se recalcula"],
+    ["순서 위로", "Move up", "上へ", "上移", "Lên trên", "Subir"],
+    ["순서 아래로", "Move down", "下へ", "下移", "Xuống dưới", "Bajar"],
+    ["야경·19시 이후 추천", "Best at night (after 19:00)", "夜景・19時以降がおすすめ", "夜景·推荐19点后", "Đi buổi tối (sau 19 giờ)", "Mejor de noche (después de las 19:00)"],
+    ["사전 예약 추천", "Book ahead", "事前予約がおすすめ", "建议提前预约", "Nên đặt trước", "Reserva con antelación"],
+    ["오전 방문 추천", "Best in the morning", "午前がおすすめ", "推荐上午去", "Nên đi buổi sáng", "Mejor por la mañana"],
+    ["오후 휴식 추천", "Good for an afternoon break", "午後の休憩がおすすめ", "适合下午休息", "Hợp để nghỉ buổi chiều", "Ideal para descansar por la tarde"]
   ];
 
   /* ---------- 사전 만들기 ---------- */
