@@ -8059,14 +8059,15 @@
       s += ((hashStr(f.n) + Number(dayNo) * 7 + kOff * 3) % 5) * 0.22;
       return s;
     };
-    /* 1) 적게 나온 집 2) 그날 동네 집 3) 가까운 집 순서 */
+    /* 그날 동네 집을 먼저, 그 안에서 아직 안 나온 집을 먼저, 그다음 가까운 집 */
+    const pickScore = function (f) {
+      const used = Number(usedSet[f.n]) || 0;
+      return used * 2 + (zoneHit(f) ? 0 : 3);
+    };
     list.sort(function (a, b) {
-      const ua = Number(usedSet[a.n]) || 0;
-      const ub = Number(usedSet[b.n]) || 0;
-      if (ua !== ub) return ua - ub;
-      const za = zoneHit(a) ? 0 : 1;
-      const zb = zoneHit(b) ? 0 : 1;
-      if (za !== zb) return za - zb;
+      const sa = pickScore(a);
+      const sb = pickScore(b);
+      if (sa !== sb) return sa - sb;
       return fit(a) - fit(b);
     });
     const out = [];
