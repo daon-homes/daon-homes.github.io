@@ -2466,7 +2466,7 @@
       '<div class="steps">' + steps + "</div>" +
       renderBenefits(t) +
       '<div class="card budget"><h3>총 예상 경비</h3><div class="amt">' + esc(t.budget.total) +
-      '</div><ul>' + costItems + '</ul><p style="margin-top:10px;font-size:11.5px;color:#9fc0d8;line-height:1.5">' +
+      '</div><ul>' + costItems + '</ul><p style="margin-top:10px;font-size:11.5px;color:#cfe2f0;line-height:1.5">' +
       esc(t.budget.note) + "</p></div>" +
       '<p class="fine">결제는 예약 사이트에서 해요. 금액은 어림값이에요.</p>';
   }
@@ -2529,7 +2529,7 @@
       '<p>잊지 말아야 할 게 있으면 적어 두세요</p></div></div>' +
       '<div class="custom-row"><input id="packInput" placeholder="예: 아들 안경, 우유" maxlength="30" />' +
       '<button class="btn-ghost" type="button" data-act="packadd">추가</button></div></div>' +
-      '<p class="fine" style="text-align:center"><button type="button" data-act="packreset" style="color:#7c8ea6;text-decoration:underline;font-size:11.5px;padding:8px">체크 모두 지우기</button></p>';
+      '<p class="fine" style="text-align:center"><button type="button" data-act="packreset" style="color:#5a6e84;text-decoration:underline;font-size:11.5px;padding:8px">체크 모두 지우기</button></p>';
 
     box.innerHTML = html;
   }
