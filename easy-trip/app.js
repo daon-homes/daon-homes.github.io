@@ -3433,9 +3433,14 @@
     const clean = function (t) {
       return mrzCutFill(String(t || "").toUpperCase().replace(/[^A-Z]/g, ""));
     };
-    const parts = String(rest || "").replace(/^<+/, "").replace(/[0-9]+/g, "<").split(/<+/).map(clean).filter(function (x) {
-      return !!x;
-    });
+    const raw = String(rest || "").replace(/^<+/, "").replace(/[0-9]+/g, "<").split(/<+/);
+    const parts = [];
+    for (let i = 0; i < raw.length; i++) {
+      const t = clean(raw[i]);
+      // 성 자리가 채움 오인식으로 통째로 날아가면 이름을 성 자리로 당기지 않는다 (성·이름이 뒤바뀌는 것보다 비우는 편이 낫다)
+      if (!t && i === 0) return [];
+      if (t) parts.push(t);
+    }
     // 이름 뒤에 공백으로 떨어진 한 글자 K·E·S·X·C 는 채움 기호를 잘못 읽은 것 (PARK·KIM·LEE 는 그대로)
     while (parts.length > 1 && /^[KESXC]$/.test(parts[parts.length - 1])) parts.pop();
     return parts;
@@ -8749,7 +8754,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 90;
+  window.BK_APP_VER = 91;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
