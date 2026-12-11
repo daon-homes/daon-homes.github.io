@@ -6,4 +6,8 @@
   iframe { width: 390px; height: 844px; border: 1px solid #c9d6e0; background: #fff; }
 </style>
 <iframe id="phone" src="/easy-trip/"></iframe>
+<script>
+  // 캐시에 가리지 않게 매번 새 주소로 연다 (확인용 임시 틀)
+  document.getElementById("phone").src = "/easy-trip/?t=" + Date.now();
+</script>
 </html>
