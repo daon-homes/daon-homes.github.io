@@ -7517,11 +7517,20 @@
   function makeCourseDays(key, spots, t) {
     const n = daysOfTrip();
     const base = (t && t.days) || [];
+    /* 비행·시차가 들어간 진짜 일정(있으면 그것을 기준으로 도착·출발 줄을 잡는다) */
+    let full = [];
+    try {
+      full = tripDaysBase(t) || [];
+    } catch (e) {
+      full = [];
+    }
+    const firstSrc = (full[0] && full[0].items) || (base[0] && base[0].items) || [];
+    const lastSrc = (full.length && full[full.length - 1] && full[full.length - 1].items) ||
+      (base[base.length - 1] && base[base.length - 1].items) || [];
     const cap = courseSlots(n);
     /* 돌아오는 비행기·기차가 새벽이나 오전이면 마지막 날에는 명소를 넣지 않는다 */
     if (n >= 3) {
-      const lastBase = (base[base.length - 1] && base[base.length - 1].items) || [];
-      const back0 = lastBase.filter(function (x) {
+      const back0 = lastSrc.filter(function (x) {
         return x && isTripEndLine(String(x.h || ""));
       }).pop();
       const mt = back0 && /^(\d{1,2}):(\d{2})/.exec(String(back0.time || ""));
@@ -7554,7 +7563,7 @@
       const items = [];
       if (d === 0) {
         /* 첫날: 도착 줄을 그대로 쓰고, 그 뒤에 가까운 곳 */
-        const arr = (base[0] && base[0].items) || [];
+        const arr = firstSrc;
         const line = arr.filter(function (x) {
           return x && x.at && /공항|역|터미널|도착/.test(String(x.h || "")) && /공항|역|터미널/.test(String(x.at));
         })[0];
@@ -7590,7 +7599,7 @@
         continue;
       }
       if (d === n - 1) {
-        const lastItems = (base[base.length - 1] && base[base.length - 1].items) || [];
+        const lastItems = lastSrc;
         const back = lastItems.filter(function (x) {
           return x && isTripEndLine(String(x.h || ""));
         }).pop();
