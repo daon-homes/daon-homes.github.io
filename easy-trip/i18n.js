@@ -250,6 +250,7 @@
     ["이름을 눌러 그 여행의 계획·예약으로 바로 돌아갈 수 있어요", "Open a trip to go straight back to its plan and bookings", "旅行を開くとその時のプラン・予約にすぐ戻れます", "打开旅行就能回到当时的行程和预订", "Mở chuyến để về lại kế hoạch và đặt chỗ", "Abre un viaje y vuelve a su plan y reservas"],
     ["모임방 일정은 예약하기에 표시되지 않아요", "Group room trips don't appear in Book", "グループの予定は「予約」に表示されません", "群聊房行程不会显示在“预订”里", "Lịch phòng nhóm không hiện ở Đặt chỗ", "Los planes de la sala no aparecen en Reservar"],
     ["개인 여행을 새로 만들면 예약하기가 열려요", "Make a new personal trip and Book opens", "個人の旅行を新しく作ると予約が使えます", "新建个人旅行后就能使用“预订”", "Tạo chuyến cá nhân mới thì Đặt chỗ sẽ mở", "Crea un viaje personal y se abre Reservar"],
+    ["개인 여행을 만들면 예약할 수 있어요", "Make a personal trip to book", "個人の旅行を作れば予約できます", "新建个人旅行就能预订", "Tạo chuyến cá nhân để đặt chỗ", "Crea un viaje personal para reservar"],
     ["모임방 일정은 예약하기에 표시되지 않아요. 개인 여행을 새로 만들면 예약하기가 열려요.", "Group room trips don't appear in Book. Make a new personal trip and Book opens.", "グループの予定は「予約」に表示されません。個人の旅行を新しく作ると予約が使えます。", "群聊房行程不会显示在“预订”里。新建个人旅行后就能使用“预订”。", "Lịch phòng nhóm không hiện ở Đặt chỗ. Tạo chuyến cá nhân mới thì Đặt chỗ sẽ mở.", "Los planes de la sala no aparecen en Reservar. Crea un viaje personal y se abre Reservar."],
     ["새 개인 여행 만들기", "Make a new personal trip", "新しい個人旅行を作る", "新建个人旅行", "Tạo chuyến cá nhân mới", "Crear un viaje personal"],
     ["개인 여행을 새로 만들어 주세요 ✈️", "Make a new personal trip ✈️", "新しい個人旅行を作ってください ✈️", "请新建个人旅行 ✈️", "Hãy tạo chuyến cá nhân mới ✈️", "Crea un viaje personal ✈️"],
