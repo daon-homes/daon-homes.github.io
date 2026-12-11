@@ -226,6 +226,7 @@
     ["일차별로 가는 순서대로 골랐어요. 명소 옆 지도 버튼으로 길찾기를 열어요.", "Picked in the order you visit, day by day. Tap the map buttons for directions.", "日にち順に回る順番で選びました。名所の横の地図ボタンで道案内が開きます。", "按每天游玩的顺序选好了。点景点旁的地图按钮即可导航。", "Đã chọn theo thứ tự từng ngày. Nhấn nút bản đồ cạnh địa điểm để mở chỉ đường.", "Elegido en el orden de cada día. Pulsa el mapa junto al lugar para ir."],
     ["이날은 비워 두었어요. 가고 싶은 곳을 하나만 골라 보세요.", "This day is left open. Pick one place you want to see.", "この日は空けてあります。行きたい所をひとつ選んでみてください。", "这天留空了。选一个想去的地方吧。", "Ngày này để trống. Chọn một nơi bạn muốn đến.", "Este día está libre. Elige un lugar que quieras ver."],
     ["지도에서 명소 보기", "See places on the map", "地図で名所を見る", "在地图上看景点", "Xem địa điểm trên bản đồ", "Ver lugares en el mapa"],
+    ["여행지 명소와 길찾기만 모았어요", "Just the best spots and directions", "名所と道案内だけをまとめました", "只整理了景点和路线", "Chỉ gồm địa điểm và chỉ đường", "Solo lugares y cómo llegar"],
     ["다녀오는 날", "Day trip", "日帰りの日", "当天来回", "Ngày đi về", "Ida y vuelta"],
     ["지도·맛집·일차별 일정을 한 번에", "Map, food and day-by-day plan in one place", "地図・グルメ・日別プランまとめて", "地图·美食·每日行程一并", "Bản đồ, đồ ăn và lịch từng ngày", "Mapa, comida y plan por días"],
     ["모임방으로", "Back to the room", "グループに戻る", "回到群聊房", "Về phòng nhóm", "Volver a la sala"],

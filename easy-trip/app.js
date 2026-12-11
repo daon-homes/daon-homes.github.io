@@ -6346,7 +6346,11 @@
       pack: "체크만 하면 돼요. 다 챙기면 끝!",
       room: "일행과 일정·사진을 같이 봐요",
       chat: "일정마다 따로 있는 대화방이에요. 위에서 방을 골라요",
-      go: g ? "여행 중에 여기만 보면 돼요" : "여행을 고르면 일정·지도·회화를 모아 드려요",
+      go: g
+        ? simpleGuide()
+          ? "여행지 명소와 길찾기만 모았어요"
+          : "여행 중에 여기만 보면 돼요"
+        : "여행을 고르면 일정·지도·회화를 모아 드려요",
       album: "여행별로 모아 둔 사진을 다시 볼 수 있어요",
     };
     $$("[data-guide]").forEach((el) => {
@@ -6893,7 +6897,11 @@
         '<a class="mini" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 명소 사진</a>' +
         '<a class="mini mint" href="' + esc(ytSearch(name + " 여행 브이로그")) + '" target="_blank" rel="noopener noreferrer">🎬 유튜브</a>' +
         "</div>" +
-        '<p class="di-more">아래 <b>🧭 여행안내 도우미</b>에서 사진·영상까지 크게 볼 수 있어요</p>' +
+        '<p class="di-more">' +
+          (abroad
+            ? "아래 <b>🧭 여행안내 도우미</b>에서 사진·영상까지 크게 볼 수 있어요"
+            : "아래 <b>🏞️ 명소 추천</b>에서 일차별 명소와 길찾기를 볼 수 있어요") +
+          "</p>" +
         "</div>"
       );
     }
