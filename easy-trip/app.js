@@ -3269,9 +3269,11 @@
       }, 2400);
     }
     const top = $('.panel[data-panel="book"]') || $("#bookBody .summary") || sched;
-    if (top && top.scrollIntoView) {
+    if (top && top.getBoundingClientRect) {
       try {
-        top.scrollIntoView({ behavior: "smooth", block: "start" });
+        // 화면 맨 위에 붙지 않게 12px만 남겨 두고 부드럽게 올라간다
+        const y = Math.max(0, top.getBoundingClientRect().top + window.scrollY - 12);
+        window.scrollTo({ top: y, behavior: "smooth" });
       } catch (e) {}
     }
     if (sched) return;
