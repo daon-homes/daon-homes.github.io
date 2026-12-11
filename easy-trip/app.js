@@ -3750,7 +3750,7 @@
         '<a class="mini" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 명소 사진</a>' +
         '<a class="mini mint" href="' + esc(ytSearch(name + " 여행 브이로그")) + '" target="_blank" rel="noopener noreferrer">🎬 유튜브</a>' +
         "</div>" +
-        '<p class="di-more">아래 <b>여행중</b> 탭에서 사진·영상까지 크게 볼 수 있어요</p>' +
+        '<p class="di-more">아래 <b>🧭 여행안내 도우미</b>에서 사진·영상까지 크게 볼 수 있어요</p>' +
         "</div>"
       );
     }
