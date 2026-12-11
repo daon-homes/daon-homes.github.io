@@ -1178,6 +1178,8 @@
     schedEdit: null,
     // 확정된 뒤 예약 내역을 펼쳐 보고 있는지
     bookOpen: false,
+    // '준비물' 탭의 여권 카드를 그 자리에서 펼쳐 두었는지
+    ppPackOpen: false,
     seen: {},
     // 여권·예약 정보: 기기(localStorage)에만 저장한다. 서버로 보내지 않는다.
     passport: { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", open: false },
@@ -2242,7 +2244,7 @@
   }
   function ppFilled() {
     const p = pp();
-    return PP_FIELDS.some((f) => String(p[f[0]] || "").trim()) || !!p.photo;
+    return PP_FIELDS.some((f) => String(p[f[0]] || "").trim()) || !!p.photo || !!ppPdf();
   }
   function monthsBetween(a, b) {
     let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
@@ -2333,44 +2335,143 @@
     }
   }
   // 고른 사진을 폰 안에서만 줄여서 저장한다 (서버로 보내지 않는다)
+  const PP_PDF_KEY = "bkTravel.passport.pdf.v1";
+  const PP_PDF_MAX = 1.6 * 1024 * 1024;
+  let ppPdfMem = null;
+  let ppPdfLoaded = false;
+  // PDF로 넣은 여권 파일 (사진이 아니라 파일 그대로 폰에만 보관)
+  function ppPdf() {
+    if (!ppPdfLoaded) {
+      try {
+        ppPdfMem = JSON.parse(localStorage.getItem(PP_PDF_KEY) || "null");
+      } catch (e) {
+        ppPdfMem = null;
+      }
+      ppPdfLoaded = true;
+    }
+    return ppPdfMem && ppPdfMem.data ? ppPdfMem : null;
+  }
+  function ppPdfSet(v) {
+    ppPdfLoaded = true;
+    ppPdfMem = v && v.data ? v : null;
+    try {
+      if (ppPdfMem) localStorage.setItem(PP_PDF_KEY, JSON.stringify(ppPdfMem));
+      else localStorage.removeItem(PP_PDF_KEY);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  // 저장이 진짜로 됐는지 확인한다 (용량 초과면 false)
+  function saveVerified() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  let ppFlashTimer = 0;
+  function ppFlash(msg, root) {
+    const scope = root && root.querySelector ? root : document;
+    const b = scope.querySelector(".pp-flash") || $("#pxFlash") || $("#ppFlash");
+    if (!b) return;
+    b.textContent = msg;
+    b.classList.add("is-on");
+    setTimeout(function () {
+      b.classList.remove("is-on");
+    }, 1800);
+  }
+  function ppFlashSoon(root) {
+    clearTimeout(ppFlashTimer);
+    ppFlashTimer = setTimeout(function () {
+      ppFlash("자동 저장됨 ✓", root);
+    }, 700);
+  }
+  // 저장이 끝나면 두 탭을 다시 그리고 그 자리(스크롤 위치)를 지킨다
+  function afterPpSaved(msg) {
+    const sy = window.scrollY;
+    renderBook();
+    renderPack();
+    window.scrollTo(0, sy);
+    toast(msg);
+    ppFlash("자동 저장됨 ✓");
+  }
   function readPhoto(file) {
-    if (!file || !/^image\//.test(file.type || "")) {
-      toast("사진 파일을 골라 주세요");
+    if (!file) return;
+    const type = String(file.type || "");
+    if (/^application\/pdf$/i.test(type) || /\.pdf$/i.test(file.name || "")) {
+      readPdf(file);
+      return;
+    }
+    if (!/^image\//.test(type)) {
+      toast("여권 사진이나 PDF 파일을 골라 주세요");
       return;
     }
     const fr = new FileReader();
     fr.onload = function () {
       const img = new Image();
       img.onload = function () {
-        try {
-          const max = 1280;
-          let w = img.width;
-          let h = img.height;
-          if (w > max || h > max) {
-            const r = Math.min(max / w, max / h);
-            w = Math.round(w * r);
-            h = Math.round(h * r);
+        // 저장이 안 되면(용량 초과) 더 작게 줄여서 다시 시도한다
+        const steps = [[1280, 0.72], [1000, 0.62], [820, 0.55], [640, 0.5]];
+        let ok = false;
+        for (let n = 0; n < steps.length && !ok; n++) {
+          try {
+            const max = steps[n][0];
+            let w = img.width;
+            let h = img.height;
+            if (w > max || h > max) {
+              const r = Math.min(max / w, max / h);
+              w = Math.round(w * r);
+              h = Math.round(h * r);
+            }
+            const cv = document.createElement("canvas");
+            cv.width = w;
+            cv.height = h;
+            cv.getContext("2d").drawImage(img, 0, 0, w, h);
+            const prev = pp().photo;
+            pp().photo = cv.toDataURL("image/jpeg", steps[n][1]);
+            ok = saveVerified();
+            if (!ok) pp().photo = prev;
+          } catch (e) {
+            ok = false;
           }
-          const cv = document.createElement("canvas");
-          cv.width = w;
-          cv.height = h;
-          cv.getContext("2d").drawImage(img, 0, 0, w, h);
-          pp().photo = cv.toDataURL("image/jpeg", 0.72);
-          save();
-          renderBook();
-          renderPack();
-          toast("여권 사진을 내 폰에 저장했어요 📷");
-        } catch (e) {
-          toast("사진을 저장하지 못했어요");
         }
+        if (!ok) {
+          toast("사진을 저장하지 못했어요. 기본 카메라로 다시 찍어 주세요");
+          return;
+        }
+        ppPdfSet(null); // 사진으로 바꾸면 예전 PDF 파일은 지운다
+        afterPpSaved("✅ 여권 사진이 저장됐어요");
       };
       img.onerror = function () {
-        toast("사진을 읽지 못했어요");
+        toast("사진을 읽지 못했어요. 기본 카메라로 다시 찍어 주세요");
       };
       img.src = fr.result;
     };
     fr.onerror = function () {
       toast("사진을 읽지 못했어요");
+    };
+    fr.readAsDataURL(file);
+  }
+  function readPdf(file) {
+    if (file.size > PP_PDF_MAX) {
+      toast("파일이 너무 커요. 1.5MB 이하 PDF나 사진으로 넣어 주세요");
+      return;
+    }
+    const fr = new FileReader();
+    fr.onload = function () {
+      const ok = ppPdfSet({ name: file.name || "여권.pdf", data: String(fr.result || ""), at: Date.now() });
+      if (!ok) {
+        toast("파일을 저장하지 못했어요. 사진으로 찍어 주세요");
+        return;
+      }
+      pp().photo = ""; // 사진과 PDF 중 하나만 남긴다
+      save();
+      afterPpSaved("✅ 여권 파일이 저장됐어요");
+    };
+    fr.onerror = function () {
+      toast("파일을 읽지 못했어요");
     };
     fr.readAsDataURL(file);
   }
@@ -2417,6 +2518,7 @@
   }
   function ppPhotoHTML() {
     const p = pp();
+    const pdf = ppPdf();
     if (p.photo) {
       return (
         '<div class="pp-photo">' +
@@ -2424,8 +2526,21 @@
         esc(p.photo) + '" alt="내 여권 사진" /></button>' +
         '<div class="ph-act">' +
         '<label class="pp-upload">📷 다시 찍기<input type="file" accept="image/*" capture="environment" data-ppfile="cam" /></label>' +
-        '<label class="pp-upload">🖼️ 앨범<input type="file" accept="image/*" data-ppfile="album" /></label>' +
+        '<label class="pp-upload">🖼️ 앨범<input type="file" accept="image/*,application/pdf" data-ppfile="album" /></label>' +
         '<button class="pp-del" type="button" data-act="ppdelphoto">사진 지우기</button>' +
+        "</div></div>"
+      );
+    }
+    if (pdf) {
+      return (
+        '<div class="pp-pdf">' +
+        '<div class="pp-pdf-top"><span class="pp-pdf-ic" aria-hidden="true">📄</span>' +
+        '<span class="pp-pdf-tt"><b>여권 파일이 저장돼 있어요</b><small>' + esc(pdf.name || "여권.pdf") +
+        "</small></span></div>" +
+        '<div class="ph-act">' +
+        '<a class="pp-upload primary" href="' + pdf.data + '" download="' + esc(pdf.name || "여권.pdf") + '">📄 파일 열어보기</a>' +
+        '<label class="pp-upload">🖼️ 사진으로 바꾸기<input type="file" accept="image/*" data-ppfile="album" /></label>' +
+        '<button class="pp-del" type="button" data-act="ppdelphoto">파일 지우기</button>' +
         "</div></div>"
       );
     }
@@ -2434,7 +2549,7 @@
       '<p>여권 사진을 찍어 두면 예약할 때 여권번호와 함께 바로 보여 줄 수 있어요.</p>' +
       '<div class="ph-act">' +
       '<label class="pp-upload primary">📷 여권 사진 찍기<input type="file" accept="image/*" capture="environment" data-ppfile="cam" /></label>' +
-      '<label class="pp-upload">🖼️ 앨범에서 고르기<input type="file" accept="image/*" data-ppfile="album" /></label>' +
+      '<label class="pp-upload">🖼️ 앨범·파일에서 고르기<input type="file" accept="image/*,application/pdf" data-ppfile="album" /></label>' +
       "</div></div>"
     );
   }
@@ -2463,6 +2578,14 @@
       '<span class="pp-flash" id="ppFlash" role="status" aria-live="polite"></span>';
     if (!open) return html + "</div>";
 
+    html += ppBodyHTML("pp_");
+    return html + "</div>";
+  }
+  // 여권 카드 본문 — '예약하기'든 '준비물'이든 같은 내용을 그 자리에서 쓴다
+  // idp: 두 탭에 동시에 그려져도 입력칸 id가 겹치지 않게 하는 접두어 (pp_ / px_)
+  function ppBodyHTML(idp) {
+    const p = pp();
+    let html = "";
     html += ppBanner();
     html +=
       '<p class="pp-safe">🔒 <b>서버로 보내지 않고</b> 이 폰에만 저장해요.</p>';
@@ -2475,9 +2598,9 @@
         const has = !!v.trim();
         return (
           '<div class="pp-field">' +
-          '<label for="pp_' + k + '">' + esc(f[1]) + "</label>" +
+          '<label for="' + idp + k + '">' + esc(f[1]) + "</label>" +
           '<div class="pp-line">' +
-          '<input id="pp_' + k + '" data-pp="' + k + '" type="' + f[2] + '" inputmode="' +
+          '<input id="' + idp + k + '" data-pp="' + k + '" type="' + f[2] + '" inputmode="' +
           (f[2] === "date" ? "numeric" : f[2] === "tel" ? "tel" : f[2] === "email" ? "email" : "text") +
           '" placeholder="' + esc(f[3]) + '" value="' + esc(v) + '"' +
           (f[2] === "text" ? ' autocapitalize="characters" spellcheck="false"' : "") +
@@ -2495,12 +2618,41 @@
       '<button class="pp-copyall" type="button" data-act="pcopyall">📋 전체 정보 한 번에 복사</button>' +
       (ppFilled() ? '<button class="pp-clear" type="button" data-act="ppclear">정보 모두 지우기</button>' : "") +
       "</div>";
-    return html + "</div>";
+    html += '<p class="pp-auto">✍️ 칸에 적으면 <b>바로 이 폰에 자동 저장</b>돼요.</p>';
+    return html;
   }
-  // 준비물 탭에 붙는 작은 여권 카드 (해외여행일 때만)
+  function ppBadgeHTML() {
+    const c = ppCheck();
+    return c.state === "warn"
+      ? '<span class="pp-badge warn">⚠️ 만료 임박</span>'
+      : c.state === "ok"
+      ? '<span class="pp-badge ok">✓ 유효 안전</span>'
+      : c.state === "bad"
+      ? '<span class="pp-badge warn">⚠️ 만료일 확인</span>'
+      : '<span class="pp-badge none">만료일 입력 전</span>';
+  }
+  // 준비물 탭에 붙는 여권 카드 (해외여행일 때만)
+  // '여권 정보 넣기'를 누르면 다른 탭으로 가지 않고 이 카드가 그 자리에서 펼쳐진다
   function ppPackCard() {
     const p = pp();
     const c = ppCheck();
+    if (S.ppPackOpen) {
+      return (
+        '<div class="card pp-card pp-inline" id="ppPackCard">' +
+        '<button class="pp-head" type="button" data-act="ppgo" aria-expanded="true">' +
+        '<span class="pp-ic" aria-hidden="true">🛂</span>' +
+        '<span class="pp-tt"><b>내 여권·예약 정보</b><small>' +
+        (ppFilled() ? esc(ppName() || "저장된 정보 있음") : "사진 한 장이면 바로 저장돼요") +
+        "</small></span>" +
+        ppBadgeHTML() +
+        '<span class="pp-caret" aria-hidden="true">▲</span>' +
+        "</button>" +
+        '<span class="pp-flash" id="pxFlash" role="status" aria-live="polite"></span>' +
+        ppBodyHTML("px_") +
+        '<p class="pp-inline-foot"><button class="btn-mini" type="button" data-act="ppgo" style="margin-left:0">▲ 접어 두기</button></p>' +
+        "</div>"
+      );
+    }
     const txt = !ppFilled()
       ? "여권 정보를 아직 안 넣었어요. 한 번 넣어 두면 예약할 때 바로 복사돼요."
       : c.state === "warn"
@@ -6293,14 +6445,22 @@
       return;
     }
     if (act === "ppgo") {
+      // 다른 탭으로 튕기지 않고 '준비물' 탭의 이 카드 자리에서 바로 펼친다
+      S.ppPackOpen = !S.ppPackOpen;
       pp().open = true;
       save();
+      const sy = window.scrollY;
+      renderPack();
       renderBook();
-      goTab("book", { smooth: true });
-      setTimeout(function () {
-        const c = $(".pp-card");
+      if (S.ppPackOpen) {
+        const c = $("#ppPackCard");
         if (c && c.scrollIntoView) c.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 260);
+        else window.scrollTo(0, sy);
+      } else {
+        const m = $(".pp-mini");
+        if (m && m.scrollIntoView) m.scrollIntoView({ behavior: "smooth", block: "center" });
+        else window.scrollTo(0, sy);
+      }
       return;
     }
     if (act === "ppview") {
@@ -6309,18 +6469,24 @@
     }
     if (act === "ppdelphoto") {
       pp().photo = "";
+      ppPdfSet(null);
       save();
+      const sy = window.scrollY;
       renderBook();
       renderPack();
+      window.scrollTo(0, sy);
       toast("여권 사진을 지웠어요");
       return;
     }
     if (act === "ppclear") {
       const open = !!pp().open;
       S.passport = Object.assign({}, PP_EMPTY, { open: open });
+      ppPdfSet(null);
       save();
+      const sy = window.scrollY;
       renderBook();
       renderPack();
+      window.scrollTo(0, sy);
       toast("여권 정보를 모두 지웠어요");
       return;
     }
@@ -6451,8 +6617,10 @@
     if (e.target && e.target.dataset && e.target.dataset.pp === "expiry") {
       pp().expiry = e.target.value;
       save();
+      const syE = window.scrollY;
       renderBook();
       renderPack();
+      window.scrollTo(0, syE);
       return;
     }
     // 영문 이름·여권번호는 여권에 적힌 그대로 대문자로 맞춰 둔다
@@ -6461,6 +6629,7 @@
       pp()[k] = e.target.value.toUpperCase();
       e.target.value = pp()[k];
       save();
+      ppFlash("자동 저장됨 ✓");
     }
   });
 
@@ -6497,6 +6666,7 @@
     save();
     const btn = el.parentNode && el.parentNode.querySelector(".pp-copy");
     if (btn) btn.classList.toggle("is-off", !String(pp()[k] || "").trim());
+    ppFlashSoon(el.closest ? el.closest(".pp-card") : null);
   });
 
   // 환율 입력 (양방향)
@@ -6642,7 +6812,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 78;
+  window.BK_APP_VER = 79;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

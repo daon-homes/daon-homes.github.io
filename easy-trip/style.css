@@ -5275,6 +5275,84 @@ body[data-tab="room"] .app-head {
   word-break: keep-all;
 }
 
+/* 준비물 탭에서 그 자리에서 펼쳐지는 여권 카드 */
+.pp-inline {
+  border-left: 4px solid var(--sky);
+}
+
+.pp-inline .pp-head {
+  padding-bottom: 2px;
+}
+
+.pp-inline-foot {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.pp-auto {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.pp-auto b {
+  color: var(--ink-2);
+}
+
+/* 여권을 PDF 파일로 넣었을 때 */
+.pp-pdf {
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: #f3f9ff;
+  border: 1px solid var(--line);
+}
+
+.pp-pdf-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 9px;
+  min-width: 0;
+}
+
+.pp-pdf-ic {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.pp-pdf-tt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pp-pdf-tt b {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.pp-pdf-tt small {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-pdf a.pp-upload {
+  text-decoration: none;
+}
+
 /* ==========================================================================
    국내여행 · 출발지 / 경유지 / 반값여행 혜택  (v19)
    ========================================================================== */
