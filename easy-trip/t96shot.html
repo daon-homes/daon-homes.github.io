@@ -11,5 +11,22 @@
 </head>
 <body>
 <iframe id="fr" src="index.html" title="app"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var y = Number(q.get("y") || 0);
+  var h = Number(q.get("h") || 844);
+  var fr = document.getElementById("fr");
+  fr.style.height = h + "px";
+  function place() {
+    try { fr.contentWindow.scrollTo(0, y); } catch (e) {}
+  }
+  fr.addEventListener("load", function () {
+    place();
+    setTimeout(place, 200);
+    setTimeout(place, 600);
+  });
+})();
+</script>
 </body>
 </html>
