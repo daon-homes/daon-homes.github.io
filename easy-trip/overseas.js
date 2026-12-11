@@ -708,7 +708,7 @@
     var pick = arr + num(p.arriveBuffer);
     var tr = pickupFor(r, "in");
     if (tr) {
-      d1.push(it(pick, "픽업 차량 만나기", (tr.company || "예약 차량") + " · " + (tr.meet || "도착장에서 기사님을 만나요"), c.arr.nm, "coral"));
+      d1.push(it(pick, "픽업 차량 만나기", (tr.company || "예약 차량") + " · " + (tr.meetAt || (tr.meet ? "이름표 마중" : "도착장에서 기사님을 만나요")) + (tr.phone ? " · " + tr.phone : ""), c.arr.nm, "coral"));
     } else {
       d1.push(it(pick, "공항에서 숙소로 이동", "택시·그랩 승차장 또는 공항철도 · 약 " + num(p.transferMin) + "분", c.arr.nm));
     }
@@ -902,6 +902,13 @@
     var n = Math.round(num(v));
     return n.toLocaleString("ko-KR") + "원";
   }
+  function rateText(cur) {
+    var r = rateOf(cur);
+    if (!r) return "-";
+    if (r < 0.1) return (Math.round(r * 1000000) / 1000000).toLocaleString("ko-KR") + "원";
+    if (r < 10) return (Math.round(r * 100) / 100).toLocaleString("ko-KR") + "원";
+    return won(r);
+  }
   function money(v, cur) {
     var d = { JPY: 0, VND: 0, IDR: 0, KRW: 0, THB: 0, PHP: 0, TWD: 0, MOP: 0, MNT: 0, CZK: 0 }[cur] == null ? 2 : 0;
     var n = Number(v) || 0;
@@ -1030,7 +1037,8 @@
     (r.expenses || []).forEach(function (x) {
       var krw = money0(r, x);
       tot.all += krw;
-      if (x.who === "공통" || !x.who) tot.shared += krw; else tot.personal += krw;
+      if (x.split === "personal") tot.personal += krw;
+      else tot.shared += krw;
       tot.byCat[x.cat || "기타"] = (tot.byCat[x.cat || "기타"] || 0) + krw;
       var c = x.cur || cur;
       tot.byLocal[c] = (tot.byLocal[c] || 0) + num(x.amt);
@@ -1486,7 +1494,7 @@
     var n = paxAll(r);
     var budget = num(r.p.budgetTotal) || num(r.p.budgetPer) * n;
     var out = '<div class="bko-card"><div class="bko-h"><b>💰 경비 · 환율 · 정산</b><span class="bko-chip-time">' + (tot.all ? won(tot.all) : "기록 없음") + "</span></div>" +
-      '<p class="bko-sub">적용 환율: 1 ' + esc(cur) + " ≈ " + esc(won(rateOf(cur))) + " · " + esc(fxLabel()) + "</p>";
+      '<p class="bko-sub">적용 환율: 1 ' + esc(cur) + " ≈ " + esc(rateText(cur)) + " · " + esc(fxLabel()) + "</p>";
     if (budget) {
       out += '<div class="bko-budget"><div><span>예산</span><b>' + won(budget) + "</b></div><div><span>지금까지</span><b>" + won(tot.all) + "</b></div>" +
         '<div><span>남은 예산</span><b class="' + (budget - tot.all < 0 ? "over" : "") + '">' + won(budget - tot.all) + "</b></div></div>";
@@ -2004,10 +2012,10 @@
   }
   var OPEN = {};
   function bindOpen(root) {
-    $$("details.bko-fold", root).forEach(function (d) {
-      var k = d.querySelector("summary") ? d.querySelector("summary").textContent.slice(0, 12) : "";
-      if (k && OPEN[k] != null) d.open = OPEN[k];
-      d.addEventListener("toggle", function () { if (k) OPEN[k] = d.open; });
+    $$("details.bko-fold", root).forEach(function (d, idx) {
+      var k = "f" + idx; // 내용이 바뀌어도 같은 자리의 접이식은 열어 둔 상태를 지킨다
+      if (OPEN[k] != null) d.open = OPEN[k];
+      d.addEventListener("toggle", function () { OPEN[k] = d.open; });
     });
   }
 
