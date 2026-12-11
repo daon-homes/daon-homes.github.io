@@ -3496,6 +3496,7 @@
   function setWz(n, opts) {
     n = Math.max(1, Math.min(3, Number(n) || 1));
     if (n > 1 && !S.dest) n = 1; // 여행지를 모르면 1단계로 돌아온다
+    const prevWz = Number(S.wz);
     S.wz = n;
     save();
     renderPlanState();
@@ -3509,8 +3510,8 @@
         } catch (e) {}
       }
     }
-    // 단계를 옮기면 뒤로가기 기록도 하나 쌓는다
-    pushView("");
+    // 단계를 옮기면 뒤로가기 기록도 하나 쌓는다 (같은 단계면 쌓지 않는다)
+    if (prevWz !== n) pushView("");
   }
   function renderWz() {
     const n = wzNow();
@@ -3787,6 +3788,7 @@
   }
   function goTab(name, opts) {
     if (["plan", "book", "pack", "room", "go", "album"].indexOf(name) < 0) return;
+    const prevTab = S.tab;
     // 도우미를 열기 전에 보던 화면을 기억해 둔다 (← 돌아가기가 그리로 간다)
     if (name === "go" && S.tab && S.tab !== "go") goFromTab = S.tab;
     S.tab = name;
@@ -3814,8 +3816,8 @@
     if (name === "album") renderAlbum();
     renderGuides();
     if (window.BKI18N) window.BKI18N.apply(document);
-    // 뒤로가기 기록을 하나 쌓아 둔다 (앱이 뜨기 전·되돌리는 중에는 쌓지 않는다)
-    if (!(opts && (opts.noHistory || opts.noHash))) pushView("");
+    // 뒤로가기 기록을 하나 쌓아 둔다 (앱이 뜨기 전·되돌리는 중·같은 화면이면 쌓지 않는다)
+    if (!(opts && (opts.noHistory || opts.noHash)) && prevTab !== name) pushView("");
   }
 
   /* -------------------------------------------------------------- 토스트 */
