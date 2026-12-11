@@ -834,6 +834,10 @@
 
   /* 화면에서 잠시 쓰는 상태 (저장·공유하지 않음) */
   var leaveArm = 0; // '나가기'를 한 번 눌렀을 때의 시각
+  // 📋 내 여행 탭의 화면: 'list'(개인 여행 + 단체 여행 목록) · 'room'(방 안) · 'new'(새 모임방 만들기)
+  // 앱을 열면 언제나 목록부터 보여 준다 (방은 목록에서 눌러 들어간다)
+  var rmView = "list";
+  var cfm = null; // 지금 떠 있는 확인 창 ({kind:'room', code} · {kind:'trip', i})
   var ttClearArm = 0; // '일정 전체 삭제'를 한 번 눌렀을 때의 시각
   function ttClearArmed() {
     return !!(ttClearArm && now() - ttClearArm < 5000);
@@ -981,6 +985,20 @@
       body: JSON.stringify([{ code: R.code, data: R, updated_at: new Date().toISOString() }]),
     }).then(function (r) {
       if (!r.ok) throw new Error("push_" + r.status);
+      return true;
+    });
+  }
+
+  /* 공용 저장소에서 이 방을 지운다 (방을 삭제할 때만 부른다) */
+  function remoteDelete(code) {
+    var c = cfg();
+    if (!c.url || !c.key) return Promise.resolve(false);
+    return fetch(c.url + "/rest/v1/bk_rooms?code=eq." + encodeURIComponent(code), {
+      method: "DELETE",
+      headers: Object.assign(sbHeaders(c), { Prefer: "return=minimal" }),
+      cache: "no-store",
+    }).then(function (r) {
+      if (!r.ok) throw new Error("del_" + r.status);
       return true;
     });
   }
@@ -1407,7 +1425,7 @@
   function jumpHTML() {
     return (
       '<div class="rm-jump">' +
-      '<button type="button" data-act="rmChatOpen">💬 대화방</button>' +
+      '<button type="button" data-act="rmJump" data-val="ch">💬 대화방</button>' +
       '<button type="button" data-act="rmJump" data-val="tt">⏰ 시간표</button>' +
       "</div>"
     );
@@ -1836,59 +1854,59 @@
     );
   }
 
-  /* 내 방 목록 — 여행이 끝난 방도 보관해 두고 다시 열 수 있게 */
-  function myRoomsHTML() {
-    var list = Object.keys(ROOMS)
-      .map(function (k) {
-        return ROOMS[k];
-      })
-      .filter(function (R) {
-        return R && R.code;
-      });
-    if (!list.length) return "";
-    list.sort(function (a, b) {
-      if (!!b.archived !== !!a.archived) return b.archived ? 1 : -1;
-      return (b.updatedAt || 0) - (a.updatedAt || 0);
-    });
-    var rows = list
-      .map(function (R) {
-        var n = Object.keys(R.members || {}).length;
-        var talk = (R.chat || []).filter(function (m) {
-          return m && !m.sys && !m.deleted;
-        }).length;
-        var last = R.updatedAt ? fmtDay(R.updatedAt) : "";
-        return (
-          '<li class="rm-room">' +
-          '<button class="rm-room-open" type="button" data-act="rmOpenRoom" data-code="' + esc(R.code) + '">' +
-          "<b>" + esc(R.name || R.code) + "</b>" +
-          "<small>코드 " + esc(R.code) + " · " + n + "명 · 대화 " + talk + "개" + (last ? " · " + esc(last) : "") + "</small>" +
-          "</button></li>"
-        );
-      })
-      .join("");
+  /* ------------------------------------------- 📋 내 여행 (개인 여행 + 단체 여행)
+     하단 한 탭에서 ① 개인 여행(내 폰에 저장한 여행) ② 단체 여행(모임방)을
+     나눠 보고, 눌러서 열고, 줄마다 '삭제'로 지울 수 있게 한다. */
+  function personalTrips() {
+    var b = bridge();
+    return b && b.savedTrips ? b.savedTrips() : [];
+  }
+
+  function tripWhenText(t) {
+    var n = Number(t && t.nights) || 0;
+    return n > 0 ? n + "박 " + (n + 1) + "일" : "당일치기";
+  }
+
+  /* 개인 여행 한 줄 */
+  function personalRowHTML(t, i) {
+    var nm = String(t.name || "").trim() || t.dest || "내 여행";
+    var meta = [];
+    if (t.date) meta.push(t.date);
+    meta.push(tripWhenText(t));
+    if (t.dest) meta.push(t.dest);
     return (
-      '<div class="card rm-list">' +
-      '<div class="block-head"><span class="step-no">📌</span><div><h2>내 방 목록</h2>' +
-      "<p>끝난 여행 방도 여기 남아 다시 열 수 있어요</p></div></div>" +
-      '<ul class="rm-rooms">' + rows + "</ul>" +
-      "</div>"
+      '<li class="mt-row">' +
+      '<button class="mt-open" type="button" data-act="mtTripOpen" data-i="' + i + '">' +
+      '<b><span aria-hidden="true">✈️</span> ' + esc(nm) + (t.confirmed ? ' <i class="mt-chip">확정</i>' : "") + "</b>" +
+      "<small>" + esc(meta.join(" · ")) + "</small></button>" +
+      '<button class="mt-del" type="button" data-act="mtTripDelAsk" data-i="' + i + '" aria-label="이 여행 삭제">삭제</button>' +
+      "</li>"
     );
   }
 
-  function welcomeHTML() {
+  /* 단체 여행(모임방) 한 줄 */
+  function roomRowHTML(R) {
+    var meta = ["코드 " + R.code, memberList(R).length + "명"];
+    var t = roomTrip(R);
+    if (t) meta.push(t.dest + " · " + tripWhenText(t) + " · " + t.pax + "명");
+    if (R.updatedAt) meta.push(fmtDay(R.updatedAt));
+    return (
+      '<li class="mt-row is-room">' +
+      '<button class="mt-open" type="button" data-act="mtRoomOpen" data-code="' + esc(R.code) + '">' +
+      '<b><span aria-hidden="true">👥</span> ' + esc(R.name || R.code) + "</b>" +
+      "<small>" + esc(meta.join(" · ")) + "</small></button>" +
+      '<button class="mt-del" type="button" data-act="mtRoomDelAsk" data-code="' + esc(R.code) + '" aria-label="이 모임방 삭제">삭제</button>' +
+      "</li>"
+    );
+  }
+
+  /* 새 모임방 만들기 — 목록 위에 만들기 칸을 펼친다 */
+  function newRoomCardHTML() {
     var nick = esc(savedNick());
     var name = esc(suggestName());
-    var jc = esc(UI.joinCode || "");
     return (
-      '<div class="card rm-hero">' +
-      '<div class="big" aria-hidden="true">👥</div>' +
-      "<h2>모임방에서 같이 준비해요</h2>" +
-      "<p>대화·일정·체크·사진을 한 방에서 같이 봐요.</p>" +
-      "</div>" +
-      myRoomsHTML() +
-      (UI.joinCode ? joinCardHTML() : "") +
-      '<div class="card">' +
-      '<div class="block-head"><span class="step-no">' + (UI.joinCode ? "2" : "1") + '</span><div><h2>모임방 만들기</h2>' +
+      '<div class="card mt-new">' +
+      '<div class="block-head"><span class="step-no">👥</span><div><h2>새 모임방 만들기</h2>' +
       "<p>방장이 한 번만 만들면 돼요</p></div></div>" +
       '<div class="rm-field"><label for="rmName">방 이름</label>' +
       '<input class="rm-in" id="rmName" maxlength="24" value="' + name + '" placeholder="예: 봉강 가족여행" /></div>' +
@@ -1897,14 +1915,75 @@
       '<div class="rm-field"><label for="rmCode">방 코드 (비우면 자동으로 만들어져요)</label>' +
       '<input class="rm-in rm-code-in" id="rmCode" maxlength="12" value="" placeholder="예: BG7K2" autocapitalize="characters" autocomplete="off" /></div>' +
       '<button class="rm-cta" type="button" data-act="rmCreate">👥 모임방 만들기</button>' +
+      '<button class="rm-btn ghost mt-new-x" type="button" data-act="mtNewCancel">그만두기</button>' +
+      "</div>"
+    );
+  }
+
+  /* 📋 내 여행 화면 (개인 여행 + 단체 여행) */
+  function myTripsHTML() {
+    var rooms = roomListSorted();
+    var trips = personalTrips();
+    return (
+      (rmView === "new" ? newRoomCardHTML() : "") +
+      inviteBannerHTML() +
+      '<div class="card mt-card">' +
+      '<div class="mt-sec">' +
+      '<h3><span aria-hidden="true">✈️</span> 개인 여행 <b>' + trips.length + "</b></h3>" +
+      (trips.length
+        ? '<ul class="mt-list">' + trips.map(personalRowHTML).join("") + "</ul>"
+        : '<p class="mt-empty">아직 저장한 개인 여행이 없어요</p>') +
       "</div>" +
-      (UI.joinCode ? "" : joinCardHTML()) +
+      '<div class="mt-sec">' +
+      '<h3><span aria-hidden="true">👥</span> 단체 여행 <b>' + rooms.length + "</b></h3>" +
+      (rooms.length
+        ? '<ul class="mt-list">' + rooms.map(roomRowHTML).join("") + "</ul>"
+        : '<p class="mt-empty">아직 단체 여행(모임방)이 없어요</p>') +
+      "</div>" +
+      '<div class="mt-acts">' +
+      '<button class="rm-btn mint" type="button" data-act="newplan"><span aria-hidden="true">✈️</span> 새 여행 짜기</button>' +
+      '<button class="rm-btn sky" type="button" data-act="mtNewOpen"><span aria-hidden="true">👥</span> 새 모임방</button>' +
+      '<button class="rm-btn ghost" type="button" data-act="rmJoinNew"><span aria-hidden="true">🔑</span> 코드로 들어가기</button>' +
+      "</div>" +
       '<p class="rm-note">' +
       (remoteOn()
         ? "🟢 함께 보기 연결됨 · 누구 폰에서나 같은 화면이에요."
         : "📱 이 폰에만 저장 중 · 연결하면 함께 볼 수 있어요.") +
-      "</p>"
+      "</p></div>"
     );
+  }
+
+  /* 방 하나를 열었을 때 — 머리 · 시간표 · 대화 · 삭제 */
+  function roomDetailHTML(R) {
+    return (
+      '<button class="mt-back" type="button" data-act="mtList">‹ 내 여행 목록</button>' +
+      inviteBannerHTML() +
+      headHTML(R) +
+      jumpHTML() +
+      ttHTML(R) +
+      chHTML(R) +
+      '<div class="mt-danger">' +
+      '<button class="mt-leave-btn' + (leaveArm && now() - leaveArm < 5000 ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
+      '<span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "이 모임방 나가기") + "</button>" +
+      '<button class="mt-danger-btn" type="button" data-act="mtRoomDelAsk" data-code="' + esc(R.code) + '">' +
+      '<span aria-hidden="true">🗑️</span> 이 모임방 삭제</button>' +
+      "<p>나가면 내 목록에서 빠지고, 삭제하면 일정·대화·체크리스트가 모두 사라져요.</p></div>" +
+      tailHTML()
+    );
+  }
+
+  function roomListSorted() {
+    var list = Object.keys(ROOMS)
+      .map(function (k) {
+        return ROOMS[k];
+      })
+      .filter(function (R) {
+        return R && R.code;
+      });
+    list.sort(function (a, b) {
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+    return list;
   }
 
   function tailHTML() {
@@ -1938,15 +2017,16 @@
     needRender = false;
 
     var R = room();
-    if (!R) {
-      box.innerHTML = welcomeHTML();
+    // 목록 보기(📋 내 여행) — 방이 열려 있어도 목록을 먼저 보여 준다
+    if (!R || rmView !== "room") {
+      box.innerHTML = myTripsHTML();
       if (document.body.dataset.tab === "chat") renderChat();
       return;
     }
     syncTripToApp();
-    // 💬 대화는 '대화방' 탭, ✅ 준비물(같이 체크)은 '준비물' 탭에서만 본다
-    // (모임방은 시간 계획표 · 단체 앨범에 집중)
-    box.innerHTML = headHTML(R) + inviteBannerHTML() + jumpHTML() + ttHTML(R) + tailHTML();
+    // 💬 대화 · ✅ 같이 체크 · 📸 단체 앨범은 각각 방 안·준비물·추억앨범에서 본다
+    // (모임방 안은 시간 계획표 · 대화에 집중)
+    box.innerHTML = roomDetailHTML(R);
     hydratePhotos();
     hydrateMemPhotos();
     if (document.body.dataset.tab === "chat") renderChat();
@@ -2014,6 +2094,7 @@
       joinAsMember(R, nick);
       ROOMS[code] = R;
       CUR = { code: code, nick: nick };
+      rmView = "room";
       saveCur();
       UI.day = 1;
       saveUI();
@@ -2051,6 +2132,7 @@
       joinAsMember(R, nick);
       ROOMS[code] = R;
       CUR = { code: code, nick: nick };
+      rmView = "room";
       saveCur();
       saveUI();
       persist();
@@ -2577,6 +2659,7 @@
       var m = R.members && R.members[clientId()];
       var nick = (m && m.nick) || savedNick() || "나";
       CUR = { code: R.code, nick: nick };
+      rmView = "room";
       saveCur();
       joinAsMember(R, nick, true);
       UI.day = 1;
@@ -2588,6 +2671,7 @@
       return;
     }
     CUR = null;
+    rmView = "list";
     saveCur();
     stopPoll();
     render();
@@ -2598,6 +2682,107 @@
     var el = $("#rmModal");
     if (el) el.hidden = true;
     document.body.style.overflow = "";
+  }
+
+  /* ------------------------------------------------- 실수 방지 확인 창
+     줄의 '삭제'를 누르면 바로 지우지 않고 한 번 더 묻는다.
+     · 모임방: 이 폰 목록 + 공용 저장소(bk_rooms)에서 함께 지운다
+     · 개인 여행: 📋 내 여행 기록에서만 지운다 */
+  function openConfirm(c) {
+    var body = $("#rmModalBody");
+    if (!body) return;
+    var title = "";
+    var name = "";
+    var warn = "";
+    var go = "삭제하기";
+    if (c.kind === "room") {
+      var R = ROOMS[c.code];
+      if (!R) return;
+      title = "모임방을 삭제할까요?";
+      name = (R.name || R.code) + " (" + R.code + ")";
+      warn = "삭제하면 방의 일정·대화·체크리스트가 모두 지워집니다.<br>되돌릴 수 없어요.";
+      if (remoteOn()) warn += "<br>함께 쓰는 방이라 다른 사람 폰에서도 사라져요.";
+    } else {
+      var t = personalTrips()[Number(c.i)];
+      if (!t) return;
+      title = "이 여행을 지울까요?";
+      name = String(t.name || "").trim() || t.dest || "내 여행";
+      warn = "저장해 둔 이 여행 기록이 사라져요.<br>되돌릴 수 없어요.";
+    }
+    cfm = c;
+    body.innerHTML =
+      '<div class="rm-conf">' +
+      '<div class="rm-conf-ico" aria-hidden="true">🗑️</div>' +
+      "<h3>" + esc(title) + "</h3>" +
+      '<p class="rm-conf-name">' + esc(name) + "</p>" +
+      '<p class="rm-conf-warn">' + warn + "</p>" +
+      '<div class="rm-conf-btns">' +
+      '<button class="rm-btn ghost" type="button" data-act="mtCfmCancel">그만두기</button>' +
+      '<button class="rm-btn danger" type="button" data-act="mtCfmGo">' + esc(go) + "</button>" +
+      "</div></div>";
+    var ttl = $("#rmModalTitle");
+    if (ttl) ttl.textContent = c.kind === "room" ? "모임방 삭제" : "여행 삭제";
+    $("#rmModal").hidden = false;
+    document.body.style.overflow = "hidden";
+    if (window.BKI18N) window.BKI18N.apply($("#rmModal"));
+  }
+
+  function closeConfirm() {
+    cfm = null;
+    closeModalBox();
+  }
+
+  function doConfirm() {
+    var c = cfm;
+    if (!c) return;
+    if (c.kind === "room") {
+      doDeleteRoom(c.code);
+      return;
+    }
+    cfm = null;
+    closeModalBox();
+    var b = bridge();
+    if (b && b.savedDelete) b.savedDelete(Number(c.i));
+    render();
+  }
+
+  /* 모임방 삭제 — 확인을 받은 뒤 이 폰과 공용 저장소에서 함께 지운다 */
+  function doDeleteRoom(code) {
+    code = normCode(code);
+    var R = ROOMS[code];
+    if (!R) return;
+    var wasCur = !!(CUR && CUR.code === code);
+    delete ROOMS[code];
+    saveRooms();
+    delete pulledOnce[code];
+    if (wasCur) {
+      CUR = null;
+      saveCur();
+      stopPoll();
+    }
+    rmView = "list";
+    leaveArm = 0;
+    delArm = {};
+    UI.attach = false;
+    UI.editId = "";
+    UI.day = 1;
+    saveUI();
+    cfm = null;
+    closeModalBox();
+    render();
+    renderChat();
+    var b = bridge();
+    if (b && b.roomGone) b.roomGone(code); // 이 방 여행으로 짜 둔 계획이면 내 여행으로 돌린다
+    if (b && b.refreshRooms) b.refreshRooms(); // 첫 화면·헤더의 숫자를 바로 맞춘다
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (!remoteOn()) {
+      toast("모임방을 삭제했어요");
+      return;
+    }
+    toast("모임방을 삭제했어요. 함께 보는 저장소에서도 지웠어요");
+    remoteDelete(code).catch(function () {
+      toast("이 폰에서는 지웠어요. 공용 저장소는 잠시 뒤 다시 정리해 주세요");
+    });
   }
 
   function doLeave() {
@@ -3495,11 +3680,9 @@
       scrollTo(map[el.dataset.val] || "#rmSecCh");
       return;
     }
-    // 💬 이 방 대화방으로 → 대화방 탭을 연다
+    // 💬 이 방 대화방으로 → 방 안 대화 칸으로 내려간다 (대화방 탭은 v97에 없앴다)
     if (act === "rmChatOpen") {
-      var bch = bridge();
-      if (bch && bch.goTab) bch.goTab("chat");
-      else renderChat();
+      scrollTo("#rmSecCh");
       return;
     }
     // 대화방 탭에서 다른 일정(방)을 고르면 그 방 대화방으로 바로 바뀐다
@@ -3696,6 +3879,59 @@
       openRooms("list");
       return;
     }
+    /* ---------- 📋 내 여행 (개인 여행 + 단체 여행) ---------- */
+    if (act === "mtList") {
+      rmView = "list";
+      render();
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    if (act === "mtNewOpen") {
+      rmView = "new";
+      render();
+      var nn = $("#rmName");
+      if (nn) {
+        try {
+          nn.focus();
+        } catch (e) {}
+      }
+      return;
+    }
+    if (act === "mtNewCancel") {
+      rmView = "list";
+      render();
+      return;
+    }
+    if (act === "mtTripOpen") {
+      var bld = bridge();
+      var ti = Number(el.dataset.i);
+      if (bld && bld.savedLoad) bld.savedLoad(ti);
+      return;
+    }
+    if (act === "mtTripDelAsk") {
+      openConfirm({ kind: "trip", i: Number(el.dataset.i) });
+      return;
+    }
+    if (act === "mtRoomOpen") {
+      var mcode = normCode(el.dataset.code);
+      if (!mcode || !ROOMS[mcode]) return;
+      rmView = "room";
+      doJoin(mcode, myNick() || savedNick() || "나");
+      return;
+    }
+    if (act === "mtRoomDelAsk") {
+      openConfirm({ kind: "room", code: normCode(el.dataset.code) });
+      return;
+    }
+    if (act === "mtCfmCancel") {
+      closeConfirm();
+      render();
+      return;
+    }
+    if (act === "mtCfmGo") {
+      doConfirm();
+      return;
+    }
     if (act === "rmRoomsClose") {
       closeRooms();
       return;
@@ -3713,6 +3949,7 @@
       if (rnEl) rnEl.hidden = true;
       document.body.style.overflow = "";
       CUR = null;
+      rmView = "new";
       saveCur();
       stopPoll();
       UI.day = 1;
@@ -3720,6 +3957,12 @@
       pickSel = {};
       saveUI();
       render();
+      var rnIn = $("#rmName");
+      if (rnIn) {
+        try {
+          rnIn.focus();
+        } catch (e) {}
+      }
       toast("새 여행방을 만들어 보세요");
       return;
     }
@@ -3749,6 +3992,7 @@
       }
       var swNick = myNick(R) || savedNick() || "나";
       CUR = { code: swCode, nick: swNick };
+      rmView = "room";
       saveCur();
       UI.day = 1;
       saveUI();
@@ -4005,6 +4249,15 @@
 
   window.BKROOM = {
     render: render,
+    // 📋 내 여행 탭 — 탭을 누르면 목록부터 보여 준다
+    listView: function () {
+      rmView = "list";
+      render();
+    },
+    // 지금 목록을 보고 있는지
+    isList: function () {
+      return rmView !== "room";
+    },
     // 💬 대화방 탭 (일정마다 따로) — app.js가 이 화면을 그린다
     renderChat: renderChat,
     // 추억앨범 탭 (여행별 사진첩 목록) — app.js가 이 HTML을 탭에 그린다

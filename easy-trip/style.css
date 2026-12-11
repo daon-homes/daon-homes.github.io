@@ -2331,7 +2331,7 @@ body[data-tab="room"] .app-head {
   bottom: 0;
   z-index: 50;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0;
   padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px));
   background: rgba(255, 255, 255, 0.99);
@@ -8621,18 +8621,18 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   background: #fff6f3;
 }
 
-/* ---------- 방 삭제 확인 창 ---------- */
-.rm-del {
+/* ---------- 확인 창 (모임방·여행 삭제) ---------- */
+.rm-conf {
   text-align: center;
   padding: 6px 2px 2px;
 }
 
-.rm-del-ico {
+.rm-conf-ico {
   font-size: 35px;
   line-height: 1.1;
 }
 
-.rm-del h3 {
+.rm-conf h3 {
   margin: 8px 0 6px;
   font-size: 19px;
   font-weight: 800;
@@ -8640,7 +8640,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   color: var(--ink);
 }
 
-.rm-del-name {
+.rm-conf-name {
   margin: 0 0 10px;
   font-size: 15.5px;
   font-weight: 800;
@@ -8648,15 +8648,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   word-break: keep-all;
 }
 
-.rm-del-name small {
-  display: block;
-  margin-top: 3px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.rm-del-warn {
+.rm-conf-warn {
   margin: 0 0 14px;
   padding: 10px 12px;
   border-radius: 12px;
@@ -8669,18 +8661,18 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   text-align: left;
 }
 
-.rm-del-btns {
+.rm-conf-btns {
   display: flex;
   gap: 8px;
 }
 
-.rm-del-btns .rm-btn {
+.rm-conf-btns .rm-btn {
   flex: 1 1 0;
   height: 46px;
   font-size: 15.5px;
 }
 
-.rm-del-btns .rm-btn.danger {
+.rm-conf-btns .rm-btn.danger {
   background: #e05a52;
   border-color: #e05a52;
   color: #fff;
@@ -8784,4 +8776,393 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   border-radius: 12px;
   background: #f7fcff;
   border: 1.5px solid #cbe6f6;
+}
+
+/* ==========================================================================
+  · 📋 내 여행 (v97) — 개인 여행 + 단체 여행(모임방) 한 화면
+  ========================================================================== */
+
+.mt-card {
+  padding: 14px 13px 12px;
+}
+
+.mt-sec {
+  margin-bottom: 14px;
+}
+
+.mt-sec:last-of-type {
+  margin-bottom: 4px;
+}
+
+.mt-sec h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.mt-sec h3 b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  height: 21px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.mt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-row {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.mt-open {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfdff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mt-row.is-room .mt-open {
+  background: #f7fdfb;
+  border-color: #d6efe6;
+}
+
+.mt-open b {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mt-open small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mt-chip {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e7f8f1;
+  color: #1f7a5c;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.mt-del {
+  flex: 0 0 auto;
+  min-width: 54px;
+  padding: 0 10px;
+  border: 1px solid #ffd9d0;
+  border-radius: 12px;
+  background: #fff7f4;
+  color: #b4472f;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mt-del:active {
+  transform: scale(0.97);
+  background: #ffece7;
+}
+
+.mt-empty {
+  margin: 0;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #f6fafd;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.mt-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.mt-acts .rm-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+
+.mt-acts .rm-btn:first-child {
+  grid-column: 1 / -1;
+}
+
+.mt-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 9px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mt-danger {
+  margin: 14px 0 6px;
+  padding: 12px;
+  border: 1px solid #ffe1da;
+  border-radius: 14px;
+  background: #fffaf8;
+  text-align: center;
+}
+
+.mt-leave-btn,
+.mt-danger-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mt-leave-btn {
+  margin-bottom: 7px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+}
+
+.mt-leave-btn.is-armed {
+  border-color: #f5d5b8;
+  background: #fff3e8;
+  color: #a35c18;
+}
+
+.mt-danger-btn {
+  border: 1px solid #ffd9d0;
+  background: #fff2ee;
+  color: #b4472f;
+}
+
+.mt-danger p {
+  margin: 8px 4px 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.mt-new {
+  margin-bottom: 10px;
+}
+
+.mt-new-x {
+  width: 100%;
+  margin-top: 7px;
+}
+
+/* ==========================================================================
+  · v97 — 여행지 고르기 5개 권역 (국내 · 일본 · 동남아 · 중국 · 유럽)
+  ========================================================================== */
+
+.seg.seg-area {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  padding: 4px;
+}
+
+.seg-area .seg-btn {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 58px;
+  padding: 5px 2px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.seg-area .seg-btn .em {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ==========================================================================
+  · v97 — 🗺️ 이동 동선 지도 (일차별 색 · 시간순 타임라인)
+  ========================================================================== */
+
+.bko-chip-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+.bko-arrowbox {
+  background: transparent;
+  border: 0;
+}
+
+.bko-arrow {
+  display: block;
+  width: 16px;
+  height: 16px;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+
+.bko-legline {
+  margin: 8px 2px 2px;
+  color: #4a6b84;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.bko-legline .bko-leg-t {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eaf5ff;
+  color: #1c6c9b;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.bko-legline .bko-leg-a {
+  color: #9db6c9;
+  font-weight: 800;
+}
+
+/* 세로 타임라인 — 시간 · 번호 · 장소 */
+.bko-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 10px;
+}
+
+.bko-tl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 4px 9px 2px;
+  cursor: pointer;
+}
+
+.bko-tl + .bko-tl::before {
+  content: "";
+  position: absolute;
+  left: 57px;
+  top: -2px;
+  width: 2px;
+  height: 14px;
+  background: #dbe9f4;
+}
+
+.bko-tl-time {
+  flex: 0 0 42px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #35586f;
+  font-variant-numeric: tabular-nums;
+}
+
+.bko-tl-dot {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #2e9be8;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+.bko-tl-b {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bko-tl-b b {
+  overflow: hidden;
+  color: var(--ink, #12263a);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bko-tl-b small {
+  overflow: hidden;
+  color: #6b8299;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bko-tl.is-on {
+  background: #f2faff;
+  border-radius: 12px;
 }

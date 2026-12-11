@@ -16,8 +16,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=96" />
-<link rel="stylesheet" href="overseas.css?v=96" />
+<link rel="stylesheet" href="style.css?v=97" />
+<link rel="stylesheet" href="overseas.css?v=97" />
 </head>
 <body>
 
@@ -31,7 +31,7 @@
       </span>
     </div>
     <div class="head-right">
-      <button class="saved-head" id="savedBtn" type="button" data-act="savedopen" aria-haspopup="dialog" aria-label="📋 내 여행"><span aria-hidden="true">📋</span> <span>내 여행</span><b class="saved-n" id="savedCount" hidden></b></button>
+      <button class="saved-head" id="savedBtn" type="button" data-act="mytrips" aria-label="📋 내 여행"><span aria-hidden="true">📋</span> <span>내 여행</span><b class="saved-n" id="savedCount" hidden></b></button>
       <button class="lang-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-label="언어 선택"><span aria-hidden="true">🌐</span> <b id="langNow" data-nol10n>한국어</b> <i aria-hidden="true">▾</i></button>
       <button class="head-refresh" id="refreshBtn" type="button" data-act="refresh" aria-label="새로고침" title="새로고침 — 최신 화면으로 다시 불러오기"><span aria-hidden="true">🔄</span></button>
       <div class="trip-chip" id="tripChip" aria-live="polite"></div>
@@ -83,9 +83,13 @@
           <h2 class="wz-q">어디로 가시나요?</h2>
           <p class="wz-lead">한 곳만 콕 누르면 다음으로 넘어가요</p>
 
-          <div class="seg seg-big" id="regionSeg" role="group" aria-label="국내 또는 해외">
-            <button class="seg-btn is-on" type="button" data-act="region" data-region="domestic" aria-pressed="true"><span class="em" aria-hidden="true">🇰🇷</span>국내 여행</button>
-            <button class="seg-btn" type="button" data-act="region" data-region="overseas" aria-pressed="false"><span class="em" aria-hidden="true">✈️</span>해외 여행</button>
+          <!-- v97 — 여행지 고르기: 국내 · 일본 · 동남아 · 중국 · 유럽 (5개 권역) -->
+          <div class="seg seg-area" id="areaSeg" role="group" aria-label="어느 지역으로 갈까요">
+            <button class="seg-btn is-on" type="button" data-act="area" data-area="domestic" aria-pressed="true"><span class="em" aria-hidden="true">🇰🇷</span>국내</button>
+            <button class="seg-btn" type="button" data-act="area" data-area="japan" aria-pressed="false"><span class="em" aria-hidden="true">🇯🇵</span>일본</button>
+            <button class="seg-btn" type="button" data-act="area" data-area="sea" aria-pressed="false"><span class="em" aria-hidden="true">🌴</span>동남아</button>
+            <button class="seg-btn" type="button" data-act="area" data-area="china" aria-pressed="false"><span class="em" aria-hidden="true">🇨🇳</span>중국</button>
+            <button class="seg-btn" type="button" data-act="area" data-area="europe" aria-pressed="false"><span class="em" aria-hidden="true">🇪🇺</span>유럽</button>
           </div>
 
           <div class="dest-grid" id="destGrid"></div>
@@ -253,14 +257,6 @@
     </div>
   </section>
 
-  <!-- ============================ 탭 5 · 대화방 (일정마다 따로) ============================ -->
-  <section class="panel" data-panel="chat" aria-label="대화방">
-    <div class="wrap">
-      <p class="tab-guide" data-guide="chat"></p>
-      <div id="chatBody"></div>
-    </div>
-  </section>
-
   <!-- ============================ 탭 5 · 여행중 ============================ -->
   <section class="panel" data-panel="go" aria-label="여행 중">
     <div class="wrap">
@@ -283,10 +279,7 @@
     <span class="ic" aria-hidden="true">🏠</span><span>여행짜기</span><span class="dot-new"></span>
   </button>
   <button class="tab" type="button" data-act="tab" data-tab="room" role="tab" aria-selected="false">
-    <span class="ic" aria-hidden="true">👥</span><span>모임방</span><span class="dot-new"></span>
-  </button>
-  <button class="tab" type="button" data-act="tab" data-tab="chat" role="tab" aria-selected="false">
-    <span class="ic" aria-hidden="true">💬</span><span>대화방</span><span class="dot-new"></span>
+    <span class="ic" aria-hidden="true">📋</span><span>내 여행</span><span class="dot-new"></span>
   </button>
   <button class="tab" type="button" data-act="tab" data-tab="album" role="tab" aria-selected="false">
     <span class="ic" aria-hidden="true">📸</span><span>추억앨범</span><span class="dot-new"></span>
@@ -375,9 +368,9 @@
 <input type="file" id="rmChatPhoto" accept="image/*,.heic,.heif" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=31d"></script>
-<script src="app.js?v=96c"></script>
-<script src="overseas.js?v=96"></script>
-<script src="room.js?v=92"></script>
+<script src="i18n.js?v=97"></script>
+<script src="app.js?v=97"></script>
+<script src="overseas.js?v=97"></script>
+<script src="room.js?v=97"></script>
 </body>
 </html>

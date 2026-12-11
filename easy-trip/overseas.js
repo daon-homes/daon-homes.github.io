@@ -148,6 +148,7 @@
   A("PEK", "베이징 서우두", "베이징", "CN", "Asia/Shanghai", 40.08, 116.58, 125, "zh", "CNY");
   A("TAO", "칭다오 공항", "칭다오", "CN", "Asia/Shanghai", 36.27, 120.37, 90, "zh", "CNY");
   A("XIY", "시안 공항", "시안", "CN", "Asia/Shanghai", 34.44, 108.75, 180, "zh", "CNY");
+  A("DYG", "장가계 허화공항", "장가계", "CN", "Asia/Shanghai", 29.11, 110.44, 210, "zh", "CNY");
 
   /* 미주·태평양 */
   A("GUM", "괌공항", "괌", "GU", "Pacific/Guam", 13.48, 144.80, 250, "en", "USD");
@@ -166,6 +167,7 @@
   A("BCN", "바르셀로나 엘프라트", "바르셀로나", "ES", "Europe/Madrid", 41.30, 2.08, 800, "es", "EUR");
   A("MAD", "마드리드 바라하스", "마드리드", "ES", "Europe/Madrid", 40.47, -3.56, 830, "es", "EUR");
   A("PRG", "프라하 바츨라프", "프라하", "CZ", "Europe/Prague", 50.10, 14.26, 780, "en", "CZK");
+  A("ZRH", "취리히 공항", "스위스", "CH", "Europe/Zurich", 47.46, 8.55, 830, "de", "CHF");
   A("IST", "이스탄불공항", "이스탄불", "TR", "Europe/Istanbul", 41.28, 28.75, 680, "en", "TRY");
   A("DXB", "두바이공항", "두바이", "AE", "Asia/Dubai", 25.25, 55.36, 580, "en", "AED");
 
@@ -187,13 +189,14 @@
     "발리": ["DPS"], "자카르타": ["CGK"], "싱가포르": ["SIN"],
     "쿠알라룸푸르": ["KUL"], "말레이시아": ["KUL"], "코타키나발루": ["BKI"],
     "타이베이": ["TPE"], "대만": ["TPE"], "가오슝": ["KHH"],
+    "오사카": ["KIX"], "후쿠오카": ["FUK"], "삿포로": ["CTS"], "나고야": ["NGO"],
     "홍콩": ["HKG"], "마카오": ["MFM"], "상하이": ["PVG"], "베이징": ["PEK"],
-    "칭다오": ["TAO"], "시안": ["XIY"],
+    "칭다오": ["TAO"], "시안": ["XIY"], "장가계": ["DYG"],
     "괌": ["GUM"], "사이판": ["SPN"], "하와이": ["HNL"], "호놀룰루": ["HNL"],
     "뉴욕": ["JFK"], "로스앤젤레스": ["LAX"], "LA": ["LAX"], "샌프란시스코": ["SFO"],
     "시애틀": ["SEA"], "밴쿠버": ["YVR"],
     "파리": ["CDG"], "런던": ["LHR"], "로마": ["FCO"], "바르셀로나": ["BCN"],
-    "마드리드": ["MAD"], "프라하": ["PRG"], "이스탄불": ["IST"], "두바이": ["DXB"],
+    "스위스": ["ZRH"], "취리히": ["ZRH"], "마드리드": ["MAD"], "프라하": ["PRG"], "이스탄불": ["IST"], "두바이": ["DXB"],
     "시드니": ["SYD"], "멜버른": ["MEL"], "브리즈번": ["BNE"], "오클랜드": ["AKL"],
     "울란바토르": ["UBN"], "몽골": ["UBN"],
   };
@@ -348,6 +351,14 @@
         { n: "카카오T", s: "no", d: "국내 전용이에요." },
       ],
       taxi: "짐이 많으면 공항버스가 편해요." },
+    CH: { name: "스위스", cur: "CHF", police: "117", amb: "144", fire: "118",
+      ride: [
+        { n: "기차 (SBB)", s: "ok", d: "공항에서 바로 기차역이에요. 여러 번 타면 스위스 트래블 패스를 먼저 알아보세요." },
+        { n: "트램·버스", s: "ok", d: "도시 안은 트램이 촘촘해요. 같은 표로 버스도 타요." },
+        { n: "Uber", s: "part", d: "취리히·제네바에서만 돼요. 값이 비싼 편이에요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "택시는 비싸요. 공항에서 시내는 기차가 제일 빨라요." },
     CZ: { name: "체코", cur: "CZK", police: "112", amb: "112", fire: "112",
       ride: [
         { n: "공항버스·지하철", s: "ok", d: "프라하 공항버스가 지하철역까지 데려다줘요." },
@@ -2263,6 +2274,13 @@
     var s = S() || {};
     var nm = String(place || "").trim();
     if (!nm) return null;
+    // 앱(app.js)이 아는 좌표 먼저 — 국내 명소·역·공항까지 찍힌다
+    try {
+      if (window.BKTRIP && window.BKTRIP.coord) {
+        var own = window.BKTRIP.coord(nm);
+        if (own && own.length === 2) return own;
+      }
+    } catch (e) {}
     var st = findSpot(nm, s.dest);
     if (st && st.ll) return st.ll;
     var fix = GEONAME[normName(nm)];
@@ -2337,13 +2355,14 @@
   var MAPS = { map: null, layer: null, day: 0, pts: [], marks: [], geoLeft: 14, fitted: false };
   function mapSourceDays() {
     var s = S();
-    if (!s || s.region !== "overseas" || !s.dest) return [];
+    if (!s || !s.dest) return [];
     try {
       if (window.BKTRIP && window.BKTRIP.sched) {
         var list = window.BKTRIP.sched();
         if (Array.isArray(list) && list.length) return list;
       }
     } catch (e) {}
+    if (s.region !== "overseas") return [];
     var r = rec({ create: true });
     return (buildDays(s, r).days || []);
   }
@@ -2392,17 +2411,31 @@
         '<a class="bko-mini" href="' + esc(lk.klook) + '" target="_blank" rel="noopener noreferrer">할인 티켓</a>' +
       "</div></div></div>";
   }
+  /* 일차별 색 — 1일차 과랑 · 2일차 초록 · 3일차 주황 · 4일차 보라 ... */
+  var DAY_COLORS = [
+    { line: "#2e9be8", bg: "#2e9be8" },
+    { line: "#2fc1a8", bg: "#2fc1a8" },
+    { line: "#f0a03c", bg: "#f0a03c" },
+    { line: "#8b7bd8", bg: "#8b7bd8" },
+    { line: "#e0679b", bg: "#e0679b" },
+  ];
+  function dayColor(no) {
+    return DAY_COLORS[(Math.max(1, Number(no) || 1) - 1) % DAY_COLORS.length];
+  }
+  /* 지도 아래 시간순 타임라인 — 누르면 지도가 그 핀으로 이동하고 설명 창이 열린다 */
   function mapCardHTML(pt, idx) {
     var st = findSpot(pt.place, (S() || {}).dest);
-    return '<div class="bko-mc" data-bko="mappt" data-i="' + idx + '">' +
-      '<div class="bko-mc-no">' + idx + '</div>' +
-      '<div class="bko-mc-ph" id="bkoMcPh' + idx + '"></div>' +
-      '<div class="bko-mc-t"><b>' + esc(pt.title || pt.place) + '</b>' +
-      '<span>' + esc(pt.day + "일차 " + pt.time) + " · " + esc(pt.place) + "</span>" +
-      (st ? '<small>' + esc(st.t) + '</small>' : "") +
-      "</div>" +
+    var col = dayColor(pt.day);
+    return (
+      '<div class="bko-tl" data-bko="mappt" data-i="' + idx + '" role="button" tabindex="0">' +
+      '<span class="bko-tl-time">' + esc(pt.time || "") + "</span>" +
+      '<span class="bko-tl-dot" style="background:' + col.bg + ";border-color:" + col.bg + '">' + idx + "</span>" +
+      '<span class="bko-tl-b"><b>' + esc(pt.title || pt.place) + "</b>" +
+      "<small>" + esc(pt.day + "일차") + (pt.place ? " · " + esc(pt.place) : "") +
+      (st ? " · " + esc(st.t) : "") + "</small></span>" +
       '<button type="button" class="bko-spotbtn" data-bko="spot" data-n="' + esc(pt.place) + '" data-keep="1">ℹ️</button>' +
-      "</div>";
+      "</div>"
+    );
   }
 
   function renderMapShell() {
@@ -2412,13 +2445,14 @@
     var s = S() || {};
     if (sub) {
       sub.innerHTML = esc(s.dest || "") + " · " + esc(days.length + "일") +
-        " · 장소 " + esc(md.length + "곳") + "<br>번호는 시간 순서예요. 핀이나 아래 카드를 누르면 사진·설명·할인권이 보여요.";
+        " · 장소 " + esc(md.length + "곳") + "<br>번호는 가는 순서예요. 아래 타임라인을 누르면 지도가 그 곳으로 움직여요.";
     }
     var chips = document.getElementById("bkoMapDays");
     if (chips) {
       var html = '<button type="button" class="bko-chip is-on" data-bko="mapday" data-d="0">전체</button>';
       days.forEach(function (d, i) {
-        html += '<button type="button" class="bko-chip' + (MAPS.day === i + 1 ? " is-on" : "") + '" data-bko="mapday" data-d="' + (i + 1) + '">' + (i + 1) + '일차</button>';
+        var col = dayColor(i + 1);
+        html += '<button type="button" class="bko-chip' + (MAPS.day === i + 1 ? " is-on" : "") + '" data-bko="mapday" data-d="' + (i + 1) + '"><i class="bko-chip-dot" style="background:' + col.bg + '"></i>' + (i + 1) + '일차</button>';
       });
       chips.innerHTML = html;
     }
@@ -2427,12 +2461,13 @@
       cards.innerHTML = md.length
         ? md.map(function (pt, i) { return mapCardHTML(pt, i + 1); }).join("")
         : '<p class="bko-empty">이 일정에는 장소가 적힌 줄이 없어요.</p>';
-      MAPS.phLeft = 10;
-      md.forEach(function (pt, i) {
-        if (MAPS.phLeft <= 0) return;
-        MAPS.phLeft--;
-        paintCardPhoto("bkoMcPh" + (i + 1), pt.place, s.dest);
-      });
+    }
+    var legs = document.getElementById("bkoMapLegs");
+    if (legs) {
+      var names = md.map(function (p) { return p.title || p.place; }).slice(0, 12);
+      legs.innerHTML = names.length > 1
+        ? '<span class="bko-leg-t">이동 동선</span>' + names.join(' <span class="bko-leg-a" aria-hidden="true">→</span> ')
+        : "";
     }
   }
 
@@ -2461,9 +2496,11 @@
     MAPS.pts.forEach(function (pt, i) {
       if (!pt.ll) return;
       var no = i + 1;
+      var col = dayColor(pt.day);
       var icon = L.divIcon({
         className: "bko-pinbox",
-        html: '<div class="bko-pin"><b>' + no + "</b>" + (many ? "" : '<i>' + esc(pinLabel(pt)) + "</i>") + "</div>",
+        html: '<div class="bko-pin" style="background:' + col.bg + ';border-color:' + col.bg + '"><b>' + no + "</b>" +
+          (many ? "" : '<i>' + esc(pinLabel(pt)) + "</i>") + "</div>",
         iconSize: [26, 26], iconAnchor: [13 + (pt.dup ? Math.round(20 * Math.cos(pt.dup * 1.9)) : 0), 13 + (pt.dup ? Math.round(20 * Math.sin(pt.dup * 1.9)) : 0)],
       });
       var mk = L.marker(pt.ll, { icon: icon, title: pt.time + " " + (pt.title || pt.place), riseOnHover: true }).addTo(MAPS.layer);
@@ -2473,12 +2510,38 @@
       MAPS.marks[i] = mk;
       line.push(pt.ll);
     });
-    if (line.length > 1) {
-      L.polyline(line, { color: "#2e9be8", weight: 3, opacity: 0.7, lineJoin: "round" }).addTo(MAPS.layer);
-    }
+    /* 일차별로 다른 색의 실선을 잇고, 선 위에 가는 방향 화살표를 하나씩 둔다 */
+    var byDay = {};
+    MAPS.pts.forEach(function (pt) {
+      if (!pt.ll) return;
+      var d = Math.max(1, Number(pt.day) || 1);
+      (byDay[d] = byDay[d] || []).push(pt.ll);
+    });
+    Object.keys(byDay).forEach(function (k) {
+      var pts = byDay[k];
+      var col = dayColor(k);
+      if (pts.length > 1) {
+        L.polyline(pts, { color: col.line, weight: 3.4, opacity: 0.85, lineJoin: "round", lineCap: "round" }).addTo(MAPS.layer);
+        for (var s = 1; s < pts.length; s++) {
+          addArrow(L, pts[s - 1], pts[s], col.line);
+        }
+      }
+    });
     if (fit && line.length) {
       try { MAPS.map.fitBounds(line, { padding: [42, 42], maxZoom: 15 }); } catch (e) {}
     }
+  }
+  /* 두 점 사이 가운데에 진행 방향 화살표 (실선 위에 얹는다) */
+  function addArrow(L, a, b, color) {
+    var la = (a[0] + b[0]) / 2, ln = (a[1] + b[1]) / 2;
+    var deg = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+    var icon = L.divIcon({
+      className: "bko-arrowbox",
+      html: '<span class="bko-arrow" style="color:' + color + ';transform:rotate(' + (-deg) + 'deg)">➤</span>',
+      iconSize: [16, 16],
+      iconAnchor: [8, 8],
+    });
+    L.marker([la, ln], { icon: icon, interactive: false }).addTo(MAPS.layer);
   }
   function drawMap() {
     var box = document.getElementById("bkoMapCanv");
@@ -2486,8 +2549,15 @@
     MAPS.pts = mapPoints(MAPS.day);
     MAPS.pts.forEach(function (p) { p.ll = coordBuilt(p.place); });
     if (!MAPS.base) {
-      var cc0 = computeTrip(S(), rec({ create: true }));
-      MAPS.base = cc0 && cc0.arr ? [cc0.arr.lat, cc0.arr.lon] : null;
+      var s0 = S() || {};
+      if (s0.region === "overseas") {
+        var cc0 = computeTrip(s0, rec({ create: true }));
+        MAPS.base = cc0 && cc0.arr ? [cc0.arr.lat, cc0.arr.lon] : null;
+      } else {
+        var c0 = null;
+        try { c0 = window.BKTRIP && window.BKTRIP.coord ? window.BKTRIP.coord(s0.dest) : null; } catch (e) {}
+        MAPS.base = c0 && c0.length === 2 ? c0 : null;
+      }
     }
     if (!(window.L && window.L.map)) {
       box.innerHTML = '<div class="bko-map-fail">지도를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.<br>(아래 카드에서는 장소 사진과 할인권을 그대로 볼 수 있어요)</div>';
@@ -2522,7 +2592,7 @@
   function openMap() {
     MAPS.base = null;
     var s = S();
-    if (!s || s.region !== "overseas" || !s.dest) return;
+    if (!s || !s.dest) return;
     ensureOverlays();
     MAPS.day = 0;
     MAPS.geoLeft = 14;
@@ -2541,10 +2611,11 @@
     });
   }
   /* 일정 위의 🗺️ 단추 (app.js 일정 카드에서 부른다) */
+  /* 이동 동선 지도 — 국내·해외 모두 (일정이 있으면 연다) */
   function mapBtn(where) {
     var s = S();
-    if (!s || s.region !== "overseas" || !s.generated) return "";
-    return '<button type="button" class="bko-mapbtn" data-bko="map">🗺️ 일정 지도·사진 보기</button>';
+    if (!s || !s.generated || !s.dest) return "";
+    return '<button type="button" class="bko-mapbtn" data-bko="map">🗺️ 이동 동선 지도</button>';
   }
 
   /* ------------------------------------------------------------- 전체 화면 창 */
@@ -2558,12 +2629,13 @@
         '<div class="bko-sheet" id="bkoHome" hidden role="dialog" aria-modal="true" aria-label="숙소로 돌아가기"><div class="bko-sheet-in" id="bkoHomeIn"></div></div>' +
         '<div class="bko-sheet" id="bkoAir" hidden role="dialog" aria-modal="true" aria-label="공항 고르기"><div class="bko-sheet-in" id="bkoAirIn"></div></div>' +
         '<div class="bko-sheet" id="bkoShare" hidden role="dialog" aria-modal="true" aria-label="공유용 화면"><div class="bko-sheet-in" id="bkoShareIn"></div></div>' +
-        '<div class="bko-sheet bko-sheet-wide" id="bkoMap" hidden role="dialog" aria-modal="true" aria-label="일정 지도·사진"><div class="bko-sheet-in bko-map-in">' +
-          '<div class="bko-sheet-head"><b>🗺️ 일정 지도·사진</b><button type="button" class="bko-x" data-bko="mapx">닫기</button></div>' +
+        '<div class="bko-sheet bko-sheet-wide" id="bkoMap" hidden role="dialog" aria-modal="true" aria-label="이동 동선 지도"><div class="bko-sheet-in bko-map-in">' +
+          '<div class="bko-sheet-head"><b>🗺️ 이동 동선 지도</b><button type="button" class="bko-x" data-bko="mapx">닫기</button></div>' +
           '<p class="bko-sub" id="bkoMapSub"></p>' +
           '<div class="bko-chips bko-mapdays" id="bkoMapDays"></div>' +
           '<div class="bko-mapbox" id="bkoMapCanv"></div>' +
-          '<div id="bkoMapCards" class="bko-mapcards"></div>' +
+          '<div class="bko-legline" id="bkoMapLegs"></div>' +
+          '<div id="bkoMapCards" class="bko-mapcards bko-timeline"></div>' +
           '<p class="bko-fine">지도: OpenStreetMap · 사진: 위키백과 공개 자료. 핀이 안 보이면 인터넷 연결을 확인해 주세요. ' +
             "좌표를 못 찾은 장소는 아래 카드에서 구글 지도로 확인할 수 있어요.</p>" +
         "</div></div>" +
