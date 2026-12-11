@@ -569,6 +569,7 @@
      - 맨 위: 앨범 제목을 적고 사진을 고르면 바로 앨범이 만들어지는 칸
      - 아래: 사진을 담은 앨범(내가 만든 앨범 포함)만 목록으로 */
   function albumTabHTML() {
+    pruneEmptyAlbums();
     var l = albumTrips().sort(function (a, b) {
       return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
@@ -3254,6 +3255,20 @@
     return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate()) + " 여행";
   }
 
+  /* v102 — 예전에 여행·모임방 목록에서 저절로 만들어진 '사진 0장' 앨범은
+     목록에서만 감추지 않고 저장된 목록에서도 지운다.
+     (내가 만든 앨범 · 사진이 있는 앨범 · 지운 앨범 표시(hidden)는 그대로 둔다) */
+  function pruneEmptyAlbums() {
+    var list = memories();
+    var kept = list.filter(function (t) {
+      if (!t || !t.code) return false;
+      if (t.hidden || t.own) return true;
+      return (t.photos || []).length > 0;
+    });
+    if (kept.length !== list.length) saveMemories(kept);
+    return kept;
+  }
+
   /* 추억앨범에서 사진 지우기 (모임방 사진이면 방에서도 지운다) */
   function delMemPhoto(code, id) {
     if (!code || !id) return;
@@ -3387,7 +3402,7 @@
     if (memView === code) memView = "";
     renderAlbumTab();
     renderMem();
-    toast("앨범을 지웠어요");
+    toast(keepHidden ? (ROOMS[code] ? "앨범을 목록에서 지웠어요. 모임방 사진은 방에 그대로 있어요" : "앨범을 목록에서 지웠어요") : "앨범을 지웠어요");
   }
 
   /* 사진에 위치가 없을 때 쓰는 현재 위치 (4초·조용히) */

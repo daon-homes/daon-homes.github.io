@@ -597,7 +597,9 @@
     ["🗑️ 앨범 삭제", "🗑️ Delete album", "🗑️ アルバム削除", "🗑️ 删除相册", "🗑️ Xoá album", "🗑️ Borrar álbum"],
     ["한 번 더 누르면 앨범을 지워요", "Tap once more to delete the album", "もう一度押すとアルバムを削除します", "再点一次就会删除相册", "Nhấn lần nữa để xoá album", "Toca otra vez para borrar el álbum"],
     ["앨범 이름을 먼저 적어 주세요", "Please type the album name first", "先にアルバム名を書いてください", "请先写上相册名", "Hãy ghi tên album trước", "Escribe primero el nombre del álbum"],
-    ["앨범을 지웠어요", "Album deleted", "アルバムを削除しました", "已删除相册", "Đã xoá album", "Álbum borrado"]
+    ["앨범을 지웠어요", "Album deleted", "アルバムを削除しました", "已删除相册", "Đã xoá album", "Álbum borrado"],
+    ["앨범을 목록에서 지웠어요", "Album removed from the list", "アルバムを一覧から削除しました", "已从列表移除相册", "Đã xoá album khỏi danh sách", "Álbum quitado de la lista"],
+    ["앨범을 목록에서 지웠어요. 모임방 사진은 방에 그대로 있어요", "Album removed from the list. Group room photos stay in the room", "アルバムを一覧から削除しました。グループの写真は部屋に残ります", "已从列表移除相册，群聊房照片仍在房里", "Đã xoá album khỏi danh sách. Ảnh phòng nhóm vẫn ở trong phòng", "Álbum quitado de la lista. Las fotos del grupo siguen en la sala"]
   ];
 
   /* ---------- 사전 만들기 ---------- */
