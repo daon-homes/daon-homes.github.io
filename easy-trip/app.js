@@ -1276,9 +1276,13 @@
     bookings: {},
     packs: {},
     packAt: {},
-    // 이 일정의 준비물로 '등록'만 해 둔 것 (아직 챙기지 않음)
+    // 준비물 체크리스트에 '등록'만 해 둔 것 (아직 챙기지 않음)
     packReg: {},
     packExtra: { domestic: [], overseas: [] },
+    // ✅ 준비물 탭에서 내가 직접 적은 것 — 여행과 상관없이 이 폰에만 남는다
+    packCustom: [],
+    // 예전(여행별) 준비물 체크를 독립 체크리스트로 한 번만 옮겼는지
+    packMigrated: false,
     // 📅 확정 일정을 직접 고친 것 (여행 서명과 함께 보관) — { sig, days, at }
     schedEdit: null,
     // 확정된 뒤 예약 내역을 펼쳐 보고 있는지
@@ -1333,6 +1337,9 @@
         picks: normPicks(o.picks),
         pickMeta: normPickMeta(o.pickMeta),
         packExtra: Object.assign({ domestic: [], overseas: [] }, o.packExtra || {}),
+        packCustom: (Array.isArray(o.packCustom) ? o.packCustom : []).filter(function (x) {
+          return typeof x === "string" && x.trim();
+        }),
         seen: o.seen || {},
         passport: Object.assign({}, PP_EMPTY, o.passport || {}),
       });
@@ -2087,8 +2094,12 @@
   function linkedRoomCode() {
     return planFromRoom() ? String(S.planFrom).slice(5) : "";
   }
+  // ✅ 준비물 탭은 여행 일정과 상관없는 '내 준비물 체크리스트' 하나다.
+  //    체크·등록 상태는 여행지 이름을 붙이지 않고 이 고정 이름표로만 저장한다
+  //    (여행을 고르거나 지워도 체크가 그대로 남는다).
+  const PACK_KEY = "__pack::";
   function packKeyOf(it) {
-    return S.dest + "::" + it.id;
+    return PACK_KEY + it.id;
   }
   function setPackDone(it, on) {
     if (!it) return;
@@ -2120,23 +2131,106 @@
   ];
   window.BKPACK_FIXED = PACK_FIXED;
 
-  // 여행 하나의 준비물 목록 — 고정 목록 + 내가 직접 적은 것 (여행지와 상관없이 늘 같다)
-  function packItems(t) {
+  // 내 준비물 목록 — 고정 목록 + 내가 직접 적은 것 (여행지·이동수단과 상관없이 늘 같다)
+  function packItems() {
     const list = PACK_FIXED.map(function (it) {
       return Object.assign({}, it);
     });
-    (S.packExtra[t.region] || []).forEach((t2, i) => {
-      list.push({ g: "내가 추가한 것", id: "custom-" + i, t: t2, s: "", custom: true, idx: i });
+    (S.packCustom || []).forEach((t2, i) => {
+      list.push({ g: TL("내가 추가한 것"), id: "custom-" + i, t: t2, s: "", custom: true, idx: i });
     });
     return list;
   }
 
   // 준비물 화면에 그릴 것 — 고정 16개 + 내가 직접 적은 것. 등록·체크 상태는 이 폰에만 둔다.
-  function packView(t) {
-    return packItems(t).map(function (it) {
+  function packView() {
+    return packItems().map(function (it) {
       const key = packKeyOf(it);
       return Object.assign({}, it, { done: !!S.packs[key], reg: !!(S.packReg && S.packReg[key]) });
     });
+  }
+
+  /* 예전 버전은 준비물 체크를 여행지별("오키나와::passport")로 저장했다.
+     이제 여행과 상관없는 한 벌의 체크리스트로 쓰므로, 마지막에 보던 여행에서
+     등록·체크해 둔 것을 새 이름표(__pack::)로 한 번만 옮겨 온다.
+     · 예전 이름표는 지우지 않는다 (되돌릴 수 있게 그대로 둔다)
+     · 이미 새 체크리스트에 있는 것이 있으면 건드리지 않는다 */
+  function migratePackStandalone() {
+    if (!S || S.packMigrated) return;
+    S.packMigrated = true;
+    if (!S.packs) S.packs = {};
+    if (!S.packAt) S.packAt = {};
+    if (!S.packReg) S.packReg = {};
+    if (!Array.isArray(S.packCustom)) S.packCustom = [];
+
+    // 이어받을 여행: 지금 보고 있는 여행 → 없으면 마지막에 손댄 여행
+    const atOf = {};
+    [S.packs, S.packReg].forEach(function (obj) {
+      Object.keys(obj || {}).forEach(function (k) {
+        if (k.indexOf(PACK_KEY) === 0) return;
+        const i = k.indexOf("::");
+        if (i < 0) return;
+        const d = k.slice(0, i);
+        const at = Number(S.packAt[k]) || 0;
+        atOf[d] = Math.max(atOf[d] === undefined ? -1 : atOf[d], at);
+      });
+    });
+    let src = "";
+    if (S.dest && atOf[S.dest] !== undefined) src = S.dest;
+    else {
+      Object.keys(atOf).forEach(function (d) {
+        if (!src || atOf[d] > atOf[src]) src = d;
+      });
+    }
+
+    if (src) {
+      PACK_FIXED.forEach(function (it) {
+        const key = PACK_KEY + it.id;
+        const old = src + "::" + it.id;
+        if (S.packs[old] && !S.packs[key]) S.packs[key] = true;
+        if (S.packReg[old] && !S.packReg[key]) S.packReg[key] = true;
+        if (S.packAt[old] && !S.packAt[key]) S.packAt[key] = Number(S.packAt[old]) || Date.now();
+      });
+    }
+
+    // 내가 직접 적은 것도 한 벌로 모은다 (국내·해외에 따로 있던 것)
+    if (!S.packCustom.length) {
+      const known = DEST[src];
+      const srcRegion = known
+        ? known.region
+        : src
+        ? (isDomesticName(src) ? "domestic" : "overseas")
+        : S.region;
+      const merged = [];
+      ["domestic", "overseas"].forEach(function (rg) {
+        (S.packExtra[rg] || []).forEach(function (t2, i) {
+          const name = String(t2 || "").trim();
+          if (!name) return;
+          let at = -1;
+          merged.forEach(function (m, j) {
+            if (m.t === name) at = j;
+          });
+          if (at < 0) {
+            merged.push({ t: name, done: false, reg: false });
+            at = merged.length - 1;
+          }
+          // 같은 여행에서 체크해 둔 것만 이어받는다
+          if (src && rg === srcRegion) {
+            const old = src + "::custom-" + i;
+            if (S.packs[old]) merged[at].done = true;
+            if (S.packReg[old]) merged[at].reg = true;
+          }
+        });
+      });
+      S.packCustom = merged.map(function (m) {
+        return m.t;
+      });
+      merged.forEach(function (m, i) {
+        const key = PACK_KEY + "custom-" + i;
+        if (m.done) S.packs[key] = true;
+        if (m.reg) S.packReg[key] = true;
+      });
+    }
   }
 
   /* ---------------------------------------- 모임방 여행 불러오기
@@ -3772,7 +3866,7 @@
       : "만료일을 넣으면 유효기간을 확인해 드려요.";
     return (
       '<div class="card pp-mini' + (c.state === "warn" ? " is-warn" : c.state === "ok" ? " is-ok" : "") + '">' +
-      '<div class="pp-mini-top"><b>🛂 여권</b>' + (p.photo ? '<span class="pp-photo-dot">사진 저장됨</span>' : "") + "</div>" +
+      '<div class="pp-mini-top"><b>🛂 ' + esc(TL("내 여권·예약 정보")) + "</b>" + (p.photo ? '<span class="pp-photo-dot">사진 저장됨</span>' : "") + "</div>" +
       "<p>" + esc(txt) + "</p>" +
       '<button class="btn-mini" type="button" data-act="ppgo" style="margin-left:0">' +
       (ppFilled() ? "여권 정보 보기" : "여권 정보 넣기") + "</button></div>"
@@ -3890,29 +3984,22 @@
     }).length;
     return (
       '<div class="rm-pick pack-pick">' +
-      '<p class="rm-pick-hint">' + esc(TL("필요한 것만 골라 이 일정에 등록하세요. 등록한 것만 위 목록에 남아요.")) + "</p>" +
+      '<p class="rm-pick-hint">' + esc(TL("필요한 것만 골라 내 준비물에 넣으세요. 넣은 것만 위 목록에 남아요.")) + "</p>" +
       '<div class="rm-pick-grid">' + rows + "</div>" +
       '<div class="rm-pick-foot">' +
-      '<button class="rm-btn sky" type="button" data-act="packreg">' + esc(TL("이 일정에 등록")) + ' <b>' + n + "</b></button>" +
+      '<button class="rm-btn sky" type="button" data-act="packreg">' + esc(TL("내 준비물에 넣기")) + ' <b>' + n + "</b></button>" +
       '<button class="rm-btn ghost" type="button" data-act="packselClear">' + esc(TL("고른 것 지우기")) + "</button>" +
       "</div></div>"
     );
   }
 
+  /* ✅ 준비물 탭 — 여행 일정·도우미 카드 없이 '내 준비물 체크리스트' 하나만.
+     (여권·예약 정보 카드 · 날씨 맞춤 추천 · 체크리스트 · 직접 추가) */
   function renderPack() {
     const box = $("#packBody");
     if (!box) return;
-    refreshConfirmed();
-    if (!S.generated || !S.dest) {
-      box.innerHTML =
-        roomPickCardHTML() +
-        emptyHTML("pack", "✅", "준비물은 여행을 만들면 나와요", "여행을 고르면 챙길 것을 골라 드려요.");
-      return;
-    }
-    const t = trip();
-    maybeRemember(); // 예약이 다 끝난 여행이면 준비물 체크까지 기록에 맞춰 둔다
-    const items = packView(t);
-    // 이 일정에 등록된 것(골라서 등록·체크·직접 추가)만 보여 준다
+    const items = packView();
+    // 이 체크리스트에 올라온 것(골라서 등록·체크·직접 추가)만 보여 준다
     const keyOf = (it) => !!it.reg || !!it.done || !!it.custom;
     const shown = items.filter(keyOf);
     const rest = items.filter((it) => !keyOf(it));
@@ -3920,14 +4007,13 @@
     const total = shown.length;
     const pct = total ? Math.round((doneN / total) * 100) : 0;
     let html =
-      summaryHTML(t) +
-      guideBarHTML() +
-      (t.region === "overseas" ? ppPackCard() : "") +
+      ppPackCard() +
+      '<div id="wxCard">' + packWxCardInner() + "</div>" +
       '<div class="card progress-card">' +
-      '<div class="progress-top"><h3>🧳 ' + esc(TL("이 일정 준비물")) + '</h3><span class="pct">' + (total ? doneN + "/" + total : "0") + "</span></div>" +
+      '<div class="progress-top"><h3>🧳 ' + esc(TL("준비물 체크")) + '</h3><span class="pct">' + (total ? doneN + "/" + total : "0") + "</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="progress-sub">' +
-      esc(total === 0 ? TL("아래에서 골라서 등록해 보세요") : doneN === total ? TL("다 챙겼어요! 즐거운 여행 되세요 🎉") : TL("체크한 것만 다시 보면 돼요")) +
+      esc(total === 0 ? TL("아래에서 골라서 등록해 보세요") : doneN === total ? TL("다 챙겼어요! 즐거운 여행 되세요 🎉") : doneN === 0 ? TL("아직 체크한 게 없어요. 하나씩 체크해 보세요") : TL("체크한 것만 다시 보면 돼요")) +
       "</p>" +
       "</div>";
 
@@ -3955,8 +4041,385 @@
       '<p class="fine" style="text-align:center"><button type="button" data-act="packreset" style="color:#5a6e84;text-decoration:underline;font-size:11.5px;padding:8px">' + esc(TL("체크 모두 지우기")) + "</button></p>";
 
     box.innerHTML = html;
+    ensurePackWx();
   }
 
+  /* ======================================================================
+     🌤️ 여행 시기 날씨 → 맞춤 준비물 추천
+     - 지금 고른 여행의 여행지·날짜가 있으면, 그 시기의 예상 기온과 날씨를 보여 준다.
+     - 출발이 16일 안쪽이면 Open-Meteo 실제 예보를, 더 멀면 최근 3년 같은 시기
+       평균을 불러온다. (인터넷이 안 되면 조용히 안내 문구만 남긴다)
+     - 추천 칩을 누르면 내 체크리스트에 '등록'만 한다 — 이미 있는 것은 그대로 둔다.
+     ====================================================================== */
+  const WX_TTL = 30 * 60 * 1000; // 같은 여행·같은 날짜는 30분 동안 다시 안 부른다
+  const WX_RAIN_CODE = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99];
+  const WX_SNOW_CODE = [71, 73, 75, 77, 85, 86];
+  const WX_CLOUD_CODE = [2, 3, 45, 48];
+  let packWxState = null; // { key, at, state: "loading"|"ok"|"err", data }
+  const wxGeoCache = {};
+  const WX_STORE = "bkTravel.wx.v1"; // 같은 여행 날씨는 12시간 동안 다시 안 부른다
+  function wxCacheGet(key) {
+    try {
+      const o = JSON.parse(localStorage.getItem(WX_STORE) || "null");
+      if (o && o.key === key && o.data && Date.now() - (Number(o.at) || 0) < 12 * 3600 * 1000) return o.data;
+    } catch (e) {}
+    return null;
+  }
+  function wxCachePut(key, data) {
+    try {
+      localStorage.setItem(WX_STORE, JSON.stringify({ key: key, at: Date.now(), data: data }));
+    } catch (e) {}
+  }
+
+  // 추천 칩 — fix 가 있으면 이미 있는 고정 항목에 그대로 담는다
+  const WX_CHIPS = {
+    hotpack: { t: "핫팩" },
+    neck: { t: "목도리 · 장갑" },
+    coat: { t: "두꺼운 외투", fix: "cloth" },
+    wind: { t: "바람막이 · 가디건" },
+    longsleeve: { t: "얇은 긴팔" },
+    umbrella: { t: "접이식 우산", fix: "umbrella" },
+    raincoat: { t: "우비 · 방수팩" },
+    tshirt: { t: "반팔 · 얇은 겉옷" },
+    sunglasses: { t: "선글라스", fix: "sun" },
+    sunscreen: { t: "선크림" },
+    hat: { t: "모자" },
+    repellent: { t: "모기 기피제" },
+    swim: { t: "수영복 · 아쿠아슈즈" },
+  };
+
+  function wxKey() {
+    if (!S.generated || !S.dest) return "";
+    return String(S.dest) + "|" + String(S.date || "") + "|" + (Number(S.nights) || 0);
+  }
+  function wxNorm(s) {
+    return String(s || "").replace(/[\s·・+,.]/g, "").toLowerCase();
+  }
+  function wxRange() {
+    const start = parseDate(S.date);
+    if (!start) return null;
+    const nights = Math.max(0, Number(S.nights) || 0);
+    return { start: start, end: addDays(start, nights) };
+  }
+  function wxPoint(name) {
+    if (!name) return Promise.resolve(null);
+    if (wxGeoCache[name]) return Promise.resolve(wxGeoCache[name]);
+    const xy = destXY(name);
+    if (xy) {
+      wxGeoCache[name] = xy;
+      return Promise.resolve(xy);
+    }
+    // 목록에 없는 여행지는 이름으로 위치를 찾아본다 (한국어 이름 우선)
+    const url =
+      "https://geocoding-api.open-meteo.com/v1/search?count=1&language=ko&format=json&name=" +
+      encodeURIComponent(name);
+    return fetch(url, { cache: "force-cache" })
+      .then(function (r) {
+        return r && r.ok ? r.json() : null;
+      })
+      .then(function (j) {
+        const hit = j && j.results && j.results[0];
+        if (!hit || typeof hit.latitude !== "number") return null;
+        wxGeoCache[name] = [hit.latitude, hit.longitude];
+        return wxGeoCache[name];
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+  function wxAgg(rows, src) {
+    const mins = [];
+    const maxs = [];
+    let rainDays = 0;
+    let snow = false;
+    let rain = false;
+    let cloud = 0;
+    let wind = null;
+    (rows || []).forEach(function (x) {
+      const n1 = Number(x.min);
+      const n2 = Number(x.max);
+      if (isFinite(n1)) mins.push(n1);
+      if (isFinite(n2)) maxs.push(n2);
+      const p = Number(x.rain);
+      if (isFinite(p) && p >= 1) rainDays++;
+      const c = Number(x.code);
+      if (isFinite(c)) {
+        if (WX_SNOW_CODE.indexOf(c) >= 0) snow = true;
+        if (WX_RAIN_CODE.indexOf(c) >= 0) rain = true;
+        if (WX_CLOUD_CODE.indexOf(c) >= 0) cloud++;
+      }
+      const w = Number(x.wind);
+      if (isFinite(w)) wind = wind === null ? w : Math.max(wind, w);
+    });
+    if (!mins.length || !maxs.length) return null;
+    const avg = function (a) {
+      return a.reduce(function (s, v) {
+        return s + v;
+      }, 0) / a.length;
+    };
+    return {
+      src: src,
+      min: Math.round(src === "climate" ? avg(mins) : Math.min.apply(null, mins)),
+      max: Math.round(src === "climate" ? avg(maxs) : Math.max.apply(null, maxs)),
+      rainDays: rainDays,
+      days: rows.length,
+      rain: rain,
+      snow: snow,
+      cloud: cloud,
+      wind: wind === null ? null : Math.round(wind),
+    };
+  }
+  function wxForecast(xy, r) {
+    const url =
+      "https://api.open-meteo.com/v1/forecast?latitude=" + xy[0] + "&longitude=" + xy[1] +
+      "&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,weather_code,wind_speed_10m_max" +
+      "&timezone=auto&forecast_days=16";
+    return fetch(url, { cache: "no-store" })
+      .then(function (res) {
+        return res && res.ok ? res.json() : null;
+      })
+      .then(function (j) {
+        const d = j && j.daily;
+        if (!d || !Array.isArray(d.time)) return null;
+        const rows = [];
+        d.time.forEach(function (t, i) {
+          const day = parseDate(t);
+          if (!day || day < r.start || day > r.end) return;
+          rows.push({
+            min: d.temperature_2m_min ? d.temperature_2m_min[i] : null,
+            max: d.temperature_2m_max ? d.temperature_2m_max[i] : null,
+            rain: d.precipitation_sum ? d.precipitation_sum[i] : null,
+            code: d.weather_code ? d.weather_code[i] : null,
+            wind: d.wind_speed_10m_max ? d.wind_speed_10m_max[i] : null,
+          });
+        });
+        return rows.length ? wxAgg(rows, "forecast") : null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+  function wxClimate(xy, r) {
+    // 여행 날짜와 같은 달·같은 며칠을 최근 3년치로 받아 평균을 낸다
+    const thisY = new Date().getFullYear();
+    const base = Math.min(r.start.getFullYear(), thisY) - 1;
+    const reqs = [];
+    for (let i = 0; i < 3; i++) {
+      const y = base - i;
+      const s = new Date(y, r.start.getMonth(), r.start.getDate());
+      const e = new Date(y, r.end.getMonth(), r.end.getDate());
+      const url =
+        "https://archive-api.open-meteo.com/v1/archive?latitude=" + xy[0] + "&longitude=" + xy[1] +
+        "&start_date=" + ymd(s) + "&end_date=" + ymd(e) +
+        "&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,weather_code&timezone=auto";
+      reqs.push(
+        fetch(url, { cache: "no-store" })
+          .then(function (res) {
+            return res && res.ok ? res.json() : null;
+          })
+          .catch(function () {
+            return null;
+          })
+      );
+    }
+    return Promise.all(reqs).then(function (list) {
+      const rows = [];
+      list.forEach(function (j) {
+        const d = j && j.daily;
+        if (!d || !Array.isArray(d.time)) return;
+        d.time.forEach(function (t, i) {
+          rows.push({
+            min: d.temperature_2m_min ? d.temperature_2m_min[i] : null,
+            max: d.temperature_2m_max ? d.temperature_2m_max[i] : null,
+            rain: d.precipitation_sum ? d.precipitation_sum[i] : null,
+            code: d.weather_code ? d.weather_code[i] : null,
+            wind: null,
+          });
+        });
+      });
+      return rows.length ? wxAgg(rows, "climate") : null;
+    });
+  }
+  function wxPhrase(w) {
+    const ratio = w.days ? w.rainDays / w.days : 0;
+    const parts = [];
+    if (w.snow) parts.push(TL("눈 올 때가 있어요"));
+    else if (ratio >= 0.5) parts.push(TL("비가 자주 와요"));
+    else if (w.rain || ratio >= 0.25) parts.push(TL("간혹 비가 와요"));
+    else if (w.cloud >= Math.ceil(w.days * 0.6)) parts.push(TL("구름이 많아요"));
+    else parts.push(TL("대체로 맑아요"));
+    if (w.wind !== null && w.wind >= 30) parts.push(TL("바람이 강해요"));
+    return parts.join(" · ");
+  }
+  function wxChipIds(w) {
+    const mid = (w.min + w.max) / 2;
+    const ids = [];
+    const add = function (id) {
+      if (id && ids.indexOf(id) < 0) ids.push(id);
+    };
+    const wet = w.snow || w.rain || (w.days && w.rainDays / w.days >= 0.25);
+    if (mid < 10) {
+      add("hotpack");
+      add("neck");
+      add("coat");
+      add("longsleeve");
+    } else if (mid < 20) {
+      add("wind");
+      add("longsleeve");
+      add("sunglasses");
+      add("sunscreen");
+    } else if (mid < 27) {
+      add("tshirt");
+      add("sunglasses");
+      add("sunscreen");
+      add("hat");
+    } else {
+      add("sunscreen");
+      add("hat");
+      add("sunglasses");
+      add("repellent");
+      add("swim");
+    }
+    if (wet) {
+      add("umbrella");
+      add("raincoat");
+    }
+    return ids.slice(0, 6);
+  }
+  function wxChipItem(id) {
+    const c = WX_CHIPS[id];
+    if (!c) return null;
+    const all = packView();
+    const needle = wxNorm(c.t);
+    let hit = null;
+    all.forEach(function (it) {
+      if (!hit && wxNorm(it.t) === needle) hit = it;
+    });
+    if (!hit && c.fix) {
+      all.forEach(function (it) {
+        if (!hit && it.id === c.fix) hit = it;
+      });
+    }
+    return hit || null;
+  }
+  function wxChipOn(id) {
+    const it = wxChipItem(id);
+    return !!it && (!!it.done || !!it.reg || !!it.custom);
+  }
+  function wxWhenText(r, src) {
+    const s = r.start;
+    const e = r.end;
+    const fmtM = function (d) {
+      return new Intl.DateTimeFormat(loc(), { month: "long" }).format(d);
+    };
+    const fmtMD = function (d) {
+      return new Intl.DateTimeFormat(loc(), { month: "long", day: "numeric" }).format(d);
+    };
+    const fmtD = function (d) {
+      return new Intl.DateTimeFormat(loc(), { day: "numeric" }).format(d);
+    };
+    // 최근 3년 평균은 달 이름만 ("1월") — 배지에 '최근 3년 평균'이 붙는다
+    if (src === "climate") return fmtM(s);
+    if (s.getMonth() === e.getMonth() && s.getDate() === e.getDate()) return fmtMD(s);
+    if (s.getMonth() === e.getMonth()) return fmtMD(s) + " ~ " + fmtD(e);
+    return fmtMD(s) + " ~ " + fmtMD(e);
+  }
+  function packWxCardInner() {
+    const key = wxKey();
+    if (!key) return "";
+    if (!parseDate(S.date)) {
+      return '<p class="wx-hint">🗓️ ' + esc(TL("여행 날짜를 정하면 그 시기 날씨에 맞는 준비물을 골라 드려요")) + "</p>";
+    }
+    const st = packWxState && packWxState.key === key ? packWxState : null;
+    const title =
+      '<div class="wx-top"><b>🌤️ ' + esc(TL(S.dest)) +
+      (st && st.state === "ok" ? " " + esc(wxWhenText(wxRange(), st.data.src)) : "") +
+      " " + esc(TL("예상 날씨")) + "</b>" +
+      (st && st.state === "ok" ? '<span class="wx-src">' + esc(st.data.src === "forecast" ? TL("예보") : TL("최근 3년 평균")) + "</span>" : "") +
+      "</div>";
+    if (!st || st.state === "loading") {
+      return '<div class="card wx-card is-load">' + title + '<p class="wx-desc">' + esc(TL("날씨를 불러오는 중이에요…")) + "</p></div>";
+    }
+    if (st.state === "err") {
+      return (
+        '<div class="card wx-card">' + title +
+        '<p class="wx-desc">' + esc(TL("날씨 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.")) + "</p>" +
+        '<button class="btn-mini" type="button" data-act="wxretry" style="margin-left:0">' + esc(TL("다시 불러오기")) + "</button></div>"
+      );
+    }
+    const w = st.data;
+    const chips = wxChipIds(w)
+      .map(function (id) {
+        const c = WX_CHIPS[id];
+        const on = wxChipOn(id);
+        return (
+          '<button class="wx-chip' + (on ? " is-on" : "") + '" type="button" data-act="wxadd" data-id="' + esc(id) + '" aria-pressed="' + on + '">' +
+          (on ? "✓ " : "＋ ") + esc(TL(c.t)) + "</button>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="card wx-card">' + title +
+      '<div class="wx-temp"><b>' + w.min + '°C</b><span class="wx-dd">~</span><b>' + w.max + '°C</b></div>' +
+      '<p class="wx-desc">' + esc(wxPhrase(w)) + "</p>" +
+      '<div class="wx-chips">' + chips + "</div>" +
+      '<p class="wx-note">' + esc(TL("이 날씨에 맞춰 골라 둔 준비물이에요. 누르면 내 준비물에 들어가요.")) + "</p>" +
+      "</div>"
+    );
+  }
+  function paintPackWx() {
+    const el = $("#wxCard");
+    if (el) el.innerHTML = packWxCardInner();
+  }
+  function ensurePackWx(force) {
+    const key = wxKey();
+    const r = wxRange();
+    if (!key || !r) return;
+    if (!force && packWxState && packWxState.key === key) {
+      const age = Date.now() - packWxState.at;
+      if (packWxState.state === "loading") return;
+      if (packWxState.state === "ok" && age < WX_TTL) return;
+      if (packWxState.state === "err" && age < 60000) return;
+    }
+    const cached = !force ? wxCacheGet(key) : null;
+    if (cached) {
+      packWxState = { key: key, at: Date.now(), state: "ok", data: cached };
+      paintPackWx();
+      return;
+    }
+    packWxState = { key: key, at: Date.now(), state: "loading" };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const ahead = Math.round((r.start - today) / 86400000);
+    const endAhead = Math.round((r.end - today) / 86400000);
+    const useForecast = ahead >= -1 && ahead <= 15 && endAhead <= 15;
+    wxPoint(S.dest)
+      .then(function (xy) {
+        if (!xy) return null;
+        return useForecast ? wxForecast(xy, r) : wxClimate(xy, r);
+      })
+      .then(function (w) {
+        if (!packWxState || packWxState.key !== key) return;
+        if (!w) {
+          packWxState = { key: key, at: Date.now(), state: "err" };
+        } else {
+          packWxState = { key: key, at: Date.now(), state: "ok", data: w };
+          wxCachePut(key, w);
+        }
+        paintPackWx();
+      })
+      .catch(function () {
+        if (!packWxState || packWxState.key !== key) return;
+        packWxState = { key: key, at: Date.now(), state: "err" };
+        paintPackWx();
+      });
+  }
+
+  function packDrawKept() {
+    const sy = window.scrollY;
+    renderPack();
+    window.scrollTo(0, sy);
+  }
 
   function packGroupsHTML(list) {
     const groups = {};
@@ -3986,7 +4449,7 @@
                 (it.custom
                   ? '<button class="del" type="button" data-act="packdel" data-idx="' + it.idx + '" aria-label="삭제">✕</button>'
                   : it.reg
-                    ? '<button class="del" type="button" data-act="packunreg" data-id="' + esc(it.id) + '" aria-label="이 일정에서 빼기">✕</button>'
+                    ? '<button class="del" type="button" data-act="packunreg" data-id="' + esc(it.id) + '" aria-label="목록에서 빼기">✕</button>'
                     : "") +
                 "</div>"
               );
@@ -4574,7 +5037,10 @@
 
   /* 여행중 탭 · 준비물 몇 개 챙겼는지 + 바로 체크 */
   function packMiniHTML(t) {
-    const all = packView(t);
+    // 내 체크리스트에 올린 것만 센다 (고정 16개 전체가 아니라)
+    const all = packView().filter(function (x) {
+      return x.reg || x.done || x.custom;
+    });
     if (!all.length) return "";
     const done = all.filter(function (x) {
       return x.done;
@@ -5338,7 +5804,7 @@
     const conf = g && !!S.confirmed && !planFromRoom();
     const txt = {
       book: planFromRoom() && g ? "개인 여행을 만들면 예약할 수 있어요" : g ? "예약은 위에서부터 순서대로 하면 돼요" : "먼저 '여행짜기'에서 여행을 골라 주세요",
-      pack: g ? "체크만 하면 돼요. 다 챙기면 끝!" : "여행을 고르면 챙길 것을 알려드려요",
+      pack: "체크만 하면 돼요. 다 챙기면 끝!",
       room: "일행과 일정·사진을 같이 봐요",
       chat: "일정마다 따로 있는 대화방이에요. 위에서 방을 골라요",
       go: g ? "여행 중에 여기만 보면 돼요" : "여행을 고르면 일정·지도·회화를 모아 드려요",
@@ -5532,13 +5998,30 @@
       domestic: (S.packExtra && S.packExtra.domestic ? S.packExtra.domestic : []).slice(),
       overseas: (S.packExtra && S.packExtra.overseas ? S.packExtra.overseas : []).slice(),
     };
+    // ✅ 준비물 탭의 내 체크리스트(체크·등록·직접 추가)는 여행과 상관없으니 그대로 남긴다
+    const keepPack = {};
+    const keepReg = {};
+    const keepAt = {};
+    Object.keys(S.packs || {}).forEach(function (k) {
+      if (k.indexOf(PACK_KEY) === 0) keepPack[k] = S.packs[k];
+    });
+    Object.keys(S.packReg || {}).forEach(function (k) {
+      if (k.indexOf(PACK_KEY) === 0) keepReg[k] = S.packReg[k];
+    });
+    Object.keys(S.packAt || {}).forEach(function (k) {
+      if (k.indexOf(PACK_KEY) === 0) keepAt[k] = S.packAt[k];
+    });
     S = Object.assign({}, DEFAULT, {
       origin: Object.assign({}, DEFAULT.origin),
       customDests: customDests,
       packExtra: packExtra,
+      packCustom: (S.packCustom || []).slice(),
+      packMigrated: true,
       passport: Object.assign({}, PP_EMPTY, S.passport || {}),
       bookings: {},
-      packs: {},
+      packs: keepPack,
+      packReg: keepReg,
+      packAt: keepAt,
       seen: {},
     });
     S.tab = "plan";
@@ -7471,7 +7954,7 @@
       return;
     }
     if (act === "packreg") {
-      // 고른 것만 '이 일정의 준비물'로 등록한다 (아직 챙긴 것은 아님)
+      // 고른 것만 내 준비물 목록에 등록한다 (아직 챙긴 것은 아님)
       const ids = Object.keys(packSel).filter(function (k) {
         return packSel[k];
       });
@@ -7480,8 +7963,7 @@
         return;
       }
       if (!S.packReg) S.packReg = {};
-      const t = trip();
-      packItems(t).forEach(function (it) {
+      packItems().forEach(function (it) {
         if (ids.indexOf(it.id) < 0) return;
         const key = packKeyOf(it);
         S.packReg[key] = true;
@@ -7493,13 +7975,12 @@
       const sy = window.scrollY;
       renderPack();
       window.scrollTo(0, sy);
-      toast(TL("이 일정 준비물로 {n}개를 등록했어요", { n: ids.length }));
+      toast(TL("준비물 {n}개를 등록했어요", { n: ids.length }));
       return;
     }
     if (act === "packunreg") {
       const id = el.dataset.id || "";
-      const t = trip();
-      const it = packItems(t).filter((x) => x.id === id)[0];
+      const it = packItems().filter((x) => x.id === id)[0];
       if (!it) return;
       const key = packKeyOf(it);
       if (S.packReg) delete S.packReg[key];
@@ -7508,12 +7989,28 @@
       const sy = window.scrollY;
       renderPack();
       window.scrollTo(0, sy);
-      toast(TL("이 일정 준비물에서 뺐어요"));
+      toast(TL("준비물에서 뺐어요"));
       return;
     }
     if (act === "packdel") {
       const idx = Number(el.dataset.idx);
-      S.packExtra[S.region].splice(idx, 1);
+      const n = Array.isArray(S.packCustom) ? S.packCustom.length : 0;
+      if (!n || !(idx >= 0) || idx >= n) return;
+      S.packCustom.splice(idx, 1);
+      // 뒤에 있던 항목의 번호가 하나씩 당겨지므로 체크·등록 상태도 같이 당긴다
+      const shiftOne = function (obj) {
+        if (!obj) return;
+        for (let i = idx; i < n - 1; i++) {
+          const from = PACK_KEY + "custom-" + (i + 1);
+          const to = PACK_KEY + "custom-" + i;
+          if (obj[from] !== undefined) obj[to] = obj[from];
+          else delete obj[to];
+        }
+        delete obj[PACK_KEY + "custom-" + (n - 1)];
+      };
+      shiftOne(S.packs);
+      shiftOne(S.packReg);
+      shiftOne(S.packAt);
       save();
       renderPack();
       return;
@@ -7526,10 +8023,48 @@
         if (inp) inp.focus();
         return;
       }
-      S.packExtra[S.region] = (S.packExtra[S.region] || []).concat([v.slice(0, 30)]);
+      if (!Array.isArray(S.packCustom)) S.packCustom = [];
+      S.packCustom.push(v.slice(0, 30));
       save();
       renderPack();
       toast("준비물에 넣었어요 ✅");
+      return;
+    }
+    if (act === "wxadd") {
+      const id = el.dataset.id || "";
+      const c = WX_CHIPS[id];
+      if (!c) return;
+      const hit = wxChipItem(id);
+      if (hit && (hit.done || hit.reg || hit.custom)) {
+        toast(TL("이미 목록에 있어요"));
+        return;
+      }
+      if (!S.packReg) S.packReg = {};
+      if (!S.packAt) S.packAt = {};
+      if (hit) {
+        const k = packKeyOf(hit);
+        S.packReg[k] = true;
+        S.packAt[k] = Date.now();
+      } else {
+        if (!Array.isArray(S.packCustom)) S.packCustom = [];
+        const t = String(c.t).slice(0, 30);
+        let idx = S.packCustom.indexOf(t);
+        if (idx < 0) {
+          S.packCustom.push(t);
+          idx = S.packCustom.length - 1;
+        }
+        const ck = PACK_KEY + "custom-" + idx;
+        S.packReg[ck] = true;
+        S.packAt[ck] = Date.now();
+      }
+      save();
+      packDrawKept();
+      toast(TL("준비물에 넣었어요 ✅"));
+      return;
+    }
+    if (act === "wxretry") {
+      ensurePackWx(true);
+      paintPackWx();
       return;
     }
     if (act === "packfolder") {
@@ -7542,7 +8077,7 @@
     }
     if (act === "packreset") {
       Object.keys(S.packs).forEach((k) => {
-        if (k.indexOf(S.dest + "::") === 0) {
+        if (k.indexOf(PACK_KEY) === 0) {
           S.packs[k] = false;
           S.packAt[k] = Date.now();
         }
@@ -7878,7 +8413,8 @@
   function init() {
     const h = (location.hash || "").replace("#", "");
     S.tab = ["plan", "book", "pack", "room", "chat", "go", "album"].indexOf(h) >= 0 ? h : "plan";
-    if (["book", "pack", "go"].indexOf(S.tab) >= 0 && (!S.generated || !S.dest)) S.tab = "plan";
+    // 준비물 탭은 여행과 상관없는 내 체크리스트라 여행이 없어도 열린다
+    if (["book", "go"].indexOf(S.tab) >= 0 && (!S.generated || !S.dest)) S.tab = "plan";
     if (S.seen) S.seen[S.tab] = true;
     // 앱을 새로 열면 완성된 여행이어도 3갈래 첫 화면부터 (만들고 있던 단계라면 그 단계 그대로)
     if (wzNow() === 3) {
@@ -7890,6 +8426,8 @@
       const t = new Date();
       dIn.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
     }
+    migratePackStandalone(); // 예전 여행별 준비물 체크를 내 체크리스트로 한 번 옮긴다
+    save();
     renderAll();
     goTab(S.tab, { noHash: true });
     restoreViewSpot();
@@ -7979,7 +8517,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 84;
+  window.BK_APP_VER = 85;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

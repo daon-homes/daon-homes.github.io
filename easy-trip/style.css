@@ -1616,6 +1616,116 @@ body[data-tab="room"] .app-head {
   word-break: keep-all;
 }
 
+/* ---------- 날씨 맞춤 준비물 추천 ---------- */
+
+.wx-hint {
+  margin: 0 2px 14px;
+  padding: 0 4px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.wx-card {
+  padding: 16px;
+  background: linear-gradient(180deg, #f7fcff 0%, #ffffff 62%);
+}
+
+.wx-card.is-load {
+  background: var(--card);
+}
+
+.wx-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wx-top b {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wx-src {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.wx-temp {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.wx-temp b {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--sky-deep);
+}
+
+.wx-temp .wx-dd {
+  font-size: 14px;
+  color: var(--muted-2);
+}
+
+.wx-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 12px;
+  word-break: keep-all;
+}
+
+.wx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.wx-chip {
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #cfe6f8;
+  background: #fff;
+  color: var(--sky-deep);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.wx-chip:active {
+  background: var(--sky-soft);
+}
+
+.wx-chip.is-on {
+  border-color: #b6ead9;
+  background: var(--mint-soft);
+  color: #17866f;
+}
+
+.wx-note {
+  margin-top: 11px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted-2);
+  word-break: keep-all;
+}
+
 .empty {
   text-align: center;
   padding: 34px 18px 30px;
