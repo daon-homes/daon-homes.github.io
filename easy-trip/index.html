@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=72" />
+<link rel="stylesheet" href="style.css?v=73" />
 </head>
 <body>
 
@@ -88,6 +88,13 @@
 
           <div class="dest-grid" id="destGrid"></div>
 
+          <!-- 국내: 어떻게 가는지 네 가지 중 하나를 여기서 바로 정한다 -->
+          <div class="mode-block" id="modeBox">
+            <p class="sub-label">어떻게 가나요? <span class="opt" id="modePickHint">누르면 바로 정해져요</span></p>
+            <div class="mode-pick" id="modeRow" role="group" aria-label="이동수단"></div>
+            <p class="mode-note" id="modeNote"></p>
+          </div>
+
           <div class="custom-row">
             <input id="customDest" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 경주)" maxlength="20" autocomplete="off" />
             <button class="btn-ghost" type="button" id="customAdd">넣기</button>
@@ -95,7 +102,7 @@
 
           <!-- 출발지·이동수단은 기본값으로 두고, 필요할 때만 펼쳐요 -->
           <details class="wz-more" id="departBox">
-            <summary><span>출발지·이동수단 바꾸기</span><i aria-hidden="true">▾</i></summary>
+            <summary><span id="departSum">출발지 바꾸기</span><i aria-hidden="true">▾</i></summary>
             <div class="wz-more-body">
               <p class="wz-mini-title" id="departTitle">어디서, 어떻게 가나요?</p>
               <p class="wz-mini-sub" id="departSub">출발 도시와 이동수단을 고르면 가는 방법을 맞춰 드려요</p>
@@ -112,10 +119,6 @@
                   <button class="btn-ghost" type="button" data-act="originadd">넣기</button>
                 </div>
                 <p class="air-hint" id="originHint" aria-live="polite"></p>
-
-                <p class="sub-label">어떻게 갈까요?</p>
-                <div class="chip-row mode-chips" id="modeRow" role="group" aria-label="이동수단"></div>
-                <p class="mode-note" id="modeNote"></p>
               </div>
 
               <!-- 해외여행 · 국내 비행기: 공항 선택 -->
@@ -358,8 +361,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=20"></script>
-<script src="app.js?v=67"></script>
+<script src="i18n.js?v=21"></script>
+<script src="app.js?v=68"></script>
 <script src="room.js?v=64"></script>
 </body>
 </html>

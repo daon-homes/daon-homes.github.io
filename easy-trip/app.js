@@ -1713,9 +1713,9 @@
     const seg =
       '<div class="mode-seg" role="group" aria-label="이동 방법">' +
       '<button class="mode-btn' + (driver ? "" : " is-on") + '" type="button" data-act="car" data-val="self" aria-pressed="' + (!driver) +
-      '"><span class="m1">🚗 직접 운전</span><span class="m2">렌터카로 다니기</span></button>' +
+      '"><span class="m1">🔑 ' + esc(TL("현지 렌터카 빌리기")) + '</span><span class="m2">' + esc(TL("공항·역에서 받아 다녀요")) + "</span></button>" +
       '<button class="mode-btn' + (driver ? " is-on" : "") + '" type="button" data-act="car" data-val="driver" aria-pressed="' + driver +
-      '"><span class="m1">🧑‍✈️ 기사 포함 차량</span><span class="m2">프라이빗 밴</span></button>' +
+      '"><span class="m1">🧑‍✈️ ' + esc(TL("기사 포함 차량")) + '</span><span class="m2">' + esc(TL("프라이빗 밴")) + "</span></button>" +
       "</div>";
     if (driver) {
       return (
@@ -4103,9 +4103,9 @@
   };
   const MODES = [
     { id: "car", nm: "자차", ic: "🚗" },
+    { id: "plane", nm: "비행기", ic: "✈️" },
     { id: "bus", nm: "버스", ic: "🚌" },
     { id: "train", nm: "기차", ic: "🚆" },
-    { id: "plane", nm: "비행기", ic: "✈️" },
   ];
   const MODE_NM = { car: "자차", bus: "버스", train: "기차", plane: "비행기" };
   const MODE_IC = { car: "🚗", bus: "🚌", train: "🚆", plane: "✈️" };
@@ -4515,6 +4515,14 @@
     // 국내: 출발 도시 + 이동수단, 해외: 공항
     wrap.hidden = !dom;
     airWrap.hidden = dom && !plane;
+    // 국내에서만 이동수단 네 가지를 펼쳐 보여 준다
+    const mbox = $("#modeBox");
+    if (mbox) mbox.hidden = !dom;
+    const dsum = $("#departSum");
+    if (dsum) dsum.textContent = dom ? "출발지 바꾸기" : "출발 공항 바꾸기";
+    const departBox = $("#departBox");
+    // 비행기를 골랐을 때는 출발 공항을 고를 수 있도록 펼쳐 둔다
+    if (dom && plane && departBox && !departBox.open) departBox.open = true;
 
     const title = $("#departTitle");
     const sub = $("#departSub");
@@ -4553,8 +4561,8 @@
       mrow.innerHTML = MODES.map(function (m) {
         const on = (S.mode || "car") === m.id;
         return (
-          '<button class="chip' + (on ? " is-on" : "") + '" type="button" data-act="mode" data-val="' + m.id +
-          '" aria-pressed="' + on + '"><span class="em" aria-hidden="true">' + m.ic + "</span>" + esc(TL(m.nm)) + "</button>"
+          '<button class="chip mode-pick-btn' + (on ? " is-on" : "") + '" type="button" data-act="mode" data-val="' + m.id +
+          '" aria-pressed="' + on + '"><span class="em" aria-hidden="true">' + m.ic + "</span><b>" + esc(TL(m.nm)) + "</b></button>"
         );
       }).join("");
     }
@@ -4571,6 +4579,29 @@
     if (m === "car") return "자차로 가면 유류비·통행료와 막히는 시간을 같이 알려 드려요.";
     if (m === "bus") return "고속·시외버스 예매처와 걸리는 시간을 알려 드려요.";
     return "가까운 기차역과 코레일·SRT 예매처를 알려 드려요.";
+  }
+
+  /* 이동수단을 바꾸면 '가는 길' 카드가 통째로 바뀌므로, 지난 수단에서 체크해 둔
+     예약(자차 배 싣기·비행기·기차 표 등)과 자차 준비물 체크를 깔끔히 지운다. */
+  function clearModeLeftovers(prevMode, nextMode) {
+    if (!S.dest) return false;
+    let hit = false;
+    const k0 = S.dest + "::0"; // 가는 길 카드
+    if (S.bookings[k0]) {
+      delete S.bookings[k0];
+      hit = true;
+    }
+    const kc = S.dest + "::carpaper"; // 자차일 때만 나오는 준비물
+    if (S.packs[kc]) {
+      delete S.packs[kc];
+      hit = true;
+    }
+    const kt = S.dest + "::ticket"; // 기차·버스로 갈 때만 나오는 준비물
+    if (nextMode === "car" && S.packs[kt]) {
+      delete S.packs[kt];
+      hit = true;
+    }
+    return hit;
   }
 
   function setOrigin(name, reg, src, la, ln) {
@@ -5326,14 +5357,21 @@
       return;
     }
     if (act === "mode") {
-      S.mode = el.dataset.val;
+      const next = el.dataset.val;
+      const prev = S.mode || "car";
+      if (next === prev) return; // 지금 고른 것과 같으면 그대로
+      S.mode = next;
+      // 자차로 가다가 비행기·기차·버스로 바꾸면 자차 관련 예약·준비물은 깔끔히 지운다
+      const cleaned = clearModeLeftovers(prev, next);
       save();
+      if (S.savedId) rememberTrip(); // 📋 내 여행에 저장된 여행도 바뀐 수단으로 맞춘다
       renderOrigin();
       renderAirs();
       const sy = window.scrollY;
       renderAfterTripChange();
       window.scrollTo(0, sy);
       toast(MODE_NM[S.mode] + "로 바꿨어요 " + MODE_IC[S.mode]);
+      if (cleaned) toast(TL("지난 수단의 예약·준비물 체크는 지웠어요"));
       return;
     }
     if (act === "loc") {

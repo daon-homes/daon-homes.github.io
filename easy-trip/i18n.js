@@ -328,6 +328,16 @@
     ["이 지역에서 쓸 수 있는 혜택 {n}개 · 눌러서 보기", "{n} benefits you can use here · tap to open", "この地域で使える特典{n}件・タップで開く", "这里有{n}个可用优惠·点击查看", "{n} ưu đãi dùng được ở đây · nhấn để mở", "{n} ventajas disponibles aquí · toca para ver"],
     ["여행과 가까운 것부터 모았어요 (2026년 12월 10일 확인)", "collected ones near this trip first (checked 10 Dec 2026)", "旅行に近いものから集めました（2026年12月10日確認）", "从离这里近的开始整理了（2026年12月10日确认）", "gom ưu đãi gần nơi này trước (kiểm tra 10/12/2026)", "reunidas primero las más cercanas (revisado 10 dic 2026)"],
     ["전국에서 쓰는 것부터 모았어요 (2026년 12월 10일 확인)", "collected nationwide ones first (checked 10 Dec 2026)", "全国で使えるものから集めました（2026年12月10日確認）", "从全国通用的开始整理了（2026年12月10日确认）", "gom ưu đãi toàn quốc trước (kiểm tra 10/12/2026)", "reunidas primero las de todo el país (revisado 10 dic 2026)"],
+    /* ---------- 1단계 · 어떻게 가나요? · 현지 렌터카 ---------- */
+    ["어떻게 가나요?", "How are you getting there?", "どうやって行きますか？", "怎么去？", "Bạn đi bằng gì?", "¿Cómo vas?"],
+    ["누르면 바로 정해져요", "tap and it's set", "押すとすぐ決まります", "点一下就定好", "nhấn là chọn xong", "toca y queda fijado"],
+    ["출발지 바꾸기", "Change departure", "出発地を変える", "更改出发地", "Đổi nơi xuất phát", "Cambiar salida"],
+    ["출발 공항 바꾸기", "Change airport", "出発空港を変える", "更改出发机场", "Đổi sân bay đi", "Cambiar aeropuerto"],
+    ["현지 렌터카 빌리기", "Rent a car there", "現地でレンタカーを借りる", "在当地租车", "Thuê xe tại nơi đến", "Alquilar coche allí"],
+    ["공항·역에서 받아 다녀요", "pick it up at the airport or station", "空港・駅で受け取って移動", "在机场或车站取车", "nhận xe ở sân bay hoặc ga", "recógelo en el aeropuerto o la estación"],
+    ["기사 포함 차량", "Car with a driver", "運転手付き車両", "带司机车辆", "Xe có tài xế", "Coche con conductor"],
+    ["프라이빗 밴", "private van", "プライベートバン", "私人包车", "xe van riêng", "van privada"],
+    ["지난 수단의 예약·준비물 체크는 지웠어요", "Old transport's checks were cleared", "前の移動手段の予約・持ち物チェックは消しました", "已清除上一个交通方式的预订和清单勾选", "Đã xóa đánh dấu của phương tiện trước", "Se borraron las marcas del transporte anterior"],
     ["예약 체크를 풀어서 확정도 풀렸어요", "Booking unchecked, so the confirmation was cleared too", "予約のチェックを外したので確定も解除されました", "取消勾选后，确定也被解除了", "Đã bỏ đánh dấu nên xác nhận cũng bị hủy", "Desmarcaste una reserva y se quitó la confirmación"],
 
     /* ---------- 여행짜기 첫 화면 (3갈래 메뉴) ---------- */
