@@ -4659,6 +4659,11 @@
         if (known && known.region !== S.region) S.dest = "";
         else if (!known && customList(S.region).indexOf(S.dest) < 0) S.dest = "";
       }
+      // 여행지가 바뀌면 앞 여행의 이름은 따라가지 않는다
+      if (!S.dest) {
+        S.tripName = "";
+        S.savedId = "";
+      }
       save();
       renderDests();
       renderOrigin();
@@ -4667,6 +4672,11 @@
       return;
     }
     if (act === "dest") {
+      // 다른 여행지를 고르면 새 예약방이다 — 앞 여행의 이름은 지운다
+      if (S.dest && S.dest !== el.dataset.val) {
+        S.tripName = "";
+        S.savedId = "";
+      }
       S.dest = el.dataset.val;
       convCur = "";
       save();
