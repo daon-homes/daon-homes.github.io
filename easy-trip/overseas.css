@@ -418,3 +418,4 @@ body.bko-lock { overflow: hidden; }
 .bko-mapdays { gap: 5px; }
 .bko-mapdays .bko-chip { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; font-size: 13px; }
 .bko-mapdays .bko-chip-dot { width: 6px; height: 6px; margin-right: 4px; }
+.bko-mapdays { flex-wrap: wrap; overflow-x: visible; }
