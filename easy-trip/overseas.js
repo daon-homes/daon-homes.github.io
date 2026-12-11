@@ -2347,6 +2347,14 @@
     return o;
   }
 
+  /* 폰 뒤로가기·ESC 로도 창을 닫는다 (앱 화면이 뒤로 가지 않게) */
+  window.addEventListener("popstate", function () {
+    if ($$(".bko-sheet.is-on").length) closeSheets();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && $$(".bko-sheet.is-on").length) closeSheets();
+  });
+
   /* 자세히 보기(details)를 열어 둔 상태를 기억한다 — 다시 그려도 접히지 않게 */
   document.addEventListener("toggle", function (e) {
     var d = e.target;
