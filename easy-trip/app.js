@@ -7576,7 +7576,7 @@
     const pts = (d.items || [])
       .filter(function (x) {
         const h = String((x && x.h) || "");
-        return x && x.at && !/공항|터미널|역$|반납|출발|도착|집으로/.test(h);
+        return x && x.at && !/공항|터미널|역$|반납|출발|도착|집으로|조식|중식|석식|아침|점심|저녁/.test(h);
       })
       .map(function (x) {
         return courseLL(x.at);
