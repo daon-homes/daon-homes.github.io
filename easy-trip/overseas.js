@@ -474,10 +474,12 @@
     try { return b && b.state ? b.state() : null; } catch (e) { return null; }
   }
 
-  /* 지금 여행의 해외 자료 칸 — 여행지 + 숙박일수로 묶는다(날짜만 바꿔도 입력이 살아 있게). */
+  /* 지금 여행의 해외 자료 칸 — 여행지 하나에 하나.
+     날짜나 숙박일수를 바꿔도 이미 적어 둔 숙소·픽업·경비·예약이 지워지지 않게 한다.
+     (사용자 지시: 언제나 마지막 수정 데이터는 그대로 저장·유지) */
   function recKey(s) {
     if (!s || !s.dest) return "";
-    return String(s.dest) + "|" + num(s.nights) + "|" + String(s.region || "overseas");
+    return "ov|" + String(s.dest);
   }
   function blankRec() {
     return {
@@ -491,6 +493,18 @@
     if (!s || s.region !== "overseas" || !s.dest) return null;
     var k = recKey(s);
     var r = DB.trips[k];
+    if (!r) {
+      // 예전 판(여행지|숙박일수)으로 저장해 둔 자료가 있으면 그대로 이어받는다
+      var legacy = null;
+      Object.keys(DB.trips).forEach(function (kk) {
+        if (!legacy && kk.indexOf(String(s.dest) + "|") === 0) legacy = kk;
+      });
+      if (legacy) {
+        r = DB.trips[legacy];
+        DB.trips[k] = r;
+        try { delete DB.trips[legacy]; saveNow(); } catch (e) {}
+      }
+    }
     if (!r) {
       if (!(opts && opts.create)) return null;
       r = blankRec();
