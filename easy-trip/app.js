@@ -1161,7 +1161,9 @@
     // 지금 계획이 📋 내 여행의 어느 기록인지 (취소할 때 그 기록도 함께 지운다)
     savedId: "",
     editId: "",
-    // ✅ 모두 완료 · 여행 확정하기를 눌러 확정한 여행인지 (확정한 때도 적어 둔다)
+    // 여행짜기 화면: 0 = 첫 화면(3갈래 메뉴) · 1·2·3 = 만들기 단계
+    wz: 0,
+    // ✅ 예약 끝! 여행 확정하기를 눌러 확정한 여행인지 (확정한 때도 적어 둔다)
     confirmed: false,
     confirmedAt: 0,
     // 확정할 때의 여행 내용 — 날짜·인원·스타일이 바뀌면 확정을 다시 받는다
@@ -1277,12 +1279,22 @@
     const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
     return isNaN(d.getTime()) ? null : d;
   }
-  function dateRangeText() {
-    const d = parseDate(S.date);
+  // 날짜 문자열 + 박수 → "12월 25일(금) ~ 12월 26일(토)" (날짜가 없으면 빈 글자)
+  function rangeTextOf(dstr, nights) {
+    const d = parseDate(dstr);
     if (!d) return "";
-    if (S.nights === 0) return fmtDate(d);
-    const end = addDays(d, S.nights);
-    return fmtDate(d) + " ~ " + fmtDate(end);
+    const n = Math.max(0, Number(nights) || 0);
+    return n === 0 ? fmtDate(d) : fmtDate(d) + " ~ " + fmtDate(addDays(d, n));
+  }
+  function dateRangeText() {
+    return rangeTextOf(S.date, S.nights);
+  }
+  // 여행 날짜 한 줄 — 아직 안 골랐으면 앱이 미리 잡아 둔 안내 날짜(2주 뒤)를 '예정'으로 보여 준다
+  function datePlanText() {
+    const picked = dateRangeText();
+    if (picked) return picked;
+    const sp = stayPlan();
+    return TL("{d} 예정", { d: rangeTextOf(ymd(sp.inD), sp.nights) });
   }
   function trip() {
     return getTrip(S.dest, S.region);
@@ -2109,14 +2121,13 @@
     const named = String(S.tripName || "").trim();
     const meta = [];
     if (named) meta.push(TL(S.dest));
-    const dr = dateRangeText();
-    if (dr) meta.push(dr);
     meta.push(periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style));
     if (planFromRoom()) meta.push(TL("👥 모임방 여행"));
     return (
       '<div class="summary' + (S.confirmed ? " is-confirmed" : "") + '">' +
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
       '<div class="txt"><h3>' + esc(myTripName()) + "</h3>" +
+      '<p class="sum-date"><span class="sd-ic" aria-hidden="true">🗓️</span> ' + esc(datePlanText()) + "</p>" +
       '<p class="sum-meta">' +
       (S.confirmed ? confirmBadgeHTML(true) : "") +
       "<span>" + esc(meta.join(" · ")) + "</span></p></div>" +
@@ -2511,6 +2522,7 @@
     box.innerHTML =
       summaryHTML(t) +
       guideBarHTML() +
+      confirmedScheduleHTML() +
       (t.region === "overseas" ? ppHTML() : "") +
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>예약 진행률</h3><span class="pct">' + pct + "%</span></div>" +
@@ -3120,7 +3132,7 @@
     return rememberTrip();
   }
 
-  /* ------------------------------------------ ✅ 모두 완료 · 여행 확정하기
+  /* ------------------------------------------ ✅ 예약 끝! 여행 확정하기
      마지막 예약 카드까지 끝냈을 때 예약하기 맨 아래에서 한 번에 여행을 확정한다.
      틀린 부분이 있으면 확인을 한 번 묻고, 남은 예약도 함께 완료로 체크한다. */
   function confirmBadgeHTML(small) {
@@ -3156,8 +3168,51 @@
       '<p class="cf-lead">' +
       esc(left ? TL("아직 체크 안 한 예약이 {n}개 있어요", { n: left }) : TL("예약을 다 마쳤어요. 이제 여행을 확정해 두세요")) +
       "</p>" +
-      '<button class="cf-cta" type="button" data-act="tripconfirm">✅ ' + esc(TL("모두 완료 · 여행 확정하기")) + "</button>" +
-      '<p class="cf-note">' + esc(TL("확정하면 📋 내 여행에 ✅ 확정됨으로 남아요")) + "</p>" +
+      '<button class="cf-cta" type="button" data-act="tripconfirm">✅ ' + esc(TL("예약 끝! 여행 확정하기")) + "</button>" +
+      '<p class="cf-note">' + esc(TL("확정하면 내 여행 목록에 ✅ 확정됨으로 남아요")) + "</p>" +
+      "</div>"
+    );
+  }
+  /* 📅 확정된 여행 일정 — 여행을 확정하면 예약하기 화면 맨 위에
+     일차별 핵심 일정(시간 + 코스)이 저절로 펼쳐져 보인다.
+     맨 아래 버튼으로 🧭 여행안내 도우미 전체 화면에 이어진다. */
+  function schedItemsHTML(items) {
+    const all = items || [];
+    const show = all.slice(0, 4);
+    let s = show
+      .map(function (it) {
+        return (
+          '<li><b>' + esc(it.time || "--:--") + "</b><span>" + esc(it.h || "") +
+          (it.at ? "<small>📍 " + esc(it.at) + "</small>" : "") + "</span></li>"
+        );
+      })
+      .join("");
+    if (all.length > show.length) {
+      s += '<li class="cfs-rest"><span>' + esc(TL("외 {n}곳 더 있어요", { n: all.length - show.length })) + "</span></li>";
+    }
+    return s;
+  }
+  function confirmedScheduleHTML() {
+    if (!S.confirmed || !S.generated || !S.dest || planFromRoom()) return "";
+    const t = trip();
+    const days0 = t.days || [];
+    const dayCount = Math.max(1, Math.min(days0.length || 1, (Number(S.nights) || 0) + 1));
+    const rows = days0
+      .slice(0, dayCount)
+      .map(function (d, i) {
+        return (
+          '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: i + 1 })) + "</span>" +
+          '<ul class="cfs-list">' + schedItemsHTML(d.items) + "</ul></li>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="card cf-sched" id="cfSched">' +
+      '<div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b>" +
+      '<span class="cfs-period">' + esc(TL(S.dest) + " · " + periodLabel(S.nights)) + "</span></div>" +
+      '<p class="cfs-date"><span aria-hidden="true">🗓️</span> ' + esc(datePlanText()) + "</p>" +
+      '<ul class="cfs-days">' + rows + "</ul>" +
+      '<button class="cf-cta cfs-go" type="button" data-act="guideopen">🧭 ' + esc(TL("지도·맛집·길찾기 자세히 보기")) + "</button>" +
       "</div>"
     );
   }
@@ -3205,6 +3260,20 @@
     renderSaved();
     if (window.BKI18N) window.BKI18N.apply(document);
     toast(TL("🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요"));
+    // 확정되면 화면 맨 위의 '📅 확정된 여행 일정' 카드로 올라가서 일정이 바로 보이게 한다
+    const sched = $("#cfSched");
+    if (sched) {
+      sched.classList.add("is-flash");
+      setTimeout(function () {
+        sched.classList.remove("is-flash");
+      }, 2400);
+      if (sched.scrollIntoView) {
+        try {
+          sched.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (e) {}
+      }
+      return;
+    }
     const card = $("#bookBody .cf-card.is-done");
     if (card && card.scrollIntoView) {
       try {
@@ -3237,19 +3306,21 @@
       '<ul class="saved-list">' +
       list
         .map(function (r, i) {
-          const d = parseDate(r.date);
-          const when = d ? fmtDate(d, true) : "";
           const named = String(r.name || "").trim();
           const nm = tripNameText(r.dest, r.nights, r.name);
+          // 날짜를 안 골라 둔 여행도 '예정' 날짜를 함께 보여 준다 (기록을 저장한 날에서 2주 뒤)
+          const rng =
+            rangeTextOf(r.date, r.nights) ||
+            TL("{d} 예정", { d: rangeTextOf(ymd(addDays(new Date(r.savedAt || Date.now()), 14)), r.nights) });
           const meta = [];
-          if (named) meta.push(TL(r.dest), periodLabel(r.nights));
-          meta.push(TL("{n}명", { n: r.pax || 0 }));
+          if (named) meta.push(TL(r.dest));
+          meta.push(rng, periodLabel(r.nights), TL("{n}명", { n: r.pax || 0 }));
           return (
             '<li class="saved-item' + (r.confirmed ? " is-confirmed" : "") + '">' +
             '<div class="saved-top"><b>' + destEmoji(r.dest, r.region) + " " + esc(nm) + "</b>" +
             (r.confirmed ? confirmBadgeHTML(true) : "") +
             "<span>" + esc(TL("저장 {d}", { d: fmtDate(new Date(r.savedAt || Date.now()), true) })) + "</span></div>" +
-            '<p class="saved-meta">' + esc(meta.join(" · ") + (when ? " · " + when : "")) + "</p>" +
+            '<p class="saved-meta"><span class="saved-when" aria-hidden="true">🗓️</span> ' + esc(meta.join(" · ")) + "</p>" +
             '<div class="saved-btns">' +
             '<button class="saved-load" type="button" data-act="savedload" data-i="' + i + '">' + esc(TL("불러오기")) + "</button>" +
             '<button class="saved-del" type="button" data-act="saveddel" data-i="' + i + '">' + esc(TL("삭제")) + "</button>" +
@@ -3268,6 +3339,7 @@
       if (n) c.removeAttribute("hidden");
       else c.setAttribute("hidden", "");
     }
+    renderPlanHome(); // 첫 화면의 '내 여행 이어보기' 건수도 함께 맞춘다
   }
   function openSaved() {
     const el = $("#savedModal");
@@ -3331,8 +3403,21 @@
   // 한 번에 하나만 묻는다. 초등학생도 순서대로 따라올 수 있게.
   function wzNow() {
     const n = Number(S.wz);
+    if (n === 0) return 0; // 첫 화면(3갈래 메뉴)
     if (n >= 1 && n <= 3) return n;
-    return S.generated && S.dest ? 3 : 1;
+    return S.generated && S.dest ? 3 : 0;
+  }
+  // 첫 화면(새 여행 짜기 · 내 여행 이어보기 · 단체 여행 모임방)으로 돌아간다
+  function goPlanHome(opts) {
+    S.wz = 0;
+    save();
+    renderWz();
+    if (window.BKI18N) window.BKI18N.apply(document);
+    if (!(opts && opts.keepScroll)) {
+      try {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (e) {}
+    }
   }
   function setWz(n, opts) {
     n = Math.max(1, Math.min(3, Number(n) || 1));
@@ -3353,21 +3438,79 @@
   }
   function renderWz() {
     const n = wzNow();
+    const home = n === 0;
     document.body.dataset.wz = String(n);
+    const homeEl = $("#planHome");
+    if (homeEl) homeEl.hidden = !home;
+    const bar = $(".wz-bar");
+    if (bar) bar.hidden = home;
+    const backHome = $("#wzHomeBtn");
+    if (backHome) backHome.hidden = home;
+    if (home) renderPlanHome();
     $$(".wz-tab").forEach((b) => {
       const k = Number(b.dataset.step);
-      const on = k === n;
+      const on = !home && k === n;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on);
       b.classList.toggle("is-locked", k > 1 && !S.dest);
     });
     $$(".wz-page").forEach((p) => {
-      const on = Number(p.dataset.wz) === n;
+      const on = !home && Number(p.dataset.wz) === n;
       p.classList.toggle("is-on", on);
       if (on) p.removeAttribute("hidden");
       else p.setAttribute("hidden", "");
     });
     renderWzDone();
+  }
+
+  /* ---------------------------------------- 여행짜기 첫 화면 (3갈래 메뉴)
+     앱을 열면 무엇을 할지 세 가지부터 고르게 한다.
+     ✈️ 새 여행 짜기 · 📋 내 여행 이어보기 · 👥 단체 여행 모임방 */
+  function planHomeHTML() {
+    const nSaved = savedList().length;
+    const nRooms = roomChoices().length;
+    const cur =
+      S.generated && S.dest
+        ? '<button class="ph-cur" type="button" data-act="continueplan">' +
+          '<span class="ph-cur-ic" aria-hidden="true">🧳</span>' +
+          '<span class="ph-cur-tx"><small>' + esc(TL("짜 둔 여행 이어서 보기")) + "</small>" +
+          "<b>" + esc(myTripName()) + "</b>" +
+          "<em>" + esc([datePlanText(), periodLabel(S.nights), TL("{n}명", { n: paxCount() })].join(" · ")) + "</em></span>" +
+          (S.confirmed ? confirmBadgeHTML(true) : "") +
+          '<span class="ph-go" aria-hidden="true">›</span></button>'
+        : "";
+    return (
+      '<div class="ph-head">' +
+      '<h2 class="ph-q">' + esc(TL("무엇을 할까요?")) + "</h2>" +
+      '<p class="ph-lead">' + esc(TL("새 여행을 짜거나, 저장해 둔 여행과 단체방으로 바로 갈 수 있어요")) + "</p>" +
+      "</div>" +
+      '<div class="ph-list">' +
+      '<button class="ph-btn is-main" type="button" data-act="newplan">' +
+      '<span class="ph-ic" aria-hidden="true">✈️</span>' +
+      '<span class="ph-tx"><b>' + esc(TL("새 여행 짜기")) + "</b><small>" + esc(TL("어디로 갈지 처음부터 고르기")) + "</small></span>" +
+      '<span class="ph-go" aria-hidden="true">›</span></button>' +
+      '<button class="ph-btn" type="button" data-act="homelist">' +
+      '<span class="ph-ic" aria-hidden="true">📋</span>' +
+      '<span class="ph-tx"><b>' + esc(TL("내 여행 이어보기")) + "</b><small>" + esc(TL("저장해 둔 여행·확정 일정 보기")) + "</small></span>" +
+      (nSaved ? '<span class="ph-n">' + esc(TL("{n}건", { n: nSaved })) + "</span>" : "") +
+      '<span class="ph-go" aria-hidden="true">›</span></button>' +
+      '<button class="ph-btn" type="button" data-act="homerooms">' +
+      '<span class="ph-ic" aria-hidden="true">👥</span>' +
+      '<span class="ph-tx"><b>' + esc(TL("단체 여행 모임방")) + "</b><small>" + esc(TL("일행과 일정·사진·대화 함께 보기")) + "</small></span>" +
+      (nRooms ? '<span class="ph-n">' + esc(TL("{n}개", { n: nRooms })) + "</span>" : "") +
+      '<span class="ph-go" aria-hidden="true">›</span></button>' +
+      "</div>" +
+      cur
+    );
+  }
+  function renderPlanHome() {
+    const box = $("#planHome");
+    if (!box) return;
+    const html = planHomeHTML();
+    if (box.dataset.sig !== html) {
+      box.innerHTML = html;
+      box.dataset.sig = html;
+    }
   }
   // 3단계: 만들어 둔(참여 중인) 모임방을 바로 띄워서 한 번에 들어가게 한다
   function wzRoomRowsHTML() {
@@ -3402,6 +3545,7 @@
   }
   function renderWzDone() {
     renderWzRooms();
+    renderPlanHome(); // 첫 화면의 '단체 여행 모임방' 방 개수도 함께 맞춘다
     const sum = $("#wzDoneSum");
     // 모임방 일정은 예약하기에 뜨지 않으므로 3단계에서도 예약 버튼을 감춘다
     const roomPlan = !!(S.dest && S.generated && planFromRoom());
@@ -3421,8 +3565,7 @@
     const nm = String(S.tripName || "").trim();
     if (nm) parts.push(nm);
     parts.push(TL(S.dest), periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style));
-    const dr = dateRangeText();
-    if (dr) parts.push(dr);
+    parts.push(datePlanText());
     sum.textContent = parts.join(" · ");
   }
 
@@ -4815,7 +4958,36 @@
     const act = el.dataset.act;
 
     if (act === "tab") {
-      goTab(el.dataset.val || el.dataset.tab, { smooth: true });
+      const to = el.dataset.val || el.dataset.tab;
+      // 완성된 여행을 보던 중에 '여행짜기'를 누르면 3갈래 첫 화면부터 보여 준다
+      if (to === "plan" && wzNow() === 3) {
+        goTab("plan", { smooth: true });
+        goPlanHome({ keepScroll: true });
+        return;
+      }
+      goTab(to, { smooth: true });
+      return;
+    }
+    if (act === "planhome") {
+      goPlanHome();
+      return;
+    }
+    if (act === "newplan") {
+      goTab("plan", { smooth: true });
+      setWz(1);
+      return;
+    }
+    if (act === "homelist") {
+      openSaved();
+      return;
+    }
+    if (act === "homerooms") {
+      goTab("room", { smooth: true });
+      return;
+    }
+    if (act === "continueplan") {
+      goTab("plan", { smooth: true });
+      setWz(S.generated && S.dest ? 3 : 1);
       return;
     }
     if (act === "guideopen") {
@@ -5458,6 +5630,11 @@
     S.tab = ["plan", "book", "pack", "room", "go", "album"].indexOf(h) >= 0 ? h : "plan";
     if (["book", "pack", "go"].indexOf(S.tab) >= 0 && (!S.generated || !S.dest)) S.tab = "plan";
     if (S.seen) S.seen[S.tab] = true;
+    // 앱을 새로 열면 완성된 여행이어도 3갈래 첫 화면부터 (만들고 있던 단계라면 그 단계 그대로)
+    if (wzNow() === 3) {
+      S.wz = 0;
+      save();
+    }
     const dIn = $("#dateIn");
     if (dIn) {
       const t = new Date();

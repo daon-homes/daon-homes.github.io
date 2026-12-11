@@ -301,15 +301,15 @@
     ["저장된 여행을 불러왔어요 📋", "Saved trip loaded 📋", "保存した旅行を読み込みました 📋", "已载入保存的旅行 📋", "Đã tải chuyến đã lưu 📋", "Viaje guardado cargado 📋"],
     ["저장된 여행을 지웠어요", "Saved trip deleted", "保存した旅行を削除しました", "已删除保存的旅行", "Đã xóa chuyến đã lưu", "Viaje guardado borrado"],
 
-    /* ---------- ✅ 모두 완료 · 여행 확정하기 ---------- */
-    ["모두 완료 · 여행 확정하기", "All done · Confirm trip", "すべて完了 · 旅行を確定", "全部完成 · 确定旅行", "Xong hết · Xác nhận chuyến đi", "Todo listo · Confirmar viaje"],
+    /* ---------- ✅ 예약 끝! 여행 확정하기 ---------- */
+    ["예약 끝! 여행 확정하기", "Bookings done! Confirm trip", "予約完了！旅行を確定", "预订完成！确定旅行", "Đặt xong! Xác nhận chuyến đi", "¡Reservas listas! Confirmar viaje"],
     ["확정됨", "Confirmed", "確定", "已确定", "Đã xác nhận", "Confirmado"],
     ["{d} 확정", "Confirmed {d}", "{d} 確定", "{d} 确定", "Xác nhận {d}", "Confirmado {d}"],
     ["여행이 확정됐어요! 이제 준비물을 챙겨 보세요", "Trip confirmed! Now let's pack your things", "旅行が確定しました！持ち物をそろえましょう", "旅行已确定！现在收拾行李吧", "Chuyến đi đã xác nhận! Giờ xếp đồ thôi", "¡Viaje confirmado! Ahora prepara la maleta"],
     ["🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요", "🎉 Trip confirmed! Now let's pack your things", "🎉 旅行が確定しました！持ち物をそろえましょう", "🎉 旅行已确定！现在收拾行李吧", "🎉 Chuyến đi đã xác nhận! Giờ xếp đồ thôi", "🎉 ¡Viaje confirmado! Ahora prepara la maleta"],
     ["준비물 챙기기", "Pack my things", "持ち物をそろえる", "收拾行李", "Xếp đồ", "Preparar equipaje"],
     ["예약을 다 마쳤어요. 이제 여행을 확정해 두세요", "All booked. Now confirm your trip", "予約が全部終わりました。旅行を確定しましょう", "预订都完成了，现在确定旅行吧", "Đã đặt xong hết. Giờ xác nhận chuyến đi", "Todo reservado. Ahora confirma tu viaje"],
-    ["확정하면 📋 내 여행에 ✅ 확정됨으로 남아요", "Confirmed trips show ✅ Confirmed in 📋 My trips", "確定すると📋マイ旅行に✅確定と残ります", "确定后会以✅已确定留在📋我的旅行", "Xác nhận xong sẽ hiện ✅ Đã xác nhận trong 📋 Chuyến của tôi", "Al confirmar aparecerá ✅ Confirmado en 📋 Mis viajes"],
+    ["확정하면 내 여행 목록에 ✅ 확정됨으로 남아요", "Confirmed trips show ✅ Confirmed in My trips", "確定するとマイ旅行に✅確定と残ります", "确定后会以✅已确定留在我的旅行里", "Xác nhận xong sẽ hiện ✅ Đã xác nhận trong Chuyến của tôi", "Al confirmar aparecerá ✅ Confirmado en Mis viajes"],
     ["아직 체크 안 한 예약이 {n}개 있어요", "{n} bookings are still unchecked", "まだチェックしていない予約が{n}件あります", "还有{n}个预订没打勾", "Còn {n} mục đặt chỗ chưa đánh dấu", "Aún quedan {n} reservas sin marcar"],
     ["아직 체크 안 한 예약이 있어요", "Some bookings are still unchecked", "まだチェックしていない予約があります", "还有没打勾的预订", "Vẫn còn mục đặt chỗ chưa đánh dấu", "Aún hay reservas sin marcar"],
     ["아직 체크 안 한 예약이 {n}개 있어요. 그래도 모두 완료로 확정할까요?", "{n} bookings are still unchecked. Confirm everything as done anyway?", "まだチェックしていない予約が{n}件あります。それでも全部完了で確定しますか？", "还有{n}个预订没打勾。也要全部完成并确定吗？", "Còn {n} mục chưa đánh dấu. Vẫn xác nhận tất cả là xong chứ?", "Aún quedan {n} reservas sin marcar. ¿Confirmar todo como hecho igualmente?"],
@@ -317,6 +317,27 @@
     ["확정하면 남은 예약도 함께 완료로 체크돼요.", "The rest will be checked as done too.", "残りの予約も一緒に完了にチェックされます。", "剩下的预订会一起打勾。", "Các mục còn lại cũng được đánh dấu xong.", "El resto también se marcará como hecho."],
     ["모두 완료로 확정", "Confirm all as done", "全部完了で確定", "全部完成并确定", "Xác nhận tất cả đã xong", "Confirmar todo como hecho"],
     ["예약 체크를 풀어서 확정도 풀렸어요", "Booking unchecked, so the confirmation was cleared too", "予約のチェックを外したので確定も解除されました", "取消勾选后，确定也被解除了", "Đã bỏ đánh dấu nên xác nhận cũng bị hủy", "Desmarcaste una reserva y se quitó la confirmación"],
+
+    /* ---------- 여행짜기 첫 화면 (3갈래 메뉴) ---------- */
+    ["무엇을 할까요?", "What would you like to do?", "何をしますか？", "要做什么？", "Bạn muốn làm gì?", "¿Qué quieres hacer?"],
+    ["새 여행을 짜거나, 저장해 둔 여행과 단체방으로 바로 갈 수 있어요", "Start a new trip, or jump straight to a saved trip or a group room.", "新しい旅行を作るか、保存した旅行・グループへすぐ移動できます。", "可以新做旅行，也可以直接打开保存的旅行或群聊房。", "Tạo chuyến mới, hoặc mở ngay chuyến đã lưu hay phòng nhóm.", "Crea un viaje nuevo o vuelve a uno guardado o a una sala de grupo."],
+    ["새 여행 짜기", "New trip", "新しい旅行", "新做旅行", "Tạo chuyến mới", "Nuevo viaje"],
+    ["어디로 갈지 처음부터 고르기", "Choose where to go from the start", "行き先を最初から選ぶ", "从选目的地开始", "Chọn nơi đến từ đầu", "Elige el destino desde el principio"],
+    ["내 여행 이어보기", "My trips", "私の旅行を続ける", "继续我的旅行", "Tiếp tục chuyến của tôi", "Mis viajes"],
+    ["저장해 둔 여행·확정 일정 보기", "See saved trips and confirmed plans", "保存した旅行・確定プランを見る", "查看保存的旅行和已确定行程", "Xem chuyến đã lưu và lịch đã xác nhận", "Ver viajes guardados y planes confirmados"],
+    ["단체 여행 모임방", "Group trip room", "グループ旅行の部屋", "集体旅行群聊房", "Phòng nhóm du lịch", "Sala de viaje en grupo"],
+    ["일행과 일정·사진·대화 함께 보기", "Share plans, photos and chat with your group", "仲間と予定・写真・会話を共有", "和同伴一起看行程、照片和聊天", "Cùng nhóm xem lịch, ảnh và trò chuyện", "Comparte plan, fotos y chat con el grupo"],
+    ["짜 둔 여행 이어서 보기", "Pick up your trip", "作った旅行の続き", "继续做过的旅行", "Tiếp tục chuyến đang làm", "Sigue con tu viaje"],
+    ["첫 화면", "Home", "最初の画面", "首页", "Màn hình đầu", "Inicio"],
+    ["안 적어도 돼요", "optional", "書かなくてもOK", "可以不填", "không cần điền", "opcional"],
+
+    /* ---------- 📅 확정된 여행 일정 ---------- */
+    ["확정된 여행 일정", "Confirmed trip plan", "確定した旅行プラン", "已确定的旅行行程", "Lịch trình đã xác nhận", "Plan confirmado"],
+    ["{d} 예정", "{d} (planned)", "{d}予定", "{d}（预定）", "{d} (dự kiến)", "{d} (previsto)"],
+    ["지도·맛집·길찾기 자세히 보기", "See map, food and directions", "地図・グルメ・ルートを詳しく", "查看地图·美食·路线", "Xem bản đồ, đồ ăn, chỉ đường", "Ver mapa, comida y ruta"],
+    ["외 {n}곳 더 있어요", "{n} more places", "ほか{n}か所", "还有{n}处", "Còn {n} nơi nữa", "{n} lugares más"],
+    ["{n}건", "{n}", "{n}件", "{n}件", "{n} mục", "{n}"],
+    ["{n}개", "{n}", "{n}件", "{n}个", "{n} cái", "{n}"],
 
     /* ---------- 숫자가 들어가는 문장 ({n} 자리에 숫자가 들어간다) ---------- */
     ["지금 {n}명 기준으로 찾아드려요", "Looking for {n} people now", "{n}名で探しています", "正在按{n}人查找", "Đang tìm cho {n} người", "Buscando para {n} personas"],

@@ -7105,3 +7105,386 @@ html:not([lang="ko"]) .hero-sub {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   여행짜기 첫 화면 (3갈래) · 요약 카드 날짜 · 📅 확정된 여행 일정
+   ========================================================================== */
+
+/* ---------- 상단 요약 카드의 여행 날짜 한 줄 (항상 보이게) ---------- */
+.summary .txt p.sum-date {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1c5b86;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+}
+
+.summary .txt p.sum-date .sd-ic {
+  font-size: 12px;
+}
+
+.summary .txt p.sum-meta {
+  margin-top: 2px;
+}
+
+/* ---------- 내 여행 목록의 날짜도 또렷하게 ---------- */
+.saved-meta .saved-when {
+  font-size: 11.5px;
+}
+
+/* ---------- 여행짜기 첫 화면 3갈래 ---------- */
+.plan-home {
+  margin: 4px 0 16px;
+}
+
+.ph-head {
+  margin: 2px 0 14px;
+}
+
+.ph-q {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.ph-lead {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.ph-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ph-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: #fff;
+  box-shadow: var(--shadow);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+
+.ph-btn:active {
+  transform: scale(0.985);
+}
+
+.ph-btn.is-main {
+  background: linear-gradient(135deg, #eef9ff 0%, #f1fdf9 100%);
+  border-color: #cfe9f7;
+}
+
+.ph-ic {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  background: var(--sky-soft);
+}
+
+.ph-btn.is-main .ph-ic {
+  background: #dff2ff;
+}
+
+.ph-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ph-tx b {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.ph-tx small {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.ph-n {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #cfe6f8;
+  background: #eef7ff;
+  color: var(--sky-deep);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ph-go {
+  flex: 0 0 auto;
+  color: #9db6c9;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 짜 둔 여행이 있으면 첫 화면 아래에 이어 보기 카드 */
+.ph-cur {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 14px;
+  border: 1px dashed #bfe0f5;
+  border-radius: var(--r-lg);
+  background: #f8fcff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ph-cur-ic {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  background: #eaf5ff;
+}
+
+.ph-cur-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ph-cur-tx small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--sky-deep);
+}
+
+.ph-cur-tx b {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-cur-tx em {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1c5b86;
+  word-break: keep-all;
+}
+
+/* 1·2·3단계에서 첫 화면으로 돌아가기 */
+.wz-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 10px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: #41617d;
+  cursor: pointer;
+}
+
+.wz-home:active {
+  background: #f1f8ff;
+}
+
+/* 첫 화면에서는 큰 인사말을 접어 3갈래 메뉴를 바로 보이게 */
+body[data-tab="plan"][data-wz="0"] .hero {
+  display: none;
+}
+
+body[data-tab="plan"][data-wz="0"] .app-head {
+  padding-bottom: 12px;
+}
+
+/* ---------- 📅 확정된 여행 일정 카드 ---------- */
+.cf-sched {
+  padding: 15px 16px 16px;
+  background: linear-gradient(150deg, #f3fffb 0%, #eefaff 100%);
+  border-color: #c8eade;
+  animation: rise 0.3s ease both;
+}
+
+.cf-sched.is-flash {
+  animation: cfFlash 2.2s ease both;
+}
+
+@keyframes cfFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(47, 193, 168, 0.55);
+  }
+  40% {
+    box-shadow: 0 0 0 7px rgba(47, 193, 168, 0.16);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(47, 193, 168, 0);
+  }
+}
+
+.cfs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cfs-head b {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f6f5c;
+}
+
+.cfs-period {
+  font-size: 11px;
+  font-weight: 800;
+  color: #47837a;
+}
+
+.cfs-date {
+  margin: 5px 0 11px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1c5b86;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.cfs-days {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.cfs-day {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.cfs-day-b {
+  flex: 0 0 auto;
+  min-width: 52px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  background: #dff7ee;
+  border: 1px solid #bfe9da;
+  color: #0d7a62;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cfs-list {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cfs-list li {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.cfs-list li b {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #2f86b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfs-list li span {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.cfs-list li span small {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfs-list li.cfs-rest span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted-2);
+}
+
+.cf-sched .cfs-go {
+  min-height: 48px;
+  font-size: 14.5px;
+  border-radius: 14px;
+}
+
+/* hidden 속성이 붙으면 확실히 감춘다 (display 지정이 이기지 않게) */
+.plan-home[hidden],
+.wz-home[hidden],
+.wz-bar[hidden] {
+  display: none;
+}

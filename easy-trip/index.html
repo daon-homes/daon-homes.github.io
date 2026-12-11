@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=68" />
+<link rel="stylesheet" href="style.css?v=69" />
 </head>
 <body>
 
@@ -53,6 +53,12 @@
   <!-- ============================ 탭 1 · 여행짜기 (1 → 2 → 3) ============================ -->
   <section class="panel is-on" data-panel="plan" aria-label="여행 짜기">
     <div class="wrap">
+
+      <!-- 첫 화면 · 3갈래 메뉴 (새 여행 짜기 · 내 여행 이어보기 · 단체 여행 모임방) -->
+      <div class="plan-home" id="planHome" hidden></div>
+
+      <!-- 1·2·3단계로 들어와도 언제든 첫 화면으로 -->
+      <button class="wz-home" type="button" id="wzHomeBtn" data-act="planhome" hidden><span aria-hidden="true">←</span> 첫 화면</button>
 
       <!-- 3단계 표시 -->
       <div class="wz-bar" role="group" aria-label="여행 짜기 3단계">
@@ -165,7 +171,7 @@
             <button class="chip" type="button" data-act="style" data-val="액티비티"><span class="em" aria-hidden="true">🏄</span>액티비티</button>
           </div>
 
-          <p class="sub-label">여행 이름 <span class="opt">선택</span></p>
+          <p class="sub-label">여행 이름 <span class="opt">안 적어도 돼요</span></p>
           <div class="name-row">
             <input id="tripName" type="text" maxlength="30" placeholder="예: 우리 가족 제주 여행" autocomplete="off" aria-label="여행 이름 (예: 우리 가족 제주 여행)" />
           </div>
@@ -358,8 +364,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=14"></script>
-<script src="app.js?v=56"></script>
+<script src="i18n.js?v=15"></script>
+<script src="app.js?v=57"></script>
 <script src="room.js?v=63"></script>
 </body>
 </html>
