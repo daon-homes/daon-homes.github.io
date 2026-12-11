@@ -2831,8 +2831,8 @@
     "https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js",
   ];
-  // 영어 글자 모델 (best_int = 정확도 높은 경량판, 약 3MB. 처음 한 번만 받는다)
-  const OCR_LANG = "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/1.0.0/4.0.0_best_int";
+  // 영어 글자 모델 — 처음 한 번만 받는다 (가벼운 fast 판 2MB 부터, 안 되면 표준판)
+  const OCR_LANGS = ["https://tessdata.projectnaptha.com/4.0.0_fast", "https://tessdata.projectnaptha.com/4.0.0", ""];
   let ppOcrLibP = null;
   let ppOcrWorkerP = null;
   let ppOcrWorker = null;
@@ -2871,8 +2871,15 @@
     if (ppOcrWorker) return Promise.resolve(ppOcrWorker);
     if (ppOcrWorkerP) return ppOcrWorkerP;
     const p = ocrLoadLib().then(function (T) {
-      const opts = { langPath: OCR_LANG, logger: function () {}, errorHandler: function () {} };
-      return T.createWorker("eng", 1, opts).then(function (w) {
+      const make = function (i) {
+        if (i >= OCR_LANGS.length) return Promise.reject(new Error("ocr_worker"));
+        const opts = { logger: function () {}, errorHandler: function () {} };
+        if (OCR_LANGS[i]) opts.langPath = OCR_LANGS[i];
+        return T.createWorker("eng", 1, opts).catch(function (e) {
+          return make(i + 1); // 모델 주소가 막혔으면 다음 곳에서 받아 온다
+        });
+      };
+      return make(0).then(function (w) {
         ppOcrWorker = w;
         return w
           .setParameters({
@@ -3378,8 +3385,8 @@
       }
     };
     ppOcrTimer = setTimeout(function () {
-      end(false, null); // 40초가 넘으면 그만 (폰이 느릴 때 화면이 멈춘 것처럼 보이지 않게)
-    }, 40000);
+      end(false, null); // 너무 오래 걸리면 그만 (폰이 느릴 때 화면이 멈춘 것처럼 보이지 않게)
+    }, 75000);
     Promise.resolve()
       .then(getFull)
       .then(function (full) {
