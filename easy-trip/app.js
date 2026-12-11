@@ -1287,9 +1287,9 @@
     ppPackOpen: false,
     seen: {},
     // 여권·예약 정보: 기기(localStorage)에만 저장한다. 서버로 보내지 않는다.
-    passport: { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", open: false },
+    passport: { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", ocr: "", open: false },
   };
-  const PP_EMPTY = { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", open: false };
+  const PP_EMPTY = { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", ocr: "", open: false };
 
   let S = load();
   let convCur = "";
@@ -2819,6 +2819,612 @@
   BK_IMG.notice = toast;
   BK_IMG.looksImage = looksImage;
 
+  /* ================================================= 여권 글자 자동 인식 (OCR)
+     여권 사진 아래 두 줄(기계판독영역 = MRZ)을 폰 안에서만 읽어서
+     영문 성·이름·여권번호·생년월일·만료일을 저절로 채운다.
+       · 사진은 서버로 보내지 않는다 — Tesseract.js 가 이 브라우저 안에서 글자를 읽는다
+       · 라이브러리는 처음 한 번만 받아 온다 (CDN 세 곳을 차례로 시도)
+       · 읽은 글자는 ICAO 9303 체크디짓으로 검사해 헷갈린 글자(O↔0 등)를 바로잡는다
+     ================================================================ */
+  const OCR_LIB = [
+    "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+    "https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js",
+  ];
+  // 영어 글자 모델 (best_int = 정확도 높은 경량판, 약 3MB. 처음 한 번만 받는다)
+  const OCR_LANG = "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/1.0.0/4.0.0_best_int";
+  let ppOcrLibP = null;
+  let ppOcrWorkerP = null;
+  let ppOcrWorker = null;
+  let ppOcrRun = 0;
+  let ppOcrState = ""; // "" | "run" | "ok" | "fail"
+  let ppOcrLast = ""; // 마지막으로 읽은 글자 (확인용, 저장하지 않음)
+  let ppOcrTimer = 0;
+
+  function ocrLoadLib() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (ppOcrLibP) return ppOcrLibP;
+    const p = new Promise(function (res, rej) {
+      let i = 0;
+      const next = function () {
+        if (window.Tesseract) return res(window.Tesseract);
+        if (i >= OCR_LIB.length) return rej(new Error("ocr_lib"));
+        const s = document.createElement("script");
+        s.src = OCR_LIB[i++];
+        s.async = true;
+        s.onload = function () {
+          if (window.Tesseract) res(window.Tesseract);
+          else next();
+        };
+        s.onerror = next;
+        document.head.appendChild(s);
+      };
+      next();
+    });
+    ppOcrLibP = p.catch(function (e) {
+      ppOcrLibP = null;
+      throw e;
+    });
+    return ppOcrLibP;
+  }
+  function ocrWorkerGet() {
+    if (ppOcrWorker) return Promise.resolve(ppOcrWorker);
+    if (ppOcrWorkerP) return ppOcrWorkerP;
+    const p = ocrLoadLib().then(function (T) {
+      const opts = { langPath: OCR_LANG, logger: function () {}, errorHandler: function () {} };
+      return T.createWorker("eng", 1, opts).then(function (w) {
+        ppOcrWorker = w;
+        return w
+          .setParameters({
+            tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",
+            tessedit_pageseg_mode: "6",
+            preserve_interword_spaces: "1",
+          })
+          .catch(function () {
+            return null;
+          })
+          .then(function () {
+            return w;
+          });
+      });
+    });
+    ppOcrWorkerP = p.catch(function (e) {
+      ppOcrWorkerP = null;
+      throw e;
+    });
+    return ppOcrWorkerP;
+  }
+
+  /* ---------------------------------------------- 사진 → 읽기 좋은 흑백 캔버스 */
+  function ocrCanvas(w, h) {
+    const cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(w));
+    cv.height = Math.max(1, Math.round(h));
+    return cv;
+  }
+  function ocrImageCanvas(src, maxW) {
+    return new Promise(function (res, rej) {
+      const img = new Image();
+      img.onload = function () {
+        const w0 = Math.max(1, img.naturalWidth || img.width);
+        const h0 = Math.max(1, img.naturalHeight || img.height);
+        let r = Math.min(3, Math.max(600, maxW || 1500) / w0);
+        if (h0 * r > 2600) r = 2600 / h0;
+        const cv = ocrCanvas(w0 * r, h0 * r);
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        res(cv);
+      };
+      img.onerror = function () {
+        rej(new Error("ocr_img"));
+      };
+      img.src = src;
+    });
+  }
+  function ocrCrop(cv, y0, y1) {
+    const sy = Math.max(0, Math.round(cv.height * y0));
+    const sh = Math.max(1, Math.round(cv.height * (y1 - y0)));
+    const h = Math.min(sh, cv.height - sy);
+    const out = ocrCanvas(cv.width, h);
+    out.getContext("2d").drawImage(cv, 0, sy, cv.width, h, 0, 0, cv.width, h);
+    return out;
+  }
+  function ocrScale(cv, w) {
+    const r = Math.max(0.3, Math.min(3, (w || 1500) / Math.max(1, cv.width)));
+    if (Math.abs(r - 1) < 0.03) return cv;
+    const out = ocrCanvas(cv.width * r, cv.height * r);
+    const ctx = out.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(cv, 0, 0, out.width, out.height);
+    return out;
+  }
+  function ocrOtsu(hist, total) {
+    let sum = 0;
+    for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sumB = 0;
+    let wB = 0;
+    let best = -1;
+    let thr = 127;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t];
+      if (!wB) continue;
+      const wF = total - wB;
+      if (!wF) break;
+      sumB += t * hist[t];
+      const mB = sumB / wB;
+      const mF = (sum - sumB) / wF;
+      const between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > best) {
+        best = between;
+        thr = t;
+      }
+    }
+    return thr;
+  }
+  // mode "bin": 대비를 늘려 흑백으로 (MRZ 는 흰 바탕에 검은 글씨) / "gray": 회색조만
+  function ocrGray(cv, mode) {
+    const ctx = cv.getContext("2d");
+    let im;
+    try {
+      im = ctx.getImageData(0, 0, cv.width, cv.height);
+    } catch (e) {
+      return cv;
+    }
+    const d = im.data;
+    const n = cv.width * cv.height;
+    const hist = new Uint32Array(256);
+    let min = 255;
+    let max = 0;
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const g = ((d[p] * 299 + d[p + 1] * 587 + d[p + 2] * 114) / 1000) | 0;
+      d[p] = d[p + 1] = d[p + 2] = g;
+      hist[g]++;
+      if (g < min) min = g;
+      if (g > max) max = g;
+    }
+    if (mode === "bin") {
+      const thr = ocrOtsu(hist, n);
+      for (let i = 0, p = 0; i < n; i++, p += 4) {
+        const v = d[p] > thr ? 255 : 0;
+        d[p] = d[p + 1] = d[p + 2] = v;
+      }
+    } else {
+      const span = Math.max(1, max - min);
+      for (let i = 0, p = 0; i < n; i++, p += 4) {
+        let v = Math.round(((d[p] - min) / span) * 255);
+        if (v < 0) v = 0;
+        if (v > 255) v = 255;
+        d[p] = d[p + 1] = d[p + 2] = v;
+      }
+    }
+    ctx.putImageData(im, 0, 0);
+    return cv;
+  }
+
+  /* ------------------------------------------- MRZ(ICAO 9303 TD3) 읽기·검사 */
+  const MRZ_ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<";
+  const MRZ_DIGIT = "0123456789";
+  // OCR 이 자주 헷갈리는 글자 (여권 글꼴은 O·I 를 잘 안 쓰지만 사진에서는 바뀐다)
+  const MRZ_CONF = {
+    0: "OQDC",
+    O: "0QDC",
+    Q: "0O",
+    D: "0O",
+    C: "0O",
+    1: "ILT",
+    I: "1LT",
+    L: "1I",
+    T: "71I",
+    2: "Z",
+    Z: "2",
+    3: "8",
+    8: "3B",
+    B: "8",
+    4: "A",
+    A: "4",
+    5: "S",
+    S: "5",
+    6: "G",
+    G: "6",
+    7: "1T",
+    9: "4",
+    "<": "K",
+  };
+  const MRZ_TO_DIGIT = { O: "0", Q: "0", D: "0", C: "0", I: "1", L: "1", T: "7", Z: "2", S: "5", B: "8", G: "6", A: "4", "<": "0" };
+
+  function mrzVal(c) {
+    const o = c.charCodeAt(0);
+    if (o >= 48 && o <= 57) return o - 48;
+    if (o >= 65 && o <= 90) return o - 55;
+    return 0; // '<'
+  }
+  // 가중치 7·3·1 체크디짓
+  function mrzCheck(s) {
+    let sum = 0;
+    for (let i = 0; i < s.length; i++) sum += mrzVal(s.charAt(i)) * (i % 3 === 0 ? 7 : i % 3 === 1 ? 3 : 1);
+    return sum % 10;
+  }
+  function mrzAlts(c, allow) {
+    const out = allow.indexOf(c) >= 0 ? [c] : [];
+    const alt = MRZ_CONF[c] || "";
+    for (let i = 0; i < alt.length && out.length < 3; i++) {
+      const a = alt.charAt(i);
+      if (allow.indexOf(a) >= 0 && out.indexOf(a) < 0) out.push(a);
+    }
+    return out;
+  }
+  function mrzCheckMatch(cand, check) {
+    const t = String(check || "").toUpperCase();
+    if (!t) return false;
+    const d = String(mrzCheck(cand));
+    if (t === d) return true;
+    const alt = MRZ_CONF[t] || ""; // 체크 숫자 자체를 잘못 읽은 경우
+    return alt.indexOf(d) >= 0;
+  }
+  function mrzEachCombo(n, k, cb) {
+    const sel = [];
+    const go = function (start, left) {
+      if (left === 0) return cb(sel.slice());
+      for (let i = start; i <= n - left; i++) {
+        sel.push(i);
+        go(i + 1, left - 1);
+        sel.pop();
+      }
+    };
+    go(0, k);
+  }
+  // 몇 글자까지 바꿔 보며 체크디짓이 맞는 값을 찾는다 (맞으면 그 값과 바꾼 글자 수를 준다)
+  function mrzFix(raw, check, allow, maxSub) {
+    const f = String(raw || "").toUpperCase();
+    if (!f) return null;
+    const limit = allow || MRZ_ALNUM;
+    if (mrzCheckMatch(f, check)) return { v: f, subs: 0 };
+    const chars = f.split("");
+    let found = null;
+    const maxN = Math.max(1, Math.min(Number(maxSub) || 2, 3));
+    for (let k = 1; k <= maxN && !found; k++) {
+      if (k > chars.length) break;
+      mrzEachCombo(chars.length, k, function (sel) {
+        if (found) return;
+        const rec = function (j) {
+          if (found) return;
+          if (j >= sel.length) {
+            const cand = chars.join("");
+            if (mrzCheckMatch(cand, check)) found = { v: cand, subs: k };
+            return;
+          }
+          const at = sel[j];
+          const orig = chars[at];
+          const alts = mrzAlts(orig, limit);
+          for (let a = 0; a < alts.length && !found; a++) {
+            if (alts[a] === orig) continue;
+            chars[at] = alts[a];
+            rec(j + 1);
+            chars[at] = orig;
+          }
+        };
+        rec(0);
+      });
+    }
+    return found;
+  }
+  // 체크디짓 없이 글자만 보고 숫자로 바꾼다 (약한 값 — 빈 칸일 때만 쓴다)
+  function mrzDigits(raw) {
+    let out = "";
+    const s = String(raw || "").toUpperCase();
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charAt(i);
+      if (MRZ_DIGIT.indexOf(c) >= 0) out += c;
+      else if (MRZ_TO_DIGIT[c] !== undefined) out += MRZ_TO_DIGIT[c];
+      else return "";
+    }
+    return out;
+  }
+  // YYMMDD → YYYY-MM-DD (생일은 19/20 세기 판별, 만료일은 20YY)
+  function mrzDate(v, kind) {
+    const d = String(v || "").replace(/[^0-9]/g, "");
+    if (d.length !== 6) return "";
+    const yy = Number(d.slice(0, 2));
+    const mm = Number(d.slice(2, 4));
+    const dd = Number(d.slice(4, 6));
+    const nowY = new Date().getFullYear();
+    let year;
+    if (kind === "birth") year = yy <= nowY % 100 ? 2000 + yy : 1900 + yy;
+    else year = 2000 + yy;
+    if (mm < 1 || mm > 12 || dd < 1) return "";
+    if (dd > new Date(year, mm, 0).getDate()) return "";
+    if (kind === "birth" && (year < 1900 || year > nowY)) return "";
+    if (kind !== "birth" && (year < nowY - 15 || year > nowY + 30)) return "";
+    return year + "-" + (mm < 10 ? "0" : "") + mm + "-" + (dd < 10 ? "0" : "") + dd;
+  }
+  function mrzPad(s, n) {
+    let t = String(s || "");
+    while (t.length < n) t += "<";
+    return t.slice(0, n);
+  }
+  // 2번째 줄: 여권번호(9)+체크+국적(3)+생일(6)+체크+성별+만료일(6)+체크…
+  function mrzParseLine2(chunk) {
+    const s = mrzPad(String(chunk || "").toUpperCase().replace(/[^A-Z0-9<]/g, ""), 44);
+    // 구조 확인 — 성별 자리(21번째)가 M·F·< 이고 국적 자리에 글자가 있어야 진짜 MRZ 2번째 줄이다
+    const sex = s.charAt(20);
+    if (sex !== "M" && sex !== "F" && sex !== "<") return null;
+    if (!/[A-Z]/.test(s.slice(11, 14))) return null;
+    const out = { score: 0, strong: {} };
+    const no = mrzFix(s.slice(0, 9), s.charAt(9), MRZ_ALNUM, 2);
+    if (no) {
+      const clean = no.v.replace(/<+$/, "");
+      if (clean.length >= 6 && /^[A-Z0-9]+$/.test(clean)) {
+        out.no = clean;
+        out.noSubs = no.subs;
+        out.score += 2;
+      }
+    }
+    const birth = mrzFix(s.slice(13, 19), s.charAt(19), MRZ_DIGIT, 3);
+    if (birth) {
+      const d = mrzDate(birth.v, "birth");
+      if (d) {
+        out.birth = d;
+        out.birthSubs = birth.subs;
+        out.score += 2;
+      }
+    }
+    const expiry = mrzFix(s.slice(21, 27), s.charAt(27), MRZ_DIGIT, 3);
+    if (expiry) {
+      const d = mrzDate(expiry.v, "expiry");
+      if (d) {
+        out.expiry = d;
+        out.expirySubs = expiry.subs;
+        out.score += 2;
+      }
+    }
+    return out;
+  }
+  // 1번째 줄: P< + 발급국(3) + 성<<이름
+  function mrzParseLine1(line) {
+    let s = String(line || "").toUpperCase().replace(/[^A-Z0-9<]/g, "");
+    if (s.length !== 44) return null; // 44자가 아니면 잘린 줄이라 이름을 믿지 않는다
+    if (!/^P[<K]/.test(s)) return null;
+    let rest = s.replace(/^P<?/, "");
+    if (rest.length > 3) rest = rest.slice(3); // 발급국 3글자 (KOR)
+    rest = rest.replace(/^<+/, "").replace(/[0-9]+/g, "<");
+    if (!rest) return null;
+    const parts = rest.split(/<+/).filter(function (x) {
+      return !!x;
+    });
+    const clean = function (t) {
+      return String(t || "").replace(/[^A-Z]/g, "").slice(0, 34);
+    };
+    const last = parts.length ? clean(parts[0]) : "";
+    const first = parts.length > 1
+      ? parts.slice(1).map(clean).filter(function (x) {
+          return !!x;
+        }).join(" ")
+      : "";
+    if (last.length < 2 || last.length > 24) return null;
+    if (first.length > 30) return null;
+    return { last: last, first: first };
+  }
+  // 긴 줄에서 44자 후보를 뽑는다 (두 줄이 한 줄로 붙어 나온 경우도 여기서 걸린다)
+  function mrzCandidates(text) {
+    const lines = String(text || "").toUpperCase().replace(/[^A-Z0-9<\n]/g, "").split(/\n+/);
+    const one = [];
+    const two = [];
+    const push = function (s) {
+      const t = s.length > 44 ? s.slice(0, 44) : s;
+      if (t.length < 40) return;
+      if (/^P[<K]/.test(t)) one.push(t); // TD3 1번째 줄은 언제나 P< 로 시작한다
+      const dig = (t.match(/[0-9]/g) || []).length;
+      if (dig >= 7 && /^[A-Z0-9]{6}/.test(t)) two.push(t);
+    };
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i].replace(/[ \t]+/g, "");
+      if (l.length < 40) continue;
+      push(l);
+      const step = l.length > 50 ? 1 : 4;
+      for (let s = 1; s + 40 <= l.length && s < 120; s += step) push(l.slice(s));
+    }
+    return { one: one, two: two };
+  }
+  function mrzParseBest(text) {
+    const res = { last: "", first: "", no: "", birth: "", expiry: "", score: 0, strong: {}, any: false };
+    const cand = mrzCandidates(text);
+    let best2 = null;
+    for (let i = 0; i < cand.two.length; i++) {
+      const r = mrzParseLine2(cand.two[i]);
+      if (r && (!best2 || r.score > best2.score)) best2 = r;
+      if (best2 && best2.score >= 6) break;
+    }
+    // 체크디짓이 맞는 칸이 하나도 없으면(글자가 너무 망가짐) 채우지 않는다
+    if (best2 && best2.score >= 2) {
+      res.score = best2.score;
+      const trust = function (subs) {
+        return subs <= 1 || best2.score >= 4;
+      };
+      if (best2.no && trust(best2.noSubs)) {
+        res.no = best2.no;
+        res.strong.no = best2.noSubs <= 1 && best2.score >= 4;
+      }
+      if (best2.birth && trust(best2.birthSubs)) {
+        res.birth = best2.birth;
+        res.strong.birth = best2.birthSubs <= 1 && best2.score >= 4;
+      }
+      if (best2.expiry && trust(best2.expirySubs)) {
+        res.expiry = best2.expiry;
+        res.strong.expiry = best2.expirySubs <= 1 && best2.score >= 4;
+      }
+    }
+    let best1 = null;
+    for (let j = 0; j < cand.one.length; j++) {
+      const r = mrzParseLine1(cand.one[j]);
+      if (r) {
+        const sc = (r.last ? 2 : 0) + (r.first ? 1 : 0);
+        if (!best1 || sc > best1.sc) best1 = { last: r.last, first: r.first, sc: sc };
+      }
+    }
+    if (best1) {
+      res.last = best1.last || "";
+      res.first = best1.first || "";
+    }
+    res.any = !!(res.last || res.first || res.no || res.birth || res.expiry);
+    return res;
+  }
+
+  /* --------------------------------------------------------- 읽기 실행·화면 */
+  function ppRedraw() {
+    const sy = window.scrollY;
+    renderBook();
+    renderPack();
+    window.scrollTo(0, sy);
+  }
+  function ocrFullFromHandle(h) {
+    return new Promise(function (res, rej) {
+      let made;
+      try {
+        made = h.draw(1500, 0.92, true);
+      } catch (e) {
+        try {
+          h.release();
+        } catch (e2) {}
+        return rej(e);
+      }
+      try {
+        h.release();
+      } catch (e3) {}
+      ocrImageCanvas(made.url, 1500).then(res, rej);
+    });
+  }
+  function ocrFullFromPhoto() {
+    const src = pp().photo;
+    if (!src) return Promise.reject(new Error("no_photo"));
+    return ocrImageCanvas(src, 1500);
+  }
+  function ppOcrRead(vars) {
+    return ocrWorkerGet().then(function (w) {
+      let best = null;
+      const step = function (i) {
+        if (i >= vars.length) return best || { any: false, score: 0 };
+        return w
+          .recognize(vars[i])
+          .then(function (r) {
+            const txt = (r && r.data && r.data.text) || "";
+            const got = mrzParseBest(txt);
+            if (got.score > 0) ppOcrLast = txt;
+            if (!best || got.score > best.score) best = got;
+            if (got.no && got.birth && got.expiry) return got;
+            return step(i + 1);
+          })
+          .catch(function () {
+            return step(i + 1);
+          });
+      };
+      return step(0);
+    });
+  }
+  function ppOcrApply(res) {
+    const p = pp();
+    let n = 0;
+    const put = function (k, v, strong) {
+      const nv = String(v || "").trim();
+      if (!nv) return;
+      const old = String(p[k] || "").trim();
+      if (old === nv) return;
+      if (old && !strong) return; // 직접 넣어 둔 값은 확실할 때만 바꾼다
+      p[k] = nv;
+      n++;
+    };
+    put("last", res.last, false);
+    put("first", res.first, false);
+    put("no", res.no, !!res.strong.no);
+    put("birth", res.birth, !!res.strong.birth);
+    put("expiry", res.expiry, !!res.strong.expiry);
+    if (!n) {
+      // 칸이 이미 다 차 있거나 바꿀 것이 없었다
+      p.ocr = res.any ? "ok" : "fail";
+      save();
+      ppOcrState = p.ocr;
+      afterPpSaved(
+        res.any
+          ? "여권 정보가 이미 들어 있어서 그대로 두었어요. 사진만 새로 저장했어요"
+          : "여권 사진은 저장됐어요. 글자가 흐려 직접 한 번만 확인해 주세요"
+      );
+      return;
+    }
+    p.ocr = "ok";
+    save();
+    ppOcrState = "ok";
+    afterPpSaved("✅ 여권 정보까지 자동으로 채웠어요! 틀린 글자가 없는지 한 번만 확인해 주세요");
+  }
+  function ppOcrStart(getFull) {
+    const myRun = ++ppOcrRun;
+    let done = false;
+    ppOcrState = "run";
+    ppRedraw();
+    toast("🔍 여권 글자를 자동으로 읽고 있어요...");
+    clearTimeout(ppOcrTimer);
+    const end = function (ok, res) {
+      if (done || myRun !== ppOcrRun) return;
+      done = true;
+      clearTimeout(ppOcrTimer);
+      if (ok) ppOcrApply(res);
+      else {
+        const p = pp();
+        p.ocr = "fail";
+        save();
+        ppOcrState = "fail";
+        afterPpSaved("여권 사진은 저장됐어요. 글자가 흐려 직접 한 번만 확인해 주세요");
+      }
+    };
+    ppOcrTimer = setTimeout(function () {
+      end(false, null); // 40초가 넘으면 그만 (폰이 느릴 때 화면이 멈춘 것처럼 보이지 않게)
+    }, 40000);
+    Promise.resolve()
+      .then(getFull)
+      .then(function (full) {
+        if (!full) throw new Error("ocr_img");
+        const vars = [
+          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin"), 1700),
+          ocrScale(ocrGray(ocrCrop(full, 0.55, 1), "gray"), 1500),
+          ocrScale(ocrGray(full, "gray"), 1200),
+        ];
+        return ppOcrRead(vars);
+      })
+      .then(function (res) {
+        if (res && res.any) end(true, res);
+        else end(false, null);
+      })
+      .catch(function () {
+        end(false, null);
+      });
+  }
+  function ppOcrNoteHTML() {
+    const p = pp();
+    if (!p.photo) return "";
+    const st = ppOcrState || p.ocr || "";
+    if (st === "run") {
+      return '<p class="pp-ocr-note is-run" role="status">🔍 여권 글자를 자동으로 읽고 있어요… <small>처음 한 번은 10초쯤 걸려요</small></p>';
+    }
+    if (st === "ok") {
+      return '<p class="pp-ocr-note is-ok">✅ 사진에서 글자를 읽어 칸을 채웠어요. 틀린 글자가 없는지 한 번만 확인해 주세요.</p>';
+    }
+    if (st === "fail") {
+      return '<p class="pp-ocr-note is-fail">여권 사진은 저장됐어요. 글자가 흐려 자동으로 못 읽었어요. 아래 칸에 직접 한 번만 넣어 주세요.</p>';
+    }
+    return "";
+  }
+  // 확인용 (개발자 도구에서 읽기만 한다)
+  window.BK_PPOCR = {
+    parse: mrzParseBest,
+    last: function () {
+      return ppOcrLast;
+    },
+    run: function () {
+      ppOcrStart(ocrFullFromPhoto);
+    },
+  };
+
   function readPhoto(file) {
     if (!file) return;
     if (BK_IMG.isPdf(file)) {
@@ -2853,8 +3459,8 @@
             ok = false;
           }
         }
+        if (ok) return h; // 글자 읽기(OCR)에 쓸 그림 핸들을 넘긴다 — 다 쓰면 그때 닫는다
         h.release();
-        if (ok) return true;
         // 캔버스가 안 되거나 저장 공간이 모자라면: 작은 사진은 원본 그대로 저장해 본다
         if (file.size && file.size <= BK_IMG.small) {
           return BK_IMG.dataUrl(file).then(function (d) {
@@ -2875,7 +3481,13 @@
           return;
         }
         ppPdfSet(null); // 사진으로 바꾸면 예전 PDF 파일은 지운다
+        ppOcrState = "";
         afterPpSaved("✅ 여권 사진이 저장됐어요");
+        // 사진을 저장한 그 자리에서 여권 아래 두 줄(글자)을 읽어 칸을 채운다
+        if (ok === true) ppOcrStart(ocrFullFromPhoto);
+        else ppOcrStart(function () {
+          return ocrFullFromHandle(ok);
+        });
       })
       .catch(function () {
         toast(BK_IMG.hint(file));
@@ -2957,6 +3569,7 @@
         '<div class="ph-act">' +
         '<label class="pp-upload">📷 다시 찍기<input type="file" accept="' + PP_ACCEPT_CAM + '" capture="environment" data-ppfile="cam" /></label>' +
         '<label class="pp-upload">🖼️ 앨범<input type="file" accept="' + PP_ACCEPT_FILE + '" data-ppfile="album" /></label>' +
+        '<button class="pp-upload pp-ocr-btn" type="button" data-act="ppocr">🔍 글자 다시 읽기</button>' +
         '<button class="pp-del" type="button" data-act="ppdelphoto">사진 지우기</button>' +
         "</div></div>"
       );
@@ -2976,7 +3589,7 @@
     }
     return (
       '<div class="pp-photo-empty">' +
-      '<p>여권 사진을 찍어 두면 예약할 때 여권번호와 함께 바로 보여 줄 수 있어요.</p>' +
+      '<p>여권 사진을 찍어 두면 예약할 때 여권번호와 함께 바로 보여 줄 수 있어요.<br /><b>사진을 올리면 여권 글자를 읽어 칸 5개를 저절로 채워 드려요.</b></p>' +
       '<div class="ph-act">' +
       '<label class="pp-upload primary">📷 여권 사진 찍기<input type="file" accept="' + PP_ACCEPT_CAM + '" capture="environment" data-ppfile="cam" /></label>' +
       '<label class="pp-upload">🖼️ 앨범·파일에서 고르기<input type="file" accept="' + PP_ACCEPT_FILE + '" data-ppfile="album" /></label>' +
@@ -3020,6 +3633,7 @@
     html +=
       '<p class="pp-safe">🔒 <b>서버로 보내지 않고</b> 이 폰에만 저장해요.</p>';
     html += ppPhotoHTML();
+    html += ppOcrNoteHTML();
     html +=
       '<div class="pp-fields">' +
       PP_FIELDS.map(function (f) {
@@ -6906,8 +7520,17 @@
       showPhoto();
       return;
     }
+    if (act === "ppocr") {
+      // 저장해 둔 여권 사진으로 글자를 다시 읽는다
+      if (!pp().photo || ppOcrState === "run") return;
+      ppOcrStart(ocrFullFromPhoto);
+      return;
+    }
     if (act === "ppdelphoto") {
       pp().photo = "";
+      pp().ocr = "";
+      ppOcrState = "";
+      ppOcrRun++; // 읽고 있던 것이 있으면 결과를 버린다
       ppPdfSet(null);
       save();
       const sy = window.scrollY;
@@ -6920,6 +7543,8 @@
     if (act === "ppclear") {
       const open = !!pp().open;
       S.passport = Object.assign({}, PP_EMPTY, { open: open });
+      ppOcrState = "";
+      ppOcrRun++;
       ppPdfSet(null);
       save();
       const sy = window.scrollY;
@@ -7290,7 +7915,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 82;
+  window.BK_APP_VER = 83;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
