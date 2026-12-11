@@ -48,8 +48,8 @@
 .bko-airbtn small { font-size: 10.5px; font-weight: 700; color: var(--sky-deep); }
 .bko-arrow { align-self: center; color: var(--sky); font-size: 16px; font-weight: 800; }
 
-.bko-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.bko-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.bko-2col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.bko-3col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .bko-field { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; min-width: 0; }
 .bko-field > span { font-size: 10.5px; color: #6b7d92; line-height: 1.35; }
 .bko-field input, .bko-field select {
@@ -57,13 +57,15 @@
   border-radius: 10px; padding: 9px 10px; font: inherit; font-size: 13px; color: var(--ink);
 }
 .bko-field input:focus, .bko-field select:focus { outline: none; border-color: var(--sky); background: #fff; }
+.bko-field input[type="time"], .bko-field input[type="date"] { font-size: 12px; padding-left: 7px; padding-right: 3px; }
+.bko-field input[type="time"]::-webkit-calendar-picker-indicator, .bko-field input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 0; }
 .bko-check { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); margin-top: 10px; line-height: 1.4; }
 .bko-check input { width: 18px; height: 18px; accent-color: var(--sky); flex: 0 0 auto; }
 
 .bko-calcbox { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; background: #f4fbf8; border: 1px solid #d9f2ec; border-radius: 14px; padding: 10px 12px; }
 .bko-calcbox div { display: flex; flex-direction: column; }
 .bko-calcbox span { font-size: 10px; color: #6b8a83; }
-.bko-calcbox b { font-size: 12.5px; color: #17685a; }
+.bko-calcbox b { font-size: 12px; color: #17685a; overflow-wrap: anywhere; }
 .bko-calcbox i { font-style: normal; color: #d2691e; font-size: 10.5px; }
 
 .bko-more { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 8px; }
