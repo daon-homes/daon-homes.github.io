@@ -1153,9 +1153,12 @@
     origin: { name: "광양·순천", reg: "jeonnam", src: "default" },
     mode: "car",
     generated: false,
-    // 이 계획이 어디서 왔는지: "" (예전 저장) / "me" (내가 만든 계획) / "room:코드" (모임방 여행)
+    // 이 계획이 어디서 왔는지: "" (예전 저장) / "me" (내가 만든 계획) / "room:코드" (모임방 여행) / "roomplan:코드" (이 방 여행 새로 짜기)
     planFrom: "",
     planSig: "",
+    // 모임방에서 '이 방 여행 새로 짜기'로 들어왔을 때 그 방 (확정하면 그 방 계획표에 저장)
+    planRoom: "",
+    planRoomName: "",
     // 개인 여행(예약방) 이름 — 비워 두면 "제주도 · 2박 3일"로 부른다
     tripName: "",
     // 지금 계획이 📋 내 여행의 어느 기록인지 (취소할 때 그 기록도 함께 지운다)
@@ -1377,9 +1380,14 @@
     S.schedEdit = { sig: tripSigNow(), days: days, at: Date.now() };
     return S.schedEdit;
   }
+  function schedAfterConfirmSync() {
+    // 이 방 여행을 새로 짜 확정한 계획이면, 고친 일정도 방에 다시 맞춰 둔다
+    if (planRoomCode() && S.confirmed) pushPlanToRoom();
+  }
   function schedAfterChange() {
     save();
     rememberTrip(); // 📋 내 여행 기록에도 같이 남긴다
+    schedAfterConfirmSync();
     renderBook();
     renderGo(); // 🧭 여행안내 도우미도 바로 새 일정으로
     renderSaved();
@@ -1436,6 +1444,82 @@
   function planFromRoom() {
     return String(S.planFrom || "").indexOf("room:") === 0;
   }
+  // '이 방 여행 새로 짜기' 모드 — 이 방 전용으로 처음부터 새 계획을 짜는 중
+  function planRoomCode() {
+    const c = String(S.planRoom || "");
+    return c && S.planFrom === "roomplan:" + c ? c : "";
+  }
+
+  /* -------------------------------------------------- 이 방 여행 새로 짜기
+     모임방의 빈 시간 계획표에서 '🗺️ 이 방 여행 새로 짜기'를 누르면 부른다.
+     이전 여행(S)과 섞이지 않게 지금 계획을 백지로 비우고 여행짜기 1단계부터 시작한다.
+     예약하기 → 확정하면 그 일정이 이 방 시간 계획표에 그대로 저장된다. */
+  function startRoomPlan(code, name) {
+    code = String(code || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 12);
+    if (!code) return false;
+    // 남기는 것: 내가 직접 넣은 여행지·준비물 목록, 예약 체크, 여권 정보 (모임방은 room.js가 따로 보관)
+    const keep = {
+      customDests: {
+        domestic: (S.customDests && S.customDests.domestic ? S.customDests.domestic : []).slice(),
+        overseas: (S.customDests && S.customDests.overseas ? S.customDests.overseas : []).slice(),
+      },
+      packExtra: {
+        domestic: (S.packExtra && S.packExtra.domestic ? S.packExtra.domestic : []).slice(),
+        overseas: (S.packExtra && S.packExtra.overseas ? S.packExtra.overseas : []).slice(),
+      },
+      bookings: S.bookings || {},
+      packs: S.packs || {},
+      packAt: S.packAt || {},
+      packReg: S.packReg || {},
+      passport: Object.assign({}, PP_EMPTY, S.passport || {}),
+      seen: {},
+    };
+    S = Object.assign({}, DEFAULT, keep, {
+      origin: Object.assign({}, DEFAULT.origin),
+      planFrom: "roomplan:" + code,
+      planRoom: code,
+      planRoomName: String(name || "").slice(0, 24),
+      tab: "plan",
+      wz: 1,
+    });
+    save();
+    convCur = "";
+    renderAll();
+    goTab("plan", { smooth: true });
+    setWz(1, { keepScroll: true });
+    try {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (e) {}
+    toast("‘" + (S.planRoomName || code) + "’ 방 여행을 처음부터 새로 짜요. 확정하면 방 시간 계획표에 저장돼요");
+    return true;
+  }
+  // 방 계획 짜기를 그만두고 방으로 돌아간다 (지금 짜던 계획은 화면에 그대로 남긴다)
+  function exitRoomPlan() {
+    if (!planRoomCode()) return;
+    S.planFrom = "me";
+    S.planRoom = "";
+    S.planRoomName = "";
+    save();
+    renderAll();
+    goTab("room", { smooth: true });
+    toast("방 계획 짜기를 그만뒀어요. 지금 계획은 여행짜기에 그대로 남아 있어요");
+  }
+  // 확정한 계획을 이 방 시간 계획표에 저장한다
+  function pushPlanToRoom() {
+    const code = planRoomCode();
+    if (!code) return false;
+    if (!window.BKROOM || !window.BKROOM.applyPlan) return false;
+    const days = tripDays(trip()).map(function (d) {
+      return {
+        t: d.t || "",
+        title: d.title || "",
+        items: (d.items || []).map(function (x) {
+          return { time: x.time || "", h: x.h || "", at: x.at || x.d || "" };
+        }),
+      };
+    });
+    return window.BKROOM.applyPlan(code, { trip: currentPlanTrip(), days: days });
+  }
 
   // 방 이름에서 여행지를 알아낸다 (예: "오키나와 4박5일 여행" → 오키나와 · 4박)
   function inferRoomTrip(name, days, members) {
@@ -1482,6 +1566,8 @@
   // force: 방에서 '여행 계획·예약/여행 도우미'를 직접 눌렀을 때 (내 계획보다 방 여행을 보여 준다)
   function adoptRoomTrip(t, code, force) {
     if (!t || !t.dest || !code) return false;
+    // 이 방 여행을 처음부터 새로 짜는 중에는 그 방의 옛 여행으로 덮지 않는다
+    if (!force && planRoomCode() === String(code)) return false;
     if (!force && S.generated && !planFromRoom()) return false; // 내가 만든 계획은 그대로 둔다
     const sig = tripSig(t);
     if (!force && S.generated && S.planFrom === "room:" + code && S.planSig === sig) return false;
@@ -3382,11 +3468,33 @@
     });
   }
 
+  /* 모임방에서 '이 방 여행 새로 짜기'로 들어왔을 때 여행짜기 맨 위에 보이는 안내 */
+  function roomPlanBannerHTML() {
+    const code = planRoomCode();
+    if (!code) return "";
+    const nm = String(S.planRoomName || "").trim() || code;
+    const done = !!(S.confirmed && S.generated && S.dest);
+    return (
+      '<div class="rp-banner' + (done ? " is-done" : "") + '">' +
+      '<div class="rp-top"><span class="rp-ico" aria-hidden="true">👥</span>' +
+      '<div class="rp-tx"><b>' + esc(nm) + " 방 여행 짜기</b>" +
+      "<small>" +
+      (done
+        ? "확정한 일정이 이 방 시간 계획표에 저장됐어요"
+        : "여기서 만든 일정은 확정하면 이 방 시간 계획표에 그대로 저장돼요") +
+      "</small></div>" +
+      (done ? '<button class="rp-go" type="button" data-act="tab" data-val="room">방 보기 ›</button>' : "") +
+      "</div>" +
+      '<button class="rp-exit" type="button" data-act="roomplanexit">그만두기</button>' +
+      "</div>"
+    );
+  }
+
   function renderPlanRoom() {
     const box = $("#planRoom");
     if (!box) return;
     // 새 여행 짜기 흐름에서는 단체방·다른 일정을 보이지 않는다 (📋 내 여행 칩만)
-    box.innerHTML = savedChipHTML();
+    box.innerHTML = roomPlanBannerHTML() + savedChipHTML();
   }
 
   /* ---------------------------------------- 내가 100% 끝낸 여행 기록
@@ -3424,7 +3532,7 @@
     return out;
   }
   function rememberTrip(idOverride) {
-    if (!S.dest || planFromRoom()) return null;
+    if (!S.dest || planFromRoom() || planRoomCode()) return null; // 모임방 계획은 방에만 저장한다
     const k = idOverride || S.savedId || savedKeyOf(S.dest, S.date);
     const rec = {
       id: k,
@@ -3486,7 +3594,7 @@
   // 지금 계획을 📋 내 여행에 저장해 둔다 (개인 여행을 만들 때 · 예약을 100% 마쳤을 때)
   // id를 넘기면 그 기록을 같은 자리에서 갱신한다(일정 수정)
   function saveCurrentTrip(idOverride) {
-    if (!S.generated || !S.dest || planFromRoom()) return null;
+    if (!S.generated || !S.dest || planFromRoom() || planRoomCode()) return null;
     return rememberTrip(idOverride);
   }
   // 지금 계획의 기록을 📋 내 여행에서 지운다 (취소 버튼을 눌렀을 때)
@@ -3547,6 +3655,9 @@
         '<button class="cf-cta" type="button" data-act="cfpack">✅ ' + esc(TL("준비물 챙기기")) + "</button>" +
         '<button class="cf-more" type="button" data-act="guideopen">🧭 ' + esc(TL("여행안내 도우미")) + "</button>" +
         "</div>" +
+        (planRoomCode()
+          ? '<button class="cf-undo" type="button" data-act="tab" data-val="room">👥 이 방 시간 계획표 보기</button>'
+          : "") +
         '<button class="cf-undo" type="button" data-act="cfundo">' + esc(TL("확정 취소")) + "</button></div>"      );
     }
     return (
@@ -3686,13 +3797,19 @@
     S.confirmedAt = Date.now();
     S.confirmSig = tripSigNow();
     save();
+    // 이 방 여행을 새로 짠 계획이면 이 방 시간 계획표에 그대로 저장한다
+    const toRoom = pushPlanToRoom();
     rememberTrip(); // 📋 내 여행 기록에도 confirmed: true를 남긴다
     renderBook();
     renderGuides(); // 확정되면 '예약은 위에서부터…' 안내는 감춘다
     renderSavedBtn();
     renderSaved();
     if (window.BKI18N) window.BKI18N.apply(document);
-    toast(TL("🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요"));
+    toast(
+      toRoom
+        ? "🎉 확정! ‘" + (String(S.planRoomName || "").trim() || S.planRoom) + "’ 방 시간 계획표에 일정을 넣었어요"
+        : TL("🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요")
+    );
     // 확정되면 화면 맨 위(요약 카드 + 📅 확정된 여행 일정)로 올라가서 일정이 바로 보이게 한다
     const sched = $("#cfSched");
     if (sched) {
@@ -3972,7 +4089,17 @@
     const guideBtn = $("#wzGuideBtn");
     if (guideBtn) guideBtn.hidden = !(S.dest && S.generated);
     const roomNote = $("#wzRoomNote");
-    if (roomNote) roomNote.hidden = !roomPlan;
+    if (roomNote) {
+      const rc = planRoomCode();
+      if (rc) {
+        roomNote.hidden = false;
+        roomNote.textContent =
+          "‘" + (String(S.planRoomName || "").trim() || rc) + "’ 방 시간 계획표에 저장돼요. 예약을 확인한 뒤 아래에서 확정해 주세요.";
+      } else {
+        roomNote.hidden = !roomPlan;
+        if (roomPlan) roomNote.textContent = "모임방 일정은 예약하기에 표시되지 않아요. 개인 여행을 새로 만들면 예약하기가 열려요.";
+      }
+    }
     if (!sum) return;
     if (!S.dest) {
       sum.textContent = "";
@@ -4266,7 +4393,10 @@
       return;
     }
     S.generated = true;
-    S.planFrom = "me";
+    // 모임방에서 '이 방 여행 새로 짜기'로 들어왔으면 그 방 계획으로 계속 진행한다
+    // (확정할 때 이 방 시간 계획표에 저장된다)
+    const roomPlan = planRoomCode();
+    S.planFrom = roomPlan ? "roomplan:" + roomPlan : "me";
     S.planSig = "";
     S.seen = { plan: true, book: false, pack: false, room: false, go: false };
     S.wz = 3;
@@ -4284,7 +4414,8 @@
       renderSavedBtn();
     }
     // 모임방에 들어와 있으면 같은 방 사람들도 이 여행으로 바로 안내받게 한다
-    if (window.BKROOM && window.BKROOM.setTrip) window.BKROOM.setTrip(currentPlanTrip());
+    // (이 방 여행을 새로 짜는 중이면 확정할 때 방에 저장하므로 여기서는 건드리지 않는다)
+    if (!planRoomCode() && window.BKROOM && window.BKROOM.setTrip) window.BKROOM.setTrip(currentPlanTrip());
     renderBook();
     renderPack();
     renderGo();
@@ -5592,7 +5723,19 @@
       goPlanHome();
       return;
     }
+    if (act === "roomplanexit") {
+      exitRoomPlan();
+      return;
+    }
     if (act === "newplan") {
+      // 방 계획 짜기 중에 '새 여행 짜기'를 고르면 방과의 연결만 끊고 개인 여행으로 짜게 한다
+      if (planRoomCode()) {
+        S.planFrom = "";
+        S.planRoom = "";
+        S.planRoomName = "";
+        save();
+        renderPlanRoom();
+      }
       goTab("plan", { smooth: true, noHistory: true });
       setWz(1);
       return;
@@ -6381,6 +6524,12 @@
     inferTrip: inferRoomTrip,
     applyRoomTrip: adoptRoomTrip,
     plan: currentPlanTrip,
+    // 이 방 여행을 처음부터 새로 짜기 (모임방의 빈 시간 계획표에서 부른다)
+    planForRoom: function (code, name) {
+      return startRoomPlan(code, name);
+    },
+    // 지금 이 방 계획을 짜고 있는 중인지 (방 코드 또는 "")
+    planRoomCode: planRoomCode,
   };
 
   /* ------------------------------------------------------------- 시작 */
@@ -6448,7 +6597,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 75;
+  window.BK_APP_VER = 76;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

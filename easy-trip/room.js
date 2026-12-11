@@ -829,16 +829,9 @@
     for (var i = 0; i < 5; i++) s += cs.charAt(Math.floor(Math.random() * cs.length));
     return s;
   }
+  // 새 방은 이전 여행(내 여행짜기 상태)과 섞이지 않게 백지에서 시작한다
   function suggestName() {
-    var st = window.BKROOM_BRIDGE ? window.BKROOM_BRIDGE.state() : {};
-    if (st.dest) return st.dest + " 여행";
     return "우리 여행";
-  }
-  function defaultDays() {
-    var st = window.BKROOM_BRIDGE ? window.BKROOM_BRIDGE.state() : {};
-    var n = Math.floor(Number(st.nights));
-    if (!isFinite(n) || n < 0) n = 1;
-    return Math.max(1, Math.min(10, n + 1));
   }
 
   function newRoom(code, name, nick) {
@@ -847,8 +840,9 @@
       code: code,
       name: name || "우리 여행",
       hostId: cid,
-      days: defaultDays(),
+      days: 1,
       timetable: {},
+      timetableResetAt: 0,
       // 새 방의 '같이 체크'는 비어 있는 채로 시작한다 (필요한 것만 골라서 등록)
       checks: [],
       chat: [],
@@ -937,6 +931,20 @@
       body: JSON.stringify([{ code: R.code, data: R, updated_at: new Date().toISOString() }]),
     }).then(function (r) {
       if (!r.ok) throw new Error("push_" + r.status);
+      return true;
+    });
+  }
+
+  /* 공용 저장소에서 이 방을 지운다 (방장이 방을 삭제할 때만 부른다) */
+  function remoteDelete(code) {
+    var c = cfg();
+    if (!c.url || !c.key) return Promise.resolve(false);
+    return fetch(c.url + "/rest/v1/bk_rooms?code=eq." + encodeURIComponent(code), {
+      method: "DELETE",
+      headers: Object.assign(sbHeaders(c), { Prefer: "return=minimal" }),
+      cache: "no-store",
+    }).then(function (r) {
+      if (!r.ok) throw new Error("del_" + r.status);
       return true;
     });
   }
@@ -1211,16 +1219,9 @@
     return out;
   }
 
-  /* --------------------------------------------------------- 여행 기본 일정 */
+  /* --------------------------------------------------------- 모임방 ↔ 앱 연결 */
   function bridge() {
     return window.BKROOM_BRIDGE || null;
-  }
-
-  function defaultItemsForDay(day) {
-    var b = bridge();
-    if (!b || !b.days) return null;
-    var days = b.days();
-    return days[day - 1] || null;
   }
 
   function ttItems(R, day) {
@@ -1323,7 +1324,8 @@
       '<button type="button" data-act="rmSettings">바꾸기</button>' +
       '<span class="rm-sep" aria-hidden="true">·</span>' +
       '<button class="rm-quit' + (leaveArmed ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
-      (leaveArmed ? "정말 나갈까요?" : "나가기") + "</button></div>" +
+      (leaveArmed ? "정말 나갈까요?" : "나가기") + "</button>" +
+      '<button class="rm-del-btn" type="button" data-act="rmDelAsk"><span aria-hidden="true">🗑️</span> 방 삭제</button></div>' +
       // 여행안내 도우미는 방 머리 안 버튼 하나로만 둔다 (위의 방 이름·인원과 겹치는 ✈️ 여행 한 줄은 두지 않는다)
       '<div class="rm-go-row">' +
       '<button class="rm-btn sky" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행안내 도우미</button>' +
@@ -1389,9 +1391,24 @@
       (editing
         ? '<button class="rm-btn sky" type="button" data-act="rmTSave" data-id="' + esc(editing.id) + '">저장</button>' +
           '<button class="rm-btn ghost" type="button" data-act="rmTCancel">취소</button>'
-        : '<button class="rm-btn ghost" type="button" data-act="rmTDefault">📋 기본 일정 불러오기</button>' +
-          '<button class="rm-btn sky" type="button" data-act="rmTAdd">＋ 일정 넣기</button>') +
+        : '<button class="rm-btn sky" type="button" data-act="rmTAdd">＋ 일정 넣기</button>') +
       "</div></div>"
+    );
+  }
+
+  /* 🗺️ 이 방 여행 새로 짜기 — 이 방 전용으로 여행짜기 1단계부터 새로 시작하고,
+     예약하기 → 확정까지 마치면 그 일정이 이 방의 시간 계획표에 그대로 저장된다.
+     (직접 ＋ 일정 넣기로 하나씩 적는 길은 그대로 둔다) */
+  function ttPlanCtaHTML(R) {
+    var has = ttCount(R) > 0;
+    return (
+      '<div class="rm-plan-cta' + (has ? " is-small" : "") + '">' +
+      '<button class="rm-btn mint" type="button" data-act="rmPlanNew"><span aria-hidden="true">🗺️</span> 이 방 여행 새로 짜기</button>' +
+      '<p>' +
+      (has
+        ? "여행지를 새로 골라 확정하면 이 계획표가 새 일정으로 바뀌어요"
+        : "여행지·날짜·인원을 고르고 예약·확정하면 이 계획표에 그대로 들어가요") +
+      "</p></div>"
     );
   }
 
@@ -1422,7 +1439,8 @@
       dayChips(R) +
       (items.length
         ? '<ul class="rm-tl">' + rows + "</ul>"
-        : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나 <b>기본 일정 불러오기</b>를 눌러 보세요.</p>') +
+        : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나, <b>이 방 여행을 새로 짜서</b> 채워 보세요.</p>') +
+      ttPlanCtaHTML(R) +
       (ttCount(R)
         ? '<div class="rm-ttfoot"><button class="rm-clear' + (ttClearArmed() ? " is-armed" : "") +
           '" type="button" data-act="rmTTClear">' +
@@ -1712,7 +1730,12 @@
       '<p class="chat-room-t">💬 어느 일정의 대화방을 볼까요?</p>' +
       '<div class="chat-rooms">' + chips +
       '<button class="chat-room chat-room-add" type="button" data-act="rmRoomsOpen">' +
-      "<b>＋ 새 방</b><small>일정마다 따로</small></button></div></div>"
+      "<b>＋ 새 방</b><small>일정마다 따로</small></button></div>" +
+      '<div class="chat-room-acts">' +
+      '<span class="chat-room-now">👥 ' + esc(R.name || R.code) + "</span>" +
+      '<button class="rm-btn ghost" type="button" data-act="rmLeaveAsk"><span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "나가기") + "</button>" +
+      '<button class="rm-btn danger" type="button" data-act="rmDelAsk"><span aria-hidden="true">🗑️</span> 방 삭제</button>' +
+      "</div></div>"
     );
   }
 
@@ -2139,44 +2162,6 @@
     toast("일정을 지웠어요");
   }
 
-  function loadDefaults() {
-    var R = room();
-    if (!R) return;
-    var b = bridge();
-    var st = b ? b.state() : {};
-    if (!st.dest) {
-      toast("먼저 '여행짜기'에서 여행지를 골라 주세요");
-      return;
-    }
-    var day = defaultItemsForDay(UI.day);
-    if (!day) {
-      toast("이 여행의 " + UI.day + "일차 기본 일정이 없어요");
-      return;
-    }
-    R.timetable = R.timetable || {};
-    var cur = R.timetable[UI.day] || [];
-    var added = 0;
-    (day.items || []).forEach(function (it) {
-      var dup = cur.some(function (x) {
-        return !x.deleted && x.title === it.h && x.time === it.time;
-      });
-      if (dup) return;
-      cur.push({
-        id: uid("t"),
-        time: it.time || "",
-        title: String(it.h || "").slice(0, 40),
-        place: String(it.d || it.at || "").slice(0, 40),
-        who: "",
-        updated: now(),
-      });
-      added++;
-    });
-    R.timetable[UI.day] = cur;
-    persist();
-    render();
-    toast(added ? added + "개 일정을 넣었어요. 고쳐도 돼요!" : "이미 다 들어 있어요 👍");
-  }
-
   function addCheck() {
     var R = room();
     if (!R) return;
@@ -2557,9 +2542,119 @@
     toast("메시지를 지웠어요");
   }
 
+  /* --------------------------------------------------- 나가기 · 방 삭제
+     나가기: 입장자 목록에서 빠지고 내 폰 방 목록에서도 지운다 (다시 들어가기는 코드로).
+     방 삭제: 확인을 한 번 받은 뒤 지운다. 방장이면 공용 저장소에서도 DELETE로 지운다. */
+  function isHostOf(R) {
+    return !!(R && R.hostId && R.hostId === clientId());
+  }
+
+  /* 지운 방 대신에 열 다음 방 (최근에 쓴 방부터) */
+  function nextRoomAfter(code) {
+    var list = Object.keys(ROOMS)
+      .map(function (c) {
+        return ROOMS[c];
+      })
+      .filter(function (r) {
+        return r && r.code && r.code !== code;
+      });
+    list.sort(function (a, b) {
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+    return list[0] || null;
+  }
+
+  /* 방을 하나 열거나(다른 방이 있으면) 빈 화면으로 돌아간다 */
+  function openRoomOrEmpty(R) {
+    if (R) {
+      var m = R.members && R.members[clientId()];
+      var nick = (m && m.nick) || savedNick() || "나";
+      CUR = { code: R.code, nick: nick };
+      saveCur();
+      joinAsMember(R, nick, true);
+      UI.day = 1;
+      saveUI();
+      startPoll();
+      render();
+      renderChat();
+      pull();
+      return;
+    }
+    CUR = null;
+    saveCur();
+    stopPoll();
+    render();
+    renderChat();
+  }
+
+  function closeModalBox() {
+    var el = $("#rmModal");
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  /* 방 삭제 확인 창 (실수로 지우지 않게 한 번 더 묻는다) */
+  function openDeleteAsk() {
+    var R = room();
+    if (!R) return;
+    var body = $("#rmModalBody");
+    if (!body) return;
+    var host = isHostOf(R);
+    body.innerHTML =
+      '<div class="rm-del">' +
+      '<div class="rm-del-ico" aria-hidden="true">🗑️</div>' +
+      '<h3>이 방을 삭제할까요?</h3>' +
+      '<p class="rm-del-name">' + esc(R.name || R.code) +
+      ' <small>코드 ' + esc(R.code) + " · " + memberList(R).length + "명</small></p>" +
+      '<p class="rm-del-warn">' +
+      (host
+        ? "방장이라 함께 보는 공용 저장소에서도 지워져요. 대화·사진·일정이 모두 사라지고 되돌릴 수 없어요."
+        : "내 폰 목록에서만 지워요. 다른 사람들의 방과 공용 저장소는 그대로 남아요.") +
+      "</p>" +
+      '<div class="rm-del-btns">' +
+      '<button class="rm-btn ghost" type="button" data-act="rmDelCancel">그만두기</button>' +
+      '<button class="rm-btn danger" type="button" data-act="rmDelGo">삭제하기</button>' +
+      "</div></div>";
+    var ttl = $("#rmModalTitle");
+    if (ttl) ttl.textContent = "방 삭제";
+    $("#rmModal").hidden = false;
+    document.body.style.overflow = "hidden";
+    if (window.BKI18N) window.BKI18N.apply($("#rmModal"));
+  }
+
+  function doDeleteRoom() {
+    var R = room();
+    if (!R) return;
+    var code = R.code;
+    var host = isHostOf(R);
+    delete ROOMS[code];
+    saveRooms();
+    leaveArm = 0;
+    delArm = {};
+    UI.attach = false;
+    UI.editId = "";
+    UI.day = 1;
+    saveUI();
+    closeModalBox();
+    var next = nextRoomAfter(code);
+    openRoomOrEmpty(next);
+    if (host && remoteOn()) {
+      remoteDelete(code)
+        .then(function () {
+          toast("방을 삭제했어요. 공용 저장소에서도 지웠어요");
+        })
+        .catch(function () {
+          toast("이 폰에서는 지웠어요. 공용 저장소는 잠시 뒤 다시 정리해 주세요");
+        });
+      return;
+    }
+    toast(host ? "방을 삭제했어요" : "내 목록에서 이 방을 지웠어요. 다른 사람 방은 그대로예요");
+  }
+
   function doLeave() {
     var R = room();
     if (!R) return;
+    var code = R.code;
     var cid = clientId();
     var nick = myNick(R) || "이름 없음";
     R.members = R.members || {};
@@ -2567,22 +2662,28 @@
     R.chat = R.chat || [];
     R.chat.push({ id: uid("s"), sys: true, cid: cid, nick: nick, text: nick + " 님이 나갔어요", at: now(), updated: now() });
     R.updatedAt = now();
-    ROOMS[R.code] = R;
+    ROOMS[code] = R;
     saveRooms();
     if (remoteOn()) {
       remotePush(JSON.parse(JSON.stringify(R))).catch(function () {});
     }
+    // 내 폰 방 목록에서도 빠진다 (다시 보려면 방 코드로 들어오면 돼요)
+    delete ROOMS[code];
+    saveRooms();
     leaveArm = 0;
     delArm = {};
     UI.attach = false;
-    CUR = null;
-    saveCur();
-    stopPoll();
-    var el = $("#rmModal");
-    if (el) el.hidden = true;
-    document.body.style.overflow = "";
-    render();
-    toast("방에서 나왔어요. 사진은 내 여행 앨범에 그대로 남아 있어요");
+    UI.editId = "";
+    UI.day = 1;
+    saveUI();
+    closeModalBox();
+    var next = nextRoomAfter(code);
+    openRoomOrEmpty(next);
+    toast(
+      next
+        ? "방에서 나왔어요. ‘" + (next.name || next.code) + "’ 대화방으로 옮겼어요"
+        : "방에서 나왔어요. 내 방 목록에서도 빠졌어요. 사진은 내 여행 앨범에 그대로 남아 있어요"
+    );
   }
 
   function shrinkImage(file) {
@@ -3201,6 +3302,8 @@
     if (!R) return;
     var c = cfg();
     var on = remoteOn();
+    var ttl = $("#rmModalTitle");
+    if (ttl) ttl.textContent = "모임방 설정";
     var body = $("#rmModalBody");
     body.innerHTML =
       '<div class="rm-set">' +
@@ -3412,8 +3515,17 @@
       addItem();
       return;
     }
-    if (act === "rmTDefault") {
-      loadDefaults();
+    if (act === "rmPlanNew") {
+      if (!R) return;
+      var pb = bridge();
+      if (!pb || !pb.planForRoom) {
+        toast("여행짜기 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요");
+        return;
+      }
+      if (!pb.planForRoom(R.code, R.name)) {
+        toast("여행짜기 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요");
+        return;
+      }
       return;
     }
     if (act === "rmTEdit") {
@@ -3571,6 +3683,8 @@
       saveCur();
       stopPoll();
       UI.day = 1;
+      UI.editId = "";
+      pickSel = {};
       saveUI();
       render();
       toast("새 여행방을 만들어 보세요");
@@ -3753,6 +3867,19 @@
     }
     if (act === "rmLeave") {
       doLeave();
+      return;
+    }
+    if (act === "rmDelAsk") {
+      openDeleteAsk();
+      return;
+    }
+    if (act === "rmDelCancel") {
+      closeModalBox();
+      render();
+      return;
+    }
+    if (act === "rmDelGo") {
+      doDeleteRoom();
       return;
     }
     if (act === "rmWipe") {
@@ -4030,6 +4157,74 @@
       }
       if (!items.length) return null;
       return { code: R.code, name: R.name || "", items: items };
+    },
+    // 이 방 여행을 새로 짜서 확정한 계획을 이 방 시간 계획표에 그대로 저장한다
+    // ({ trip, days:[{ t, title, items:[{ time, h, at }] }] })
+    applyPlan: function (code, data) {
+      code = normCode(code);
+      var R = code ? ROOMS[code] : null;
+      if (!R || !data) return false;
+      var t = now();
+      var days = Array.isArray(data.days) ? data.days.slice(0, 10) : [];
+      // ① 지금 계획표는 다른 폰에서도 사라지게 삭제 표시해 둔다
+      Object.keys(R.timetable || {}).forEach(function (d) {
+        (R.timetable[d] || []).forEach(function (it) {
+          if (!it || it.deleted) return;
+          it.deleted = true;
+          it.updated = t;
+        });
+      });
+      R.timetableResetAt = t;
+      // ② 새 계획으로 다시 채운다
+      R.timetable = R.timetable || {};
+      var n = 0;
+      days.forEach(function (d, i) {
+        var day = i + 1;
+        var list = ((d && d.items) || [])
+          .filter(function (x) {
+            return x && (x.h || x.title);
+          })
+          .map(function (x) {
+            return {
+              id: uid("t"),
+              time: String(x.time || "").slice(0, 5),
+              title: String(x.h || x.title || "").slice(0, 40),
+              place: String(x.at || x.place || "").slice(0, 40),
+              who: "",
+              updated: t + 1,
+            };
+          });
+        if (list.length) {
+          R.timetable[day] = (R.timetable[day] || []).concat(list);
+          n += list.length;
+        }
+      });
+      R.days = Math.max(1, Math.min(10, days.length || 1));
+      UI.day = 1;
+      UI.editId = "";
+      saveUI();
+      // ③ 이 방의 여행 정보도 같이 맞춘다
+      var tr = data.trip || null;
+      if (tr && tr.dest) {
+        R.trip = {
+          dest: String(tr.dest).slice(0, 20),
+          region: tr.region === "overseas" ? "overseas" : "domestic",
+          nights: Math.max(0, Math.min(30, Number(tr.nights) || 0)),
+          pax: Math.max(1, Math.min(20, Number(tr.pax) || 1)),
+          style: tr.style || "휴양·힐링",
+          startDate: tr.startDate || "",
+          origin: tr.origin || "",
+          mode: tr.mode || "",
+          updated: t,
+          src: "plan",
+        };
+      }
+      R.updatedAt = t;
+      ROOMS[R.code] = R;
+      saveRooms();
+      if (CUR && CUR.code === R.code) schedulePush();
+      if (document.body.dataset.tab === "room") render();
+      return !!n;
     },
     // 여행짜기에서 만든 계획을 이 방의 여행으로 저장 (같은 방 사람들도 같이 봄)
     setTrip: function (t) {
