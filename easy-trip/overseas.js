@@ -2540,7 +2540,7 @@
       }
     });
     if (fit && line.length) {
-      try { MAPS.map.fitBounds(line, { padding: [42, 42], maxZoom: 15 }); } catch (e) {}
+      try { MAPS.map.fitBounds(line, { padding: MAPS.preview ? [22, 22] : [42, 42], maxZoom: 15 }); } catch (e) {}
     }
   }
   /* 두 점 사이 가운데에 진행 방향 화살표 (실선 위에 얹는다) */
