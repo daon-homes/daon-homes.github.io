@@ -6530,6 +6530,52 @@ body[data-tab="room"] .app-head {
   transform: scale(0.97);
 }
 
+/* 머리말의 🔄 새로고침 버튼 — 캐시에 남은 예전 화면 대신 최신 화면을 바로 다시 불러온다 */
+.head-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  min-height: 32px;
+  padding: 5px 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 6px 16px -12px rgba(19, 71, 116, 0.6);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.head-refresh span {
+  display: block;
+  line-height: 1;
+}
+
+.head-refresh:active {
+  transform: scale(0.94);
+}
+
+.head-refresh.is-spin span {
+  animation: bkRefreshSpin 0.7s linear infinite;
+}
+
+@keyframes bkRefreshSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head-refresh.is-spin span {
+    animation: none;
+  }
+}
+
 .lang-modal {
   position: fixed;
   inset: 0;
@@ -7389,6 +7435,11 @@ body[data-tab="room"] .app-head {
   }
   .lang-btn {
     padding: 5px 8px;
+  }
+  .head-refresh {
+    width: 30px;
+    min-height: 30px;
+    font-size: 12.5px;
   }
   .saved-head {
     padding: 5px 8px;

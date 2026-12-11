@@ -1343,6 +1343,11 @@
         seen: o.seen || {},
         passport: Object.assign({}, PP_EMPTY, o.passport || {}),
       });
+      // 영문 성·이름 칸에 한글(폰 자동완성이 넣은 '마영철' 같은 값)이 저장돼 있으면 지운다
+      //  — 여권 영문 이름은 한글일 수 없고, 그대로 두면 사진 읽기가 덮어쓰지 못한 것처럼 보인다
+      ["last", "first"].forEach(function (k) {
+        if (PP_HANGUL.test(String(merged.passport[k] || ""))) merged.passport[k] = "";
+      });
       // 짜던 단계였는데 여행지가 비어 있으면, 그 권역에서 마지막에 고른 곳을 다시 살린다
       if (!merged.dest && Number(merged.wz) >= 1 && Number(merged.wz) <= 2) {
         const p = merged.picks[merged.region === "overseas" ? "overseas" : "domestic"];
@@ -2486,6 +2491,37 @@
     const p = pp();
     return PP_FIELDS.some((f) => String(p[f[0]] || "").trim()) || !!p.photo || !!ppPdf();
   }
+  // 영문 성·이름 자리에 한글(폰 자동완성이 넣는 '마영철' 같은 값)이 있으면
+  // 여권 영문 이름이 아니므로 빈 칸처럼 다룬다
+  const PP_HANGUL = /[가-힣]/;
+  function ppEnName(v) {
+    return PP_HANGUL.test(String(v || ""));
+  }
+  // 저장한 값과 화면 칸(input.value)을 맞춘다
+  //  — 폰 자동완성이 칸에만 한글을 넣어 두면 저장값과 화면이 어긋나므로, 읽은 뒤 한 번 맞춰 준다
+  function ppSyncInputs() {
+    const p = pp();
+    ["last", "first", "no", "birth", "expiry"].forEach(function (k) {
+      const v = String(p[k] || "");
+      ["pp_", "px_"].forEach(function (idp) {
+        const el = document.getElementById(idp + k);
+        if (el && el.value !== v) el.value = v;
+      });
+    });
+  }
+  // 폰 자동완성이 영문 칸에 한글 이름을 넣었으면 저장된 값으로 되돌린다
+  //  (사용자가 직접 친 값은 건드리지 않는다 — 칸에만 한글이 있고 저장값은 영문/빈 값일 때만)
+  function ppGuardAutofill() {
+    const p = pp();
+    ["last", "first"].forEach(function (k) {
+      const sv = String(p[k] || "");
+      if (ppEnName(sv)) return; // 저장된 값 자체가 한글이면 손대지 않는다
+      ["pp_", "px_"].forEach(function (idp) {
+        const el = document.getElementById(idp + k);
+        if (el && ppEnName(el.value)) el.value = sv;
+      });
+    });
+  }
   function monthsBetween(a, b) {
     let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
     if (b.getDate() < a.getDate()) m -= 1;
@@ -3558,12 +3594,14 @@
     const put = function (k, v, strong) {
       const nv = String(v || "").trim();
       if (!nv) return;
-      const old = String(p[k] || "").trim();
+      const en = k === "last" || k === "first";
+      // 영문 성·이름 칸의 한글 값('마영철' 등 폰 자동완성)은 여권 영문 이름이 아니므로 빈 칸처럼 본다
+      const old = en && ppEnName(p[k]) ? "" : String(p[k] || "").trim();
       if (old === nv) return;
       // force = '글자 다시 읽기' 를 직접 눌렀을 때.
       //   성·이름은 새로 읽은 값으로 바로 갈아 준다. (예전에 잘못 읽혀 저장된 RMA·KKKK… 같은 값 고침)
       //   여권번호·날짜는 체크숫자로 확인된(strong) 값만 갈아 준다.
-      if (old && !strong && !(force && (k === "last" || k === "first"))) return;
+      if (old && !strong && !(force && en)) return;
       p[k] = nv;
       n++;
     };
@@ -3572,7 +3610,20 @@
     put("no", res.no, !!res.strong.no);
     put("birth", res.birth, !!res.strong.birth);
     put("expiry", res.expiry, !!res.strong.expiry);
-    if (!n) {
+    const gotName = !!(String(p.last || "").trim() || String(p.first || "").trim());
+    const readNum = !!(res.no || res.birth || res.expiry);
+    // '글자 다시 읽기'인데 성·이름 줄을 못 읽었으면, 칸에 남아 있는 한글 자동완성 값은 지운다
+    //  (여권 영문 이름 자리에 '마영철'이 남아 있으면 읽기에 실패한 것을 알 수 없다)
+    let cleared = 0;
+    if (force) {
+      ["last", "first"].forEach(function (k) {
+        if (ppEnName(p[k])) {
+          p[k] = "";
+          cleared++;
+        }
+      });
+    }
+    if (!n && !cleared) {
       // 칸이 이미 다 차 있거나 바꿀 것이 없었다
       p.ocr = res.any ? "ok" : "fail";
       save();
@@ -3584,16 +3635,31 @@
             : "여권 정보가 이미 들어 있어서 그대로 두었어요. 사진에서 다시 읽으려면 '🔍 글자 다시 읽기'를 눌러 주세요"
           : "여권 사진은 저장됐어요. 글자가 흐려 직접 한 번만 확인해 주세요"
       );
+      ppSyncInputs();
       return;
     }
-    p.ocr = "ok";
+    // 성·이름을 못 읽었으면 '다 채웠다'가 아니라 "성·이름 줄이 흐려요"로 정직하게 남긴다
+    p.ocr = gotName ? "ok" : readNum ? "part" : "fail";
     save();
-    ppOcrState = "ok";
-    afterPpSaved(
-      force
-        ? "✅ 사진에서 글자를 다시 읽어 칸을 새로 채웠어요! 틀린 글자가 없는지 한 번만 확인해 주세요"
-        : "✅ 여권 정보까지 자동으로 채웠어요! 틀린 글자가 없는지 한 번만 확인해 주세요"
-    );
+    ppOcrState = p.ocr;
+    let msg;
+    if (!gotName && force) {
+      msg = readNum
+        ? "여권번호·날짜는 확인됐는데 성·이름 줄이 흐려요. 성·이름만 영문으로 적어 주세요"
+        : "여권 사진에서 성·이름을 못 읽었어요. 성·이름만 영문으로 적어 주세요";
+    } else if (!gotName) {
+      msg = readNum
+        ? "사진에서 여권번호·날짜는 읽었는데 성·이름 줄이 흐려요. 성·이름만 영문으로 적어 주세요"
+        : "여권 사진은 저장됐어요. 글자가 흐려 직접 한 번만 확인해 주세요";
+    } else if (force) {
+      msg =
+        "✅ 사진에서 글자를 다시 읽어 칸을 새로 채웠어요! 틀린 글자가 없는지 한 번만 확인해 주세요" +
+        (readNum ? "" : " (여권번호·날짜는 이번에 못 읽어 그대로 두었어요)");
+    } else {
+      msg = "✅ 여권 정보까지 자동으로 채웠어요! 틀린 글자가 없는지 한 번만 확인해 주세요";
+    }
+    afterPpSaved(msg);
+    ppSyncInputs();
   }
   function ppOcrStart(getFull, force) {
     const myRun = ++ppOcrRun;
@@ -3627,11 +3693,15 @@
         const vars = [
           ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin"), 1700), // ① 아래 절반, 흑백
           ocrScale(ocrGray(ocrCrop(full, 0.45, 1), "gray"), 1700), // ② 회색조(사진이 어두울 때)
-          ocrScale(ocrGray(ocrCrop(full, 0, 1), "gray"), 1200), // ③ 사진 전체
-          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin"), 2400), // ④ 더 크게
-          ocrScale(ocrGray(ocrRotate(ocrCrop(full, 0.5, 1), -1.5), "bin"), 1700), // ⑤ 살짝 기운 사진
+          // ③④ MRZ 아래에 날짜 워터마크·테두리가 찍혀 있으면 첫 줄(P…)이 잘게 부서진다
+          //     → 아래 55%~90% 밴드만 잘라 워터마크·여백을 피해 본다
+          ocrScale(ocrGray(ocrCrop(full, 0.55, 0.9), "bin"), 1800),
+          ocrScale(ocrGray(ocrCrop(full, 0.58, 0.9), "gray"), 2000),
+          ocrScale(ocrGray(ocrCrop(full, 0, 1), "gray"), 1200), // ⑤ 사진 전체
+          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin"), 2400), // ⑥ 더 크게
+          ocrScale(ocrGray(ocrRotate(ocrCrop(full, 0.5, 1), -1.5), "bin"), 1700), // ⑦ 살짝 기운 사진
           ocrScale(ocrGray(ocrRotate(ocrCrop(full, 0.5, 1), 1.5), "bin"), 1700),
-          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin", 0.85), 1700), // ⑦ 글자가 흐릴 때
+          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin", 0.85), 1700), // ⑨ 글자가 흐릴 때
         ];
         return ppOcrRead(vars);
       })
@@ -3652,6 +3722,10 @@
     }
     if (st === "ok") {
       return '<p class="pp-ocr-note is-ok">✅ 사진에서 글자를 읽어 칸을 채웠어요. 틀린 글자가 없는지 한 번만 확인해 주세요.</p>';
+    }
+    if (st === "part") {
+      // 여권번호·날짜는 읽었는데 성·이름 줄만 못 읽은 경우 — 다 채운 것처럼 보이지 않게
+      return '<p class="pp-ocr-note is-fail">📝 여권번호·날짜는 읽었는데 성·이름 줄이 흐려요. 영문 성·이름만 직접 적어 주세요.</p>';
     }
     if (st === "fail") {
       return '<p class="pp-ocr-note is-fail">여권 사진은 저장됐어요. 글자가 흐려 자동으로 못 읽었어요. 아래 칸에 직접 한 번만 넣어 주세요.</p>';
@@ -3891,8 +3965,11 @@
           '<input id="' + idp + k + '" data-pp="' + k + '" type="' + f[2] + '" inputmode="' +
           (f[2] === "date" ? "numeric" : f[2] === "tel" ? "tel" : f[2] === "email" ? "email" : "text") +
           '" placeholder="' + esc(f[3]) + '" value="' + esc(v) + '"' +
-          (f[2] === "text" ? ' autocapitalize="characters" spellcheck="false"' : "") +
-          ' autocomplete="off"' +
+          (f[2] === "text"
+            ? ' autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="' +
+              (/^(last|first)$/.test(k) ? "new-password" : "off") +
+              '"'
+            : ' autocomplete="off"') +
           (f[2] === "date" ? (k === "expiry" ? ' min="1990-01-01" max="2100-12-31"' : ' min="1920-01-01" max="2026-12-31"') : "") +
           " />" +
           '<button class="pp-copy' + (has ? "" : " is-off") + '" type="button" data-act="pcopy" data-k="' + k +
@@ -8180,6 +8257,8 @@
       const sy = window.scrollY;
       renderBook();
       window.scrollTo(0, sy);
+      // 카드를 펼린 직후 폰 자동완성이 영문 칸을 한글로 바꾸는 경우를 한 번 더 막는다
+      setTimeout(ppGuardAutofill, 300);
       return;
     }
     if (act === "ppgo") {
@@ -8208,8 +8287,16 @@
     if (act === "ppocr") {
       // 저장해 둔 여권 사진으로 글자를 다시 읽는다
       //  · 직접 누른 '다시 읽기' 이므로, 칸이 이미 차 있어도 새로 읽은 성·이름으로 갱신한다
-      if (!pp().photo || ppOcrState === "run") return;
+      if (!pp().photo) return;
+      if (ppOcrState === "run") {
+        toast("지금 글자를 읽고 있어요. 조금만 기다려 주세요");
+        return;
+      }
       ppOcrStart(ocrFullFromPhoto, true);
+      return;
+    }
+    if (act === "refresh") {
+      bkRefreshApp();
       return;
     }
     if (act === "ppdelphoto") {
@@ -8518,6 +8605,12 @@
     renderAll();
     goTab(S.tab, { noHash: true });
     restoreViewSpot();
+    // 폰 자동완성이 영문 성·이름 칸에 한글 이름('마영철')을 밀어 넣는 경우가 있어,
+    // 저장된 값과 다르면 화면을 몇 번 다시 맟춰 준다 (자동완성은 화면을 그린 뒤에 늦게 들어온다)
+    ppGuardAutofill();
+    [400, 1200, 2600].forEach(function (ms) {
+      setTimeout(ppGuardAutofill, ms);
+    });
     // 지도·명소 사진을 보고 돌아올 때 보던 자리로 다시 오게 (앱을 벗어날 때 자리를 적어 둔다)
     try {
       window.addEventListener("pagehide", saveViewSpot);
@@ -8604,7 +8697,31 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 86;
+  /* ======================================================================
+     🔄 새로고침 버튼
+     ----------------------------------------------------------------------
+     폰 브라우저가 예전 파일을 캐시에 들고 있어도 최신 화면을 바로 다시 불러온다.
+     · 주소 뒤에 지금 시각(_t=…)을 붙여 새 주소로 열기 때문에 캐시를 쓰지 않는다
+     · ?room=… 같은 기존 주소 값은 그대로 두고 _t 만 새로 붙인다
+     · localStorage 에 저장된 값(여권·일정·챙김)은 새로고침해도 그대로 남린다
+     ====================================================================== */
+  function bkRefreshApp() {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set("_t", String(Date.now()));
+      try {
+        sessionStorage.removeItem("bkReloadFor"); // 새 버전 자동 새로고침 표시를 지워 다시 검사하게
+      } catch (e) {}
+      window.location.replace(u.toString());
+      return;
+    } catch (e) {}
+    // URL 을 다루지 못하는 예전 브라우저
+    try {
+      window.location.reload();
+    } catch (e2) {}
+  }
+
+  window.BK_APP_VER = 87;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
