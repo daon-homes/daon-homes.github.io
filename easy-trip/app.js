@@ -3208,8 +3208,7 @@
     const parts = [];
     const nm = String(S.tripName || "").trim();
     if (nm) parts.push(nm);
-    if (nm) parts.push(TL(S.dest));
-    parts.push(periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style));
+    parts.push(TL(S.dest), periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style));
     const dr = dateRangeText();
     if (dr) parts.push(dr);
     sum.textContent = parts.join(" · ");
