@@ -742,7 +742,9 @@
     var prepDay = p.type === "redeye" ? c.days - 1 : c.days; // 체크아웃·출국 준비를 하는 날 번호
     for (var d = 2; d < prepDay; d++) {
       var ymd = addDaysStr(c.start, d - 1);
-      var base = destDays[Math.min(d - 1, destDays.length - 1)] || null;
+      /* 여행이 기본 코스보다 길면 관광하는 날 코스를 돌려 가며 쓴다 (같은 날이 두 번 나오지 않게) */
+      var cyc = destDays.length > 1 ? destDays.length - 1 : 1;
+      var base = destDays[1 + ((d - 2) % cyc)] || null;
       var items = [];
       items.push(it(8 * 60 + 30, "아침 · 숙소에서 나서기", "오늘 갈 곳을 지도에 미리 찍어 두세요", ""));
       if (base && base.items && base.items.length) {
