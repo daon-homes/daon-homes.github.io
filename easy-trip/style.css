@@ -7097,12 +7097,54 @@ html:not([lang="ko"]) .hero-sub {
   box-shadow: 0 14px 26px -16px rgba(24, 155, 132, 0.9);
 }
 
+/* ---------- 예약 진행률 바로 아래의 ✅ 지금 일정으로 확정하기 ---------- */
+.quick-cf {
+  padding: 12px 13px 11px;
+  background: linear-gradient(140deg, #f3fffb 0%, #eefaf6 100%);
+  border-color: #cdeee3;
+}
+
+.quick-cf .qc-btn {
+  min-height: 50px;
+  font-size: 15.5px;
+  border-radius: 15px;
+}
+
+.quick-cf .qc-note {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #47837a;
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+/* 확정된 카드 맨 아래의 작은 '확정 취소' */
+.cf-undo {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8a9aa7;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 @media (max-width: 360px) {
   .cf-cta {
     font-size: 15px;
   }
   .cf-acts {
     grid-template-columns: 1fr;
+  }
+  .quick-cf .qc-btn {
+    font-size: 14.5px;
   }
 }
 

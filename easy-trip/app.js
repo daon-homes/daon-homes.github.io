@@ -2582,6 +2582,7 @@
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="progress-sub">' + esc(TL("{a}단계 중 {b}단계 끝났어요", { a: total, b: done })) +
       (done === total ? esc(" · " + TL("이제 준비물만 챙기면 돼요 🎉")) : "") + "</p></div>" +
+      quickConfirmHTML() +
       '<div class="cheer' + (done === total ? " is-on" : "") + '">' + esc(TL("🎉 예약 끝! 이제 준비물 탭에서 짐만 싸면 돼요.")) + '</div>' +
       (done === total && rec && !S.confirmed
         ? '<div class="saved-done">' +
@@ -3241,9 +3242,10 @@
     return rememberTrip();
   }
 
-  /* ------------------------------------------ ✅ 예약 끝! 여행 확정하기
-     마지막 예약 카드까지 끝냈을 때 예약하기 맨 아래에서 한 번에 여행을 확정한다.
-     틀린 부분이 있으면 확인을 한 번 묻고, 남은 예약도 함께 완료로 체크한다. */
+  /* ------------------------------------------ ✅ 지금 일정으로 확정하기
+     예약을 하나도 안 했거나 일부만 했어도, 버튼 한 번이면 바로 확정된다.
+     확인 창을 띄우지 않고, 체크하지 않은 예약은 그대로 미체크로 둔다.
+     확정되면 📅 확정된 여행 일정(일차별 일정표)이 예약하기 맨 위에 펼쳐진다. */
   function confirmBadgeHTML(small) {
     return '<span class="cf-badge' + (small ? " sm" : "") + '">✅ ' + esc(TL("확정됨")) + "</span>";
   }
@@ -3269,7 +3271,8 @@
         '<button class="cf-cta" type="button" data-act="cfpack">✅ ' + esc(TL("준비물 챙기기")) + "</button>" +
         '<button class="cf-more" type="button" data-act="guideopen">🧭 ' + esc(TL("여행안내 도우미")) + "</button>" +
         "</div>" +
-        '<button class="cf-saved" type="button" data-act="savedopen">📋 ' + esc(TL("저장된 여행 보기")) + "</button></div>"
+        '<button class="cf-saved" type="button" data-act="savedopen">📋 ' + esc(TL("저장된 여행 보기")) + "</button>" +
+        '<button class="cf-undo" type="button" data-act="cfundo">' + esc(TL("확정 취소")) + "</button></div>"
       );
     }
     return (
@@ -3277,9 +3280,24 @@
       '<p class="cf-lead">' +
       esc(left ? TL("아직 체크 안 한 예약이 {n}개 있어요", { n: left }) : TL("예약을 다 마쳤어요. 이제 여행을 확정해 두세요")) +
       "</p>" +
-      '<button class="cf-cta" type="button" data-act="tripconfirm">✅ ' + esc(TL("예약 끝! 여행 확정하기")) + "</button>" +
-      '<p class="cf-note">' + esc(TL("확정하면 내 여행 목록에 ✅ 확정됨으로 남아요")) + "</p>" +
+      '<button class="cf-cta" type="button" data-act="tripconfirm">✅ ' + esc(TL("지금 일정으로 확정하기")) + "</button>" +
+      '<p class="cf-note">' + esc(TL("예약 안 한 게 있어도 그대로 두고 바로 확정돼요")) + "</p>" +
       "</div>"
+    );
+  }
+  /* 예약 진행률 바로 아래에 놓는 빠른 확정 버튼 — 스크롤을 끝까지 내리지 않아도
+     필요한 것만 예약(또는 하나도 안 예약)한 뒤 위쪽에서 바로 확정할 수 있다. */
+  function quickConfirmHTML() {
+    if (!S.generated || !S.dest || planFromRoom() || S.confirmed) return "";
+    const left = uncheckedSteps().length;
+    return (
+      '<div class="card quick-cf">' +
+      '<button class="cf-cta qc-btn" type="button" data-act="tripconfirm">✅ ' + esc(TL("지금 일정으로 확정하기")) + "</button>" +
+      '<p class="qc-note">' +
+      esc(left
+        ? TL("예약 안 한 게 {n}개 있어도 바로 확정되고 일정표가 펼쳐져요", { n: left })
+        : TL("누르면 바로 확정되고 일차별 일정표가 펼쳐져요")) +
+      "</p></div>"
     );
   }
   /* 📅 확정된 여행 일정 — 여행을 확정하면 예약하기 화면 맨 위에
@@ -3328,49 +3346,15 @@
       "</div>"
     );
   }
-  function openConfirmAsk() {
-    const el = $("#cfModal");
-    if (!el) return;
-    const n = uncheckedSteps().length;
-    const body = $("#cfBody");
-    if (body) {
-      body.innerHTML = esc(
-        TL("아직 체크 안 한 예약이 {n}개 있어요. 그래도 모두 완료로 확정할까요?", { n: n }) +
-          " " +
-          TL("확정하면 남은 예약도 함께 완료로 체크돼요.")
-      );
-    }
-    el.hidden = false;
-    document.body.style.overflow = "hidden";
-    const ok = $("#cfOk");
-    if (ok && ok.focus) setTimeout(function () { ok.focus(); }, 30);
-    pushView("cfModal");
-  }
-  function closeConfirmAsk() {
-    const el = $("#cfModal");
-    if (el) el.hidden = true;
-    document.body.style.overflow = "";
-    popModalEntry();
-  }
-  // all = 확인 창에서 '모두 완료로 확정'을 눌렀을 때 (남은 카드도 한꺼번에 체크)
-  function doConfirmTrip(all) {
+  // 체크 여부와 상관없이 한 번에 확정한다 — 확인 창 없음, 미체크 예약은 그대로 둔다
+  function doConfirmTrip() {
     if (!S.generated || !S.dest || planFromRoom()) return;
-    const left = uncheckedSteps();
-    if (left.length && !all) {
-      openConfirmAsk();
-      return;
-    }
-    left.forEach(function (it) {
-      S.bookings[S.dest + "::" + it.i] = true;
-    });
+    if (S.confirmed) return; // 이미 확정된 여행은 그대로 둔다
     S.confirmed = true;
     S.confirmedAt = Date.now();
     S.confirmSig = tripSigNow();
     save();
     rememberTrip(); // 📋 내 여행 기록에도 confirmed: true를 남긴다
-    quietNav(function () {
-      closeConfirmAsk();
-    });
     renderBook();
     renderSavedBtn();
     renderSaved();
@@ -3399,6 +3383,18 @@
         card.scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (e) {}
     }
+  }
+  // 확정을 풀어 다시 예약을 고를 수 있게 한다 (예약 체크는 그대로)
+  function undoConfirmTrip() {
+    if (!S.confirmed) return;
+    S.confirmed = false;
+    S.confirmedAt = 0;
+    S.confirmSig = "";
+    save();
+    rememberTrip();
+    renderBook();
+    renderSaved();
+    toast(TL("확정을 풀었어요. 예약을 다시 고를 수 있어요"));
   }
   function savedChipHTML() {
     const n = savedList().length;
@@ -3768,7 +3764,7 @@
   let histReady = false; // 앱이 다 뜨기 전에는 기록을 쌓지 않는다
   let histLock = false; // popstate로 복원하는 중에는 다시 쌓지 않는다
   let navDepth = 0; // 앱이 쌓은 기록 수 (0이면 앱 안에서 돌아갈 곳이 없음)
-  const APP_MODALS = ["savedModal", "resetModal", "cfModal", "rmModal", "rmRooms", "rmMem", "rmLb", "langModal"];
+  const APP_MODALS = ["savedModal", "resetModal", "rmModal", "rmRooms", "rmMem", "rmLb", "langModal"];
   function openModalId() {
     for (let i = 0; i < APP_MODALS.length; i++) {
       const el = document.getElementById(APP_MODALS[i]);
@@ -3840,7 +3836,6 @@
       }
       if (st.modal === "savedModal") openSaved();
       else if (st.modal === "resetModal") openReset();
-      else if (st.modal === "cfModal") openConfirmAsk();
       if (window.BKI18N) window.BKI18N.apply(document);
     } catch (e2) {
       /* 복원 중 문제가 생겨도 앱은 그대로 쓴다 */
@@ -5462,33 +5457,18 @@
       const i = el.dataset.i;
       const k = S.dest + "::" + i;
       S.bookings[k] = !S.bookings[k];
-      // 확정해 둔 여행에서 예약 체크를 다시 풀면 확정도 함께 풀린다
-      if (!S.bookings[k] && S.confirmed) {
-        S.confirmed = false;
-        S.confirmedAt = 0;
-        S.confirmSig = "";
-        save();
-        rememberTrip();
-        renderBook();
-        renderSaved();
-        toast(TL("예약 체크를 풀어서 확정도 풀렸어요"));
-        return;
-      }
+      // 확정 뒤에 예약 체크를 바꿔도 확정은 그대로 둔다 (확정은 예약 체크 수와 상관없다)
       save();
       renderBook();
       if (S.bookings[k]) toast(TL("좋아요! {n}단계 완료 ✓", { n: Number(i) + 1 }));
       return;
     }
     if (act === "tripconfirm") {
-      doConfirmTrip(false);
+      doConfirmTrip();
       return;
     }
-    if (act === "cfClose") {
-      closeConfirmAsk();
-      return;
-    }
-    if (act === "cfDo") {
-      doConfirmTrip(true);
+    if (act === "cfundo") {
+      undoConfirmTrip();
       return;
     }
     if (act === "cfpack") {
@@ -5652,11 +5632,6 @@
       const rm = $("#resetModal");
       if (rm && !rm.hidden) {
         closeReset();
-        return;
-      }
-      const cf = $("#cfModal");
-      if (cf && !cf.hidden) {
-        closeConfirmAsk();
         return;
       }
       const sv = $("#savedModal");

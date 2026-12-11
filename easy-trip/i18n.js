@@ -317,6 +317,12 @@
     ["그래도 모두 완료로 확정할까요? 확정하면 남은 예약도 함께 완료로 체크돼요.", "Confirm everything as done anyway? The rest will be checked too.", "それでも全部完了で確定しますか？残りも一緒にチェックされます。", "也要全部完成并确定吗？剩下的会一起打勾。", "Vẫn xác nhận tất cả là xong chứ? Các mục còn lại cũng được đánh dấu.", "¿Confirmar todo como hecho? El resto también se marcará."],
     ["확정하면 남은 예약도 함께 완료로 체크돼요.", "The rest will be checked as done too.", "残りの予約も一緒に完了にチェックされます。", "剩下的预订会一起打勾。", "Các mục còn lại cũng được đánh dấu xong.", "El resto también se marcará como hecho."],
     ["모두 완료로 확정", "Confirm all as done", "全部完了で確定", "全部完成并确定", "Xác nhận tất cả đã xong", "Confirmar todo como hecho"],
+    ["지금 일정으로 확정하기", "Confirm this plan now", "この予定で確定する", "按现在的行程确定", "Xác nhận lịch này ngay", "Confirmar este plan ahora"],
+    ["예약 안 한 게 있어도 그대로 두고 바로 확정돼요", "You can confirm now — anything not booked stays as it is", "予約していないものがあってもそのままで確定できます", "有没预订的也可以保持原样直接确定", "Chưa đặt mục nào vẫn xác nhận được, giữ nguyên như vậy", "Puedes confirmar ya: lo no reservado se queda igual"],
+    ["예약 안 한 게 {n}개 있어도 바로 확정되고 일정표가 펼쳐져요", "{n} unbooked — you can still confirm and the plan opens right away", "未予約が{n}件あってもすぐ確定して予定表が開きます", "还有{n}个没预订，也能马上确定并展开行程表", "Còn {n} mục chưa đặt, vẫn xác nhận ngay và mở lịch trình", "Quedan {n} sin reservar: puedes confirmar y el plan se abre al momento"],
+    ["누르면 바로 확정되고 일차별 일정표가 펼쳐져요", "Tap and it's confirmed — the day-by-day plan opens right away", "押すとすぐ確定し、日ごとの予定表が開きます", "按一下就确定，按天行程表马上展开", "Nhấn là xác nhận ngay, lịch từng ngày mở ra", "Pulsa y queda confirmado: el plan por días se abre al momento"],
+    ["확정 취소", "Undo confirmation", "確定を取り消す", "取消确定", "Hủy xác nhận", "Anular confirmación"],
+    ["확정을 풀었어요. 예약을 다시 고를 수 있어요", "Confirmation cleared. You can change your bookings again", "確定を解除しました。予約を選び直せます", "已取消确定，可以重新选择预订", "Đã hủy xác nhận. Bạn có thể chọn lại đặt chỗ", "Confirmación anulada. Puedes cambiar tus reservas"],
     ["예약 체크를 풀어서 확정도 풀렸어요", "Booking unchecked, so the confirmation was cleared too", "予約のチェックを外したので確定も解除されました", "取消勾选后，确定也被解除了", "Đã bỏ đánh dấu nên xác nhận cũng bị hủy", "Desmarcaste una reserva y se quitó la confirmación"],
 
     /* ---------- 여행짜기 첫 화면 (3갈래 메뉴) ---------- */
