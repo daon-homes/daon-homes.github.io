@@ -7563,18 +7563,33 @@
   function mealCands(t, dayNo, kind) {
     const foods = mealFoods(t);
     const out = [];
+    const skip = {};
     const push = function (nm, menu, price, at, note) {
+      if (!nm || skip[nm]) return;
+      skip[nm] = 1;
       out.push({ nm: nm, menu: menu || "", price: price || "", at: at || "", note: note || "" });
     };
+    const SNACK = /아이스크림|커피|디저트|간식|빵|토스트|음료/;
+    const mains = foods.filter(function (f) {
+      return !SNACK.test(String(f.n || "") + " " + String(f.m || ""));
+    });
+    const list = mains.length >= 2 ? mains : foods;
+    const k = list.length ? (dayNo - 1) % list.length : 0;
+    const pick = function (off) {
+      if (!list.length) return null;
+      return list[(k + off) % list.length];
+    };
     if (kind === "b") {
+      /* 아침은 숙소 근처에서 간단히 — 현지 메뉴 하나는 하루 뒤쪽과 겹치지 않는 것으로 */
       push(TL("숙소 근처 아침"), TL("간단히 빵·커피"), TL("5,000원 안쪽"), "", TL("일찍 나서는 날은 편의점 도시락도 좋아요"));
-      foods.slice(0, 2).forEach(function (f) {
-        push(f.n, f.m, f.p, f.at, f.note);
-      });
+      push(TL("근처 카페·토스트"), TL("빵·샌드위치"), TL("7,000원 안쪽"), "", "");
+      const bf = list.length >= 5 ? pick(4) : null;
+      if (bf) push(bf.n, bf.m, bf.p, bf.at, bf.note);
     } else {
-      const rot = foods.length ? [foods[(dayNo - 1) % foods.length], foods[(dayNo + (kind === "l" ? 1 : 2)) % foods.length]] : [];
-      rot.forEach(function (f) {
-        if (f && !out.some(function (x) { return x.nm === f.n; })) push(f.n, f.m, f.p, f.at, f.note);
+      const offs = kind === "l" ? [0, 1] : [2, 3];
+      offs.forEach(function (o) {
+        const f = pick(o);
+        if (f) push(f.n, f.m, f.p, f.at, f.note);
       });
       if (!out.length) {
         push(TL("현지 맛집 (지도에서 찾기)"), kind === "l" ? TL("대표 점심 메뉴") : TL("대표 저녁 메뉴"), "", S.dest + " 맛집", TL("사람이 많은 집이 맛집이에요"));
@@ -7586,11 +7601,14 @@
     const n = daysOfTrip();
     const out = [];
     for (let i = 0; i < n; i++) {
+      /* 첫날 아침과 마지막 날 저녁은 집에서 먹으니 고르지 않는다 */
+      const first = i === 0;
+      const last = i === n - 1;
       out.push({
         no: i + 1,
-        b: mealCands(t, i + 1, "b"),
+        b: first ? [] : mealCands(t, i + 1, "b"),
         l: mealCands(t, i + 1, "l"),
-        d: mealCands(t, i + 1, "d"),
+        d: last ? [] : mealCands(t, i + 1, "d"),
       });
     }
     return out;
@@ -7615,6 +7633,7 @@
         "</b></div>";
       MEALS.forEach(function (m) {
         const cands = day[m.k] || [];
+        if (!cands.length) return; /* 첫날 아침 · 마지막 날 저녁은 고르지 않는다 */
         const pick = mealPick(day.no, m.k);
         html +=
           '<div class="meal-row"><span class="meal-lbl">' + esc(m.ic + " " + TL(m.nm)) + "</span>" +
@@ -7646,10 +7665,21 @@
         const cand = (plan[no - 1] && plan[no - 1][m.k] && plan[no - 1][m.k][idx]) || null;
         if (!cand) return;
         const label = cand.nm + (cand.menu ? " · " + cand.menu : "");
-        const near = items.filter(function (x) {
-          const h = String((x && x.h) || "");
-          return h.indexOf(cand.nm) >= 0 || (m.k !== "b" && /점심|저녁|식사|국수|밥|라멘/.test(h));
-        })[0];
+        const toMin = function (v) {
+          const mt = /^(\d{1,2}):(\d{2})/.exec(String(v || ""));
+          return mt ? Number(mt[1]) * 60 + Number(mt[2]) : -9999;
+        };
+        const target = toMin(m.time);
+        const WORD =
+          m.k === "b" ? /아침|조식/ : m.k === "l" ? /점심|중식/ : /저녁|석식/;
+        const nearTime = items.filter(function (x) {
+          return Math.abs(toMin(x && x.time) - target) <= 90;
+        });
+        /* 그 시간대에 이미 '점심·저녁' 줄이 있으면 그 줄에 메뉴만 붙인다 */
+        const near =
+          nearTime.filter(function (x) {
+            return WORD.test(String((x && x.h) || ""));
+          })[0] || null;
         if (near) {
           near.eat = label + (cand.price ? " (" + cand.price + ")" : "");
           return;
