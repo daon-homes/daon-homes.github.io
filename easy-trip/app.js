@@ -6538,7 +6538,12 @@
         ? '<ul class="tl">' +
           items
             .map(function (x, i) {
-              return dayItemHTML(t, x, i > 0 ? items[i - 1] : null, null, false);
+              let hop = "";
+              if (i > 0 && items[i - 1] && items[i - 1].at && x.at) {
+                const pill = mvPillHTML(items[i - 1].at, x.at);
+                if (pill) hop = '<li class="go-hop">' + pill + "</li>";
+              }
+              return hop + dayItemHTML(t, x, i > 0 ? items[i - 1] : null, null, false);
             })
             .join("") +
           "</ul>"
