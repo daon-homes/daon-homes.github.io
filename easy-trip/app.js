@@ -1421,6 +1421,8 @@
   function datePlanText() {
     const picked = dateRangeText();
     if (picked) return picked;
+    // 모임방 여행인데 날짜를 아직 모르면 2주 뒤 날짜를 지어내지 않고 솔직하게 알린다
+    if (planFromRoom()) return TL("날짜는 모임방에서 정하면 바로 보여 드려요");
     const sp = stayPlan();
     return TL("{d} 예정", { d: rangeTextOf(ymd(sp.inD), sp.nights) });
   }
@@ -1598,19 +1600,49 @@
     return { dest: dest, region: region, nights: n - 1, pax: pax, style: "휴양·힐링", src: "infer" };
   }
 
+  // 방 여행의 날짜(출발일·끝일)에서 박수를 다시 센다 — 날짜가 있으면 그게 기준
+  function tripNightsOf(t) {
+    const n = Math.max(0, Math.min(NIGHTS_MAX, Number(t.nights) || 0));
+    const sd = parseDate(t && t.startDate);
+    const ed = parseDate(t && t.endDate);
+    if (sd && ed) {
+      const diff = Math.round((ed.getTime() - sd.getTime()) / 86400000);
+      if (diff >= 0 && diff <= NIGHTS_MAX) return diff;
+    }
+    return n;
+  }
+  // 모임방 여행의 날짜만 내 계획에 채운다 (여행지가 같고, 내가 날짜를 아직 안 고른 경우)
+  function fillRoomDate(t) {
+    const sd = t && t.startDate ? t.startDate : "";
+    if (!sd || S.date || !S.dest || S.dest !== t.dest) return false;
+    S.date = sd;
+    if (Number(t.nights) || t.endDate) S.nights = tripNightsOf(t);
+    save();
+    return true;
+  }
   // 모임방 여행을 지금 화면(예약·준비물·여행중)의 기준으로 삼는다
   // force: 방에서 '여행 계획·예약/여행 도우미'를 직접 눌렀을 때 (내 계획보다 방 여행을 보여 준다)
   function adoptRoomTrip(t, code, force) {
     if (!t || !t.dest || !code) return false;
-    if (!force && S.generated && !planFromRoom()) return false; // 내가 만든 계획은 그대로 둔다
+    // 내 계획을 그대로 두는 경우에도, 날짜를 모르면 방 날짜만은 채워 준다
+    const keepMine = function () {
+      if (fillRoomDate(t)) {
+        renderPlanState();
+        renderBook();
+        renderPack();
+        renderHeader();
+      }
+      return false;
+    };
+    if (!force && S.generated && !planFromRoom()) return keepMine(); // 내가 만든 계획은 그대로 둔다
     // 1단계에서 방금 내가 고른 여행지는 방 여행으로 덮지 않는다 (고른 곳이 그대로 유지되게)
-    if (!force && !S.generated && S.planFrom === "pick" && !!S.dest) return false;
+    if (!force && !S.generated && S.planFrom === "pick" && !!S.dest) return keepMine();
     const sig = tripSig(t);
-    if (!force && S.generated && S.planFrom === "room:" + code && S.planSig === sig) return false;
+    if (!force && S.generated && S.planFrom === "room:" + code && S.planSig === sig && (!t.startDate || S.date === t.startDate)) return false;
     const before = S.dest + "|" + S.nights + "|" + paxCount();
     S.dest = String(t.dest).slice(0, 20);
     S.region = t.region === "overseas" ? "overseas" : "domestic";
-    S.nights = Math.max(0, Math.min(NIGHTS_MAX, Number(t.nights) || 0));
+    S.nights = tripNightsOf(t);
     if (Number(t.pax)) S.pax = Math.max(PAX_MIN, Math.min(PAX_MAX, Math.round(Number(t.pax))));
     if (STYLES.indexOf(t.style) >= 0) S.style = t.style;
     if (t.startDate) S.date = t.startDate;
@@ -2511,62 +2543,319 @@
     toast(msg);
     ppFlash("자동 저장됨 ✓");
   }
+  /* ===================================================== 사진 읽기 공용 도구
+     여권 사진(이 파일)과 모임방·추억앨범 사진(room.js)이 같이 쓴다.
+     폰마다 사진이 안 열리는 이유가 달라서 한 가지 방법만 쓰면 실패한다.
+       · 갤럭시 4000×3000 고화질 → readAsDataURL 로 16MB 문자열을 만들다 메모리 부족
+       · 카메라·갤러리가 주는 content:// URI → file.type 이 "" 인 경우
+       · 요즘 기본값인 HEIC/HEIF → 브라우저가 그림 자체를 못 여는 경우
+     그래서 ① createImageBitmap → ② objectURL + <img> → ③ FileReader dataURL
+     순서로 모두 시도하고, 그래도 안 되면 HEIC 만 JPG 로 바꿔서 다시 시도한다. */
+  const BK_IMG = (window.BK_IMG = window.BK_IMG || {});
+  const IMG_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
+  const IMG_SMALL = 400 * 1024; // 이보다 작은 사진은 캔버스가 실패해도 원본을 그대로 저장해 본다
+  function imgExt(name) {
+    const m = IMG_EXT_RE.exec(String(name || ""));
+    return m ? m[1].toLowerCase() : "";
+  }
+  function isHeicName(name) {
+    return /^(heic|heif)$/.test(imgExt(name));
+  }
+  function isPdfFile(file) {
+    return /^application\/pdf$/i.test(String((file && file.type) || "")) || /\.pdf$/i.test(String((file && file.name) || ""));
+  }
+  // 사진인지 — 타입이 비어 있는 카메라 사진도 확장자로 알아본다
+  function isImageFile(file) {
+    const t = String((file && file.type) || "").toLowerCase();
+    if (t.indexOf("image/") === 0) return true;
+    if (!t || t === "application/octet-stream") return !!imgExt(file && file.name);
+    return false;
+  }
+  // 사진을 못 열었을 때의 안내 (HEIC 는 따로 알려 준다)
+  function photoHint(file) {
+    return isHeicName(file && file.name)
+      ? "갤러리 고효율(HEIC) 사진이라 열지 못했어요. 카메라로 새로 찍거나 캡처해서 올려 주세요"
+      : "사진을 읽지 못했어요. 기본 카메라로 다시 찍어 주세요";
+  }
+  function fileDataUrl(file) {
+    return new Promise(function (res) {
+      try {
+        const fr = new FileReader();
+        fr.onload = function () {
+          res(String(fr.result || ""));
+        };
+        fr.onerror = function () {
+          res("");
+        };
+        fr.readAsDataURL(file);
+      } catch (e) {
+        res("");
+      }
+    });
+  }
+  // 파일 앞부분 몇 바이트 (HEIC 판별용)
+  function headBytes(file, n) {
+    return new Promise(function (res) {
+      try {
+        const fr = new FileReader();
+        fr.onload = function () {
+          res(new Uint8Array(fr.result || new ArrayBuffer(0)));
+        };
+        fr.onerror = function () {
+          res(new Uint8Array(0));
+        };
+        fr.readAsArrayBuffer(file.slice(0, n || 32));
+      } catch (e) {
+        res(new Uint8Array(0));
+      }
+    });
+  }
+  // HEIC/HEIF 파일의 앞부분인지 (....ftyp + brand)
+  function isHeifBytes(b) {
+    if (!b || b.length < 12) return false;
+    if (String.fromCharCode(b[4], b[5], b[6], b[7]) !== "ftyp") return false;
+    const brand = String.fromCharCode(b[8], b[9], b[10], b[11]).toLowerCase();
+    return ["heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs", "mif1", "msf1"].indexOf(brand) >= 0;
+  }
+  /* HEIC 변환기(heic2any)는 필요할 때만 한 번 받아 온다.
+     우리 사이트 파일을 먼저 쓰고, 없으면 공개 CDN 에서 받는다. */
+  const HEIC_SRC = ["./assets/heic2any.min.js?v=1", "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"];
+  let heicLoader = null;
+  function loadHeicLib() {
+    if (window.heic2any) return Promise.resolve(window.heic2any);
+    if (heicLoader) return heicLoader;
+    heicLoader = new Promise(function (res, rej) {
+      let i = 0;
+      const next = function () {
+        if (window.heic2any) return res(window.heic2any);
+        if (i >= HEIC_SRC.length) return rej(new Error("heic_lib"));
+        const s = document.createElement("script");
+        s.src = HEIC_SRC[i++];
+        s.async = true;
+        s.onload = function () {
+          if (window.heic2any) res(window.heic2any);
+          else next();
+        };
+        s.onerror = next;
+        document.head.appendChild(s);
+      };
+      next();
+    });
+    return heicLoader;
+  }
+  function heicToJpeg(file) {
+    return loadHeicLib()
+      .then(function (lib) {
+        return lib({ blob: file, toType: "image/jpeg", quality: 0.9 });
+      })
+      .then(function (out) {
+        return Array.isArray(out) ? out[0] : out;
+      });
+  }
+  function imageFromSrc(src) {
+    return new Promise(function (res, rej) {
+      const img = new Image();
+      img.onload = function () {
+        res({ src: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, close: false });
+      };
+      img.onerror = function () {
+        rej(new Error("img_load"));
+      };
+      img.src = src;
+    });
+  }
+  function releasePhoto(p) {
+    try {
+      if (p && p.close && p.src && p.src.close) p.src.close();
+    } catch (e) {}
+    try {
+      if (p && p.revoke) URL.revokeObjectURL(p.revoke);
+    } catch (e) {}
+  }
+  // 한 파일을 세 가지 방법으로 차례로 열어 본다 (성공하면 그림 핸들)
+  function tryPhotoSource(file) {
+    const viaBitmap = function () {
+      if (!window.createImageBitmap) return Promise.reject(new Error("no_bitmap"));
+      let p;
+      try {
+        p = window.createImageBitmap(file, { imageOrientation: "from-image" });
+      } catch (e) {
+        p = window.createImageBitmap(file);
+      }
+      return p.then(function (bm) {
+        return { src: bm, w: bm.width, h: bm.height, close: true };
+      });
+    };
+    const viaObjectUrl = function () {
+      let u = "";
+      try {
+        u = URL.createObjectURL(file);
+      } catch (e) {
+        return Promise.reject(e);
+      }
+      return imageFromSrc(u)
+        .then(function (p) {
+          p.revoke = u;
+          return p;
+        })
+        .catch(function (e) {
+          try {
+            URL.revokeObjectURL(u);
+          } catch (e2) {}
+          throw e;
+        });
+    };
+    const viaReader = function () {
+      return new Promise(function (res, rej) {
+        const fr = new FileReader();
+        fr.onload = function () {
+          imageFromSrc(String(fr.result || "")).then(res).catch(rej);
+        };
+        fr.onerror = function () {
+          rej(new Error("read"));
+        };
+        fr.readAsDataURL(file);
+      });
+    };
+    const tries = [viaBitmap, viaObjectUrl, viaReader];
+    const run = function (i) {
+      if (i >= tries.length) return Promise.resolve(null);
+      return tries[i]()
+        .then(function (p) {
+          if (p && p.w && p.h) return p;
+          releasePhoto(p);
+          return run(i + 1);
+        })
+        .catch(function () {
+          return run(i + 1);
+        });
+    };
+    return run(0);
+  }
+  // 사진 한 장 → 그림 (세 방법 모두 실패하면 HEIC 인지 보고 JPG 로 바꿔 한 번 더)
+  function photoSource(file, opts) {
+    return tryPhotoSource(file).then(function (p) {
+      if (p) return p;
+      const maybeHeic = isHeicName(file && file.name) ? Promise.resolve(true) : headBytes(file, 16).then(isHeifBytes);
+      return maybeHeic
+        .then(function (yes) {
+          if (!yes) return null;
+          BK_IMG.notice((opts && opts.wait) || "사진을 불러오고 있어요…");
+          return heicToJpeg(file).then(function (blob) {
+            if (!blob) return null;
+            return tryPhotoSource(blob);
+          });
+        })
+        .catch(function () {
+          return null;
+        });
+    });
+  }
+  // 그림을 줄여서 JPEG 로 (white: 투명 PNG 를 흰 바탕으로)
+  function drawJpeg(p, maxPx, quality, white) {
+    const max = Math.max(200, Number(maxPx) || 1200);
+    const w0 = Math.max(1, p.w || 1);
+    const h0 = Math.max(1, p.h || 1);
+    const r = Math.min(1, max / Math.max(w0, h0));
+    const w = Math.max(1, Math.round(w0 * r));
+    const h = Math.max(1, Math.round(h0 * r));
+    const cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    const ctx = cv.getContext("2d");
+    if (!ctx) throw new Error("no_canvas");
+    if (white) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.drawImage(p.src, 0, 0, w, h);
+    const url = cv.toDataURL("image/jpeg", quality);
+    if (!url || url.indexOf("data:image/jpeg") !== 0) throw new Error("no_jpeg");
+    return { url: url, w: w, h: h };
+  }
+  /* 여권·앨범 사진 공통 진입점
+     → { w, h, draw(maxPx, quality, white), release() }  (못 열면 null) */
+  function preparePhoto(file, opts) {
+    return photoSource(file, opts).then(function (p) {
+      if (!p) return null;
+      return {
+        w: p.w,
+        h: p.h,
+        draw: function (maxPx, quality, white) {
+          return drawJpeg(p, maxPx, quality, white);
+        },
+        release: function () {
+          releasePhoto(p);
+        },
+      };
+    });
+  }
+  BK_IMG.isPdf = isPdfFile;
+  BK_IMG.isImage = isImageFile;
+  BK_IMG.isHeic = isHeicName;
+  BK_IMG.hint = photoHint;
+  BK_IMG.prepare = preparePhoto;
+  BK_IMG.dataUrl = fileDataUrl;
+  BK_IMG.small = IMG_SMALL;
+  BK_IMG.notice = toast;
+
   function readPhoto(file) {
     if (!file) return;
-    const type = String(file.type || "");
-    if (/^application\/pdf$/i.test(type) || /\.pdf$/i.test(file.name || "")) {
+    if (BK_IMG.isPdf(file)) {
       readPdf(file);
       return;
     }
-    if (!/^image\//.test(type)) {
+    if (!BK_IMG.isImage(file)) {
       toast("여권 사진이나 PDF 파일을 골라 주세요");
       return;
     }
-    const fr = new FileReader();
-    fr.onload = function () {
-      const img = new Image();
-      img.onload = function () {
+    BK_IMG.prepare(file, { wait: "여권 사진을 불러오고 있어요…" })
+      .then(function (h) {
+        if (!h) {
+          toast(BK_IMG.hint(file));
+          return null;
+        }
         // 저장이 안 되면(용량 초과) 더 작게 줄여서 다시 시도한다
-        const steps = [[1280, 0.72], [1000, 0.62], [820, 0.55], [640, 0.5]];
+        const steps = [[1200, 0.72], [1000, 0.62], [820, 0.55], [640, 0.5]];
         let ok = false;
         for (let n = 0; n < steps.length && !ok; n++) {
           try {
-            const max = steps[n][0];
-            let w = img.width;
-            let h = img.height;
-            if (w > max || h > max) {
-              const r = Math.min(max / w, max / h);
-              w = Math.round(w * r);
-              h = Math.round(h * r);
-            }
-            const cv = document.createElement("canvas");
-            cv.width = w;
-            cv.height = h;
-            cv.getContext("2d").drawImage(img, 0, 0, w, h);
+            const made = h.draw(steps[n][0], steps[n][1], false);
             const prev = pp().photo;
-            pp().photo = cv.toDataURL("image/jpeg", steps[n][1]);
+            pp().photo = made.url;
             ok = saveVerified();
             if (!ok) pp().photo = prev;
           } catch (e) {
             ok = false;
           }
         }
+        h.release();
+        if (ok) return true;
+        // 캔버스가 안 되거나 저장 공간이 모자라면: 작은 사진은 원본 그대로 저장해 본다
+        if (file.size && file.size <= BK_IMG.small) {
+          return BK_IMG.dataUrl(file).then(function (d) {
+            if (!d) return false;
+            const prev = pp().photo;
+            pp().photo = d;
+            const saved = saveVerified();
+            if (!saved) pp().photo = prev;
+            return saved;
+          });
+        }
+        return false;
+      })
+      .then(function (ok) {
+        if (ok === null) return; // 위에서 이미 안내했다
         if (!ok) {
           toast("사진을 저장하지 못했어요. 기본 카메라로 다시 찍어 주세요");
           return;
         }
         ppPdfSet(null); // 사진으로 바꾸면 예전 PDF 파일은 지운다
         afterPpSaved("✅ 여권 사진이 저장됐어요");
-      };
-      img.onerror = function () {
-        toast("사진을 읽지 못했어요. 기본 카메라로 다시 찍어 주세요");
-      };
-      img.src = fr.result;
-    };
-    fr.onerror = function () {
-      toast("사진을 읽지 못했어요");
-    };
-    fr.readAsDataURL(file);
+      })
+      .catch(function () {
+        toast(BK_IMG.hint(file));
+      });
   }
   function readPdf(file) {
     if (file.size > PP_PDF_MAX) {
@@ -2630,6 +2919,9 @@
       "</b>까지 유효하면 돼요. 지금 <b>" + esc(leftText(c.left)) + "</b> 남았어요.</span></div>"
     );
   }
+  // 사진 고르기 허용 범위 — 갤럭시 고효율(HEIC/HEIF) 사진도 목록에 보이게
+  const PP_ACCEPT_CAM = "image/*,.heic,.heif";
+  const PP_ACCEPT_FILE = "image/*,.pdf,application/pdf,.heic,.heif";
   function ppPhotoHTML() {
     const p = pp();
     const pdf = ppPdf();
@@ -2639,8 +2931,8 @@
         '<button class="ph-frame" type="button" data-act="ppview" aria-label="여권 사진 크게 보기"><img src="' +
         esc(p.photo) + '" alt="내 여권 사진" /></button>' +
         '<div class="ph-act">' +
-        '<label class="pp-upload">📷 다시 찍기<input type="file" accept="image/*" capture="environment" data-ppfile="cam" /></label>' +
-        '<label class="pp-upload">🖼️ 앨범<input type="file" accept="image/*,application/pdf" data-ppfile="album" /></label>' +
+        '<label class="pp-upload">📷 다시 찍기<input type="file" accept="' + PP_ACCEPT_CAM + '" capture="environment" data-ppfile="cam" /></label>' +
+        '<label class="pp-upload">🖼️ 앨범<input type="file" accept="' + PP_ACCEPT_FILE + '" data-ppfile="album" /></label>' +
         '<button class="pp-del" type="button" data-act="ppdelphoto">사진 지우기</button>' +
         "</div></div>"
       );
@@ -2653,7 +2945,7 @@
         "</small></span></div>" +
         '<div class="ph-act">' +
         '<a class="pp-upload primary" href="' + pdf.data + '" download="' + esc(pdf.name || "여권.pdf") + '">📄 파일 열어보기</a>' +
-        '<label class="pp-upload">🖼️ 사진으로 바꾸기<input type="file" accept="image/*" data-ppfile="album" /></label>' +
+        '<label class="pp-upload">🖼️ 사진으로 바꾸기<input type="file" accept="' + PP_ACCEPT_FILE + '" data-ppfile="album" /></label>' +
         '<button class="pp-del" type="button" data-act="ppdelphoto">파일 지우기</button>' +
         "</div></div>"
       );
@@ -2662,8 +2954,8 @@
       '<div class="pp-photo-empty">' +
       '<p>여권 사진을 찍어 두면 예약할 때 여권번호와 함께 바로 보여 줄 수 있어요.</p>' +
       '<div class="ph-act">' +
-      '<label class="pp-upload primary">📷 여권 사진 찍기<input type="file" accept="image/*" capture="environment" data-ppfile="cam" /></label>' +
-      '<label class="pp-upload">🖼️ 앨범·파일에서 고르기<input type="file" accept="image/*,application/pdf" data-ppfile="album" /></label>' +
+      '<label class="pp-upload primary">📷 여권 사진 찍기<input type="file" accept="' + PP_ACCEPT_CAM + '" capture="environment" data-ppfile="cam" /></label>' +
+      '<label class="pp-upload">🖼️ 앨범·파일에서 고르기<input type="file" accept="' + PP_ACCEPT_FILE + '" data-ppfile="album" /></label>' +
       "</div></div>"
     );
   }
@@ -6974,7 +7266,7 @@
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
-  window.BK_APP_VER = 81;
+  window.BK_APP_VER = 82;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

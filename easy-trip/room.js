@@ -666,7 +666,7 @@
       (String(trip.code).indexOf("my:") === 0 ? "" : " · 코드 " + esc(trip.code)) + "</p>" +
       '<input class="rm-in rm-memo-in" id="rmMemMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
       '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
-      '<input type="file" id="rmMemFile" accept="image/*" multiple data-code="' + esc(trip.code) + '" /></label>' +
+      '<input type="file" id="rmMemFile" accept="image/*,.heic,.heif" multiple data-code="' + esc(trip.code) + '" /></label>' +
       '<p class="rm-hint">찍은 시간·위치·장소는 저절로 남아요.' +
       (String(trip.code).indexOf("my:") === 0 ? " 내 폰에만 저장돼요." : " 모임방 여행은 일행과 바로 나눠요.") + "</p>" +
       (ps.length
@@ -748,18 +748,33 @@
 
   /* ------------------------------------------------------- 이 방의 여행
      방에 저장된 여행(R.trip)이 없으면 방 이름과 일차에서 알아낸다.
-     예) "오키나와 4박 5일 여행" + 5일 → 오키나와 · 4박 5일 · 함께 4명 */
+     예) "오키나와 4박 5일 여행" + 5일 → 오키나와 · 4박 5일 · 함께 4명
+     방 자료마다 칸 이름이 다를 수 있다(dest/place · region/kind · pax/people,
+     start/endDate) — 어느 형식으로 들어와도 잃지 않게 같이 읽는다. */
   function normTrip(t, R) {
-    if (!t || !t.dest) return null;
-    var pax = Number(t.pax) || 0;
+    if (!t) return null;
+    var dest = String(t.dest || t.place || "").trim().slice(0, 20);
+    if (!dest) return null;
+    var pax = Number(t.pax) || Number(t.people) || 0;
     if (!pax) pax = Math.max(2, memberList(R || room()).length);
+    var sd = String(t.startDate || t.start || "").slice(0, 10);
+    var ed = String(t.endDate || t.end || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(sd)) sd = "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ed)) ed = "";
+    var nights = Math.max(0, Math.min(30, Number(t.nights) || 0));
+    if (sd && ed) {
+      var diff = Math.round((Date.parse(ed + "T00:00:00") - Date.parse(sd + "T00:00:00")) / 86400000);
+      if (diff >= 0 && diff <= 30) nights = diff; // 날짜가 있으면 날짜가 기준
+    }
+    var overseas = t.region === "overseas" || t.kind === "해외" || t.kind === "overseas";
     return {
-      dest: String(t.dest).slice(0, 20),
-      region: t.region === "overseas" ? "overseas" : "domestic",
-      nights: Math.max(0, Math.min(30, Number(t.nights) || 0)),
+      dest: dest,
+      region: overseas ? "overseas" : "domestic",
+      nights: nights,
       pax: Math.max(1, Math.min(20, pax)),
       style: t.style || "휴양·힐링",
-      startDate: t.startDate || "",
+      startDate: sd,
+      endDate: ed,
       src: t.src || "room",
       updated: Number(t.updated) || 0,
     };
@@ -784,11 +799,37 @@
     b.applyRoomTrip(roomTrip(R), R.code);
   }
 
+  /* 여행 정보 합치기 — 최근에 고친 쪽이 이기되, 빈 칸(특히 날짜)은 다른 쪽에서 채운다.
+     옛 앱이 여행지·박수만 담은 여행을 올려도, 날짜가 있는 여행을 지우지 못하게 한다. */
+  var TRIP_FIELDS = ["dest", "place", "region", "kind", "nights", "pax", "people", "style", "startDate", "endDate", "origin", "mode", "airport"];
+  function tripHasDate(t) {
+    return !!(t && (t.startDate || t.endDate));
+  }
   function pickTrip(a, b) {
-    var ta = a && a.dest ? Number(a.updated) || 0 : -1;
-    var tb = b && b.dest ? Number(b.updated) || 0 : -1;
-    if (ta < 0 && tb < 0) return null;
-    return JSON.parse(JSON.stringify(tb > ta ? b : a));
+    var hasA = !!(a && (a.dest || a.place));
+    var hasB = !!(b && (b.dest || b.place));
+    if (!hasA && !hasB) return null;
+    var ta = hasA ? Number(a.updated) || 0 : -1;
+    var tb = hasB ? Number(b.updated) || 0 : -1;
+    var win = tb > ta ? b : a;
+    var lose = win === a ? b : a;
+    var out = JSON.parse(JSON.stringify(win));
+    TRIP_FIELDS.forEach(function (k) {
+      var empty = out[k] == null || out[k] === "";
+      var have = lose && lose[k] != null && lose[k] !== "";
+      if (empty && have) out[k] = lose[k];
+    });
+    if (!tripHasDate(out) && lose && tripHasDate(lose)) {
+      out.startDate = lose.startDate || "";
+      out.endDate = lose.endDate || "";
+    }
+    // 박수와 날짜가 어긋나면 날짜를 믿는다
+    if (out.startDate && out.endDate && /^\d{4}-\d{2}-\d{2}$/.test(out.startDate) && /^\d{4}-\d{2}-\d{2}$/.test(out.endDate)) {
+      var diff = Math.round((Date.parse(out.endDate + "T00:00:00") - Date.parse(out.startDate + "T00:00:00")) / 86400000);
+      if (diff >= 0 && diff <= 30) out.nights = diff;
+    }
+    if (!Number(out.updated)) out.updated = Math.max(ta, tb, 0);
+    return out;
   }
 
   /* 화면에서 잠시 쓰는 상태 (저장·공유하지 않음) */
@@ -2347,7 +2388,7 @@
       chain = chain.then(function () {
         return shrinkImage(f).then(function (dataUrl) {
           if (!dataUrl) {
-            toast("이 사진은 열 수 없어요: " + (f.name || "사진"));
+            toast(photoFailMsg(f));
             return;
           }
           var m = pushChat(R, { kind: "photo", img: "", text: "" });
@@ -2565,39 +2606,35 @@
     );
   }
 
+  /* 사진 줄이기 — 앱의 공용 사진 도구(app.js의 window.BK_IMG)를 그대로 쓴다.
+     createImageBitmap → objectURL → FileReader 순서로 열고,
+     갤럭시·아이폰 고효율(HEIC) 사진은 JPG로 바꾸서 저장한다. */
+  function photoFailMsg(file) {
+    var IMG = window.BK_IMG;
+    return IMG && IMG.hint ? IMG.hint(file) : "이 사진은 열 수 없어요: " + ((file && file.name) || "사진");
+  }
   function shrinkImage(file) {
-    return new Promise(function (res) {
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function () {
+    var IMG = window.BK_IMG;
+    if (!IMG || !IMG.prepare) return Promise.resolve("");
+    return IMG.prepare(file)
+      .then(function (h) {
+        if (!h) return "";
+        var out = "";
         try {
-          var MAXP = 1080;
-          var w = img.naturalWidth || img.width;
-          var h = img.naturalHeight || img.height;
-          var s = Math.min(1, MAXP / Math.max(w, h));
-          var cw = Math.max(1, Math.round(w * s));
-          var ch = Math.max(1, Math.round(h * s));
-          var cv = document.createElement("canvas");
-          cv.width = cw;
-          cv.height = ch;
-          var ctx = cv.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, cw, ch);
-          ctx.drawImage(img, 0, 0, cw, ch);
-          var out = cv.toDataURL("image/jpeg", 0.8);
-          URL.revokeObjectURL(url);
-          res(out);
+          var made = h.draw(1080, 0.8, true);
+          out = (made && made.url) || "";
         } catch (e) {
-          URL.revokeObjectURL(url);
-          res("");
+          out = "";
         }
-      };
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
-        res("");
-      };
-      img.src = url;
-    });
+        h.release();
+        if (out) return out;
+        // 캔버스가 안 되는 작은 사진은 원본 그대로
+        if (file && file.size && file.size <= IMG.small) return IMG.dataUrl(file);
+        return "";
+      })
+      .catch(function () {
+        return "";
+      });
   }
 
   function uploadPhoto(R, id, dataUrl) {
@@ -2771,12 +2808,12 @@
     var added = 0;
     arr.forEach(function (f) {
       chain = chain.then(function () {
-        if (!/^image\//.test(f.type || "") && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name || "")) return null;
+        if (!window.BK_IMG || !window.BK_IMG.isImage || !window.BK_IMG.isImage(f)) return null;
         return Promise.all([shrinkImage(f), exifInfo(f)]).then(function (got) {
           var dataUrl = got[0];
           var ex = got[1] || {};
           if (!dataUrl) {
-            toast("이 사진은 열 수 없어요: " + (f.name || "사진"));
+            toast(photoFailMsg(f));
             return null;
           }
           var id = uid("p");
