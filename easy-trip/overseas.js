@@ -2210,6 +2210,12 @@
       "</div>" +
       '<p class="bko-fine">실시간 티켓 최저가는 각 사이트 제휴 API가 없어 앱이 직접 불러오지 않고, 버튼을 누르면 해당 관광지 할인권 검색 화면으로 바로 연결돼요. ' +
         "입장료·운영시간은 계절·행사에 따라 달라질 수 있으니 결제 전에 사이트에서 확인해 주세요.</p>";
+    /* v99 — 지도에서 바로 그날 일정에 담기 */
+    var sd = staysData() || { days: 3 };
+    body +=
+      '<p class="bko-lbl">＋ 어느 날에 담을까요?</p>' +
+      dayChipsHTML(sd.days || 3, "addto", ' data-k="spot" data-n="' + esc(name) + '"', "") +
+      '<p class="bko-fine">고르면 그날 일정과 지도 동선에 함께 들어가요.</p>';
     return head + body;
   }
   function openSpot(name, dest, keepMap) {
@@ -2352,7 +2358,7 @@
   }
 
   /* 지도 상태 */
-  var MAPS = { map: null, layer: null, day: 0, pts: [], marks: [], geoLeft: 14, fitted: false, base: null, preview: null };
+  var MAPS = { map: null, layer: null, day: 0, pts: [], marks: [], geoLeft: 14, fitted: false, base: null, preview: null, addOpen: false, addMode: "spot", pick: null };
   function mapSourceDays() {
     var s = S();
     /* v98 — 4단계의 '동선 미리보기': 코스 일정을 그대로 지도에 그린다 (확정 전에도) */
@@ -2439,6 +2445,281 @@
     );
   }
 
+  /* ---------------------------------- v99 · 지도를 보면서 명소·맛집을 일정에 담기 */
+  function mapAddData() {
+    try {
+      return window.BKTRIP && window.BKTRIP.mapAdd ? window.BKTRIP.mapAdd() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  /* ------------------------- v99 · 숙소·맛집 자세히 (사진 + 안내 + 예약) */
+  function staysData() {
+    try {
+      return window.BKTRIP && window.BKTRIP.stays ? window.BKTRIP.stays() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function bookingLinks(name, dest) {
+    var q = String(dest || "") + " " + String(name || "");
+    return {
+      yanolja: "https://www.yanolja.com/search/" + encodeURIComponent(String(name || "")),
+      booking: "https://www.booking.com/searchresults.ko.html?ss=" + encodeURIComponent(q),
+      agoda: "https://www.agoda.com/ko-kr/search?q=" + encodeURIComponent(String(name || "")),
+      naver: "https://search.naver.com/search.naver?where=hotel&query=" + encodeURIComponent(q),
+      map: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q),
+    };
+  }
+  function foodLinks(name, dest) {
+    var q = String(dest || "") + " " + String(name || "");
+    return {
+      naver: "https://map.naver.com/p/search/" + encodeURIComponent(q),
+      place: "https://search.naver.com/search.naver?query=" + encodeURIComponent(q + " 예약"),
+      catch: "https://app.catchtable.co.kr/search?keyword=" + encodeURIComponent(String(name || "")),
+      google: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q),
+    };
+  }
+  function dayChipsHTML(n, act, extra, label) {
+    var out = '<div class="bko-daychips">';
+    for (var d = 1; d <= Math.max(1, Math.min(10, n)); d++) {
+      out += '<button type="button" class="bko-addday" data-bko="' + act + '" data-d="' + d + '"' + (extra || "") + ">＋ " + d + "일차" + (label || "") + "</button>";
+    }
+    out += "</div>";
+    return out;
+  }
+  /* 사진 — 못 찾으면 대표 이미지, 그것도 없으면 깨진 그림 대신 안내 칸 */
+  function paintPhotoSmart(id, name, altQuery, label) {
+    var put = function (u, alt) {
+      var el = document.getElementById(id);
+      if (!el || !u) return false;
+      el.innerHTML =
+        '<img src="' + esc(u) + '" alt="' + esc(name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'is-broken\');">' +
+        (alt ? '<span class="bko-photo-tag">대표 이미지</span>' : "");
+      return true;
+    };
+    photoOf(name, function (u1) {
+      if (put(u1, false)) return;
+      if (!altQuery) {
+        var lk = spotLinks(name, S() && S().dest);
+        var el2 = document.getElementById(id);
+        if (el2)
+          el2.innerHTML =
+            '<div class="bko-photo-none">🖼️ 사진을 못 찾았어요<br><b>' + esc(name) + '</b><br><a class="bko-mini" href="' + esc(lk.photos) + '" target="_blank" rel="noopener noreferrer">구글 지도 사진 보기</a></div>';
+        return;
+      }
+      photoOf(altQuery, function (u2) {
+        if (put(u2, true)) return;
+        var el3 = document.getElementById(id);
+        if (el3) el3.innerHTML = '<div class="bko-photo-none">🖼️ ' + esc(label || "사진") + '을 못 찾았어요</div>';
+      });
+    });
+  }
+  function openInfoSheet(html, photoId, name, altQuery, label) {
+    ensureOverlays();
+    var box = document.getElementById("bkoInfoIn");
+    if (!box) return;
+    box.innerHTML = html;
+    sheet("bkoInfo", true, true);
+    paintPhotoSmart(photoId, name, altQuery, label);
+  }
+  function stayPrice(type) {
+    if (/풀빌라/.test(type)) return "1박 20~40만원대";
+    if (/리조트/.test(type)) return "1박 20~35만원대";
+    return "1박 15~25만원대";
+  }
+  function stayForWhom(type) {
+    if (/풀빌라/.test(type)) return "가족·친구끼리 집처럼 (주방·단독 마당)";
+    if (/리조트/.test(type)) return "수영장·조식이 있는 큰 숙소, 아이와 함께";
+    return "처음 가는 여행, 교통이 편한 곳";
+  }
+  function openStaySheet(nm, type, area, ll) {
+    var sd = staysData() || { days: 3 };
+    var dest = (S() && S().dest) || "";
+    var lk = bookingLinks(nm, dest);
+    var extra = ' data-n="' + esc(nm) + '" data-la="' + (ll ? ll[0] : "") + '" data-lo="' + (ll ? ll[1] : "") + '"';
+    var html =
+      '<div class="bko-sheet-head"><b>🏨 ' + esc(nm) + '</b><button type="button" class="bko-x" data-bko="infox">닫기</button></div>' +
+      photoBox("bkoInfoPhoto", nm, dest) +
+      '<div class="bko-card" style="margin:10px 0 12px">' +
+      '<p class="bko-kinds"><span class="k stay">🏨 ' + esc(type || "숙소") + '</span><span class="k area">' + esc(area || dest) + "</span></p>" +
+      '<p class="bko-spot-line"><b>이런 숙소예요</b><br>' + esc(stayForWhom(type)) + "</p>" +
+      '<div class="bko-2col" style="margin-top:8px">' +
+      '<div class="bko-spot-fact"><span>체크인 / 체크아웃</span><b>15:00 / 11:00</b></div>' +
+      '<div class="bko-spot-fact"><span>예상 가격</span><b>' + esc(stayPrice(type)) + "</b></div>" +
+      "</div>" +
+      '<p class="bko-fine">가격·체크인 시간은 계절과 방 종류에 따라 달라요. 예약 사이트에서 그날 값을 확인해 주세요.</p>' +
+      "</div>" +
+      '<p class="bko-lbl">🏨 숙소 예약하기</p>' +
+      '<div class="bko-deal-row">' +
+      '<a class="bko-deal-btn" href="' + esc(lk.yanolja) + '" target="_blank" rel="noopener noreferrer">야놀자<small>국내 숙소</small></a>' +
+      '<a class="bko-deal-btn" href="' + esc(lk.booking) + '" target="_blank" rel="noopener noreferrer">부킹닷컴<small>무료 취소</small></a>' +
+      '<a class="bko-deal-btn" href="' + esc(lk.agoda) + '" target="_blank" rel="noopener noreferrer">아고다<small>해외 숙소</small></a>' +
+      "</div>" +
+      '<div class="bko-deal-row" style="margin-top:6px">' +
+      '<a class="bko-deal-btn ghost" href="' + esc(lk.naver) + '" target="_blank" rel="noopener noreferrer">네이버 호텔<small>최저가 비교</small></a>' +
+      '<a class="bko-deal-btn ghost" href="' + esc(lk.map) + '" target="_blank" rel="noopener noreferrer">구글 지도<small>위치·후기</small></a>' +
+      "</div>" +
+      '<p class="bko-lbl">＋ 어느 날 숙소로 할까요?</p>' +
+      dayChipsHTML(sd.days || 3, "stayto", extra, " 숙소") +
+      '<p class="bko-fine">고르면 그날 일정과 지도 동선에 숙소가 함께 들어가요.</p>';
+    openInfoSheet(html, "bkoInfoPhoto", nm, "Hotel resort", "숙소 사진");
+  }
+  function openFoodSheet(name) {
+    var f = null;
+    try {
+      f = window.BKTRIP && window.BKTRIP.foodInfo ? window.BKTRIP.foodInfo(name) : null;
+    } catch (e) {}
+    var sd = staysData() || { days: 3 };
+    var dest = (S() && S().dest) || "";
+    var lk = foodLinks(name, dest);
+    var html =
+      '<div class="bko-sheet-head"><b>🍽️ ' + esc(name) + '</b><button type="button" class="bko-x" data-bko="infox">닫기</button></div>' +
+      photoBox("bkoInfoPhoto", name, dest) +
+      '<div class="bko-card" style="margin:10px 0 12px">' +
+      '<p class="bko-kinds"><span class="k food">🍽️ 맛집</span>' + (f && f.m ? '<span class="k area">' + esc(f.m) + "</span>" : "") + "</p>" +
+      '<p class="bko-spot-line"><b>무엇을 먹어요?</b><br>' + esc((f && f.m) || "대표 메뉴는 예약·정보에서 확인해 주세요") + "</p>" +
+      (f && f.p ? '<p class="bko-spot-line"><b>1인 가격대</b><br>' + esc(f.p) + "</p>" : "") +
+      (f && f.note ? '<p class="bko-tip"><b>💡 알아 두면 좋아요</b><br>' + esc(f.note) + "</p>" : "") +
+      '<p class="bko-fine">추천 시간: 점심 11:30~13:00 · 저녁 17:30~19:30 (줄이 짧아요). 쉬는 날은 방문 전에 확인해 주세요.</p>' +
+      "</div>" +
+      '<p class="bko-lbl">🍽️ 맛집 예약·정보 보기</p>' +
+      '<div class="bko-deal-row">' +
+      '<a class="bko-deal-btn" href="' + esc(lk.naver) + '" target="_blank" rel="noopener noreferrer">네이버 플레이스<small>메뉴·후기</small></a>' +
+      '<a class="bko-deal-btn" href="' + esc(lk.catch) + '" target="_blank" rel="noopener noreferrer">캐치테이블<small>예약·대기</small></a>' +
+      "</div>" +
+      '<div class="bko-deal-row" style="margin-top:6px">' +
+      '<a class="bko-deal-btn ghost" href="' + esc(lk.google) + '" target="_blank" rel="noopener noreferrer">구글 지도<small>위치·사진</small></a>' +
+      '<a class="bko-deal-btn ghost" href="' + esc(lk.place) + '" target="_blank" rel="noopener noreferrer">예약 검색<small>전화·예약</small></a>' +
+      "</div>" +
+      '<p class="bko-lbl">＋ 어느 날 식사로 담을까요?</p>' +
+      dayChipsHTML(sd.days || 3, "addto", ' data-k="food" data-n="' + esc(name) + '"', "") +
+      '<p class="bko-fine">고르면 그날 점심 일정에 맛집이 한 줄로 들어가요.</p>';
+    openInfoSheet(html, "bkoInfoPhoto", name, "Korean food restaurant", "맛집 사진");
+  }
+
+  function mapAddHTML() {
+    if (MAPS.preview && MAPS.preview.room) return "";
+    var data = mapAddData();
+    if (!data || !data.days) return "";
+    var n = Math.max(1, Math.min(10, Number(data.days) || 1));
+    var mode = MAPS.addMode === "food" ? "food" : MAPS.addMode === "stay" ? "stay" : "spot";
+    var out =
+      '<button type="button" class="bko-addtoggle' + (MAPS.addOpen ? " is-on" : "") + '" data-bko="addtoggle">' +
+      (MAPS.addOpen ? "－ 주변 명소·맛집 접기" : "＋ 주변 명소·맛집 더 보기") +
+      "</button>";
+    if (MAPS.addOpen) {
+      var sd0 = staysData();
+      out +=
+        '<div class="bko-addtabs">' +
+        '<button type="button" class="bko-addtab' + (mode === "spot" ? " is-on" : "") + '" data-bko="addtab" data-k="spot">🏞️ 명소</button>' +
+        '<button type="button" class="bko-addtab' + (mode === "food" ? " is-on" : "") + '" data-bko="addtab" data-k="food">🍽️ 맛집</button>' +
+        (sd0 && sd0.list && sd0.list.length
+          ? '<button type="button" class="bko-addtab' + (mode === "stay" ? " is-on" : "") + '" data-bko="addtab" data-k="stay">🏨 숙소</button>'
+          : "") +
+        "</div>";
+      if (MAPS.pick && MAPS.pick.name) {
+        out +=
+          '<div class="bko-daypick"><p><b>' + esc(MAPS.pick.name) + "</b> — 어느 날에 담을까요?</p>" +
+          '<div class="bko-daychips">';
+        for (var d = 1; d <= n; d++) {
+          out += '<button type="button" class="bko-addday" data-bko="addto" data-d="' + d + '">＋ ' + d + "일차</button>";
+        }
+        out += '<button type="button" class="bko-addday ghost" data-bko="addcancel">취소</button></div></div>';
+      } else {
+        var sd1 = staysData();
+        var list = mode === "food" ? data.foods || [] : mode === "stay" ? (sd1 && sd1.list) || [] : data.spots || [];
+        out +=
+          '<div class="bko-addchips">' +
+          (list.length
+            ? list
+                .map(function (x) {
+                  var nm = x.nm || x.n || x.at || "";
+                  var extra = mode === "stay" ? ' data-t="' + esc(x.type || "") + '" data-a="' + esc(x.area || "") + '" data-la="' + (x.ll ? x.ll[0] : "") + '" data-lo="' + (x.ll ? x.ll[1] : "") + '"' : "";
+                  return (
+                    '<button type="button" class="bko-addchip ' + mode + '" data-bko="addpick" data-k="' + mode + '" data-n="' + esc(nm) + '"' + extra + ">" +
+                    (mode === "food" ? "🍽️ " : mode === "stay" ? "🏨 " : "🏞️ ") + esc(nm) +
+                    (mode === "food" && x.m ? "<small>" + esc(x.m) + "</small>" : "") +
+                    (mode === "stay" && x.type ? "<small>" + esc(x.type) + " · " + esc(x.area || "") + "</small>" : "") +
+                    "</button>"
+                  );
+                })
+                .join("")
+            : '<p class="bko-empty">더 보여 드릴 곳이 없어요. 아래에 이름을 직접 적어 주세요.</p>') +
+          "</div>";
+      }
+    }
+    out +=
+      '<div class="bko-addform"><select id="bkoAddDay" class="bko-addsel" aria-label="담을 일차">';
+    for (var k = 1; k <= n; k++) out += '<option value="' + k + '">' + k + "일차</option>";
+    out +=
+      "</select>" +
+      '<input id="bkoAddName" class="bko-addname" maxlength="40" placeholder="원하는 명소·맛집 이름" aria-label="담을 이름" />' +
+      '<button type="button" class="bko-addbtn" data-bko="addgo" data-k="spot">＋ 명소</button>' +
+      '<button type="button" class="bko-addbtn food" data-bko="addgo" data-k="food">＋ 맛집</button></div>';
+    return out;
+  }
+  function refreshAfterAdd() {
+    MAPS.fitted = false;
+    MAPS.base = null;
+    MAPS.geoLeft = 14;
+    var md = null;
+    try {
+      md = window.BKTRIP && window.BKTRIP.mapDays ? window.BKTRIP.mapDays() : null;
+    } catch (e) {}
+    if (md && md.days && md.days.length) {
+      MAPS.preview = {
+        days: md.days,
+        title: (MAPS.preview && MAPS.preview.title) || "",
+        sub: (MAPS.preview && MAPS.preview.sub) || "",
+        food: !!(MAPS.preview && MAPS.preview.food),
+      };
+    }
+    renderMapShell();
+    if (MAPS.map) drawMap();
+  }
+  function addPickedTo(day) {
+    if (!MAPS.pick || !MAPS.pick.name) return;
+    var kind = MAPS.pick.kind === "food" ? "food:l" : "spot";
+    var ok = false;
+    try {
+      ok = window.BKTRIP && window.BKTRIP.addStop ? window.BKTRIP.addStop(day, MAPS.pick.name, kind, MAPS.preview && MAPS.preview.days) : false;
+    } catch (e) {
+      ok = false;
+    }
+    MAPS.pick = null;
+    if (ok) {
+      refreshAfterAdd();
+      toastOv("＋ " + day + "일차 일정에 담았어요");
+    } else {
+      renderMapShell();
+      toastOv("일정에 담지 못했어요. 잠시 뒤 다시 해 보세요");
+    }
+  }
+  function addTyped(kind) {
+    var inp = document.getElementById("bkoAddName");
+    var sel = document.getElementById("bkoAddDay");
+    var name = inp ? String(inp.value || "").trim() : "";
+    if (!name) {
+      toastOv("담을 이름을 적어 주세요");
+      return;
+    }
+    var day = sel ? Number(sel.value) || 1 : 1;
+    var ok = false;
+    try {
+      ok = window.BKTRIP && window.BKTRIP.addStop ? window.BKTRIP.addStop(day, name, kind === "food" ? "food:l" : "spot", MAPS.preview && MAPS.preview.days) : false;
+    } catch (e) {
+      ok = false;
+    }
+    if (inp) inp.value = "";
+    if (ok) {
+      refreshAfterAdd();
+      toastOv("＋ " + day + "일차 일정에 담았어요");
+    } else {
+      toastOv("일정에 담지 못했어요. 잠시 뒤 다시 해 보세요");
+    }
+  }
+
   function renderMapShell() {
     var md = mapPoints(0);
     var days = mapSourceDays();
@@ -2456,7 +2737,7 @@
     }
     if (sub) {
       sub.innerHTML = (pv && pv.sub ? esc(pv.sub) + "<br>" : "") +
-        esc(s.dest || "") + " · " + esc(days.length + "일") +
+        esc(s.dest || (pv && pv.title) || "") + " · " + esc(days.length + "일") +
         " · 장소 " + esc(md.length + "곳") + "<br>번호는 가는 순서예요. 아래 타임라인을 누르면 지도가 그 곳으로 움직여요.";
     }
     var chips = document.getElementById("bkoMapDays");
@@ -2474,6 +2755,8 @@
         ? md.map(function (pt, i) { return mapCardHTML(pt, i + 1); }).join("")
         : '<p class="bko-empty">이 일정에는 장소가 적힌 줄이 없어요.</p>';
     }
+    var addBox = document.getElementById("bkoMapAdd");
+    if (addBox) addBox.innerHTML = mapAddHTML();
     var legs = document.getElementById("bkoMapLegs");
     if (legs) {
       var names = md.map(function (p) { return p.title || p.place; }).slice(0, 12);
@@ -2555,6 +2838,46 @@
     });
     L.marker([la, ln], { icon: icon, interactive: false }).addTo(MAPS.layer);
   }
+  /* 🏨 숙소(호텔·풀빌라) 핀 — 일정 핀과 다른 색·모양으로 늘 함께 보여 준다 */
+  var STAY_LAYER = null;
+  function drawStayPins() {
+    if (!MAPS.map || !window.L) return;
+    var sd = staysData();
+    var L = window.L;
+    if (STAY_LAYER) {
+      try { MAPS.map.removeLayer(STAY_LAYER); } catch (e) {}
+      STAY_LAYER = null;
+    }
+    if (!sd || !sd.list || !sd.list.length) return;
+    var chosen = {};
+    Object.keys(sd.chosen || {}).forEach(function (d) {
+      var c = sd.chosen[d];
+      if (c && c.nm) chosen[c.nm] = (chosen[c.nm] || []).concat(Number(d));
+    });
+    STAY_LAYER = L.layerGroup().addTo(MAPS.map);
+    sd.list.forEach(function (st) {
+      if (!st.ll) return;
+      var days = chosen[st.nm] || [];
+      var icon = L.divIcon({
+        className: "bko-staybox",
+        html:
+          '<div class="bko-staypin' + (days.length ? " is-on" : "") + '"><span aria-hidden="true">🏨</span>' +
+          (days.length ? "<i>" + days.join("·") + "</i>" : "") +
+          "</div>",
+        iconSize: [30, 30],
+        iconAnchor: [15, 26],
+      });
+      var mk = L.marker(st.ll, { icon: icon, title: st.nm, riseOnHover: true }).addTo(STAY_LAYER);
+      var extra =
+        ' data-n="' + esc(st.nm) + '" data-t="' + esc(st.type || "") + '" data-a="' + esc(st.area || "") +
+        '" data-la="' + (st.ll ? st.ll[0] : "") + '" data-lo="' + (st.ll ? st.ll[1] : "") + '"';
+      mk.bindPopup(
+        '<div class="bko-mp"><div class="bko-mp-b"><b>🏨 ' + esc(st.nm) + "</b><span>" + esc(st.type || "") + " · " + esc(st.area || "") + "</span>" +
+          '<div class="bko-mp-l"><button type="button" class="bko-mini" data-bko="stayinfo"' + extra + ">자세히 · 예약 · 일정에 넣기</button></div></div></div>",
+        { maxWidth: 260, minWidth: 220 }
+      );
+    });
+  }
   function drawMap() {
     var box = document.getElementById("bkoMapCanv");
     if (!box) return;
@@ -2562,8 +2885,12 @@
     MAPS.pts.forEach(function (p) { p.ll = coordBuilt(p.place); });
     if (!MAPS.base) {
       var s0 = S() || {};
-      if (s0.region === "overseas") {
-        var cc0 = computeTrip(s0, rec({ create: true }));
+      if (!s0.dest) {
+        /* 여행지를 모르는 방 지도 — 핀 자리만 보고 화면을 맞춘다 */
+        MAPS.base = null;
+      } else if (s0.region === "overseas") {
+        var cc0 = null;
+        try { cc0 = computeTrip(s0, rec({ create: true })); } catch (e) { cc0 = null; }
         MAPS.base = cc0 && cc0.arr ? [cc0.arr.lat, cc0.arr.lon] : null;
       } else {
         var c0 = null;
@@ -2587,12 +2914,14 @@
       MAPS.map.invalidateSize();
     }
     drawMapPins(true);
+    drawStayPins();
     // 창이 올라오는 애니메이션 중에 만들면 지도 칸 크기가 0으로 잡혀 빈 화면이 된다 — 잠시 뒤 한 번 더 맞춘다
     setTimeout(function () {
       try {
         if (!MAPS.map) return;
         MAPS.map.invalidateSize();
         drawMapPins(!MAPS.fitted);
+        drawStayPins();
         MAPS.fitted = true;
       } catch (e) {}
     }, 260);
@@ -2613,7 +2942,14 @@
   function openMap() {
     MAPS.base = null;
     var s = S();
-    if (!s || !s.dest) return;
+    /* 6단계 '주변 맛집 지도'처럼 담기 화면으로 여는 경우는 그대로 둔다 */
+    if (!MAPS.preview || MAPS.preview.room) {
+      MAPS.addOpen = false;
+      MAPS.pick = null;
+      MAPS.addMode = "spot";
+    }
+    /* v99 — 모임방 시간 계획표처럼 내 여행지가 정해지지 않은 일정도 지도로 그린다 */
+    if (!s || (!s.dest && !(MAPS.preview && MAPS.preview.days && MAPS.preview.days.length))) return;
     MAPS.day = 0;
     MAPS.geoLeft = 14;
     MAPS.fitted = false;
@@ -2636,6 +2972,54 @@
     if (!s || !s.dest) return;
     ensureOverlays();
     MAPS.preview = { days: Array.isArray(days) ? days : [], title: title || "", sub: sub || "" };
+    MAPS.addOpen = false;
+    MAPS.addMode = "spot";
+    MAPS.pick = null;
+    openMap();
+  }
+  /* v99 — 3단계 숙소 화면에서 '지도에서 숙소 보기' */
+  function openStayMap() {
+    var s = S();
+    if (!s || !s.dest) return;
+    ensureOverlays();
+    var md = null;
+    try {
+      md = window.BKTRIP && window.BKTRIP.mapDays ? window.BKTRIP.mapDays() : null;
+    } catch (e) {}
+    MAPS.preview = {
+      days: (md && md.days) || [],
+      title: "",
+      sub: "호텔·풀빌라 핀을 눌러 날마다 숙소를 골라 보세요",
+    };
+    MAPS.addOpen = true;
+    MAPS.addMode = "stay";
+    MAPS.pick = null;
+    openMap();
+  }
+  /* v99 — 6단계 맛집 화면에서 '주변 맛집 지도' (지도에서 눌러 그날 식사로 담는다) */
+  function openMealMap() {
+    var s = S();
+    if (!s || !s.dest) return;
+    ensureOverlays();
+    var md = null;
+    try {
+      md = window.BKTRIP && window.BKTRIP.mapDays ? window.BKTRIP.mapDays() : null;
+    } catch (e) {}
+    MAPS.preview = {
+      days: (md && md.days) || [],
+      title: "",
+      sub: "지도에서 맛집을 눌러 그날 식사로 담아 보세요",
+      food: true,
+    };
+    MAPS.addOpen = true;
+    MAPS.addMode = "food";
+    MAPS.pick = null;
+    openMap();
+  }
+  /* v99 — 모임방의 시간 계획표를 그대로 지도에 그린다 (여행지를 안 골라도 열린다) */
+  function openRoomMap(days, title, sub) {
+    ensureOverlays();
+    MAPS.preview = { days: Array.isArray(days) ? days : [], title: title || "", sub: sub || "", room: true };
     openMap();
   }
   function closeMapSheet() {
@@ -2672,12 +3056,14 @@
           '<div class="bko-chips bko-mapdays" id="bkoMapDays"></div>' +
           '<div class="bko-mapbox" id="bkoMapCanv"></div>' +
           '<div class="bko-legline" id="bkoMapLegs"></div>' +
+          '<div class="bko-addwrap" id="bkoMapAdd"></div>' +
           '<div id="bkoMapCards" class="bko-mapcards bko-timeline"></div>' +
           '<div class="bko-mapfoot" id="bkoMapFoot" hidden></div>' +
           '<p class="bko-fine">지도: OpenStreetMap · 사진: 위키백과 공개 자료. 핀이 안 보이면 인터넷 연결을 확인해 주세요. ' +
             "좌표를 못 찾은 장소는 아래 카드에서 구글 지도로 확인할 수 있어요.</p>" +
         "</div></div>" +
-        '<div class="bko-sheet" id="bkoSpot" hidden role="dialog" aria-modal="true" aria-label="장소 정보와 할인"><div class="bko-sheet-in" id="bkoSpotIn"></div></div>'
+        '<div class="bko-sheet" id="bkoSpot" hidden role="dialog" aria-modal="true" aria-label="장소 정보와 할인"><div class="bko-sheet-in" id="bkoSpotIn"></div></div>' +
+        '<div class="bko-sheet" id="bkoInfo" hidden role="dialog" aria-modal="true" aria-label="숙소·맛집 자세히"><div class="bko-sheet-in" id="bkoInfoIn"></div></div>'
       );
     }
   }
@@ -3186,6 +3572,94 @@
     if (a === "guide") { if (r) { sheet("bkoGuide", true); renderGuide(); } return; }
     if (a === "map") { openMap(); return; }
     if (a === "mapx") { closeMapSheet(); return; }
+    if (a === "addtoggle") {
+      MAPS.addOpen = !MAPS.addOpen;
+      MAPS.pick = null;
+      renderMapShell();
+      return;
+    }
+    if (a === "addtab") {
+      var tabK = el.getAttribute("data-k");
+      MAPS.addMode = tabK === "food" ? "food" : tabK === "stay" ? "stay" : "spot";
+      MAPS.pick = null;
+      renderMapShell();
+      return;
+    }
+    if (a === "addpick") {
+      var nm0 = el.getAttribute("data-n") || "";
+      var k0 = el.getAttribute("data-k") || "spot";
+      if (k0 === "stay") {
+        openStaySheet(nm0, el.getAttribute("data-t") || "호텔", el.getAttribute("data-a") || "", [
+          Number(el.getAttribute("data-la")) || null,
+          Number(el.getAttribute("data-lo")) || null,
+        ]);
+      } else if (k0 === "food") {
+        openFoodSheet(nm0);
+      } else {
+        openSpot(nm0, s && s.dest, true);
+      }
+      return;
+    }
+    if (a === "infox") {
+      sheet("bkoInfo", false);
+      return;
+    }
+    if (a === "stayinfo") {
+      openStaySheet(el.getAttribute("data-n") || "", el.getAttribute("data-t") || "호텔", el.getAttribute("data-a") || "", [
+        Number(el.getAttribute("data-la")) || null,
+        Number(el.getAttribute("data-lo")) || null,
+      ]);
+      return;
+    }
+    if (a === "stayto") {
+      var sdDay = num(el.getAttribute("data-d")) || 1;
+      var sdNm = el.getAttribute("data-n") || "";
+      var sdLa = el.getAttribute("data-la");
+      var sdLo = el.getAttribute("data-lo");
+      var okStay = false;
+      try {
+        okStay = window.BKTRIP && window.BKTRIP.setStay ? window.BKTRIP.setStay(sdDay, sdNm, sdLa === "" ? null : Number(sdLa), sdLo === "" ? null : Number(sdLo)) : false;
+      } catch (e) {
+        okStay = false;
+      }
+      sheet("bkoInfo", false);
+      if (okStay) {
+        toastOv("🏨 " + sdDay + "일차 숙소로 정했어요");
+        drawStayPins();
+        refreshAfterAdd();
+      } else {
+        toastOv("숙소를 정하지 못했어요");
+      }
+      return;
+    }
+    if (a === "addcancel") {
+      MAPS.pick = null;
+      renderMapShell();
+      return;
+    }
+    if (a === "addto") {
+      var adDay = num(el.getAttribute("data-d")) || 1;
+      var adName = el.getAttribute("data-n") || "";
+      var adKind = el.getAttribute("data-k") || "spot";
+      var adOk = false;
+      try {
+        adOk = window.BKTRIP && window.BKTRIP.addStop ? window.BKTRIP.addStop(adDay, adName, adKind === "food" ? "food:l" : "spot", MAPS.preview && MAPS.preview.days) : false;
+      } catch (e) {
+        adOk = false;
+      }
+      sheet("bkoInfo", false);
+      if (adOk) {
+        refreshAfterAdd();
+        toastOv("＋ " + adDay + "일차 일정에 담았어요");
+      } else {
+        toastOv("일정에 담지 못했어요. 잠시 뒤 다시 해 보세요");
+      }
+      return;
+    }
+    if (a === "addgo") {
+      addTyped(el.getAttribute("data-k") === "food" ? "food" : "spot");
+      return;
+    }
     if (a === "mapday") {
       MAPS.day = num(el.getAttribute("data-d"));
       MAPS.fitted = false;
@@ -3202,7 +3676,7 @@
           paintCardPhoto("bkoMcPh" + (i + 1), pt.place, s && s.dest);
         });
       }
-      if (MAPS.map) drawMap();
+      if (MAPS.map) { drawMap(); drawStayPins(); }
       return;
     }
     if (a === "mappt") {
@@ -3492,6 +3966,9 @@
     /* v98 — 4단계 'N박 M일 동선 미리보기' (코스 일정을 지도에 미리 그린다) */
     openCourseMap: openCourseMap,
     closeCourseMap: closeMapSheet,
+    openRoomMap: openRoomMap,
+    openMealMap: openMealMap,
+    openStayMap: openStayMap,
     isSpotRow: isSpotRow,
     extraDays: function () {
       try {

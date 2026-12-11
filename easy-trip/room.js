@@ -1404,11 +1404,52 @@
       // 여행안내 도우미는 방 머리 안 버튼 하나로만 둔다 (위의 방 이름·인원과 겹치는 ✈️ 여행 한 줄은 두지 않는다)
       '<div class="rm-go-row">' +
       '<button class="rm-btn sky" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행안내 도우미</button>' +
-      '<button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">🔄 다른 방 · ＋새 방</button>' +
+      '<button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">다른 방 보기</button>' +
       "</div>" +
+      /* v99 — 이 방의 시간 계획표를 그대로 지도에 그리는 큰 버튼 (가장 잘 보이는 자리) */
+      '<button class="rm-mapbig" type="button" data-act="rmMap"><span aria-hidden="true">🗺️</span> 이동 동선 지도</button>' +
       modeBadgeHTML(R) +
       "</div>"
     );
+  }
+
+  /* 이 방의 시간 계획표 → 지도에 그릴 일차별 동선 (식사 줄은 지도에서 뺀다) */
+  function roomMapDays(R) {
+    var n = Math.max(1, Math.min(10, Number(R.days) || 1));
+    var out = [];
+    for (var d = 1; d <= n; d++) {
+      var items = ttItems(R, d)
+        .filter(function (it) {
+          if (itemKind(it) === "eat") return false;
+          var pl = String(it.place || "").trim();
+          if (!pl) return false;
+          /* '사전 예약 권장' 같은 메모는 지도에 찍지 않는다 */
+          if (/(예약|권장|필수|확인|좋아요|해요|주세요|정도|쯤|기준|가능)/.test(pl)) return false;
+          return true;
+        })
+        .map(function (it) {
+          return { time: it.time || "", h: it.title || "", d: "", at: String(it.place || "").trim() };
+        });
+      out.push({ t: d + "일차", items: items });
+    }
+    return out;
+  }
+  function openRoomMap(R) {
+    R = R || room();
+    if (!R) return;
+    var md = roomMapDays(R);
+    var total = md.reduce(function (a, d) {
+      return a + d.items.length;
+    }, 0);
+    if (!total) {
+      toast("지도에 그릴 장소가 없어요. 시간 계획표의 ‘장소·메모’에 장소를 적어 주세요");
+      return;
+    }
+    if (window.BKOV && window.BKOV.openRoomMap) {
+      window.BKOV.openRoomMap(md, R.name || R.code, "이 방 시간 계획표 그대로 그린 동선이에요");
+    } else {
+      toast("지도를 열 수 없어요. 인터넷 연결을 확인해 주세요");
+    }
   }
 
   function inviteBannerHTML() {
@@ -1418,15 +1459,6 @@
       '<p>초대받은 방이 있어요 · 코드 <b>' + esc(UI.joinCode) + "</b></p>" +
       '<button class="rm-btn sky" type="button" data-act="rmJoinInvite">이 방 들어가기</button>' +
       '<button class="rm-btn ghost" type="button" data-act="rmJoinSkip">나중에</button>' +
-      "</div>"
-    );
-  }
-
-  function jumpHTML() {
-    return (
-      '<div class="rm-jump">' +
-      '<button type="button" data-act="rmJump" data-val="ch">💬 대화방</button>' +
-      '<button type="button" data-act="rmJump" data-val="tt">⏰ 시간표</button>' +
       "</div>"
     );
   }
@@ -1470,17 +1502,31 @@
     );
   }
 
+  /* v99 — 일정 줄 나누기: 명소는 크게(🏞️ 명소), 식사는 한 줄로 가볍게 */
+  /* 방 시간표는 사람이 적은 글이라 '점심: …'처럼 식사라고 밝힌 줄만 한 줄로 접는다 */
+  var EAT_WORD = /^\s*(🌅|🍚|🌙|🍽️)?\s*(조식|중식|석식|아침|점심|저녁|야식|식사)\s*[:·\-]|식사$/;
+  var MOVE_WORD = /(공항|터미널|역 |역$|숙소|호텔|체크인|체크아웃|출발|도착|반납|렌터카|수속|면세점|주유|장보기|이동)/;
+  function itemKind(it) {
+    var h = String((it && it.title) || "");
+    if (EAT_WORD.test(h)) return "eat";
+    if (MOVE_WORD.test(h)) return "move";
+    if (it && String(it.place || "").trim()) return "spot";
+    return "move";
+  }
   function ttHTML(R) {
     var items = ttItems(R, UI.day);
     var rows = items
       .map(function (it) {
+        var kind = itemKind(it);
         var sub = [];
         if (it.place) sub.push("📍 " + esc(it.place));
         if (it.who) sub.push("🙋 " + esc(it.who));
         return (
-          '<li class="rm-item">' +
+          '<li class="rm-item' + (kind === "eat" ? " is-eat" : kind === "spot" ? " is-spot" : "") + '">' +
           '<span class="rm-time">' + esc(it.time || "--:--") + "</span>" +
-          '<div class="rm-ibody"><b>' + esc(it.title) + "</b>" +
+          '<div class="rm-ibody">' +
+          (kind === "spot" ? '<span class="rm-spot-b"><span aria-hidden="true">🏞️</span> 명소</span>' : "") +
+          "<b>" + esc(it.title) + "</b>" +
           (sub.length ? '<p class="rm-sub">' + sub.join(" · ") + "</p>" : "") +
           "</div>" +
           '<div class="rm-iacts">' +
@@ -1492,7 +1538,7 @@
       .join("");
     return (
       '<div class="card" id="rmSecTt">' +
-      '<div class="block-head"><span class="step-no">2</span><div><h2>⏰ 시간 계획표</h2>' +
+      '<div class="block-head"><span class="step-no">1</span><div><h2>⏰ 시간 계획표</h2>' +
       "<p>몇 시에 뭐 할지 같이 정해요</p></div></div>" +
       dayChips(R) +
       (items.length
@@ -1755,9 +1801,7 @@
     return (
       '<div class="chat-room-pick">' +
       '<p class="chat-room-t">💬 어느 일정의 대화방을 볼까요?</p>' +
-      '<div class="chat-rooms">' + chips +
-      '<button class="chat-room chat-room-add" type="button" data-act="rmRoomsOpen">' +
-      "<b>＋ 새 방</b><small>일정마다 따로</small></button></div>" +
+      '<div class="chat-rooms">' + chips + "</div>" +
       '<div class="chat-room-acts">' +
       '<span class="chat-room-now">👥 ' + esc(R.name || R.code) + "</span>" +
       '<button class="rm-btn ghost" type="button" data-act="rmLeaveAsk"><span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "나가기") + "</button>" +
@@ -1941,9 +1985,7 @@
       '<button class="mt-back" type="button" data-act="rmListBack">‹ 내 여행 목록</button>' +
       inviteBannerHTML() +
       headHTML(R) +
-      jumpHTML() +
       ttHTML(R) +
-      chHTML(R) +
       '<div class="mt-danger">' +
       '<button class="mt-leave-btn' + (leaveArm && now() - leaveArm < 5000 ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
       '<span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "이 모임방 나가기") + "</button>" +
@@ -1971,7 +2013,7 @@
   function tailHTML() {
     return (
       '<p class="fine" style="text-align:center;margin:2px 0 14px">' +
-      "여행이 끝나도 이 방의 대화·일정·사진은 그대로 남아 있어요." +
+      "여행이 끝나도 이 방의 일정·사진은 그대로 남아 있어요." +
       "</p>"
     );
   }
@@ -3684,6 +3726,10 @@
       startPoll();
       pull();
       toast((ROOMS[cc].name || cc) + " 대화방으로 바뀌었어요");
+      return;
+    }
+    if (act === "rmMap") {
+      openRoomMap(R);
       return;
     }
     if (act === "rmTripGuide") {

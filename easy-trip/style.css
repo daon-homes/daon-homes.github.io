@@ -9609,3 +9609,330 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   box-shadow: 0 14px 24px -18px rgba(27, 127, 199, 1);
   cursor: pointer;
 }
+
+/* ==========================================================================
+   v99 — 🏞️ 명소는 주연, 🍽️ 식사는 한 줄 (모임방·일정표·확정 화면 공통)
+   ========================================================================== */
+
+/* 모임방 머리의 큰 지도 버튼 */
+.rm-mapbig {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2f7fd0 0%, #2fb4a0 125%);
+  color: #fff;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  box-shadow: 0 14px 24px -16px rgba(27, 127, 199, 0.95);
+  cursor: pointer;
+}
+
+.rm-mapbig:active {
+  transform: scale(0.99);
+  opacity: 0.95;
+}
+
+/* 모임방 시간 계획표 — 명소 / 식사 */
+.rm-item.is-spot {
+  padding: 12px 0;
+}
+
+.rm-item.is-spot .rm-ibody b {
+  font-size: 16.5px;
+  color: #0f4c3a;
+}
+
+.rm-spot-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e7f8ef;
+  border: 1px solid #c8ecda;
+  color: #0d7a52;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.rm-item.is-eat {
+  padding: 6px 0;
+  border-bottom: 1px dashed #efe9dc;
+}
+
+.rm-item.is-eat .rm-time {
+  font-size: 11.5px;
+  color: #b0a48c;
+  font-weight: 700;
+}
+
+.rm-item.is-eat .rm-ibody b {
+  font-size: 13px;
+  font-weight: 700;
+  color: #8a7a5c;
+}
+
+.rm-item.is-eat .rm-sub {
+  margin-top: 1px;
+  font-size: 12px;
+  color: #b3a894;
+}
+
+/* 확정 화면 머리의 '확정 완료' 배지 */
+.final-done-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e9f9f0;
+  border: 1px solid #c6ecd7;
+  color: #0d7a52;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.day-head .day-spots {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f0f9f3;
+  border: 1px solid #d5ecdd;
+  color: #2e7a58;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 일정표 안 명소 카드 */
+.tl li.fx-spot {
+  margin: 2px 0 10px;
+  padding: 11px 12px 11px 13px;
+  border-radius: 13px;
+  background: #f3fbf6;
+  border: 1px solid #d7efe0;
+}
+
+.tl li.fx-spot::before {
+  border-color: #35a877;
+  width: 10px;
+  height: 10px;
+  top: 14px;
+}
+
+.fx-spot-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2f6eb;
+  border: 1px solid #c2e9d4;
+  color: #0d7a52;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.fx-spot-b.sm {
+  padding: 1px 6px;
+  font-size: 11px;
+  margin-right: 5px;
+  vertical-align: 2px;
+}
+
+.fx-spot-top {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 5px;
+}
+
+.fx-time {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: #2f8f6a;
+}
+
+.fx-name {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.35;
+  color: #123f31;
+  word-break: keep-all;
+}
+
+.fx-h {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #245c49;
+  line-height: 1.4;
+}
+
+.fx-d {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #5b7a6d;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.fx-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.fx-nav .cap {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #2f8f6a;
+}
+
+/* 식사 한 줄 */
+.tl li.fx-eat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 0 8px;
+  flex-wrap: wrap;
+}
+
+.tl li.fx-eat::before {
+  border-color: #e6d6b4;
+  width: 6px;
+  height: 6px;
+  top: 8px;
+}
+
+.fx-eat-ic {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.fx-eat-t {
+  font-size: 13px;
+  font-weight: 800;
+  color: #8a7a5c;
+  letter-spacing: -0.01em;
+}
+
+.fx-eat-m {
+  font-size: 12px;
+  font-weight: 600;
+  color: #a99b80;
+}
+
+/* 여행중·확정 일정 목록에도 같은 결 */
+.tl li.is-eat {
+  padding-bottom: 6px;
+}
+
+.tl li.is-eat .t {
+  font-size: 11.5px;
+  color: #b0a48c;
+}
+
+.tl li.is-eat .h {
+  font-size: 13px;
+  font-weight: 700;
+  color: #8a7a5c;
+}
+
+.tl li.is-eat .d {
+  font-size: 12px;
+  color: #b3a894;
+}
+
+.tl li.is-eat .eat {
+  font-size: 12px;
+  padding: 3px 8px;
+}
+
+.tl li.is-spot {
+  padding: 8px 10px 9px;
+  margin: 2px 0 8px;
+  border-radius: 12px;
+  background: #f4fbf7;
+  border: 1px solid #d9efe3;
+}
+
+.tl li.is-spot .h {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cfs-list li.is-eat {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.cfs-list li.is-eat .cfs-txt {
+  font-size: 12.5px;
+  color: #8a7a5c;
+}
+
+.cfs-list li.is-eat .cfs-txt small {
+  opacity: 0.75;
+}
+
+/* 6단계 확정 화면의 큰 지도 버튼 */
+.wz-big.map {
+  border: 0;
+  background: linear-gradient(135deg, #2f7fd0 0%, #2fb4a0 125%);
+  color: #fff;
+  font-size: 17px;
+  min-height: 56px;
+  box-shadow: 0 16px 26px -18px rgba(27, 127, 199, 1);
+}
+
+/* 맛집 칸의 한 줄 특징 */
+.meal-chip .meal-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+  color: #9a8f7c;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+/* 여행중 일정에서도 식사 줄은 한 줄로 (길안내·중복 메뉴 줄은 접는다) */
+.tl li.is-eat .acts,
+.tl li.is-eat .eat {
+  display: none;
+}
+
+.tl li.is-eat .h {
+  line-height: 1.35;
+}
+
+/* 확정 일정표의 날짜별 숙소 줄 */
+.day-stay {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: -4px 0 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff4e2;
+  border: 1px solid #f0d6ab;
+  color: #96601a;
+  font-size: 12.5px;
+  font-weight: 800;
+  word-break: keep-all;
+}
