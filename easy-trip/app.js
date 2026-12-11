@@ -11836,11 +11836,19 @@
         });
       });
       const spots = [];
+      /* '명소' 칸은 진짜 볼거리를 먼저, 그래도 적으면 먹는 곳도 함께 보여 준다 */
+      const FOODISH = /(국수|순두부|가든|커피|카페|식당|해녀|시장|분식|국밥|밀면|김밥|빵집|베이커리|디저트|치킨|고깃집|횟집|포차|주점|와인|맥주|스시|소바|라멘|스테이크)/;
+      const spotOnly = [];
+      const foodish = [];
       try {
         coursePoolOf(t).forEach(function (p) {
-          if (p && p.nm && !chosen[p.nm]) spots.push({ n: p.nm, tag: p.tag || "" });
+          if (!p || !p.nm || chosen[p.nm]) return;
+          (FOODISH.test(p.nm) ? foodish : spotOnly).push({ n: p.nm, tag: p.tag || "" });
         });
       } catch (e) {}
+      spotOnly.concat(spotOnly.length >= 3 ? [] : foodish).forEach(function (x) {
+        spots.push(x);
+      });
       const foods = [];
       try {
         foodList(t).forEach(function (f) {
