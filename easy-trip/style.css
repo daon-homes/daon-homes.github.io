@@ -983,7 +983,7 @@ body[data-tab="room"] .app-head {
   margin-top: 1px;
   line-height: 1.4;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   word-break: keep-all;
@@ -992,13 +992,14 @@ body[data-tab="room"] .app-head {
 
 .summary .edit {
   flex: 0 0 auto;
-  padding: 8px 11px;
+  padding: 9px 13px;
   border-radius: 10px;
-  background: #fff;
-  border: 1px solid var(--line);
+  background: #eef7ff;
+  border: 1px solid #cfe6f8;
   font-size: 12px;
   font-weight: 800;
   color: var(--sky-deep);
+  white-space: nowrap;
 }
 
 .sum-btns {
@@ -1010,13 +1011,18 @@ body[data-tab="room"] .app-head {
 
 .summary .cancel {
   flex: 0 0 auto;
-  padding: 8px 9px;
+  padding: 9px 11px;
   border-radius: 10px;
   background: #fff;
-  border: 1px solid #f0dcdc;
+  border: 1px solid #f2d6d3;
   font-size: 12px;
   font-weight: 800;
-  color: #b34a41;
+  color: #a8402f;
+  white-space: nowrap;
+}
+
+.summary .cancel:active {
+  background: #fdf3f2;
 }
 
 .summary .cancel:active {
@@ -4029,13 +4035,14 @@ body[data-tab="room"] .app-head {
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 16px);
   transform: translate(-50%, 14px);
   z-index: 80;
-  max-width: calc(100% - 40px);
+  max-width: calc(100% - 44px);
   padding: 12px 18px;
-  border-radius: 999px;
+  border-radius: 16px;
   background: rgba(16, 36, 62, 0.95);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
+  line-height: 1.45;
   text-align: center;
   box-shadow: 0 18px 30px -18px rgba(16, 36, 62, 0.9);
   opacity: 0;

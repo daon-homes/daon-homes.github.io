@@ -141,6 +141,14 @@
 
     /* ---------- 공통 ---------- */
     ["바꾸기", "Change", "変更", "更改", "Đổi", "Cambiar"],
+    ["일정 수정", "Edit plan", "予定を修正", "修改行程", "Sửa lịch trình", "Editar plan"],
+    ["삭제", "Delete", "削除", "删除", "Xóa", "Eliminar"],
+    ["여행 일정을 삭제할까요?", "Delete this trip?", "旅行の予定を削除しますか？", "要删除这个行程吗？", "Xóa lịch trình này?", "¿Eliminar este viaje?"],
+    ["지금 여행과 예약·준비물 체크, 📋 내 여행에 저장된 기록까지 지워지고 처음 화면으로 돌아가요. 모임방 대화·사진과 여권 정보는 그대로예요.", "This deletes this trip, the booking and packing checks and its record in My trips, and goes back to the start. Group chat, photos and passport info stay.", "今の旅行と予約・持ち物チェック、「マイ旅行」の記録まで消えて最初の画面に戻ります。グループの会話・写真とパスポート情報は残ります。", "现在的旅行和预订、行李勾选，以及“我的旅行”里的记录都会被删除，回到首页。群聊、照片和护照信息保留。", "Xóa chuyến này, dấu đặt chỗ/đồ mang và cả ghi chú trong Chuyến của tôi, rồi về màn hình đầu. Chat, ảnh nhóm và hộ chiếu vẫn giữ.", "Se borra este viaje, las marcas de reservas y equipaje y su registro en Mis viajes, y vuelve al inicio. El chat, las fotos y el pasaporte se mantienen."],
+    ["삭제하기", "Delete", "削除する", "删除", "Xóa", "Eliminar"],
+    ["여행 일정을 삭제했어요. 처음부터 다시 골라 주세요 ✈️", "Trip deleted. Start again from the top ✈️", "旅行の予定を削除しました。最初から選んでください ✈️", "行程已删除，请从头再选 ✈️", "Đã xóa lịch trình. Chọn lại từ đầu nhé ✈️", "Viaje eliminado. Empieza de nuevo ✈️"],
+    ["날짜·인원·이름을 고친 뒤 ‘내 여행 만들기!’를 누르면 저장돼요 ✏️", "Change the date, people or name, then tap \"Make my trip!\" to save it ✏️", "日付・人数・名前を直して「旅行を作る！」を押すと保存されます ✏️", "改好日期、人数或名字后按“生成我的行程！”就会保存 ✏️", "Sửa ngày, số người hoặc tên rồi bấm \"Tạo chuyến của tôi!\" để lưu ✏️", "Cambia fecha, personas o nombre y pulsa \"¡Crear mi viaje!\" para guardar ✏️"],
+    ["일정을 고쳤어요. 📋 내 여행에도 새 내용으로 저장했어요 ✏️", "Plan updated. Saved with the new details in My trips too ✏️", "予定を修正しました。マイ旅行にも新しい内容で保存しました ✏️", "行程已修改，也以新内容保存到“我的旅行” ✏️", "Đã sửa lịch trình và lưu nội dung mới vào Chuyến của tôi ✏️", "Plan actualizado y guardado con los nuevos datos en Mis viajes ✏️"],
     ["취소", "Cancel", "中止", "取消", "Hủy", "Cancelar"],
     ["✈️ 여행 만들러 가기", "✈️ Go make a trip", "✈️ 旅行を作りに行く", "✈️ 去做行程", "✈️ Đi tạo chuyến đi", "✈️ Ir a crear un viaje"],
     ["아직 여행이 없어요", "No trip yet", "まだ旅行がありません", "还没有行程", "Chưa có chuyến đi", "Aún no hay viaje"],

@@ -1160,6 +1160,7 @@
     tripName: "",
     // 지금 계획이 📋 내 여행의 어느 기록인지 (취소할 때 그 기록도 함께 지운다)
     savedId: "",
+    editId: "",
     bookings: {},
     packs: {},
     packAt: {},
@@ -2075,8 +2076,8 @@
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
       '<div class="txt"><h3>' + esc(myTripName()) + "</h3><p>" + esc(meta.join(" · ")) + "</p></div>" +
       '<div class="sum-btns">' +
-      '<button class="edit" type="button" data-act="tab" data-val="plan">' + esc(TL("바꾸기")) + '</button>' +
-      '<button class="cancel" type="button" data-act="reset" aria-label="여행 계획 취소">' + esc(TL("취소")) + '</button>' +
+      '<button class="edit" type="button" data-act="editplan">' + esc(TL("일정 수정")) + '</button>' +
+      '<button class="cancel" type="button" data-act="reset" aria-label="여행 일정 삭제">' + esc(TL("삭제")) + '</button>' +
       "</div>" +
       "</div>"
     );
@@ -2956,9 +2957,9 @@
     });
     return out;
   }
-  function rememberTrip() {
+  function rememberTrip(idOverride) {
     if (!S.dest || planFromRoom()) return null;
-    const k = savedKeyOf(S.dest, S.date);
+    const k = idOverride || S.savedId || savedKeyOf(S.dest, S.date);
     const rec = {
       id: k,
       name: String(S.tripName || "").replace(/\s+/g, " ").trim().slice(0, 30),
@@ -2983,6 +2984,10 @@
       const old = list[at];
       const same =
         (old.name || "") === rec.name &&
+        (old.dest || "") === rec.dest &&
+        (old.date || "") === rec.date &&
+        (old.origin || "") === rec.origin &&
+        (old.mode || "") === rec.mode &&
         old.nights === rec.nights &&
         old.pax === rec.pax &&
         old.style === rec.style &&
@@ -3007,9 +3012,10 @@
     return rec;
   }
   // 지금 계획을 📋 내 여행에 저장해 둔다 (개인 여행을 만들 때 · 예약을 100% 마쳤을 때)
-  function saveCurrentTrip() {
+  // id를 넘기면 그 기록을 같은 자리에서 갱신한다(일정 수정)
+  function saveCurrentTrip(idOverride) {
     if (!S.generated || !S.dest || planFromRoom()) return null;
-    return rememberTrip();
+    return rememberTrip(idOverride);
   }
   // 지금 계획의 기록을 📋 내 여행에서 지운다 (취소 버튼을 눌렀을 때)
   function forgetCurrentTrip() {
@@ -3362,7 +3368,7 @@
     try {
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (e) {}
-    toast("여행 계획을 취소했어요. 처음부터 다시 골라 주세요 ✈️");
+    toast(TL("여행 일정을 삭제했어요. 처음부터 다시 골라 주세요 ✈️"));
   }
 
   function makeCourse() {
@@ -3388,10 +3394,19 @@
     S.planSig = "";
     S.seen = { plan: true, book: false, pack: false, room: false, go: false };
     S.wz = 3;
+    // 일정 수정으로 들어왔으면 같은 여행 기록을 그대로 덮어쓴다
+    const editId = S.editId || "";
+    if (editId) S.savedId = editId;
+    else if (S.savedId && S.savedId !== savedKeyOf(S.dest, S.date)) S.savedId = "";
     save();
     // 개인 여행은 만드는 순간 📋 내 여행에 이름으로 저장해 둔다 (취소하면 함께 지워진다)
-    if (S.savedId && S.savedId !== savedKeyOf(S.dest, S.date)) S.savedId = "";
-    saveCurrentTrip();
+    saveCurrentTrip(editId);
+    if (editId) {
+      S.editId = "";
+      save();
+      renderSaved();
+      renderSavedBtn();
+    }
     // 모임방에 들어와 있으면 같은 방 사람들도 이 여행으로 바로 안내받게 한다
     if (window.BKROOM && window.BKROOM.setTrip) window.BKROOM.setTrip(currentPlanTrip());
     renderBook();
@@ -3403,7 +3418,32 @@
     try {
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (e) {}
-    toast(TL("여행 준비가 다 됐어요! 아래에서 다음 할 일을 골라 보세요 ✨"));
+    toast(TL(editId ? "일정을 고쳤어요. 📋 내 여행에도 새 내용으로 저장했어요 ✏️" : "여행 준비가 다 됐어요! 아래에서 다음 할 일을 골라 보세요 ✨"));
+  }
+
+  /* ------------------------------------------------- 일정 수정
+     예약하기·준비물 위 요약 카드의 [일정 수정]을 누르면, 지금 여행 값이
+     그대로 채워진 2단계로 가서 날짜·인원·스타일·이름을 고치게 한다.
+     (1단계 이전으로 여행지·출발지·교통도 고칠 수 있다) */
+  function startEditPlan() {
+    if (!S.dest) {
+      toast(TL("여행지를 먼저 골라 주세요 ✈️"));
+      goTab("plan", { smooth: true });
+      setWz(1);
+      return;
+    }
+    // 어느 기록을 고치는지 적어 둔다 — '내 여행 만들기!'를 누르면 이 id로 덮어쓴다
+    S.editId = S.savedId || savedKeyOf(S.dest, S.date);
+    S.wz = 2;
+    save();
+    renderBook();
+    renderPack();
+    goTab("plan", { smooth: true });
+    setWz(2, { keepScroll: true });
+    try {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (e) {}
+    toast(TL("날짜·인원·이름을 고친 뒤 ‘내 여행 만들기!’를 누르면 저장돼요 ✏️"));
   }
 
   /* ======================================================================
@@ -4638,6 +4678,10 @@
     }
     if (act === "shareapp") {
       shareApp();
+      return;
+    }
+    if (act === "editplan") {
+      startEditPlan();
       return;
     }
     if (act === "reset") {
