@@ -3621,7 +3621,6 @@
     put("no", res.no, !!res.strong.no);
     put("birth", res.birth, !!res.strong.birth);
     put("expiry", res.expiry, !!res.strong.expiry);
-    const gotName = !!(String(p.last || "").trim() || String(p.first || "").trim());
     const readNum = !!(res.no || res.birth || res.expiry);
     // '글자 다시 읽기'인데 성·이름 줄을 못 읽었으면, 칸에 남아 있는 한글 자동완성 값은 지운다
     //  (여권 영문 이름 자리에 '마영철'이 남아 있으면 읽기에 실패한 것을 알 수 없다)
@@ -3634,6 +3633,8 @@
         }
       });
     }
+    // 지운 뒤에 다시 세야 한다 — 한글을 지우고 나면 '영문 성·이름이 없다'가 된다
+    const gotName = !!(String(p.last || "").trim() || String(p.first || "").trim());
     if (!n && !cleared) {
       // 칸이 이미 다 차 있거나 바꿀 것이 없었다
       p.ocr = res.any ? "ok" : "fail";
@@ -8733,7 +8734,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 88;
+  window.BK_APP_VER = 89;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
