@@ -3268,7 +3268,7 @@
         sched.classList.remove("is-flash");
       }, 2400);
     }
-    const top = $("#bookBody .summary") || sched;
+    const top = $('.panel[data-panel="book"]') || $("#bookBody .summary") || sched;
     if (top && top.scrollIntoView) {
       try {
         top.scrollIntoView({ behavior: "smooth", block: "start" });
