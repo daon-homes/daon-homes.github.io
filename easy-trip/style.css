@@ -1461,7 +1461,7 @@ body[data-tab="room"] .app-head {
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  border: 1.8px solid #c9dcec;
+  border: 1.8px solid #b3c9db;
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -5774,9 +5774,9 @@ body[data-tab="room"] .app-head {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  border: 1.5px solid #cfe6f7;
+  border: 1.5px solid #b4cfe4;
   background: #fff;
-  color: #bcd6ea;
+  color: #8ea3b7;
   font-size: 14px;
   font-weight: 900;
   line-height: 1;
