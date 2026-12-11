@@ -1294,6 +1294,13 @@
     passport: { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", ocr: "", open: false },
   };
   const PP_EMPTY = { last: "", first: "", no: "", birth: "", expiry: "", email: "", phone: "", photo: "", ocr: "", open: false };
+  // 영문 성·이름 자리에 한글(폰 자동완성이 넣는 '마영철' 같은 값)이 있으면
+  // 여권 영문 이름이 아니므로 빈 칸처럼 다룐다
+  //  ※ load() 가 이 파일 위쪽에서 바로 불리므로, 반드시 load() 보다 앞에서 만든다
+  const PP_HANGUL = /[가-힣]/;
+  function ppEnName(v) {
+    return PP_HANGUL.test(String(v || ""));
+  }
 
   let S = load();
   let convCur = "";
@@ -1346,7 +1353,7 @@
       // 영문 성·이름 칸에 한글(폰 자동완성이 넣은 '마영철' 같은 값)이 저장돼 있으면 지운다
       //  — 여권 영문 이름은 한글일 수 없고, 그대로 두면 사진 읽기가 덮어쓰지 못한 것처럼 보인다
       ["last", "first"].forEach(function (k) {
-        if (PP_HANGUL.test(String(merged.passport[k] || ""))) merged.passport[k] = "";
+        if (ppEnName(merged.passport[k])) merged.passport[k] = "";
       });
       // 짜던 단계였는데 여행지가 비어 있으면, 그 권역에서 마지막에 고른 곳을 다시 살린다
       if (!merged.dest && Number(merged.wz) >= 1 && Number(merged.wz) <= 2) {
@@ -1355,12 +1362,20 @@
       }
       return merged;
     } catch (e) {
-      return Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, picks: { domestic: "", overseas: "" }, pickMeta: { domestic: null, overseas: null }, packExtra: { domestic: [], overseas: [] }, seen: {} });
+      // 읽기가 컴히 망가져도 보관해 둔 원본은 따로 백업해 두고 기본 화면으로 시작한다
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) localStorage.setItem(KEY + ".bak", raw);
+      } catch (e2) {}
+      const d = Object.assign({}, DEFAULT, { customDests: { domestic: [], overseas: [] }, picks: { domestic: "", overseas: "" }, pickMeta: { domestic: null, overseas: null }, packExtra: { domestic: [], overseas: [] }, seen: {} });
+      d.__loadFail = true;
+      return d;
     }
   }
 
   function save() {
     try {
+      if (S.__loadFail) delete S.__loadFail; // 복구 표시는 저장하지 않는다
       localStorage.setItem(KEY, JSON.stringify(S));
     } catch (e) {
       /* 저장이 안 되어도 화면은 그대로 쓴다 */
@@ -2492,11 +2507,7 @@
     return PP_FIELDS.some((f) => String(p[f[0]] || "").trim()) || !!p.photo || !!ppPdf();
   }
   // 영문 성·이름 자리에 한글(폰 자동완성이 넣는 '마영철' 같은 값)이 있으면
-  // 여권 영문 이름이 아니므로 빈 칸처럼 다룬다
-  const PP_HANGUL = /[가-힣]/;
-  function ppEnName(v) {
-    return PP_HANGUL.test(String(v || ""));
-  }
+  // 여권 영문 이름이 아니므로 빈 칸처럼 다룬다  (PP_HANGUL·ppEnName 은 load() 보다 앞에서 만든다)
   // 저장한 값과 화면 칸(input.value)을 맞춘다
   //  — 폰 자동완성이 칸에만 한글을 넣어 두면 저장값과 화면이 어긋나므로, 읽은 뒤 한 번 맞춰 준다
   function ppSyncInputs() {
@@ -8601,7 +8612,8 @@
       dIn.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
     }
     migratePackStandalone(); // 예전 여행별 준비물 체크를 내 체크리스트로 한 번 옮긴다
-    save();
+    // 저장된 자료를 읽지 못했을 때는 바로 덮어쓰지 않는다 (원본은 KEY + '.bak' 에 백업됨)
+    if (!S.__loadFail) save();
     renderAll();
     goTab(S.tab, { noHash: true });
     restoreViewSpot();
@@ -8721,7 +8733,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 87;
+  window.BK_APP_VER = 88;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
