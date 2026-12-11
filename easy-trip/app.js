@@ -3301,12 +3301,6 @@
     if (!grid) return;
     const ar = curArea();
     const list = areaDestList();
-    const inp = $("#customDest");
-    if (inp) {
-      inp.placeholder = ar.id === "domestic"
-        ? "다른 곳을 직접 적어도 돼요 (예: 경주)"
-        : ar.nm + "의 다른 도시를 직접 적어도 돼요 (예: " + (ar.id === "japan" ? "나고야" : ar.id === "sea" ? "보홀" : ar.id === "china" ? "시안" : "마드리드") + ")";
-    }
     grid.innerHTML = list
       .map((name) => {
         const t = DEST[name];

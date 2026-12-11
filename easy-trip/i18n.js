@@ -74,6 +74,7 @@
     ["어디서 출발하나요?", "Where do you depart from?", "どこから出発しますか？", "从哪里出发？", "Khởi hành từ đâu?", "¿Desde dónde sales?"],
     ["공항을 고르면 항공권 최저가를 바로 찾아 드려요", "Pick an airport and I'll look up the lowest fares.", "空港を選ぶと最安の航空券を探します。", "选好机场就帮你找最便宜的机票。", "Chọn sân bay, tôi tìm vé rẻ nhất.", "Elige aeropuerto y busco el vuelo más barato."],
     ["다른 곳을 직접 적어도 돼요 (예: 경주)", "Or type another place (e.g. Gyeongju)", "他の場所を直接入力もOK（例：慶州）", "也可以直接输入别的地方（例：庆州）", "Có thể tự ghi nơi khác (vd: Gyeongju)", "También puedes escribir otro lugar (ej. Gyeongju)"],
+    ["목록에 없으면 도시 이름을 직접 적어도 돼요 (예: 오사카, 파리)", "If it is not listed, type the city name (e.g. Osaka, Paris)", "一覧になければ都市名を直接入力（例：大阪、パリ）", "列表里没有的话，直接输入城市名（例：大阪、巴黎）", "Nếu chưa có, tự ghi tên thành phố (vd: Osaka, Paris)", "Si no aparece, escribe la ciudad (ej. Osaka, París)"],
     ["다른 해외 도시를 직접 적어도 돼요 (예: 발리, 파리)", "Or type another city abroad (e.g. Bali, Paris)", "海外の都市を直接入力もOK（例：バリ、パリ）", "也可以直接输入海外城市（例：巴厘岛、巴黎）", "Có thể ghi thành phố nước ngoài (vd: Bali, Paris)", "También otra ciudad extranjera (ej. Bali, París)"],
     ["다른 곳을 직접 적어도 돼요 (예: 인천)", "Or type another place (e.g. Incheon)", "他の場所を直接入力もOK（例：仁川）", "也可以直接输入别的地方（例：仁川）", "Có thể ghi nơi khác (vd: Incheon)", "También otro lugar (ej. Incheon)"],
 
