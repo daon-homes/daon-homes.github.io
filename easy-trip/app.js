@@ -3260,20 +3260,21 @@
     renderSaved();
     if (window.BKI18N) window.BKI18N.apply(document);
     toast(TL("🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요"));
-    // 확정되면 화면 맨 위의 '📅 확정된 여행 일정' 카드로 올라가서 일정이 바로 보이게 한다
+    // 확정되면 화면 맨 위(요약 카드 + 📅 확정된 여행 일정)로 올라가서 일정이 바로 보이게 한다
     const sched = $("#cfSched");
     if (sched) {
       sched.classList.add("is-flash");
       setTimeout(function () {
         sched.classList.remove("is-flash");
       }, 2400);
-      if (sched.scrollIntoView) {
-        try {
-          sched.scrollIntoView({ behavior: "smooth", block: "start" });
-        } catch (e) {}
-      }
-      return;
     }
+    const top = $("#bookBody .summary") || sched;
+    if (top && top.scrollIntoView) {
+      try {
+        top.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (e) {}
+    }
+    if (sched) return;
     const card = $("#bookBody .cf-card.is-done");
     if (card && card.scrollIntoView) {
       try {
