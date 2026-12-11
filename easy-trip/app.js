@@ -7135,7 +7135,7 @@
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
-  const NATURE_RE = /해수욕장|해변|비치|오름|공원|폭포|산$|섬|정원|호수|강|계곡|바다|전망대|유람선|케이블카|수목원|숲|사찰|사원|신사|성당|절$/;
+  const NATURE_RE = /해수욕장|해변|비치|오름|공원|폭포|산$|섬|정원|호수|강|계곡|바다|전망대|유람선|케이블카|수목원|숲|사찰|사원|신사|성당|절$|도$/;
   const LOCAL_RE = /시장|거리|포차|야시장|카페|타워|쇼핑|골목|온천|야타이|먹자|랜드|몰/;
   /* 여행지의 코스 후보 — 표에 적은 곳 + 기본 일정에 나온 장소(좌표가 있는 곳) */
   function coursePoolOf(t) {
@@ -7145,6 +7145,16 @@
       const n = String(nm || "").trim();
       if (!n || seen[n]) return;
       if (!courseLL(n)) return;
+      /* '협재'와 '협재해수욕장'처럼 같은 곳을 두 번 넣지 않는다 (이름 끝의 흔한 말만 떼고 견준다) */
+      const norm = function (s) {
+        return String(s).replace(/\s+/g, "").replace(/(해수욕장|해변|비치|공항|여객터미널|터미널|시장|거리|호텔|리조트)$/, "");
+      };
+      for (let i = 0; i < out.length; i++) {
+        if (norm(out[i].nm) === norm(n)) {
+          if (n.length > out[i].nm.length) out[i] = { nm: n, tag: out[i].tag };
+          return;
+        }
+      }
       seen[n] = 1;
       out.push({ nm: n, tag: tag || "C" });
     };
@@ -7221,6 +7231,21 @@
     return out;
   }
   /* 코스 하나의 일차별 일정 만들기 */
+  function courseSpread(cap, total) {
+    /* 하루에 몰아 넣지 않고 1곳씩 번갈아 채운 뒤, 남으면 둘째·셋째 곳을 더한다 */
+    const take = cap.map(function () {
+      return 0;
+    });
+    let left = total;
+    for (let round = 1; round <= 3 && left > 0; round++) {
+      for (let d = 0; d < cap.length && left > 0; d++) {
+        if (take[d] >= cap[d] || take[d] >= round) continue;
+        take[d]++;
+        left--;
+      }
+    }
+    return take;
+  }
   function makeCourseDays(key, spots, t) {
     const n = daysOfTrip();
     const base = (t && t.days) || [];
@@ -7229,10 +7254,11 @@
       return a + b;
     }, 0);
     const use = spots.slice(0, total);
+    const spread = courseSpread(cap, use.length);
     const days = [];
     let at = 0;
     for (let d = 0; d < n; d++) {
-      const take = Math.min(cap[d], Math.ceil((use.length - at) / (n - d)) || 0);
+      const take = spread[d] || 0;
       const mine = use.slice(at, at + take);
       at += take;
       const items = [];
@@ -7296,19 +7322,30 @@
       { key: "nature", no: "②", title: TL("바다·자연 힐링"), desc: TL("바다와 자연에서 쉬는 코스예요") },
       { key: "local", no: "③", title: TL("야경·로컬 감성"), desc: TL("시장·야경·동네 골목을 도는 코스예요") },
     ];
+    const n = daysOfTrip();
+    const slots = courseSlots(n).reduce(function (a, b) {
+      return a + b;
+    }, 0);
     DEFS.forEach(function (d) {
-      let mine = withll.filter(function (p) {
-        return p.tag === (d.key === "core" ? "C" : d.key === "nature" ? "N" : "L");
+      const tag = d.key === "core" ? "C" : d.key === "nature" ? "N" : "L";
+      const mine = withll.filter(function (p) {
+        return p.tag === tag;
       });
-      if (d.key === "core") {
-        /* 대표 코스는 C가 모자라면 가까운 N·L로 채운다 */
-        if (mine.length < 4) {
-          withll.forEach(function (p) {
-            if (mine.length < 4 && mine.indexOf(p) < 0) mine.push(p);
-          });
-        }
+      /* 코스마다 성격을 지키며 채운다 — ②는 바다·자연, ③은 시장·골목, ①은 나머지도 모두 */
+      withll.forEach(function (p) {
+        if (mine.length >= Math.min(slots, withll.length)) return;
+        if (mine.indexOf(p) >= 0) return;
+        const fit =
+          d.key === "core" ? true : d.key === "nature" ? NATURE_RE.test(p.nm) : LOCAL_RE.test(p.nm);
+        if (fit) mine.push(p);
+      });
+      /* 그래도 너무 적으면 다른 곳으로 채워 하루가 텅 비지 않게 한다 */
+      if (mine.length < 3) {
+        withll.forEach(function (p) {
+          if (mine.length >= Math.min(3, withll.length)) return;
+          if (mine.indexOf(p) < 0) mine.push(p);
+        });
       }
-      if (mine.length < 2) mine = withll.slice(0, Math.min(4, withll.length));
       if (!mine.length) return;
       const ordered = nearestOrder(start, mine.map(function (p) {
         return { nm: p.nm, tag: p.tag, ll: p.ll };
