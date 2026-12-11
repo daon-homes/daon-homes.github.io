@@ -4701,7 +4701,7 @@
   function navLinks4(q, from, mode) {
     if (!q) return "";
     return (
-      '<a class="lnk" href="' + esc(U.gdir(q, from, mode)) + '" target="_blank" rel="noopener noreferrer">구글 지도</a>' +
+      '<a class="lnk" href="' + esc(U.gdir(q, from, mode)) + '" target="_blank" rel="noopener noreferrer">구글</a>' +
       '<a class="lnk" href="' + esc(U.nmap(q)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
       '<a class="lnk" href="' + esc(U.kakao(q)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
       '<a class="lnk" href="' + esc(U.tmap(q)) + '" target="_blank" rel="noopener noreferrer">티맵</a>'

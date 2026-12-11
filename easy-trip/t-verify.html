@@ -34,6 +34,19 @@
     st.planSig = [DATA.trip.dest, DATA.trip.region || "", Number(DATA.trip.nights) || 0, Number(DATA.trip.pax) || 0, DATA.trip.style || "", DATA.trip.startDate || ""].join("|");
     ls.setItem("easyTrip.v1", JSON.stringify(st));
   } catch (e) {}
+  var f2 = document.getElementById("frame");
+  // ?poke=1 : 다른 폰이 시간표를 고친 상황을 흉내 낸다 (이 폰 저장소에만, 서버 쓰기 없음)
+  if (q.get("poke")) {
+    f2.addEventListener("load", function () {
+      setTimeout(function () {
+        try {
+          var w = f2.contentWindow;
+          w.BKROOM.ttAdd(2, { time: "09:15", title: "(다른 폰) 하마베노차야 휴게", place: "하마베" });
+          w.BKROOM.render();
+        } catch (e) {}
+      }, 1800);
+    });
+  }
   var f = document.getElementById("frame");
   f.src = "index.html?cb=" + Date.now() + "#" + (q.get("tab") || "go");
 })();
