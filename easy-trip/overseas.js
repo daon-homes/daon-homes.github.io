@@ -745,7 +745,6 @@
       /* 기본 코스보다 긴 여행이면 남는 날은 여유 일정으로 — 같은 코스가 두 번 나오지 않게 */
       var base = d - 1 < destDays.length ? destDays[d - 1] : null;
       var items = [];
-      items.push(it(8 * 60 + 30, "아침 · 숙소에서 나서기", "오늘 갈 곳을 지도에 미리 찍어 두세요", ""));
       if (base && base.items && base.items.length) {
         base.items.forEach(function (x) {
           if (!x || !x.h) return;
@@ -753,13 +752,17 @@
           items.push({ t: x.time || "", title: x.h, note: x.d || "", at: x.at || "", c: x.c || "", map: x.at || "" });
         });
       } else {
-        items.push(it(10 * 60, "오늘의 첫 장소", styleSpot(p.style), s.dest));
+        /* 기본 코스가 모자란 날 — 같은 코스를 또 쓰지 않고 여유 일정으로 */
+        items.push(it(10 * 60, styleSpot(p.style), "오늘은 한 곳만 천천히", s.dest));
         items.push(it(13 * 60, "점심", "사람이 많은 집이 맛집이에요", s.dest));
-        items.push(it(15 * 60 + 30, "두 번째 장소", "한 곳에 오래 머물러요", s.dest));
+        items.push(it(15 * 60 + 30, "동네 카페에서 쉬기", "한 곳에 오래 머물러요", s.dest));
         items.push(it(19 * 60, "저녁", styleDinner(p.style), ""));
       }
+      /* 아침 인사는 그날 가장 이른 일정보다 30분 앞에 — 시간 순서가 뒤집히지 않게 */
+      var earliest = items.length ? toMin(items[0].t) : 10 * 60;
+      items.forEach(function (x) { earliest = Math.min(earliest, toMin(x.t)); });
+      items.push(it(Math.max(6 * 60 + 30, Math.min(8 * 60 + 30, earliest - 30)), "아침 · 숙소에서 나서기", "오늘 갈 곳을 지도에 미리 찍어 두세요", ""));
       items.push(it(21 * 60, "숙소로 돌아와 쉬기", "내일 짐도 조금 정리해요", p.hotel.name || "숙소", "mint"));
-      /* 시간 순서대로 정리 — 아침 인사가 관광 줄보다 아래에 깔리지 않게 */
       items.sort(function (a, b) { return String(a.t).localeCompare(String(b.t)); });
       out.push({ no: d, ymd: ymd, items: items, note: "", indoor: indoor });
     }
