@@ -7157,7 +7157,11 @@
         const base = String(s).replace(/\s+/g, "").replace(/(해수욕장|해변|비치|공항|여객터미널|터미널|시장|거리|호텔|리조트)$/, "");
         /* '제주 동문시장'과 '동문시장'은 같은 곳 — 여행지 이름이 앞에 붙은 것도 같게 본다 */
         const dn = String(S.dest || "").replace(/\s+/g, "");
-        return dn && base.indexOf(dn) === 0 && base.length > dn.length ? base.slice(dn.length) : base;
+        const pres = [dn, dn.replace(/(도|시|군|광역시|특별시)$/, "")].filter(function (x) { return x && x.length >= 2; });
+        for (let i = 0; i < pres.length; i++) {
+          if (base.indexOf(pres[i]) === 0 && base.length > pres[i].length) return base.slice(pres[i].length);
+        }
+        return base;
       };
       for (let i = 0; i < out.length; i++) {
         if (norm(out[i].nm) === norm(n)) {
@@ -7563,7 +7567,21 @@
   function mealFoods(t) {
     return Array.isArray(t && t.food) ? t.food.filter(function (f) { return f && f.n; }) : [];
   }
-  function mealCands(t, dayNo, kind) {
+  /* 그날 마지막으로 가는 곳 (식사 후보를 가까운 순서로 고르는 기준) */
+  function dayAnchorLL(days, i) {
+    const d = (days || [])[i];
+    if (!d) return null;
+    const pts = (d.items || [])
+      .filter(function (x) {
+        return x && x.at;
+      })
+      .map(function (x) {
+        return courseLL(x.at);
+      })
+      .filter(Boolean);
+    return pts.length ? pts[pts.length - 1] : null;
+  }
+  function mealCands(t, dayNo, kind, anchor) {
     const foods = mealFoods(t);
     const out = [];
     const skip = {};
@@ -7576,7 +7594,17 @@
     const mains = foods.filter(function (f) {
       return !SNACK.test(String(f.n || "") + " " + String(f.m || ""));
     });
-    const list = mains.length >= 2 ? mains : foods;
+    let list = mains.length >= 2 ? mains : foods;
+    /* 그날 다니는 곳에서 가까운 집부터 보여 준다 */
+    if (anchor && list.length > 1) {
+      list = list.slice().sort(function (a, b) {
+        const la = courseLL(a.at || a.n);
+        const lb = courseLL(b.at || b.n);
+        if (!la) return 1;
+        if (!lb) return -1;
+        return kmBetween(anchor, la) - kmBetween(anchor, lb);
+      });
+    }
     const k = list.length ? (dayNo - 1) % list.length : 0;
     const pick = function (off) {
       if (!list.length) return null;
@@ -7602,16 +7630,23 @@
   }
   function mealPlan(t) {
     const n = daysOfTrip();
+    let days = [];
+    try {
+      days = tripDays(t) || [];
+    } catch (e) {
+      days = [];
+    }
     const out = [];
     for (let i = 0; i < n; i++) {
       /* 첫날 아침과 마지막 날 저녁은 집에서 먹으니 고르지 않는다 */
       const first = i === 0;
       const last = i === n - 1;
+      const anchor = dayAnchorLL(days, i);
       out.push({
         no: i + 1,
-        b: first ? [] : mealCands(t, i + 1, "b"),
-        l: mealCands(t, i + 1, "l"),
-        d: last ? [] : mealCands(t, i + 1, "d"),
+        b: first ? [] : mealCands(t, i + 1, "b", anchor),
+        l: mealCands(t, i + 1, "l", anchor),
+        d: last ? [] : mealCands(t, i + 1, "d", anchor),
       });
     }
     return out;
