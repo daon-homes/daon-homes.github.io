@@ -2845,7 +2845,7 @@
         .map(function (d, i) {
           return (
             '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: i + 1 })) + "</span>" +
-            '<ul class="cfs-list">' + schedItemsHTML(d.items) + "</ul></li>"
+            '<ul class="cfs-list">' + schedItemsHTML(d.items, t) + "</ul></li>"
           );
         })
         .join("");
@@ -2985,9 +2985,15 @@
             rs.items
               .slice(0, 12)
               .map(function (x) {
+                let nav = "";
+                try {
+                  if (x.place) nav = navLinks(t, x.place);
+                } catch (e) {
+                  nav = "";
+                }
                 return (
                   "<li><b>" + esc(x.day) + "일차</b><span>" + esc(x.time || "--:--") + "</span><em>" + esc(x.title) + "</em>" +
-                  (x.place ? '<small>📍 ' + esc(x.place) + "</small>" : "") + "</li>"
+                  (x.place ? '<small>📍 ' + esc(x.place) + (nav ? " " + nav : "") + "</small>" : "") + "</li>"
                 );
               })
               .join("") +
@@ -3122,15 +3128,17 @@
   }
 
   /* 모임방 시간 계획표를 여행중 탭에 그대로 보여 준다 */
+  /* 모임방 시간 계획표 — 방에 들어와 있으면 도우미에도 그대로 보여 준다.
+     (내 개인 계획을 보고 있어도, 방 일정이 있으면 '우리 방 일정'으로 함께 뜬다) */
   function roomSchedule() {
     if (!window.BKROOM || !window.BKROOM.schedule) return null;
-    const rs = window.BKROOM.schedule();
-    if (!rs || !rs.items || !rs.items.length) return null;
+    const rs = goTry("모임방 일정 읽기", function () {
+      return window.BKROOM.schedule();
+    }, null);
+    if (!rs || !Array.isArray(rs.items) || !rs.items.length) return null;
     if (planFromRoom()) return S.planFrom === "room:" + rs.code ? rs : null;
-    // 내가 만든 계획이라도 같은 여행(같은 곳)이면 방 일정을 같이 보여 준다
-    const rt = window.BKROOM.trip ? window.BKROOM.trip() : null;
-    if (rt && rt.dest === S.dest) return rs;
-    return null;
+    // 내가 만든 계획이라도 방이 열려 있으면 방 일정은 같이 보여 준다
+    return rs;
   }
 
   function renderConv(t) {
@@ -3383,14 +3391,26 @@
   /* 📅 확정된 여행 일정 — 여행을 확정하면 예약하기 화면 맨 위에
      일차별 핵심 일정(시간 + 코스)이 저절로 펼쳐져 보인다.
      맨 아래 버튼으로 🧭 여행안내 도우미 전체 화면에 이어진다. */
-  function schedItemsHTML(items) {
-    const all = items || [];
+  /* 확정된 일정의 한 줄 — 장소가 있으면 바로 길안내 칩을 붙인다
+     (도우미 화면으로 가지 않아도 여기서 바로 네비/지도를 누를 수 있게) */
+  function schedItemsHTML(items, t) {
+    const all = Array.isArray(items) ? items : [];
     const show = all.slice(0, 4);
     let s = show
-      .map(function (it) {
+      .map(function (it, i) {
+        if (!it) return "";
+        const prev = i > 0 ? show[i - 1] : null;
+        let nav = "";
+        try {
+          if (it.at) nav = navLinks(t || trip(), it.at, prev && prev.at, it.tm, "sch");
+        } catch (e) {
+          nav = "";
+        }
         return (
           '<li><b>' + esc(it.time || "--:--") + "</b><span>" + esc(it.h || "") +
-          (it.at ? "<small>📍 " + esc(it.at) + "</small>" : "") + "</span></li>"
+          (it.at ? "<small>📍 " + esc(it.at) + "</small>" : "") +
+          (nav ? '<span class="cfs-nav">' + nav + "</span>" : "") +
+          "</span></li>"
         );
       })
       .join("");
@@ -3409,7 +3429,7 @@
       .map(function (d, i) {
         return (
           '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: i + 1 })) + "</span>" +
-          '<ul class="cfs-list">' + schedItemsHTML(d.items) + "</ul></li>"
+          '<ul class="cfs-list">' + schedItemsHTML(d.items, t) + "</ul></li>"
         );
       })
       .join("") +
@@ -3436,6 +3456,7 @@
     save();
     rememberTrip(); // 📋 내 여행 기록에도 confirmed: true를 남긴다
     renderBook();
+    renderGuides(); // 확정되면 '예약은 위에서부터…' 안내는 감춘다
     renderSavedBtn();
     renderSaved();
     if (window.BKI18N) window.BKI18N.apply(document);
@@ -3473,6 +3494,7 @@
     save();
     rememberTrip();
     renderBook();
+    renderGuides();
     renderSaved();
     toast(TL("확정을 풀었어요. 예약을 다시 고를 수 있어요"));
   }
