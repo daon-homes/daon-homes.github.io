@@ -771,14 +771,14 @@
     return t.dest + " · " + p + " · " + t.pax + "명";
   }
 
-  /* 모임방 상단 여행 바로가기 (한 줄) */
+  /* 모임방 상단 여행 바로가기 (한 줄) — 방 여행은 이미 일정이 짜여 있으니
+     여행안내 도우미 하나만 둔다 (여행 계획·예약은 방에서 필요 없음) */
   function tripBarHTML(R) {
     var t = roomTrip(R);
     return (
       '<div class="rm-trip">' +
       '<p class="rm-trip-line">✈️ <span>' + esc(tripText(t)) + "</span></p>" +
-      '<div class="rm-trip-btns">' +
-      '<button class="rm-btn mint" type="button" data-act="rmTripPlan">✈️ 여행 계획 · 예약</button>' +
+      '<div class="rm-trip-btns is-one">' +
       '<button class="rm-btn sky" type="button" data-act="rmTripGuide">🧭 여행안내 도우미</button>' +
       "</div></div>"
     );
@@ -1443,10 +1443,9 @@
       (items.length
         ? '<ul class="rm-tl">' + rows + "</ul>"
         : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나 <b>기본 일정 불러오기</b>를 눌러 보세요.</p>') +
-      // 일정이 있으면 이 시간 계획표 그대로, 없으면 그냥 여행안내 도우미를 연다
-      (roomTrip(R)
-        ? '<button class="rm-btn sky rm-guide" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> ' +
-          (items.length ? "이 일정으로 여행안내 도우미 열기" : "여행안내 도우미 열기") + "</button>"
+      // 시간 계획표에는 일정이 있을 때만 둔다 (상단 🧭 버튼과 겹치지 않게)
+      (roomTrip(R) && !items.length
+        ? '<button class="rm-btn sky rm-guide" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행안내 도우미 열기</button>'
         : "") +
       (ttCount(R)
         ? '<div class="rm-ttfoot"><button class="rm-clear' + (ttClearArmed() ? " is-armed" : "") +
@@ -3162,7 +3161,7 @@
       scrollTo(map[el.dataset.val] || "#rmSecCh");
       return;
     }
-    if (act === "rmTripPlan" || act === "rmTripGuide") {
+    if (act === "rmTripGuide") {
       if (!R) return;
       var tp = roomTrip(R);
       var brid = bridge();
@@ -3173,8 +3172,8 @@
       }
       // 이 방 여행으로 맞추고 바로 그 화면을 연다
       if (brid) brid.applyRoomTrip(tp, R.code, true);
-      if (brid) brid.goTab(act === "rmTripPlan" ? "book" : "go");
-      toast(act === "rmTripPlan" ? "모임방 일정은 예약하기에 표시되지 않아요 ✈️" : "이 방 여행 안내를 열었어요 🧭");
+      if (brid) brid.goTab("go");
+      toast("이 방 여행 안내를 열었어요 🧭");
       return;
     }
     if (act === "rmDay") {

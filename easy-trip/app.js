@@ -2565,7 +2565,7 @@
 
     box.innerHTML =
       summaryHTML(t) +
-      guideBarHTML() +
+      (S.confirmed ? "" : guideBarHTML()) +
       confirmedScheduleHTML() +
       (t.region === "overseas" ? ppHTML() : "") +
       '<div class="card progress-card">' +
@@ -2574,13 +2574,15 @@
       '<p class="progress-sub">' + esc(TL("{a}단계 중 {b}단계 끝났어요", { a: total, b: done })) +
       (done === total ? esc(" · " + TL("이제 준비물만 챙기면 돼요 🎉")) : "") + "</p></div>" +
       quickConfirmHTML() +
-      '<div class="cheer' + (done === total ? " is-on" : "") + '">' + esc(TL("🎉 예약 끝! 이제 준비물 탭에서 짐만 싸면 돼요.")) + '</div>' +
-      (done === total && rec && !S.confirmed
-        ? '<div class="saved-done">' +
-          '<p>✅ ' + esc(TL("내 여행 기록에 저장됐어요")) + "</p>" +
-          '<button type="button" data-act="savedopen">' + esc(TL("저장된 여행 보기")) + "</button>" +
-          "</div>"
-        : "") +
+      (S.confirmed
+        ? ""
+        : '<div class="cheer' + (done === total ? " is-on" : "") + '">' + esc(TL("🎉 예약 끝! 이제 준비물 탭에서 짐만 싸면 돼요.")) + "</div>" +
+          (done === total && rec
+            ? '<div class="saved-done">' +
+              '<p>✅ ' + esc(TL("내 여행 기록에 저장됐어요")) + "</p>" +
+              '<button type="button" data-act="savedopen">' + esc(TL("저장된 여행 보기")) + "</button>" +
+              "</div>"
+            : "")) +
       '<div class="steps">' + steps + "</div>" +
       confirmCardHTML() +
       renderBenefits(t) +
@@ -2863,40 +2865,93 @@
       '<p class="fine" style="text-align:center">' + esc(TL("안내를 다 불러오지 못했어요. 일정은 위에 그대로 있어요.")) + "</p>"
     );
   }
+  /* 여행안내 도우미는 카드가 많아서, 한 카드에서 문제가 생겨도 화면 전체가
+     무너지지 않도록 카드마다 따로 감싼다 (goSec · goTry).
+     실패한 카드 이름과 까닭은 맨 아래 작은 회색 글씨로 한 줄만 남긴다. */
+  let goErrs = [];
+  function goTry(label, fn, fallback) {
+    try {
+      const v = fn();
+      return v === undefined || v === null ? fallback : v;
+    } catch (e) {
+      const msg = (e && e.message) || String(e);
+      goErrs.push(label + " — " + msg);
+      try {
+        console.warn("[BK TRAVEL · " + label + "]", e);
+      } catch (e2) {}
+      return fallback;
+    }
+  }
+  function goSec(label, fn) {
+    const v = goTry(label, fn, "");
+    return v === "" ? "" : String(v);
+  }
+  function goErrLine() {
+    if (!goErrs.length) return "";
+    return (
+      '<p class="go-err" style="margin:10px 0 0;text-align:center;font-size:10.5px;line-height:1.5;color:#9aa7b4;word-break:break-word">' +
+      esc(goErrs.slice(0, 3).join(" · ")) + "</p>"
+    );
+  }
+
   function renderGoHTML() {
+    goErrs = [];
     const goTop = goTopHTML();
     if (!S.generated || !S.dest) {
       return (
         goTop +
-        roomPickCardHTML() +
-        (S.dest ? destInfoHTML(S.dest) : "") +
-        emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "일정·지도·회화·환율을 모아 드려요.")
+        goSec("모임방", roomPickCardHTML) +
+        goSec("여행지 안내", function () {
+          return S.dest ? destInfoHTML(S.dest) : "";
+        }) +
+        emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "일정·지도·회화·환율을 모아 드려요.") +
+        goErrLine()
       );
     }
-    const t = trip();
-    const rs = roomSchedule();
+    // 여행 정보 자체를 못 읽는 경우에도 도우미 첫 줄은 살린다
+    const t = goTry("여행 정보", trip, null);
+    if (!t) return goTop + goSafeHTML() + goErrLine();
+
+    const rs = goTry("모임방 일정", roomSchedule, null);
     const over = t.region === "overseas";
     const lang = LANG[t.lang] || LANG.en;
-    const shown = tripDays(t);
+    const shown = goTry("일차 목록", function () {
+      return tripDays(t);
+    }, []);
 
-    let days = shown
-      .map(function (d) {
-        let inner = "";
-        d.items.forEach(function (it, i) {
-          inner += dayItemHTML(t, it, i > 0 ? d.items[i - 1] : null);
-          if (i < d.items.length - 1) inner += hopHTML(d.items[i + 1].go);
-        });
-        return (
-          '<div class="day-card"><div class="day-head"><span class="day-badge">' + esc(d.t) + "</span><h3>" +
-          esc(d.title) + '</h3></div><ul class="tl">' + inner + "</ul></div>"
-        );
-      })
-      .join("");
+    // 일차별 동선 — 항목 하나가 이상해도 그 항목만 빠지고 나머지는 그대로 나온다
+    const days = goSec("일차별 일정", function () {
+      return shown
+        .map(function (d, di) {
+          if (!d) return "";
+          const items = Array.isArray(d.items) ? d.items : [];
+          let inner = "";
+          items.forEach(function (it, i) {
+            try {
+              if (!it) return;
+              inner += dayItemHTML(t, it, i > 0 ? items[i - 1] : null);
+              if (i < items.length - 1 && items[i + 1]) inner += hopHTML(items[i + 1].go);
+            } catch (e) {
+              goErrs.push((di + 1) + "일차 " + (i + 1) + "번 일정 — " + ((e && e.message) || e));
+            }
+          });
+          return (
+            '<div class="day-card"><div class="day-head"><span class="day-badge">' + esc(d.t || di + 1 + "일차") + "</span><h3>" +
+            esc(d.title || "") + '</h3></div><ul class="tl">' + inner + "</ul></div>"
+          );
+        })
+        .join("");
+    });
 
-
-    const emg = (t.emg || [])
-      .map((e, i) => '<a href="tel:' + esc(e[1].replace(/[^0-9+]/g, "")) + '"><span>' + esc(e[0]) + "</span><b>" + esc(e[1]) + "</b></a>")
-      .join("");
+    const emg = goSec("긴급 연락", function () {
+      const list = Array.isArray(t.emg) ? t.emg : [];
+      return list
+        .map(function (e) {
+          if (!e || !e[1]) return "";
+          return '<a href="tel:' + esc(String(e[1]).replace(/[^0-9+]/g, "")) + '"><span>' + esc(String(e[0] || "")) + "</span><b>" + esc(String(e[1])) + "</b></a>";
+        })
+        .join("");
+    });
 
     const tool2 = over
       ? '<div class="tool"><h4>🗣️ 번역</h4><p>' + esc(lang.name) + '로 말해요</p><div class="row">' +
@@ -2904,7 +2959,7 @@
         '<button class="mini" type="button" data-act="phrases">자주 쓰는 말 보기</button>' +
         '</div></div>'
       : '<div class="tool"><h4>🌤️ 날씨</h4><p>나가기 전에 한 번 확인해요</p><div class="row">' +
-        '<a class="mini sky" href="https://search.naver.com/search.naver?where=nexearch&amp;query=' + enc(t.mapQuery + ' 날씨') + '" target="_blank" rel="noopener noreferrer">오늘 날씨 보기</a>' +
+        '<a class="mini sky" href="https://search.naver.com/search.naver?where=nexearch&amp;query=' + enc(String(t.mapQuery || S.dest) + " 날씨") + '" target="_blank" rel="noopener noreferrer">오늘 날씨 보기</a>' +
         '<a class="mini" href="https://www.weather.go.kr/w/index.do" target="_blank" rel="noopener noreferrer">기상청</a>' +
         '</div></div>';
 
@@ -2912,7 +2967,7 @@
       ? '<div class="card phrases-card" id="phrasesCard" style="display:none">' +
         '<div class="block-head" style="margin-bottom:6px"><div><h2 style="font-size:15px">' + esc(lang.name) + ' 한마디</h2>' +
         '<p>이 다섯 개만 알아도 다녀요</p></div></div><div class="phrases">' +
-        lang.phrases
+        (lang.phrases || [])
           .map(function (p) {
             return '<div class="phrase"><span class="ko">' + esc(p[0]) + '</span><span class="lo"><b>' + esc(p[1]) +
               '</b><small>' + esc(p[2]) + '</small></span></div>';
@@ -2921,54 +2976,80 @@
         '</div></div>'
       : '';
 
+    const roomBlock = rs && Array.isArray(rs.items) && rs.items.length
+      ? goSec("모임방 일정", function () {
+          return '<div class="card room-go">' +
+            '<div class="block-head" style="margin-bottom:8px"><span class="step-no">👥</span><div>' +
+            '<h2 style="font-size:15px">우리 방 일정</h2><p>' + esc(rs.name || "모임방") + "에서 정한 일정이에요</p></div></div>" +
+            '<ul class="room-go-list">' +
+            rs.items
+              .slice(0, 12)
+              .map(function (x) {
+                return (
+                  "<li><b>" + esc(x.day) + "일차</b><span>" + esc(x.time || "--:--") + "</span><em>" + esc(x.title) + "</em>" +
+                  (x.place ? '<small>📍 ' + esc(x.place) + "</small>" : "") + "</li>"
+                );
+              })
+              .join("") +
+            "</ul>" +
+            (rs.items.length > 12 ? '<p class="fine" style="margin:8px 0 0">나머지 ' + (rs.items.length - 12) + "개는 모임방에서 봐요</p>" : "") +
+            "</div>";
+        })
+      : "";
+
     return (
       goTop +
-      summaryHTML(t) +
-      (rs
-        ? '<div class="card room-go">' +
-          '<div class="block-head" style="margin-bottom:8px"><span class="step-no">👥</span><div>' +
-          '<h2 style="font-size:15px">우리 방 일정</h2><p>' + esc(rs.name || "모임방") + "에서 정한 일정이에요</p></div></div>" +
-          '<ul class="room-go-list">' +
-          rs.items
-            .slice(0, 12)
-            .map(function (x) {
-              return (
-                "<li><b>" + esc(x.day) + "일차</b><span>" + esc(x.time || "--:--") + "</span><em>" + esc(x.title) + "</em>" +
-                (x.place ? '<small>📍 ' + esc(x.place) + "</small>" : "") + "</li>"
-              );
-            })
-            .join("") +
-          "</ul>" +
-          (rs.items.length > 12 ? '<p class="fine" style="margin:8px 0 0">나머지 ' + (rs.items.length - 12) + "개는 모임방에서 봐요</p>" : "") +
-          "</div>"
-        : "") +
-      packMiniHTML(t) +
-      destInfoHTML(S.dest) +
-      '<div class="card" style="padding:14px 16px;background:linear-gradient(120deg,#eef9ff,#f2fdfa);border-color:#d9f0fa">' +
-      '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b> 여행은 " +
-      esc((t.budget && t.budget.total) || "") + "이면 다녀올 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>" +
-      '<div class="days">' + days + "</div>" +
+      goSec("여행 요약", function () {
+        return summaryHTML(t);
+      }) +
+      roomBlock +
+      goSec("준비물 미리보기", function () {
+        return packMiniHTML(t);
+      }) +
+      goSec("여행지 위치·명소·유튜브", function () {
+        return destInfoHTML(S.dest);
+      }) +
+      goSec("예상 경비 한 줄", function () {
+        return '<div class="card" style="padding:14px 16px;background:linear-gradient(120deg,#eef9ff,#f2fdfa);border-color:#d9f0fa">' +
+          '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b> 여행은 " +
+          esc((t.budget && t.budget.total) || "") + "이면 다녀올 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>";
+      }) +
+      (days ? '<div class="days">' + days + "</div>" : "") +
       '<p class="fine" style="text-align:center;margin:-2px 0 12px">이동 시간·거리는 차가 막히는 시간까지 넣은 어림값이에요.</p>' +
-      renderRoute(t) +
-      renderFood(t) +
-      renderTickets(t) +
-      renderTips(t) +
+      goSec("가는 길·오는 길", function () {
+        return renderRoute(t);
+      }) +
+      goSec("맛집", function () {
+        return renderFood(t);
+      }) +
+      goSec("입장권", function () {
+        return renderTickets(t);
+      }) +
+      goSec("현지 팁", function () {
+        return renderTips(t);
+      }) +
       '<div class="tools">' +
       '<div class="tool"><h4>🗺️ 길찾기</h4><p>지도 앱이 바로 열려요</p><div class="row">' +
-      '<a class="mini sky" href="' + esc(U.nmap(t.mapQuery)) + '" target="_blank" rel="noopener noreferrer">네이버 지도</a>' +
-      '<a class="mini" href="' + esc(U.gmap(t.mapQuery)) + '" target="_blank" rel="noopener noreferrer">구글 지도</a>' +
+      '<a class="mini sky" href="' + esc(U.nmap(t.mapQuery || S.dest)) + '" target="_blank" rel="noopener noreferrer">네이버 지도</a>' +
+      '<a class="mini" href="' + esc(U.gmap(t.mapQuery || S.dest)) + '" target="_blank" rel="noopener noreferrer">구글 지도</a>' +
       '</div></div>' +
       tool2 +
       '</div>' +
       phraseCard +
-      renderConv(t) +
-      '<div class="card"><div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">☎️ 긴급 연락</h2>' +
-      "<p>급할 때 이 번호를 누르면 바로 걸려요</p></div></div>" +
-      '<div class="emg">' + emg +
-      '<a href="tel:+82232100404"><span>영사콜센터 (24시간)</span><b>02-3210-0404</b></a></div></div>' +
-      '<p class="fine" style="text-align:center">일정과 비용은 어림값이에요. 문 여는 시간은 그날 확인해 주세요.</p>'
+      goSec("환율 계산기", function () {
+        return renderConv(t);
+      }) +
+      goSec("긴급 연락", function () {
+        return '<div class="card"><div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">☎️ 긴급 연락</h2>' +
+          "<p>급할 때 이 번호를 누르면 바로 걸려요</p></div></div>" +
+          '<div class="emg">' + emg +
+          '<a href="tel:+82232100404"><span>영사콜센터 (24시간)</span><b>02-3210-0404</b></a></div></div>';
+      }) +
+      '<p class="fine" style="text-align:center">일정과 비용은 어림값이에요. 문 여는 시간은 그날 확인해 주세요.</p>' +
+      goErrLine()
     );
   }
+
   /* 여행안내 도우미 그리기 — 어떤 경우에도 화면이 비지 않게 두 겹으로 막는다 */
   function renderGo() {
     const box = $("#goBody");
@@ -2977,21 +3058,30 @@
     try {
       html = renderGoHTML();
     } catch (e) {
+      goErrs.push("도우미 — " + ((e && e.message) || e));
+      try {
+        console.warn("[BK TRAVEL · 도우미 전체]", e);
+      } catch (e2) {}
       html = "";
     }
     if (!html || html.indexOf("go-top") < 0) {
       try {
-        html = goTopHTML() + goSafeHTML();
+        html = goTopHTML() + goSafeHTML() + goErrLine();
       } catch (e2) {
         html =
           goTopHTML() +
           '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("여행 중에 쓸 도우미예요")) + "</h3>" +
           "<p>" + esc(TL("일정·지도·회화·환율을 모아 드려요.")) + "</p>" +
-          '<button class="cta" type="button" data-act="tab" data-val="plan">' + esc(TL("✈️ 여행 만들러 가기")) + "</button></div>";
+          '<button class="cta" type="button" data-act="tab" data-val="plan">' + esc(TL("✈️ 여행 만들러 가기")) + "</button></div>" +
+          goErrLine();
       }
     }
     box.innerHTML = html;
-    if (window.BKI18N) window.BKI18N.apply(box);
+    try {
+      if (window.BKI18N) window.BKI18N.apply(box);
+    } catch (e3) {
+      /* 번역을 못 해도 우리말 화면은 그대로 보인다 */
+    }
   }
 
   function rateOf(code) {
@@ -3263,9 +3353,7 @@
         '<button class="cf-cta" type="button" data-act="cfpack">✅ ' + esc(TL("준비물 챙기기")) + "</button>" +
         '<button class="cf-more" type="button" data-act="guideopen">🧭 ' + esc(TL("여행안내 도우미")) + "</button>" +
         "</div>" +
-        '<button class="cf-saved" type="button" data-act="savedopen">📋 ' + esc(TL("저장된 여행 보기")) + "</button>" +
-        '<button class="cf-undo" type="button" data-act="cfundo">' + esc(TL("확정 취소")) + "</button></div>"
-      );
+        '<button class="cf-undo" type="button" data-act="cfundo">' + esc(TL("확정 취소")) + "</button></div>"      );
     }
     return (
       '<div class="card cf-card">' +
@@ -3683,6 +3771,8 @@
   /* 각 탭 위에 지금 뭘 하면 되는지 한 줄 */
   function renderGuides() {
     const g = !!(S.generated && S.dest);
+    // 이미 확정된 여행에서는 '예약은 위에서부터 순서대로' 안내를 감춘다 (확정 일정과 겹침)
+    const conf = g && !!S.confirmed && !planFromRoom();
     const txt = {
       book: planFromRoom() && g ? "개인 여행을 만들면 예약할 수 있어요" : g ? "예약은 위에서부터 순서대로 하면 돼요" : "먼저 '여행짜기'에서 여행을 골라 주세요",
       pack: g ? "체크만 하면 돼요. 다 챙기면 끝!" : "여행을 고르면 챙길 것을 알려드려요",
@@ -3692,6 +3782,12 @@
     };
     $$("[data-guide]").forEach((el) => {
       const k = el.dataset.guide;
+      const hide = k === "book" && conf;
+      if (el.hidden !== hide) el.hidden = hide;
+      if (hide) {
+        if (el.textContent !== "") el.textContent = "";
+        return;
+      }
       const v = txt[k];
       if (v && el.textContent !== v) el.textContent = v;
     });
@@ -4922,6 +5018,58 @@
       (st.spot ? '<div class="acts"><span class="cap">명소</span>' + placeNav(st.spot) + "</div>" : "") +
       (food ? '<div class="acts"><span class="cap">맛집</span>' + placeNav(foodQuery(st)) + "</div>" : "") +
       (st.credit ? '<p class="stop-credit">사진 ' + esc(st.credit) + " · 위키미디어 공용</p>" : "") +
+      "</div>"
+    );
+  }
+
+  /* 국내를 비행기로 갈 때의 '가는 길 · 오는 길' 카드 (여행안내 도우미)
+     예전에는 이 함수가 없어서 비행기를 고른 국내 여행(제주도 등)에서
+     도우미 화면이 통째로 안내 실패 화면으로 바뀌었다. */
+  function airRouteCard(t) {
+    const o = originObj();
+    const d = depAP();
+    const da = destAP(t);
+    const p = flightPlan();
+    const side = (typeof AIRSIDE !== "undefined" && AIRSIDE[d.i]) || { spot: "공항 근처", food: "공항 식당가" };
+    const ap = typeof AIRXY !== "undefined" ? AIRXY[d.i] : null;
+    let accessKm = 0;
+    try {
+      accessKm = ap && o && o.la ? Math.round(kmDist(o, { la: ap[0], ln: ap[1] }) * 1.25) : 0;
+    } catch (e) {
+      accessKm = 0;
+    }
+    const toAir = accessKm
+      ? "차로 약 <b>" + fmtDur(Math.round((accessKm / 50) * 60 + 5)) + "</b>(" + accessKm + "km)"
+      : "지도 앱에서 확인";
+    const fly = t.airTime || "1시간 안팎";
+    const daName = da ? da.nm : "도착 공항";
+    const dateTxt = p.auto ? fmtDate(p.out) + " (아직 안 정했어요)" : fmtDate(p.out) + " ~ " + fmtDate(p.back);
+    return (
+      '<div class="card route-card">' +
+      '<div class="block-head" style="margin-bottom:10px"><div><h2 style="font-size:15px">🛣️ 가는 길 · 오는 길</h2>' +
+      "<p>" + esc(o.name) + " → " + esc(S.dest) + " · ✈️ 비행기 기준이에요</p></div></div>" +
+      '<div class="route-sum"><span>✈️ ' + esc(d.i) + (da ? " → " + esc(da.i) : "") + "</span>" +
+      "<span>⏱️ 비행 약 " + esc(fly) + "</span><span>🗓️ " + esc(dateTxt) + "</span></div>" +
+      '<h4 class="route-h">🚗 집에서 ' + esc(d.nm) + "까지</h4>" +
+      '<p class="step-desc">' + esc(o.name) + "에서 " + esc(d.nm) + "까지 " + toAir +
+      "이에요. 비행기 출발 <b>1시간 30분 전</b>에는 공항에 도착하세요.</p>" +
+      '<div class="links">' +
+      [
+        L(d.nm + " 가는 길 보기", U.gdir(d.nm, o.name, "driving")),
+        L(d.nm + " 주차장 찾기", U.nmap(d.nm + " 주차장")),
+      ]
+        .map(linkHTML)
+        .join("") +
+      "</div>" +
+      '<div class="tip">💡 <b>팁</b> · 공항 가는 길에 들를 곳: ' + esc(side.spot) + ". 공항 근처 먹거리: " + esc(side.food) + ".</div>" +
+      '<h4 class="route-h">🛬 ' + esc(daName) + "에서 숙소까지</h4>" +
+      '<p class="step-desc">' + esc(daName) + "에 내리면 숙소까지는 렌터카나 공항버스로 움직여요. 예약하기의 「🔑 현지 렌터카 빌리기」에서 바로 찾을 수 있어요.</p>" +
+      '<div class="links">' +
+      [L(esc(daName) + "에서 숙소까지 길찾기", U.nmap(daName + " → " + S.dest))]
+        .map(linkHTML)
+        .join("") +
+      "</div>" +
+      '<p class="route-note">항공권은 예약하기의 비행기 카드에서 날짜·인원이 채워진 최저가 화면으로 바로 열려요.</p>' +
       "</div>"
     );
   }
