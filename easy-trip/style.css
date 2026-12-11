@@ -7629,6 +7629,15 @@ html:not([lang="ko"]) .hero-sub {
   transform: scale(0.98);
 }
 
+/* 도우미 일차별 일정 — '길안내' 이름은 한 줄 따로, 지도 네 버튼은 한 줄에 모아 */
+.day-card .tl .acts .cap {
+  flex: 1 0 100%;
+}
+
+.day-card .tl .acts .lnk {
+  padding: 0 8px;
+}
+
 /* 3단계 완성 화면의 도우미 버튼 */
 .wz-big.guide {
   border: 1.5px solid #cbeaf9;
