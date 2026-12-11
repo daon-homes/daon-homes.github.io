@@ -59,17 +59,19 @@
     var bad = [];
     days.forEach(function (d, i) {
       var items = (d.items || []).map(function (x) { return String((x && x.h) || ""); });
-      if (i === 0) {
-        items.forEach(function (h) { if (isHome(h)) bad.push("1일차 귀가줄[" + h + "]"); });
-      } else if (i < days.length - 1) {
-        items.forEach(function (h) {
-          if (isHome(h) || isLeave(h) || /체크아웃/.test(h)) bad.push((i + 1) + "일차 중간줄[" + h + "]");
-        });
-      } else {
+      var isLast = i === days.length - 1;
+      var isFirst = i === 0 && !isLast;
+      if (isLast) {
         var cut = -1;
         items.forEach(function (h, k) { if (isHome(h) || isLeave(h)) cut = k; });
         if (cut < 0) bad.push("마지막날 귀가줄 없음");
         else if (cut < items.length - 1) bad.push("마지막날 뒤에 남은 줄[" + items.slice(cut + 1).join(" / ") + "]");
+      } else if (isFirst) {
+        items.forEach(function (h) { if (isHome(h)) bad.push("1일차 귀가줄[" + h + "]"); });
+      } else {
+        items.forEach(function (h) {
+          if (isHome(h) || isLeave(h) || /체크아웃/.test(h)) bad.push((i + 1) + "일차 중간줄[" + h + "]");
+        });
       }
     });
     if (bad.length) { problems++; say("!! " + tag + " → " + bad.join(" · ")); }
