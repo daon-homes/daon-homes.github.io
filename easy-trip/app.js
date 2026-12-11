@@ -4867,16 +4867,20 @@
       const b = window.BKROOM;
       if (!b || !b.loadRoom) return;
       if (!b.loadRoom(el.dataset.code)) {
-        goTab("plan", { smooth: true });
+        // 여행지가 아직 없는 방이어도 그 방은 열린 상태 — 고른 모임방 화면으로 바로 보낸다
+        wizRoomOpen = false;
+        renderPlanRoom();
+        renderWz();
+        goTab("room", { smooth: true });
         toast(TL("이 방은 여행지를 먼저 정해 주세요 ✈️"));
         return;
       }
-      // 방의 기존 여행 계획·일정·체크만 그대로 가져오고, 바로 여행 도우미(여행중)로 연다
+      // 방의 여행 계획·일정·체크를 그대로 가져오고, 고른 모임방을 연 채로 모임방 탭을 바로 연다
       wizRoomOpen = false;
       renderPlanRoom();
       renderWz();
-      goTab("go", { smooth: true });
-      toast(TL("모임방 여행을 그대로 불러왔어요 🧭"));
+      goTab("room", { smooth: true });
+      toast(TL("모임방을 열었어요 👥"));
       return;
     }
     if (act === "pack") {

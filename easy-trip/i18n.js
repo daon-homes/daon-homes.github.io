@@ -244,6 +244,7 @@
     ["내 여행 만들기를 한 번 눌러 주세요 ✨", "Tap Make my trip once ✨", "「私の旅行を作る」を押してください ✨", "请先按一次“生成我的行程” ✨", "Hãy bấm Tạo chuyến của tôi ✨", "Pulsa Crear mi viaje ✨"],
     ["모임방에서 초대 링크를 복사해 일행에게 보내세요 💌", "Copy the invite link in the group room and send it to your group 💌", "グループで招待リンクをコピーして仲間に送ってください 💌", "在群聊房复制邀请链接发给同伴 💌", "Sao chép link mời trong phòng nhóm gửi cho nhóm 💌", "Copia el enlace de invitación en la sala y mándalo al grupo 💌"],
     ["모임방 여행을 그대로 불러왔어요 🧭", "Loaded the group trip as it is 🧭", "グループ旅行をそのまま読み込みました 🧭", "已原样载入群聊旅行 🧭", "Đã tải nguyên chuyến đi của nhóm 🧭", "Viaje del grupo cargado tal cual 🧭"],
+    ["모임방을 열었어요 👥", "Opened the group room 👥", "グループを開きました 👥", "已打开群聊房 👥", "Đã mở phòng nhóm 👥", "Sala del grupo abierta 👥"],
     ["이 방은 여행지를 먼저 정해 주세요 ✈️", "Set a destination for this room first ✈️", "この部屋は先に旅行先を決めてください ✈️", "这个房间请先定好目的地 ✈️", "Phòng này cần đặt điểm đến trước ✈️", "Primero define un destino para esta sala ✈️"],
     ["여행 준비가 다 됐어요! 아래에서 다음 할 일을 골라 보세요 ✨", "Your trip is ready! Pick your next step below ✨", "旅行の準備ができました！下から次の一歩を選んでください ✨", "旅行准备好了！在下面选下一步 ✨", "Chuyến đi đã sẵn sàng! Chọn việc tiếp theo bên dưới ✨", "¡Tu viaje está listo! Elige el siguiente paso abajo ✨"],
     ["이제 준비물만 챙기면 돼요 🎉", "Now just pack your bag 🎉", "あとは持ち物をそろえるだけ 🎉", "接下来只需收拾行李 🎉", "Giờ chỉ cần xếp đồ 🎉", "Ahora solo haz la maleta 🎉"],
