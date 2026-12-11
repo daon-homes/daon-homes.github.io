@@ -2120,7 +2120,7 @@ body[data-tab="room"] .app-head {
   bottom: 0;
   z-index: 50;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 0;
   padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px));
   background: rgba(255, 255, 255, 0.99);
@@ -6764,4 +6764,124 @@ html:not([lang="ko"]) .hero-art {
 
 html:not([lang="ko"]) .hero-sub {
   max-width: 320px;
+}
+
+/* ============================================================
+   🧭 여행안내 도우미 — 하단 메뉴에서 '여행중'을 빼고,
+   요약 카드 아래 버튼·모임방 버튼으로만 연다 (CSS v65)
+   ============================================================ */
+.guide-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  border: 1.5px solid #cbeaf9;
+  background: linear-gradient(120deg, #eef9ff 0%, #eefdf8 100%);
+  font-family: inherit;
+  text-align: left;
+  box-shadow: 0 10px 20px -18px rgba(27, 127, 199, 0.9);
+}
+
+.guide-bar .gb-ic {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: #fff;
+  border: 1px solid #d6ecf8;
+}
+
+.guide-bar .gb-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.guide-bar .gb-txt b {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #17527a;
+}
+
+.guide-bar .gb-txt small {
+  font-size: 11.5px;
+  color: #5a7f96;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.guide-bar .gb-go {
+  flex: 0 0 auto;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--sky-deep);
+}
+
+.guide-bar:active {
+  transform: scale(0.995);
+}
+
+/* 도우미 화면 맨 위 — 돌아가기 + 이름 */
+.go-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 12px;
+}
+
+.go-back {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1.5px solid #cfe6f8;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--sky-deep);
+  white-space: nowrap;
+}
+
+.go-back:active {
+  transform: scale(0.98);
+}
+
+.go-top-t {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #17527a;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3단계 완성 화면의 도우미 버튼 */
+.wz-big.guide {
+  border: 1.5px solid #cbeaf9;
+  background: linear-gradient(120deg, #eef9ff 0%, #eefdf8 100%);
+  color: #17527a;
+}
+
+/* 모임방 시간 계획표 안의 도우미 버튼 */
+.rm-guide {
+  display: flex;
+  width: 100%;
+  margin: 10px 0 4px;
 }

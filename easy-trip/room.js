@@ -779,7 +779,7 @@
       '<p class="rm-trip-line">✈️ <span>' + esc(tripText(t)) + "</span></p>" +
       '<div class="rm-trip-btns">' +
       '<button class="rm-btn mint" type="button" data-act="rmTripPlan">✈️ 여행 계획 · 예약</button>' +
-      '<button class="rm-btn sky" type="button" data-act="rmTripGuide">🧭 여행 도우미</button>' +
+      '<button class="rm-btn sky" type="button" data-act="rmTripGuide">🧭 여행안내 도우미</button>' +
       "</div></div>"
     );
   }
@@ -1443,6 +1443,10 @@
       (items.length
         ? '<ul class="rm-tl">' + rows + "</ul>"
         : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나 <b>기본 일정 불러오기</b>를 눌러 보세요.</p>') +
+      // 일정이 있으면 이 시간 계획표 그대로 여행안내 도우미를 연다
+      (roomTrip(R)
+        ? '<button class="rm-btn sky rm-guide" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 이 일정으로 여행안내 도우미 열기</button>'
+        : "") +
       (ttCount(R)
         ? '<div class="rm-ttfoot"><button class="rm-clear' + (ttClearArmed() ? " is-armed" : "") +
           '" type="button" data-act="rmTTClear">' +

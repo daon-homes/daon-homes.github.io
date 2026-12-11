@@ -1923,6 +1923,8 @@
   }
   // 1단계 맨 위에 놓는 작은 칩 (누르면 방 목록이 펼쳐진다)
   let wizRoomOpen = false;
+  // 🧭 여행안내 도우미를 열기 전에 보던 화면 (← 돌아가기로 그리로 돌아간다)
+  let goFromTab = "plan";
   function roomChipHTML() {
     const rows = roomPickRows();
     if (!rows) return "";
@@ -2080,6 +2082,19 @@
       '<button class="cancel" type="button" data-act="reset" aria-label="여행 일정 삭제">' + esc(TL("삭제")) + '</button>' +
       "</div>" +
       "</div>"
+    );
+  }
+
+  /* 🧭 여행안내 도우미 바로 열기 줄 — 여행이 정해지면 요약 카드 아래에 붙는다
+     (하단 메뉴에서 '여행중'을 빼서, 도우미는 이 버튼으로만 연다) */
+  function guideBarHTML() {
+    if (!S.generated || !S.dest) return "";
+    return (
+      '<button class="guide-bar" type="button" data-act="guideopen">' +
+      '<span class="gb-ic" aria-hidden="true">🧭</span>' +
+      '<span class="gb-txt"><b>' + esc(TL("여행안내 도우미")) + "</b><small>" +
+      esc(TL("지도·맛집·일차별 일정을 한 번에")) + "</small></span>" +
+      '<span class="gb-go" aria-hidden="true">›</span></button>'
     );
   }
 
@@ -2451,6 +2466,7 @@
 
     box.innerHTML =
       summaryHTML(t) +
+      guideBarHTML() +
       (t.region === "overseas" ? ppHTML() : "") +
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>예약 진행률</h3><span class="pct">' + pct + "%</span></div>" +
@@ -2494,6 +2510,7 @@
     });
     let html =
       summaryHTML(t) +
+      guideBarHTML() +
       (t.region === "overseas" ? ppPackCard() : "") +
       '<div class="card progress-card">' +
       '<div class="progress-top"><h3>' + (t.region === "overseas" ? "✈️ 해외 준비물" : "🇰🇷 국내 준비물") + '</h3><span class="pct">' + doneN + "/" + items.length + "</span></div>" +
@@ -2698,8 +2715,15 @@
   function renderGo() {
     const box = $("#goBody");
     if (!box) return;
+    // 하단 메뉴에 '여행중'이 없으므로, 도우미 화면 맨 위에 돌아가기 길을 둔다
+    const goTop =
+      '<div class="go-top">' +
+      '<button class="go-back" type="button" data-act="goback"><span aria-hidden="true">←</span> ' + esc(TL("돌아가기")) + "</button>" +
+      '<b class="go-top-t"><span aria-hidden="true">🧭</span> ' + esc(TL("여행안내 도우미")) + "</b>" +
+      "</div>";
     if (!S.generated || !S.dest) {
       box.innerHTML =
+        goTop +
         roomPickCardHTML() +
         (S.dest ? destInfoHTML(S.dest) : "") +
         emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "일정·지도·회화·환율을 모아 드려요.");
@@ -2764,6 +2788,7 @@
       : '';
 
     box.innerHTML =
+      goTop +
       summaryHTML(t) +
       (rs
         ? '<div class="card room-go">' +
@@ -3236,6 +3261,9 @@
     const roomPlan = !!(S.dest && S.generated && planFromRoom());
     const bookBtn = $("#wzBookBtn");
     if (bookBtn) bookBtn.hidden = roomPlan;
+    // 여행이 정해져 있을 때만 🧭 여행안내 도우미 버튼을 보여 준다
+    const guideBtn = $("#wzGuideBtn");
+    if (guideBtn) guideBtn.hidden = !(S.dest && S.generated);
     const roomNote = $("#wzRoomNote");
     if (roomNote) roomNote.hidden = !roomPlan;
     if (!sum) return;
@@ -3321,6 +3349,8 @@
   /* ------------------------------------------------------------ 탭 이동 */
   function goTab(name, opts) {
     if (["plan", "book", "pack", "room", "go", "album"].indexOf(name) < 0) return;
+    // 도우미를 열기 전에 보던 화면을 기억해 둔다 (← 돌아가기가 그리로 간다)
+    if (name === "go" && S.tab && S.tab !== "go") goFromTab = S.tab;
     S.tab = name;
     if (S.seen) S.seen[name] = true;
     save();
@@ -4640,6 +4670,14 @@
 
     if (act === "tab") {
       goTab(el.dataset.val || el.dataset.tab, { smooth: true });
+      return;
+    }
+    if (act === "guideopen") {
+      goTab("go", { smooth: true });
+      return;
+    }
+    if (act === "goback") {
+      goTab(goFromTab || "plan", { smooth: true });
       return;
     }
     if (act === "wzstep") {
