@@ -9998,7 +9998,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 }
 .ss-row {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 6px;
 }
 .ss-main {
@@ -10062,7 +10062,8 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .ss-ph {
   flex: 0 0 auto;
   width: 38px;
-  border-radius: 14px;
+  height: 38px;
+  border-radius: 13px;
   border: 1px solid #e2eefa;
   background: #f7fbfe;
   display: grid;

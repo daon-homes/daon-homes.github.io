@@ -9648,6 +9648,20 @@
      ====================================================================== */
   const SPOT_ICON = { c: "🏛️", n: "🌊", l: "🌙", f: "🍜", m: "🎡" };
   const SPOT_THEME_NM = { c: "핵심 명소", n: "자연·바다", l: "야경·로컬", f: "미식·카페", m: "가족·체험" };
+  /* 장소마다 어울리는 그림 — 바다·시장·국수·산을 한눈에 알아보게 */
+  function spotIcon(sp) {
+    const s = String(sp.nm || "") + " " + String(sp.desc || "");
+    if (/해변|비치|해수욕|바다|섬|해중/.test(s)) return "🏖️";
+    if (/야시장|시장/.test(s)) return "🛍️";
+    if (/카페|커피|디저트|베이커리|빵|아이스크림|초콜릿|마카롱|추로스/.test(s)) return "☕";
+    if (/국수|라멘|식당|맛집|먹자|훠궈|스시|초밥|피자|만두|갈비|국밥|쌀국수|분식|해산물|게|새우|과자/.test(s)) return "🍜";
+    if (/테마파크|놀이|랜드|수족관|아쿠아|동물원|체험|워터파크|루지|사파리|과학관/.test(s)) return "🎡";
+    if (/성당|사원|신사|사찰|절 |궁|유적|박물관|미술관|신궁/.test(s)) return "🏛️";
+    if (/타워|전망대|다리|케이블카|야경|유람선/.test(s)) return "🌉";
+    if (/산|오름|폭포|계곡|숲|정원|공원|호수|전망|곶|고개/.test(s)) return "🌿";
+    if (/거리|골목|상점가|광장/.test(s)) return "🏮";
+    return SPOT_ICON[sp.th] || "📍";
+  }
   let SHEET_SPOT = { dest: "", day: 0 };
 
   /* 받침에 따라 '이/가' '은/는' 을 골라 쓴다 (바나힐이 / 오행산이 · 센소지가) */
@@ -9761,7 +9775,7 @@
         html +=
           '<div class="ss-row' + (at ? " is-in" : "") + '">' +
           '<button class="ss-main" type="button" data-act="spotadd" data-n="' + esc(sp.nm) + '">' +
-          '<span class="ss-ic th-' + esc(sp.th) + '" aria-hidden="true">' + (SPOT_ICON[sp.th] || "📍") + "</span>" +
+          '<span class="ss-ic th-' + esc(sp.th) + '" aria-hidden="true">' + spotIcon(sp) + "</span>" +
           '<span class="ss-tx"><b>' + esc(sp.nm) + "</b>" +
           '<small>' + esc(SPOT_THEME_NM[sp.th] || "") + (sp.desc ? " · " + esc(sp.desc) : "") + "</small></span>" +
           '<span class="ss-plus">' + (at ? "✅ " + esc(TL("{n}일차", { n: at })) : "＋") + "</span>" +
