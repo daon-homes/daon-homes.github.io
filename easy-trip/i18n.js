@@ -301,6 +301,23 @@
     ["저장된 여행을 불러왔어요 📋", "Saved trip loaded 📋", "保存した旅行を読み込みました 📋", "已载入保存的旅行 📋", "Đã tải chuyến đã lưu 📋", "Viaje guardado cargado 📋"],
     ["저장된 여행을 지웠어요", "Saved trip deleted", "保存した旅行を削除しました", "已删除保存的旅行", "Đã xóa chuyến đã lưu", "Viaje guardado borrado"],
 
+    /* ---------- ✅ 모두 완료 · 여행 확정하기 ---------- */
+    ["모두 완료 · 여행 확정하기", "All done · Confirm trip", "すべて完了 · 旅行を確定", "全部完成 · 确定旅行", "Xong hết · Xác nhận chuyến đi", "Todo listo · Confirmar viaje"],
+    ["확정됨", "Confirmed", "確定", "已确定", "Đã xác nhận", "Confirmado"],
+    ["{d} 확정", "Confirmed {d}", "{d} 確定", "{d} 确定", "Xác nhận {d}", "Confirmado {d}"],
+    ["여행이 확정됐어요! 이제 준비물을 챙겨 보세요", "Trip confirmed! Now let's pack your things", "旅行が確定しました！持ち物をそろえましょう", "旅行已确定！现在收拾行李吧", "Chuyến đi đã xác nhận! Giờ xếp đồ thôi", "¡Viaje confirmado! Ahora prepara la maleta"],
+    ["🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요", "🎉 Trip confirmed! Now let's pack your things", "🎉 旅行が確定しました！持ち物をそろえましょう", "🎉 旅行已确定！现在收拾行李吧", "🎉 Chuyến đi đã xác nhận! Giờ xếp đồ thôi", "🎉 ¡Viaje confirmado! Ahora prepara la maleta"],
+    ["준비물 챙기기", "Pack my things", "持ち物をそろえる", "收拾行李", "Xếp đồ", "Preparar equipaje"],
+    ["예약을 다 마쳤어요. 이제 여행을 확정해 두세요", "All booked. Now confirm your trip", "予約が全部終わりました。旅行を確定しましょう", "预订都完成了，现在确定旅行吧", "Đã đặt xong hết. Giờ xác nhận chuyến đi", "Todo reservado. Ahora confirma tu viaje"],
+    ["확정하면 📋 내 여행에 ✅ 확정됨으로 남아요", "Confirmed trips show ✅ Confirmed in 📋 My trips", "確定すると📋マイ旅行に✅確定と残ります", "确定后会以✅已确定留在📋我的旅行", "Xác nhận xong sẽ hiện ✅ Đã xác nhận trong 📋 Chuyến của tôi", "Al confirmar aparecerá ✅ Confirmado en 📋 Mis viajes"],
+    ["아직 체크 안 한 예약이 {n}개 있어요", "{n} bookings are still unchecked", "まだチェックしていない予約が{n}件あります", "还有{n}个预订没打勾", "Còn {n} mục đặt chỗ chưa đánh dấu", "Aún quedan {n} reservas sin marcar"],
+    ["아직 체크 안 한 예약이 있어요", "Some bookings are still unchecked", "まだチェックしていない予約があります", "还有没打勾的预订", "Vẫn còn mục đặt chỗ chưa đánh dấu", "Aún hay reservas sin marcar"],
+    ["아직 체크 안 한 예약이 {n}개 있어요. 그래도 모두 완료로 확정할까요?", "{n} bookings are still unchecked. Confirm everything as done anyway?", "まだチェックしていない予約が{n}件あります。それでも全部完了で確定しますか？", "还有{n}个预订没打勾。也要全部完成并确定吗？", "Còn {n} mục chưa đánh dấu. Vẫn xác nhận tất cả là xong chứ?", "Aún quedan {n} reservas sin marcar. ¿Confirmar todo como hecho igualmente?"],
+    ["그래도 모두 완료로 확정할까요? 확정하면 남은 예약도 함께 완료로 체크돼요.", "Confirm everything as done anyway? The rest will be checked too.", "それでも全部完了で確定しますか？残りも一緒にチェックされます。", "也要全部完成并确定吗？剩下的会一起打勾。", "Vẫn xác nhận tất cả là xong chứ? Các mục còn lại cũng được đánh dấu.", "¿Confirmar todo como hecho? El resto también se marcará."],
+    ["확정하면 남은 예약도 함께 완료로 체크돼요.", "The rest will be checked as done too.", "残りの予約も一緒に完了にチェックされます。", "剩下的预订会一起打勾。", "Các mục còn lại cũng được đánh dấu xong.", "El resto también se marcará como hecho."],
+    ["모두 완료로 확정", "Confirm all as done", "全部完了で確定", "全部完成并确定", "Xác nhận tất cả đã xong", "Confirmar todo como hecho"],
+    ["예약 체크를 풀어서 확정도 풀렸어요", "Booking unchecked, so the confirmation was cleared too", "予約のチェックを外したので確定も解除されました", "取消勾选后，确定也被解除了", "Đã bỏ đánh dấu nên xác nhận cũng bị hủy", "Desmarcaste una reserva y se quitó la confirmación"],
+
     /* ---------- 숫자가 들어가는 문장 ({n} 자리에 숫자가 들어간다) ---------- */
     ["지금 {n}명 기준으로 찾아드려요", "Looking for {n} people now", "{n}名で探しています", "正在按{n}人查找", "Đang tìm cho {n} người", "Buscando para {n} personas"],
     ["{n}명", "{n} people", "{n}名", "{n}人", "{n} người", "{n} pers."],

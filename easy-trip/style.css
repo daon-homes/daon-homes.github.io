@@ -6885,3 +6885,210 @@ html:not([lang="ko"]) .hero-sub {
   width: 100%;
   margin: 10px 0 4px;
 }
+
+/* ==========================================================================
+   ✅ 모두 완료 · 여행 확정하기 (CSS v66)
+   - 예약 카드들 아래에 놓는 마지막 한 걸음 버튼과 확정 뱃지
+   ========================================================================== */
+
+.sum-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sum-title h3 {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.summary.is-confirmed {
+  background: linear-gradient(135deg, #ffffff 0%, #f1fffa 100%);
+  border-color: #cdeee3;
+}
+
+.cf-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #b8e9d8;
+  background: #e8fbf3;
+  color: #0d7a62;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.cf-badge.sm {
+  padding: 2px 7px;
+  font-size: 10.5px;
+}
+
+.cf-card {
+  padding: 16px;
+}
+
+.cf-lead {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.cf-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  background: linear-gradient(120deg, #21b394 0%, #2fc1a8 55%, #47cf9d 100%);
+  box-shadow: 0 16px 30px -18px rgba(18, 140, 116, 0.95);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.16s, box-shadow 0.2s;
+}
+
+.cf-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+  transform: skewX(-18deg);
+  animation: shine 3.6s ease-in-out infinite;
+}
+
+.cf-cta:active {
+  transform: scale(0.985);
+  box-shadow: 0 8px 18px -14px rgba(18, 140, 116, 0.9);
+}
+
+.cf-note {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted-2);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.cf-card.is-done {
+  background: linear-gradient(140deg, #f2fffb 0%, #eefaf6 100%);
+  border-color: #c3eddf;
+  animation: rise 0.3s ease both;
+}
+
+.cf-done-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.cf-when {
+  font-size: 11px;
+  font-weight: 700;
+  color: #47837a;
+}
+
+.cf-done-txt {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f6f5c;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.cf-acts {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 7px;
+}
+
+.cf-more {
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid #c9e9dd;
+  background: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: #17527a;
+  cursor: pointer;
+}
+
+.cf-more:active {
+  transform: scale(0.98);
+}
+
+.cf-saved {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #47837a;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.saved-item.is-confirmed {
+  border-color: #cdeee3;
+  background: linear-gradient(150deg, #ffffff 0%, #f6fffb 100%);
+}
+
+.saved-top {
+  align-items: center;
+}
+
+.saved-top b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 확정 확인 창의 초록 버튼 */
+.cx-btn.ok {
+  background: linear-gradient(135deg, #2fc1a8, #1fa88f);
+  color: #fff;
+  box-shadow: 0 14px 26px -16px rgba(24, 155, 132, 0.9);
+}
+
+@media (max-width: 360px) {
+  .cf-cta {
+    font-size: 15px;
+  }
+  .cf-acts {
+    grid-template-columns: 1fr;
+  }
+}

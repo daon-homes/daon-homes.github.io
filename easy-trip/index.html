@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=65" />
+<link rel="stylesheet" href="style.css?v=66" />
 </head>
 <body>
 
@@ -281,6 +281,20 @@
   </div>
 </div>
 
+<!-- 여행 확정 확인 창 (아직 체크 안 한 예약이 있을 때) -->
+<div class="cx-modal" id="cfModal" hidden>
+  <div class="cx-bg" data-act="cfClose"></div>
+  <div class="cx-card" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <div class="cx-ico" aria-hidden="true">✅</div>
+    <h2 id="cfTitle">아직 체크 안 한 예약이 있어요</h2>
+    <p id="cfBody">그래도 모두 완료로 확정할까요? 확정하면 남은 예약도 함께 완료로 체크돼요.</p>
+    <div class="cx-btns">
+      <button class="cx-btn ghost" type="button" data-act="cfClose">그만두기</button>
+      <button class="cx-btn ok" type="button" id="cfOk" data-act="cfDo">모두 완료로 확정</button>
+    </div>
+  </div>
+</div>
+
 <!-- 내 여행 기록 (개인 여행 예약방) -->
 <div class="rm-modal" id="savedModal" hidden>
   <div class="rm-modal-bg" data-act="savedclose"></div>
@@ -344,8 +358,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=13"></script>
-<script src="app.js?v=54"></script>
+<script src="i18n.js?v=14"></script>
+<script src="app.js?v=55"></script>
 <script src="room.js?v=63"></script>
 </body>
 </html>

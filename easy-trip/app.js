@@ -1161,6 +1161,11 @@
     // 지금 계획이 📋 내 여행의 어느 기록인지 (취소할 때 그 기록도 함께 지운다)
     savedId: "",
     editId: "",
+    // ✅ 모두 완료 · 여행 확정하기를 눌러 확정한 여행인지 (확정한 때도 적어 둔다)
+    confirmed: false,
+    confirmedAt: 0,
+    // 확정할 때의 여행 내용 — 날짜·인원·스타일이 바뀌면 확정을 다시 받는다
+    confirmSig: "",
     bookings: {},
     packs: {},
     packAt: {},
@@ -1425,6 +1430,41 @@
   function paxCount() {
     const n = Number(S.pax) || PAX[S.people] || 2;
     return Math.max(PAX_MIN, Math.min(PAX_MAX, Math.round(n)));
+  }
+  // 지금 여행의 내용 지문 — 확정한 뒤 날짜·인원·스타일이 바뀌면 확정을 다시 받는다
+  function tripSigNow() {
+    return [
+      S.dest,
+      S.date,
+      S.nights,
+      paxCount(),
+      S.style,
+      S.mode,
+      S.airport || "",
+      (S.origin && S.origin.name) || "",
+    ].join("|");
+  }
+  function refreshConfirmed() {
+    if (!S.confirmed) return false;
+    if (S.confirmSig && S.confirmSig === tripSigNow()) return false;
+    S.confirmed = false;
+    S.confirmedAt = 0;
+    S.confirmSig = "";
+    save();
+    // 📋 내 여행 기록에 붙어 있던 확정 표시도 함께 뗀다
+    if (S.savedId) {
+      const list = savedList();
+      let hit = false;
+      list.forEach(function (x) {
+        if (x && x.id === S.savedId && x.confirmed) {
+          x.confirmed = false;
+          x.confirmedAt = 0;
+          hit = true;
+        }
+      });
+      if (hit) savedWrite(list);
+    }
+    return true;
   }
   function destAP(t) {
     return t && t.air ? t.air : null;
@@ -2074,9 +2114,11 @@
     meta.push(periodLabel(S.nights), TL("{n}명", { n: paxCount() }), TL(S.style));
     if (planFromRoom()) meta.push(TL("👥 모임방 여행"));
     return (
-      '<div class="summary">' +
+      '<div class="summary' + (S.confirmed ? " is-confirmed" : "") + '">' +
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
-      '<div class="txt"><h3>' + esc(myTripName()) + "</h3><p>" + esc(meta.join(" · ")) + "</p></div>" +
+      '<div class="txt"><div class="sum-title"><h3>' + esc(myTripName()) + "</h3>" +
+      (S.confirmed ? confirmBadgeHTML(false) : "") +
+      "</div><p>" + esc(meta.join(" · ")) + "</p></div>" +
       '<div class="sum-btns">' +
       '<button class="edit" type="button" data-act="editplan">' + esc(TL("일정 수정")) + '</button>' +
       '<button class="cancel" type="button" data-act="reset" aria-label="여행 일정 삭제">' + esc(TL("삭제")) + '</button>' +
@@ -2422,6 +2464,7 @@
   function renderBook() {
     const box = $("#bookBody");
     if (!box) return;
+    refreshConfirmed();
     if (!S.generated || !S.dest) {
       box.innerHTML =
         roomPickCardHTML() +
@@ -2474,13 +2517,14 @@
       '<p class="progress-sub">' + esc(TL("{a}단계 중 {b}단계 끝났어요", { a: total, b: done })) +
       (done === total ? esc(" · " + TL("이제 준비물만 챙기면 돼요 🎉")) : "") + "</p></div>" +
       '<div class="cheer' + (done === total ? " is-on" : "") + '">' + esc(TL("🎉 예약 끝! 이제 준비물 탭에서 짐만 싸면 돼요.")) + '</div>' +
-      (done === total && rec
+      (done === total && rec && !S.confirmed
         ? '<div class="saved-done">' +
           '<p>✅ ' + esc(TL("내 여행 기록에 저장됐어요")) + "</p>" +
           '<button type="button" data-act="savedopen">' + esc(TL("저장된 여행 보기")) + "</button>" +
           "</div>"
         : "") +
       '<div class="steps">' + steps + "</div>" +
+      confirmCardHTML() +
       renderBenefits(t) +
       '<div class="card budget"><h3>총 예상 경비</h3><div class="amt">' + esc(t.budget.total) +
       '</div><ul>' + costItems + '</ul><p style="margin-top:10px;font-size:11.5px;color:#cfe2f0;line-height:1.5">' +
@@ -2491,6 +2535,7 @@
   function renderPack() {
     const box = $("#packBody");
     if (!box) return;
+    refreshConfirmed();
     if (!S.generated || !S.dest) {
       box.innerHTML =
         roomPickCardHTML() +
@@ -2998,6 +3043,8 @@
       mode: S.mode || "",
       bookings: pickPrefixed(S.bookings, S.dest),
       packs: pickPrefixed(S.packs, S.dest),
+      confirmed: !!S.confirmed,
+      confirmedAt: Number(S.confirmedAt) || 0,
       savedAt: Date.now(),
     };
     const list = savedList();
@@ -3017,7 +3064,8 @@
         old.pax === rec.pax &&
         old.style === rec.style &&
         JSON.stringify(old.bookings || {}) === JSON.stringify(rec.bookings) &&
-        JSON.stringify(old.packs || {}) === JSON.stringify(rec.packs);
+        JSON.stringify(old.packs || {}) === JSON.stringify(rec.packs) &&
+        !!old.confirmed === !!rec.confirmed;
       if (same) {
         if (S.savedId !== k) {
           S.savedId = k;
@@ -3070,6 +3118,99 @@
     if (!bookingAllDone() || planFromRoom()) return null;
     return rememberTrip();
   }
+
+  /* ------------------------------------------ ✅ 모두 완료 · 여행 확정하기
+     마지막 예약 카드까지 끝냈을 때 예약하기 맨 아래에서 한 번에 여행을 확정한다.
+     틀린 부분이 있으면 확인을 한 번 묻고, 남은 예약도 함께 완료로 체크한다. */
+  function confirmBadgeHTML(small) {
+    return '<span class="cf-badge' + (small ? " sm" : "") + '">✅ ' + esc(TL("확정됨")) + "</span>";
+  }
+  // 아직 체크하지 않은 예약 카드 (보이는 카드만 센다)
+  function uncheckedSteps() {
+    if (!S.generated || !S.dest) return [];
+    return visibleSteps(trip()).filter(function (it) {
+      return !S.bookings[S.dest + "::" + it.i];
+    });
+  }
+  function confirmCardHTML() {
+    if (!S.generated || !S.dest || planFromRoom()) return "";
+    const left = uncheckedSteps().length;
+    if (S.confirmed) {
+      const when = S.confirmedAt ? fmtDate(new Date(S.confirmedAt), true) : "";
+      return (
+        '<div class="card cf-card is-done">' +
+        '<div class="cf-done-top">' + confirmBadgeHTML(false) +
+        (when ? '<span class="cf-when">' + esc(TL("{d} 확정", { d: when })) + "</span>" : "") +
+        "</div>" +
+        '<p class="cf-done-txt">🎉 ' + esc(TL("여행이 확정됐어요! 이제 준비물을 챙겨 보세요")) + "</p>" +
+        '<div class="cf-acts">' +
+        '<button class="cf-cta" type="button" data-act="cfpack">✅ ' + esc(TL("준비물 챙기기")) + "</button>" +
+        '<button class="cf-more" type="button" data-act="guideopen">🧭 ' + esc(TL("여행안내 도우미")) + "</button>" +
+        "</div>" +
+        '<button class="cf-saved" type="button" data-act="savedopen">📋 ' + esc(TL("저장된 여행 보기")) + "</button></div>"
+      );
+    }
+    return (
+      '<div class="card cf-card">' +
+      '<p class="cf-lead">' +
+      esc(left ? TL("아직 체크 안 한 예약이 {n}개 있어요", { n: left }) : TL("예약을 다 마쳤어요. 이제 여행을 확정해 두세요")) +
+      "</p>" +
+      '<button class="cf-cta" type="button" data-act="tripconfirm">✅ ' + esc(TL("모두 완료 · 여행 확정하기")) + "</button>" +
+      '<p class="cf-note">' + esc(TL("확정하면 📋 내 여행에 ✅ 확정됨으로 남아요")) + "</p>" +
+      "</div>"
+    );
+  }
+  function openConfirmAsk() {
+    const el = $("#cfModal");
+    if (!el) return;
+    const n = uncheckedSteps().length;
+    const body = $("#cfBody");
+    if (body) {
+      body.innerHTML = esc(
+        TL("아직 체크 안 한 예약이 {n}개 있어요. 그래도 모두 완료로 확정할까요?", { n: n }) +
+          " " +
+          TL("확정하면 남은 예약도 함께 완료로 체크돼요.")
+      );
+    }
+    el.hidden = false;
+    document.body.style.overflow = "hidden";
+    const ok = $("#cfOk");
+    if (ok && ok.focus) setTimeout(function () { ok.focus(); }, 30);
+  }
+  function closeConfirmAsk() {
+    const el = $("#cfModal");
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+  }
+  // all = 확인 창에서 '모두 완료로 확정'을 눌렀을 때 (남은 카드도 한꺼번에 체크)
+  function doConfirmTrip(all) {
+    if (!S.generated || !S.dest || planFromRoom()) return;
+    const left = uncheckedSteps();
+    if (left.length && !all) {
+      openConfirmAsk();
+      return;
+    }
+    left.forEach(function (it) {
+      S.bookings[S.dest + "::" + it.i] = true;
+    });
+    S.confirmed = true;
+    S.confirmedAt = Date.now();
+    S.confirmSig = tripSigNow();
+    save();
+    rememberTrip(); // 📋 내 여행 기록에도 confirmed: true를 남긴다
+    closeConfirmAsk();
+    renderBook();
+    renderSavedBtn();
+    renderSaved();
+    if (window.BKI18N) window.BKI18N.apply(document);
+    toast(TL("🎉 여행이 확정됐어요! 이제 준비물을 챙겨 보세요"));
+    const card = $("#bookBody .cf-card.is-done");
+    if (card && card.scrollIntoView) {
+      try {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (e) {}
+    }
+  }
   function savedChipHTML() {
     const n = savedList().length;
     if (!n) return "";
@@ -3103,8 +3244,9 @@
           if (named) meta.push(TL(r.dest), periodLabel(r.nights));
           meta.push(TL("{n}명", { n: r.pax || 0 }));
           return (
-            '<li class="saved-item">' +
+            '<li class="saved-item' + (r.confirmed ? " is-confirmed" : "") + '">' +
             '<div class="saved-top"><b>' + destEmoji(r.dest, r.region) + " " + esc(nm) + "</b>" +
+            (r.confirmed ? confirmBadgeHTML(true) : "") +
             "<span>" + esc(TL("저장 {d}", { d: fmtDate(new Date(r.savedAt || Date.now()), true) })) + "</span></div>" +
             '<p class="saved-meta">' + esc(meta.join(" · ") + (when ? " · " + when : "")) + "</p>" +
             '<div class="saved-btns">' +
@@ -3157,6 +3299,9 @@
     S.planSig = "";
     S.tripName = String(r.name || "");
     S.savedId = r.id || "";
+    S.confirmed = !!r.confirmed;
+    S.confirmedAt = Number(r.confirmedAt) || 0;
+    S.confirmSig = r.confirmed ? tripSigNow() : "";
     S.wz = 3;
     save();
     closeSaved();
@@ -4795,6 +4940,9 @@
       if (!S.dest) {
         S.tripName = "";
         S.savedId = "";
+        S.confirmed = false;
+        S.confirmedAt = 0;
+        S.confirmSig = "";
       }
       save();
       renderDests();
@@ -4808,6 +4956,9 @@
       if (S.dest && S.dest !== el.dataset.val) {
         S.tripName = "";
         S.savedId = "";
+        S.confirmed = false;
+        S.confirmedAt = 0;
+        S.confirmSig = "";
       }
       S.dest = el.dataset.val;
       convCur = "";
@@ -4896,9 +5047,37 @@
       const i = el.dataset.i;
       const k = S.dest + "::" + i;
       S.bookings[k] = !S.bookings[k];
+      // 확정해 둔 여행에서 예약 체크를 다시 풀면 확정도 함께 풀린다
+      if (!S.bookings[k] && S.confirmed) {
+        S.confirmed = false;
+        S.confirmedAt = 0;
+        S.confirmSig = "";
+        save();
+        rememberTrip();
+        renderBook();
+        renderSaved();
+        toast(TL("예약 체크를 풀어서 확정도 풀렸어요"));
+        return;
+      }
       save();
       renderBook();
       if (S.bookings[k]) toast(TL("좋아요! {n}단계 완료 ✓", { n: Number(i) + 1 }));
+      return;
+    }
+    if (act === "tripconfirm") {
+      doConfirmTrip(false);
+      return;
+    }
+    if (act === "cfClose") {
+      closeConfirmAsk();
+      return;
+    }
+    if (act === "cfDo") {
+      doConfirmTrip(true);
+      return;
+    }
+    if (act === "cfpack") {
+      goTab("pack", { smooth: true });
       return;
     }
     if (act === "roomload") {
@@ -5058,6 +5237,11 @@
       const rm = $("#resetModal");
       if (rm && !rm.hidden) {
         closeReset();
+        return;
+      }
+      const cf = $("#cfModal");
+      if (cf && !cf.hidden) {
+        closeConfirmAsk();
         return;
       }
       const sv = $("#savedModal");
