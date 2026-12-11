@@ -51,7 +51,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.55;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -151,7 +151,7 @@ img, svg {
   background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 100%);
   display: grid;
   place-items: center;
-  font-size: 17px;
+  font-size: 18px;
   box-shadow: 0 8px 16px -10px rgba(27, 127, 199, 0.9);
 }
 
@@ -163,7 +163,7 @@ img.brand-mark {
 
 .brand-name {
   display: block;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -173,7 +173,7 @@ img.brand-mark {
 .brand-sub {
   display: block;
   line-height: 1.2;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
   color: var(--sky-deep);
@@ -191,7 +191,7 @@ img.brand-mark {
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 6px 16px -12px rgba(19, 71, 116, 0.6);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-2);
   backdrop-filter: blur(8px);
@@ -218,7 +218,7 @@ img.brand-mark {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--sky-deep);
   background: rgba(255, 255, 255, 0.7);
@@ -228,7 +228,7 @@ img.brand-mark {
 }
 
 .hero h1 {
-  font-size: clamp(25px, 7.6vw, 32px);
+  font-size: clamp(26px, 7.9vw, 33px);
   line-height: 1.24;
   font-weight: 800;
   letter-spacing: -0.045em;
@@ -242,7 +242,7 @@ img.brand-mark {
 
 .hero-sub {
   margin-top: 8px;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--ink-2);
   max-width: 260px;
 }
@@ -261,7 +261,7 @@ img.brand-mark {
 }
 
 .hero-art .plane {
-  font-size: 34px;
+  font-size: 35px;
   transform: rotate(-12deg);
   filter: drop-shadow(0 8px 10px rgba(27, 127, 199, 0.28));
 }
@@ -338,7 +338,7 @@ body[data-tab="room"] .app-head {
   border-radius: 9px;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   color: #fff;
   background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 100%);
@@ -346,14 +346,14 @@ body[data-tab="room"] .app-head {
 }
 
 .block-head h2 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.3;
 }
 
 .block-head p {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -373,7 +373,7 @@ body[data-tab="room"] .app-head {
 .seg-btn {
   min-height: 44px;
   border-radius: 11px;
-  font-size: 15.5px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--ink-2);
@@ -435,14 +435,14 @@ body[data-tab="room"] .app-head {
 
 .dest-card .emo {
   position: relative;
-  font-size: 24px;
+  font-size: 25px;
   line-height: 1;
   margin-bottom: 6px;
 }
 
 .dest-card .nm {
   position: relative;
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 800;
   letter-spacing: -0.03em;
   max-width: 100%;
@@ -453,7 +453,7 @@ body[data-tab="room"] .app-head {
 
 .dest-card .tg {
   position: relative;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.35;
   max-width: 100%;
@@ -484,7 +484,7 @@ body[data-tab="room"] .app-head {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #fff;
   background: var(--sky);
@@ -492,7 +492,7 @@ body[data-tab="room"] .app-head {
 
 .dest-card.is-mine .nm::after {
   content: " ✨";
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* ---------- custom destination ---------- */
@@ -512,12 +512,12 @@ body[data-tab="room"] .app-head {
   border-radius: 13px;
   border: 1.5px solid var(--line);
   background: #fbfdff;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .custom-row input::placeholder {
   color: #66788d;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .custom-row input:focus {
@@ -533,7 +533,7 @@ body[data-tab="room"] .app-head {
   border-radius: 13px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -556,7 +556,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   border: 1.5px solid var(--line);
   background: #fff;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink-2);
   display: inline-flex;
@@ -576,7 +576,7 @@ body[data-tab="room"] .app-head {
 }
 
 .chip small {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -598,7 +598,7 @@ body[data-tab="room"] .app-head {
 }
 
 .pax-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--muted);
 }
@@ -620,7 +620,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 800;
   line-height: 1;
   display: grid;
@@ -639,20 +639,20 @@ body[data-tab="room"] .app-head {
 .pax-num {
   min-width: 62px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--ink-2);
   white-space: nowrap;
 }
 
 .pax-num b {
-  font-size: 19px;
+  font-size: 20px;
   color: var(--ink);
 }
 
 .pax-hint {
   margin: 8px 0 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -663,7 +663,7 @@ body[data-tab="room"] .app-head {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -675,7 +675,7 @@ body[data-tab="room"] .app-head {
 }
 
 .sub-label .opt {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #66788d;
   letter-spacing: 0;
@@ -702,7 +702,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   background: #fff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--ink);
 }
@@ -719,7 +719,7 @@ body[data-tab="room"] .app-head {
 
 .name-hint {
   margin: 7px 0 4px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -745,7 +745,7 @@ body[data-tab="room"] .app-head {
 
 .date-row label {
   flex: 0 0 auto;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-2);
 }
@@ -758,7 +758,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -769,7 +769,7 @@ body[data-tab="room"] .app-head {
 
 .date-hint {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.45;
   color: #7b8da3;
   word-break: keep-all;
@@ -777,7 +777,7 @@ body[data-tab="room"] .app-head {
 
 .date-out {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--sky-deep);
   min-height: 18px;
@@ -801,7 +801,7 @@ body[data-tab="room"] .app-head {
   padding: 8px 10px;
   background: none;
   border: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted);
   text-decoration: underline;
@@ -850,13 +850,13 @@ body[data-tab="room"] .app-head {
 }
 
 .cx-ico {
-  font-size: 30px;
+  font-size: 31px;
   line-height: 1;
   margin-bottom: 8px;
 }
 
 .cx-card h2 {
-  font-size: 16.5px;
+  font-size: 17.5px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--ink);
@@ -864,7 +864,7 @@ body[data-tab="room"] .app-head {
 
 .cx-card p {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
   word-break: keep-all;
@@ -884,7 +884,7 @@ body[data-tab="room"] .app-head {
 .cx-btn {
   min-height: 46px;
   border-radius: 13px;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   border: 1px solid transparent;
 }
@@ -907,7 +907,7 @@ body[data-tab="room"] .app-head {
   min-height: 58px;
   border-radius: 18px;
   color: #fff;
-  font-size: 16.5px;
+  font-size: 17.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   background: linear-gradient(120deg, #1f8fe0 0%, #2fb9c4 55%, #37c9a4 100%);
@@ -945,7 +945,7 @@ body[data-tab="room"] .app-head {
 .cta-note {
   margin-top: 9px;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -972,7 +972,7 @@ body[data-tab="room"] .app-head {
   border-radius: 14px;
   display: grid;
   place-items: center;
-  font-size: 23px;
+  font-size: 24px;
   background: var(--sky-soft);
 }
 
@@ -982,7 +982,7 @@ body[data-tab="room"] .app-head {
 }
 
 .summary .txt h3 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.03em;
   overflow: hidden;
@@ -991,7 +991,7 @@ body[data-tab="room"] .app-head {
 }
 
 .summary .txt p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 1px;
   line-height: 1.4;
@@ -1009,7 +1009,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   background: #eef7ff;
   border: 1px solid #cfe6f8;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--sky-deep);
   white-space: nowrap;
@@ -1028,7 +1028,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   background: #fff;
   border: 1px solid #f2d6d3;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: #a8402f;
   white-space: nowrap;
@@ -1057,12 +1057,12 @@ body[data-tab="room"] .app-head {
 }
 
 .progress-top h3 {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .progress-top .pct {
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.04em;
   color: var(--sky-deep);
@@ -1086,7 +1086,7 @@ body[data-tab="room"] .app-head {
 
 .progress-sub {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -1141,7 +1141,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   display: grid;
   place-items: center;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: #fff;
   background: linear-gradient(135deg, #2e9be8 0%, #37b6e0 100%);
@@ -1155,7 +1155,7 @@ body[data-tab="room"] .app-head {
 
 .step-title small {
   display: block;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--sky);
@@ -1164,14 +1164,14 @@ body[data-tab="room"] .app-head {
 }
 
 .step-title h3 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.35;
 }
 
 .step-desc {
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--ink-2);
   line-height: 1.62;
   word-break: keep-all;
@@ -1183,7 +1183,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   background: #fffbef;
   border: 1px solid #fdefc9;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.55;
   color: #7a5b12;
 }
@@ -1204,13 +1204,13 @@ body[data-tab="room"] .app-head {
 }
 
 .cost-row span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   font-weight: 700;
 }
 
 .cost-row b {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--ink);
   text-align: right;
@@ -1243,14 +1243,14 @@ body[data-tab="room"] .app-head {
   border-radius: 9px;
   background: #f1f8ff;
   color: #2b6f9e;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   word-break: keep-all;
 }
 
 .cond-note {
   margin: 7px 0 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -1267,7 +1267,7 @@ body[data-tab="room"] .app-head {
   border-radius: 7px;
   background: rgba(47, 193, 168, 0.16);
   color: #12816d;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -1286,7 +1286,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   border: 1.5px solid var(--line);
   background: #fff;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.35;
   font-weight: 800;
   color: var(--ink-2);
@@ -1310,7 +1310,7 @@ body[data-tab="room"] .app-head {
 }
 
 .btn-link .out {
-  font-size: 11px;
+  font-size: 13px;
   opacity: 1;
 }
 
@@ -1321,7 +1321,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   border: 1.5px dashed #cfe2f1;
   background: #f9fcff;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--ink-2);
   display: flex;
@@ -1338,7 +1338,7 @@ body[data-tab="room"] .app-head {
   border: 1.8px solid #c3d8ea;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: transparent;
   background: #fff;
   transition: background 0.18s, border-color 0.18s, color 0.18s;
@@ -1364,7 +1364,7 @@ body[data-tab="room"] .app-head {
   border-radius: var(--r-md);
   background: linear-gradient(120deg, #e8fbf6 0%, #eaf6ff 100%);
   border: 1px solid #cfeee6;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #12816d;
   line-height: 1.55;
@@ -1385,7 +1385,7 @@ body[data-tab="room"] .app-head {
 }
 
 .budget h3 {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #bcd7ea;
   letter-spacing: 0.04em;
@@ -1393,13 +1393,13 @@ body[data-tab="room"] .app-head {
 }
 
 .budget .amt {
-  font-size: 25px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.04em;
 }
 
 .budget .amt small {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   color: #d6e6f2;
   margin-left: 4px;
@@ -1416,7 +1416,7 @@ body[data-tab="room"] .app-head {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: #dfeaf4;
   min-width: 0;
 }
@@ -1434,7 +1434,7 @@ body[data-tab="room"] .app-head {
 }
 
 .fine {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.6;
   padding: 0 4px 4px;
@@ -1447,7 +1447,7 @@ body[data-tab="room"] .app-head {
 }
 
 .pack-group > h3 {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--muted);
   letter-spacing: 0.04em;
@@ -1483,7 +1483,7 @@ body[data-tab="room"] .app-head {
   border: 1.8px solid #b3c9db;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: 14.5px;
   color: transparent;
   background: #fff;
   transition: background 0.16s, border-color 0.16s, color 0.16s;
@@ -1492,7 +1492,7 @@ body[data-tab="room"] .app-head {
 .pack-item .lbl {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.4;
@@ -1500,7 +1500,7 @@ body[data-tab="room"] .app-head {
 
 .pack-item .lbl small {
   display: block;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--muted);
   margin-top: 1px;
@@ -1525,7 +1525,7 @@ body[data-tab="room"] .app-head {
 
 .pack-item .del {
   flex: 0 0 auto;
-  font-size: 15px;
+  font-size: 16.5px;
   color: #64748b;
   padding: 6px;
 }
@@ -1537,7 +1537,7 @@ body[data-tab="room"] .app-head {
 .pack-empty {
   padding: 20px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
@@ -1558,7 +1558,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px solid var(--line);
   background: #fff;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -1574,7 +1574,7 @@ body[data-tab="room"] .app-head {
   margin: 4px 0 12px;
   padding: 16px 6px;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
   word-break: keep-all;
@@ -1596,7 +1596,7 @@ body[data-tab="room"] .app-head {
   border-radius: 13px;
   border: 1.5px dashed #b9d8ea;
   background: #f4fbff;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--sky-deep);
   letter-spacing: -0.02em;
@@ -1610,7 +1610,7 @@ body[data-tab="room"] .app-head {
 
 .pack-rest-toggle .arw {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
@@ -1623,7 +1623,7 @@ body[data-tab="room"] .app-head {
 
 .pack-rest-hint {
   padding: 0 2px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
   word-break: keep-all;
@@ -1634,7 +1634,7 @@ body[data-tab="room"] .app-head {
 .wx-hint {
   margin: 0 2px 14px;
   padding: 0 4px;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
   word-break: keep-all;
@@ -1658,7 +1658,7 @@ body[data-tab="room"] .app-head {
 }
 
 .wx-top b {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   overflow: hidden;
@@ -1672,7 +1672,7 @@ body[data-tab="room"] .app-head {
   border-radius: 8px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -1684,19 +1684,19 @@ body[data-tab="room"] .app-head {
 }
 
 .wx-temp b {
-  font-size: 25px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.04em;
   color: var(--sky-deep);
 }
 
 .wx-temp .wx-dd {
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--muted-2);
 }
 
 .wx-desc {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.55;
   margin-bottom: 12px;
@@ -1716,7 +1716,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px solid #cfe6f8;
   background: #fff;
   color: var(--sky-deep);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
@@ -1733,7 +1733,7 @@ body[data-tab="room"] .app-head {
 
 .wx-note {
   margin-top: 11px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--muted-2);
   word-break: keep-all;
@@ -1745,18 +1745,18 @@ body[data-tab="room"] .app-head {
 }
 
 .empty .big {
-  font-size: 40px;
+  font-size: 41px;
   margin-bottom: 10px;
 }
 
 .empty h3 {
-  font-size: 16.5px;
+  font-size: 17.5px;
   font-weight: 800;
   margin-bottom: 6px;
 }
 
 .empty p {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
   line-height: 1.6;
   margin-bottom: 16px;
@@ -1764,7 +1764,7 @@ body[data-tab="room"] .app-head {
 
 .empty .cta {
   min-height: 50px;
-  font-size: 14.5px;
+  font-size: 16px;
 }
 
 /* ---------- timeline ---------- */
@@ -1797,12 +1797,12 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
 }
 
 .day-head h3 {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
   min-width: 0;
@@ -1856,21 +1856,21 @@ body[data-tab="room"] .app-head {
 }
 
 .tl .t {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--sky-deep);
   letter-spacing: 0.02em;
 }
 
 .tl .h {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   margin-top: 1px;
   line-height: 1.4;
 }
 
 .tl .d {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 1px;
   line-height: 1.5;
@@ -1898,7 +1898,7 @@ body[data-tab="room"] .app-head {
 }
 
 .tool h4 {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -1907,7 +1907,7 @@ body[data-tab="room"] .app-head {
 }
 
 .tool p {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.45;
   margin-bottom: 10px;
@@ -1925,7 +1925,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   border: 1.5px solid var(--line);
   background: #fff;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-2);
   display: flex;
@@ -1969,7 +1969,7 @@ body[data-tab="room"] .app-head {
 
 .hop-pill {
   display: inline-block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: #4a6b85;
   background: #f1f8ff;
@@ -1988,14 +1988,14 @@ body[data-tab="room"] .app-head {
   border-radius: 8px;
   background: #fff8e8;
   border: 1px solid #ffeec6;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.45;
   color: #8a6318;
   word-break: keep-all;
 }
 
 .tl .eat .ei {
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1;
   flex: 0 0 auto;
 }
@@ -2010,7 +2010,7 @@ body[data-tab="room"] .app-head {
 }
 
 .acts .cap {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--muted);
   letter-spacing: -0.01em;
@@ -2027,7 +2027,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid #d9ecfa;
   background: #f3f9ff;
   color: var(--sky-deep);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -2066,7 +2066,7 @@ body[data-tab="room"] .app-head {
 }
 
 .fi-top b {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.02em;
   min-width: 0;
@@ -2079,21 +2079,21 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: #fff4dd;
   color: #9a6a12;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
 }
 
 .fi-menu {
   margin-top: 3px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-2);
   word-break: keep-all;
 }
 
 .fi-note {
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -2101,7 +2101,7 @@ body[data-tab="room"] .app-head {
 
 .food-note {
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   color: #64748b;
   word-break: keep-all;
@@ -2125,14 +2125,14 @@ body[data-tab="room"] .app-head {
 
 .tip .ic {
   flex: 0 0 auto;
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.4;
 }
 
 .tip b {
   display: block;
   flex: 0 0 auto;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   word-break: keep-all;
 }
@@ -2140,7 +2140,7 @@ body[data-tab="room"] .app-head {
 .tip .d {
   display: block;
   margin-top: 1px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -2168,7 +2168,7 @@ body[data-tab="room"] .app-head {
 .cur-chips .chip {
   min-height: 38px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: 14px;
   flex: 0 0 auto;
 }
 
@@ -2195,7 +2195,7 @@ body[data-tab="room"] .app-head {
 
 .conv-field .unit {
   flex: 0 0 46px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--muted);
 }
@@ -2206,7 +2206,7 @@ body[data-tab="room"] .app-head {
   border: 0;
   background: transparent;
   text-align: right;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.03em;
   padding: 2px 0;
@@ -2218,7 +2218,7 @@ body[data-tab="room"] .app-head {
 
 .rate-note {
   margin-top: 10px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -2248,7 +2248,7 @@ body[data-tab="room"] .app-head {
 }
 
 .phrase .ko {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   flex: 0 0 auto;
 }
@@ -2260,14 +2260,14 @@ body[data-tab="room"] .app-head {
 
 .phrase .lo b {
   display: block;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
 .phrase .lo small {
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -2287,14 +2287,14 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   background: #fff5f3;
   border: 1px solid #ffe0d8;
-  font-size: 12.8px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #b3442d;
   min-width: 0;
 }
 
 .emg a b {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: 0.01em;
 }
@@ -2304,7 +2304,7 @@ body[data-tab="room"] .app-head {
 .foot {
   padding: 18px 4px 8px;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.9;
 }
@@ -2362,7 +2362,7 @@ body[data-tab="room"] .app-head {
   border-radius: 13px;
   /* 흐린 회색 대신 진한 슬레이트 — 안 보이던 탭 이름이 또렷하게 */
   color: #2f4359;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -2373,7 +2373,7 @@ body[data-tab="room"] .app-head {
 
 /* 아이콘은 흐리게(투명도·회색 처리) 하지 않고 컬러 그대로 보여 준다 */
 .tab .ic {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1;
   opacity: 1;
   filter: none;
@@ -2420,20 +2420,20 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-hero .big {
-  font-size: 46px;
+  font-size: 47px;
   line-height: 1;
   margin-bottom: 10px;
 }
 
 .rm-hero h2 {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
 .rm-hero p {
   margin-top: 8px;
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--ink-2);
   word-break: keep-all;
@@ -2446,7 +2446,7 @@ body[data-tab="room"] .app-head {
 
 .rm-field label {
   display: block;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-2);
   margin-bottom: 6px;
@@ -2461,7 +2461,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px solid var(--line);
   border-radius: 13px;
   background: #f9fcff;
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -2491,7 +2491,7 @@ body[data-tab="room"] .app-head {
   border-radius: 16px;
   background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 100%);
   color: #fff;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
   box-shadow: 0 14px 24px -16px rgba(27, 127, 199, 0.9);
@@ -2516,7 +2516,7 @@ body[data-tab="room"] .app-head {
   border-radius: 13px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.02em;
   text-align: center;
@@ -2544,7 +2544,7 @@ body[data-tab="room"] .app-head {
 
 .rm-note {
   margin: 0 6px 14px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
   word-break: keep-all;
@@ -2581,11 +2581,11 @@ body[data-tab="room"] .app-head {
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 8px 18px -12px rgba(19, 71, 116, 0.6);
-  font-size: 22px;
+  font-size: 23px;
 }
 
 .rm-title h2 {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.3;
@@ -2593,7 +2593,7 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-title p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-2);
   margin-top: 2px;
 }
@@ -2610,7 +2610,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid #d9ecfa;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1;
 }
 
@@ -2622,7 +2622,7 @@ body[data-tab="room"] .app-head {
 
 .rm-people-line {
   margin-top: 9px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   line-height: 1.5;
   color: var(--ink-2);
@@ -2656,7 +2656,7 @@ body[data-tab="room"] .app-head {
   padding: 2px;
   background: none;
   border: 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.4;
   color: #0d7a62;
@@ -2717,7 +2717,7 @@ body[data-tab="room"] .app-head {
 .rm-share .rm-btn {
   min-height: 48px;
   padding: 0 10px;
-  font-size: 14px;
+  font-size: 15.5px;
   border-radius: 14px;
 }
 
@@ -2740,13 +2740,13 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-roomset-btn b {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--ink);
 }
 
 .rm-roomset-btn small {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -2763,7 +2763,7 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-mem .block-head h2 {
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .rm-mem-list {
@@ -2795,7 +2795,7 @@ body[data-tab="room"] .app-head {
   background: #eef7fd;
   display: grid;
   place-items: center;
-  font-size: 20px;
+  font-size: 21px;
 }
 
 .rm-mem-txt {
@@ -2807,7 +2807,7 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-mem-txt b {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
@@ -2816,7 +2816,7 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-mem-txt small {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--muted);
   white-space: nowrap;
@@ -2826,14 +2826,14 @@ body[data-tab="room"] .app-head {
 
 .rm-mem-go {
   flex: 0 0 auto;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   color: #5f7c93;
 }
 
 .rm-mem-stat {
   margin: 0 0 10px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-2);
   word-break: keep-all;
@@ -2879,14 +2879,14 @@ body[data-tab="room"] .app-head {
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.45);
   color: #fff;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.4;
 }
 
 .rm-mem-note {
   margin: 10px 2px 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -2899,7 +2899,7 @@ body[data-tab="room"] .app-head {
   border-radius: 9px;
   background: #fff;
   border: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--sky-deep);
 }
@@ -2909,7 +2909,7 @@ body[data-tab="room"] .app-head {
   gap: 8px;
   align-items: baseline;
   margin: 8px 0;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--ink-2);
   word-break: keep-all;
 }
@@ -2933,7 +2933,7 @@ body[data-tab="room"] .app-head {
   gap: 6px;
   flex-wrap: wrap;
   margin-top: 10px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--ink-2);
 }
 
@@ -2948,7 +2948,7 @@ body[data-tab="room"] .app-head {
   border-radius: 8px;
   background: #fff;
   border: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--sky-deep);
 }
@@ -2973,7 +2973,7 @@ body[data-tab="room"] .app-head {
   border-radius: 8px;
   background: #f2fdf9;
   border: 1px solid #cdefe4;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #0d7a62;
 }
@@ -3002,7 +3002,7 @@ body[data-tab="room"] .app-head {
 
 .rm-people-t {
   flex: 0 0 auto;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--muted);
 }
@@ -3016,7 +3016,7 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: #fff;
   border: 1px solid #d9ecfa;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1.3;
   color: var(--ink);
@@ -3038,7 +3038,7 @@ body[data-tab="room"] .app-head {
 
 .rm-chip-me {
   font-style: normal;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 800;
   color: var(--sky-deep);
   background: rgba(56, 182, 255, 0.13);
@@ -3058,7 +3058,7 @@ body[data-tab="room"] .app-head {
 
 .rm-people.is-compact .rm-chip {
   padding: 3px 8px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   background: #fff;
   border-color: #e2eff8;
 }
@@ -3076,7 +3076,7 @@ body[data-tab="room"] .app-head {
 .rm-invite p {
   flex: 1 1 160px;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-2);
   word-break: keep-all;
@@ -3108,7 +3108,7 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: #fff;
   border: 1.5px solid var(--line);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-2);
 }
@@ -3131,7 +3131,7 @@ body[data-tab="room"] .app-head {
   border-radius: 8px;
   background: #fff6f6;
   border: 1px solid #f6d7d7;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #b3584f;
 }
@@ -3164,7 +3164,7 @@ body[data-tab="room"] .app-head {
   border-radius: 11px;
   border: 1.5px solid var(--line);
   background: #fff;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--ink-2);
 }
@@ -3199,7 +3199,7 @@ body[data-tab="room"] .app-head {
 
 .rm-time {
   flex: 0 0 46px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 900;
   color: var(--sky-deep);
   letter-spacing: -0.02em;
@@ -3213,7 +3213,7 @@ body[data-tab="room"] .app-head {
 
 .rm-ibody b {
   display: block;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.4;
@@ -3222,7 +3222,7 @@ body[data-tab="room"] .app-head {
 
 .rm-sub {
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.45;
   word-break: keep-all;
@@ -3238,7 +3238,7 @@ body[data-tab="room"] .app-head {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1;
   background: #f6fbff;
 }
@@ -3257,7 +3257,7 @@ body[data-tab="room"] .app-head {
 
 .rm-form-title {
   margin-bottom: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--sky-deep);
 }
@@ -3271,7 +3271,7 @@ body[data-tab="room"] .app-head {
 
 .rm-frow .rm-in {
   height: 46px;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .rm-time-in {
@@ -3292,14 +3292,14 @@ body[data-tab="room"] .app-head {
 .rm-fbtns .rm-btn {
   flex: 1 1 0;
   min-width: 0;
-  font-size: 13px;
+  font-size: 14.5px;
   padding: 0 8px;
 }
 
 .rm-empty {
   padding: 16px 4px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1.6;
   color: var(--muted);
   word-break: keep-all;
@@ -3320,7 +3320,7 @@ body[data-tab="room"] .app-head {
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: 6px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--ink-2);
 }
@@ -3356,7 +3356,7 @@ body[data-tab="room"] .app-head {
   border: 1.6px solid #cfe4f5;
   background: #fff;
   color: transparent;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 900;
   line-height: 1;
   display: grid;
@@ -3372,7 +3372,7 @@ body[data-tab="room"] .app-head {
 .rm-ck-t {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   line-height: 1.45;
   word-break: keep-all;
@@ -3381,7 +3381,7 @@ body[data-tab="room"] .app-head {
 .rm-ck-t small {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -3399,7 +3399,7 @@ body[data-tab="room"] .app-head {
 
 .chat-room-t {
   margin: 0 0 8px 2px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink-2);
@@ -3433,7 +3433,7 @@ body[data-tab="room"] .app-head {
 }
 
 .chat-room b {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -3443,7 +3443,7 @@ body[data-tab="room"] .app-head {
 }
 
 .chat-room small {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--muted);
   white-space: nowrap;
@@ -3484,7 +3484,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px dashed #cfe3f1;
   background: #f7fbfe;
   color: var(--sky-deep);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -3496,7 +3496,7 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-ck-more .arw {
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .rm-checks-rest {
@@ -3508,7 +3508,7 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-checks-rest .rm-ck-t {
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 .rm-ck-clear {
@@ -3519,7 +3519,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid #f0d3cb;
   background: #fff7f4;
   color: #a05353;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -3535,7 +3535,7 @@ body[data-tab="room"] .app-head {
   height: 28px;
   border-radius: 8px;
   color: #64748b;
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1;
 }
 
@@ -3559,7 +3559,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px dashed #b9d8ea;
   background: #f4fbff;
   color: var(--sky-deep);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -3584,7 +3584,7 @@ body[data-tab="room"] .app-head {
 
 .rm-pick-hint {
   margin: 0 0 10px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
   word-break: keep-all;
@@ -3593,7 +3593,7 @@ body[data-tab="room"] .app-head {
 .rm-pick-g {
   margin: 10px 0 6px;
   padding-left: 2px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: 0.03em;
   color: var(--muted);
@@ -3618,7 +3618,7 @@ body[data-tab="room"] .app-head {
   border: 1px dashed #b9d8ea;
   background: #fff;
   color: var(--sky-deep);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -3649,7 +3649,7 @@ body[data-tab="room"] .app-head {
   border: 1.7px solid #b3c9db;
   background: #fff;
   color: transparent;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 900;
   display: grid;
   place-items: center;
@@ -3659,7 +3659,7 @@ body[data-tab="room"] .app-head {
 .rm-pick-item .lbl {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
   color: var(--ink);
@@ -3669,7 +3669,7 @@ body[data-tab="room"] .app-head {
 .rm-pick-item .lbl small {
   display: block;
   margin-top: 1px;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -3705,7 +3705,7 @@ body[data-tab="room"] .app-head {
 .rm-pick-foot .rm-btn {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   padding: 0 8px;
   white-space: nowrap;
 }
@@ -3724,13 +3724,13 @@ body[data-tab="room"] .app-head {
 .rm-memo-in {
   height: 44px;
   margin-bottom: 8px;
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 .rm-place-in {
   height: 44px;
   margin-bottom: 8px;
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 .rm-geo {
@@ -3739,7 +3739,7 @@ body[data-tab="room"] .app-head {
   gap: 8px;
   min-height: 34px;
   margin: 0 0 10px 2px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-2);
   word-break: keep-all;
@@ -3765,7 +3765,7 @@ body[data-tab="room"] .app-head {
 
 .rm-hint {
   margin-top: 7px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.5;
   word-break: keep-all;
@@ -3803,7 +3803,7 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: rgba(16, 36, 62, 0.55);
   color: #fff;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
@@ -3836,7 +3836,7 @@ body[data-tab="room"] .app-head {
 
 .rm-who {
   margin: 0 3px 3px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--muted);
 }
@@ -3846,7 +3846,7 @@ body[data-tab="room"] .app-head {
   border-radius: 16px 16px 16px 6px;
   background: #fff;
   border: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1.45;
   word-break: break-word;
   white-space: pre-wrap;
@@ -3860,7 +3860,7 @@ body[data-tab="room"] .app-head {
 
 .rm-meta {
   margin: 3px 3px 0;
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -3879,7 +3879,7 @@ body[data-tab="room"] .app-head {
   background: #eef3f7;
   border: 1px solid #e2eaf1;
   color: #4a5d70;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
@@ -3900,7 +3900,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: #f9fcff;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -3913,7 +3913,7 @@ body[data-tab="room"] .app-head {
 .rm-send .rm-btn {
   flex: 0 0 66px;
   min-height: 48px;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 /* ---------- 대화방 · 사진 / 파일 붙이기 ---------- */
@@ -3935,7 +3935,7 @@ body[data-tab="room"] .app-head {
   border-radius: 14px;
   background: #f9fcff;
   color: var(--sky-deep);
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 800;
   line-height: 1;
   cursor: pointer;
@@ -3969,7 +3969,7 @@ body[data-tab="room"] .app-head {
   padding: 10px 10px;
   border-radius: 10px;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.02em;
   cursor: pointer;
@@ -3977,7 +3977,7 @@ body[data-tab="room"] .app-head {
 
 .rm-attach-item small {
   margin-left: auto;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -4019,7 +4019,7 @@ body[data-tab="room"] .app-head {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 23px;
   line-height: 1;
   opacity: 0.8;
 }
@@ -4032,7 +4032,7 @@ body[data-tab="room"] .app-head {
 .rm-cap {
   display: block;
   padding: 7px 9px 5px;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   white-space: pre-wrap;
@@ -4062,7 +4062,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1;
 }
 
@@ -4078,7 +4078,7 @@ body[data-tab="room"] .app-head {
   max-width: 178px;
   overflow: hidden;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -4086,7 +4086,7 @@ body[data-tab="room"] .app-head {
 
 .rm-file-txt small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -4105,7 +4105,7 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: #fff;
   color: #64748b;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
   line-height: 1.5;
   cursor: pointer;
@@ -4149,7 +4149,7 @@ body[data-tab="room"] .app-head {
 .rm-room-open b {
   overflow: hidden;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -4157,7 +4157,7 @@ body[data-tab="room"] .app-head {
 
 .rm-room-open small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 
@@ -4206,7 +4206,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
-  font-size: 15px;
+  font-size: 16.5px;
 }
 
 .rm-lb-card img {
@@ -4224,7 +4224,7 @@ body[data-tab="room"] .app-head {
   background: rgba(14, 32, 50, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #fff;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
 }
 
@@ -4236,7 +4236,7 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-lb-when {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
 }
@@ -4250,7 +4250,7 @@ body[data-tab="room"] .app-head {
 
 .rm-lb-f > span {
   flex: 0 0 52px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.9);
 }
@@ -4261,7 +4261,7 @@ body[data-tab="room"] .app-head {
   width: 100%;
   height: 40px;
   background: rgba(255, 255, 255, 0.94);
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 .rm-lb-map {
@@ -4273,12 +4273,12 @@ body[data-tab="room"] .app-head {
 
 .rm-lb-map .rm-btn {
   min-height: 40px;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .rm-lb-geo {
   margin-top: 7px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
   word-break: break-all;
@@ -4292,7 +4292,7 @@ body[data-tab="room"] .app-head {
   height: 42px;
   margin-top: 8px;
   background: rgba(255, 255, 255, 0.94);
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 .rm-lb-acts {
@@ -4347,7 +4347,7 @@ body[data-tab="room"] .app-head {
 }
 
 .rm-modal-head h2 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -4357,12 +4357,12 @@ body[data-tab="room"] .app-head {
   height: 36px;
   border-radius: 12px;
   background: #f2f8fd;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--ink-2);
 }
 
 .rm-set h3 {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--sky-deep);
   margin: 2px 0 8px;
@@ -4375,7 +4375,7 @@ body[data-tab="room"] .app-head {
 .rm-set-row label {
   display: block;
   margin-bottom: 5px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-2);
 }
@@ -4390,7 +4390,7 @@ body[data-tab="room"] .app-head {
   flex: 1 1 auto;
   min-width: 0;
   height: 45px;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .rm-set-in .rm-btn {
@@ -4412,7 +4412,7 @@ body[data-tab="room"] .app-head {
   height: 38px;
   border-radius: 10px;
   background: #fff;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--sky-deep);
 }
@@ -4420,7 +4420,7 @@ body[data-tab="room"] .app-head {
 .rm-dayset b {
   min-width: 48px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 900;
   color: var(--ink);
 }
@@ -4429,7 +4429,7 @@ body[data-tab="room"] .app-head {
   height: auto;
   min-height: 72px;
   padding: 10px 12px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
   resize: vertical;
@@ -4449,7 +4449,7 @@ body[data-tab="room"] .app-head {
 
 .rm-set-msg {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
   word-break: keep-all;
@@ -4471,7 +4471,7 @@ body[data-tab="room"] .app-head {
   border-radius: 11px;
   background: #f6fbff;
   border: 1px solid #e4f2fc;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-2);
   word-break: keep-all;
@@ -4483,7 +4483,7 @@ body[data-tab="room"] .app-head {
   background: #f7fcff;
   border: 1px solid #e6f3fc;
   padding: 10px 12px;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--ink-2);
 }
@@ -4527,7 +4527,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   background: #0f2438;
   color: #d9edff;
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.5;
   white-space: pre;
 }
@@ -4545,7 +4545,7 @@ body[data-tab="room"] .app-head {
   background: #fff6f3;
   border: 1px solid #ffdcd3;
   color: #b4472f;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   margin-bottom: 8px;
 }
@@ -4563,7 +4563,7 @@ body[data-tab="room"] .app-head {
   border-radius: 16px;
   background: rgba(16, 36, 62, 0.95);
   color: #fff;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   line-height: 1.45;
   text-align: center;
@@ -4585,26 +4585,26 @@ body[data-tab="room"] .app-head {
 }
 
 .doc h1 {
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.04em;
   margin-bottom: 6px;
 }
 
 .doc .meta {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 18px;
 }
 
 .doc .card {
   line-height: 1.75;
-  font-size: 13.6px;
+  font-size: 15.2px;
   color: var(--ink-2);
 }
 
 .doc h2 {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 800;
   color: var(--ink);
   margin: 20px 0 8px;
@@ -4632,7 +4632,7 @@ body[data-tab="room"] .app-head {
 .doc table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 14px;
   margin: 8px 0 12px;
   table-layout: fixed;
 }
@@ -4661,7 +4661,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   margin-bottom: 6px;
 }
@@ -4690,7 +4690,7 @@ body[data-tab="room"] .app-head {
 }
 
 .air-chip .cty {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   max-width: 100%;
@@ -4700,7 +4700,7 @@ body[data-tab="room"] .app-head {
 }
 
 .air-chip .cd {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -4722,7 +4722,7 @@ body[data-tab="room"] .app-head {
 
 .air-hint {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
   word-break: keep-all;
@@ -4747,7 +4747,7 @@ body[data-tab="room"] .app-head {
   border-radius: 9px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   vertical-align: middle;
 }
@@ -4771,14 +4771,14 @@ body[data-tab="room"] .app-head {
   border-radius: 9px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   word-break: keep-all;
 }
 
 .flight-auto {
   margin: 7px 0 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -4794,7 +4794,7 @@ body[data-tab="room"] .app-head {
 
 .flight-note {
   margin: 10px 0 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: #4b6b85;
   word-break: keep-all;
@@ -4811,7 +4811,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   background: #fff6f2;
   border: 1px solid #ffe0d6;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.55;
   color: #a9522f;
   word-break: keep-all;
@@ -4830,7 +4830,7 @@ body[data-tab="room"] .app-head {
   background: #fff;
   border: 1px solid #ffd0c1;
   color: #b4502b;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
 }
 
@@ -4844,14 +4844,14 @@ body[data-tab="room"] .app-head {
 
 .air-alt b {
   display: block;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--sky-deep);
 }
 
 .air-alt p {
   margin: 4px 0 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: #4f6a85;
   word-break: keep-all;
@@ -4890,7 +4890,7 @@ body[data-tab="room"] .app-head {
 }
 
 .mode-btn .m1 {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -4900,7 +4900,7 @@ body[data-tab="room"] .app-head {
 }
 
 .mode-btn .m2 {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -4925,7 +4925,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   background: #fffdf3;
   border: 1px solid #ffeec2;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.55;
   color: #8a6a20;
   word-break: keep-all;
@@ -4944,15 +4944,15 @@ body[data-tab="room"] .app-head {
     grid-template-columns: 1fr;
   }
   .tab {
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: -0.04em;
   }
   .tab .ic {
-    font-size: 17px;
+    font-size: 18px;
   }
   .chip {
     padding: 0 11px;
-    font-size: 12.5px;
+    font-size: 14px;
   }
   .hero-art {
     display: none;
@@ -5008,7 +5008,7 @@ body[data-tab="room"] .app-head {
   border-radius: 11px;
   display: grid;
   place-items: center;
-  font-size: 17px;
+  font-size: 18px;
   background: linear-gradient(135deg, var(--sky-soft) 0%, var(--mint-soft) 100%);
 }
 
@@ -5020,14 +5020,14 @@ body[data-tab="room"] .app-head {
 }
 
 .pp-tt b {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.3;
 }
 
 .pp-tt small {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -5038,7 +5038,7 @@ body[data-tab="room"] .app-head {
   flex: 0 0 auto;
   padding: 4px 8px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -5061,14 +5061,14 @@ body[data-tab="room"] .app-head {
 .pp-caret {
   flex: 0 0 auto;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .pp-flash {
   display: block;
   height: 0;
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #12856f;
   transition: height 0.2s;
@@ -5085,7 +5085,7 @@ body[data-tab="room"] .app-head {
   border-radius: 11px;
   background: #f3f9ff;
   border: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #45607a;
   line-height: 1.55;
   word-break: keep-all;
@@ -5108,11 +5108,11 @@ body[data-tab="room"] .app-head {
 
 .pp-warn b {
   color: #c2412c;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .pp-warn span {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #8a4a3c;
   line-height: 1.55;
   word-break: keep-all;
@@ -5125,11 +5125,11 @@ body[data-tab="room"] .app-head {
 
 .pp-ok b {
   color: #12856f;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .pp-ok span {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #2e6b60;
   line-height: 1.55;
   word-break: keep-all;
@@ -5137,7 +5137,7 @@ body[data-tab="room"] .app-head {
 
 .pp-note {
   margin-top: 10px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
@@ -5183,7 +5183,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   overflow: hidden;
   cursor: pointer;
@@ -5210,7 +5210,7 @@ body[data-tab="room"] .app-head {
   border-radius: 10px;
   background: #f4f8fc;
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
 }
 
@@ -5223,7 +5223,7 @@ body[data-tab="room"] .app-head {
 }
 
 .pp-photo-empty p {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.5;
   margin-bottom: 10px;
@@ -5241,7 +5241,7 @@ body[data-tab="room"] .app-head {
   margin-top: 10px;
   padding: 9px 11px;
   border-radius: 11px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.5;
   word-break: keep-all;
@@ -5252,7 +5252,7 @@ body[data-tab="room"] .app-head {
 .pp-ocr-note small {
   display: block;
   margin-top: 2px;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 600;
   opacity: 0.75;
 }
@@ -5281,7 +5281,7 @@ body[data-tab="room"] .app-head {
 
 .pp-field label {
   display: block;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--ink-2);
   margin-bottom: 4px;
@@ -5301,7 +5301,7 @@ body[data-tab="room"] .app-head {
   border-radius: 11px;
   border: 1.5px solid var(--line);
   background: #fbfdff;
-  font-size: 13.5px;
+  font-size: 15px;
   font-family: inherit;
   color: var(--ink);
 }
@@ -5319,7 +5319,7 @@ body[data-tab="room"] .app-head {
   border-radius: 11px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -5345,7 +5345,7 @@ body[data-tab="room"] .app-head {
   border-radius: 13px;
   background: linear-gradient(135deg, #2ba6e6 0%, var(--mint) 100%);
   color: #fff;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   box-shadow: 0 12px 22px -14px rgba(27, 127, 199, 0.9);
@@ -5359,7 +5359,7 @@ body[data-tab="room"] .app-head {
   width: 100%;
   min-height: 34px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13.5px;
   text-decoration: underline;
 }
 
@@ -5393,7 +5393,7 @@ body[data-tab="room"] .app-head {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
-  font-size: 15px;
+  font-size: 16.5px;
 }
 
 /* 준비물 탭의 작은 여권 카드 */
@@ -5419,7 +5419,7 @@ body[data-tab="room"] .app-head {
 }
 
 .pp-mini-top b {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -5428,12 +5428,12 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: var(--mint-soft);
   color: #12856f;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
 }
 
 .pp-mini p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-2);
   line-height: 1.5;
   margin-bottom: 8px;
@@ -5456,7 +5456,7 @@ body[data-tab="room"] .app-head {
 
 .pp-auto {
   margin-top: 10px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   text-align: center;
   line-height: 1.5;
@@ -5490,7 +5490,7 @@ body[data-tab="room"] .app-head {
   border-radius: 9px;
   display: grid;
   place-items: center;
-  font-size: 15px;
+  font-size: 16.5px;
   background: #fff;
   border: 1px solid var(--line);
 }
@@ -5502,12 +5502,12 @@ body[data-tab="room"] .app-head {
 }
 
 .pp-pdf-tt b {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--ink);
 }
 
 .pp-pdf-tt small {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5543,7 +5543,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px solid #cfe8f9;
   background: #f3faff;
   color: var(--sky-deep);
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -5555,7 +5555,7 @@ body[data-tab="room"] .app-head {
 }
 
 .loc-note {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   min-width: 0;
 }
@@ -5597,7 +5597,7 @@ body[data-tab="room"] .app-head {
   border-radius: 14px;
   background: #fff;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #33566f;
@@ -5606,12 +5606,12 @@ body[data-tab="room"] .app-head {
 }
 
 .mode-pick .mode-pick-btn .em {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1;
 }
 
 .mode-pick .mode-pick-btn b {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -5629,10 +5629,10 @@ body[data-tab="room"] .app-head {
 @media (max-width: 360px) {
   .mode-pick .mode-pick-btn {
     min-height: 58px;
-    font-size: 11.5px;
+    font-size: 13.5px;
   }
   .mode-pick .mode-pick-btn b {
-    font-size: 11.5px;
+    font-size: 13.5px;
   }
 }
 
@@ -5642,7 +5642,7 @@ body[data-tab="room"] .app-head {
 
 .mode-note {
   margin: 8px 0 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -5672,13 +5672,13 @@ body[data-tab="room"] .app-head {
   border-radius: 9px;
   background: #eef9ff;
   color: #2b6f9e;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   word-break: keep-all;
 }
 
 .route-h {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-2);
   margin: 12px 0 8px;
@@ -5713,7 +5713,7 @@ body[data-tab="room"] .app-head {
 }
 
 .stop-top b {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -5723,13 +5723,13 @@ body[data-tab="room"] .app-head {
   border-radius: 7px;
   background: #eaf5ff;
   color: #2b6f9e;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 800;
 }
 
 .stop-spot {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--ink-2);
   word-break: keep-all;
@@ -5745,7 +5745,7 @@ body[data-tab="room"] .app-head {
   background: #fff8e8;
   border: 1px solid #ffeec6;
   color: #8a6318;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.45;
   word-break: keep-all;
   max-width: 100%;
@@ -5753,7 +5753,7 @@ body[data-tab="room"] .app-head {
 
 .route-note {
   margin: 11px 0 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -5770,7 +5770,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px solid #d9ecfa;
   background: #f5fbff;
   color: var(--sky-deep);
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
 }
 
@@ -5799,7 +5799,7 @@ body[data-tab="room"] .app-head {
   border: 0;
   background: none;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink-2);
@@ -5811,7 +5811,7 @@ body[data-tab="room"] .app-head {
 .ben-toggle i {
   flex: 0 0 auto;
   font-style: normal;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -5821,7 +5821,7 @@ body[data-tab="room"] .app-head {
 
 .ben-sub {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -5862,7 +5862,7 @@ body[data-tab="room"] .app-head {
 .ben-top h4 {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   line-height: 1.35;
   letter-spacing: -0.02em;
@@ -5876,7 +5876,7 @@ body[data-tab="room"] .app-head {
   border-radius: 7px;
   background: #eaf7f1;
   color: #12816d;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 800;
   line-height: 1.3;
   text-align: right;
@@ -5885,7 +5885,7 @@ body[data-tab="room"] .app-head {
 
 .ben-org {
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   word-break: keep-all;
 }
@@ -5896,7 +5896,7 @@ body[data-tab="room"] .app-head {
 
 .ben-sum {
   margin-top: 7px;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--ink);
   word-break: keep-all;
@@ -5913,7 +5913,7 @@ body[data-tab="room"] .app-head {
 .ben-cond li {
   position: relative;
   padding-left: 11px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--ink-2);
   word-break: keep-all;
@@ -5930,7 +5930,7 @@ body[data-tab="room"] .app-head {
 
 .ben-now {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   color: #2b6f9e;
   word-break: keep-all;
@@ -5946,7 +5946,7 @@ body[data-tab="room"] .app-head {
   border-radius: 11px;
   background: #fff8ef;
   border: 1px solid #ffe8c9;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: #8a6318;
   word-break: keep-all;
@@ -5954,7 +5954,7 @@ body[data-tab="room"] .app-head {
 
 .ben-note {
   margin: 11px 0 0;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -5987,7 +5987,7 @@ body[data-tab="room"] .app-head {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 26px;
+  font-size: 27px;
   line-height: 1;
   color: #9fc0d8;
 }
@@ -6006,7 +6006,7 @@ body[data-tab="room"] .app-head {
 }
 
 .stop-top b {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -6017,7 +6017,7 @@ body[data-tab="room"] .app-head {
   border-radius: 7px;
   background: #eaf5ff;
   color: #2b6f9e;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 800;
   line-height: 1.4;
   word-break: keep-all;
@@ -6025,7 +6025,7 @@ body[data-tab="room"] .app-head {
 
 .stop-why {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--ink-2);
   word-break: keep-all;
@@ -6033,7 +6033,7 @@ body[data-tab="room"] .app-head {
 
 .stop-stay {
   margin: 4px 0 0;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
   color: #2b6f9e;
 }
@@ -6056,7 +6056,7 @@ body[data-tab="room"] .app-head {
 
 .stop-credit {
   margin: 6px 0 0;
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.4;
   color: #64748b;
   word-break: keep-all;
@@ -6076,14 +6076,14 @@ body[data-tab="room"] .app-head {
 }
 
 .di-k {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--sky-deep);
   margin: 0 0 7px;
 }
 
 .di-loc {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink);
   margin: 0 0 4px;
@@ -6091,7 +6091,7 @@ body[data-tab="room"] .app-head {
 }
 
 .di-why {
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--ink-2);
   margin: 0 0 2px;
@@ -6124,7 +6124,7 @@ body[data-tab="room"] .app-head {
   border-radius: 7px;
   background: rgba(10, 30, 45, 0.42);
   color: #fff;
-  font-size: 8.5px;
+  font-size: 10px;
   line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6138,12 +6138,12 @@ body[data-tab="room"] .app-head {
 }
 
 .di-photo.is-empty span {
-  font-size: 26px;
+  font-size: 27px;
   opacity: 0.85;
 }
 
 .di-spot {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--ink);
   margin: 0 0 4px;
   word-break: keep-all;
@@ -6158,7 +6158,7 @@ body[data-tab="room"] .app-head {
 
 .di-btns .mini {
   padding: 0 8px;
-  font-size: 12px;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -6183,19 +6183,19 @@ body[data-tab="room"] .app-head {
 .di-yt a i {
   grid-row: span 2;
   font-style: normal;
-  font-size: 17px;
+  font-size: 18px;
   display: grid;
   place-items: center;
 }
 
 .di-yt a b {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 .di-yt a span {
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6204,7 +6204,7 @@ body[data-tab="room"] .app-head {
 
 .di-note {
   margin: 8px 0 0;
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--muted);
   word-break: keep-all;
@@ -6238,7 +6238,7 @@ body[data-tab="room"] .app-head {
 .di-emo {
   display: grid;
   place-items: center;
-  font-size: 25px;
+  font-size: 26px;
 }
 
 .di-top-txt {
@@ -6247,7 +6247,7 @@ body[data-tab="room"] .app-head {
 
 .di-top-txt b {
   display: block;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -6257,7 +6257,7 @@ body[data-tab="room"] .app-head {
 
 .di-top-txt span {
   display: block;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
@@ -6270,13 +6270,13 @@ body[data-tab="room"] .app-head {
 }
 
 .dest-info.is-compact .di-btns .mini {
-  font-size: 11.5px;
+  font-size: 13.5px;
   padding: 0 4px;
 }
 
 .di-more {
   margin: 9px 0 0;
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted);
   text-align: center;
 }
@@ -6299,7 +6299,7 @@ body[data-tab="room"] .app-head {
   background: #fff;
   border: 1.5px dashed #cfe6f7;
   color: var(--sky-deep);
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -6322,7 +6322,7 @@ body[data-tab="room"] .app-head {
   min-height: 40px;
   padding: 0 12px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 14.5px;
   white-space: nowrap;
 }
 
@@ -6330,7 +6330,7 @@ body[data-tab="room"] .app-head {
   min-height: 40px;
   padding: 0 11px;
   border-radius: 12px;
-  font-size: 11.5px;
+  font-size: 13.5px;
 }
 
 /* 일차별 동선에 섞인 모임방 일정 (👥 우리 방) */
@@ -6345,7 +6345,7 @@ body[data-tab="room"] .app-head {
   border-radius: 7px;
   background: var(--mint-soft);
   color: #0d7a62;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 800;
   vertical-align: 1px;
 }
@@ -6375,14 +6375,14 @@ body[data-tab="room"] .app-head {
 }
 
 .room-pick-btn b {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.02em;
 }
 
 .room-pick-btn small {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -6413,7 +6413,7 @@ body[data-tab="room"] .app-head {
 }
 
 .pm-top b {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -6424,7 +6424,7 @@ body[data-tab="room"] .app-head {
   border-radius: 9px;
   background: var(--sky-soft);
   color: var(--sky-deep);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -6454,7 +6454,7 @@ body[data-tab="room"] .app-head {
   align-items: center;
   gap: 9px;
   min-width: 0;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--ink-2);
 }
@@ -6474,7 +6474,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px solid #b4cfe4;
   background: #fff;
   color: #8ea3b7;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 900;
   line-height: 1;
 }
@@ -6486,7 +6486,7 @@ body[data-tab="room"] .app-head {
 
 .pm-done {
   padding: 6px 2px 2px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   color: #0d7a62;
 }
@@ -6521,7 +6521,7 @@ body[data-tab="room"] .app-head {
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 6px 16px -12px rgba(19, 71, 116, 0.6);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--ink-2);
   letter-spacing: -0.01em;
@@ -6535,7 +6535,7 @@ body[data-tab="room"] .app-head {
 
 .lang-btn i {
   font-style: normal;
-  font-size: 10px;
+  font-size: 11.5px;
   color: #5c7b93;
 }
 
@@ -6557,7 +6557,7 @@ body[data-tab="room"] .app-head {
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 6px 16px -12px rgba(19, 71, 116, 0.6);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1;
   color: var(--ink-2);
   cursor: pointer;
@@ -6622,14 +6622,14 @@ body[data-tab="room"] .app-head {
 }
 
 .lang-card h2 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
 .lang-lead {
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   word-break: keep-all;
 }
@@ -6656,26 +6656,26 @@ body[data-tab="room"] .app-head {
 }
 
 .lang-opt b {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--ink);
 }
 
 .lang-opt small {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 700;
 }
 
 .lang-cc {
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1;
 }
 
 .lang-tick {
   margin-left: auto;
   font-style: normal;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 900;
   color: transparent;
 }
@@ -6696,7 +6696,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid var(--line);
   background: #f6fbff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--ink-2);
   cursor: pointer;
@@ -6723,7 +6723,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid var(--line);
   background: #fff;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #3b566e;
@@ -6745,7 +6745,7 @@ body[data-tab="room"] .app-head {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 900;
   background: #eaf4fc;
   color: #33607d;
@@ -6777,7 +6777,7 @@ body[data-tab="room"] .app-head {
 }
 
 .wz-card .wz-q {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.3;
@@ -6785,7 +6785,7 @@ body[data-tab="room"] .app-head {
 
 .wz-lead {
   margin: 3px 0 14px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   word-break: keep-all;
 }
@@ -6794,18 +6794,18 @@ body[data-tab="room"] .app-head {
   min-height: 58px;
   flex-direction: column;
   gap: 2px;
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1.2;
 }
 
 .seg-big .seg-btn .em {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1;
 }
 
 .em {
   margin-right: 5px;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .seg-big .em {
@@ -6826,7 +6826,7 @@ body[data-tab="room"] .app-head {
   justify-content: space-between;
   gap: 8px;
   padding: 11px 13px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #355e79;
   cursor: pointer;
@@ -6839,7 +6839,7 @@ body[data-tab="room"] .app-head {
 
 .wz-more > summary i {
   font-style: normal;
-  font-size: 11px;
+  font-size: 13px;
   color: #5c7b93;
   transition: transform 0.18s;
 }
@@ -6853,14 +6853,14 @@ body[data-tab="room"] .app-head {
 }
 
 .wz-mini-title {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--ink-2);
 }
 
 .wz-mini-sub {
   margin: 2px 0 10px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   word-break: keep-all;
 }
@@ -6886,7 +6886,7 @@ body[data-tab="room"] .app-head {
   background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 130%);
   color: #fff;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
   box-shadow: 0 16px 26px -18px rgba(27, 127, 199, 1);
@@ -6913,7 +6913,7 @@ body[data-tab="room"] .app-head {
   min-height: 54px;
   border-radius: 15px;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
   cursor: pointer;
@@ -6929,7 +6929,7 @@ body[data-tab="room"] .app-head {
   border: 0;
   background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 130%);
   color: #fff;
-  font-size: 15.5px;
+  font-size: 17px;
   box-shadow: 0 16px 26px -18px rgba(27, 127, 199, 1);
 }
 
@@ -6952,7 +6952,7 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: linear-gradient(120deg, #eef9ff, #f3fdfa);
   border: 1px solid #dff1fb;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1.5;
   color: var(--sky-deep);
@@ -6974,7 +6974,7 @@ body[data-tab="room"] .app-head {
   align-items: center;
   gap: 5px;
   margin: 0 2px 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #33718f;
   letter-spacing: -0.02em;
@@ -7008,21 +7008,21 @@ body[data-tab="room"] .app-head {
   right: 13px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 800;
   line-height: 1;
   color: #a8bccd;
 }
 
 .wz-room-pick b {
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.02em;
 }
 
 .wz-room-pick small {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted);
   line-height: 1.4;
@@ -7035,7 +7035,7 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: #d7f5ec;
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
   color: #0d7a62;
   vertical-align: 1px;
@@ -7060,7 +7060,7 @@ body[data-tab="room"] .app-head {
   border-radius: 14px;
   background: #f5fafd;
   border: 1px dashed #d9ecfa;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #5a7b93;
   text-align: center;
@@ -7079,7 +7079,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px dashed #bcdff2;
   background: #f7fcff;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   color: #1b7fc7;
   letter-spacing: -0.02em;
@@ -7093,7 +7093,7 @@ body[data-tab="room"] .app-head {
   padding: 6px 8px;
   border: 0;
   background: none;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #5a6e84;
   text-align: center;
@@ -7116,7 +7116,7 @@ body[data-tab="room"] .app-head {
   border: 1.5px solid var(--line);
   background: #fff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 800;
   color: var(--ink-2);
   letter-spacing: -0.02em;
@@ -7136,7 +7136,7 @@ body[data-tab="room"] .app-head {
   border-radius: 12px;
   background: #fffaf0;
   border: 1px solid #ffe9c2;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   font-weight: 700;
   color: #8a6a20;
@@ -7158,7 +7158,7 @@ body[data-tab="room"] .app-head {
   border: 0;
   background: none;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #5a6e84;
   text-decoration: underline;
@@ -7180,7 +7180,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid #d9ecfa;
   background: #fff;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--sky-deep);
   box-shadow: 0 8px 18px -16px rgba(19, 71, 116, 0.7);
@@ -7189,7 +7189,7 @@ body[data-tab="room"] .app-head {
 
 .room-chip i {
   font-style: normal;
-  font-size: 10px;
+  font-size: 11.5px;
   color: #5c7b93;
 }
 
@@ -7210,7 +7210,7 @@ body[data-tab="room"] .app-head {
   border-radius: 13px;
   background: linear-gradient(120deg, #eef9ff, #f3fdfa);
   border: 1px solid #dff1fb;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #33718f;
   word-break: keep-all;
@@ -7223,16 +7223,16 @@ body[data-tab="room"] .app-head {
 @media (min-width: 460px) {
   .seg-big .seg-btn {
     min-height: 64px;
-    font-size: 15px;
+    font-size: 16.5px;
   }
   .wz-q {
-    font-size: 21px;
+    font-size: 22px;
   }
 }
 
 @media (max-width: 359px) {
   .wz-tab span {
-    font-size: 10.5px;
+    font-size: 12.5px;
   }
   .wz-tab b {
     display: none;
@@ -7275,7 +7275,7 @@ body[data-tab="room"] .app-head {
 
 .saved-done p {
   flex: 1 1 130px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #0d7a62;
   word-break: keep-all;
@@ -7289,7 +7289,7 @@ body[data-tab="room"] .app-head {
   border: 1px solid #bfe9dc;
   background: #fff;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: #0d7a62;
   cursor: pointer;
@@ -7297,7 +7297,7 @@ body[data-tab="room"] .app-head {
 
 .saved-lead {
   margin: 0 0 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   word-break: keep-all;
 }
@@ -7305,7 +7305,7 @@ body[data-tab="room"] .app-head {
 .saved-empty {
   padding: 18px 6px 22px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1.6;
   color: var(--muted);
   word-break: keep-all;
@@ -7331,21 +7331,21 @@ body[data-tab="room"] .app-head {
 }
 
 .saved-top b {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .saved-top span {
   flex: 0 0 auto;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #64748b;
 }
 
 .saved-meta {
   margin-top: 3px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-2);
   word-break: keep-all;
 }
@@ -7362,7 +7362,7 @@ body[data-tab="room"] .app-head {
   padding: 6px 14px;
   border-radius: 10px;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -7392,7 +7392,7 @@ body[data-tab="room"] .app-head {
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 6px 16px -12px rgba(19, 71, 116, 0.6);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--ink-2);
   white-space: nowrap;
@@ -7412,7 +7412,7 @@ body[data-tab="room"] .app-head {
   border-radius: 999px;
   background: linear-gradient(135deg, var(--sky), var(--mint));
   color: #fff;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 900;
   line-height: 1;
 }
@@ -7430,7 +7430,7 @@ body[data-tab="room"] .app-head {
   border: 1px dashed #d7e8f6;
   background: #fbfdff;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #355e79;
   cursor: pointer;
@@ -7452,7 +7452,7 @@ body[data-tab="room"] .app-head {
   .head-refresh {
     width: 30px;
     min-height: 30px;
-    font-size: 12.5px;
+    font-size: 14px;
   }
   .saved-head {
     padding: 5px 8px;
@@ -7484,7 +7484,7 @@ html:not([lang="ko"]) .pax-num b {
 
 /* 번역 문장이 길어질 때 큰 인사말이 그림과 겹치지 않게 */
 html:not([lang="ko"]) .hero h1 {
-  font-size: clamp(22px, 6.4vw, 28px);
+  font-size: clamp(23px, 6.7vw, 29px);
   max-width: 86%;
 }
 
@@ -7522,7 +7522,7 @@ html:not([lang="ko"]) .hero-sub {
   border-radius: 11px;
   display: grid;
   place-items: center;
-  font-size: 18px;
+  font-size: 19px;
   background: #fff;
   border: 1px solid #d6ecf8;
 }
@@ -7536,14 +7536,14 @@ html:not([lang="ko"]) .hero-sub {
 }
 
 .guide-bar .gb-txt b {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #17527a;
 }
 
 .guide-bar .gb-txt small {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #5a7f96;
   line-height: 1.4;
   word-break: keep-all;
@@ -7551,7 +7551,7 @@ html:not([lang="ko"]) .hero-sub {
 
 .guide-bar .gb-go {
   flex: 0 0 auto;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 800;
   color: var(--sky-deep);
 }
@@ -7579,7 +7579,7 @@ html:not([lang="ko"]) .hero-sub {
   border: 1.5px solid #cfe6f8;
   background: #fff;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--sky-deep);
   white-space: nowrap;
@@ -7592,7 +7592,7 @@ html:not([lang="ko"]) .hero-sub {
 .go-top-t {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #17527a;
@@ -7626,7 +7626,7 @@ html:not([lang="ko"]) .hero-sub {
   border: 1.5px solid #dbeaf5;
   background: #fff;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #3a6d8c;
   white-space: nowrap;
@@ -7688,7 +7688,7 @@ html:not([lang="ko"]) .hero-sub {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 6px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 3px;
   line-height: 1.45;
@@ -7714,7 +7714,7 @@ html:not([lang="ko"]) .hero-sub {
   border: 1px solid #b8e9d8;
   background: #e8fbf3;
   color: #0d7a62;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.35;
@@ -7723,7 +7723,7 @@ html:not([lang="ko"]) .hero-sub {
 
 .cf-badge.sm {
   padding: 2px 7px;
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 
 .cf-card {
@@ -7732,7 +7732,7 @@ html:not([lang="ko"]) .hero-sub {
 
 .cf-lead {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--ink-2);
   line-height: 1.5;
@@ -7751,7 +7751,7 @@ html:not([lang="ko"]) .hero-sub {
   border: 0;
   border-radius: 16px;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #fff;
@@ -7770,7 +7770,7 @@ html:not([lang="ko"]) .hero-sub {
 .cf-note {
   margin-top: 8px;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted-2);
   line-height: 1.5;
   word-break: keep-all;
@@ -7792,14 +7792,14 @@ html:not([lang="ko"]) .hero-sub {
 }
 
 .cf-when {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: #47837a;
 }
 
 .cf-done-txt {
   margin: 0 0 12px;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   color: #0f6f5c;
   line-height: 1.5;
@@ -7816,7 +7816,7 @@ html:not([lang="ko"]) .hero-sub {
 .cf-card.is-done .cf-cta {
   min-height: 46px;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 15.5px;
   border-radius: 14px;
 }
 
@@ -7827,7 +7827,7 @@ html:not([lang="ko"]) .hero-sub {
   border: 1px solid #c9e9dd;
   background: #fff;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   color: #17527a;
   cursor: pointer;
@@ -7845,7 +7845,7 @@ html:not([lang="ko"]) .hero-sub {
   border: 0;
   background: none;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #47837a;
   text-decoration: underline;
@@ -7885,14 +7885,14 @@ html:not([lang="ko"]) .hero-sub {
 
 .quick-cf .qc-btn {
   min-height: 50px;
-  font-size: 15.5px;
+  font-size: 17px;
   border-radius: 15px;
 }
 
 .quick-cf .qc-note {
   margin: 8px 0 0;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: #47837a;
   font-weight: 600;
@@ -7908,7 +7908,7 @@ html:not([lang="ko"]) .hero-sub {
   border: 0;
   background: none;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #8a9aa7;
   text-decoration: underline;
@@ -7917,13 +7917,13 @@ html:not([lang="ko"]) .hero-sub {
 
 @media (max-width: 360px) {
   .cf-cta {
-    font-size: 15px;
+    font-size: 16.5px;
   }
   .cf-acts {
     grid-template-columns: 1fr;
   }
   .quick-cf .qc-btn {
-    font-size: 14.5px;
+    font-size: 16px;
   }
 }
 
@@ -7935,7 +7935,7 @@ html:not([lang="ko"]) .hero-sub {
 .summary .txt p.sum-date {
   display: block;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #1c5b86;
   line-height: 1.4;
@@ -7948,7 +7948,7 @@ html:not([lang="ko"]) .hero-sub {
 }
 
 .summary .txt p.sum-date .sd-ic {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .summary .txt p.sum-meta {
@@ -7957,7 +7957,7 @@ html:not([lang="ko"]) .hero-sub {
 
 /* ---------- 내 여행 목록의 날짜도 또렷하게 ---------- */
 .saved-meta .saved-when {
-  font-size: 11.5px;
+  font-size: 13.5px;
 }
 
 /* ---------- 여행짜기 첫 화면 3갈래 ---------- */
@@ -7970,7 +7970,7 @@ html:not([lang="ko"]) .hero-sub {
 }
 
 .ph-q {
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.035em;
   color: var(--ink);
@@ -7978,7 +7978,7 @@ html:not([lang="ko"]) .hero-sub {
 
 .ph-lead {
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.5;
   word-break: keep-all;
@@ -8022,7 +8022,7 @@ html:not([lang="ko"]) .hero-sub {
   border-radius: 15px;
   display: grid;
   place-items: center;
-  font-size: 23px;
+  font-size: 24px;
   background: var(--sky-soft);
 }
 
@@ -8039,14 +8039,14 @@ html:not([lang="ko"]) .hero-sub {
 }
 
 .ph-tx b {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 
 .ph-tx small {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted);
   line-height: 1.35;
   word-break: keep-all;
@@ -8059,14 +8059,14 @@ html:not([lang="ko"]) .hero-sub {
   border: 1px solid #cfe6f8;
   background: #eef7ff;
   color: var(--sky-deep);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .ph-go {
   flex: 0 0 auto;
   color: #9db6c9;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 800;
   line-height: 1;
 }
@@ -8094,7 +8094,7 @@ html:not([lang="ko"]) .hero-sub {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  font-size: 19px;
+  font-size: 20px;
   background: #eaf5ff;
 }
 
@@ -8107,13 +8107,13 @@ html:not([lang="ko"]) .hero-sub {
 }
 
 .ph-cur-tx small {
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--sky-deep);
 }
 
 .ph-cur-tx b {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -8124,7 +8124,7 @@ html:not([lang="ko"]) .hero-sub {
 
 .ph-cur-tx em {
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #1c5b86;
   word-break: keep-all;
@@ -8141,7 +8141,7 @@ html:not([lang="ko"]) .hero-sub {
   border-radius: 999px;
   background: #fff;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: #41617d;
   cursor: pointer;
@@ -8193,21 +8193,21 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 }
 
 .cfs-head b {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #0f6f5c;
 }
 
 .cfs-period {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #47837a;
 }
 
 .cfs-date {
   margin: 5px 0 11px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #1c5b86;
   line-height: 1.4;
@@ -8237,7 +8237,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   background: #dff7ee;
   border: 1px solid #bfe9da;
   color: #0d7a62;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   text-align: center;
   white-space: nowrap;
@@ -8263,7 +8263,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 
 .cfs-list li b {
   flex: 0 0 auto;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #2f86b8;
   font-variant-numeric: tabular-nums;
@@ -8284,7 +8284,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   border-radius: 999px;
   border: 1px solid #d7e8f4;
   background: #f6fbff;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   color: #2b6f95;
   text-decoration: none;
@@ -8298,7 +8298,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .cfs-list li span {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.35;
@@ -8309,7 +8309,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .cfs-list li span small {
   display: block;
   margin-top: 1px;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--muted-2);
   overflow: hidden;
@@ -8318,14 +8318,14 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 }
 
 .cfs-list li.cfs-rest span {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted-2);
 }
 
 .cf-sched .cfs-go {
   min-height: 48px;
-  font-size: 14.5px;
+  font-size: 16px;
   border-radius: 14px;
 }
 
@@ -8355,7 +8355,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   width: 24px;
   height: 24px;
   border-radius: 7px;
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1;
   color: #7d8fa2;
   background: #f4f9fd;
@@ -8368,7 +8368,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 }
 
 .cfs-acts button[data-act="cfDel"] {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 900;
 }
 
@@ -8399,7 +8399,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   border-radius: 10px;
   border: 1.5px solid var(--line);
   background: #fff;
-  font-size: 13px;
+  font-size: 14.5px;
   font-family: inherit;
   color: var(--ink);
 }
@@ -8434,7 +8434,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   flex: 1 1 0;
   min-height: 38px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
 }
 
@@ -8461,7 +8461,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   border: 1.5px dashed #b9d8ea;
   background: #f6fbff;
   color: #1c6c9b;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -8479,14 +8479,14 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 
 .cfs-add-t {
   margin: 0 0 7px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: #2f86b8;
 }
 
 .cfs-hint {
   margin: 0 0 10px;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--muted-2);
   text-align: right;
@@ -8507,7 +8507,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   border: 1.5px solid #d7e8f4;
   background: #fff;
   color: #3f6b8a;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -8539,7 +8539,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .nights-now {
   flex: 1 1 auto;
   text-align: center;
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -8547,7 +8547,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 
 .nights-hint {
   margin-top: 7px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: var(--muted-2);
   line-height: 1.45;
   word-break: keep-all;
@@ -8569,7 +8569,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .chat-room-now {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-2);
   white-space: nowrap;
@@ -8581,7 +8581,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   flex: 0 0 auto;
   min-height: 32px;
   padding: 0 10px;
-  font-size: 11.5px;
+  font-size: 13.5px;
 }
 
 .chat-room-acts .rm-btn.danger {
@@ -8604,13 +8604,13 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 }
 
 .rm-del-ico {
-  font-size: 34px;
+  font-size: 35px;
   line-height: 1.1;
 }
 
 .rm-del h3 {
   margin: 8px 0 6px;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -8618,7 +8618,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 
 .rm-del-name {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   color: var(--sky-deep);
   word-break: keep-all;
@@ -8627,7 +8627,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .rm-del-name small {
   display: block;
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -8638,7 +8638,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   border-radius: 12px;
   background: #fff6f3;
   border: 1px solid #ffdcd3;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: #a8442e;
   word-break: keep-all;
@@ -8653,7 +8653,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .rm-del-btns .rm-btn {
   flex: 1 1 0;
   height: 46px;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .rm-del-btns .rm-btn.danger {
@@ -8678,7 +8678,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 }
 
 .day-card .tl li.gi-empty {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   padding-bottom: 10px;
 }
@@ -8697,7 +8697,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   padding: 0 7px;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1;
   color: #7d8fa2;
@@ -8711,7 +8711,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 }
 
 .gi-acts button[data-act="goDel"] {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 900;
 }
 
@@ -8719,7 +8719,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .gi-acts button[data-act="goDel"].is-armed {
   background: #fdeeea;
   color: var(--coral);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 
 .day-card .tl li.gi-edit {
@@ -8745,7 +8745,7 @@ body[data-tab="plan"][data-wz="0"] .app-head {
   border: 1.5px dashed #b9d8ea;
   background: #f6fbff;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 800;
   color: #1c6c9b;
 }

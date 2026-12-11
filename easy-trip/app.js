@@ -1503,16 +1503,89 @@
     return { title: TL("여유 일정"), items: items };
   }
   // 지금 여행의 1일차 ~ 마지막 날 (기본 코스보다 길면 여유 일정으로 채운다)
+  /* 공항으로·집으로·귀국 줄 — 중간 일차에 남아 있으면 안 되는 줄 */
+  function isReturnLine(h) {
+    return /공항으로|공항 도착|집으로|귀국|한국 도착/.test(String(h || ""));
+  }
+  /* 마지막 날에만 공항·귀국 줄을 남긴다 (사용자가 고친 일정에도 같이 적용) */
+  function dropMidReturn(days) {
+    const last = days.length - 1;
+    return days.map(function (d, i) {
+      if (i === last) return d;
+      const items = d.items || [];
+      const kept = items.filter(function (x) {
+        return !isReturnLine(x && x.h);
+      });
+      return kept.length === items.length ? d : { t: d.t, title: d.title || "", items: kept };
+    });
+  }
+  /* 해외여행은 비행·시차를 넣은 일정(overseas.js의 buildDays)을 그대로 쓴다.
+     그래서 3단계 '📅 확정된 여행 일정'과 여행안내 도우미 일정이 서로 다르지 않다. */
+  function ovTripDays(t) {
+    try {
+      if (!S.generated || S.region !== "overseas" || !t || t.region !== "overseas") return null;
+      const fn = window.BKOV && window.BKOV.days;
+      const list = fn ? fn.call(window.BKOV) : null;
+      if (!Array.isArray(list) || !list.length) return null;
+      return list.map(function (d) {
+        return {
+          t: d.t || "",
+          title: d.title || "",
+          note: d.note || "",
+          items: (d.items || []).map(function (x) {
+            return Object.assign({}, x);
+          }),
+        };
+      });
+    } catch (e) {
+      return null;
+    }
+  }
   function tripDaysRaw(t) {
     const n = Math.max(1, Math.min(NIGHTS_MAX + 2, (Number(S.nights) || 0) + 1 + ovExtraDays()));
+    /* 해외여행: 비행·시차 반영 일정이 있으면 그것을 그대로 쓴다 */
+    const ov = ovTripDays(t);
+    if (ov) {
+      const out = ov.slice();
+      for (let i = out.length; i < n; i++) {
+        const d = freeDayPlan(t, i - out.length);
+        d.t = i + 1 + "일차";
+        out.push(d);
+      }
+      return dropMidReturn(out);
+    }
     const base = (t && t.days) || [];
-    const out = base.slice(0, n);
+    /* 기본 코스(보통 3일)보다 여행이 길면, 기본 코스 마지막 날에 있던
+       '공항으로·집으로' 줄은 중간 일차에 남기지 않고 진짜 마지막 날로 옮긴다. */
+    const longer = n > base.length;
+    const moved = [];
+    const out = base.slice(0, n).map(function (d, i) {
+      const items = (d.items || []).slice();
+      if (!longer || i === n - 1) return { t: d.t || "", title: d.title || "", items: items };
+      const kept = items.filter(function (x) {
+        if (isReturnLine(x && x.h)) {
+          moved.push(x);
+          return false;
+        }
+        return true;
+      });
+      return { t: d.t || "", title: d.title || "", items: kept };
+    });
     for (let i = out.length; i < n; i++) {
       const d = freeDayPlan(t, i - base.length);
       d.t = i + 1 + "일차";
       out.push(d);
     }
-    return out;
+    if (moved.length) {
+      const last = out[out.length - 1];
+      last.items = (last.items || []).concat(moved.map(function (x) {
+        return Object.assign({}, x);
+      }));
+      last.items.sort(function (a, b) {
+        return String((a && a.time) || "").localeCompare(String((b && b.time) || ""));
+      });
+    }
+    return dropMidReturn(out);
   }
 
   /* ---------------- 📅 확정 일정 직접 고치기 (수정 · 추가 · 삭제)
@@ -1582,9 +1655,11 @@
   function tripDays(t) {
     const e = schedEdited();
     if (!e) return tripDaysRaw(t);
-    return e.days.map(function (d) {
-      return { t: d.t || "", title: d.title || "", items: (d.items || []).slice() };
-    });
+    return dropMidReturn(
+      e.days.map(function (d) {
+        return { t: d.t || "", title: d.title || "", items: (d.items || []).slice() };
+      })
+    );
   }
 
   /* ------------------------------------------- 모임방 여행 ↔ 내 계획 맞추기
@@ -8978,7 +9053,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 93;
+  window.BK_APP_VER = 94;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

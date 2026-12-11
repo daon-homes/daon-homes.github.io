@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VER = "93";
+  var VER = "94";
   var KEY = "bkOv.v1";
   var FXKEY = "bkOv.fx.v1";
   var WXKEY = "bkOv.wx.v1";
@@ -690,6 +690,12 @@
     return ["일", "월", "화", "수", "목", "금", "토"][d.getUTCDay()];
   }
 
+  /* 공항으로 가거나 집으로 돌아오는 줄 — 이 줄은 마지막 날에만 있어야 한다.
+     (기본 코스 3일치를 4·5일로 늘리면 3일차의 '공항으로'가 중간에 끼는 문제 방지) */
+  function isReturnLine(h) {
+    return /공항으로|공항 도착|집으로|귀국|한국 도착/.test(String(h || ""));
+  }
+
   /* 기본 일정 — 비행·입국·이동 시간을 실제 계산값으로 채운다.
      1일차는 공항에서 시작하고, 중간 날은 여행지 기본 코스를 쓰며,
      마지막 날은 출국 시간에서 거꾸로 계산한다. (중간에 공항 가는 오류 없음) */
@@ -742,6 +748,7 @@
       if (base && base.items && base.items.length) {
         base.items.forEach(function (x) {
           if (!x || !x.h) return;
+          if (isReturnLine(x.h)) return; // 중간 날에는 공항·귀국 줄을 넣지 않는다
           items.push({ t: x.time || "", title: x.h, note: x.d || "", at: x.at || "", c: x.c || "", map: x.at || "" });
         });
       } else {
@@ -791,6 +798,14 @@
       ];
       out.push({ no: c.days, ymd: c.retArrYmd, items: ad, note: "비행기에서 잔 밤이에요. 물을 조금 마시고 천천히 움직여요.", indoor: indoor, isReturn: true, isArrival: true });
     }
+
+    // 마지막 날(귀국하는 날)에만 공항·귀국 줄이 남도록 한 번 더 걸러 낸다
+    out.forEach(function (day, i) {
+      if (i === out.length - 1 || day.isReturn) return;
+      day.items = (day.items || []).filter(function (x) {
+        return x && !isReturnLine(x.title);
+      });
+    });
 
     // 날짜·순번 정리
     out.forEach(function (day, i) {
@@ -1390,7 +1405,7 @@
             "</div>";
         }).join("");
       }
-      out += '<button type="button" class="bko-addbtn" data-bko="tform" data-seg="' + seg.id + '">＋ ' + esc(seg.t) + " 기록하기</button>" +
+      out += '<button type="button" class="bko-addbtn" data-bko="tform" data-seg="' + seg.id + '">＋ ' + esc(seg.t) + " 차량 예약·메모</button>" +
         '<div class="bko-form" id="bkoTForm-' + seg.id + '" hidden></div>' +
         "</div>";
     });
@@ -2414,6 +2429,27 @@
     },
     close: closeSheets,
     savedAt: function () { var r = rec(); return r ? r.savedAt : 0; },
+    /* 3단계 '📅 확정된 여행 일정'(app.js)도 이 화면과 같은 비행·시차 반영 일정을 쓴다.
+       app.js 일정 모양({time, h, d, at})으로 바꿔 돌려준다. */
+    days: function () {
+      try {
+        var s = S();
+        if (!s || s.region !== "overseas" || !s.dest) return null;
+        var r = rec();
+        var built = buildDays(s, r || { p: planOf(s, null), transfers: [], expenses: [], bookings: [], guide: { step: 0, done: {}, tts: false } });
+        return (built.days || []).map(function (dd) {
+          return {
+            t: (dd.no || 1) + "일차",
+            title: "",
+            ymd: dd.ymd || "",
+            note: dd.note || "",
+            items: (dd.items || []).map(function (x) {
+              return { time: x.t || "", h: x.title || "", d: x.note || "", at: x.at || "", c: x.c || "" };
+            }),
+          };
+        });
+      } catch (e) { return null; }
+    },
   };
 
   function boot() {
