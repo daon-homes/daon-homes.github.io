@@ -3198,7 +3198,39 @@
     });
     renderWzDone();
   }
+  // 3단계: 만들어 둔(참여 중인) 모임방을 바로 띄워서 한 번에 들어가게 한다
+  function wzRoomRowsHTML() {
+    const list = roomChoices()
+      .slice()
+      .sort(function (a, b) {
+        if (!!b.current !== !!a.current) return b.current ? 1 : -1;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+    return list
+      .map(function (r) {
+        const when = r.dest
+          ? TL(r.dest) + " · " + (r.nights > 0 ? TL("{n}박 {m}일", { n: r.nights, m: r.nights + 1 }) : TL("당일치기")) + " · " + TL("{n}명", { n: r.pax })
+          : TL("여행지를 아직 안 정했어요");
+        return (
+          '<button class="wz-room-pick' + (r.current ? " is-on" : "") + '" type="button" data-act="wzroom" data-code="' + esc(r.code) + '">' +
+          '<b><span aria-hidden="true">👥</span> ' + esc(r.name) + (r.current ? ' <em class="wz-room-cur">' + esc(TL("지금 이 방")) + "</em>" : "") + "</b>" +
+          "<small>" + esc(when) + "</small></button>"
+        );
+      })
+      .join("");
+  }
+  function renderWzRooms() {
+    const box = $("#wzRooms");
+    if (!box) return;
+    const rows = wzRoomRowsHTML();
+    box.innerHTML =
+      '<p class="wz-rooms-t"><span aria-hidden="true">👥</span> ' + esc(TL("내 모임방 바로 가기")) + "</p>" +
+      (rows || '<p class="wz-room-empty">' + esc(TL("참여 중인 모임방이 아직 없어요")) + "</p>") +
+      '<button class="wz-room-new' + (rows ? " is-mini" : "") + '" type="button" data-act="wznewroom">' +
+      '<span aria-hidden="true">＋</span> ' + esc(TL("새 모임방 만들기")) + "</button>";
+  }
   function renderWzDone() {
+    renderWzRooms();
     const sum = $("#wzDoneSum");
     // 모임방 일정은 예약하기에 뜨지 않으므로 3단계에서도 예약 버튼을 감춘다
     const roomPlan = !!(S.dest && S.generated && planFromRoom());
@@ -4644,6 +4676,21 @@
     if (act === "invite") {
       goTab("room", { smooth: true });
       toast(TL("모임방에서 초대 링크를 복사해 일행에게 보내세요 💌"));
+      return;
+    }
+    if (act === "wzroom") {
+      // 만들어 둔 모임방을 누르면 그 방으로 바로 들어간다 (모임방 탭)
+      const code = el.dataset.code || "";
+      const b = window.BKROOM;
+      if (b && b.enter && b.enter(code)) return;
+      goTab("room", { smooth: true });
+      return;
+    }
+    if (act === "wznewroom") {
+      // 새 모임방 만들기 — 방 목록은 그대로 두고 만들기 화면을 연다
+      const b = window.BKROOM;
+      if (b && b.newRoom) return b.newRoom();
+      goTab("room", { smooth: true });
       return;
     }
     if (act === "newpersonal") {

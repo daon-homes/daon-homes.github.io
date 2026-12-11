@@ -3648,6 +3648,25 @@
       pull();
       return !!t;
     },
+    // 3단계 '내 모임방 바로 가기' — 목록에서 누른 방을 바로 열어 모임방 탭으로 간다
+    // (이 폰의 여행 계획은 건드리지 않는다 — 방의 여행은 방 안에서 '여행 계획'으로 불러온다)
+    enter: function (code) {
+      code = normCode(code);
+      if (!code || !ROOMS[code]) return false;
+      doJoin(code, myNick() || savedNick() || "나");
+      return true;
+    },
+    // '새 모임방 만들기' — 지금 보고 있던 방은 목록에 남기고 만들기 화면을 연다
+    newRoom: function () {
+      CUR = null;
+      saveCur();
+      stopPoll();
+      UI.day = 1;
+      saveUI();
+      render();
+      var b = bridge();
+      if (b && b.goTab) b.goTab("room");
+    },
     // 모임방 '같이 체크' (준비물과 맞추는 데 쓴다)
     checks: function () {
       var R = room();

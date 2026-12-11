@@ -134,7 +134,10 @@
     /* ---------- 3단계 ---------- */
     ["여행 준비가 다 됐어요!", "Your trip is ready!", "旅行の準備ができました！", "旅行准备完成！", "Chuyến đi đã sẵn sàng!", "¡Tu viaje está listo!"],
     ["예약하기 보기", "See bookings", "予約を見る", "看预订", "Xem đặt chỗ", "Ver reservas"],
-    ["모임방에서 일행 부르기", "Invite friends in the group room", "グループで仲間を呼ぶ", "在群聊房叫上同伴", "Gọi bạn vào phòng nhóm", "Invitar en la sala de grupo"],
+    ["내 모임방 바로 가기", "Go to my group room", "マイグループへ", "进入我的群聊房", "Vào phòng nhóm của tôi", "Ir a mi sala de grupo"],
+    ["참여 중인 모임방이 아직 없어요", "You have no group rooms yet", "参加中のグループはまだありません", "还没有加入的群聊房", "Bạn chưa có phòng nhóm nào", "Aún no tienes salas de grupo"],
+    ["새 모임방 만들기", "Create a new group room", "新しいグループを作る", "新建群聊房", "Tạo phòng nhóm mới", "Crear sala de grupo"],
+    ["지금 이 방", "This room", "今のグループ", "当前群聊房", "Phòng này", "Esta sala"],
     ["친구에게 앱 추천하기", "Recommend the app to a friend", "友だちにアプリをすすめる", "推荐给朋友", "Giới thiệu app cho bạn", "Recomendar la app a un amigo"],
     ["처음부터 다시 고르기", "Start over", "最初から選び直す", "从头再选", "Chọn lại từ đầu", "Empezar de nuevo"],
     ["여기서 바로 다음 할 일을 골라 보세요", "Pick your next step right here.", "ここから次の一歩を選べます。", "在这里选下一步做什么。", "Chọn việc tiếp theo ở đây.", "Elige aquí tu siguiente paso."],
