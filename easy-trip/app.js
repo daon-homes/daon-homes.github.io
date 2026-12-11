@@ -7525,9 +7525,13 @@
       return firstPicks.indexOf(p) < 0;
     });
     const days = [];
+    /* 남은 날에 고르게 나눠 담는다 (한 날에 몰리거나 빈 날이 생기지 않게) */
+    const restCaps = [];
+    for (let i = 1; i < n; i++) restCaps.push(cap[i] || 0);
+    const spread = courseSpread(restCaps, rest.length);
     let at = 0;
     for (let d = 0; d < n; d++) {
-      const take = cap[d] || 0;
+      const take = d === 0 ? firstPicks.length : spread[d - 1] || 0;
       const raw = d === 0 ? firstPicks : rest.slice(at, at + take);
       /* 그날 안에서는 서로 가까운 순서로 (숙소·출발지에서 시작) */
       const mine = nearestOrder(start, raw);
@@ -7567,7 +7571,7 @@
       });
       if (!mine.length && d > 0 && d < n - 1) {
         const free = freeDayPlan(t, d);
-        days.push(free);
+        days.push(Object.assign({ t: TL("{n}일차", { n: d + 1 }) }, free));
         continue;
       }
       if (d === n - 1) {
