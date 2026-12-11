@@ -10,6 +10,10 @@
 </style>
 </head>
 <body>
-<div class="wrap"><iframe id="phone" src="./index.html?v=82" title="BK TRAVEL 390x844"></iframe></div>
+<div class="wrap"><iframe id="phone" title="BK TRAVEL 390x844"></iframe></div>
+<script>
+  // 주소의 물음표 뒤(예: ?room=V82TST)를 앱 화면에 그대로 넘긴다
+  document.getElementById("phone").src = "./index.html" + location.search;
+</script>
 </body>
 </html>
