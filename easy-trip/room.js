@@ -1886,7 +1886,9 @@
 
   /* 단체 여행(모임방) 한 줄 */
   function roomRowHTML(R) {
-    var meta = ["코드 " + R.code, memberList(R).length + "명"];
+    var meta = ["코드 " + R.code];
+    var mem = memberList(R).length;
+    if (mem) meta.push(mem + "명");
     var t = roomTrip(R);
     if (t) meta.push(t.dest + " · " + tripWhenText(t) + " · " + t.pax + "명");
     if (R.updatedAt) meta.push(fmtDay(R.updatedAt));
