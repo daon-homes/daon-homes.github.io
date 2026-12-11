@@ -7431,7 +7431,8 @@
       const keep = baseItems.filter(function (x) {
         const h = String((x && x.h) || "");
         const at = String((x && x.at) || "");
-        if (first && /도착|내려/.test(h) && /공항|역|터미널/.test(at)) return true;
+        /* 첫날: 공항·역에 닿는 줄(도착·출발·체크인)은 그대로 둔다 (해외는 출국 줄까지) */
+        if (first && /공항|터미널|역$/.test(at) && /도착|출발|출국|내려|체크인|환승/.test(h)) return true;
         if (first && /체크인/.test(h)) return true;
         if (last && (isTripEndLine(h) || /출발|반납|체크아웃/.test(h))) return true;
         return false;
