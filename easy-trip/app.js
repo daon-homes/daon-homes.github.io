@@ -5399,7 +5399,13 @@
       // 확정 뒤에 예약 체크를 바꿔도 확정은 그대로 둔다 (확정은 예약 체크 수와 상관없다)
       save();
       renderBook();
-      if (S.bookings[k]) toast(TL("좋아요! {n}단계 완료 ✓", { n: Number(i) + 1 }));
+      if (S.bookings[k]) {
+        // 화면에 보이는 카드 순서로 알려 준다 (감춰진 카드가 있어도 번호가 맞게)
+        const at = visibleSteps(trip()).findIndex(function (it) {
+          return it.i === Number(i);
+        });
+        toast(TL("좋아요! {n}단계 완료 ✓", { n: at >= 0 ? at + 1 : Number(i) + 1 }));
+      }
       return;
     }
     if (act === "tripconfirm") {
