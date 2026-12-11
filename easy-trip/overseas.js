@@ -742,9 +742,8 @@
     var prepDay = p.type === "redeye" ? c.days - 1 : c.days; // 체크아웃·출국 준비를 하는 날 번호
     for (var d = 2; d < prepDay; d++) {
       var ymd = addDaysStr(c.start, d - 1);
-      /* 여행이 기본 코스보다 길면 관광하는 날 코스를 돌려 가며 쓴다 (같은 날이 두 번 나오지 않게) */
-      var cyc = destDays.length > 1 ? destDays.length - 1 : 1;
-      var base = destDays[1 + ((d - 2) % cyc)] || null;
+      /* 기본 코스보다 긴 여행이면 남는 날은 여유 일정으로 — 같은 코스가 두 번 나오지 않게 */
+      var base = d - 1 < destDays.length ? destDays[d - 1] : null;
       var items = [];
       items.push(it(8 * 60 + 30, "아침 · 숙소에서 나서기", "오늘 갈 곳을 지도에 미리 찍어 두세요", ""));
       if (base && base.items && base.items.length) {
@@ -760,6 +759,8 @@
         items.push(it(19 * 60, "저녁", styleDinner(p.style), ""));
       }
       items.push(it(21 * 60, "숙소로 돌아와 쉬기", "내일 짐도 조금 정리해요", p.hotel.name || "숙소", "mint"));
+      /* 시간 순서대로 정리 — 아침 인사가 관광 줄보다 아래에 깔리지 않게 */
+      items.sort(function (a, b) { return String(a.t).localeCompare(String(b.t)); });
       out.push({ no: d, ymd: ymd, items: items, note: "", indoor: indoor });
     }
 
