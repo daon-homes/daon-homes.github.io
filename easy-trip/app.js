@@ -3322,7 +3322,9 @@
     S.confirmSig = tripSigNow();
     save();
     rememberTrip(); // 📋 내 여행 기록에도 confirmed: true를 남긴다
-    closeConfirmAsk();
+    quietNav(function () {
+      closeConfirmAsk();
+    });
     renderBook();
     renderSavedBtn();
     renderSaved();
@@ -3450,9 +3452,11 @@
     S.confirmSig = r.confirmed ? tripSigNow() : "";
     S.wz = 3;
     save();
-    closeSaved();
-    renderAll();
-    goTab("plan", { smooth: true });
+    quietNav(function () {
+      closeSaved();
+      renderAll();
+      goTab("plan", { smooth: true });
+    });
     toast(TL("저장된 여행을 불러왔어요 📋"));
   }
   function deleteSavedTrip(i) {
@@ -3749,6 +3753,18 @@
       if (navDepth > 0 && history.state && history.state.modal) history.back();
     } catch (e) {}
   }
+  // 창을 닫으면서 다른 화면으로 옮기는 흐름: 기록은 옮긴 화면 하나로 정리한다
+  // (창을 닫을 때 history.back()과 새 화면 이동이 서로 엇갈리지 않게)
+  function quietNav(fn) {
+    const prev = histLock;
+    histLock = true;
+    try {
+      fn();
+    } finally {
+      histLock = prev;
+    }
+    replaceView();
+  }
   function closeAllModals() {
     APP_MODALS.forEach(function (id) {
       const el = document.getElementById(id);
@@ -3872,9 +3888,11 @@
     S.tab = "plan";
     save();
     convCur = "";
-    renderAll();
-    closeReset();
-    goTab("plan");
+    quietNav(function () {
+      renderAll();
+      closeReset();
+      goTab("plan");
+    });
     try {
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (e) {}
@@ -5246,8 +5264,10 @@
       return;
     }
     if (act === "savedalbum") {
-      closeSaved();
-      goTab("album", { smooth: true });
+      quietNav(function () {
+        closeSaved();
+        goTab("album", { smooth: true });
+      });
       return;
     }
     if (act === "shareapp") {
