@@ -1909,23 +1909,24 @@
 
     if (H.step2) {
       H.step2.hidden = !(s && s.region === "overseas");
-      if (!H.step2.hidden && need) H.step2.innerHTML = seg2();
+      if (!H.step2.hidden && (need || !H.step2.firstChild)) { H.step2.innerHTML = seg2(); }
       if (!H.step2.hidden) H.step2.hidden = false;
     }
     if (H.go) {
       var goOn = over && s.generated;
       H.go.hidden = !goOn;
-      if (goOn && need) {
+      if (goOn && (need || !H.go.firstChild)) {
         H.go.innerHTML = goHTML(s, r);
         fillWeather(s, r);
-        syncAppDays(s);
       }
+      // 앱이 #goBody 를 다시 그리면 기본 일차 목록이 되살아난다 — 늘 다시 감춘다
+      if (goOn) syncAppDays(s);
       if (!goOn) H.go.innerHTML = "";
     }
     if (H.book) {
       var bookOn = over && s.generated;
       H.book.hidden = !bookOn;
-      if (bookOn && need) {
+      if (bookOn && (need || !H.book.firstChild)) {
         H.book.innerHTML = bookHTML(s, r);
         bindOpen(H.book);
       }
@@ -1933,7 +1934,7 @@
     }
     if (H.pack) {
       H.pack.hidden = !over;
-      if (over && need) H.pack.innerHTML = packOverseasHTML(r);
+      if (over && (need || !H.pack.firstChild)) H.pack.innerHTML = packOverseasHTML(r);
       if (!over) H.pack.innerHTML = "";
     }
     if (over && r) fetchFx(false);
