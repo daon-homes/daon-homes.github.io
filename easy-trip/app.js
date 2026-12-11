@@ -1887,8 +1887,15 @@
       if (planFromRoom()) {
         S.planFrom = "pick";
         S.planSig = "";
-        S.generated = false;
       }
+      /* 새 여행지를 고르면 새 계획이다 — 6단계에서 다시 확정한다
+         (예전에 확정한 여행은 📋 내 여행에 그대로 남아 있다) */
+      S.generated = false;
+      S.schedEdit = null;
+      S.course = null;
+      S.meals = {};
+      S.local = { key: "" };
+      if (S.stay && S.stay.nm && !(STAY_AREAS[name] || []).some(function (a) { return a[0] === S.stay.nm; })) S.stay = { nm: "", q: "" };
     }
     S.dest = name;
     if (r) S.region = r;
@@ -7347,8 +7354,15 @@
         });
       }
       if (!mine.length) return;
-      const ordered = nearestOrder(start, mine.map(function (p) {
+      const chain = nearestOrder(start, mine.map(function (p) {
         return { nm: p.nm, tag: p.tag, ll: p.ll };
+      }));
+      /* 밥집·시장은 그날 뒤쪽에 두어 '도착하자마자 식당만' 가지 않게 한다 */
+      const FOODISH = /국수|맛집|아이스크림|해녀의집|흑돈가|카페|시장|거리|포차/;
+      const ordered = chain.filter(function (p) {
+        return !FOODISH.test(p.nm);
+      }).concat(chain.filter(function (p) {
+        return FOODISH.test(p.nm);
       }));
       const days = makeCourseDays(d.key, ordered, t);
       /* 이동 거리 — 같은 날 옮겨 다니는 길을 지도 직선으로 재고, 도로는 조금 더 길어요 */
@@ -7409,8 +7423,9 @@
       const keep = baseItems.filter(function (x) {
         const h = String((x && x.h) || "");
         const at = String((x && x.at) || "");
-        if (first && /공항|역|터미널|도착|체크인/.test(h + " " + at)) return true;
-        if (last && (isTripEndLine(h) || /공항|출발|반납|체크아웃/.test(h))) return true;
+        if (first && /도착|내려/.test(h) && /공항|역|터미널/.test(at)) return true;
+        if (first && /체크인/.test(h)) return true;
+        if (last && (isTripEndLine(h) || /출발|반납|체크아웃/.test(h))) return true;
         return false;
       });
       const spots = (cd.items || []).filter(function (x) {
@@ -7528,7 +7543,7 @@
         '<em class="stay-price">' + esc(o.p) + "</em>" +
         "</button>" +
         (o.link
-          ? '<div class="stay-links"><a class="mini sky" href="' + esc(o.link) + '" target="_blank" rel="noopener noreferrer">' + esc(TL("예약·가격 보기")) + "</a></div>"
+          ? '<div class="stay-links"><a class="mini sky" href="' + esc(typeof o.link === "function" ? o.link() : o.link) + '" target="_blank" rel="noopener noreferrer">' + esc(TL("예약·가격 보기")) + "</a></div>"
           : "") +
         "</div>";
     });
@@ -7802,7 +7817,7 @@
     box.innerHTML = html;
   }
   function renderMealStep() {
-    const conf = !!(S.generated && S.dest) && !mealEdit;
+    const conf = !!(S.generated && S.dest) && !!schedEdited() && !mealEdit;
     const card = $("#mealCard");
     const done = $("#wzDoneCard");
     if (card) card.hidden = conf;
@@ -10054,15 +10069,7 @@
     }
     if (act === "dest") {
       // 다른 여행지를 고르면 새 예약방이다 — 고른 곳을 바로 기기에 저장해 둔다
-      const before = S.dest;
       setPickedDest(el.dataset.val, S.region);
-      if (before !== S.dest) {
-        // 여행지가 바뀌면 그곳에 맞춰 고른 숙소·코스·식사는 새로 고른다
-        S.course = null;
-        S.meals = {};
-        S.local = { key: "" };
-        if (S.stay && S.stay.nm && !(STAY_AREAS[S.dest] || []).some(function (a) { return a[0] === S.stay.nm; })) S.stay = { nm: "", q: "" };
-      }
       save();
       renderDests();
       renderHeader();
