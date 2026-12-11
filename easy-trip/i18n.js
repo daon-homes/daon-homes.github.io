@@ -578,7 +578,26 @@
     ["야경·19시 이후 추천", "Best at night (after 19:00)", "夜景・19時以降がおすすめ", "夜景·推荐19点后", "Đi buổi tối (sau 19 giờ)", "Mejor de noche (después de las 19:00)"],
     ["사전 예약 추천", "Book ahead", "事前予約がおすすめ", "建议提前预约", "Nên đặt trước", "Reserva con antelación"],
     ["오전 방문 추천", "Best in the morning", "午前がおすすめ", "推荐上午去", "Nên đi buổi sáng", "Mejor por la mañana"],
-    ["오후 휴식 추천", "Good for an afternoon break", "午後の休憩がおすすめ", "适合下午休息", "Hợp để nghỉ buổi chiều", "Ideal para descansar por la tarde"]
+    ["오후 휴식 추천", "Good for an afternoon break", "午後の休憩がおすすめ", "适合下午休息", "Hợp để nghỉ buổi chiều", "Ideal para descansar por la tarde"],
+
+    /* ---------- v102 — 새 여행 시작 · 추억앨범 직접 만들기 ---------- */
+    ["새 여행을 시작해요 ✈️ 지난 여행은 📋 내 여행에 있어요", "Starting a new trip ✈️ Past trips are in 📋 My trips", "新しい旅行を始めます ✈️ 前の旅行は📋マイ旅行にあります", "开始新的旅行 ✈️ 以往的旅行在📋我的旅行里", "Bắt đầu chuyến mới ✈️ Chuyến cũ ở 📋 Chuyến của tôi", "Empezamos un viaje nuevo ✈️ Los anteriores están en 📋 Mis viajes"],
+    ["여행 추억 앨범", "Trip memory albums", "旅行思い出アルバム", "旅行回忆相册", "Album kỷ niệm chuyến đi", "Álbumes de recuerdos"],
+    ["앨범 이름을 적고 사진을 고르면 바로 만들어져요", "Type an album name and pick photos — done", "アルバム名を書いて写真を選ぶだけ", "写上相册名，再选照片就好", "Đặt tên album rồi chọn ảnh là xong", "Escribe el nombre y elige las fotos"],
+    ["앨범 제목 (예: 2027 오키나와 가족여행)", "Album name (e.g. 2027 Okinawa family trip)", "アルバム名（例：2027沖縄家族旅行）", "相册名（例：2027冲绳家庭旅行）", "Tên album (ví dụ: 2027 Okinawa gia đình)", "Nombre del álbum (ej. 2027 Okinawa en familia)"],
+    ["새 앨범 제목", "New album name", "新しいアルバム名", "新相册名", "Tên album mới", "Nombre del álbum nuevo"],
+    ["앨범 이름 (예: 2027 오키나와 가족여행)", "Album name (e.g. 2027 Okinawa family trip)", "アルバム名（例：2027沖縄家族旅行）", "相册名（例：2027冲绳家庭旅行）", "Tên album (ví dụ: 2027 Okinawa gia đình)", "Nombre del álbum (ej. 2027 Okinawa en familia)"],
+    ["앨범 이름", "Album name", "アルバム名", "相册名", "Tên album", "Nombre del álbum"],
+    ["📷 사진 고르기 (여러 장)", "📷 Choose photos (several)", "📷 写真を選ぶ（複数）", "📷 选择照片（多张）", "📷 Chọn ảnh (nhiều ảnh)", "📷 Elegir fotos (varias)"],
+    ["제목을 비워 두면 오늘 날짜로 이름을 지어 드려요. 찍은 시간·위치는 저절로 남아요.", "Leave the name empty and I'll use today's date. Time and place are saved for you.", "名前を空にすると今日の日付で作ります。撮影した時間・場所も自動で残ります。", "名字空着就用今天的日期。拍摄时间和位置会自动记下。", "Để trống tên thì lấy ngày hôm nay. Thời gian, vị trí được lưu tự động.", "Si dejas el nombre vacío, uso la fecha de hoy. La hora y el lugar se guardan solos."],
+    ["아직 앨범이 없어요", "No albums yet", "まだアルバムがありません", "还没有相册", "Chưa có album nào", "Aún no hay álbumes"],
+    ["위에 제목을 적고 사진을 고르면 첫 앨범이 만들어져요.", "Type a name above and pick photos to make your first album.", "上に名前を書いて写真を選ぶと最初のアルバムができます。", "在上面写上名字并选照片，就会创建第一个相册。", "Ghi tên ở trên và chọn ảnh để tạo album đầu tiên.", "Escribe un nombre arriba y elige fotos para crear tu primer álbum."],
+    ["앨범을 누르면 사진을 더 넣고, 이름을 고치고, 지울 수 있어요.", "Tap an album to add photos, rename it, or delete it.", "アルバムを押すと写真の追加・名前の変更・削除ができます。", "点开相册可以加照片、改名或删除。", "Nhấn album để thêm ảnh, đổi tên hoặc xoá.", "Toca un álbum para añadir fotos, cambiar el nombre o borrarlo."],
+    ["✏️ 이름 저장", "✏️ Save name", "✏️ 名前を保存", "✏️ 保存名称", "✏️ Lưu tên", "✏️ Guardar nombre"],
+    ["🗑️ 앨범 삭제", "🗑️ Delete album", "🗑️ アルバム削除", "🗑️ 删除相册", "🗑️ Xoá album", "🗑️ Borrar álbum"],
+    ["한 번 더 누르면 앨범을 지워요", "Tap once more to delete the album", "もう一度押すとアルバムを削除します", "再点一次就会删除相册", "Nhấn lần nữa để xoá album", "Toca otra vez para borrar el álbum"],
+    ["앨범 이름을 먼저 적어 주세요", "Please type the album name first", "先にアルバム名を書いてください", "请先写上相册名", "Hãy ghi tên album trước", "Escribe primero el nombre del álbum"],
+    ["앨범을 지웠어요", "Album deleted", "アルバムを削除しました", "已删除相册", "Đã xoá album", "Álbum borrado"]
   ];
 
   /* ---------- 사전 만들기 ---------- */

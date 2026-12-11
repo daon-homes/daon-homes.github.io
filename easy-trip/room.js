@@ -565,7 +565,9 @@
   /* ---------------------------------------------------- 여행 추억 앨범 열기 */
   var memView = "";
 
-  /* 추억앨범 탭의 첫 화면 (여행별 사진첩 목록) — 여기서 사진을 넣고 지운다 */
+  /* 추억앨범 탭의 첫 화면 (v102)
+     - 맨 위: 앨범 제목을 적고 사진을 고르면 바로 앨범이 만들어지는 칸
+     - 아래: 사진을 담은 앨범(내가 만든 앨범 포함)만 목록으로 */
   function albumTabHTML() {
     var l = albumTrips().sort(function (a, b) {
       return (b.updatedAt || 0) - (a.updatedAt || 0);
@@ -573,11 +575,18 @@
     var head =
       '<div class="card rm-mem">' +
       '<div class="block-head"><span class="step-no">📸</span><div><h2>여행 추억 앨범</h2>' +
-      "<p>사진을 넣을 여행을 고르면 바로 올릴 수 있어요</p></div></div>";
+      "<p>앨범 이름을 적고 사진을 고르면 바로 만들어져요</p></div></div>" +
+      '<div class="rm-mem-new">' +
+      '<input class="rm-in rm-memo-in" id="rmMemNewName" maxlength="30" placeholder="앨범 제목 (예: 2027 오키나와 가족여행)" aria-label="새 앨범 제목" />' +
+      '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
+      '<input type="file" id="rmMemNewFile" accept="image/*,.heic,.heif" multiple />' +
+      "</label>" +
+      '<p class="rm-hint">제목을 비워 두면 오늘 날짜로 이름을 지어 드려요. 찍은 시간·위치는 저절로 남아요.</p>' +
+      "</div>";
     if (!l.length) {
       return (
         head +
-        '<p class="rm-empty">아직 사진첩이 없어요<br>모임방을 만들거나 개인 여행을 만들면 여기에 생겨요.</p>' +
+        '<p class="rm-empty">아직 앨범이 없어요<br>위에 제목을 적고 사진을 고르면 첫 앨범이 만들어져요.</p>' +
         "</div>"
       );
     }
@@ -596,7 +605,7 @@
     return (
       head +
       '<div class="rm-mem-list">' + rows + "</div>" +
-      '<p class="rm-mem-note">여행을 누르면 사진을 넣고, 시간·장소·지도로 다시 볼 수 있어요.</p>' +
+      '<p class="rm-mem-note">앨범을 누르면 사진을 더 넣고, 이름을 고치고, 지울 수 있어요.</p>' +
       "</div>"
     );
   }
@@ -646,6 +655,9 @@
   }
 
   function memTripHTML(trip) {
+    var code = String(trip.code || "");
+    var ownAlbum = code.indexOf("mem:") === 0; // 내가 만든 앨범(여행 일정과 상관없음)
+    var mineOnly = ownAlbum || code.indexOf("my:") === 0; // 이 폰에만 저장
     var ps = (trip.photos || []).slice().sort(function (a, b) {
       return (a.takenAt || a.at || 0) - (b.takenAt || b.at || 0);
     });
@@ -662,17 +674,23 @@
     return (
       '<p class="rm-mem-stat">사진 <b>' + ps.length + "장</b>" +
       (memSpan(trip) ? " · " + esc(memSpan(trip)) : "") +
-      " · " + (Number(trip.days) || 1) + "일 일정" +
-      (String(trip.code).indexOf("my:") === 0 ? "" : " · 코드 " + esc(trip.code)) + "</p>" +
+      (ownAlbum ? "" : " · " + (Number(trip.days) || 1) + "일 일정") +
+      (mineOnly ? "" : " · 코드 " + esc(code)) + "</p>" +
+      /* v102 — 앨범 이름 고치기 · 앨범 지우기 */
+      '<div class="rm-mem-name">' +
+      '<input class="rm-in rm-memo-in" id="rmMemNameIn" maxlength="30" value="' + esc(trip.name || "") + '" placeholder="앨범 이름 (예: 2027 오키나와 가족여행)" aria-label="앨범 이름" />' +
+      '<button class="rm-btn ghost" type="button" data-act="rmMemRename" data-code="' + esc(trip.code) + '">✏️ 이름 저장</button>' +
+      "</div>" +
       '<input class="rm-in rm-memo-in" id="rmMemMemo" maxlength="60" placeholder="한 줄 메모 (선택) 예: 첫날 저녁" />' +
       '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
       '<input type="file" id="rmMemFile" accept="image/*,.heic,.heif" multiple data-code="' + esc(trip.code) + '" /></label>' +
       '<p class="rm-hint">찍은 시간·위치·장소는 저절로 남아요.' +
-      (String(trip.code).indexOf("my:") === 0 ? " 내 폰에만 저장돼요." : " 모임방 여행은 일행과 바로 나눠요.") + "</p>" +
+      (mineOnly ? " 내 폰에만 저장돼요." : " 모임방 여행은 일행과 바로 나눠요.") + "</p>" +
       (ps.length
         ? '<div class="rm-mem-grid">' + cells + "</div>"
         : '<p class="rm-empty">아직 사진이 없어요. 첫 사진을 올려 보세요 📷</p>') +
-      '<p class="rm-mem-note">사진을 누르면 시간·장소·지도로 다시 보거나 지울 수 있어요.</p>'
+      '<p class="rm-mem-note">사진을 누르면 시간·장소·지도로 다시 보거나 지울 수 있어요.</p>' +
+      '<button class="rm-btn ghost rm-mem-delbtn" type="button" data-act="rmMemAlbumDel" data-code="' + esc(trip.code) + '">🗑️ 앨범 삭제</button>'
     );
   }
 
@@ -3209,32 +3227,31 @@
     });
   }
 
-  /* 추억앨범에 넣을 여행 목록 — 모임방(사진 있는 방·없는 방) + 내가 만든 개인 여행 */
+  /* 추억앨범에 넣을 앨범 목록 (v102)
+     — 사진을 실제로 담은 앨범 + 내가 직접 만든 앨범만 보여 준다.
+     — 모임방·내 여행 목록을 자동으로 끌어와 '사진 0장' 앨범을 만들지 않는다.
+       (여행방 자료는 그대로 두고, 추억앨범 화면에서만 따로 관리한다) */
   function albumTrips() {
     var list = memories();
-    function ensure(code, name, days) {
-      var t = memTrip(list, code);
-      if (t) {
-        if (name && !t.name) t.name = name;
-        return t;
-      }
-      t = { code: code, name: name || code, days: Math.max(1, Number(days) || 1), createdAt: 0, updatedAt: 0, photos: [] };
-      list.push(t);
-      return t;
-    }
+    // 이미 사진이 있는 방 앨범은 방 이름·일차가 바뀌면 따라 맞춘다 (새 앨범은 만들지 않는다)
     Object.keys(ROOMS).forEach(function (code) {
       var R = ROOMS[code];
-      if (!R) return;
-      ensure(code, R.name || "모임방 " + code, R.days);
-    });
-    var saved = readJSON("bkTravel.savedTrips.v1", []);
-    (Array.isArray(saved) ? saved : []).forEach(function (s) {
-      if (!s || !s.id) return;
-      ensure("my:" + s.id, s.name || String(s.dest || "") + " 여행", (Number(s.nights) || 0) + 1);
+      var t = R && memTrip(list, code);
+      if (!t) return;
+      if (R.name && R.name !== t.name && !t.nameFixed) t.name = R.name;
+      var d = Math.max(1, Number(R.days) || 1);
+      if (d > (Number(t.days) || 1)) t.days = d;
     });
     return list.filter(function (t) {
-      return t && t.code;
+      if (!t || !t.code || t.hidden) return false;
+      return t.own || (t.photos || []).length > 0;
     });
+  }
+
+  // 새 앨범 기본 이름 — 제목을 비워 두면 오늘 날짜로 (예: 2026.12.12 여행)
+  function newAlbumName() {
+    var d = new Date();
+    return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate()) + " 여행";
   }
 
   /* 추억앨범에서 사진 지우기 (모임방 사진이면 방에서도 지운다) */
@@ -3276,6 +3293,101 @@
     var b = bridge();
     if (b && b.refreshAlbum) b.refreshAlbum();
     toast("사진을 지웠어요");
+  }
+
+  /* ------------------------------------------ v102 · 추억앨범 직접 만들기
+     앨범 제목을 적고 사진을 고르면 그 자리에서 앨범이 만들어진다.
+     (모임방·내 여행 목록과 상관없이 내 앨범으로 따로 보관한다) */
+  function renderAlbumTab() {
+    var b = bridge();
+    if (b && b.refreshAlbum) {
+      b.refreshAlbum();
+      return;
+    }
+    var box = $("#albumBody");
+    if (!box) return;
+    box.innerHTML = albumTabHTML();
+    hydrateMemPhotos();
+  }
+
+  function createMemAlbum(files) {
+    var inp = $("#rmMemNewName");
+    var typed = String((inp && inp.value) || "").trim().slice(0, 30);
+    var name = typed || newAlbumName();
+    var list = memories();
+    var trip = {
+      code: "mem:" + now().toString(36) + Math.floor(Math.random() * 1000),
+      name: name,
+      days: 1,
+      own: true, // 내가 직접 만든 앨범 — 방·여행 목록과 상관없이 계속 보인다
+      nameFixed: true,
+      createdAt: now(),
+      updatedAt: now(),
+      photos: [],
+    };
+    list.push(trip);
+    saveMemories(list);
+    if (inp) inp.value = "";
+    var arr = Array.prototype.slice.call(files || []);
+    if (arr.length) {
+      memView = trip.code; // 올리면서 앨범 안으로 들어간다
+      addMemPhotos(trip.code, arr, "");
+    }
+    renderAlbumTab();
+    if (memView === trip.code) renderMem();
+    if (!arr.length) toast("📸 ‘" + name + "’ 앨범을 만들었어요. 사진을 골라 넣어 주세요");
+  }
+
+  function renameMemAlbum(code) {
+    var list = memories();
+    var trip = memTrip(list, code);
+    if (!trip) return;
+    var inp = $("#rmMemNameIn");
+    var v = String((inp && inp.value) || "").trim().slice(0, 30);
+    if (!v) {
+      toast("앨범 이름을 먼저 적어 주세요");
+      if (inp) inp.focus();
+      return;
+    }
+    if (v === trip.name) return;
+    trip.name = v;
+    trip.nameFixed = true; // 모임방 이름이 바뀌어도 내가 정한 이름을 지킨다
+    trip.updatedAt = now();
+    saveMemories(list);
+    renderAlbumTab();
+    renderMem();
+    toast("앨범 이름을 ‘" + v + "’로 바꿨어요");
+  }
+
+  // 앨범 지우기 — 내가 만든 앨범은 목록에서 완전히 지우고,
+  //   모임방·내 여행 앨범은 사진 원본과 방 자료를 건드리지 않고 목록에서만 감춘다
+  function delMemAlbum(code) {
+    var list = memories();
+    var trip = memTrip(list, code);
+    if (!trip) return;
+    (trip.photos || []).forEach(function (p) {
+      if (!p || !p.id) return;
+      try {
+        MemPhoto.del(p.id);
+        PhotoStore.del(p.id);
+      } catch (e) {}
+    });
+    var keepHidden = !!ROOMS[code] || String(code).indexOf("my:") === 0;
+    if (keepHidden) {
+      trip.hidden = true;
+      trip.photos = [];
+      trip.updatedAt = now();
+      saveMemories(list);
+    } else {
+      list = list.filter(function (x) {
+        return x !== trip;
+      });
+      saveMemories(list);
+    }
+    if (memView === code) memView = "";
+    renderAlbumTab();
+    renderMem();
+    toast("앨범을 지웠어요");
   }
 
   /* 사진에 위치가 없을 때 쓰는 현재 위치 (4초·조용히) */
@@ -4095,6 +4207,26 @@
       openMem("");
       return;
     }
+    if (act === "rmMemRename") {
+      renameMemAlbum(el.dataset.code);
+      return;
+    }
+    if (act === "rmMemAlbumDel") {
+      // 두 번 눌러야 지운다 (사진이 함께 정리되므로 실수로 지우지 않게)
+      if (el.dataset.armed !== "1") {
+        el.dataset.armed = "1";
+        el.textContent = "한 번 더 누르면 앨범을 지워요";
+        setTimeout(function () {
+          if (el.isConnected && el.dataset.armed === "1") {
+            el.dataset.armed = "";
+            el.textContent = "🗑️ 앨범 삭제";
+          }
+        }, 5000);
+        return;
+      }
+      delMemAlbum(el.dataset.code);
+      return;
+    }
     if (act === "rmMemClose") {
       closeMem();
       return;
@@ -4261,6 +4393,11 @@
   });
 
   document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "rmMemNewFile") {
+      createMemAlbum(e.target.files);
+      e.target.value = "";
+      return;
+    }
     if (e.target && e.target.id === "rmMemFile") {
       addMemPhotos(e.target.getAttribute("data-code") || memView, e.target.files, ($("#rmMemMemo") || {}).value || "");
     }

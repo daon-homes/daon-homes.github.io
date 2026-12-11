@@ -2904,6 +2904,50 @@ body[data-tab="room"] .app-head {
   color: var(--sky-deep);
 }
 
+/* v102 — 추억앨범: 새 앨범 만들기 · 이름 고치기 · 앨범 지우기 */
+
+.rm-mem-new {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed #d7ecf8;
+}
+
+.rm-mem-new .rm-memo-in {
+  margin-bottom: 8px;
+}
+
+.rm-mem-new .rm-hint {
+  margin-top: 6px;
+}
+
+.rm-mem-name {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+
+.rm-mem-name .rm-in {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.rm-mem-name .rm-btn {
+  flex: 0 0 auto;
+  padding: 0 11px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.rm-mem-delbtn {
+  display: flex;
+  width: 100%;
+  margin-top: 12px;
+  color: #c1442f;
+  border-color: #f0d3cb;
+}
+
 .rm-lb-line {
   display: flex;
   gap: 8px;

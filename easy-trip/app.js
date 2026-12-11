@@ -2146,8 +2146,9 @@
         local: o.local && typeof o.local === "object" ? { key: String(o.local.key || "") } : { key: "" },
         meals: o.meals && typeof o.meals === "object" && !Array.isArray(o.meals) ? o.meals : {},
       });
-      // 6단계로 바뀌기 전에 저장된 화면(0~3)은 그대로 이어서 쓸 수 있게 맞춘다
-      if (!(Number(merged.wz) >= 1 && Number(merged.wz) <= 6)) merged.wz = merged.dest ? (merged.generated ? 6 : 1) : 1;
+      // v102 — 앱을 새로 열면 언제나 1단계(여행지 5권역)부터.
+      //   지난번에 보던 단계(예: 6단계 맛집)는 저장값에서 되살리지 않는다.
+      merged.wz = 1;
       // 영문 성·이름 칸에 한글(폰 자동완성이 넣은 '마영철' 같은 값)이 저장돼 있으면 지운다
       //  — 여권 영문 이름은 한글일 수 없고, 그대로 두면 사진 읽기가 덮어쓰지 못한 것처럼 보인다
       ["last", "first"].forEach(function (k) {
@@ -7224,6 +7225,9 @@
     );
   }
   // 체크 여부와 상관없이 한 번에 확정한다 — 확인 창 없음, 미체크 예약은 그대로 둔다
+  /* v102 — 지금은 쓰지 않는다: '지금 일정으로 확정하기'는 confirmTripPlan() 한 길로만 처리한다
+     (클릭 처리에 tripconfirm 분기가 둘 있어 이 함수가 가려져 있던 것을 정리했다).
+     S.confirmed를 켜는 예전 방식의 확정·확정 취소를 되살릴 때 쓰려고 남겨 둔다. */
   function doConfirmTrip() {
     if (!S.generated || !S.dest || planFromRoom()) return;
     if (S.confirmed) return; // 이미 확정된 여행은 그대로 둔다
@@ -9465,6 +9469,77 @@
     document.body.style.overflow = "";
     popModalEntry();
   }
+  /* ======================================================================
+     v102 — 1단계 '새 여행'으로 되돌리기
+     ----------------------------------------------------------------------
+     앱을 새로 열거나 하단 '여행짜기'를 누르면, 지난번에 보던 6단계(맛집)와
+     그때 고른 여행지·날짜·코스·예약 체크가 남아 있지 않은 1단계 화면으로 연다.
+
+     · 비우는 것 : 여행지·권역·날짜·인원·스타일·숙소·코스·현지 이동·식사·
+                   예약 체크·확정 표시·여행 이름 (곧 새로 고를 값)
+     · 남기는 것 : 📋 내 여행에 저장된 여행(따로 보관) · 모임방(Supabase) ·
+                   준비물 체크리스트 · 내가 직접 넣은 여행지 · 여권 정보 · 출발지
+     ====================================================================== */
+  function freshPlanningState(prev) {
+    prev = prev || {};
+    // 준비물 체크리스트 키 — PACK_KEY 와 같은 값 (load()보다 먼저 불릴 수 있어 여기에 적어 둔다)
+    const PK = "__pack::";
+    const keepList = function (o, k) {
+      return o && Array.isArray(o[k]) ? o[k].slice() : [];
+    };
+    const keepPackKeys = function (o) {
+      const out = {};
+      Object.keys(o || {}).forEach(function (k) {
+        if (k.indexOf(PK) === 0) out[k] = o[k];
+      });
+      return out;
+    };
+    const customArea = {};
+    Object.keys(prev.customArea || {}).forEach(function (k) {
+      if (AREA_BY_ID[prev.customArea[k]]) customArea[k] = prev.customArea[k];
+    });
+    const nxt = JSON.parse(JSON.stringify(DEFAULT));
+    nxt.customDests = { domestic: keepList(prev.customDests, "domestic"), overseas: keepList(prev.customDests, "overseas") };
+    nxt.customArea = customArea;
+    if (prev.origin && prev.origin.name) nxt.origin = Object.assign({}, DEFAULT.origin, prev.origin);
+    nxt.packExtra = { domestic: keepList(prev.packExtra, "domestic"), overseas: keepList(prev.packExtra, "overseas") };
+    nxt.packCustom = Array.isArray(prev.packCustom) ? prev.packCustom.slice() : [];
+    nxt.packMigrated = true;
+    nxt.passport = Object.assign({}, PP_EMPTY, prev.passport || {});
+    nxt.packs = keepPackKeys(prev.packs);
+    nxt.packReg = keepPackKeys(prev.packReg);
+    nxt.packAt = keepPackKeys(prev.packAt);
+    nxt.seen = prev.seen && typeof prev.seen === "object" ? Object.assign({}, prev.seen) : {};
+    nxt.tab = prev.tab || "plan";
+    nxt.wz = 1;
+    return nxt;
+  }
+
+  // 지금 화면을 1단계 새 여행으로 바꾼다 (지난 여행 값은 비우고, 저장된 여행·모임방은 그대로)
+  function startNewTrip() {
+    S = freshPlanningState(S);
+    S.tab = "plan";
+    S.wz = 1;
+    mealEdit = false;
+    cfEdit = null;
+    cfAdd = false;
+    benOpen = false;
+    save();
+    renderAll();
+    // 6단계 확정 일정·식사 칸에 지난 여행 내용이 남아 있지 않게 비운다 (화면을 열 때 다시 그린다)
+    ["#wzFinal", "#mealBody"].forEach(function (sel) {
+      const el = $(sel);
+      if (el) el.innerHTML = "";
+    });
+    goTab("plan", { smooth: true, noHistory: true });
+    const typed = $("#customDest");
+    if (typed) typed.value = "";
+    try {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (e) {}
+    toast(TL("새 여행을 시작해요 ✈️ 지난 여행은 📋 내 여행에 있어요"));
+  }
+
   function doResetPlan() {
     // 남기는 것: 내가 직접 넣은 여행지·준비물 목록, 내 여권 정보 (모임방은 room.js가 따로 보관)
     const wasRoom = planFromRoom();
@@ -11273,10 +11348,31 @@
       const to = el.dataset.val || el.dataset.tab;
       // 📋 내 여행 탭은 언제나 목록부터 (방은 목록에서 눌러 들어간다)
       if (to === "room" && window.BKROOM && window.BKROOM.listView) window.BKROOM.listView();
-      // 완성된 여행을 보던 중에 '여행짜기'를 누르면 그 여행의 확정 일정(6단계)부터 보여 준다
-      if (to === "plan" && S.generated && S.dest) {
-        goTab("plan", { smooth: true, noHistory: true });
-        setWz(6, { keepScroll: true });
+      // v102 — '여행짜기'를 누르면 언제나 1단계(여행지 5권역) 화면으로 연다.
+      //   · 지난번에 끝낸 여행(일정을 만들었거나 확정한 여행)은 값까지 비워 새 여행으로 시작한다
+      //     (그 여행은 📋 내 여행에 그대로 있어 거기서 다시 열 수 있다)
+      //   · 아직 짜는 중인 여행(2~5단계)은 고른 값을 그대로 두고 1단계부터 다시 보여 준다
+      if (to === "plan") {
+        const finished = !!S.dest && !!(S.generated || S.confirmed);
+        if (finished && S.tab === "plan" && wzNow() === 1) {
+          // 이미 1단계 새 여행 화면이면 그대로 둔다 (값을 두 번 비우지 않는다)
+          setWz(1, { keepScroll: true });
+          return;
+        }
+        if (finished) {
+          startNewTrip();
+          return;
+        }
+        goTab("plan", { smooth: true });
+        if (wzNow() !== 1) setWz(1);
+        else {
+          const bar = $(".wz-bar");
+          if (bar && bar.scrollIntoView) {
+            try {
+              bar.scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch (e) {}
+          }
+        }
         return;
       }
       goTab(to, { smooth: true });
@@ -11727,10 +11823,6 @@
         });
         toast(TL("좋아요! {n}단계 완료 ✓", { n: at >= 0 ? at + 1 : Number(i) + 1 }));
       }
-      return;
-    }
-    if (act === "tripconfirm") {
-      doConfirmTrip();
       return;
     }
     if (act === "cfmap") {
@@ -12557,6 +12649,12 @@
   /* ---------------------------------------------- 모임방(room.js) 연결 통로 */
   // room.js는 이 다리만 통해 여행 정보를 읽고 화면을 움직인다.
   window.BKROOM_BRIDGE = {
+    /* v102 — 추억앨범 탭을 다시 그린다 (앨범을 만들거나 이름을 고치거나 지웠을 때) */
+    refreshAlbum: function () {
+      try {
+        renderAlbum();
+      } catch (e) {}
+    },
     /* v101 — 모임방 머리의 D-Day · 현지 시각 · 날씨 줄과 장소 사이 이동 배지
        (앱과 똑같은 값·똑같은 모양을 쓰려고 app.js가 만들어 준다) */
     glance: function (dest, date, nights, region) {
@@ -12884,6 +12982,17 @@
 
   /* ------------------------------------------------------------- 시작 */
   function init() {
+    // v102 — 앱을 새로 열면 언제나 1단계(여행지 5권역) '새 여행'으로 시작한다.
+    //   · 지난번에 끝낸 여행(일정을 만들었거나 확정한 여행)은 값을 비워 1단계를 깨끗하게 연다
+    //     (그 여행은 📋 내 여행에 그대로 남아 있어 거기서 다시 열 수 있다)
+    //   · 아직 짜던 여행(2~5단계)은 고른 값을 그대로 두고 1단계부터 다시 보여 준다
+    if (S.dest && (S.generated || S.confirmed)) {
+      S = freshPlanningState(S);
+      // 지난번에 보던 스크롤 자리도 지운다 (1단계 대시보드가 맨 위부터 보이게)
+      try {
+        localStorage.removeItem(VIEW_KEY);
+      } catch (e) {}
+    }
     const h = (location.hash || "").replace("#", "");
     S.tab = ["plan", "book", "pack", "room", "go", "album"].indexOf(h) >= 0 ? h : "plan";
     // v97에 대화방 탭을 없앴다 — 예전에 그 탭을 보던 기록은 '내 여행'으로 옮긴다
@@ -12891,11 +13000,8 @@
     // 준비물 탭은 여행과 상관없는 내 체크리스트라 여행이 없어도 열린다
     if (["book", "go"].indexOf(S.tab) >= 0 && (!S.generated || !S.dest)) S.tab = "plan";
     if (S.seen) S.seen[S.tab] = true;
-    // 앱을 새로 열면 완성된 여행이어도 1단계(여행지 대시보드)부터 보여 준다
-    if (S.generated) {
-      S.wz = 1;
-      save();
-    }
+    // v102 — 저장된 단계와 상관없이 앱을 열면 1단계(여행지 대시보드)부터 보여 준다
+    S.wz = 1;
     const dIn = $("#dateIn");
     if (dIn) {
       const t = new Date();
@@ -13030,7 +13136,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 101;
+  window.BK_APP_VER = 102;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
