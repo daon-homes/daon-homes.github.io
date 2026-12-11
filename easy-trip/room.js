@@ -2835,8 +2835,12 @@
     var added = 0;
     arr.forEach(function (f) {
       chain = chain.then(function () {
-        if (!window.BK_IMG || !window.BK_IMG.isImage || !window.BK_IMG.isImage(f)) return null;
-        return Promise.all([shrinkImage(f), exifInfo(f)]).then(function (got) {
+        var IMG = window.BK_IMG;
+        if (!IMG) return null;
+        var maybe = IMG.looksImage ? IMG.looksImage(f) : Promise.resolve(IMG.isImage ? IMG.isImage(f) : true);
+        return maybe.then(function (yes) {
+          if (!yes) return null;
+          return Promise.all([shrinkImage(f), exifInfo(f)]).then(function (got) {
           var dataUrl = got[0];
           var ex = got[1] || {};
           if (!dataUrl) {
@@ -2882,6 +2886,7 @@
                 })
                 .catch(function () {});
             });
+          });
         });
       });
     });

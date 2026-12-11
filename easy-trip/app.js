@@ -2593,7 +2593,7 @@
       }
     });
   }
-  // 파일 앞부분 몇 바이트 (HEIC 판별용)
+  // 파일 앞부분 몇 바이트 (HEIC·사진 종류 판별용)
   function headBytes(file, n) {
     return new Promise(function (res) {
       try {
@@ -2616,6 +2616,25 @@
     if (String.fromCharCode(b[4], b[5], b[6], b[7]) !== "ftyp") return false;
     const brand = String.fromCharCode(b[8], b[9], b[10], b[11]).toLowerCase();
     return ["heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs", "mif1", "msf1"].indexOf(brand) >= 0;
+  }
+  // 파일 앞부분으로 사진인지 알아본다 (타입·확장자가 모두 빈 카메라 파일)
+  function isImageBytes(b) {
+    if (!b || b.length < 4) return false;
+    if (b[0] === 0xff && b[1] === 0xd8) return true; // JPEG
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return true; // PNG
+    if (String.fromCharCode(b[0], b[1], b[2], b[3]) === "RIFF") return true; // WEBP
+    if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return true; // GIF
+    if (b[0] === 0x42 && b[1] === 0x4d) return true; // BMP
+    return isHeifBytes(b);
+  }
+  // 사진일 수도 있는 파일인지 — 알 수 없으면 앞부분을 읽어서 판단한다
+  function looksImage(file) {
+    if (isImageFile(file)) return Promise.resolve(true);
+    const t = String((file && file.type) || "").toLowerCase();
+    if (t && t !== "application/octet-stream") return Promise.resolve(false);
+    return headBytes(file, 16).then(isImageBytes).catch(function () {
+      return false;
+    });
   }
   /* HEIC 변환기(heic2any)는 필요할 때만 한 번 받아 온다.
      우리 사이트 파일을 먼저 쓰고, 없으면 공개 CDN 에서 받는다. */
@@ -2798,6 +2817,7 @@
   BK_IMG.dataUrl = fileDataUrl;
   BK_IMG.small = IMG_SMALL;
   BK_IMG.notice = toast;
+  BK_IMG.looksImage = looksImage;
 
   function readPhoto(file) {
     if (!file) return;
@@ -2805,12 +2825,16 @@
       readPdf(file);
       return;
     }
-    if (!BK_IMG.isImage(file)) {
-      toast("여권 사진이나 PDF 파일을 골라 주세요");
-      return;
-    }
-    BK_IMG.prepare(file, { wait: "여권 사진을 불러오고 있어요…" })
+    BK_IMG.looksImage(file)
+      .then(function (yes) {
+        if (!yes) return "notimage";
+        return BK_IMG.prepare(file, { wait: "여권 사진을 불러오고 있어요…" });
+      })
       .then(function (h) {
+        if (h === "notimage") {
+          toast("여권 사진이나 PDF 파일을 골라 주세요");
+          return null;
+        }
         if (!h) {
           toast(BK_IMG.hint(file));
           return null;
