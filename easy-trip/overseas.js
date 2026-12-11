@@ -631,7 +631,7 @@
     var retDepUtc = localMs(retLocalYmd, p.retTime, retDepOff);
     var retArrUtc = retDepUtc + flight * 60000;
     var retWall = wallOf(retArrUtc, outDepOff);
-    var days = totalDays(s);
+    var days = Math.max(p.type === "redeye" ? 3 : 2, totalDays(s));
 
     // 현지 시각 기준 날짜 차이(출발일 대비)
     var arrDayIdx = Math.max(0, diffDays(start, arrWall.ymd));
@@ -708,11 +708,10 @@
     d1.push(it(Math.max(hmin + 90, 18 * 60), "숙소 근처 저녁", styleDinner(p.style), ""));
     out.push({ no: 1, ymd: c.arrYmd, items: d1, note: "현지 시각 기준이에요. 비행시간 " + hmText(c.flight) + " · 시차 " + diffLabel(c.diffMin), indoor: indoor });
 
-    /* 중간 날 */
-    for (var d = 2; d < c.days; d++) {
+    /* 중간 날 (관광하는 날) — 기내 1박이면 마지막 하루 전날 밤에 비행기를 탄다 */
+    var prepDay = p.type === "redeye" ? c.days - 1 : c.days; // 체크아웃·출국 준비를 하는 날 번호
+    for (var d = 2; d < prepDay; d++) {
       var ymd = addDaysStr(c.start, d - 1);
-      var isLast = d === c.days;
-      if (isLast) continue;
       var base = destDays[Math.min(d - 1, destDays.length - 1)] || null;
       var items = [];
       items.push(it(8 * 60 + 30, "아침 · 숙소에서 나서기", "오늘 갈 곳을 지도에 미리 찍어 두세요", ""));
@@ -731,8 +730,7 @@
       out.push({ no: d, ymd: ymd, items: items, note: "", indoor: indoor });
     }
 
-    /* 마지막 날 */
-    var lastYmd = addDaysStr(c.start, c.days - 1);
+    /* 체크아웃하고 출국하는 날 (기내 1박이면 이날 밤 비행기) */
     var retDepMin = toMin(p.retTime);
     var leaveHotel = retDepMin - 180 - num(p.transferMin);
     if (leaveHotel < 0) leaveHotel += 1440;
@@ -747,9 +745,26 @@
     ld.push(it(retDepMin - 150, "공항 도착 · 수속", "출발 3시간 전 도착을 권해요", c.arr.nm));
     ld.push(it(retDepMin - 90, "수하물 맡기기 · 보안검색", "면세점에서 산 액체류는 기내 가방에", ""));
     ld.push(it(retDepMin - 40, "탑승구 확인", "전광판에서 최신 탑승구를 확인", c.arr.nm));
-    ld.push(it(retDepMin, "탑승 · 귀국 출발", c.arr.nm + " → " + c.dep.nm, c.arr.nm));
-    ld.push(it(c.retArrMin, "한국 도착" + (c.retArrYmd !== lastYmd ? " (날짜 변경)" : ""), c.dep.nm + " · 입국심사·수하물 약 40분", c.dep.nm, "mint"));
-    out.push({ no: c.days, ymd: c.retArrYmd, items: ld, note: p.type === "redeye" ? "기내에서 1박 · " + dateKo(c.retArrYmd) + " " + c.retArrHm + " 한국 도착" : "", indoor: indoor, isReturn: true });
+    ld.push(it(retDepMin, "탑승 · 귀국 출발" + (p.type === "redeye" ? " (기내에서 1박)" : ""), c.arr.nm + " → " + c.dep.nm + " · 비행 약 " + hmText(c.flight), c.arr.nm));
+    if (p.type !== "redeye") {
+      ld.push(it(c.retArrMin, "한국 도착 (한국 시각)", c.dep.nm + " · 입국심사·수하물 약 40분" + (c.retArrYmd !== c.retLocalYmd ? " · " + mdKo(c.retArrYmd) + " " + c.retArrHm : ""), c.dep.nm, "mint"));
+    }
+    out.push({
+      no: prepDay, ymd: c.retLocalYmd, items: ld, isReturn: true,
+      note: p.type === "redeye" ? "오늘 밤 비행기를 타고 " + dateKo(c.retArrYmd) + " " + c.retArrHm + " 한국에 도착해요." : "",
+      indoor: indoor,
+    });
+
+    /* 기내 1박 — 다음 날 아침 한국 도착 */
+    if (p.type === "redeye") {
+      var ad = [
+        it(c.retArrMin, "한국 도착 (한국 시각)", c.dep.nm + " · " + dateKo(c.retArrYmd), c.dep.nm, "mint"),
+        it(c.retArrMin + 20, "입국심사", "여권을 준비하세요", ""),
+        it(c.retArrMin + 45, "수하물 찾기 · 세관", "", ""),
+        it(c.retArrMin + 80, "집으로", "공항버스·기차·택시를 미리 정해 두세요", c.dep.nm),
+      ];
+      out.push({ no: c.days, ymd: c.retArrYmd, items: ad, note: "비행기에서 잔 밤이에요. 물을 조금 마시고 천천히 움직여요.", indoor: indoor, isReturn: true, isArrival: true });
+    }
 
     // 날짜·순번 정리
     out.forEach(function (day, i) {
@@ -1842,7 +1857,21 @@
       if (card) out.step2 = mkHost("bkOvStep2", card, card.querySelector(".wz-nav"));
     }
     var go = $("#goBody");
-    if (go && go.parentNode) out.go = mkHost("bkOvGo", go.parentNode, go);
+    if (go) {
+      // 도우미 머리(← 돌아가기 · 여행안내 도우미) 바로 아래에 우리 내용을 넣는다.
+      // 앱이 #goBody 를 다시 그리면 우리 자리도 함께 사라지므로, 그때마다 다시 붙인다.
+      var gEl = document.getElementById("bkOvGo");
+      if (!gEl) {
+        gEl = document.createElement("div");
+        gEl.id = "bkOvGo";
+        gEl.className = "bko-host";
+      }
+      var top = go.querySelector(".go-top");
+      if (gEl.parentNode !== go || (top && top.nextSibling !== gEl)) {
+        go.insertBefore(gEl, top ? top.nextSibling : go.firstChild);
+      }
+      out.go = gEl;
+    }
     var book = $("#bookBody");
     if (book && book.parentNode) out.book = mkHost("bkOvBook", book.parentNode, book);
     var pack = $("#packBody");
@@ -1903,8 +1932,12 @@
     var hide = !s.fromRoom;
     var days = go.querySelector(".days");
     var bar = go.querySelector(".go-daybar");
-    if (days) days.hidden = hide;
-    if (bar) bar.hidden = hide;
+    // hidden 속성은 .days 의 display 규칙에 밀리므로 style 로 확실히 감춘다.
+    if (days) days.style.display = hide ? "none" : "";
+    if (bar) bar.style.display = hide ? "none" : "";
+    if (hide) {
+      $$(".go-daybar", go).forEach(function (x) { x.style.display = "none"; });
+    }
     var ph = go.querySelector('#phrasesCard');
     if (ph) ph.style.display = "none";
     $$('[data-act="phrases"]', go).forEach(function (b) { if (b.closest) { var t = b.closest(".tool"); if (t) t.hidden = true; } });
