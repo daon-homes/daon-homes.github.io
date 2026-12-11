@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=78" />
+<link rel="stylesheet" href="style.css?v=80" />
 </head>
 <body>
 
@@ -247,6 +247,14 @@
     </div>
   </section>
 
+  <!-- ============================ 탭 5 · 대화방 (일정마다 따로) ============================ -->
+  <section class="panel" data-panel="chat" aria-label="대화방">
+    <div class="wrap">
+      <p class="tab-guide" data-guide="chat"></p>
+      <div id="chatBody"></div>
+    </div>
+  </section>
+
   <!-- ============================ 탭 5 · 여행중 ============================ -->
   <section class="panel" data-panel="go" aria-label="여행 중">
     <div class="wrap">
@@ -273,6 +281,9 @@
   </button>
   <button class="tab" type="button" data-act="tab" data-tab="room" role="tab" aria-selected="false">
     <span class="ic" aria-hidden="true">👥</span><span>모임방</span><span class="dot-new"></span>
+  </button>
+  <button class="tab" type="button" data-act="tab" data-tab="chat" role="tab" aria-selected="false">
+    <span class="ic" aria-hidden="true">💬</span><span>대화방</span><span class="dot-new"></span>
   </button>
   <button class="tab" type="button" data-act="tab" data-tab="album" role="tab" aria-selected="false">
     <span class="ic" aria-hidden="true">📸</span><span>추억앨범</span><span class="dot-new"></span>
@@ -361,8 +372,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=24"></script>
-<script src="app.js?v=73"></script>
-<script src="room.js?v=67"></script>
+<script src="i18n.js?v=26"></script>
+<script src="app.js?v=75"></script>
+<script src="room.js?v=69"></script>
 </body>
 </html>

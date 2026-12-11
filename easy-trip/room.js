@@ -766,25 +766,6 @@
     return t || null;
   }
 
-  function tripText(t) {
-    if (!t) return "여행지를 아직 안 정했어요";
-    var p = t.nights > 0 ? t.nights + "박 " + (t.nights + 1) + "일" : "당일치기";
-    return t.dest + " · " + p + " · " + t.pax + "명";
-  }
-
-  /* 모임방 상단 여행 바로가기 (한 줄) — 방 여행은 이미 일정이 짜여 있으니
-     여행안내 도우미 하나만 둔다 (여행 계획·예약은 방에서 필요 없음) */
-  function tripBarHTML(R) {
-    var t = roomTrip(R);
-    return (
-      '<div class="rm-trip">' +
-      '<p class="rm-trip-line">✈️ <span>' + esc(tripText(t)) + "</span></p>" +
-      '<div class="rm-trip-btns is-one">' +
-      '<button class="rm-btn sky" type="button" data-act="rmTripGuide">🧭 여행안내 도우미</button>' +
-      "</div></div>"
-    );
-  }
-
   // 방 여행을 앱 화면(예약·준비물·여행중)에 반영한다 (내가 직접 만든 계획은 앱이 알아서 지킨다)
   function syncTripToApp() {
     var R = room();
@@ -1343,7 +1324,11 @@
       '<span class="rm-sep" aria-hidden="true">·</span>' +
       '<button class="rm-quit' + (leaveArmed ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
       (leaveArmed ? "정말 나갈까요?" : "나가기") + "</button></div>" +
-      '<div class="rm-switch"><button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">🔄 다른 방 · ＋새 방</button></div>' +
+      // 여행안내 도우미는 방 머리 안 버튼 하나로만 둔다 (위의 방 이름·인원과 겹치는 ✈️ 여행 한 줄은 두지 않는다)
+      '<div class="rm-go-row">' +
+      '<button class="rm-btn sky" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행안내 도우미</button>' +
+      '<button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">🔄 다른 방 · ＋새 방</button>' +
+      "</div>" +
       modeBadgeHTML(R) +
       "</div>"
     );
@@ -1363,10 +1348,9 @@
   function jumpHTML() {
     return (
       '<div class="rm-jump">' +
-      '<button type="button" data-act="rmJump" data-val="ch">💬 대화</button>' +
+      '<button type="button" data-act="rmChatOpen">💬 대화방</button>' +
       '<button type="button" data-act="rmJump" data-val="tt">⏰ 시간표</button>' +
       '<button type="button" data-act="rmJump" data-val="ph">📸 사진</button>' +
-      '<button type="button" data-act="rmJump" data-val="ck">✓ 체크</button>' +
       "</div>"
     );
   }
@@ -1439,10 +1423,6 @@
       (items.length
         ? '<ul class="rm-tl">' + rows + "</ul>"
         : '<p class="rm-empty">아직 일정이 없어요.<br>아래에서 하나씩 넣거나 <b>기본 일정 불러오기</b>를 눌러 보세요.</p>') +
-      // 시간 계획표에는 일정이 있을 때만 둔다 (상단 🧭 버튼과 겹치지 않게)
-      (roomTrip(R) && !items.length
-        ? '<button class="rm-btn sky rm-guide" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행안내 도우미 열기</button>'
-        : "") +
       (ttCount(R)
         ? '<div class="rm-ttfoot"><button class="rm-clear' + (ttClearArmed() ? " is-armed" : "") +
           '" type="button" data-act="rmTTClear">' +
@@ -1457,45 +1437,14 @@
      방에서 필요한 것만 체크해서 '같이 체크'에 넣는다.
      여행지(국내/해외)에 맞는 추천 목록을 보여 주고, 이미 넣은 것은 '등록됨'으로 표시. */
   var pickSel = {}; /* 지금 골라 둔 것 (id) — 화면을 다시 그려도 그대로 */
-  var pickMore = false; /* '다른 준비물 더 보기'를 펼쳤는지 */
 
-  var PICK_OVER = [
-    { g: "꼭 챙겨요", id: "passport", t: "여권" },
-    { g: "꼭 챙겨요", id: "money", t: "환전 · 트래블카드" },
-    { g: "꼭 챙겨요", id: "sim", t: "유심 · eSIM" },
-    { g: "꼭 챙겨요", id: "plug", t: "콘센트 어댑터" },
-    { g: "꼭 챙겨요", id: "med", t: "상비약" },
-    { g: "꼭 챙겨요", id: "ins", t: "해외여행자보험" },
-    { g: "꼭 챙겨요", id: "charger", t: "휴대폰 충전기" },
-    { g: "꼭 챙겨요", id: "batt", t: "보조배터리" },
-    { g: "있으면 좋아요", id: "passcopy", t: "여권 사본 · 사진" },
-    { g: "있으면 좋아요", id: "entry", t: "입국 신고 · 비자 확인" },
-    { g: "있으면 좋아요", id: "adaptor", t: "멀티 어댑터" },
-    { g: "있으면 좋아요", id: "umbrella", t: "우산 · 모자" },
-    { g: "있으면 좋아요", id: "wash", t: "세면도구" },
-    { g: "있으면 좋아요", id: "sun", t: "선크림 · 선글라스" },
-    { g: "함께 챙겨요", id: "doc", t: "예약 확인증 모아 두기" },
-    { g: "함께 챙겨요", id: "groupmed", t: "공용 상비약 · 물티슈" },
-  ];
-
-  var PICK_DOM = [
-    { g: "꼭 챙겨요", id: "id", t: "신분증" },
-    { g: "꼭 챙겨요", id: "wallet", t: "지갑 · 카드" },
-    { g: "꼭 챙겨요", id: "transit", t: "교통카드 · 주차비" },
-    { g: "꼭 챙겨요", id: "med", t: "상비약" },
-    { g: "꼭 챙겨요", id: "charger", t: "휴대폰 충전기" },
-    { g: "꼭 챙겨요", id: "batt", t: "보조배터리" },
-    { g: "있으면 좋아요", id: "ticket", t: "기차 · 버스 표" },
-    { g: "있으면 좋아요", id: "umbrella", t: "우산 · 모자" },
-    { g: "있으면 좋아요", id: "wash", t: "세면도구" },
-    { g: "있으면 좋아요", id: "snack", t: "간식 · 물" },
-    { g: "함께 챙겨요", id: "doc", t: "예약 확인증 모아 두기" },
-    { g: "함께 챙겨요", id: "groupmed", t: "공용 상비약 · 물티슈" },
-  ];
-
-  function pickRows(R) {
-    var t = roomTrip(R);
-    return t && t.region === "domestic" ? PICK_DOM : PICK_OVER;
+  /* 🧳 고정 준비물 목록 — 여행지(국내·해외)·이동수단과 상관없이 늘 같은 목록.
+     app.js의 준비물 탭과 같은 목록(window.BKPACK_FIXED)을 쓴다. */
+  function pickRows() {
+    var fixed = window.BKPACK_FIXED || [];
+    return fixed.map(function (o) {
+      return { g: "", id: o.id, t: o.t };
+    });
   }
 
   function pickKey(id) {
@@ -1510,85 +1459,97 @@
   }
 
   function pickHTML(R) {
-    var rows = pickRows(R);
-    var groups = [];
-    rows.forEach(function (o) {
-      if (groups.indexOf(o.g) < 0) groups.push(o.g);
-    });
-    function groupHTML(g) {
-      var cells = rows
-        .filter(function (o) {
-          return o.g === g;
-        })
-        .map(function (o) {
-          var there = pickInRoom(R, o.id);
-          var on = there || !!pickSel[o.id];
-          return (
-            '<button class="rm-pick-item' + (on ? " is-on" : "") + (there ? " is-there" : "") +
-            '" type="button" data-act="rmPickSel" data-id="' + esc(o.id) + '" aria-pressed="' + !!on + '">' +
-            '<span class="box">✓</span><span class="lbl">' + esc(o.t) +
-            (there ? '<small>등록됨</small>' : "") + "</span></button>"
-          );
-        })
-        .join("");
-      return '<p class="rm-pick-g">' + esc(g) + '</p><div class="rm-pick-grid">' + cells + "</div>";
-    }
-    // 처음에는 '꼭 챙겨요'만 보여 주고, 나머지는 접어 둔다 (한 화면에 다 보이게)
-    var mainG = groups[0] || "";
-    var restG = groups.slice(1);
-    var restN = rows.filter(function (o) {
-      return restG.indexOf(o.g) >= 0;
-    }).length;
-    var body = mainG ? groupHTML(mainG) : "";
-    if (restG.length) {
-      body +=
-        '<button class="rm-pick-more" type="button" data-act="rmPickMore" aria-expanded="' + !!pickMore + '">' +
-        (pickMore ? "다른 준비물 접기" : "다른 준비물 더 보기 <b>" + restN + "</b>") + "</button>";
-      if (pickMore) body += restG.map(groupHTML).join("");
-    }
+    var rows = pickRows();
+    var cells = rows
+      .map(function (o) {
+        var there = pickInRoom(R, o.id);
+        var on = there || !!pickSel[o.id];
+        return (
+          '<button class="rm-pick-item' + (on ? " is-on" : "") + (there ? " is-there" : "") +
+          '" type="button" data-act="rmPickSel" data-id="' + esc(o.id) + '" aria-pressed="' + !!on + '">' +
+          '<span class="box">✓</span><span class="lbl">' + esc(o.t) +
+          (there ? "<small>등록됨</small>" : "") + "</span></button>"
+        );
+      })
+      .join("");
     var n = Object.keys(pickSel).filter(function (k) {
       return pickSel[k] && !pickInRoom(R, k);
     }).length;
     return (
       '<div class="rm-pick">' +
-      '<p class="rm-pick-hint">필요한 것만 골라 등록하세요. 고른 것만 이 방 목록에 들어가요.</p>' +
-      body +
+      '<p class="rm-pick-hint">필요한 것만 골라 이 일정에 등록하세요. 등록한 것만 방 목록에 남아요.</p>' +
+      '<div class="rm-pick-grid">' + cells + "</div>" +
       '<div class="rm-pick-foot">' +
-      '<button class="rm-btn sky" type="button" data-act="rmPickAdd">선택한 항목 등록 <b>' + n + "</b></button>" +
+      '<button class="rm-btn sky" type="button" data-act="rmPickAdd">이 일정에 등록 <b>' + n + "</b></button>" +
       '<button class="rm-btn ghost" type="button" data-act="rmPickClear">고른 것 지우기</button>' +
       "</div></div>"
     );
   }
 
+
+  /* 이 방 목록에서 기본으로 보여 줄 것 / 접어 둘 것
+     · 체크한 것 · 내가 직접 적은 것 · 골라서 등록한 것 = 그대로 보임
+     · 준비물 목록에서 저절로 들어온 미체크 기본 항목 = '나머지 항목'으로 접음
+       (방 자료는 지우지 않고 화면에서만 접는다) */
+  function checkIsMine(c) {
+    return !!c.done || !c.pk || !!c.pid;
+  }
+
+  var ckClearArm = 0; // '미체크 항목 모두 지우기'를 한 번 눌렀을 때의 시각
+  function ckClearArmed() {
+    return !!(ckClearArm && now() - ckClearArm < 5000);
+  }
+
+  function checkRowHTML(c) {
+    return (
+      '<li class="rm-ck' + (c.done ? " is-done" : "") + '">' +
+      '<button class="rm-box" type="button" data-act="rmCkToggle" data-id="' + esc(c.id) + '" aria-pressed="' + !!c.done +
+      '" aria-label="' + esc(c.text) + ' 체크">✓</button>' +
+      '<span class="rm-ck-t">' + esc(c.text) +
+      (c.done && c.by ? "<small>✓ " + esc(c.by) + " · " + esc(fmtDay(c.at || now())) + "</small>" : "") +
+      "</span>" +
+      '<button class="rm-x" type="button" data-act="rmCkDel" data-id="' + esc(c.id) + '" aria-label="지우기">✕</button>' +
+      "</li>"
+    );
+  }
+
   function ckHTML(R) {
-    var list = (R.checks || []).filter(function (x) {
+    var all = (R.checks || []).filter(function (x) {
       return !x.deleted;
     });
-    var done = list.filter(function (x) {
+    var done = all.filter(function (x) {
       return x.done;
     }).length;
-    var pct = Math.round((done / Math.max(list.length, 1)) * 100);
-    var rows = list
-      .map(function (c) {
-        return (
-          '<li class="rm-ck' + (c.done ? " is-done" : "") + '">' +
-          '<button class="rm-box" type="button" data-act="rmCkToggle" data-id="' + esc(c.id) + '" aria-pressed="' + !!c.done +
-          '" aria-label="' + esc(c.text) + ' 체크">✓</button>' +
-          '<span class="rm-ck-t">' + esc(c.text) +
-          (c.done && c.by ? "<small>✓ " + esc(c.by) + " · " + esc(fmtDay(c.at || now())) + "</small>" : "") +
-          "</span>" +
-          '<button class="rm-x" type="button" data-act="rmCkDel" data-id="' + esc(c.id) + '" aria-label="지우기">✕</button>' +
-          "</li>"
-        );
-      })
-      .join("");
+    var pct = Math.round((done / Math.max(all.length, 1)) * 100);
+    // 기본으로 펼치는 것과, 많이 들어 있는 미체크 기본 항목(접어 둘 것)
+    var list = all.filter(checkIsMine);
+    var rest = all.filter(function (c) {
+      return !checkIsMine(c);
+    });
+    var rows = list.map(checkRowHTML).join("");
+    var restRows = rest.map(checkRowHTML).join("");
     return (
       '<div class="card" id="rmSecCk">' +
       '<div class="block-head"><span class="step-no">4</span><div><h2>✅ 같이 체크</h2>' +
       "<p>체크하면 누가 했는지 남아요</p></div></div>" +
-      '<div class="rm-prog"><div class="rm-prog-top"><b>' + done + " / " + list.length + " 했어요</b><span>" + pct + "%</span></div>" +
+      '<div class="rm-prog"><div class="rm-prog-top"><b>' + done + " / " + all.length + " 했어요</b><span>" + pct + "%</span></div>" +
       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-      (list.length ? '<ul class="rm-checks">' + rows + "</ul>" : '<p class="rm-empty">아직 준비물이 없어요.<br>아래에서 골라서 등록해 보세요.</p>') +
+      (rows
+        ? '<ul class="rm-checks">' + rows + "</ul>"
+        : all.length
+          ? '<p class="rm-empty">아직 체크한 게 없어요.<br>아래에서 골라서 등록해 보세요.</p>'
+          : '<p class="rm-empty">아직 준비물이 없어요.<br>아래에서 골라서 등록해 보세요.</p>') +
+      // 미체크 기본 항목이 많아도 화면을 다 차지하지 않게 접어 둔다
+      (rest.length
+        ? '<button class="rm-ck-more' + (UI.ckMore ? " is-open" : "") + '" type="button" data-act="rmCkMore" aria-expanded="' + !!UI.ckMore + '">' +
+          "📋 나머지 항목 " + rest.length + "개 " + (UI.ckMore ? "접기" : "보기") +
+          ' <span class="arw" aria-hidden="true">' + (UI.ckMore ? "▲" : "▾") + "</span></button>" +
+          (UI.ckMore
+            ? '<button class="rm-ck-clear' + (ckClearArmed() ? " is-armed" : "") + '" type="button" data-act="rmCkClearRest">' +
+              (ckClearArmed() ? "한 번 더 누르면 미체크 항목을 모두 지워요" : "🧹 미체크 항목 모두 지우기") + "</button>" +
+              '<ul class="rm-checks rm-checks-rest">' + restRows + "</ul>"
+            : "")
+        : "") +
       '<div class="custom-row"><input id="rmCkIn" maxlength="40" placeholder="예: 렌터카 바우처 인쇄" />' +
       '<button class="btn-ghost" type="button" data-act="rmCkAdd">추가</button></div>' +
       '<button class="rm-pick-toggle' + (UI.pick ? " is-on" : "") + '" type="button" data-act="rmPickToggle" aria-expanded="' + (UI.pick ? "true" : "false") + '">' +
@@ -1712,6 +1673,76 @@
       '<button class="rm-btn sky" type="button" data-act="rmSend">전송</button></div>' +
       "</div>"
     );
+  }
+
+  /* ---------------------------------------------- 💬 대화방 탭 (일정마다 따로)
+     방(일정)을 고르면 그 방의 실시간 대화방으로 바로 바뀐다. */
+  function chatRoomsHTML(R) {
+    var list = Object.keys(ROOMS)
+      .map(function (c) {
+        return ROOMS[c];
+      })
+      .filter(function (r) {
+        return r && r.code && !r.archived;
+      });
+    // 지금 보고 있는 방을 맨 앞에 두고, 나머지는 최근에 쓴 방부터
+    list.sort(function (a, b) {
+      var ac = R && a.code === R.code ? 1 : 0;
+      var bc = R && b.code === R.code ? 1 : 0;
+      if (ac !== bc) return bc - ac;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+    var chips = list
+      .map(function (r) {
+        var on = !!(R && r.code === R.code);
+        var n = memberList(r).length;
+        var talk = (r.chat || []).filter(function (m) {
+          return m && !m.sys && !m.deleted;
+        }).length;
+        return (
+          '<button class="chat-room' + (on ? " is-on" : "") + '" type="button" data-act="rmChatRoom" data-code="' + esc(r.code) +
+          '" aria-pressed="' + on + '">' +
+          "<b>" + esc(r.name || r.code) + "</b>" +
+          "<small>" + n + "명 · 대화 " + talk + "개</small></button>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="chat-room-pick">' +
+      '<p class="chat-room-t">💬 어느 일정의 대화방을 볼까요?</p>' +
+      '<div class="chat-rooms">' + chips +
+      '<button class="chat-room chat-room-add" type="button" data-act="rmRoomsOpen">' +
+      "<b>＋ 새 방</b><small>일정마다 따로</small></button></div></div>"
+    );
+  }
+
+  function renderChat() {
+    var box = $("#chatBody");
+    if (!box) return;
+    var R = room();
+    if (!R) {
+      box.innerHTML =
+        '<div class="card empty">' +
+        '<div class="big" aria-hidden="true">💬</div>' +
+        "<h3>아직 대화방이 없어요</h3>" +
+        "<p>모임방을 만들거나 초대 코드로 들어가면 일정마다 대화방이 생겨요.</p>" +
+        '<button class="cta" type="button" data-act="rmRoomsOpen">💬 모임방 열기</button></div>';
+      return;
+    }
+    var ci = $("#rmChatIn");
+    var val = ci ? ci.value : "";
+    var focus = ci && document.activeElement === ci;
+    var listEl = $("#rmChatList");
+    var atBottom = listEl ? listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 40 : true;
+    box.innerHTML = chatRoomsHTML(R) + chHTML(R);
+    var n = $("#rmChatIn");
+    if (n) {
+      if (val) n.value = val;
+      if (focus) n.focus();
+    }
+    var cl = $("#rmChatList");
+    if (cl && (atBottom || !val)) cl.scrollTop = cl.scrollHeight;
+    hydratePhotos();
   }
 
   /* --------------------------------------------------- 함께 있는 사람 */
@@ -1875,30 +1906,19 @@
     }
     needRender = false;
 
-    var ci = $("#rmChatIn");
-    var chatVal = ci ? ci.value : "";
-    var chatFocus = ci && document.activeElement === ci;
-    var listEl = $("#rmChatList");
-    var atBottom = listEl ? listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 40 : true;
-
     var R = room();
     if (!R) {
       box.innerHTML = welcomeHTML();
+      if (document.body.dataset.tab === "chat") renderChat();
       return;
     }
     syncTripToApp();
-    box.innerHTML =
-      headHTML(R) + tripBarHTML(R) + inviteBannerHTML() + jumpHTML() + chHTML(R) + ttHTML(R) + phHTML(R) + ckHTML(R) + tailHTML();
-
-    var n = $("#rmChatIn");
-    if (n) {
-      if (chatVal) n.value = chatVal;
-      if (chatFocus) n.focus();
-    }
-    var cl = $("#rmChatList");
-    if (cl && (atBottom || !chatVal)) cl.scrollTop = cl.scrollHeight;
+    // 💬 대화는 '대화방' 탭, ✅ 준비물(같이 체크)은 '준비물' 탭에서만 본다
+    // (모임방은 시간 계획표 · 단체 앨범에 집중)
+    box.innerHTML = headHTML(R) + inviteBannerHTML() + jumpHTML() + ttHTML(R) + phHTML(R) + tailHTML();
     hydratePhotos();
     hydrateMemPhotos();
+    if (document.body.dataset.tab === "chat") renderChat();
   }
 
   function hydratePhotos() {
@@ -2248,6 +2268,31 @@
     c.updated = now();
     persist();
     render();
+  }
+
+  /* '🧹 미체크 항목 모두 지우기' — 접어 둔 미체크 기본 항목을 방에서 지운다
+     (체크한 것과 내가 직접 넣은 것은 그대로 둔다. 방 사람 모두에게서 사라진다) */
+  function clearRestChecks() {
+    var R = room();
+    if (!R) return;
+    var n = 0;
+    var t = now();
+    (R.checks || []).forEach(function (c) {
+      if (!c || c.deleted || checkIsMine(c)) return;
+      c.deleted = true;
+      c.updated = t;
+      n++;
+    });
+    ckClearArm = 0;
+    UI.ckMore = false;
+    if (!n) {
+      render();
+      toast("지울 미체크 항목이 없어요");
+      return;
+    }
+    persist();
+    render();
+    toast(n + "개 미체크 항목을 지웠어요. 방 사람 모두에게서 사라져요");
   }
 
   function sendChat() {
@@ -3301,6 +3346,33 @@
       scrollTo(map[el.dataset.val] || "#rmSecCh");
       return;
     }
+    // 💬 이 방 대화방으로 → 대화방 탭을 연다
+    if (act === "rmChatOpen") {
+      var bch = bridge();
+      if (bch && bch.goTab) bch.goTab("chat");
+      else renderChat();
+      return;
+    }
+    // 대화방 탭에서 다른 일정(방)을 고르면 그 방 대화방으로 바로 바뀐다
+    if (act === "rmChatRoom") {
+      var cc = el.dataset.code;
+      if (!cc || !ROOMS[cc] || (R && R.code === cc)) return;
+      var cn = myNick(R) || savedNick() || "나";
+      CUR = { code: cc, nick: cn };
+      saveCur();
+      UI.day = 1;
+      saveUI();
+      leaveArm = 0;
+      delArm = {};
+      UI.attach = false;
+      UI.pick = false;
+      render();
+      renderChat();
+      startPoll();
+      pull();
+      toast((ROOMS[cc].name || cc) + " 대화방으로 바뀌었어요");
+      return;
+    }
     if (act === "rmTripGuide") {
       if (!R) return;
       var tp = roomTrip(R);
@@ -3386,6 +3458,27 @@
       addCheck();
       return;
     }
+    if (act === "rmCkMore") {
+      UI.ckMore = !UI.ckMore;
+      render();
+      return;
+    }
+    if (act === "rmCkClearRest") {
+      if (!ckClearArmed()) {
+        ckClearArm = now();
+        render();
+        toast("한 번 더 누르면 미체크 기본 항목을 모두 지워요");
+        setTimeout(function () {
+          if (ckClearArm && now() - ckClearArm >= 5000) {
+            ckClearArm = 0;
+            render();
+          }
+        }, 5200);
+        return;
+      }
+      clearRestChecks();
+      return;
+    }
     if (act === "rmCkToggle") {
       toggleCheck(el.dataset.id);
       return;
@@ -3409,11 +3502,6 @@
     }
     if (act === "rmPickAdd") {
       addPicked();
-      return;
-    }
-    if (act === "rmPickMore") {
-      pickMore = !pickMore;
-      render();
       return;
     }
     if (act === "rmPickClear") {
@@ -3770,6 +3858,8 @@
 
   window.BKROOM = {
     render: render,
+    // 💬 대화방 탭 (일정마다 따로) — app.js가 이 화면을 그린다
+    renderChat: renderChat,
     // 추억앨범 탭 (여행별 사진첩 목록) — app.js가 이 HTML을 탭에 그린다
     albumHTML: albumTabHTML,
     hydrateAlbum: hydrateMemPhotos,
