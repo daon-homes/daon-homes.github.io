@@ -4,7 +4,7 @@
    클래스와 #bkOv… 자리(host) 안에서만 꾸민다.
    ========================================================================== */
 
-.bko-host { display: block; }
+.bko-host { display: block; max-width: 100%; }
 .bko-host[hidden] { display: none; }
 
 .bko-card {
@@ -144,10 +144,11 @@
 
 /* ---- 이동수단 · 픽업 ---- */
 .bko-ride { display: flex; flex-direction: column; gap: 6px; }
-.bko-ride-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px dotted #e8f1fa; }
-.bko-ride-row > div { min-width: 0; }
-.bko-ride-row b { font-size: 12.5px; color: var(--ink); }
-.bko-ride-row small { display: block; font-size: 10.5px; color: #7b8da3; line-height: 1.5; margin-top: 2px; }
+.bko-ride-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px dotted #e8f1fa; }
+.bko-ride-row > div { flex: 1 1 auto; min-width: 0; }
+.bko-ride-row > .bko-mini { flex: 0 0 auto; margin-top: 2px; }
+.bko-ride-row b { font-size: 12.5px; color: var(--ink); word-break: keep-all; }
+.bko-ride-row small { display: block; font-size: 10.5px; color: #7b8da3; line-height: 1.5; margin-top: 2px; word-break: keep-all; }
 .bko-sup { display: inline-block; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
 .bko-sup.ok { color: #17685a; background: #e3faf5; }
 .bko-sup.part { color: #8a5a10; background: #fff4dd; }
