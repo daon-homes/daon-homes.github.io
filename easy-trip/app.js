@@ -2948,6 +2948,19 @@
     ctx.drawImage(cv, 0, 0, out.width, out.height);
     return out;
   }
+  // 살짝 기울어진 사진을 바로 세운다 (MRZ 는 가로줄이라 조금만 기울어도 잘 못 읽는다)
+  function ocrRotate(cv, deg) {
+    const out = ocrCanvas(cv.width, cv.height);
+    const ctx = out.getContext("2d");
+    const rad = (Number(deg) || 0) * Math.PI / 180;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.translate(out.width / 2, out.height / 2);
+    ctx.rotate(rad);
+    ctx.translate(-out.width / 2, -out.height / 2);
+    ctx.drawImage(cv, 0, 0);
+    return out;
+  }
   function ocrOtsu(hist, total) {
     let sum = 0;
     for (let i = 0; i < 256; i++) sum += i * hist[i];
@@ -2972,7 +2985,7 @@
     return thr;
   }
   // mode "bin": 대비를 늘려 흑백으로 (MRZ 는 흰 바탕에 검은 글씨) / "gray": 회색조만
-  function ocrGray(cv, mode) {
+  function ocrGray(cv, mode, mode2) {
     const ctx = cv.getContext("2d");
     let im;
     try {
@@ -2993,7 +3006,7 @@
       if (g > max) max = g;
     }
     if (mode === "bin") {
-      const thr = ocrOtsu(hist, n);
+      const thr = Math.round(ocrOtsu(hist, n) * (Number(mode2) || 1));
       for (let i = 0, p = 0; i < n; i++, p += 4) {
         const v = d[p] > thr ? 255 : 0;
         d[p] = d[p + 1] = d[p + 2] = v;
@@ -3245,17 +3258,18 @@
     const two = [];
     const push = function (s) {
       const t = s.length > 44 ? s.slice(0, 44) : s;
-      if (t.length < 40) return;
+      // OCR 은 뒤쪽 '<' 채움표시를 자주 빠뜨린다 — 번호·날짜(28자)만 있으면 받는다
+      if (t.length < 28) return;
       if (/^P[<K]/.test(t)) one.push(t); // TD3 1번째 줄은 언제나 P< 로 시작한다
       const dig = (t.match(/[0-9]/g) || []).length;
       if (dig >= 7 && /^[A-Z0-9]{6}/.test(t)) two.push(t);
     };
     for (let i = 0; i < lines.length; i++) {
       const l = lines[i].replace(/[ \t]+/g, "");
-      if (l.length < 40) continue;
+      if (l.length < 28) continue;
       push(l);
       const step = l.length > 50 ? 1 : 4;
-      for (let s = 1; s + 40 <= l.length && s < 120; s += step) push(l.slice(s));
+      for (let s = 1; s + 28 <= l.length && s < 120; s += step) push(l.slice(s));
     }
     return { one: one, two: two };
   }
@@ -3353,9 +3367,11 @@
           .then(function (r) {
             const txt = (r && r.data && r.data.text) || "";
             const got = mrzParseBest(txt);
-            if (got.score > 0) ppOcrLast = txt;
-            if (!best || got.score > best.score) best = got;
-            if (got.no && got.birth && got.expiry) return got;
+            if (!best || got.score > best.score) {
+              best = got;
+              ppOcrLast = txt; // 확인용 (잘 읽혔든 못 읽혔든 마지막으로 본 글자)
+            }
+            if (got.no && got.birth && got.expiry && (got.last || got.first)) return got;
             return step(i + 1);
           })
           .catch(function () {
@@ -3426,10 +3442,16 @@
       .then(getFull)
       .then(function (full) {
         if (!full) throw new Error("ocr_img");
+        // 같은 사진을 여러 방법으로 바꿔 가며 읽는다 (위에서 잘 읽히면 일찍 끝난다)
+        const bottom = ocrCrop(full, 0.5, 1);
         const vars = [
-          ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin"), 1700),
-          ocrScale(ocrGray(ocrCrop(full, 0.55, 1), "gray"), 1500),
-          ocrScale(ocrGray(full, "gray"), 1200),
+          ocrScale(ocrGray(bottom, "bin"), 1700), // ① 아래 절반, 흑백
+          ocrScale(ocrGray(ocrCrop(full, 0.45, 1), "gray"), 1700), // ② 회색조(사진이 어두울 때)
+          ocrScale(ocrGray(full, "gray"), 1200), // ③ 사진 전체
+          ocrScale(ocrGray(bottom, "bin"), 2400), // ④ 더 크게
+          ocrScale(ocrGray(ocrRotate(bottom, -1.5), "bin"), 1700), // ⑤ 살짝 기운 사진
+          ocrScale(ocrGray(ocrRotate(bottom, 1.5), "bin"), 1700),
+          ocrScale(ocrGray(bottom, "bin", 0.85), 1700), // ⑦ 글자가 흐릴 때
         ];
         return ppOcrRead(vars);
       })
