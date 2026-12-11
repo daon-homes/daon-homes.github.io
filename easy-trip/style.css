@@ -2331,7 +2331,7 @@ body[data-tab="room"] .app-head {
   bottom: 0;
   z-index: 50;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 0;
   padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px));
   background: rgba(255, 255, 255, 0.99);

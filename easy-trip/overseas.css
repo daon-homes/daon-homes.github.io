@@ -106,6 +106,12 @@
 .bko-quick button > span { font-size: 21px; }
 .bko-quick b { font-size: 15px; color: var(--ink); }
 .bko-quick small { font-size: 12.5px; color: #7b8da3; }
+/* 가로로 꽉 차는 버튼 — 비행·시차 일정 바로가기 */
+.bko-quick button.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 9px; padding: 13px 14px; background: linear-gradient(120deg, #eef8ff, #f2fdfa); border-color: #cfe9fa; }
+.bko-quick button.wide > span { font-size: 22px; }
+.bko-quick button.wide b { font-size: 16px; font-weight: 900; }
+.bko-quick button.wide small { margin-left: auto; text-align: right; }
+.bko-quick button.wide > i { font-style: normal; font-size: 20px; color: #86a4bd; }
 
 .bko-fl { background: #f7fbff; border: 1px solid #d9ecfa; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
 .bko-fl div { font-size: 14px; color: #2c5877; line-height: 1.5; }
@@ -218,6 +224,12 @@
 .bko-fold > summary small { font-weight: 500; font-size: 12.5px; color: #8b9bad; text-align: right; }
 .bko-fold[open] > summary { border-bottom: 1px solid var(--line-2); }
 .bko-fold > .bko-card { border: 0; box-shadow: none; margin: 0; border-radius: 0; }
+/* 카드 안에 또 넣는 작은 접이식 (이동 구간·이동수단·지연 계산) — 테두리만 가볍게 */
+.bko-mini-fold { box-shadow: none; background: #f9fcff; border: 1.5px dashed #cfe5f7; border-radius: 12px; margin-top: 10px; margin-bottom: 0; }
+.bko-mini-fold > summary { padding: 10px 12px; font-size: 14.5px; font-weight: 700; color: var(--sky-deep); }
+.bko-fold-in { padding: 2px 11px 12px; }
+.bko-fold-in .bko-2col, .bko-fold-in .bko-3col, .bko-fold-in .bko-field { margin-top: 8px; }
+.bko-fold-in .bko-tseg:first-child { margin-top: 2px; }
 
 /* ---- 전체 화면 시트 ---- */
 body.bko-lock { overflow: hidden; }

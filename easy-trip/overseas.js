@@ -1306,15 +1306,16 @@
           weatherLine(c, d.ymd) +
           "</section>";
       }).join("") +
-      '<div class="bko-adjust">' +
-        '<p class="bko-lbl">항공편이 늦어지거나 관광지를 못 가게 되면</p>' +
+      '<details class="bko-fold bko-mini-fold">' +
+        '<summary>⏱ 항공편이 늦어지면? 일정 다시 계산 <small>' + (delay ? "지금 +" + delay + "분 반영됨" : "지금은 지연 없음") + "</small></summary>" +
+        '<div class="bko-fold-in">' +
         '<div class="bko-chips">' +
           [0, 30, 60, 120].map(function (m) {
             return '<button type="button" class="bko-chip' + (delay === m ? " is-on" : "") + '" data-bko="delay" data-m="' + m + '">' + (m ? "+" + (m >= 60 ? m / 60 + "시간" : m + "분") : "지연 없음") + "</button>";
           }).join("") +
         "</div>" +
         '<p class="bko-fine">지연을 넣으면 도착·픽업·숙소 도착 시간만 다시 계산해요. 확정된 예약(항공권·숙소)은 지우지 않아요. 자동 변경은 공식 제휴 API가 없어 지원하지 않으니, 픽업 업체·숙소에 직접 연락해 주세요.</p>' +
-      "</div>" +
+        "</div></details>" +
       "</div>"
     );
   }
@@ -1371,21 +1372,13 @@
     var city = c.arr.city;
     var country = c.arr.cc;
     var list = r.transfers || [];
-    var out = '<div class="bko-card"><div class="bko-h"><b>🚕 공항 픽업 · 샌딩 · 기사 포함 차량</b></div>' +
-      '<p class="bko-sub">' + esc(countryOf(country).name) + " · " + esc(city) + "에서 쓸 수 있는 이동수단이에요. <b>앱·예약 화면을 열기만 해서는 예약이 되지 않아요.</b> 예약이 끝나면 아래에서 상태를 직접 골라 주세요.</p>";
-
-    // 추천 이동수단
-    out += '<div class="bko-ride">' + companyLinks(country, city).map(function (x) {
-      return '<div class="bko-ride-row"><div><b>' + esc(x.n) + "</b> " + sBadge(x.s) + "<small>" + esc(x.d) + "</small></div>" +
-        (x.link ? '<a class="bko-mini" href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">앱 열기</a>' : "") + "</div>";
-    }).join("") + "</div>" +
-    '<p class="bko-fine">지원 여부는 2026-12-11 기준 공개 정보예요. 도시·시간대에 따라 달라질 수 있으니 앱에서 마지막으로 확인해 주세요. 카카오T는 국내 전용이라 해외 호출은 되지 않아요.</p>' +
-    '<p class="bko-tip">💡 ' + esc(countryOf(country).taxi) + "</p>";
-
-    TRANSFER_SEGS.forEach(function (seg) {
-      var mine = list.filter(function (t) { return t && t.seg === seg.id; });
-      var pick = seg.id === "arrival" ? c.arrHm : "";
-      out += '<div class="bko-tseg"><div class="bko-tseg-head"><b>' + esc(seg.t) + "</b><span>" + esc(seg.hint) + "</span></div>";
+    var CORE = ["arrival", "depart"]; // 가장 많이 쓰는 두 구간만 먼저 보여 준다
+    function mineOf(seg) {
+      return list.filter(function (t) { return t && t.seg === seg.id; });
+    }
+    function segHTML(seg) {
+      var mine = mineOf(seg);
+      var out = '<div class="bko-tseg"><div class="bko-tseg-head"><b>' + esc(seg.t) + "</b><span>" + esc(seg.hint) + "</span></div>";
       if (mine.length) {
         out += mine.map(function (t) {
           return '<div class="bko-titem">' +
@@ -1408,7 +1401,30 @@
       out += '<button type="button" class="bko-addbtn" data-bko="tform" data-seg="' + seg.id + '">＋ ' + esc(seg.t) + " 차량 예약·메모</button>" +
         '<div class="bko-form" id="bkoTForm-' + seg.id + '" hidden></div>' +
         "</div>";
-    });
+      return out;
+    }
+
+    var core = TRANSFER_SEGS.filter(function (x) { return CORE.indexOf(x.id) >= 0; });
+    var extra = TRANSFER_SEGS.filter(function (x) { return CORE.indexOf(x.id) < 0; });
+    var extraSeen = extra.filter(function (x) { return mineOf(x).length; }); // 적어 둔 구간은 접지 않는다
+    var extraNew = extra.filter(function (x) { return !mineOf(x).length; });
+
+    var out = '<div class="bko-card"><div class="bko-h"><b>🚕 공항 픽업 · 샌딩</b><span class="bko-chip-time">' + esc(pickupSummary(r)) + "</span></div>" +
+      '<p class="bko-sub">예약은 <b>해외 공항 → 숙소</b>, <b>숙소 → 귀국 공항</b> 두 구간만 하면 돼요. 예약한 뒤 아래에 적어 두면 잊지 않아요.</p>';
+
+    out += core.map(segHTML).join("");
+    if (extraSeen.length) out += extraSeen.map(segHTML).join("");
+    if (extraNew.length) {
+      out += '<details class="bko-fold bko-mini-fold"><summary>＋ 다른 이동 구간 더 보기 <small>' + extraNew.length + "개 · 집↔공항 · 여행 중 이동</small></summary>" +
+        '<div class="bko-fold-in">' + extraNew.map(segHTML).join("") + "</div></details>";
+    }
+    out += '<details class="bko-fold bko-mini-fold"><summary>🚕 이 도시 이동수단 · 택시 팁 <small>그랩·우버·클룩 열기</small></summary>' +
+      '<div class="bko-fold-in"><div class="bko-ride">' + companyLinks(country, city).map(function (x) {
+        return '<div class="bko-ride-row"><div><b>' + esc(x.n) + "</b> " + sBadge(x.s) + "<small>" + esc(x.d) + "</small></div>" +
+          (x.link ? '<a class="bko-mini" href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">앱 열기</a>' : "") + "</div>";
+      }).join("") + "</div>" +
+      '<p class="bko-tip">💡 ' + esc(countryOf(country).taxi) + "</p>" +
+      '<p class="bko-fine">지원 여부는 2026-12-11 기준 공개 정보예요. 도시·시간대에 따라 달라질 수 있으니 앱에서 마지막으로 확인해 주세요. 카카오T는 국내 전용이라 해외 호출은 되지 않아요.</p></div></details>';
     out += '<p class="bko-fine">자동 예약·항공편 지연 자동 반영은 그랩·우버·클룩 등과의 공식 제휴 API 권한이 없어 지원하지 않아요. 지연되면 위 상태를 직접 바꾸고 업체에 전화해 주세요. 출국편은 비행기 출발 3시간 전 공항 도착으로 계산했어요.</p></div>';
     return out;
   }
@@ -1432,39 +1448,45 @@
     var suggested = seg === "arrival" ? c.arrHm
       : seg === "depart" ? hhmm(toMin(r.p.retTime) - 180 - num(r.p.transferMin))
       : "";
+    var dayDefault = seg === "arrival" ? c.arrYmd : seg === "depart" ? c.retLocalYmd : c.start;
     return '<div class="bko-form-in">' +
-      '<p class="bko-lbl">어디에 예약할까요?</p>' +
+      '<p class="bko-lbl">어디서 예약할까요? <span class="bko-opt">앱에서 예약하고 아래에 적어 두세요</span></p>' +
       '<div class="bko-links">' + links.map(function (x) { return '<a class="bko-mini" href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">' + esc(x.n) + " 열기</a>"; }).join("") + "</div>" +
-      '<p class="bko-fine">링크는 공식 앱·예약 화면을 여는 것뿐이에요. 예약을 마친 뒤 아래에 적어 주세요.</p>' +
+
+      /* 꼭 필요한 네 가지만 먼저 — 업체 · 항공편/날짜 · 픽업 시각 · 예약 상태 */
       '<label class="bko-field"><span>업체·기사 이름</span><input type="text" maxlength="40" data-tf="company" placeholder="예: Grab / 클룩 공항픽업 / OO기사님"></label>' +
       '<div class="bko-2col">' +
-        '<label class="bko-field"><span>날짜</span><input type="date" data-tf="date" value="' + esc(seg === "arrival" ? c.arrYmd : seg === "depart" ? c.retLocalYmd : c.start) + '"></label>' +
-        '<label class="bko-field"><span>시간 (현지)</span><input type="time" data-tf="time" value="' + esc(suggested) + '"></label>' +
-      "</div>" +
-      '<div class="bko-2col">' +
         '<label class="bko-field"><span>항공편명</span><input type="text" maxlength="12" data-tf="flight" placeholder="예: VN431"></label>' +
-        '<label class="bko-field"><span>공항·터미널</span><input type="text" maxlength="30" data-tf="airport" value="' + esc(seg === "arrival" ? c.arr.nm + " " + c.arr.code : "") + '" placeholder="예: 다낭공항 T1"></label>' +
-      "</div>" +
-      '<label class="bko-field"><span>숙소·도착지 주소</span><input type="text" maxlength="120" data-tf="addr" value="' + esc(r.p.hotel.addr) + '" placeholder="현지 주소를 붙여 넣으세요"></label>' +
-      '<div class="bko-3col">' +
-        '<label class="bko-field"><span>성인</span><input type="number" min="1" max="20" data-tf="adults" value="' + esc(r.p.adults) + '"></label>' +
-        '<label class="bko-field"><span>어린이</span><input type="number" min="0" max="10" data-tf="children" value="' + esc(r.p.children) + '"></label>' +
-        '<label class="bko-field"><span>수하물</span><input type="number" min="0" max="20" data-tf="bags" value="3"></label>' +
+        '<label class="bko-field"><span>날짜</span><input type="date" data-tf="date" value="' + esc(dayDefault) + '"></label>' +
       "</div>" +
       '<div class="bko-2col">' +
-        '<label class="bko-field"><span>차량 크기</span><input type="text" maxlength="20" data-tf="car" placeholder="예: 4인승 세단 / 7인승 밴"></label>' +
-        '<label class="bko-field"><span>카시트</span><input type="text" maxlength="20" data-tf="seat" placeholder="예: 1개 필요"></label>' +
+        '<label class="bko-field"><span>픽업 시각 (현지)</span><input type="time" data-tf="time" value="' + esc(suggested) + '"></label>' +
+        '<label class="bko-field"><span>예약 상태</span><select data-tf="status">' + T_STATUS.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("") + "</select></label>" +
       "</div>" +
-      '<label class="bko-check"><input type="checkbox" data-tf="meet"> 도착장 이름표 마중 (기사님이 이름표를 들고 기다림)</label>' +
-      '<label class="bko-field"><span>만나는 곳 (터미널·층·출구)</span><input type="text" maxlength="60" data-tf="meetAt" placeholder="예: T2 도착장 3번 출구"></label>' +
-      '<div class="bko-2col">' +
-        '<label class="bko-field"><span>요금</span><input type="text" maxlength="40" data-tf="price" placeholder="예: 350,000동 (약 18,000원)"></label>' +
-        '<label class="bko-field"><span>요금에 포함된 것</span><input type="text" maxlength="60" data-tf="inc" placeholder="예: 통행료·주차비 포함"></label>' +
-      "</div>" +
-      '<label class="bko-field"><span>기사 연락처·차량번호</span><input type="tel" maxlength="30" data-tf="phone" placeholder="배정되면 적어 두세요"></label>' +
-      '<label class="bko-field"><span>취소 기한·무료 대기</span><input type="text" maxlength="60" data-tf="note" placeholder="예: 24시간 전 무료 취소 · 60분 무료 대기"></label>' +
-      '<label class="bko-field"><span>상태</span><select data-tf="status">' + T_STATUS.map(function (x) { return '<option>' + esc(x) + "</option>"; }).join("") + "</select></label>" +
-      '<p class="bko-fine">요금·무료 대기·취소 규정은 업체 화면에서 확인한 값만 적어 주세요. 확인하지 못한 값은 비워 두면 화면에 ‘확인 필요’로 표시돼요.</p>' +
+
+      '<details class="bko-fold bko-mini-fold"><summary>세부 입력 더 보기 <small>터미널·주소·인원·요금·기사 연락처</small></summary>' +
+        '<div class="bko-fold-in">' +
+          '<div class="bko-2col">' +
+            '<label class="bko-field"><span>공항·터미널</span><input type="text" maxlength="30" data-tf="airport" value="' + esc(seg === "arrival" ? c.arr.nm + " " + c.arr.code : "") + '" placeholder="예: 다낭공항 T1"></label>' +
+            '<label class="bko-field"><span>차량 크기</span><input type="text" maxlength="20" data-tf="car" placeholder="예: 4인승 세단 / 7인승 밴"></label>' +
+          "</div>" +
+          '<label class="bko-field"><span>숙소·도착지 주소</span><input type="text" maxlength="120" data-tf="addr" value="' + esc(r.p.hotel.addr) + '" placeholder="현지 주소를 붙여 넣으세요"></label>' +
+          '<div class="bko-3col">' +
+            '<label class="bko-field"><span>성인</span><input type="number" min="1" max="20" data-tf="adults" value="' + esc(r.p.adults) + '"></label>' +
+            '<label class="bko-field"><span>어린이</span><input type="number" min="0" max="10" data-tf="children" value="' + esc(r.p.children) + '"></label>' +
+            '<label class="bko-field"><span>수하물</span><input type="number" min="0" max="20" data-tf="bags" value="3"></label>' +
+          "</div>" +
+          '<label class="bko-field"><span>카시트</span><input type="text" maxlength="20" data-tf="seat" placeholder="예: 1개 필요"></label>' +
+          '<label class="bko-check"><input type="checkbox" data-tf="meet"> 도착장 이름표 마중 (기사님이 이름표를 들고 기다림)</label>' +
+          '<label class="bko-field"><span>만나는 곳 (터미널·층·출구)</span><input type="text" maxlength="60" data-tf="meetAt" placeholder="예: T2 도착장 3번 출구"></label>' +
+          '<div class="bko-2col">' +
+            '<label class="bko-field"><span>요금</span><input type="text" maxlength="40" data-tf="price" placeholder="예: 350,000동 (약 18,000원)"></label>' +
+            '<label class="bko-field"><span>요금에 포함된 것</span><input type="text" maxlength="60" data-tf="inc" placeholder="예: 통행료·주차비 포함"></label>' +
+          "</div>" +
+          '<label class="bko-field"><span>기사 연락처·차량번호</span><input type="tel" maxlength="30" data-tf="phone" placeholder="배정되면 적어 두세요"></label>' +
+          '<label class="bko-field"><span>취소 기한·무료 대기</span><input type="text" maxlength="60" data-tf="note" placeholder="예: 24시간 전 무료 취소 · 60분 무료 대기"></label>' +
+          '<p class="bko-fine">요금·무료 대기·취소 규정은 업체 화면에서 확인한 값만 적어 주세요. 확인하지 못한 값은 비워 두면 화면에 ‘확인 필요’로 표시돼요.</p>' +
+        "</div></details>" +
       '<div class="bko-form-btns"><button type="button" class="bko-btn ghost" data-bko="tcancel" data-seg="' + seg + '">그만두기</button>' +
       '<button type="button" class="bko-btn" data-bko="tsave" data-seg="' + seg + '" data-id="' + id + '">저장</button></div>' +
       "</div>";
@@ -1611,6 +1633,7 @@
       '<div class="bko-quick">' +
         '<button type="button" data-bko="homemap"><span aria-hidden="true">🏠</span><b>숙소로 돌아가기</b><small>주소·지도·택시</small></button>' +
         '<button type="button" data-bko="help"><span aria-hidden="true">🆘</span><b>도움이 필요해요</b><small>긴급 연락처</small></button>' +
+        '<button class="wide" type="button" data-bko="itinjump"><span aria-hidden="true">✈️</span><b>비행·시차 일정 보기</b><small>출국·귀국·현지 시각</small><i aria-hidden="true">›</i></button>' +
       "</div>" +
 
       (s.fromRoom
@@ -2196,6 +2219,13 @@
     if (a === "bigclose") { sheet("bkoBig", false); return; }
     if (a === "help") { renderHelp(); return; }
     if (a === "homemap") { renderHomeSheet(); return; }
+    if (a === "itinjump") {
+      var it = document.getElementById("bkoItin");
+      if (it && it.scrollIntoView) {
+        try { it.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { it.scrollIntoView(); }
+      }
+      return;
+    }
     if (a === "nowmap") {
       var place = (document.getElementById("bkoNowPlace") || {}).value || "";
       if (r) { r.savedAddr = place; r.savedAt = Date.now(); saveNow(); }
