@@ -16,8 +16,10 @@
   var q = new URLSearchParams(location.search);
   var y = Number(q.get("y") || 0);
   var h = Number(q.get("h") || 844);
+  var tab = q.get("tab") || "";
   var fr = document.getElementById("fr");
   fr.style.height = h + "px";
+  if (tab) fr.src = "index.html#" + tab;
   function place() {
     try { fr.contentWindow.scrollTo(0, y); } catch (e) {}
   }
