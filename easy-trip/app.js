@@ -2116,9 +2116,10 @@
     return (
       '<div class="summary' + (S.confirmed ? " is-confirmed" : "") + '">' +
       '<div class="flag">' + destEmoji(S.dest, t.region) + "</div>" +
-      '<div class="txt"><div class="sum-title"><h3>' + esc(myTripName()) + "</h3>" +
-      (S.confirmed ? confirmBadgeHTML(false) : "") +
-      "</div><p>" + esc(meta.join(" · ")) + "</p></div>" +
+      '<div class="txt"><h3>' + esc(myTripName()) + "</h3>" +
+      '<p class="sum-meta">' +
+      (S.confirmed ? confirmBadgeHTML(true) : "") +
+      "<span>" + esc(meta.join(" · ")) + "</span></p></div>" +
       '<div class="sum-btns">' +
       '<button class="edit" type="button" data-act="editplan">' + esc(TL("일정 수정")) + '</button>' +
       '<button class="cancel" type="button" data-act="reset" aria-label="여행 일정 삭제">' + esc(TL("삭제")) + '</button>' +

@@ -6903,6 +6903,23 @@ html:not([lang="ko"]) .hero-sub {
   min-width: 0;
 }
 
+/* 여행 이름 아래 줄에 뱃지와 기간·인원을 함께 */
+.summary .txt p.sum-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+}
+
 .summary.is-confirmed {
   background: linear-gradient(135deg, #ffffff 0%, #f1fffa 100%);
   border-color: #cdeee3;
