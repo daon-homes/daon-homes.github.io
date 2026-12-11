@@ -1649,8 +1649,13 @@
   }
   // 모임방 여행을 지금 화면(예약·준비물·여행중)의 기준으로 삼는다
   // force: 방에서 '여행 계획·예약/여행 도우미'를 직접 눌렀을 때 (내 계획보다 방 여행을 보여 준다)
-  function adoptRoomTrip(t, code, force) {
+  function adoptRoomTrip(t, code, force, day) {
     if (!t || !t.dest || !code) return false;
+    // 모임방에서 일차를 골라 두고 도우미를 열었으면 그 일차로 내려간다
+    if (force && Number(day) > 0) {
+      goJumpDay = Math.max(1, Math.min(10, Number(day)));
+      goDayOn = goJumpDay;
+    }
     // 내 계획을 그대로 두는 경우에도, 날짜를 모르면 방 날짜만은 채워 준다
     const keepMine = function () {
       if (fillRoomDate(t)) {
@@ -4691,6 +4696,18 @@
     );
   }
 
+  /* 🧭 도우미 일차별 일정 — 한 줄마다 지도 네 가지(구글·네이버·카카오·티맵)를 다 붙인다.
+     모임방 시간표는 여행지가 어디든 이 네 버튼을 그대로 보여 준다. */
+  function navLinks4(q, from, mode) {
+    if (!q) return "";
+    return (
+      '<a class="lnk" href="' + esc(U.gdir(q, from, mode)) + '" target="_blank" rel="noopener noreferrer">구글 지도</a>' +
+      '<a class="lnk" href="' + esc(U.nmap(q)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
+      '<a class="lnk" href="' + esc(U.kakao(q)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
+      '<a class="lnk" href="' + esc(U.tmap(q)) + '" target="_blank" rel="noopener noreferrer">티맵</a>'
+    );
+  }
+
   function bookLinks(tk) {
     if (!tk || !tk.q) return "";
     // kq: 클룩에 그 상품이 없을 때 대신 찾을 검색어 (도시 이름)
@@ -4727,18 +4744,19 @@
     return false;
   }
 
-  function dayItemHTML(t, it, prev, acts) {
+  function dayItemHTML(t, it, prev, acts, allMap) {
     let h =
       '<li class="' + (it.c || "") + (it.rm ? ' rm"' : '"') + '><div class="t">' + esc(it.time) + '</div><div class="h">' +
       (it.rm ? '<span class="rm-tag">👥 우리 방</span>' : "") +
       esc(it.h) + "</div>";
     if (it.d) h += '<div class="d">' + esc(it.d) + "</div>";
     if (it.pl) h += '<div class="d">📍 ' + esc(it.pl) + "</div>";
+    if (it.who) h += '<div class="d">🙋 ' + esc(it.who) + "</div>";
     if (it.eat) h += '<div class="eat"><span class="ei" aria-hidden="true">🍽️</span>' + esc(it.eat) + "</div>";
     if (it.at) {
       h +=
         '<div class="acts"><span class="cap">🧭 길안내</span>' +
-        navLinks(t, it.at, prev && prev.at, it.tm) +
+        (allMap ? navLinks4(it.at, prev && prev.at, it.tm) : navLinks(t, it.at, prev && prev.at, it.tm)) +
         "</div>";
     }
     if (it.tk) h += '<div class="acts"><span class="cap">🎫 입장권·예약</span>' + bookLinks(it.tk) + "</div>";
@@ -4848,9 +4866,11 @@
 
   /* 🧭 여행안내 도우미 화면 맨 위 줄 (← 돌아가기 · 제목) */
   function goTopHTML() {
+    // 모임방에서 연 도우미면 '← 모임방으로' 로 돌아간다
+    const back = guideRoomCode() ? "모임방으로" : "돌아가기";
     return (
       '<div class="go-top">' +
-      '<button class="go-back" type="button" data-act="goback"><span aria-hidden="true">←</span> ' + esc(TL("돌아가기")) + "</button>" +
+      '<button class="go-back" type="button" data-act="goback"><span aria-hidden="true">←</span> ' + esc(TL(back)) + "</button>" +
       '<b class="go-top-t"><span aria-hidden="true">🧭</span> ' + esc(TL("여행안내 도우미")) + "</b>" +
       "</div>"
     );
@@ -4867,21 +4887,31 @@
     let days = "";
     try {
       const t = trip();
-      const list = t.days || [];
-      const n = Math.max(1, Math.min(list.length || 1, (Number(S.nights) || 0) + 1));
-      const rows = list
-        .slice(0, n)
-        .map(function (d, i) {
-          return (
-            '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: i + 1 })) + "</span>" +
-            '<ul class="cfs-list">' + schedItemsHTML(d.items, t) + "</ul></li>"
-          );
-        })
-        .join("");
+      let shown = [];
+      const byDay = {};
+      let rm = false;
+      const rc = goTry("방", guideRoomCode, "");
+      const rs = rc ? goTry("모임방 일정", function () { return window.BKROOM.schedule(); }, null) : null;
+      if (rc && rs && Array.isArray(rs.items) && rs.items.length) {
+        rm = true;
+        rs.items.forEach(function (x) {
+          if (!x) return;
+          const n = Number(x.day) || 1;
+          (byDay[n] = byDay[n] || []).push(x);
+        });
+        const maxDay = Object.keys(byDay).reduce(function (m, k) {
+          return Math.max(m, Number(k) || 0);
+        }, 0);
+        for (let d = 1; d <= maxDay; d++) shown.push({ t: TL("{n}일차", { n: d }), title: "", items: [] });
+      } else {
+        const list = t.days || [];
+        const n = Math.max(1, Math.min(list.length || 1, (Number(S.nights) || 0) + 1));
+        shown = list.slice(0, n);
+      }
+      const rows = shown.length ? goDaysHTML(t, shown, byDay, rm) : "";
       if (rows) {
         days =
-          '<div class="card cf-sched"><div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b></div>" +
-          '<ul class="cfs-days">' + rows + "</ul>" +
+          '<div class="days">' + rows +
           '<button class="cf-cta" type="button" data-act="goagain">🧭 ' + esc(TL("여행안내 도우미 다시 그리기")) + "</button></div>";
       }
     } catch (e) {
@@ -4929,6 +4959,8 @@
   let goEdit = null; // { src: "rm" | "my", day: 1일차, id: 방 일정 id, i: 내 일정 번호 }
   let goAdd = 0; // ＋ 일정 추가를 펼친 일차 (0이면 닫힘)
   let goDelArm = ""; // 방 일정 두 번 눌러 지우기: "일차:id"
+  let goJumpDay = 0; // 모임방에서 일차를 골라 열었을 때 그 일차로 내려간다 (한 번만)
+  let goDayOn = 0; // 일차 바로가기 줄에서 켜 둘 일차
 
   // 지금 도우미가 보여 주는 일정이 어느 방 것인지 (모임방 여행이 아니면 "")
   function guideRoomCode() {
@@ -4952,7 +4984,7 @@
       '<div class="gi-acts">' +
       '<button type="button" data-act="goEdit" data-src="' + it.src + '" data-day="' + day + '"' + id + ' aria-label="일정 고치기">✏️</button>' +
       '<button type="button" class="' + (armed ? "is-armed" : "") + '" data-act="goDel" data-src="' + it.src + '" data-day="' + day + '"' + id +
-      ' aria-label="일정 지우기">' + (armed ? TL("한 번 더") : "×") + "</button>" +
+      ' aria-label="일정 지우기">' + (armed ? TL("한 번 더") : it.src === "rm" ? "🗑" : "×") + "</button>" +
       "</div>"
     );
   }
@@ -4998,25 +5030,24 @@
         const base = (Array.isArray(d.items) ? d.items : []).filter(Boolean);
         let blocks;
         if (rmMode) {
+          /* 모임방 시간 계획표는 그 방에 적힌 것만 그대로 보여 준다.
+             내 계획(예전 기본 추천 코스)의 설명·입장권·먹거리는 섞지 않는다. */
           blocks = (roomByDay[day] || [])
             .map(function (x) {
               const pl = String(x.place || "").slice(0, 40);
-              const hit =
-                base.filter(function (b) {
-                  return sameStop({ h: String(x.title || ""), pl: pl, at: pl }, b);
-                })[0] || null;
               return {
                 src: "rm",
                 day: day,
                 id: x.id || "",
                 time: x.time || "",
                 h: String(x.title || "").slice(0, 60),
-                d: hit ? hit.d || "" : "",
+                d: "",
                 pl: pl,
                 at: pl,
-                tm: hit ? hit.tm : "",
-                eat: hit ? hit.eat || "" : "",
-                tk: hit ? hit.tk || "" : "",
+                who: String(x.who || "").slice(0, 12),
+                tm: "",
+                eat: "",
+                tk: "",
               };
             })
             .filter(function (x) {
@@ -5042,7 +5073,7 @@
               inner += goEditHTML(b);
               return;
             }
-            inner += dayItemHTML(t, b, i > 0 ? blocks[i - 1] : null, goActsHTML(b, day));
+            inner += dayItemHTML(t, b, i > 0 ? blocks[i - 1] : null, goActsHTML(b, day), true);
           } catch (e) {
             goErrs.push(day + "일차 " + (i + 1) + "번 일정 — " + ((e && e.message) || e));
           }
@@ -5052,12 +5083,29 @@
           goAdd === day
             ? goAddHTML(day)
             : '<button class="gi-add-btn" type="button" data-act="goAddOpen" data-day="' + day + '"><span aria-hidden="true">＋</span> ' + esc(TL("일정 추가")) + "</button>";
+        // 모임방 시간표를 보여 줄 때는 그 방에 일차 제목이 없으니 'N일차'만 깔끔하게
+        const head = rmMode
+          ? '<div class="day-head"><span class="day-badge">' + esc(TL("{n}일차", { n: day })) + "</span></div>"
+          : '<div class="day-head"><span class="day-badge">' + esc(d.t || day + "일차") + "</span><h3>" +
+            esc(d.title || "") + "</h3></div>";
         return (
-          '<div class="day-card"><div class="day-head"><span class="day-badge">' + esc(d.t || day + "일차") + "</span><h3>" +
-          esc(d.title || "") + '</h3></div><ul class="tl">' + inner + "</ul>" + add + "</div>"
+          '<div class="day-card" id="goDay' + day + '">' + head + '<ul class="tl">' + inner + "</ul>" + add + "</div>"
         );
       })
       .join("");
+  }
+
+  /* 일차 바로가기 줄 — 모임방 시간표를 볼 때 원하는 일차로 바로 내려간다 */
+  function goDayBarHTML(n, on) {
+    n = Math.max(0, Math.min(10, Number(n) || 0));
+    if (n < 2) return "";
+    let s = '<div class="go-daybar">';
+    for (let d = 1; d <= n; d++) {
+      s +=
+        '<button class="gdb' + (d === on ? " is-on" : "") + '" type="button" data-act="goDayJump" data-day="' + d +
+        '">' + esc(TL("{n}일차", { n: d })) + "</button>";
+    }
+    return s + "</div>";
   }
 
   function renderGoHTML() {
@@ -5105,6 +5153,20 @@
     // 일차별 동선 — 항목 하나가 이상해도 그 항목만 빠지고 나머지는 그대로 나온다
     // (도우미에서 그 자리에서 고치고 지우고 넣을 수 있게 모든 줄에 단추를 단다)
     const rmMode = !!guideRoomCode();
+    /* 모임방 여행인데 그 방이 지금 열려 있지 않으면, 예전 기본 추천 코스를 대신 보여 주지 않는다.
+       (방 시간표가 아닌 다른 일정이 섮이면 어느 것이 진짜 일정인지 알 수 없다) */
+    if (planFromRoom() && !rmMode) {
+      return (
+        goTop +
+        goSec("여행 요약", function () {
+          return summaryHTML(t);
+        }) +
+        '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("이 여행 일정은 모임방에 있어요")) + "</h3>" +
+        "<p>" + esc(TL("모임방을 열고 여행안내 도우미를 누르면 시간 계획표가 그대로 보여요.")) + "</p>" +
+        '<button class="cta" type="button" data-act="tab" data-val="room">' + esc(TL("👥 모임방 열기")) + "</button></div>" +
+        goErrLine()
+      );
+    }
     const days = goSec("일차별 일정", function () {
       return goDaysHTML(t, shown, roomByDay, rmMode);
     });
@@ -5156,7 +5218,7 @@
           '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b> 여행은 " +
           esc((t.budget && t.budget.total) || "") + "이면 다녀올 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>";
       }) +
-      (days ? '<div class="days">' + days + "</div>" : "") +
+      (days ? goDayBarHTML(rmMode ? roomDayMax : 0, goDayOn) + '<div class="days">' + days + "</div>" : "") +
       '<p class="fine" style="text-align:center;margin:-2px 0 12px">이동 시간·거리는 차가 막히는 시간까지 넣은 어림값이에요.</p>' +
       goSec("가는 길·오는 길", function () {
         return renderRoute(t);
@@ -5223,6 +5285,19 @@
       if (window.BKI18N) window.BKI18N.apply(box);
     } catch (e3) {
       /* 번역을 못 해도 우리말 화면은 그대로 보인다 */
+    }
+    // 모임방에서 일차를 골라 열었으면 그 일차 카드로 내려간다
+    if (goJumpDay) {
+      const d = goJumpDay;
+      goJumpDay = 0;
+      setTimeout(function () {
+        const card = $("#goDay" + d);
+        if (card && card.scrollIntoView) {
+          try {
+            card.scrollIntoView({ block: "start" });
+          } catch (e) {}
+        }
+      }, 40);
     }
   }
 
@@ -7598,10 +7673,17 @@
       return;
     }
     if (act === "guideopen") {
+      goJumpDay = 0; // 일차 지정 없이 열면 맨 위부터 본다
+      goDayOn = 0;
       goTab("go", { smooth: true });
       return;
     }
     if (act === "goback") {
+      // 모임방에서 연 도우미면 그 방으로 바로 돌아간다
+      if (guideRoomCode() || goFromTab === "room") {
+        goTab("room", { smooth: true });
+        return;
+      }
       // 앱 안에서 쌓아 둔 기록이 있으면 그 기록을 하나 되돌린다 (휴대폰 뒤로가기와 같은 동작)
       if (histReady && navDepth > 0) {
         try {
@@ -7610,6 +7692,24 @@
         } catch (e) {}
       }
       goTab(goFromTab || "plan", { smooth: true });
+      return;
+    }
+    // 일차 바로가기 — 그 일차 카드로 내려간다
+    if (act === "goDayJump") {
+      const d = Number(el.dataset.day) || 1;
+      goDayOn = d;
+      const card = $("#goDay" + d);
+      if (card && card.scrollIntoView) {
+        try {
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (e) {}
+      }
+      const bar = el.parentNode;
+      if (bar && bar.querySelectorAll) {
+        Array.prototype.forEach.call(bar.querySelectorAll("button"), function (b) {
+          b.classList.toggle("is-on", b === el);
+        });
+      }
       return;
     }
     if (act === "goagain") {
@@ -8612,6 +8712,14 @@
     // 모임방에서 쓰는 통로
     inferTrip: inferRoomTrip,
     applyRoomTrip: adoptRoomTrip,
+    // 모임방 시간표가 바뀌면(내가 고쳤을 때·다른 폰에서 바뀌었을 때) 도우미 화면도 바로 맞춘다
+    guideChanged: function () {
+      if (S.tab !== "go") return;
+      if (goEdit || goAdd) return; // 고치거나 넣는 중이면 적던 것을 지우지 않는다
+      const sy = window.scrollY;
+      renderGo();
+      window.scrollTo(0, sy);
+    },
     plan: currentPlanTrip,
   };
 
@@ -8754,7 +8862,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 91;
+  window.BK_APP_VER = 92;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

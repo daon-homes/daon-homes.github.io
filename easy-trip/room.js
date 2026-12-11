@@ -1003,6 +1003,7 @@
   }
 
   var pushTimer = null;
+  var PUSH_MS = 500; // 고친 뒤 서버로 올리기까지 (연달아 고치면 마지막 것만 올린다)
   // 이 방을 서버에서 한 번이라도 확인했는지 (code → true)
   // 확인 전에 올리면, 내 폰의 빈 방이 다른 폰의 일정·날짜를 덮어쓴다.
   var pulledOnce = {};
@@ -1949,6 +1950,9 @@
     hydratePhotos();
     hydrateMemPhotos();
     if (document.body.dataset.tab === "chat") renderChat();
+    // 시간표가 바뀌었으면(내가 고쳤거나 다른 폰이 고쳤거나) 열려 있는 여행안내 도우미도 맞춘다
+    var gb = bridge();
+    if (gb && gb.guideChanged) gb.guideChanged();
   }
 
   function hydratePhotos() {
@@ -3527,8 +3531,8 @@
         toast("여행지를 먼저 골라 주세요 ✈️");
         return;
       }
-      // 이 방 여행으로 맞추고 바로 그 화면을 연다
-      if (brid) brid.applyRoomTrip(tp, R.code, true);
+      // 이 방 여행으로 맞추고 바로 그 화면을 연다 (보고 있던 일차로 내려가게 일차도 같이 넘긴다)
+      if (brid) brid.applyRoomTrip(tp, R.code, true, UI.day);
       if (brid) brid.goTab("go");
       toast("이 방 여행 안내를 열었어요 🧭");
       return;
