@@ -7488,3 +7488,33 @@ body[data-tab="plan"][data-wz="0"] .app-head {
 .wz-bar[hidden] {
   display: none;
 }
+
+/* ---------- 여행 기간 늘리기 (− N박 M일 +) ---------- */
+.nights-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8fcff;
+}
+
+.nights-now {
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.nights-hint {
+  margin-top: 7px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+  line-height: 1.45;
+  word-break: keep-all;
+}

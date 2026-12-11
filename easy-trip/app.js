@@ -1248,9 +1248,11 @@
   function won(s) {
     return "<b>" + esc(s) + "</b>";
   }
-  const PERIODS = ["당일치기", "1박 2일", "2박 3일", "3박 4일", "4박 5일"];
+  const NIGHTS_MAX = 30; // 30박 31일까지
   function periodLabel(n) {
-    return TL(PERIODS[n] || PERIODS[1]);
+    const v = Math.max(0, Math.min(NIGHTS_MAX, Number(n) || 0));
+    if (v === 0) return TL("당일치기");
+    return TL("{n}박 {m}일", { n: v, m: v + 1 });
   }
   // 여행(예약방) 이름 — 직접 넣은 이름이 없으면 "제주도 · 2박 3일"로 부른다
   function tripNameText(dest, nights, name) {
@@ -1298,6 +1300,50 @@
   }
   function trip() {
     return getTrip(S.dest, S.region);
+  }
+
+  /* --------------------------------------- 긴 여행(5박 이상) 일차 채우기
+     기본 코스(보통 3~5일)보다 여행이 길면, 남는 날은 '여유 일정'으로 채워
+     1일차부터 마지막 날까지 끊기지 않게 한다. */
+  function freeDayPlan(t, k) {
+    const dest = S.dest || "";
+    const over = t && t.region === "overseas";
+    const V = [
+      [
+        { time: "10:00", h: "늦게 일어나 천천히", d: "숙소 근처에서 아침", c: "mint" },
+        { time: "13:00", h: "동네 카페에서 쉬기", d: "어제 못 간 곳 하나", at: dest + " 카페" },
+        { time: "16:00", h: "가고 싶던 곳 하나만", d: "욕심내지 않기", at: dest + (over ? "" : " 여행") },
+        { time: "19:00", h: "숙소 근처 저녁", d: "내일 짐도 조금 정리", c: "coral" },
+      ],
+      [
+        { time: "09:30", h: "근교로 짧은 나들이", d: "차로 1시간 안쪽", at: dest + " 근교" },
+        { time: "13:00", h: "현지 시장 구경", d: "기념품은 여기서", at: dest + " 시장" },
+        { time: "16:00", h: "숙소에서 낮잠", d: "오늘은 쉬는 날", c: "mint" },
+        { time: "19:00", h: "맛집 한 곳 더", d: "사람 많은 집", at: dest + " 맛집" },
+      ],
+      [
+        { time: "10:00", h: "체험 한 가지 해 보기", d: "만들기·액티비티", at: dest + " 체험" },
+        { time: "13:00", h: "점심은 간단히", d: "", at: dest + " 맛집" },
+        { time: "17:00", h: "노을 보기 좋은 곳", d: "해 지는 시간에 맞춰", c: "coral", at: dest + " 노을" },
+        { time: "20:00", h: "짐 싸 두기", d: "내일 돌아갈 준비", c: "mint" },
+      ],
+    ];
+    const items = V[k % V.length].map(function (it) {
+      return { time: it.time, h: TL(it.h), d: it.d ? TL(it.d) : "", c: it.c || "", at: it.at || "" };
+    });
+    return { title: TL("여유 일정"), items: items };
+  }
+  // 지금 여행의 1일차 ~ 마지막 날 (기본 코스보다 길면 여유 일정으로 채운다)
+  function tripDays(t) {
+    const n = Math.max(1, Math.min(NIGHTS_MAX + 1, (Number(S.nights) || 0) + 1));
+    const base = (t && t.days) || [];
+    const out = base.slice(0, n);
+    for (let i = out.length; i < n; i++) {
+      const d = freeDayPlan(t, i - base.length);
+      d.t = i + 1 + "일차";
+      out.push(d);
+    }
+    return out;
   }
 
   /* ------------------------------------------- 모임방 여행 ↔ 내 계획 맞추기
@@ -1364,7 +1410,7 @@
     const before = S.dest + "|" + S.nights + "|" + paxCount();
     S.dest = String(t.dest).slice(0, 20);
     S.region = t.region === "overseas" ? "overseas" : "domestic";
-    S.nights = Math.max(0, Math.min(9, Number(t.nights) || 0));
+    S.nights = Math.max(0, Math.min(NIGHTS_MAX, Number(t.nights) || 0));
     if (Number(t.pax)) S.pax = Math.max(PAX_MIN, Math.min(PAX_MAX, Math.round(Number(t.pax))));
     if (STYLES.indexOf(t.style) >= 0) S.style = t.style;
     if (t.startDate) S.date = t.startDate;
@@ -2069,6 +2115,13 @@
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on);
     });
+    // 박수 조절 버튼 (1박 ~ 30박)
+    const nNow = $("#nightsNow");
+    if (nNow) nNow.textContent = periodLabel(S.nights);
+    const nMinus = $('[data-act="nightsstep"][data-delta="-1"]');
+    const nPlus = $('[data-act="nightsstep"][data-delta="1"]');
+    if (nMinus) nMinus.disabled = (Number(S.nights) || 0) <= 0;
+    if (nPlus) nPlus.disabled = (Number(S.nights) || 0) >= NIGHTS_MAX;
     $$("#peopleRow .chip").forEach((b) => {
       const on = PAX[b.dataset.val] === paxCount();
       b.classList.toggle("is-on", on);
@@ -2832,8 +2885,7 @@
     const rs = roomSchedule();
     const over = t.region === "overseas";
     const lang = LANG[t.lang] || LANG.en;
-    const dayCount = S.nights + 1;
-    const shown = t.days.slice(0, Math.max(1, dayCount));
+    const shown = tripDays(t);
 
     let days = shown
       .map(function (d) {
@@ -2849,15 +2901,6 @@
       })
       .join("");
 
-    if (dayCount > t.days.length) {
-      days +=
-        '<div class="day-card" style="background:linear-gradient(135deg,#f7fcff,#f4fdf9)">' +
-        '<div class="day-head"><span class="day-badge">' + (t.days.length + 1) + "일차~</span><h3>여유 날</h3></div>" +
-        '<p class="step-desc">이 날은 아무것도 안 정하고 쉬어요. 그게 제일 좋은 여행이에요.</p>' +
-        '<div class="acts"><span class="cap">🧭 길안내</span>' +
-        navLinks(t, S.dest + (over ? "" : " 여행")) +
-        "</div></div>";
-    }
 
     const emg = (t.emg || [])
       .map((e, i) => '<a href="tel:' + esc(e[1].replace(/[^0-9+]/g, "")) + '"><span>' + esc(e[0]) + "</span><b>" + esc(e[1]) + "</b></a>")
@@ -3261,17 +3304,20 @@
   function confirmedScheduleHTML() {
     if (!S.confirmed || !S.generated || !S.dest || planFromRoom()) return "";
     const t = trip();
-    const days0 = t.days || [];
-    const dayCount = Math.max(1, Math.min(days0.length || 1, (Number(S.nights) || 0) + 1));
-    const rows = days0
-      .slice(0, dayCount)
+    const list = tripDays(t);
+    const CAP = 12;
+    const rows = list
+      .slice(0, CAP)
       .map(function (d, i) {
         return (
           '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: i + 1 })) + "</span>" +
           '<ul class="cfs-list">' + schedItemsHTML(d.items) + "</ul></li>"
         );
       })
-      .join("");
+      .join("") +
+      (list.length > CAP
+        ? '<li class="cfs-rest"><span>' + esc(TL("외 {n}일 더 있어요", { n: list.length - CAP })) + "</span></li>"
+        : "");
     return (
       '<div class="card cf-sched" id="cfSched">' +
       '<div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b>" +
@@ -3434,7 +3480,7 @@
     if (!r || !r.dest) return;
     S.dest = r.dest;
     S.region = r.region === "overseas" ? "overseas" : "domestic";
-    S.nights = Math.max(0, Math.min(9, Number(r.nights) || 0));
+    S.nights = Math.max(0, Math.min(NIGHTS_MAX, Number(r.nights) || 0));
     S.pax = Math.max(PAX_MIN, Math.min(PAX_MAX, Number(r.pax) || 2));
     if (STYLES.indexOf(r.style) >= 0) S.style = r.style;
     S.date = r.date || "";
@@ -5373,7 +5419,15 @@
       return;
     }
     if (act === "nights") {
-      S.nights = Number(el.dataset.val);
+      S.nights = Math.max(0, Math.min(NIGHTS_MAX, Number(el.dataset.val) || 0));
+      save();
+      renderPlanState();
+      renderAfterTripChange();
+      return;
+    }
+    if (act === "nightsstep") {
+      const d = Number(el.dataset.delta) || 0;
+      S.nights = Math.max(0, Math.min(NIGHTS_MAX, (Number(S.nights) || 0) + d));
       save();
       renderPlanState();
       renderAfterTripChange();

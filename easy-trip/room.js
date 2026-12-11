@@ -746,7 +746,7 @@
     return {
       dest: String(t.dest).slice(0, 20),
       region: t.region === "overseas" ? "overseas" : "domestic",
-      nights: Math.max(0, Math.min(9, Number(t.nights) || 0)),
+      nights: Math.max(0, Math.min(30, Number(t.nights) || 0)),
       pax: Math.max(1, Math.min(20, pax)),
       style: t.style || "휴양·힐링",
       startDate: t.startDate || "",

@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=69" />
+<link rel="stylesheet" href="style.css?v=70" />
 </head>
 <body>
 
@@ -151,7 +151,16 @@
             <button class="chip" type="button" data-act="nights" data-val="2">2박 3일</button>
             <button class="chip" type="button" data-act="nights" data-val="3">3박 4일</button>
             <button class="chip" type="button" data-act="nights" data-val="4">4박 5일</button>
+            <button class="chip" type="button" data-act="nights" data-val="5">5박 6일</button>
+            <button class="chip" type="button" data-act="nights" data-val="6">6박 7일</button>
+            <button class="chip" type="button" data-act="nights" data-val="7">7박 8일</button>
           </div>
+          <div class="nights-step" role="group" aria-label="여행 기간 늘리기">
+            <button class="pax-btn" type="button" data-act="nightsstep" data-delta="-1" aria-label="하루 줄이기">−</button>
+            <span class="nights-now" id="nightsNow">1박 2일</span>
+            <button class="pax-btn" type="button" data-act="nightsstep" data-delta="1" aria-label="하루 늘리기">+</button>
+          </div>
+          <p class="nights-hint">더 길게 가면 − + 버튼으로 30박 31일까지 늘릴 수 있어요</p>
 
           <p class="sub-label">인원</p>
           <div class="pax-row">
@@ -364,8 +373,8 @@
 <input type="file" id="rmChatPhoto" accept="image/*" multiple hidden />
 <input type="file" id="rmChatFile" hidden />
 
-<script src="i18n.js?v=17"></script>
-<script src="app.js?v=63"></script>
-<script src="room.js?v=63"></script>
+<script src="i18n.js?v=18"></script>
+<script src="app.js?v=64"></script>
+<script src="room.js?v=64"></script>
 </body>
 </html>
