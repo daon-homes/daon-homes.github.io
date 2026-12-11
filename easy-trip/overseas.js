@@ -1905,7 +1905,20 @@
       out.go = gEl;
     }
     var book = $("#bookBody");
-    if (book && book.parentNode) out.book = mkHost("bkOvBook", book.parentNode, book);
+    if (book) {
+      // 예약 화면도 앱이 통째로 다시 그리므로, 여행 요약(제목·날짜) 바로 아래에 다시 붙인다.
+      var bEl = document.getElementById("bkOvBook");
+      if (!bEl) {
+        bEl = document.createElement("div");
+        bEl.id = "bkOvBook";
+        bEl.className = "bko-host";
+      }
+      var sm = book.querySelector(".summary");
+      if (bEl.parentNode !== book || (sm ? sm.nextSibling !== bEl : book.firstChild !== bEl)) {
+        book.insertBefore(bEl, sm ? sm.nextSibling : book.firstChild);
+      }
+      out.book = bEl;
+    }
     var pack = $("#packBody");
     if (pack && pack.parentNode) out.pack = mkHost("bkOvPack", pack.parentNode, pack.nextSibling);
     return out;
@@ -1975,10 +1988,15 @@
     if (ph) ph.style.display = "none";
     $$('[data-act="phrases"]', go).forEach(function (b) { if (b.closest) { var t = b.closest(".tool"); if (t) t.hidden = true; } });
   }
+  function pickupSummary(r) {
+    var t = pickupFor(r, "in");
+    var n = (r.transfers || []).length;
+    return (t ? "도착 픽업 " + (t.status || "미예약") : "도착 픽업 미예약") + " · 기록 " + n + "건";
+  }
   function bookHTML(s, r) {
     return '<div class="bko-bookwrap">' +
       '<div class="bko-top"><div><b>🌏 해외여행 준비</b>' + savedLine(r) + '</div><span class="bko-only">이 여행에만</span></div>' +
-      '<details class="bko-fold" open>' + "<summary>🚕 공항 픽업 · 차량 예약 <small>도착 픽업·샌딩·기사 포함 차량</small></summary>" + transfersHTML(r) + "</details>" +
+      '<details class="bko-fold">' + "<summary>🚕 공항 픽업 · 차량 예약 <small>" + esc(pickupSummary(r)) + "</small></summary>" + transfersHTML(r) + "</details>" +
       '<details class="bko-fold">' + "<summary>🎫 예약 관리 <small>상태 · 취소 기한 · 공유용 화면</small></summary>" + bookingsHTML(r) + "</details>" +
       '<details class="bko-fold">' + "<summary>💰 경비 · 환율 · 정산 <small>" + (expenseTotals(r).all ? won(expenseTotals(r).all) : "기록 없음") + "</small></summary>" + moneyHTML(r) + "</details>" +
       '<p class="bko-fine">항공권·숙소·투어는 예약 사이트에서 직접 결제해요. 이 앱은 예약 상태를 적어 두고 잊지 않게 도와드려요.</p>' +
