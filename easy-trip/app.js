@@ -5154,18 +5154,27 @@
     // (도우미에서 그 자리에서 고치고 지우고 넣을 수 있게 모든 줄에 단추를 단다)
     const rmMode = !!guideRoomCode();
     /* 모임방 여행인데 그 방이 지금 열려 있지 않으면, 예전 기본 추천 코스를 대신 보여 주지 않는다.
-       (방 시간표가 아닌 다른 일정이 섮이면 어느 것이 진짜 일정인지 알 수 없다) */
+       (방 시간표가 아닌 다른 일정이 섮이면 어느 것이 진짜 일정인지 알 수 없다)
+       단, 그 방을 나가서 방 목록에 없으면 보통 계획으로 보여 준다. */
     if (planFromRoom() && !rmMode) {
-      return (
-        goTop +
-        goSec("여행 요약", function () {
-          return summaryHTML(t);
-        }) +
-        '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("이 여행 일정은 모임방에 있어요")) + "</h3>" +
-        "<p>" + esc(TL("모임방을 열고 여행안내 도우미를 누르면 시간 계획표가 그대로 보여요.")) + "</p>" +
-        '<button class="cta" type="button" data-act="tab" data-val="room">' + esc(TL("👥 모임방 열기")) + "</button></div>" +
-        goErrLine()
-      );
+      const wantCode = String(S.planFrom).slice(5);
+      const known = (goTry("방 목록", function () {
+        return window.BKROOM && window.BKROOM.rooms ? window.BKROOM.rooms() : [];
+      }, []) || []).some(function (r) {
+        return r && r.code === wantCode;
+      });
+      if (known) {
+        return (
+          goTop +
+          goSec("여행 요약", function () {
+            return summaryHTML(t);
+          }) +
+          '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("이 여행 일정은 모임방에 있어요")) + "</h3>" +
+          "<p>" + esc(TL("모임방을 열고 여행안내 도우미를 누르면 시간 계획표가 그대로 보여요.")) + "</p>" +
+          '<button class="cta" type="button" data-act="tab" data-val="room">' + esc(TL("👥 모임방 열기")) + "</button></div>" +
+          goErrLine()
+        );
+      }
     }
     const days = goSec("일차별 일정", function () {
       return goDaysHTML(t, shown, roomByDay, rmMode);
