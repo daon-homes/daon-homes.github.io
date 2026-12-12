@@ -18,11 +18,13 @@
     margin:0; background:var(--bg); color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+    word-break:keep-all;
     display:flex; justify-content:center;
   }
   .wrap{
-    width:100%; max-width:390px; min-height:100dvh; background:var(--bg);
-    padding:34px 24px 26px; display:flex; flex-direction:column; align-items:center; text-align:center;
+    position:relative; width:100%; max-width:390px; min-height:100dvh; background:var(--bg);
+    padding:34px 24px 56px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center;
   }
   .icon{
     width:88px; height:88px; border-radius:22px; background:#fff;
@@ -46,7 +48,7 @@
     width:100%; margin:26px 0 0; padding:18px 16px; list-style:none;
     background:#fff; border:1px solid var(--line); border-radius:16px; text-align:left;
   }
-  .steps li{display:flex; gap:10px; font-size:13.5px; line-height:1.55; color:var(--muted)}
+  .steps li{display:flex; gap:10px; font-size:13px; line-height:1.55; color:var(--muted)}
   .steps li + li{margin-top:10px}
   .num{
     flex:none; width:20px; height:20px; margin-top:1px; border-radius:50%;
@@ -55,7 +57,7 @@
   }
   .steps b{color:var(--ink); font-weight:700}
   .note{margin:18px 0 0; font-size:12px; line-height:1.6; color:var(--soft)}
-  .foot{margin-top:auto; padding-top:16px; font-size:11px; color:#a9b8c8}
+  .foot{position:absolute; left:0; right:0; bottom:18px; margin:0; font-size:11px; color:#a9b8c8}
 </style>
 </head>
 <body>
@@ -73,8 +75,8 @@
   <p class="size">설치 파일 27.4MB · 안드로이드 전용</p>
 
   <ol class="steps">
-    <li><span class="num">1</span><span>위 버튼을 누르면 설치 파일이 내려받아집니다.</span></li>
-    <li><span class="num">2</span><span>다 받은 뒤 <b>[설치] → [열기]</b>를 누르면 끝입니다.</span></li>
+    <li><span class="num">1</span><span>위 버튼을 눌러 설치 파일을 받습니다.</span></li>
+    <li><span class="num">2</span><span>다 받은 뒤 <b>[설치] → [열기]</b>를 누르면 끝.</span></li>
   </ol>
 
   <p class="note">"출처를 알 수 없는 앱" 안내가 나오면<br>[설정]에서 이 브라우저만 한 번 허용해 주세요.</p>
