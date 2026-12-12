@@ -14,68 +14,83 @@
 </head>
 <body>
   <div id="bar">
-    <button onclick="openQr()">📲 출석QR 모달(201)</button>
-    <button onclick="goQr()">QR로 앱 열기(?checkin=201)</button>
-    <button onclick="bigFont()">큰글씨 토글</button>
-    <button onclick="tab('home')">홈</button>
-    <button onclick="tab('events')">행사탭</button>
-    <button onclick="measure()">가로넘침 측정</button>
-    <button onclick="status()">상태</button>
+    <button onclick="run('qr')">📲 출석QR 모달(201)</button>
+    <button onclick="run('checkin')">QR로 앱 열기(?checkin=201)</button>
+    <button onclick="run('bigfont')">큰글씨 토글</button>
+    <button onclick="run('home')">홈</button>
+    <button onclick="run('events')">행사탭</button>
+    <button onclick="run('tally')">총회 카드</button>
+    <button onclick="run('measure')">가로넘침 측정</button>
+    <button onclick="run('status')">상태</button>
   </div>
   <div id="panel">ready</div>
   <iframe id="app" src="../" width="390" height="844"></iframe>
   <script>
     const f = document.getElementById('app');
     const panel = document.getElementById('panel');
-    const w = () => f.contentWindow;
     const log = (o) => { panel.textContent = typeof o === 'string' ? o : JSON.stringify(o, null, 1); };
 
-    function openQr() { try { w().openEventQrModal(201); status(); } catch (e) { log('ERR ' + e); } }
-    function goQr() { f.src = '../?checkin=201'; f.onload = () => setTimeout(status, 3500); }
-    function bigFont() { try { w().toggleFontSize(); measure(); } catch (e) { log('ERR ' + e); } }
-    function tab(t) { try { w().switchTab(t); setTimeout(measure, 500); } catch (e) { log('ERR ' + e); } }
+    function ev(code) { return f.contentWindow.eval(code); }
 
     function measure() {
-      try {
-        const d = f.contentDocument, win = f.contentWindow;
-        const m = d.getElementById('main-content');
+      const r = ev(`(function(){
+        const d = document, m = document.getElementById('main-content');
         const wide = [];
         d.querySelectorAll('#main-content *').forEach(el => {
-          const r = el.getBoundingClientRect();
-          if (r.right > 390.5 || r.left < -0.5) wide.push((el.tagName + '.' + (el.className || '').toString().split(' ')[0]).slice(0, 60));
+          const b = el.getBoundingClientRect();
+          if (b.right > 390.5 || b.left < -0.5) wide.push((el.tagName + '|' + String(el.className).split(' ')[0]).slice(0, 50));
         });
-        log({
-          tab: win.currentTab,
+        return JSON.stringify({
+          tab: currentTab,
           largeFont: d.documentElement.classList.contains('large-font'),
-          innerWidth: win.innerWidth,
+          innerWidth: window.innerWidth,
           docScrollWidth: d.documentElement.scrollWidth,
           bodyScrollWidth: d.body.scrollWidth,
           mainOverflow: m ? m.scrollWidth - m.clientWidth : null,
           overflowing: wide.slice(0, 6),
           overflowingCount: wide.length
         });
-      } catch (e) { log('ERR ' + e); }
+      })()`);
+      log(JSON.parse(r));
+      return r;
     }
 
     function status() {
-      try {
-        const d = f.contentDocument, win = f.contentWindow;
-        const qr = d.getElementById('event-qr-modal');
-        const ck = d.getElementById('checkin-modal');
+      const r = ev(`(function(){
+        const qr = document.getElementById('event-qr-modal');
+        const ck = document.getElementById('checkin-modal');
         const img = qr ? qr.querySelector('img') : null;
-        log({
-          hasQrLib: typeof win.qrcode,
-          currentTab: win.currentTab,
-          search: win.location.search,
-          events: (win.appState.events || []).map(e => ({ id: e.id, cat: e.category, checked: (e.checkedInIds || []).length })),
-          qrModalOpen: qr ? !qr.classList.contains('hidden') : null,
-          qrImg: img ? img.src.length : 0,
-          checkinModalOpen: ck ? !ck.classList.contains('hidden') : null,
-          checkinText: ck && !ck.classList.contains('hidden') ? ck.innerText.replace(/\s+/g, ' ').slice(0, 160) : ''
+        const body = document.getElementById('checkin-body');
+        return JSON.stringify({
+          hasQrLib: typeof qrcode,
+          tab: currentTab,
+          search: location.search,
+          events: (appState.events||[]).map(e => ({id:e.id, cat:e.category, title:e.title, checked:(e.checkedInIds||[]).length})),
+          qrOpen: qr ? !qr.classList.contains('hidden') : null,
+          qrImgLen: img ? img.src.length : 0,
+          qrBodyOverflow: qr ? qr.scrollWidth - qr.clientWidth : null,
+          checkinOpen: ck ? !ck.classList.contains('hidden') : null,
+          checkinOverflow: ck ? ck.scrollWidth - ck.clientWidth : null,
+          checkinText: ck && !ck.classList.contains('hidden') ? (body ? body.innerText : '').replace(/\\s+/g,' ').slice(0,200) : ''
         });
+      })()`);
+      log(JSON.parse(r));
+      return r;
+    }
+
+    function run(cmd) {
+      try {
+        if (cmd === 'qr') { ev("openEventQrModal(201)"); setTimeout(status, 600); }
+        else if (cmd === 'checkin') { f.src = '../?checkin=201'; f.onload = () => setTimeout(status, 4000); }
+        else if (cmd === 'bigfont') { ev("toggleFontSize()"); setTimeout(measure, 500); }
+        else if (cmd === 'home') { ev("switchTab('home')"); setTimeout(measure, 500); }
+        else if (cmd === 'events') { ev("switchTab('events')"); setTimeout(measure, 500); }
+        else if (cmd === 'tally') { ev("closeEventQrModal(); switchTab('events');"); setTimeout(() => { ev("openEventQrModal(202)"); setTimeout(status, 600); }, 900); }
+        else if (cmd === 'measure') { measure(); }
+        else if (cmd === 'status') { status(); }
       } catch (e) { log('ERR ' + e); }
     }
-    setTimeout(status, 3000);
+    setTimeout(status, 3500);
   </script>
 </body>
 </html>
