@@ -1258,20 +1258,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return out;
     }
 
-    // 홈 · 회원수첩 위쪽 안내 배너 — 인증 전에는 '회원 인증' 버튼, 인증 후에는 인증된 사람 표시
+    // 홈 · 회원수첩 위쪽 안내 배너 — 인증 전에는 '회원 인증' 버튼만 보이고,
+    // 2026-12-13 요청: 회원 인증이 끝나면 초록색 인증 바는 아예 그리지 않는다.
     function renderVerifyBanner() {
-      if (isViewerVerified()) {
-        const v = verifiedMember();
-        const who = adminUnlocked() ? '관리자 모드' : (v ? `${v.name} 회원` : '회원');
-        return `
-          <div class="bg-emerald-50 rounded-2xl border border-emerald-200 px-3 py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-              <span class="text-[11px] font-extrabold text-emerald-900 truncate">${esc(who)} 인증됨 · 이름 · 전화번호 전체 공개</span>
-            </div>
-            ${adminUnlocked() ? '' : `<button onclick="unverifyMember()" class="shrink-0 text-[10.5px] font-bold text-emerald-800 underline">인증 해제</button>`}
-          </div>`;
-      }
+      if (isViewerVerified()) return '';
       return `
         <div class="bg-white rounded-2xl border border-jci-blue/30 shadow-xs p-3 flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-jci-light text-jci-navy flex items-center justify-center shrink-0">
@@ -2940,6 +2930,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>`;
               }).join('')}
             </div>
+
+            ${(verified && !adminUnlocked()) ? `
+              <div class="text-center pt-1.5">
+                <button onclick="unverifyMember()" class="text-[10.5px] font-bold text-slate-400 underline">이 폰의 회원 인증 해제</button>
+              </div>` : ''}
         </div>
       `;
     }
