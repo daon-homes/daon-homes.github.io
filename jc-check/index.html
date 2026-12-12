@@ -447,7 +447,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let appState = loadState();
     let currentTab = 'home';
     let memberFilter = '현역';
-    let pastPresidentFilter = '전체';
+    let pastPresidentFilter = '현역';
     let eventAudienceFilter = '전체';
     let industryFilter = '전체';
     let memberSearch = '';
@@ -564,7 +564,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // 3) 탭 · 회원수첩 단계 복원
       if (s.tab) currentTab = s.tab;
       if (s.mf) memberFilter = s.mf;
-      if (s.ppf) pastPresidentFilter = s.ppf;
+      if (s.ppf) pastPresidentFilter = PAST_PRESIDENT_GROUPS.includes(s.ppf) ? s.ppf : '현역';
       if (s.eaf) eventAudienceFilter = s.eaf;
       if (s.ind) industryFilter = s.ind;
       if (s.he) homeExecGroup = s.he;
@@ -2693,9 +2693,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const list = Array.isArray(appState.pastPresidents) ? appState.pastPresidents : [];
       const activeCount = list.filter(p => p.group === '현역').length;
       const alumniCount = list.filter(p => p.group === '특우회').length;
-      const shown = list.filter(p => pastPresidentFilter === '전체' || p.group === pastPresidentFilter);
+      // [전체] 없이 [현역] · [특우회] 둘로만 본다 (예전 '전체' 값이 남아 있으면 현역으로 본다)
+      const g = PAST_PRESIDENT_GROUPS.includes(pastPresidentFilter) ? pastPresidentFilter : '현역';
+      pastPresidentFilter = g;
+      const shown = list.filter(p => p.group === g);
       const filters = [
-        { key: '전체', label: '전체', count: list.length },
         { key: '현역', label: '현역', count: activeCount },
         { key: '특우회', label: '특우회', count: alumniCount }
       ];
@@ -2711,8 +2713,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             </div>
           </div>
 
-          <!-- 현역 / 특우회 구분 필터 -->
-          <div class="grid grid-cols-3 gap-0.5 bg-slate-200/70 p-1 rounded-xl">
+          <!-- 현역 / 특우회 구분 필터 ([전체] 없이 둘만) -->
+          <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-xl">
             ${filters.map(f => `
               <button onclick="pastPresidentFilter='${f.key}'; renderCurrentTab();" class="py-2 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${pastPresidentFilter === f.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
                 ${f.label}<span class="ml-1 text-[10px] ${pastPresidentFilter === f.key ? 'text-jci-blue' : 'text-slate-400'}">${f.count}</span>
@@ -3017,7 +3019,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       // 등록·수정한 소속을 갤러리에서 바로 보여 준다
       homePastGroup = group;
-      if (pastPresidentFilter !== '전체') pastPresidentFilter = group;
+      pastPresidentFilter = group;
       saveState();
       closeDetailModal();
       renderCurrentTab();
