@@ -1963,9 +1963,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <button onclick="openExecutiveHistory()" class="px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[9.5px] font-extrabold flex items-center gap-0.5 active:scale-95 transition whitespace-nowrap">
                 <i data-lucide="calendar-clock" class="w-3 h-3"></i> 이력
               </button>
-              <button onclick="openExecutivesEditor('${g}')" class="px-1.5 py-1 rounded-lg ${alumni ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-jci-light border border-jci-blue/25 text-jci-navy'} text-[9.5px] font-extrabold flex items-center gap-0.5 active:scale-95 transition whitespace-nowrap">
+              ${adminUnlocked() ? `<button onclick="openExecutivesEditor('${g}')" class="px-1.5 py-1 rounded-lg ${alumni ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-jci-light border border-jci-blue/25 text-jci-navy'} text-[9.5px] font-extrabold flex items-center gap-0.5 active:scale-95 transition whitespace-nowrap">
                 <i data-lucide="pencil" class="w-3 h-3"></i> 임원 편집
-              </button>
+              </button>` : ''}
             </div>
           </div>
 
@@ -2248,14 +2248,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <h3 class="font-bold text-sm text-slate-800 flex items-center gap-1.5 min-w-0">
                 <i data-lucide="megaphone" class="w-4 h-4 text-jci-blue shrink-0"></i> 공지사항 및 회원 경조사
               </h3>
-              <button onclick="openNoticeForm()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold flex items-center gap-1 shadow-xs active:scale-95 transition">
+              ${adminUnlocked() ? `<button onclick="openNoticeForm()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold flex items-center gap-1 shadow-xs active:scale-95 transition">
                 <i data-lucide="plus" class="w-3 h-3"></i> 공지 등록
-              </button>
+              </button>` : ''}
             </div>
 
             ${appState.notices.length === 0 ? `
               <div class="bg-white rounded-2xl p-6 border border-dashed border-slate-200 text-center text-xs text-slate-400">
-                등록된 공지가 없습니다. 위의 <strong class="text-jci-navy">+ 공지 등록</strong>을 눌러 추가해 주세요.
+                등록된 공지가 없습니다. ${adminUnlocked() ? '위의 <strong class="text-jci-navy">+ 공지 등록</strong>을 눌러 추가해 주세요.' : '관리자가 등록하면 여기에 표시됩니다.'}
               </div>
             ` : appState.notices.map(notice => `
               <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-2">
@@ -2276,14 +2276,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     </button>
                   </div>
                 ` : ''}
-                <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
+                ${adminUnlocked() ? `<div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
                   <button onclick="openNoticeForm(${notice.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[10.5px] font-bold flex items-center gap-1 active:scale-95 transition">
                     <i data-lucide="pencil" class="w-3 h-3"></i> 수정
                   </button>
                   <button onclick="deleteNotice(${notice.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-[10.5px] font-bold flex items-center gap-1 active:scale-95 transition">
                     <i data-lucide="trash-2" class="w-3 h-3"></i> 삭제
                   </button>
-                </div>
+                </div>` : ''}
               </div>
             `).join('')}
           </div>
@@ -2784,14 +2784,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   ${renderEventCheckinBox(ev)}
                 </div>
 
-                <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
+                ${adminUnlocked() ? `<div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
                   <button onclick="openEventForm(${ev.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[10.5px] font-bold flex items-center gap-1 active:scale-95 transition">
                     <i data-lucide="pencil" class="w-3 h-3"></i> 수정
                   </button>
                   <button onclick="deleteEvent(${ev.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-[10.5px] font-bold flex items-center gap-1 active:scale-95 transition">
                     <i data-lucide="trash-2" class="w-3 h-3"></i> 삭제
                   </button>
-                </div>
+                </div>` : ''}
               </div>
         `;
       };
@@ -2803,10 +2803,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <h2 class="text-base font-extrabold text-jci-navy">월례회 및 주요 행사 일정</h2>
               <p class="text-xs text-slate-500">현역·특우회 일정을 나눠 보고, 참석 투표까지 한 번에</p>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="openEventForm()" class="py-2.5 rounded-xl bg-jci-navy text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
+            <div class="grid ${adminUnlocked() ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+              ${adminUnlocked() ? `<button onclick="openEventForm()" class="py-2.5 rounded-xl bg-jci-navy text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
                 <i data-lucide="plus" class="w-4 h-4"></i> 행사·월례회 등록
-              </button>
+              </button>` : ''}
               <button onclick="openQrScanner()" class="py-2.5 rounded-xl bg-jci-gold text-jci-navy text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
                 <i data-lucide="scan-line" class="w-4 h-4"></i> 📷 QR 찍기
               </button>
@@ -4726,6 +4726,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // ----- 1) 공지 · 경조사 -----
     function openNoticeForm(id) {
+      if (!requireAdmin('공지 등록·수정은 관리자만 할 수 있습니다.')) return;
       const n = id ? appState.notices.find(x => x.id === id) : null;
       const curType = n ? (NOTICE_TYPES.includes(n.type) ? n.type : '경사') : '공지';
       navSetView('noticeForm', id || null);
@@ -4798,6 +4799,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function deleteNotice(id) {
+      if (!requireAdmin('공지 삭제는 관리자만 할 수 있습니다.')) return;
       const n = appState.notices.find(x => x.id === id);
       if (!n) return;
       if (!confirm(`'${n.title}' 공지를 삭제할까요?\n\n삭제하면 모든 회원 폰에서도 함께 사라집니다.`)) return;
@@ -4810,6 +4812,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // ----- 2) 행사 · 월례회 (현역 / 특우회 / 전체 구분) -----
     function openEventForm(id) {
+      if (!requireAdmin('행사·월례회 등록·수정은 관리자만 할 수 있습니다.')) return;
       const ev = id ? appState.events.find(x => x.id === id) : null;
       const curCat = ev ? (EVENT_CATEGORIES.includes(ev.category) ? ev.category : '기타') : '월례회';
       const curAud = eventAudienceKey(ev);
@@ -4910,6 +4913,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function deleteEvent(id) {
+      if (!requireAdmin('일정 삭제는 관리자만 할 수 있습니다.')) return;
       const ev = appState.events.find(x => x.id === id);
       if (!ev) return;
       if (!confirm(`'${ev.title}' 일정을 삭제할까요?\n\n삭제하면 모든 회원 폰에서도 함께 사라집니다.`)) return;
