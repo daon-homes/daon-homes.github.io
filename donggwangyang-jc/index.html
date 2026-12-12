@@ -249,32 +249,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <!-- 동적 렌더링 -->
     </main>
 
-    <!-- 하단 6탭 고정 내비게이션 (390px에서 가로 넘침 없이 6개가 들어간다) -->
-    <nav id="main-nav" class="fixed bottom-0 left-0 right-0 z-30 mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
-      <div class="grid grid-cols-6 gap-0.5">
-        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-jci-navy font-bold transition">
-          <i data-lucide="home" class="w-[19px] h-[19px] mb-0.5"></i>
-          <span class="text-[9.5px] leading-none whitespace-nowrap">홈</span>
+    <!-- 하단 7탭 고정 내비게이션 (390px에서 가로 넘침 없이 7개가 들어간다) -->
+    <nav id="main-nav" class="fixed bottom-0 left-0 right-0 z-30 mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <div class="grid grid-cols-7 gap-0.5" style="grid-template-columns:repeat(7,minmax(0,1fr))">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 px-0 rounded-xl text-jci-navy font-bold transition">
+          <i data-lucide="home" class="w-[17px] h-[17px] mb-0.5"></i>
+          <span class="text-[9px] leading-none whitespace-nowrap tracking-[-0.04em]">홈</span>
         </button>
-        <button onclick="switchTab('members')" data-tab="members" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="users" class="w-[19px] h-[19px] mb-0.5"></i>
-          <span class="text-[9.5px] leading-none whitespace-nowrap">회원수첩</span>
+        <button onclick="switchTab('members')" data-tab="members" class="nav-btn flex flex-col items-center justify-center py-1 px-0 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="users" class="w-[17px] h-[17px] mb-0.5"></i>
+          <span class="text-[9px] leading-none whitespace-nowrap tracking-[-0.04em]">회원수첩</span>
         </button>
-        <button onclick="switchTab('events')" data-tab="events" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="calendar-check" class="w-[19px] h-[19px] mb-0.5"></i>
-          <span class="text-[9.5px] leading-none whitespace-nowrap">행사</span>
+        <button onclick="switchTab('events')" data-tab="events" class="nav-btn flex flex-col items-center justify-center py-1 px-0 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="calendar-check" class="w-[17px] h-[17px] mb-0.5"></i>
+          <span class="text-[9px] leading-none whitespace-nowrap tracking-[-0.04em]">행사</span>
         </button>
-        <button onclick="switchTab('protocol')" data-tab="protocol" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="award" class="w-[19px] h-[19px] mb-0.5"></i>
-          <span class="text-[9.5px] leading-none whitespace-nowrap">의전·자료</span>
-        </button>
-        <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center justify-center py-1 px-0 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="user-cog" class="w-[19px] h-[19px] mb-0.5"></i>
-          <span class="text-[9px] leading-none whitespace-nowrap">관리자</span>
+        <button onclick="switchTab('parliament')" data-tab="parliament" class="nav-btn flex flex-col items-center justify-center py-1 px-0 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="gavel" class="w-[17px] h-[17px] mb-0.5"></i>
+          <span class="text-[9px] leading-none whitespace-nowrap tracking-[-0.04em]">회의·용어</span>
         </button>
         <button onclick="switchTab('golf')" data-tab="golf" class="nav-btn flex flex-col items-center justify-center py-1 px-0 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="flag" class="w-[19px] h-[19px] mb-0.5"></i>
-          <span class="text-[9px] leading-none whitespace-nowrap tracking-[-0.03em]">골프동호회</span>
+          <i data-lucide="flag" class="w-[17px] h-[17px] mb-0.5"></i>
+          <span class="text-[9px] leading-none whitespace-nowrap tracking-[-0.04em]">골프동호회</span>
+        </button>
+        <button onclick="switchTab('protocol')" data-tab="protocol" class="nav-btn flex flex-col items-center justify-center py-1 px-0 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="award" class="w-[17px] h-[17px] mb-0.5"></i>
+          <span class="text-[9px] leading-none whitespace-nowrap tracking-[-0.04em]">의전·자료</span>
+        </button>
+        <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center justify-center py-1 px-0 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="user-cog" class="w-[17px] h-[17px] mb-0.5"></i>
+          <span class="text-[9px] leading-none whitespace-nowrap tracking-[-0.04em]">관리자</span>
         </button>
       </div>
     </nav>
@@ -2115,6 +2119,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else if (currentTab === 'golf') container.innerHTML = renderGolfTab();
       else if (currentTab === 'events') container.innerHTML = renderEventsTab();
       else if (currentTab === 'protocol') container.innerHTML = renderProtocolTab();
+      else if (currentTab === 'parliament') container.innerHTML = renderParliamentaryTab();
       else if (currentTab === 'admin') container.innerHTML = renderAdminTab();
       lucide.createIcons();
       // 화면(탭·소속·업종·검색)이 실제로 바뀌었으면 뒤로가기 기록을 한 칸 쌓는다
@@ -5702,6 +5707,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       golfView = ['round', 'calendar', 'score', 'members', 'dues'].includes(v) ? v : 'round';
       renderCurrentTab();
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    }
+
+    // 회의 진행법 · 용어 사전 — 전용 탭 페이지
+    function renderParliamentaryTab() {
+      return `
+        <div class="space-y-3 animate-fade">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-base font-extrabold text-jci-navy">🔨 회의 진행법 · 용어 사전</h2>
+              <p class="text-[11px] text-slate-500 leading-relaxed break-keep">국회식 의사절차와 로버트 회의진행법 51개 · 검색과 5개 분야로 바로 찾기</p>
+            </div>
+            <button onclick="openParliamentaryModal()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-jci-navy text-white text-[10.5px] font-extrabold active:scale-95 transition">전체화면</button>
+          </div>
+          ${renderParliamentaryGuide()}
+        </div>
+      `;
     }
 
     function renderGolfTab() {
