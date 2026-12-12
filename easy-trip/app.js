@@ -7682,13 +7682,11 @@
     el.hidden = false;
     document.body.style.overflow = "hidden";
     if (window.BKI18N) window.BKI18N.apply(el);
-    pushView("savedModal");
   }
   function closeSaved() {
     const el = $("#savedModal");
     if (el) el.hidden = true;
     document.body.style.overflow = "";
-    popModalEntry();
   }
   function loadSavedTrip(i) {
     const r = savedList()[i];
@@ -9689,7 +9687,10 @@
   let histReady = false; // 앱이 다 뜨기 전에는 기록을 쌓지 않는다
   let histLock = false; // popstate로 복원하는 중에는 다시 쌓지 않는다
   let navDepth = 0; // 앱이 쌓은 기록 수 (0이면 앱 안에서 돌아갈 곳이 없음)
+  let navPopping = 0; // 내가 부른 history.back()은 popstate에서 한 번 건너뛴다
   const APP_MODALS = ["savedModal", "resetModal", "rmModal", "rmRooms", "rmMem", "rmLb", "langModal"];
+  // 화면 위에 뜨는 창 — 모임방 시트·지도·여권 등도 모두 같은 규칙으로 센다
+  const OVERLAY_SEL = ".rm-modal, .cx-modal, .rm-lb, .bko-sheet";
   function openModalId() {
     for (let i = 0; i < APP_MODALS.length; i++) {
       const el = document.getElementById(APP_MODALS[i]);
@@ -9697,9 +9698,21 @@
     }
     return "";
   }
+  // 지금 떠 있는 창의 이름 목록 (뒤로가기 기록과 맞출 때 쓴다)
+  function overlayIds() {
+    const ids = [];
+    for (let i = 0; i < APP_MODALS.length; i++) {
+      const el = document.getElementById(APP_MODALS[i]);
+      if (el && !el.hidden) ids.push(APP_MODALS[i]);
+    }
+    $$(OVERLAY_SEL).forEach(function (el) {
+      if (el && !el.hidden && el.id && ids.indexOf(el.id) < 0) ids.push(el.id);
+    });
+    return ids;
+  }
   // 지금 화면을 기록으로 남긴다 (modal: 지금 열린 창)
   function viewState(modalId) {
-    return { v: 1, tab: S.tab || "plan", wz: wzNow(), modal: modalId == null ? openModalId() : modalId };
+    return { v: 2, tab: S.tab || "plan", wz: wzNow(), modal: modalId == null ? openModalId() : modalId, ov: overlayIds() };
   }
   function pushView(modalId) {
     if (!histReady || histLock) return;
@@ -9739,28 +9752,86 @@
     });
     document.body.style.overflow = "";
   }
+  // 되돌아간 화면에 열려 있던 창만 남기고 나머지는 닫는다
+  function restoreOverlays(list) {
+    const keep = Array.isArray(list) ? list : [];
+    APP_MODALS.forEach(function (id) {
+      if (keep.indexOf(id) >= 0) return;
+      const el = document.getElementById(id);
+      if (el && !el.hidden) el.hidden = true;
+    });
+    $$(OVERLAY_SEL).forEach(function (el) {
+      if (!el || keep.indexOf(el.id) >= 0) return;
+      if (!el.hidden) el.hidden = true;
+      el.classList.remove("is-on");
+    });
+    if (!$$(".bko-sheet.is-on").length) document.body.classList.remove("bko-lock");
+    document.body.style.overflow = "";
+  }
+  // 창(시트·모달)이 열리거나 닫힐 때마다 기록을 맞춘다 — 뒤로가기 한 번이면 그 창만 닫힌다
+  function overlayChanged() {
+    if (!histReady || histLock) return;
+    try {
+      const cur = history.state || {};
+      const curOv = cur.ov || (cur.modal ? [cur.modal] : []);
+      const nowOv = overlayIds();
+      if (curOv.join("|") === nowOv.join("|")) return;
+      if (nowOv.length >= curOv.length) {
+        pushView("");
+        return;
+      }
+      // 창을 닫았다 → 그 창의 기록을 하나 지운다 (뒤로가기가 빈 칸을 지나치지 않게)
+      if (navPopping < 4) {
+        navPopping += 1;
+        try { history.back(); } catch (e) { navPopping -= 1; }
+      }
+    } catch (e) {}
+  }
+  let overlayWatch = null;
+  function watchOverlays() {
+    if (overlayWatch || !window.MutationObserver) return;
+    try {
+      overlayWatch = new MutationObserver(function (list) {
+        for (let i = 0; i < list.length; i++) {
+          const t = list[i].target;
+          if (!t || !t.id) continue;
+          if (APP_MODALS.indexOf(t.id) >= 0 || (t.classList && (t.classList.contains("bko-sheet") || t.classList.contains("rm-modal") || t.classList.contains("cx-modal") || t.classList.contains("rm-lb")))) {
+            overlayChanged();
+            return;
+          }
+        }
+      });
+      overlayWatch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
+    } catch (e) {}
+  }
   // 뒤로가기로 되돌아왔을 때 그 화면을 그대로 다시 그린다
   function onPopState(e) {
+    if (navPopping > 0) {
+      // 내가 창을 닫으면서 지운 기록 — 화면은 이미 맞으니 기록만 지금 화면으로 고쳐 둔다
+      navPopping -= 1;
+      navDepth = Math.max(0, navDepth - 1);
+      try { history.replaceState(viewState(""), "", location.href); } catch (err) {}
+      return;
+    }
     histLock = true;
     try {
       const st = e && e.state;
-      closeAllModals();
       navDepth = Math.max(0, navDepth - 1);
       if (!st || !st.tab) {
-        // 앱을 열기 전으로 되돌아감 — 첫 화면(3갈래)으로
+        // 앱을 열기 전으로 되돌아감 — 첫 화면(여행지 고르기)으로
+        restoreOverlays([]);
         S.wz = 0;
         if (S.tab !== "plan") goTab("plan", { smooth: true });
         renderWz();
         return;
       }
+      restoreOverlays(st.ov || []);
       if (st.tab !== S.tab) goTab(st.tab, { smooth: true });
       if (st.tab === "plan") {
         S.wz = typeof st.wz === "number" ? st.wz : 0;
         save();
         renderWz();
       }
-      if (st.modal === "savedModal") openSaved();
-      else if (st.modal === "resetModal") openReset();
       if (window.BKI18N) window.BKI18N.apply(document);
     } catch (e2) {
       /* 복원 중 문제가 생겨도 앱은 그대로 쓴다 */
@@ -9825,13 +9896,11 @@
     document.body.style.overflow = "hidden";
     const ok = $("#resetOk");
     if (ok && ok.focus) setTimeout(function () { ok.focus(); }, 30);
-    pushView("resetModal");
   }
   function closeReset() {
     const el = $("#resetModal");
     if (el) el.hidden = true;
     document.body.style.overflow = "";
-    popModalEntry();
   }
   /* ======================================================================
      v102 — 1단계 '새 여행'으로 되돌리기
@@ -13526,6 +13595,7 @@
     try {
       replaceView();
       histReady = true;
+      watchOverlays();
       window.addEventListener("popstate", onPopState);
     } catch (e) {}
 
