@@ -3238,10 +3238,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // ==========================================
     // 6. 탭 2: 회원수첩 (얼굴 + 직업 소통 디렉토리)
     // ==========================================
+    // 회원 목록 표시 순서 — '신입회원'은 항상 맨 아래(맨 밑)로 보낸다 (원래 순서는 그대로 유지)
+    function membersInListOrder(list) {
+      const arr = Array.isArray(list) ? list : [];
+      const fresh = arr.filter(m => m && normRole(m.role) === '신입회원');
+      if (!fresh.length) return arr;
+      const rest = arr.filter(m => !(m && normRole(m.role) === '신입회원'));
+      return rest.concat(fresh);
+    }
+
     function renderMembersTab() {
       const verified = isViewerVerified();
       const q = memberSearch.trim().toLowerCase();
-      const filtered = appState.members.filter(m => {
+      const filtered = membersInListOrder(appState.members.filter(m => {
         if (memberFilter === '현역' && m.status !== '현역') return false;
         if (memberFilter === '특우회' && m.status !== '특우회') return false;
         if (industryFilter !== '전체' && m.industry !== industryFilter) return false;
@@ -3260,7 +3269,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           (m.joinYear || '').includes(q) ||
           (verified && (m.phone || '').includes(q))
         );
-      });
+      }));
 
       return `
         <div class="space-y-3.5 animate-fade">
@@ -7571,7 +7580,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const newId = Date.now();
         const memberNo = (appState.members || []).reduce((mx, m) => Math.max(mx, Number(m.memberNo) || 0), 0) + 1;
         const m = {
-          id: newId, name, status, role: '회원',
+          id: newId, name, status, role: '신입회원',
           phone, company, industry, jobTitle, address, pr,
           joinYear: joinYear || String(new Date().getFullYear()),
           photoDataUrl: selfReg.photo || '',
@@ -8118,7 +8127,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                    <input type="hidden" id="form-m-status" value="특우회" />`
                 : `<div class="grid grid-cols-2 gap-1">
                      <button type="button" data-seg="m-status" data-seg-value="현역" onclick="pickOption('m-status', '현역')" class="seg-btn ${status === '현역' ? 'is-on' : ''}">현역회원</button>
-                     <button type="button" data-seg="m-status" data-seg-value="특우회" onclick="pickOption('m-status', '특우회')" class="seg-btn ${status === '특우회' ? 'is-on' : ''}">특우회로 전역</button>
+                     <button type="button" data-seg="m-status" data-seg-value="특우회" onclick="pickOption('m-status', '특우회')" class="seg-btn ${status === '특우회' ? 'is-on' : ''}">전역</button>
                    </div>
                    <p class="text-[10px] text-slate-400 mt-1 leading-relaxed break-keep">현역회원이 만 45세가 되면 특우회로 전역합니다. 한 번 전역하면 되돌릴 수 없습니다.</p>
                    <input type="hidden" id="form-m-status" value="${status}" />`)
@@ -8134,7 +8143,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <div>
               <label class="text-slate-500 font-bold block mb-1">직책</label>
               ${adminMode
-                ? `<input type="text" id="form-m-role" value="${esc(m ? m.role : '')}" placeholder="예: 회원, 사무국장, 분과위원장" class="w-full p-2.5 rounded-xl border border-slate-200" />`
+                ? `<input type="text" id="form-m-role" value="${esc(m ? m.role : '')}" placeholder="예: 신입회원, 사무국장, 분과위원장" class="w-full p-2.5 rounded-xl border border-slate-200" />`
                 : `<div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold truncate">${esc(m ? m.role : '회원')}</div><input type="hidden" id="form-m-role" value="${esc(m ? m.role : '')}" />`}
             </div>
           </div>
@@ -8238,7 +8247,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         name,
         status: nextStatus,
         joinYear: (document.getElementById('form-m-year').value || '').trim(),
-        role: (document.getElementById('form-m-role').value || '').trim() || '회원',
+        role: (document.getElementById('form-m-role').value || '').trim() || '신입회원',
         company: (document.getElementById('form-m-company').value || '').trim(),
         industry: document.getElementById('form-m-industry').value || '',
         jobTitle: (document.getElementById('form-m-jobtitle').value || '').trim(),
@@ -8263,7 +8272,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       } else {
         const newId = Date.now();
         saved = { id: newId, ...payload };
-        appState.members.unshift(saved);
+        appState.members.push(saved);   // 신규 회원은 목록 맨 아래에
         if (payload.status === '특우회') appState.settings.totalAlumniCount = (Number(appState.settings.totalAlumniCount) || 0) + 1;
         else appState.settings.totalActiveCount = (Number(appState.settings.totalActiveCount) || 0) + 1;
         if (formMemberAsMe) appState.settings.currentUserId = newId;
@@ -8308,7 +8317,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   <div class="text-[11.5px] font-extrabold text-slate-800 truncate">${esc(m.name)}${m.role && m.role !== '회원' ? ` <span class="text-[9px] font-bold text-jci-blue">${esc(m.role)}</span>` : ''}</div>
                   <div class="text-[10px] text-slate-500 truncate">${m.joinYear ? `${esc(m.joinYear)}년 입회 · ` : ''}${esc(m.phone || '연락처 없음')}</div>
                 </div>
-                <button onclick="retireMember(${m.id})" class="shrink-0 px-2 py-1.5 rounded-lg bg-amber-600 text-white text-[10px] font-extrabold active:scale-95 transition">특우회로 전역</button>
+                <button onclick="retireMember(${m.id})" class="shrink-0 px-2 py-1.5 rounded-lg bg-amber-600 text-white text-[10px] font-extrabold active:scale-95 transition">전역</button>
               </div>`).join('')}
           </div>
           <p id="retire-empty" class="hidden text-center text-[11px] text-slate-400 py-3">해당하는 현역회원이 없습니다.</p>
@@ -8354,20 +8363,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (m.status === '특우회') return showToast('이미 특우회원입니다. (특우회 → 현역 이동은 없습니다)');
       const isExec = ANNUAL_EXEC_ROLES.includes(normRole(m.role));
       const year = currentYearKey();
-      const msg = `${m.name}님을 특우회원으로 전역 처리할까요?\n\n`
+      const msg = `${m.name}님을 전역 처리할까요?\n\n`
         + `· 전역 연도: ${year}년 (만 45세 전역)\n`
+        + `· 특우회 신입회원으로 등록되고, 특우회 명단 맨 아래에 자리합니다.\n`
         + `· 이름·전화번호·기수·사진·사업장 정보는 그대로 보존됩니다.\n`
-        + (isExec ? `· 지금 맡은 현역 임원직(${m.role})은 '회원'으로 비워집니다. 필요하면 회원수첩에서 다시 지정해 주세요.\n` : '')
+        + (isExec ? `· 지금 맡은 현역 임원직(${m.role}) 자리는 비워집니다. 필요하면 회원수첩에서 다시 지정해 주세요.\n` : '')
         + `\n특우회 → 현역으로 되돌리는 기능은 없습니다.`;
       if (!confirm(msg)) return;
       const prevRole = m.role;
       m.status = '특우회';
       m.graduatedYear = year;
-      if (isExec) {
-        m.graduatedRole = prevRole;
-        m.role = '회원';
-      } else if (!m.role) {
-        m.role = '회원';
+      if (prevRole && normRole(prevRole) !== '회원' && normRole(prevRole) !== '신입회원') m.graduatedRole = prevRole;
+      m.role = '신입회원';
+      // 특우회 명단 맨 아래로 자리를 옮긴다
+      const at = appState.members.indexOf(m);
+      if (at > -1) {
+        appState.members.splice(at, 1);
+        appState.members.push(m);
       }
       adjustMemberCounts('현역', '특우회');
       saveState();
