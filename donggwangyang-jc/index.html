@@ -4721,12 +4721,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       startCloudPolling();
       // 행사장 QR로 앱이 열렸으면(?checkin=행사id) 최신 자료를 받은 뒤 바로 출석 확인을 띄운다
       await initCheckinFromUrl(firstPull);
-      try { if (firstPull && typeof firstPull.then === 'function') await firstPull; } catch (e) {}
+      let pullOk = true;
+      try { if (firstPull && typeof firstPull.then === 'function') pullOk = await firstPull; } catch (e) { pullOk = false; }
       // 해가 지났으면 자동 승계(한 번만) + 올해 회장단 이력이 비어 있으면 채워 둔다
+      // (서버에서 최신 자료를 못 받아온 상태(오프라인)에서는 덮어쓰지 않도록 저장을 미룬다)
       const hadCurrentHistory = !!ensureHistoryStore()[currentYearKey()];
       refreshCurrentYearHistory({ onlyIfMissing: true });
       const rolledOver = checkAutoYearRollover();
-      if (!hadCurrentHistory || rolledOver) saveState();
+      if ((!hadCurrentHistory && pullOk !== false) || rolledOver) saveState();
       try { renderCurrentTab(); } catch (e) {}
     });
   </script>
