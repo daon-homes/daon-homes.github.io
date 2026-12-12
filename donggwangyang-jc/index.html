@@ -379,12 +379,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       "기타"
     ];
 
-    // 초기 샘플 데이터 (현역 8명, 특우회 4명, 역대회장 4건)
+    // 초기 기본값 — 가짜 샘플 회원·임원·역대회장은 넣지 않는다.
+    //   회원·임원·역대회장단은 서버(공용 DB)의 실제 자료로만 채운다.
     const DEFAULT_STATE = {
       settings: {
         localSlogan: "하나되는 전남JC, 도약하는 동광양JC",
-        presidentName: "김동광",
-        presidentNameYear: "2026",
+        presidentName: "",
+        presidentNameYear: "",
         presidentPhotoDataUrl: "",
         year: "2026",
         // 기준 대수 매핑: 2026년 = 제38대 → term = baseTerm + (year - baseYear)
@@ -392,8 +393,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         baseTerm: 38,
         // 해 넘김 승계를 마지막으로 처리한 연도 (같은 해에 두 번 실행되지 않게)
         processedYearRollover: "",
-        totalActiveCount: 68,
-        totalAlumniCount: 84,
+        totalActiveCount: 53,
+        totalAlumniCount: 93,
         adminPin: "1234",
         currentUserId: 1,
         customLogoDataUrl: "",
@@ -484,26 +485,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           checkedInList: []
         }
       ],
-      members: [
-        { id: 1, name: "김동광", status: "현역", joinYear: "2017", role: "회장", company: "(주)대광엔지니어링", industry: "제조·플랜트", jobTitle: "대표이사 (플랜트 설비)", phone: "010-3412-8801", address: "전남 광양시 중마중앙로 118", pr: "제철소 설비 정비 및 산업플랜트 시공 전문. 회원사 견적 우대!", photoDataUrl: "" },
-        { id: 2, name: "이승민", status: "현역", joinYear: "2018", role: "상임부회장", company: "광양중앙법무사사무소", industry: "금융·법무", jobTitle: "대표 법무사", phone: "010-5521-4920", address: "전남 광양시 시청로 45", pr: "부동산 등기, 법인설립, 민사·상사 법률 무료 초기 상담", photoDataUrl: "" },
-        { id: 3, name: "박준혁", status: "현역", joinYear: "2019", role: "내무부회장", company: "한울종합건설(주)", industry: "건설·부동산", jobTitle: "대표이사 (종합건설)", phone: "010-7789-1104", address: "전남 광양시 사동로 82", pr: "토목·건축 시공 및 상가·주택 신축 책임시공", photoDataUrl: "" },
-        { id: 4, name: "최성훈", status: "현역", joinYear: "2019", role: "외무부회장", company: "남해물류운수(주)", industry: "기타", jobTitle: "전무이사 (항만·물류)", phone: "010-2390-6651", address: "전남 광양시 항만대로 310", pr: "광양항 컨테이너 운송 및 종합 물류 솔루션", photoDataUrl: "" },
-        { id: 5, name: "정현우", status: "현역", joinYear: "2020", role: "감사", company: "(주)광양스마트플랜트", industry: "제조·플랜트", jobTitle: "대표이사 (전기·계장)", phone: "010-9876-5432", address: "전남 광양시 공단로 142", pr: "스마트팩토리 자동화 설비 및 전기계장 시공", photoDataUrl: "" },
-        { id: 6, name: "강민수", status: "현역", joinYear: "2020", role: "감사", company: "세무법인 백운 지점", industry: "금융·법무", jobTitle: "대표 세무사", phone: "010-4102-7733", address: "전남 광양시 중동로 64", pr: "법인세무조정, 양도·상속세 절세 컨설팅", photoDataUrl: "" },
-        { id: 7, name: "조태양", status: "현역", joinYear: "2021", role: "사무국장", company: "더블유디자인스튜디오", industry: "기타", jobTitle: "대표 (광고·IT·웹)", phone: "010-8912-3049", address: "전남 광양시 마동로 29", pr: "브랜딩, 옥외간판, 홈페이지·모바일 앱 제작", photoDataUrl: "" },
-        { id: 8, name: "윤재호", status: "현역", joinYear: "2022", role: "총무이사", company: "청담한우프라자 중마점", industry: "유통·요식업", jobTitle: "대표 (한우전문식당)", phone: "010-6234-9910", address: "전남 광양시 중마로 205", pr: "1++ 한우 전문점, JC 회원 단체 회식 및 선물세트 특별할인", photoDataUrl: "" },
-        { id: 9, name: "송기철", status: "특우회", joinYear: "2008", role: "특우회장", company: "(주)태인철강산업", industry: "제조·플랜트", jobTitle: "대표이사 (철강가공)", phone: "010-3611-5001", address: "전남 광양시 태인4길 55", pr: "철강재 가공 및 산업자재 유통 전문기업", photoDataUrl: "" },
-        { id: 10, name: "오영석", status: "특우회", joinYear: "2005", role: "역대회장 (제24대)", company: "광양종합건재(주)", industry: "건설·부동산", jobTitle: "회장 (건축자재)", phone: "010-4622-7100", address: "전남 광양시 옥곡면 강변로 12", pr: "건축자재 도소매 및 골재·레미콘 납품", photoDataUrl: "" },
-        { id: 11, name: "장성민", status: "특우회", joinYear: "2010", role: "역대회장 (제29대)", company: "동광양메디컬약국", industry: "의료·교육", jobTitle: "대표 약사", phone: "010-7120-3399", address: "전남 광양시 중마중앙로 150", pr: "처방조제 및 건강기능식품 전문 상담 (회원 상비약 우대)", photoDataUrl: "" },
-        { id: 12, name: "백종훈", status: "특우회", joinYear: "2014", role: "역대회장 (제34대)", company: "(주)에코그린환경", industry: "제조·플랜트", jobTitle: "대표이사 (환경·태양광)", phone: "010-9104-6820", address: "전남 광양시 초남공단2길 30", pr: "산업폐기물 처리 및 공장 지붕 태양광 발전 시공", photoDataUrl: "" }
-      ],
-      pastPresidents: [
-        { id: 1, term: "초대~제5대", names: "김영수 · 박정호 · 이병철 · 최광식 · 정동수", group: "특우회" },
-        { id: 2, term: "제24대", names: "오영석 (2012년)", group: "특우회" },
-        { id: 3, term: "제29대", names: "장성민 (2017년)", group: "특우회" },
-        { id: 4, term: "제38대", names: "김동광 (2026년 현 회장)", group: "현역" }
-      ],
+      members: [],
+      pastPresidents: [],
       // 연도별 당해년도 회장단 이력 (해가 지나도 그해 회장·부회장·감사 기록을 그대로 보관)
       // 예: { "2026": { year: "2026", term: 38, executives: { president: {...}, immediatePastPresident: {...}, executiveVp: {...}, internalVp: {...}, externalVp: {...}, auditors: [{...}] }, savedAt: "..." } }
       executiveHistory: {}
@@ -602,8 +585,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function normalizePastPresidents(state) {
       if (!state) return state;
-      if (!Array.isArray(state.pastPresidents) || state.pastPresidents.length === 0) {
-        state.pastPresidents = JSON.parse(JSON.stringify(DEFAULT_STATE.pastPresidents));
+      if (!Array.isArray(state.pastPresidents)) {
+        // 예전 저장 자료에 칸 자체가 없을 때만 빈 목록으로 만든다.
+        // (일부러 모두 지운 경우 빈 목록을 그대로 두어 가짜 샘플이 되살아나지 않게 한다)
+        state.pastPresidents = [];
         return state;
       }
       state.pastPresidents = state.pastPresidents.map((p, idx) => {
@@ -1134,10 +1119,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function copyMemberCard(id) {
       const m = appState.members.find(x => x.id === id);
       if (!m) return;
-      copyText(
-        `[동광양JC 사업장 명함]\n성명: ${m.name} (${m.role})\n상호: ${m.company} (${m.jobTitle || m.industry})\n연락처: ${m.phone}\n주소: ${m.address}\n소개: ${m.pr || ''}`,
-        `${m.name} 회원의 사업장 명함이 복사되었습니다!`
-      );
+      const lines = [`[동광양JC 명함]`, `성명: ${m.name} (${m.status} · ${m.role})`];
+      if (m.company || m.jobTitle || m.industry) {
+        const biz = m.company || '';
+        const detail = m.jobTitle || m.industry || '';
+        lines.push(`상호: ${biz}${detail ? (biz ? ' (' + detail + ')' : detail) : ''}`);
+      }
+      if (m.phone) lines.push(`연락처: ${m.phone}`);
+      if (m.address) lines.push(`주소: ${m.address}`);
+      if (m.pr) lines.push(`소개: ${m.pr}`);
+      copyText(lines.join('\n'), `${m.name} 회원의 명함이 복사되었습니다!`);
     }
 
     // 등록·수정 모달의 선택 버튼(유형·대상) 처리
@@ -1984,7 +1975,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <!-- 앱 유포 및 다른 AI 공유 배너 -->
           <div class="bg-gradient-to-r from-jci-navy to-[#004c99] text-white rounded-2xl p-4 flex items-center justify-between shadow-sm">
             <div>
-              <div class="text-xs text-jci-gold font-bold">동광양JC 150명 회원 공유 · 코드복사</div>
+              <div class="text-xs text-jci-gold font-bold">동광양JC ${Number(appState.settings.totalActiveCount) + Number(appState.settings.totalAlumniCount)}명 회원 공유 · 코드복사</div>
               <div class="text-sm font-bold mt-0.5">단톡방 초대 · QR코드 · AI 코드공유</div>
             </div>
             <button onclick="openShareAppModal()" class="px-3.5 py-2 rounded-xl bg-jci-gold text-jci-navy text-xs font-extrabold shadow transition active:scale-95">
@@ -2100,37 +2091,42 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                           ${esc(m.status)}
                         </span>
                         ${isOnLeave(m) ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white shadow-xs">⏸ 휴회</span>` : ''}
-                        <span class="text-[11px] text-slate-400">${esc(m.joinYear)}년 입회</span>
+                        ${m.joinYear ? `<span class="text-[11px] text-slate-400">${esc(m.joinYear)}년 입회</span>` : ''}
                       </div>
 
                       <div class="text-xs font-bold text-jci-navy mt-0.5">${esc(m.role)}</div>
                       ${isOnLeave(m) ? `<div class="text-[10.5px] font-bold text-orange-700 mt-0.5">휴회 중인 회원입니다 · 현역·특우회 집계에서 별도 표시</div>` : ''}
 
                       <!-- 상호명 및 업종 배지 -->
+                      ${(m.company || m.industry) ? `
                       <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                        <span class="text-xs font-bold text-slate-800">${esc(m.company)}</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-jci-navy border border-slate-200/80">${esc(m.industry)}</span>
-                      </div>
+                        ${m.company ? `<span class="text-xs font-bold text-slate-800">${esc(m.company)}</span>` : ''}
+                        ${m.industry ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-jci-navy border border-slate-200/80">${esc(m.industry)}</span>` : ''}
+                      </div>` : ''}
                       ${m.jobTitle ? `<div class="text-[11px] text-jci-blue font-semibold mt-0.5">💼 ${esc(m.jobTitle)}</div>` : ''}
                     </div>
                   </div>
 
                   <!-- 사업장 한줄 소개 & 주소 -->
+                  ${(m.pr || m.address) ? `
                   <div onclick="openMemberDetail(${m.id})" class="mt-2.5 px-3 py-2 rounded-xl bg-slate-50 text-[11px] text-slate-600 space-y-0.5 cursor-pointer">
                     ${m.pr ? `<div class="font-medium text-slate-700 line-clamp-1">"${esc(m.pr)}"</div>` : ''}
-                    <div class="text-[10.5px] text-slate-400 flex items-center gap-1 truncate">
+                    ${m.address ? `<div class="text-[10.5px] text-slate-400 flex items-center gap-1 truncate">
                       <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i> ${esc(m.address)}
-                    </div>
-                  </div>
+                    </div>` : ''}
+                  </div>` : ''}
 
                   <!-- 원터치 소통 및 수정·삭제 버튼 -->
                   <div class="grid grid-cols-4 gap-1.5 mt-3 pt-2.5 border-t border-slate-100">
+                    ${m.phone ? `
                     <a href="tel:${esc(m.phone)}" class="py-2 rounded-xl bg-jci-navy text-white text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
                       <i data-lucide="phone" class="w-3 h-3"></i> 전화
                     </a>
                     <a href="sms:${esc(m.phone)}" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
                       <i data-lucide="message-square" class="w-3 h-3"></i> 문자
-                    </a>
+                    </a>` : `
+                    <span class="py-2 rounded-xl bg-slate-100 text-slate-400 text-[11px] font-bold flex items-center justify-center gap-1">번호 미등록</span>
+                    <span class="py-2 rounded-xl bg-slate-100 text-slate-400 text-[11px] font-bold flex items-center justify-center gap-1">번호 미등록</span>`}
                     <button onclick="openMemberForm(${m.id})" class="py-2 rounded-xl bg-jci-light hover:bg-sky-100 text-jci-navy border border-jci-blue/20 text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
                       <i data-lucide="pencil" class="w-3 h-3"></i> 수정
                     </button>
@@ -2341,7 +2337,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <span class="text-xs font-bold px-2 py-0.5 rounded-full ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
               ${isOnLeave(m) ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white shadow-xs">⏸ 휴회</span>` : ''}
             </div>
-            <div class="text-sm font-bold text-jci-navy mt-0.5">${esc(m.role)} · ${esc(m.joinYear)}년 입회</div>
+            <div class="text-sm font-bold text-jci-navy mt-0.5">${esc(m.role)}${m.joinYear ? ` · ${esc(m.joinYear)}년 입회` : ''}</div>
             <div class="text-xs font-semibold text-jci-blue mt-1">${esc(m.jobTitle || m.industry)}</div>
             ${isOnLeave(m) ? `<div class="text-[11px] font-bold text-orange-700 mt-1">지금은 휴회 중인 회원입니다 (모임·행사 참석 집계 제외)</div>` : ''}
           </div>
@@ -2349,11 +2345,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         <div class="space-y-3 text-xs">
           <div class="bg-slate-50 p-3.5 rounded-2xl space-y-2.5">
-            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">소속 상호명</span><span class="font-bold text-slate-800 text-right">${esc(m.company)}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">업종 분야</span><span class="font-bold text-jci-blue">${esc(m.industry)}</span></div>
+            ${m.company ? `<div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">소속 상호명</span><span class="font-bold text-slate-800 text-right">${esc(m.company)}</span></div>` : ''}
+            ${m.industry ? `<div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">업종 분야</span><span class="font-bold text-jci-blue">${esc(m.industry)}</span></div>` : ''}
             ${m.jobTitle ? `<div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">담당 직무</span><span class="font-semibold text-slate-800 text-right">${esc(m.jobTitle)}</span></div>` : ''}
-            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">휴대폰 번호</span><span class="font-bold text-slate-800">${esc(m.phone)}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">사업장 주소</span><span class="font-medium text-slate-700 text-right">${esc(m.address)}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">휴대폰 번호</span><span class="font-bold text-slate-800">${esc(m.phone || '번호 미등록')}</span></div>
+            ${m.address ? `<div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">사업장 주소</span><span class="font-medium text-slate-700 text-right">${esc(m.address)}</span></div>` : ''}
           </div>
 
           <div class="bg-jci-light/70 p-3.5 rounded-2xl border border-jci-blue/20">
@@ -2363,18 +2359,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-2">
+          ${m.phone ? `
           <a href="tel:${esc(m.phone)}" class="py-3 rounded-xl bg-jci-navy text-white font-bold text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="phone" class="w-4 h-4"></i> 전화걸기
           </a>
           <a href="sms:${esc(m.phone)}" class="py-3 rounded-xl bg-jci-blue text-white font-bold text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="message-circle" class="w-4 h-4"></i> 문자보내기
-          </a>
+          </a>` : `
+          <span class="py-3 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5">휴대폰 번호 미등록</span>
+          <span class="py-3 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5">문자 불가</span>`}
           <button onclick="copyMemberCard(${m.id})" class="py-3 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="copy" class="w-4 h-4"></i> 사업장 명함 공유
           </button>
-          <a href="https://map.kakao.com/link/search/${encodeURIComponent(m.address)}" target="_blank" class="py-3 rounded-xl bg-jci-gold text-jci-navy font-bold text-xs flex items-center justify-center gap-1.5">
+          ${m.address ? `<a href="https://map.kakao.com/link/search/${encodeURIComponent(m.address)}" target="_blank" class="py-3 rounded-xl bg-jci-gold text-jci-navy font-bold text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="map-pin" class="w-4 h-4"></i> 지도 위치보기
-          </a>
+          </a>` : `<span class="py-3 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5">주소 미등록</span>`}
         </div>
         <!-- 회원 상태 처리: 소속(현역/특우회)과 별도 -->
         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2">
@@ -3394,7 +3393,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               ${renderMemberAvatar(me, "w-20 h-20", "text-2xl")}
               <div class="flex-1 space-y-2 text-xs">
                 <div class="font-bold text-slate-800">${me.name} 회원의 얼굴 사진</div>
-                <p class="text-[11px] text-slate-500 leading-snug">자동 초경량 압축(약 35KB)되어 150명 전원 등록 시에도 무료로 빠르게 동기화됩니다.</p>
+                <p class="text-[11px] text-slate-500 leading-snug">자동 초경량 압축(약 35KB)되어 회원 전원이 등록해도 무료로 빠르게 동기화됩니다.</p>
                 <div class="flex gap-1.5">
                   <label class="flex-1 py-2 px-2.5 rounded-xl bg-jci-blue text-white font-bold text-center cursor-pointer flex items-center justify-center gap-1 shadow-xs">
                     <i data-lucide="camera" class="w-3.5 h-3.5"></i> 사진 선택/촬영
@@ -3467,7 +3466,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <i data-lucide="share-2" class="w-6 h-6 text-jci-gold"></i>
             </div>
             <p class="text-xs text-sky-100 leading-relaxed">
-              단톡방 초대 문구와 월례회 현장 QR코드로 150명 회원에게 앱을 배포하고, 전체 소스코드를 복사해 다른 AI에 그대로 전달할 수 있습니다.
+              단톡방 초대 문구와 월례회 현장 QR코드로 전 회원에게 앱을 배포하고, 전체 소스코드를 복사해 다른 AI에 그대로 전달할 수 있습니다.
             </p>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button onclick="openShareAppModal()" class="py-2.5 px-3 rounded-xl bg-jci-gold text-jci-navy font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
@@ -3489,7 +3488,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
                   <i data-lucide="shield-check" class="w-4 h-4 text-jci-gold"></i> 사무국 관리자 모드
                 </h3>
-                <p class="text-[11px] text-slate-400">무료 실시간 DB 연동, 회장 프로필·슬로건, 로고, 150명 CSV 일괄등록</p>
+                <p class="text-[11px] text-slate-400">무료 실시간 DB 연동, 회장 프로필·슬로건, 로고, 회원 CSV 일괄등록</p>
               </div>
               ${isAdminUnlocked ? `<span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg whitespace-nowrap shrink-0">인증됨</span>` : ''}
             </div>
@@ -3634,9 +3633,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   </button>
                 </div>
 
-                <!-- 5. 150명 회원 명단 CSV 일괄 업로드 및 JSON/CSV 백업 -->
+                <!-- 5. 회원 명단 CSV 일괄 업로드 및 JSON/CSV 백업 -->
                 <div class="bg-slate-50 p-3.5 rounded-xl space-y-2.5 border border-slate-200/70">
-                  <div class="font-bold text-jci-navy">4. 150명 회원 명단 CSV 일괄 등록 및 백업</div>
+                  <div class="font-bold text-jci-navy">4. 회원 명단 CSV 일괄 등록 및 백업</div>
                   <p class="text-[11px] text-slate-500 leading-relaxed">
                     엑셀에서 <strong>이름,구분(현역/특우회),입회연도,직책,상호명,업종,직업상세,전화번호,주소,사업소개</strong> 순서로 CSV 저장 후 업로드하세요.
                   </p>
@@ -3712,7 +3711,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function openShareAppModal() {
       const shareUrl = getEffectiveAppUrl();
-      const inviteText = `[동광양청년회의소 공식 회원 앱 안내]\n\n전남지구JC 산하 동광양청년회의소 현역·특우회원 전용 스마트 회원수첩 앱입니다.\n\n▶ 앱 바로가기: ${shareUrl}\n\n[주요 기능]\n1. 내 얼굴 사진 및 사업장(직업) 등록\n2. 현역·특우회 150명 회원수첩 및 원터치 연락\n3. 월례회·이사회 일정 및 참석 투표\n4. 경조사 안내 및 JCI 신조·미션·강령 의전 뷰어\n\n※ 접속 후 스마트폰 '홈 화면에 추가'를 누르시면 일반 앱처럼 편리하게 사용하실 수 있습니다!`;
+      const inviteText = `[동광양청년회의소 공식 회원 앱 안내]\n\n전남지구JC 산하 동광양청년회의소 현역·특우회원 전용 스마트 회원수첩 앱입니다.\n\n▶ 앱 바로가기: ${shareUrl}\n\n[주요 기능]\n1. 내 얼굴 사진 및 사업장(직업) 등록\n2. 현역·특우회 전원 회원수첩 및 원터치 연락\n3. 월례회·이사회 일정 및 참석 투표\n4. 경조사 안내 및 JCI 신조·미션·강령 의전 뷰어\n\n※ 접속 후 스마트폰 '홈 화면에 추가'를 누르시면 일반 앱처럼 편리하게 사용하실 수 있습니다!`;
       const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(shareUrl)}`;
 
       document.getElementById('modal-title').textContent = '앱 유포 · QR 설치 · 다른 AI 코드 공유';
@@ -3747,7 +3746,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
           <!-- 3. 단톡방 유포용 초대 메시지 복사 -->
           <div class="space-y-2">
-            <div class="font-bold text-jci-navy">📢 단톡방 초대 문구 복사 (150명 회원 배포용)</div>
+            <div class="font-bold text-jci-navy">📢 단톡방 초대 문구 복사 (전 회원 배포용)</div>
             <textarea id="share-invite-textarea" rows="5" readonly class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 leading-relaxed">${inviteText}</textarea>
             <div class="grid grid-cols-2 gap-2">
               <button onclick="copyInviteMessage()" class="py-3 rounded-xl bg-jci-navy text-white font-extrabold flex items-center justify-center gap-1.5 shadow-xs">
@@ -3789,7 +3788,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function copyFullHtmlCode(withPromptGuide = false) {
       const fullHtml = buildFullStandaloneHtml();
       const payload = withPromptGuide
-        ? `다음은 전남지구청년회의소 산하 '동광양청년회의소(JCI Donggwangyang)' 현역·특우회원 150명을 위한 단일 HTML 모바일 PWA 앱 소스코드입니다. 이 코드의 구조와 데이터, JCI 신조·미션·비전·강령 및 무료 Firebase 실시간 연동 구조를 유지하면서 요청하는 기능을 수정·추가해 주세요.\n\n\`\`\`html\n${fullHtml}\n\`\`\``
+        ? `다음은 전남지구청년회의소 산하 '동광양청년회의소(JCI Donggwangyang)' 현역·특우회원 전원을 위한 단일 HTML 모바일 PWA 앱 소스코드입니다. 이 코드의 구조와 데이터, JCI 신조·미션·비전·강령 및 무료 Firebase 실시간 연동 구조를 유지하면서 요청하는 기능을 수정·추가해 주세요.\n\n\`\`\`html\n${fullHtml}\n\`\`\``
         : fullHtml;
       copyText(payload, withPromptGuide ? 'AI 전달용 프롬프트와 전체 HTML 코드가 복사되었습니다!' : '전체 HTML 소스코드가 클립보드에 복사되었습니다!');
     }
