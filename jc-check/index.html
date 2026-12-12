@@ -1439,13 +1439,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return isAdminUnlocked === true;
     }
 
-    // 이 폰의 주인으로 정해진 회원 (회원 인증을 마쳤으면 그 회원 · 처음 한 번 이름을 골라야 '본인'으로 인정된다)
+    // 이 폰의 주인으로 정해진 회원 = 회원 인증(성명 + 휴대폰 뒷 4자리)을 마친 회원
+    //   인증 전에는 '본인 카드' 수정 권한이 없다 (예전에 이름을 골라 둔 기록만으로는 다른 사람 카드를 건드리지 못하게)
     function myMember() {
       try {
-        const v = verifiedMember();
-        if (v) return v;
-        if (!hasChosenIdentity()) return null;
-        return currentMember();
+        return verifiedMember();
       } catch (e) { return null; }
     }
 
