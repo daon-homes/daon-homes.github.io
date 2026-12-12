@@ -384,8 +384,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       settings: {
         localSlogan: "하나되는 전남JC, 도약하는 동광양JC",
         presidentName: "김동광",
+        presidentNameYear: "2026",
         presidentPhotoDataUrl: "",
         year: "2026",
+        // 기준 대수 매핑: 2026년 = 제38대 → term = baseTerm + (year - baseYear)
+        baseYear: 2026,
+        baseTerm: 38,
+        // 해 넘김 승계를 마지막으로 처리한 연도 (같은 해에 두 번 실행되지 않게)
+        processedYearRollover: "",
         totalActiveCount: 68,
         totalAlumniCount: 84,
         adminPin: "1234",
@@ -497,7 +503,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         { id: 2, term: "제24대", names: "오영석 (2012년)", group: "특우회" },
         { id: 3, term: "제29대", names: "장성민 (2017년)", group: "특우회" },
         { id: 4, term: "제38대", names: "김동광 (2026년 현 회장)", group: "현역" }
-      ]
+      ],
+      // 연도별 당해년도 회장단 이력 (해가 지나도 그해 회장·부회장·감사 기록을 그대로 보관)
+      // 예: { "2026": { year: "2026", term: 38, executives: { president: {...}, immediatePastPresident: {...}, executiveVp: {...}, internalVp: {...}, externalVp: {...}, auditors: [{...}] }, savedAt: "..." } }
+      executiveHistory: {}
     };
 
     // ==========================================
@@ -553,6 +562,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
           };
           normalizePastPresidents(merged);
+          normalizeExecutiveHistory(merged);
           normalizeAllEventCheckins(merged);
           return merged;
         }
@@ -690,6 +700,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         settings: { ...DEFAULT_STATE.settings, ...(remote.settings || {}), currentUserId: localUserId }
       };
       normalizePastPresidents(appState);
+      normalizeExecutiveHistory(appState);
       normalizeAllEventCheckins(appState);
       cloudAppliedAt = remoteStamp || '';
       saveLocalOnly();
@@ -700,6 +711,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         console.warn('render after sync error:', e);
       }
       setTimeout(() => { isApplyingRemote = false; }, 100);
+      // 다른 폰이 해를 넘겨 둔 자료를 받았거나 새해가 지났으면 승계를 한 번만 처리한다
+      setTimeout(() => { checkAutoYearRollover(); }, 150);
       return true;
     }
 
@@ -1235,6 +1248,377 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return EXECUTIVE_SLOTS.map(s => ({ ...s, member: picks[s.key] || null }));
     }
 
+    // ==========================================
+    // 4-3. 연도별 회장단 이력(executiveHistory) & 해 넘김 자동 승계
+    //   2026년(제38대) 김동광 회장 → 2027년 직전회장 → 2028년 제38대 역대회장
+    // ==========================================
+    function termDigits(v) {
+      return String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    }
+
+    // 연도 → 대수 (기준값은 관리자 화면에서 보정: 2026년 = 제38대)
+    function execTermOf(year, options) {
+      let st = (options && options.settings) || null;
+      if (!st) {
+        try { st = appState.settings; } catch (e) { st = null; } // 앱 상태 초기화 중(호이스팅)에도 안전하게
+      }
+      st = st || {};
+      const y = Number(year);
+      const baseYear = Number(st.baseYear) || 2026;
+      const baseTerm = Number(st.baseTerm) || 38;
+      if (!y) return baseTerm;
+      return baseTerm + (y - baseYear);
+    }
+
+    function emptyExecutives() {
+      return { president: null, immediatePastPresident: null, executiveVp: null, internalVp: null, externalVp: null, auditors: [] };
+    }
+
+    function snapshotExecutiveMember(m) {
+      if (!m) return null;
+      return {
+        memberId: m.id != null ? m.id : (m.memberId != null ? m.memberId : null),
+        name: m.name || '',
+        role: m.role || '',
+        status: m.status || '',
+        company: m.company || '',
+        jobTitle: m.jobTitle || '',
+        industry: m.industry || '',
+        photoDataUrl: m.photoDataUrl || ''
+      };
+    }
+
+    // 지금 회원수첩의 직책을 그대로 연도별 회장단 스냅샷으로 만든다
+    function currentExecutivesSnapshot() {
+      const slots = getExecutiveAssignments();
+      const pick = key => {
+        const s = slots.find(x => x.key === key);
+        return s && s.member ? s.member : null;
+      };
+      return {
+        president: snapshotExecutiveMember(pick('president')),
+        immediatePastPresident: snapshotExecutiveMember(pick('past')),
+        executiveVp: snapshotExecutiveMember(pick('srVice')),
+        internalVp: snapshotExecutiveMember(pick('inVice')),
+        externalVp: snapshotExecutiveMember(pick('outVice')),
+        auditors: [pick('audit1'), pick('audit2')].map(snapshotExecutiveMember).filter(Boolean)
+      };
+    }
+
+    function ensureHistoryStore(state) {
+      const target = state || appState;
+      if (!target.executiveHistory || typeof target.executiveHistory !== 'object' || Array.isArray(target.executiveHistory)) {
+        target.executiveHistory = {};
+      }
+      return target.executiveHistory;
+    }
+
+    function normalizeExecutiveHistory(state) {
+      if (!state) return state;
+      const store = ensureHistoryStore(state);
+      Object.keys(store).forEach(key => {
+        const item = store[key];
+        if (!item || typeof item !== 'object') { delete store[key]; return; }
+        if (!item.executives || typeof item.executives !== 'object') item.executives = emptyExecutives();
+        ['president', 'immediatePastPresident', 'executiveVp', 'internalVp', 'externalVp'].forEach(k => {
+          item.executives[k] = (item.executives[k] && typeof item.executives[k] === 'object') ? snapshotExecutiveMember(item.executives[k]) : null;
+        });
+        if (!Array.isArray(item.executives.auditors)) item.executives.auditors = [];
+        item.executives.auditors = item.executives.auditors.filter(a => a && typeof a === 'object').map(snapshotExecutiveMember);
+        item.year = String(item.year || key);
+        item.term = Number(item.term) || execTermOf(item.year, { settings: state.settings });
+        item.savedAt = item.savedAt || '';
+      });
+      return state;
+    }
+
+    function currentYearKey() {
+      const y = String((appState.settings && appState.settings.year) || '').trim();
+      if (/^\d{4}$/.test(y)) return y;
+      return String(new Date().getFullYear());
+    }
+
+    function currentPresidentMember() {
+      return (appState.members || []).find(m => m && normRole(m.role) === '회장') || null;
+    }
+
+    // 홈 배너에 보여 줄 당해 회장 성함 — 회원수첩 '회장' 자리와 자동 연동
+    function currentPresidentName() {
+      const m = currentPresidentMember();
+      if (m) return m.name;
+      const y = String((appState.settings && appState.settings.presidentNameYear) || '');
+      if (y && y !== currentYearKey()) return '';
+      return String((appState.settings && appState.settings.presidentName) || '').trim();
+    }
+
+    function syncPresidentNameFromAssignments() {
+      const m = currentPresidentMember();
+      if (!m) return false;
+      appState.settings.presidentName = m.name;
+      appState.settings.presidentNameYear = currentYearKey();
+      return true;
+    }
+
+    // 그해 회장단 스냅샷을 남긴다 (편집·저장할 때마다 최신으로 유지)
+    function writeYearSnapshot(year, opts = {}) {
+      const store = ensureHistoryStore();
+      const key = String(year);
+      const prev = store[key] || null;
+      if (opts.onlyIfMissing && prev) return prev;
+      const now = new Date().toISOString();
+      const executives = opts.executives || currentExecutivesSnapshot();
+      const item = {
+        year: key,
+        term: execTermOf(key),
+        executives,
+        presidentName: executives.president ? executives.president.name : '',
+        presidentPhotoDataUrl: (key === currentYearKey() ? (appState.settings.presidentPhotoDataUrl || '') : ((prev && prev.presidentPhotoDataUrl) || '')),
+        createdAt: (prev && prev.createdAt) || now,
+        savedAt: now
+      };
+      store[key] = item;
+      return item;
+    }
+
+    function refreshCurrentYearHistory(opts = {}) {
+      return writeYearSnapshot(currentYearKey(), opts);
+    }
+
+    function findMemberForExecutive(snap) {
+      if (!snap) return null;
+      const list = appState.members || [];
+      let m = null;
+      if (snap.memberId != null) m = list.find(x => String(x.id) === String(snap.memberId));
+      if (!m && snap.name) m = list.find(x => x && x.name === snap.name);
+      return m || null;
+    }
+
+    // 역대회장단에 '제N대 ○○○ (YYYY년)' 등록 — 이미 같은 대수/이름이 있으면 중복 등록하지 않고 표기만 정리
+    function registerPastPresident(termNo, year, person) {
+      const name = String((person && person.name) || '').trim();
+      if (!name) return null;
+      if (!Array.isArray(appState.pastPresidents)) appState.pastPresidents = [];
+      const list = appState.pastPresidents;
+      const termLabel = `제${termNo}대`;
+      const names = `${name} (${year}년)`;
+      const group = (person && person.status === '특우회') ? '특우회' : '현역';
+      const found = list.find(p => {
+        if (!p) return false;
+        const plain = splitPastPresidentNames(p.names).name;
+        if (plain !== name) return false;
+        return termDigits(p.term) === String(termNo) || String(p.names).indexOf(`${name} (${year}년`) === 0;
+      });
+      if (found) {
+        found.term = found.term || termLabel;
+        found.names = names; // '(2026년 현 회장)' 같은 임시 표기도 자연스럽게 정리
+        if (!PAST_PRESIDENT_GROUPS.includes(found.group)) found.group = group;
+        return found;
+      }
+      const item = { id: Date.now() + list.length, term: termLabel, names, group };
+      list.push(item);
+      return item;
+    }
+
+    // 더 이상 현 회장이 아닌 분의 '(YYYY년 현 회장)' 표기를 '(YYYY년)'으로 정리
+    function refreshPastPresidentNotes() {
+      const list = Array.isArray(appState.pastPresidents) ? appState.pastPresidents : [];
+      const presidentName = currentPresidentName();
+      list.forEach(p => {
+        if (!p) return;
+        const parsed = splitPastPresidentNames(p.names);
+        if (!/현\s*회장/.test(parsed.note)) return;
+        if (presidentName && parsed.name === presidentName) return; // 아직 현 회장이면 그대로
+        const y = parsed.note.match(/(\d{4})\s*년/);
+        p.names = y ? `${parsed.name} (${y[1]}년)` : parsed.name;
+      });
+    }
+
+    // 한 해 넘기기 — newYear = 지난해 + 1
+    function rolloverOneYear(newYear) {
+      const store = ensureHistoryStore();
+      const prevYear = Number(newYear) - 1;
+      const prevKey = String(prevYear);
+
+      // 1) 지난해 회장단 스냅샷은 그대로 보존 (이미 있으면 손대지 않는다)
+      if (!store[prevKey] || !store[prevKey].executives) writeYearSnapshot(prevKey);
+      const prevExec = (store[prevKey] && store[prevKey].executives) || emptyExecutives();
+      const prevPresident = prevExec.president || null;
+      const gradYear = prevYear - 1;
+      const gradExec = (store[String(gradYear)] && store[String(gradYear)].executives) || emptyExecutives();
+      const gradPresident = gradExec.president || prevExec.immediatePastPresident || null;
+      const done = [];
+
+      // 2) 회원수첩 직책 갱신 — 새해 '직전회장' 자리는 지난해 회장에게
+      const prevMember = findMemberForExecutive(prevPresident);
+      (appState.members || []).forEach(m => {
+        if (!m) return;
+        if (normRole(m.role) === '직전회장' && (!prevMember || m.id !== prevMember.id)) m.role = '회원';
+      });
+      if (prevMember) {
+        prevMember.role = '직전회장';
+        done.push(`${prevMember.name} → ${newYear}년 직전회장`);
+      }
+
+      // 2-1) 새해 회장·부회장·감사 자리는 비워 두고 임원 편집에서 새로 선임한다 (지난해 기록은 이력에 보관)
+      const ANNUAL_ROLES = ['상임부회장', '내무부회장', '외무부회장', '감사'];
+      (appState.members || []).forEach(m => {
+        if (m && ANNUAL_ROLES.includes(normRole(m.role))) m.role = '회원';
+      });
+
+      // 3) 그 전 해 회장(직전회장 임기를 마친 분) → 제N대 역대회장 자동 등록
+      if (gradPresident && gradPresident.name) {
+        const termNo = execTermOf(gradYear);
+        registerPastPresident(termNo, gradYear, gradPresident);
+        const gm = findMemberForExecutive(gradPresident);
+        if (gm && normRole(gm.role) !== '회장' && normRole(gm.role) !== '직전회장') {
+          gm.role = `역대회장 (제${termNo}대)`;
+        }
+        done.push(`제${termNo}대 ${gradPresident.name} (${gradYear}년) 역대회장 등록`);
+      }
+
+      // 4) 새해 회장단 스냅샷 — 회장 자리는 비워 두고 임원 편집으로 새로 선임
+      //    (이미 그해 이력이 있으면 손대지 않는다)
+      const newKey = String(newYear);
+      if (!store[newKey] || !store[newKey].executives) {
+        store[newKey] = {
+          year: newKey,
+          term: execTermOf(newYear),
+          executives: currentExecutivesSnapshot(),
+          presidentName: '',
+          presidentPhotoDataUrl: '',
+          createdAt: new Date().toISOString(),
+          savedAt: new Date().toISOString()
+        };
+      }
+      return done;
+    }
+
+    // 연도 전환 실행 (같은 해에 두 번 실행되지 않도록 processedYearRollover 기록)
+    function applyYearRollover(targetYear, opts = {}) {
+      const target = Number(targetYear);
+      const from = Number(appState.settings.year) || 0;
+      if (!target || !from) return { ok: false, reason: '연도 정보를 확인할 수 없습니다.' };
+      if (target <= from) return { ok: false, reason: `이미 ${from}년입니다.` };
+      if (target - from > 20) return { ok: false, reason: '연도 차이가 너무 큽니다. 관리자 화면에서 한 해씩 전환해 주세요.' };
+      const done = [];
+      const hadTarget = !!(ensureHistoryStore()[String(target)] && ensureHistoryStore()[String(target)].executives);
+      let y = from;
+      while (y < target) {
+        done.push(...rolloverOneYear(y + 1));
+        y += 1;
+      }
+      appState.settings.year = String(target);
+      appState.settings.processedYearRollover = String(target);
+      // 새해 회장은 아직 선임 전 — 지난 회장 성함·사진이 새 회장처럼 보이지 않게 비운다 (이력에는 보관됨)
+      appState.settings.presidentName = '';
+      appState.settings.presidentNameYear = '';
+      appState.settings.presidentPhotoDataUrl = '';
+      syncPresidentNameFromAssignments();
+      refreshPastPresidentNotes();
+      if (!hadTarget) refreshCurrentYearHistory(); // 이미 보관된 그해 이력은 덮어쓰지 않는다
+      return { ok: true, done };
+    }
+
+    // 앱을 열었을 때(또는 다른 폰의 최신 자료를 받았을 때) 해가 지났으면 자동으로 한 번만 승계
+    function checkAutoYearRollover() {
+      try {
+        const realYear = new Date().getFullYear();
+        const cur = Number((appState.settings || {}).year) || 0;
+        if (!cur || realYear <= cur) return false;
+        if (String(appState.settings.processedYearRollover || '') === String(realYear)) return false;
+        const res = applyYearRollover(realYear, { auto: true });
+        if (!res.ok) return false;
+        saveState();
+        try { renderCurrentTab(); } catch (e) {}
+        showToast(`${realYear}년 새해 승계를 자동 처리했습니다. 지난해 회장단은 연도별 이력에 보관했습니다.`);
+        return true;
+      } catch (e) {
+        console.warn('year rollover error:', e);
+        return false;
+      }
+    }
+
+    // 연도별 회장단 이력 보기
+    let execHistoryViewYear = '';
+
+    function executiveHistoryYears() {
+      const store = ensureHistoryStore();
+      const set = new Set(Object.keys(store).filter(y => /^\d{4}$/.test(y) && store[y] && store[y].executives));
+      set.add(currentYearKey());
+      return Array.from(set).sort((a, b) => b.localeCompare(a));
+    }
+
+    function openExecutiveHistory(year) {
+      const years = executiveHistoryYears();
+      execHistoryViewYear = String(year || '') || years[0] || currentYearKey();
+      openFormModal('연도별 회장단 이력', renderExecutiveHistoryBody());
+    }
+
+    function showExecHistoryYear(year) {
+      execHistoryViewYear = String(year);
+      const body = document.getElementById('modal-body');
+      if (!body) return;
+      body.innerHTML = renderExecutiveHistoryBody();
+      lucide.createIcons();
+    }
+
+    function renderExecutiveHistoryBody() {
+      const years = executiveHistoryYears();
+      const year = years.includes(execHistoryViewYear) ? execHistoryViewYear : years[0];
+      execHistoryViewYear = year;
+      const store = ensureHistoryStore();
+      const item = store[year] || null;
+      const exec = (item && item.executives) || emptyExecutives();
+      const term = (item && item.term) || execTermOf(year);
+      const rows = [
+        { label: '회장', person: exec.president, main: true },
+        { label: '직전회장', person: exec.immediatePastPresident },
+        { label: '상임부회장', person: exec.executiveVp },
+        { label: '내무부회장', person: exec.internalVp },
+        { label: '외무부회장', person: exec.externalVp },
+        { label: '감사', person: (exec.auditors || [])[0] },
+        { label: '감사', person: (exec.auditors || [])[1] }
+      ];
+      const rowHtml = r => r.person
+        ? `<div class="flex items-start justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+            <span class="text-[11px] font-extrabold ${r.main ? 'text-amber-700' : 'text-jci-blue'} shrink-0 w-[64px]">${r.label}</span>
+            <div class="min-w-0 flex-1 text-right">
+              <div class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(r.person.name)}</div>
+              <div class="text-[10px] text-slate-400 truncate">${esc(r.person.company || r.person.jobTitle || (r.person.status || ''))}</div>
+            </div>
+          </div>`
+        : `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+            <span class="text-[11px] font-extrabold text-slate-300 shrink-0 w-[64px]">${r.label}</span>
+            <span class="text-[10.5px] text-slate-300">미지정</span>
+          </div>`;
+      const filled = rows.filter(r => r.person).length;
+      return `
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            ${years.map(y => `<button onclick="showExecHistoryYear('${y}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold border whitespace-nowrap transition ${y === year ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">${y}년</button>`).join('')}
+          </div>
+
+          <div class="bg-gradient-to-br from-jci-navy to-[#004488] text-white rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10.5px] font-bold text-jci-gold">제${term}대</div>
+              <div class="text-sm font-extrabold truncate">${year}년 회장단</div>
+            </div>
+            <span class="text-[10px] font-bold bg-white/15 px-2 py-1 rounded-lg whitespace-nowrap shrink-0">${filled}/7 자리</span>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 px-3 py-1">
+            ${rows.map(rowHtml).join('')}
+          </div>
+
+          ${item && item.savedAt ? `<p class="text-[10px] text-slate-400 text-right">마지막 보관: ${new Date(item.savedAt).toLocaleString('ko-KR')}</p>` : ''}
+
+          <div class="bg-jci-light/70 border border-jci-blue/25 rounded-xl p-3 leading-relaxed break-keep text-[11px] text-slate-700">
+            해가 바뀌면 그해 회장단은 이렇게 <strong class="text-jci-navy">그대로 보관</strong>되고, 당해 회장은 다음 해 <strong>직전회장</strong> → 그다음 해 <strong>제N대 역대회장</strong>으로 자동 승계됩니다.
+          </div>
+        </div>
+      `;
+    }
+
     function renderExecutiveTile(slot) {
       const m = slot.member;
       const label = slot.sub ? `${slot.label} ${slot.sub}` : slot.label;
@@ -1274,13 +1658,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-extrabold text-jci-navy flex items-center gap-1.5">
-                <i data-lucide="users-round" class="w-3.5 h-3.5 text-jci-gold shrink-0"></i> ${esc(year)} 당해년도 임원진
+                <i data-lucide="users-round" class="w-3.5 h-3.5 text-jci-gold shrink-0"></i> <span class="truncate">${esc(year)} 당해년도 임원진</span>
               </div>
-              <div class="text-[10.5px] text-slate-400 mt-0.5">회장단·감사 ${filled}/7 자리 · 타일을 누르면 회원 정보</div>
+              <div class="text-[10.5px] text-slate-400 mt-0.5 truncate">제${execTermOf(year)}대 · 회장단·감사 ${filled}/7 자리</div>
             </div>
-            <button onclick="openExecutivesEditor()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-jci-light border border-jci-blue/25 text-jci-navy text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition">
-              <i data-lucide="pencil" class="w-3 h-3"></i> 임원 편집
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openExecutiveHistory()" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-[10.5px] font-extrabold flex items-center gap-0.5 active:scale-95 transition whitespace-nowrap">
+                <i data-lucide="calendar-clock" class="w-3 h-3"></i> 이력
+              </button>
+              <button onclick="openExecutivesEditor()" class="px-2 py-1.5 rounded-xl bg-jci-light border border-jci-blue/25 text-jci-navy text-[10.5px] font-extrabold flex items-center gap-0.5 active:scale-95 transition whitespace-nowrap">
+                <i data-lucide="pencil" class="w-3 h-3"></i> 임원 편집
+              </button>
+            </div>
           </div>
 
           <!-- 회장 · 직전회장 -->
@@ -1322,6 +1711,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             </div>
           `).join('')}
           <button onclick="saveExecutives()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold active:scale-[0.99] transition">임원진 저장</button>
+          <button onclick="openExecutiveHistory()" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-jci-navy text-[11px] font-extrabold flex items-center justify-center gap-1">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> 연도별 회장단 이력 보기
+          </button>
           <p class="text-[10.5px] text-slate-400 text-center leading-relaxed">저장하면 모든 회원 폰의 홈 화면에 약 5초 안에 함께 반영됩니다.</p>
         </div>
       `);
@@ -1355,10 +1747,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       });
 
+      syncPresidentNameFromAssignments();
+      refreshPastPresidentNotes();
+      refreshCurrentYearHistory();
       saveState();
       closeDetailModal();
       renderCurrentTab();
-      showToast('임원진이 저장되었습니다. 모든 회원 폰의 홈 화면에 곧 반영됩니다.');
+      showToast(`${currentYearKey()}년 임원진이 저장되었습니다. 연도별 이력에도 함께 보관됩니다.`);
     }
 
     // ==========================================
@@ -1371,9 +1766,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const sortedEvents = [...(appState.events || [])].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
       const nextEvent = sortedEvents.find(ev => String(ev.date || '') >= todayKey) || sortedEvents[0];
       const totalMembers = Number(appState.settings.totalActiveCount) + Number(appState.settings.totalAlumniCount);
-      const presidentName = (appState.settings.presidentName || "김동광").trim();
-      const presidentPhotoHtml = appState.settings.presidentPhotoDataUrl
-        ? `<img src="${appState.settings.presidentPhotoDataUrl}" alt="동광양청년회의소 회장 ${presidentName}" class="w-20 h-24 object-cover object-top rounded-2xl bg-slate-900 shadow-lg border-2 border-jci-gold/75 shrink-0" />`
+      const yearNow = currentYearKey();
+      const termNow = execTermOf(yearNow);
+      const presidentMember = currentPresidentMember();
+      const presidentName = currentPresidentName();
+      const presidentPhotoSrc = (presidentMember && presidentMember.photoDataUrl) || appState.settings.presidentPhotoDataUrl || '';
+      const presidentPhotoHtml = presidentPhotoSrc
+        ? `<img src="${presidentPhotoSrc}" alt="동광양청년회의소 회장 ${esc(presidentName || '')}" class="w-20 h-24 object-cover object-top rounded-2xl bg-slate-900 shadow-lg border-2 border-jci-gold/75 shrink-0" />`
         : `<div class="w-20 h-24 rounded-2xl overflow-hidden shadow-lg border-2 border-jci-gold/75 shrink-0">${getPresidentAvatarSvg()}</div>`;
 
       return `
@@ -1386,12 +1785,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <div class="flex items-center gap-4 relative z-10">
               ${presidentPhotoHtml}
               <div class="min-w-0 flex-1">
-                <div class="text-xs font-bold text-jci-gold tracking-wide">동광양청년회의소 회장</div>
+                <div class="text-xs font-bold text-jci-gold tracking-wide">동광양청년회의소 제${termNow}대 회장</div>
                 <h2 class="text-[17px] font-extrabold leading-snug tracking-tight text-white break-keep mt-1">
                   "${appState.settings.localSlogan}"
                 </h2>
                 <div class="mt-2 pt-2 border-t border-white/15">
-                  <span class="text-base font-extrabold text-white tracking-wider">${presidentName}</span>
+                  <span class="text-base font-extrabold text-white tracking-wider">${esc(presidentName || '회장 선임 중')}</span>
                 </div>
               </div>
             </div>
@@ -1785,6 +2184,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> 역대회장 등록
             </button>
           </div>
+
+          <!-- 연도별 회장단 이력 -->
+          <button onclick="openExecutiveHistory()" class="w-full py-2 rounded-xl bg-jci-light border border-jci-blue/25 text-jci-navy text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-[0.99] transition">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> ${currentYearKey()}년 포함 연도별 회장단 이력 보기
+          </button>
 
           <!-- 역대회장 카드 목록 -->
           <div class="space-y-2.5">
@@ -3122,7 +3526,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     </div>
                     <div>
                       <span class="text-[11px] text-slate-500 font-semibold">동광양청년회의소 회장 성함</span>
-                      <input type="text" id="admin-president-name" value="${appState.settings.presidentName || '김동광'}" class="w-full p-2 rounded-lg border border-slate-200 bg-white mt-0.5 font-semibold" />
+                      <input type="text" id="admin-president-name" value="${esc(currentPresidentName())}" placeholder="새 회장 성함" class="w-full p-2 rounded-lg border border-slate-200 bg-white mt-0.5 font-semibold" />
+                      <p class="text-[10px] text-slate-400 mt-1 leading-relaxed break-keep">홈 임원진에서 '회장' 자리에 지정한 회원 이름이 자동으로 표시됩니다.</p>
                     </div>
                     <div class="pt-1">
                       <span class="text-[11px] text-slate-500 font-semibold block mb-1">회장 사진 등록 (PNG/JPG)</span>
@@ -3148,6 +3553,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     </div>
                   </div>
                   <button onclick="saveAdminSettings()" class="w-full py-2.5 rounded-lg bg-jci-navy text-white font-bold">회장 정보 및 설정 저장</button>
+                </div>
+
+                <!-- 2-1. 연도 · 대수 관리 (해 넘김 자동 승계 · 연도별 회장단 이력) -->
+                <div class="bg-indigo-50/70 p-3.5 rounded-xl space-y-2.5 border border-indigo-200">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="font-bold text-jci-navy">2-1. 연도 · 대수 관리</div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-jci-navy text-white whitespace-nowrap shrink-0">${currentYearKey()}년 · 제${execTermOf(currentYearKey())}대</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 leading-relaxed break-keep">
+                    해가 지나면 그해 회장단은 <strong>연도별 이력으로 그대로 보관</strong>되고, 당해 회장은 다음 해 <strong>직전회장</strong> → 그다음 해 <strong>제N대 역대회장</strong>으로 자동 승계됩니다. (1월 1일이 지나면 앱을 열 때 자동으로 한 번만 처리)
+                  </p>
+                  <button onclick="confirmYearRollover(${Number(currentYearKey()) + 1})" class="w-full py-2.5 rounded-lg bg-indigo-700 text-white font-bold flex items-center justify-center gap-1">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i> ${Number(currentYearKey()) + 1}년(제${execTermOf(Number(currentYearKey()) + 1)}대) 새 연도로 전환
+                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <span class="text-[10.5px] text-slate-500">기준 연도</span>
+                      <input type="number" id="admin-base-year" value="${Number(appState.settings.baseYear) || 2026}" class="w-full p-2 rounded-lg border border-slate-200 bg-white mt-0.5" />
+                    </div>
+                    <div>
+                      <span class="text-[10.5px] text-slate-500">기준 대수</span>
+                      <input type="number" id="admin-base-term" value="${Number(appState.settings.baseTerm) || 38}" class="w-full p-2 rounded-lg border border-slate-200 bg-white mt-0.5" />
+                    </div>
+                  </div>
+                  <button onclick="saveYearBaseSettings()" class="w-full py-2 rounded-lg bg-white border border-indigo-300 text-jci-navy font-bold">기준 대수 저장 (예: 2026년 = 제38대)</button>
+                  <button onclick="openExecutiveHistory()" class="w-full py-2 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold flex items-center justify-center gap-1">
+                    <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> 연도별 회장단 이력 보기
+                  </button>
                 </div>
 
                 <!-- 3. 동광양JC 공식 로고 이미지 커스텀 업로드 -->
@@ -3222,7 +3655,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
               <i data-lucide="info" class="w-4 h-4 text-jci-blue"></i> 앱 정보
             </h3>
-            <p class="text-[11px] text-slate-500 leading-relaxed">동광양청년회의소 회원수첩 앱 · 버전 1.1.0<br/>회원 정보는 앱을 쓰는 회원들만 볼 수 있는 공용 DB에 저장됩니다.</p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">동광양청년회의소 회원수첩 앱 · 버전 1.2.0<br/>회원 정보는 앱을 쓰는 회원들만 볼 수 있는 공용 DB에 저장됩니다.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <a href="./privacy.html" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-jci-blue"></i> 개인정보 처리방침
@@ -3410,6 +3843,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       m.phone = document.getElementById('my-phone-input').value.trim() || m.phone;
       m.pr = document.getElementById('my-pr-input').value.trim();
       m.address = document.getElementById('my-addr-input').value.trim();
+      syncPresidentNameFromAssignments();
+      refreshPastPresidentNotes();
+      refreshCurrentYearHistory();
       saveState();
       renderCurrentTab();
       showToast(`${m.name} 회원의 사진 및 사업장 정보가 반영되었습니다!`);
@@ -3428,12 +3864,56 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function saveAdminSettings() {
       appState.settings.localSlogan = document.getElementById('admin-slogan').value;
-      appState.settings.presidentName = document.getElementById('admin-president-name').value.trim() || "김동광";
+      const typedPresident = document.getElementById('admin-president-name').value.trim();
+      appState.settings.presidentName = typedPresident;
+      appState.settings.presidentNameYear = typedPresident ? currentYearKey() : '';
       appState.settings.totalActiveCount = Number(document.getElementById('admin-active-cnt').value) || 0;
       appState.settings.totalAlumniCount = Number(document.getElementById('admin-alumni-cnt').value) || 0;
+      syncPresidentNameFromAssignments(); // 회원수첩 '회장' 자리에 지정된 분이 있으면 그 이름이 우선
+      refreshPastPresidentNotes();
+      refreshCurrentYearHistory();
       saveState();
       renderCurrentTab();
       showToast('회장 프로필 및 동광양JC 설정이 저장되었습니다.');
+    }
+
+    // 기준 대수 보정 (2026년 = 제38대)
+    function saveYearBaseSettings() {
+      const by = Number((document.getElementById('admin-base-year') || {}).value);
+      const bt = Number((document.getElementById('admin-base-term') || {}).value);
+      if (!by || !bt) return showToast('기준 연도와 기준 대수를 숫자로 입력해 주세요.');
+      appState.settings.baseYear = by;
+      appState.settings.baseTerm = bt;
+      const store = ensureHistoryStore();
+      Object.keys(store).forEach(y => {
+        const item = store[y];
+        if (item) item.term = execTermOf(item.year || y);
+      });
+      refreshCurrentYearHistory();
+      saveState();
+      renderCurrentTab();
+      showToast(`기준 대수가 저장되었습니다. (${by}년 = 제${bt}대)`);
+    }
+
+    // 새 연도(다음 해) 전환 — 지난해 회장은 직전회장으로, 그 전 해 회장은 제N대 역대회장으로
+    function confirmYearRollover(targetYear) {
+      const from = Number(appState.settings.year) || new Date().getFullYear();
+      const to = Number(targetYear) || (from + 1);
+      const toTerm = execTermOf(to);
+      const fromTerm = execTermOf(from);
+      const msg = `${to}년(제${toTerm}대) 새 연도로 전환할까요?\n\n` +
+        `· ${from}년(제${fromTerm}대) 회장단은 연도별 이력에 그대로 보관됩니다.\n` +
+        `· ${from}년 회장은 ${to}년 직전회장이 됩니다.\n` +
+        `· ${from - 1}년 회장은 제${execTermOf(from - 1)}대 역대회장으로 자동 등록됩니다.\n` +
+        `· ${to}년 회장·부회장·감사 자리는 비워 두니 임원 편집에서 새로 지정해 주세요.\n\n` +
+        `모든 회원 폰에 약 5초 안에 함께 반영됩니다.`;
+      if (!confirm(msg)) return;
+      const res = applyYearRollover(to, { manual: true });
+      if (!res.ok) return showToast(res.reason || '연도 전환을 하지 못했습니다.');
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast(`${to}년(제${toTerm}대)으로 전환했습니다. ${from}년 회장단은 연도별 이력에 보관했습니다.`);
     }
 
     async function saveCloudSettings() {
@@ -3456,6 +3936,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const file = e.target.files[0];
       processImageFile(file, 300, 0.85, (dataUrl) => {
         appState.settings.presidentPhotoDataUrl = dataUrl;
+        refreshCurrentYearHistory();
         saveState();
         renderCurrentTab();
         showToast('동광양청년회의소 회장 사진이 등록되었습니다!');
@@ -3464,6 +3945,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function resetPresidentPhoto() {
       appState.settings.presidentPhotoDataUrl = "";
+      refreshCurrentYearHistory();
       saveState();
       renderCurrentTab();
       showToast('기본 회장 프로필 이미지로 복원되었습니다.');
@@ -4129,6 +4611,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       localStorage.removeItem(STORAGE_KEY);
       appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
       normalizeAllEventCheckins(appState);
+      syncPresidentNameFromAssignments();
+      refreshCurrentYearHistory();
       saveState();
       renderBrandLogos();
       renderCurrentTab();
@@ -4219,6 +4703,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       startCloudPolling();
       // 행사장 QR로 앱이 열렸으면(?checkin=행사id) 최신 자료를 받은 뒤 바로 출석 확인을 띄운다
       await initCheckinFromUrl(firstPull);
+      try { if (firstPull && typeof firstPull.then === 'function') await firstPull; } catch (e) {}
+      // 해가 지났으면 자동 승계(한 번만) + 올해 회장단 이력이 비어 있으면 채워 둔다
+      const hadCurrentHistory = !!ensureHistoryStore()[currentYearKey()];
+      refreshCurrentYearHistory({ onlyIfMissing: true });
+      const rolledOver = checkAutoYearRollover();
+      if (!hadCurrentHistory || rolledOver) saveState();
+      try { renderCurrentTab(); } catch (e) {}
     });
   </script>
 </body>
