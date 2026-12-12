@@ -550,6 +550,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let pushTimer = null;
     let pollTimer = null;
     let isApplyingRemote = false;
+    let serverNowMs = 0;          // 서버(Supabase) 응답의 Date — 폰 시계가 틀려도 해 넘김을 잘못하지 않도록
+
+    function noteServerTime(res) {
+      try {
+        const d = res && res.headers ? res.headers.get('date') : null;
+        const ms = d ? Date.parse(d) : 0;
+        if (ms > 0) serverNowMs = ms;
+      } catch (e) { /* ignore */ }
+    }
+
+    // 지금 시각 (서버 시각이 있으면 서버 기준)
+    function nowMs() {
+      return serverNowMs || Date.now();
+    }
 
     function loadState() {
       try {
@@ -674,6 +688,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           }),
           body: JSON.stringify([{ code: cfg.rowId, data: appState, updated_at: stamp }])
         });
+        noteServerTime(res);
         if (!res.ok) throw new Error('push failed ' + res.status);
         pendingPush = false;
         cloudUpdatedAt = stamp;
@@ -724,6 +739,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           headers: cloudHeaders(cfg),
           cache: 'no-store'
         });
+        noteServerTime(res);
         if (!res.ok) throw new Error('pull failed ' + res.status);
         const rows = await res.json();
         if (!Array.isArray(rows) || rows.length === 0) {
@@ -1522,9 +1538,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // 앱을 열었을 때(또는 다른 폰의 최신 자료를 받았을 때) 해가 지났으면 자동으로 한 번만 승계
     function checkAutoYearRollover() {
       try {
-        const realYear = new Date().getFullYear();
+        const realYear = new Date(nowMs()).getFullYear();
         const cur = Number((appState.settings || {}).year) || 0;
         if (!cur || realYear <= cur) return false;
+        // 폰 시계 오류·오랜 미접속으로 여러 해를 건너뛰면 자동으로 밀지 않는다 (관리자 화면에서 직접 전환)
+        if (realYear !== cur + 1) return false;
         if (String(appState.settings.processedYearRollover || '') === String(realYear)) return false;
         const res = applyYearRollover(realYear, { auto: true });
         if (!res.ok) return false;
