@@ -7193,8 +7193,42 @@
       return x.getMonth() + 1 + "." + x.getDate();
     }
   }
-  /* 1일차~마지막 날 — 날짜 헤더와 시간별 요약을 한 줄 흐름으로 이어 붙인다
-     (누르면 그 날 상세로 내려갑니다) */
+  /* ---------- v104 · 한눈에 보기에서 바로 고치기 · 넣기
+     · 각 일정은 누르면 편집 시트가 열리고(시간·이름·장소 고치기, ↑↓, 지우기)
+     · 각 일차 머리 오른쪽 ＋ 추가로 그 날에 새 일정을 넣는다
+     손댄 내용은 sched* 함수가 이 폰(S.schedEdit)과 📋 내 여행에 함께 저장한다. */
+  let glSheet = null; // { mode: "edit" | "add", d, i } — i는 저장된 일정의 실제 위치
+  let glDelArm = 0; // 지우기를 한 번 눌렀을 때의 시각
+
+  /* 화면에 보인 i번째 줄 → 저장된 일정의 실제 위치
+     (마지막 날 가운데 돌아가는 줄처럼 화면에서 빠지는 줄이 있어 번호가 어긋날 수 있다) */
+  function glRawIndexOf(d, i) {
+    const e = schedEdited();
+    if (!e) return i;
+    const raw = ((e.days[d] || {}).items) || [];
+    const shown = (((tripDays(trip())[d] || {}).items) || [])[i];
+    const at = shown ? raw.indexOf(shown) : -1;
+    return at < 0 ? i : at;
+  }
+  function glDayText(di) {
+    const when = cfDayWhen(di);
+    return TL("{n}일차", { n: di + 1 }) + (when ? " · " + when : "");
+  }
+  /* 새 일정은 그 날 마지막 시각 1시간 뒤에 놓는다 (없으면 10:00) */
+  function glNextTime(day) {
+    let last = "";
+    ((day && day.items) || []).forEach(function (x) {
+      const tm = String((x && x.time) || "").trim();
+      if (/^\d{1,2}:\d{2}$/.test(tm) && (!last || tm > last)) last = tm;
+    });
+    if (!last) return "10:00";
+    const p = last.split(":");
+    const h = Math.min(23, Number(p[0]) + 1);
+    return (h < 10 ? "0" : "") + h + ":" + p[1];
+  }
+
+  /* 1일차~마지막 날 — 날짜 머리 + 시간별 칩을 이어 붙인다
+     (일차 머리를 누르면 그 날 상세로 내려가고, ＋ 추가는 그 날에 새 일정) */
   function cfGlanceHTML(days) {
     if (!days || !days.length) return "";
     const short = function (s) {
@@ -7206,25 +7240,34 @@
     };
     const rows = days
       .map(function (d, di) {
-        const items = (d.items || []).filter(function (x) {
-          return x && (x.h || x.at);
-        });
-        const line = items
-          .map(function (x) {
-            return (
-              '<span class="cfg-i"><b>' + esc(String(x.time || "").trim()) + "</b> " +
-              esc(short(x.h || x.at)) + "</span>"
-            );
-          })
-          .join(' <span class="cfg-dot">·</span> ');
+        const items = (d.items || []).filter(Boolean);
+        const chips = items.length
+          ? items
+              .map(function (x, ii) {
+                const time = String((x && x.time) || "").trim();
+                const nm = short((x && (x.h || x.at)) || "") || TL("(내용 없음)");
+                return (
+                  '<button class="cfg-i" type="button" data-act="glEdit" data-d="' + di + '" data-i="' + ii + '"' +
+                  ' aria-label="' + esc(glDayText(di) + " " + time + " " + nm + " — " + TL("일정 고치기")) + '">' +
+                  (time ? "<b>" + esc(time) + "</b> " : "") + esc(nm) +
+                  "</button>"
+                );
+              })
+              .join("")
+          : '<span class="cfg-none">' + esc(TL("아직 일정이 없어요")) + "</span>";
         const when = cfDayWhen(di);
         return (
           '<li class="cfg-d">' +
-          '<button class="cfg-b" type="button" data-act="cfday" data-d="' + di + '">' +
+          '<div class="cfg-dh">' +
+          '<button class="cfg-day" type="button" data-act="cfday" data-d="' + di + '">' +
           '<b class="cfg-n">' + esc(TL("{n}일차", { n: di + 1 })) + "</b>" +
           (when ? '<span class="cfg-w">' + esc(when) + "</span>" : "") +
-          (line || '<span class="cfg-i">' + esc(TL("아직 일정이 없어요")) + "</span>") +
-          "</button></li>"
+          "</button>" +
+          '<button class="cfg-add" type="button" data-act="glAdd" data-d="' + di + '" aria-label="' +
+          esc(glDayText(di) + " " + TL("일정 추가")) + '">＋ ' + esc(TL("추가")) + "</button>" +
+          "</div>" +
+          '<div class="cfg-items">' + chips + "</div>" +
+          "</li>"
         );
       })
       .join("");
@@ -7247,10 +7290,153 @@
       '<div class="cfg" id="cfGlance">' +
       '<p class="cfg-tt">📅 ' + esc(TL("전체 일정 한눈에 보기")) +
       '<button class="cfg-share" type="button" data-act="cfShare">📋 ' + esc(TL("일정표 카톡 복사")) + "</button></p>" +
+      '<p class="cfg-hint"><span aria-hidden="true">✏️</span> ' +
+      esc(TL("항목을 누르면 수정·삭제, ＋ 추가로 새 일정")) + "</p>" +
       '<ol class="cfg-days">' + rows + "</ol>" +
       (foot.length ? '<p class="cfg-x">' + foot.join('<i class="cfg-xd">·</i>') + "</p>" : "") +
       "</div>"
     );
+  }
+
+  /* ---------------- 📅 일정 고치기 · 추가 시트 (한눈에 보기에서 바로) ---------------- */
+  /* 추천 명소·맛집에서 골라 이름을 채우는 칩 (없으면 통째로 감춘다) */
+  function glPicksHTML() {
+    let spots = [];
+    try {
+      spots = (spotSheetList(S.dest || "") || []).slice(0, 6);
+    } catch (e) {
+      spots = [];
+    }
+    let foods = [];
+    try {
+      foods = (foodList(trip()) || []).slice(0, 4);
+    } catch (e) {
+      foods = [];
+    }
+    const btns = [];
+    spots.forEach(function (sp) {
+      if (!sp || !sp.nm) return;
+      btns.push(
+        '<button class="gl-pick" type="button" data-act="glpick" data-h="' + esc(sp.nm) + '" data-at="' + esc(sp.nm) + '">' +
+        '<span aria-hidden="true">' + spotIcon(sp) + "</span> " + esc(sp.nm) + "</button>"
+      );
+    });
+    foods.forEach(function (f) {
+      if (!f || !f.n) return;
+      btns.push(
+        '<button class="gl-pick" type="button" data-act="glpick" data-h="' + esc(f.n) + '" data-at="' + esc(f.at || f.n) + '">' +
+        '<span aria-hidden="true">🍽️</span> ' + esc(f.n) + "</button>"
+      );
+    });
+    if (!btns.length) return "";
+    return (
+      '<p class="gl-pick-t">' + esc(TL("추천에서 고르면 이름이 채워져요")) + "</p>" +
+      '<div class="gl-picks">' + btns.join("") + "</div>"
+    );
+  }
+  function renderGlanceSheet() {
+    const box = $("#glBody");
+    const head = $("#glTitle");
+    if (!box || !glSheet) return;
+    const e = schedEdited();
+    const rawDays = (e && e.days) || [];
+    const di = Math.max(0, Math.min(Math.max(0, rawDays.length - 1), Number(glSheet.d) || 0));
+    const day = rawDays[di] || { items: [] };
+    const items = day.items || [];
+    const edit = glSheet.mode === "edit";
+    const i = Number(glSheet.i) || 0;
+    const it = edit ? items[i] || {} : null;
+    if (head) {
+      head.innerHTML =
+        (edit ? "✏️ " : "＋ ") + esc(TL(edit ? "일정 고치기" : "일정 추가"));
+    }
+    let html = '<p class="gl-day">' + esc(glDayText(di)) + "</p>";
+    html +=
+      '<label class="gl-lbl" for="glTime">' + esc(TL("시간")) + "</label>" +
+      '<input class="cfs-in" type="time" id="glTime" value="' +
+      esc(edit ? it.time || "09:00" : glNextTime(day)) + '" aria-label="' + esc(TL("시간")) + '">' +
+      '<label class="gl-lbl" for="glTitleIn">' + esc(TL("일정 이름")) + "</label>" +
+      '<input class="cfs-in" id="glTitleIn" maxlength="40" value="' + esc(edit ? it.h || "" : "") +
+      '" placeholder="' + esc(TL("무엇을 하나요? 예: 해변 산책")) + '" aria-label="' + esc(TL("일정 이름")) + '">' +
+      '<label class="gl-lbl" for="glPlaceIn">' + esc(TL("장소·메모 (선택)")) + "</label>" +
+      '<input class="cfs-in" id="glPlaceIn" maxlength="40" value="' + esc(edit ? it.at || "" : "") +
+      '" placeholder="' + esc(TL("장소나 메모 (선택)")) + '" aria-label="' + esc(TL("장소나 메모")) + '">';
+    if (edit) {
+      html +=
+        '<div class="gl-ord">' +
+        '<button class="cfs-b ghost" type="button" data-act="glUp"' + (i > 0 ? "" : " disabled") + ">↑ " + esc(TL("위로")) + "</button>" +
+        '<button class="cfs-b ghost" type="button" data-act="glDown"' + (i < items.length - 1 ? "" : " disabled") + ">↓ " + esc(TL("아래로")) + "</button>" +
+        "</div>" +
+        '<div class="gl-btns">' +
+        '<button class="cfs-b sky" type="button" data-act="glSave">' + esc(TL("저장")) + "</button>" +
+        '<button class="cfs-b danger' + (glDelArm ? " is-armed" : "") + '" type="button" data-act="glDel">' +
+        esc(glDelArm && Date.now() - glDelArm < 5000 ? TL("한 번 더 누르면 지워요") : TL("지우기")) + "</button>" +
+        "</div>";
+    } else {
+      html += glPicksHTML();
+      html +=
+        '<div class="gl-btns">' +
+        '<button class="cfs-b sky" type="button" data-act="glAddSave">' + esc(TL("추가")) + "</button>" +
+        '<button class="cfs-b ghost" type="button" data-act="glclose">' + esc(TL("취소")) + "</button>" +
+        "</div>";
+    }
+    box.innerHTML = html;
+    if (window.BKI18N) window.BKI18N.apply(box);
+  }
+  function showGlanceSheet() {
+    const el = $("#glanceSheet");
+    if (!el) return;
+    renderGlanceSheet();
+    el.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (window.BKI18N) window.BKI18N.apply(el);
+    const ti = $("#glTitleIn");
+    if (ti) {
+      try {
+        ti.focus({ preventScroll: true });
+      } catch (e) {
+        ti.focus();
+      }
+    }
+  }
+  function closeGlanceSheet() {
+    const el = $("#glanceSheet");
+    glSheet = null;
+    glDelArm = 0;
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function openGlanceEdit(d, i) {
+    if (!schedEdited()) return;
+    const raw = glRawIndexOf(Number(d) || 0, Number(i) || 0);
+    const day = (schedEdited().days[Number(d) || 0] || {}).items || [];
+    if (!day[raw]) {
+      toast(TL("일정을 찾지 못했어요"));
+      return;
+    }
+    glSheet = { mode: "edit", d: Number(d) || 0, i: raw };
+    glDelArm = 0;
+    showGlanceSheet();
+  }
+  function openGlanceAdd(d) {
+    const e = schedEdited();
+    if (!e) return;
+    const di = Math.max(0, Math.min(Math.max(0, e.days.length - 1), Number(d) || 0));
+    glSheet = { mode: "add", d: di, i: -1 };
+    glDelArm = 0;
+    showGlanceSheet();
+  }
+  /* 고친 뒤 화면 다시 그리기 — 6단계 확정 화면(한눈에 보기·상세·지도·카톡 복사)과
+     예약하기 화면이 같은 일정을 함께 본다. 스크롤은 보던 자리에 그대로 둔다. */
+  function glAfterChange(sy) {
+    try {
+      cfRerender();
+    } catch (e) {}
+    if (typeof sy === "number") {
+      try {
+        window.scrollTo(0, sy);
+      } catch (e) {}
+    }
   }
   /* 🔍 상세 일정 펼치기 / 접기 */
   function cfToggleHTML() {
@@ -12052,6 +12238,104 @@
     /* v101 — 📋 일정표 카톡 복사 */
     if (act === "cfShare") {
       copyScheduleForKakao();
+      return;
+    }
+    /* v104 — 📅 한눈에 보기에서 바로 고치기 · 추가 */
+    if (act === "glEdit") {
+      openGlanceEdit(Number(el.dataset.d) || 0, Number(el.dataset.i) || 0);
+      return;
+    }
+    if (act === "glAdd") {
+      openGlanceAdd(Number(el.dataset.d) || 0);
+      return;
+    }
+    if (act === "glclose") {
+      closeGlanceSheet();
+      return;
+    }
+    /* 추천 명소·맛집 → 이름·장소 칸을 그대로 채운다 (적어 둔 글자는 건드리지 않는다) */
+    if (act === "glpick") {
+      const ti = $("#glTitleIn");
+      const pl = $("#glPlaceIn");
+      if (ti) ti.value = el.dataset.h || "";
+      if (pl) pl.value = el.dataset.at || "";
+      $$("#glBody .gl-pick").forEach(function (b) {
+        b.classList.toggle("is-on", b === el);
+      });
+      return;
+    }
+    if (act === "glSave") {
+      if (!glSheet || glSheet.mode !== "edit") return;
+      const time = (($("#glTime") || {}).value || "").trim();
+      const h = (($("#glTitleIn") || {}).value || "").trim();
+      const at = (($("#glPlaceIn") || {}).value || "").trim();
+      if (!h && !at) {
+        toast(TL("일정 이름을 적어 주세요"));
+        const ti = $("#glTitleIn");
+        if (ti) ti.focus();
+        return;
+      }
+      const d = glSheet.d;
+      const i = glSheet.i;
+      const old = ((((schedEdited() || {}).days || [])[d] || {}).items || [])[i] || {};
+      const patch = { time: time || "09:00", h: h || at, at: at };
+      if (String(old.at || "") !== at) patch.tm = ""; // 장소가 바뀌면 이동수단도 다시 고르게
+      const sy = window.scrollY;
+      closeGlanceSheet();
+      schedSetItem(d, i, patch);
+      glAfterChange(sy);
+      toast(TL("일정을 고쳤어요 ✏️"));
+      return;
+    }
+    if (act === "glAddSave") {
+      if (!glSheet || glSheet.mode !== "add") return;
+      const d = glSheet.d;
+      const time = (($("#glTime") || {}).value || "10:00").trim();
+      const h = (($("#glTitleIn") || {}).value || "").trim();
+      const at = (($("#glPlaceIn") || {}).value || "").trim();
+      if (!h && !at) {
+        toast(TL("일정 이름을 적어 주세요"));
+        const ti = $("#glTitleIn");
+        if (ti) ti.focus();
+        return;
+      }
+      const sy = window.scrollY;
+      closeGlanceSheet();
+      schedAddItem(d, { time: time || "10:00", h: h || at, at: at, d: "", c: "mint" });
+      glAfterChange(sy);
+      return;
+    }
+    if (act === "glDel") {
+      if (!glSheet || glSheet.mode !== "edit") return;
+      if (!glDelArm || Date.now() - glDelArm > 5000) {
+        glDelArm = Date.now();
+        renderGlanceSheet();
+        toast(TL("한 번 더 누르면 지워요"));
+        return;
+      }
+      const d = glSheet.d;
+      const i = glSheet.i;
+      const sy = window.scrollY;
+      closeGlanceSheet();
+      schedDelItem(d, i);
+      glAfterChange(sy);
+      return;
+    }
+    if (act === "glUp" || act === "glDown") {
+      if (!glSheet || glSheet.mode !== "edit") return;
+      const dir = act === "glUp" ? -1 : 1;
+      const d = glSheet.d;
+      const i = glSheet.i;
+      const sy = window.scrollY;
+      if (!schedMoveItem(d, i, dir)) {
+        toast(TL("이 순서에서는 더 옮길 수 없어요"));
+        return;
+      }
+      glSheet.i = i + dir;
+      schedAfterChange();
+      glAfterChange(sy);
+      renderGlanceSheet();
+      toast(TL("순서를 바꿨어요 — 이동시간도 다시 계산했어요"));
       return;
     }
     /* v101 — 6단계 확정 일정표의 ↑ / ↓ */

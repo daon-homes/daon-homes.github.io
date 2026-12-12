@@ -10581,3 +10581,197 @@ li.fx-hop::before {
 .fx-spot .tip-pill {
   margin-top: 5px;
 }
+
+/* ---------- v104 · 📅 한눈에 보기에서 바로 고치기 · 추가 ----------
+   일정은 누를 수 있는 칩으로(시간 + 이름), 일차 머리 오른쪽에 ＋ 추가. */
+.cfg-hint {
+  margin: -2px 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #6d8f88;
+  word-break: keep-all;
+}
+
+.cfg-d {
+  display: block;
+  padding: 3px 6px 5px;
+  border-radius: 9px;
+  background: #f4fbf9;
+  border: 1px solid #e2f3ee;
+}
+
+.cfg-dh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cfg-day {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  padding: 1px 2px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cfg-add {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #bfe9da;
+  color: #0d7a62;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cfg-add:active {
+  background: #dcf3ec;
+}
+
+.cfg-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+  margin-top: 3px;
+}
+
+.cfg-items .cfg-i {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  margin: 0;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e7f4f0;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  word-break: keep-all;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cfg-items .cfg-i:active {
+  background: #e7f6f1;
+  border-color: #bfe9da;
+}
+
+.cfg-items .cfg-i b {
+  font-weight: 800;
+  color: #2f86b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfg-none {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted-2);
+}
+
+/* 일정 고치기 · 추가 시트 */
+.gl-day {
+  margin: 0 0 10px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #eefaf5;
+  color: #0d6b57;
+  font-size: 12.5px;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.gl-lbl {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #476b64;
+}
+
+.gl-ord {
+  display: flex;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+
+.gl-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.gl-ord .cfs-b,
+.gl-btns .cfs-b {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+
+.cfs-b.danger {
+  background: #fdeeea;
+  border: 1.5px solid #f6d5cd;
+  color: var(--coral);
+}
+
+.cfs-b.danger.is-armed {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #fff;
+}
+
+.cfs-b[disabled] {
+  opacity: 0.45;
+}
+
+.gl-pick-t {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #476b64;
+}
+
+.gl-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.gl-pick {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f4fbf9;
+  border: 1px solid #d9ece6;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #26645a;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gl-pick:active,
+.gl-pick.is-on {
+  background: #dcf3ec;
+  border-color: #9fd8c7;
+}
