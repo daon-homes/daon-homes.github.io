@@ -19,6 +19,18 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- 행사별 출석 QR 생성기 (외부 요청 없이 앱 안에서 바로 QR을 만든다 · qrcode-generator v1.4.4, Kazuhiko Arase, MIT License) -->
+  <script>
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+  </script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -112,6 +124,26 @@
     .chip {
       padding: 0.375rem 0.6rem;
       border-radius: 9999px;
+    }
+    /* 행사 출석 QR — 인쇄하면 화면 대신 QR 안내문만 종이에 크게 나온다 */
+    .qr-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #qr-print-sheet, #qr-print-sheet * { visibility: visible !important; }
+      #qr-print-sheet {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #ffffff;
+        text-align: center;
+        color: #000000;
+      }
     }
   </style>
 </head>
@@ -223,6 +255,48 @@
       </div>
     </div>
   </div>
+
+  <!-- 행사별 현장 출석 QR 모달 (행사장 입구 태블릿·출력물용) -->
+  <div id="event-qr-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-fade overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-jci-navy to-jci-blue text-white">
+        <h3 class="font-bold text-sm flex items-center gap-1.5 min-w-0"><i data-lucide="qr-code" class="w-4 h-4 text-jci-gold shrink-0"></i> <span class="truncate">행사 전용 출석 QR</span></h3>
+        <button onclick="closeEventQrModal()" class="p-1.5 rounded-full bg-white/15 hover:bg-white/25 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="event-qr-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- QR 현장 출석 확인 모달 (QR을 찍었을 때 · 이름을 골라 출석 확인) -->
+  <div id="checkin-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-fade overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-jci-navy to-jci-blue text-white">
+        <h3 class="font-bold text-sm flex items-center gap-1.5 min-w-0"><i data-lucide="scan-line" class="w-4 h-4 text-jci-gold shrink-0"></i> <span class="truncate">현장 QR 출석 확인</span></h3>
+        <button onclick="closeCheckinModal()" class="p-1.5 rounded-full bg-white/15 hover:bg-white/25 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="checkin-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- 앱 안 QR 스캔 모달 (행사·월례회 탭의 📷 QR 찍기) -->
+  <div id="scan-modal" class="fixed inset-0 z-50 hidden bg-jci-dark text-white flex flex-col">
+    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/15">
+      <h3 class="text-sm font-extrabold flex items-center gap-1.5"><i data-lucide="scan-line" class="w-4 h-4 text-jci-gold"></i> 현장 출석 QR 찍기</h3>
+      <button onclick="closeQrScanner()" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center gap-3 px-5 py-4 overflow-y-auto">
+      <div class="w-full max-w-[280px] aspect-square rounded-2xl overflow-hidden bg-black relative border-2 border-jci-gold/70 shrink-0">
+        <video id="scan-video" class="w-full h-full object-cover" playsinline muted autoplay></video>
+        <div class="absolute inset-5 border-2 border-white/70 rounded-xl pointer-events-none"></div>
+      </div>
+      <p id="scan-status" class="text-xs text-sky-100 text-center leading-relaxed break-keep">카메라를 준비하는 중…</p>
+      <button id="scan-manual-btn" onclick="closeQrScanner(); openManualEventPicker()" class="hidden py-3 px-4 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold active:scale-95 transition">행사 목록에서 직접 선택하기</button>
+      <p class="text-[10.5px] text-sky-200/70 text-center leading-relaxed break-keep">카메라가 열리지 않아도 휴대폰 기본 카메라로 현장 QR을 찍으면 바로 출석 확인 화면이 열립니다.</p>
+    </div>
+  </div>
+
+  <!-- 인쇄용 QR 안내문 (화면에는 보이지 않고, 인쇄할 때만 종이에 나온다) -->
+  <div id="qr-print-sheet" class="hidden"></div>
 
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2 transition whitespace-nowrap">
@@ -367,7 +441,9 @@
           activeGoing: 54,
           alumniGoing: 38,
           attendeeNames: ["김동광", "이승민", "박준혁", "최성훈", "송기철(특우)", "오영석(특우)"],
-          myRsvp: "attending"
+          myRsvp: "attending",
+          checkedInIds: [],
+          checkedInList: []
         },
         {
           id: 202,
@@ -381,7 +457,9 @@
           activeGoing: 48,
           alumniGoing: 29,
           attendeeNames: ["김동광", "이승민", "조태양", "송기철(특우)"],
-          myRsvp: "pending"
+          myRsvp: "pending",
+          checkedInIds: [],
+          checkedInList: []
         },
         {
           id: 203,
@@ -395,7 +473,9 @@
           activeGoing: 31,
           alumniGoing: 12,
           attendeeNames: ["김동광", "박준혁", "최성훈"],
-          myRsvp: "pending"
+          myRsvp: "pending",
+          checkedInIds: [],
+          checkedInList: []
         }
       ],
       members: [
@@ -473,6 +553,7 @@
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
           };
           normalizePastPresidents(merged);
+          normalizeAllEventCheckins(merged);
           return merged;
         }
       } catch (e) {
@@ -609,6 +690,7 @@
         settings: { ...DEFAULT_STATE.settings, ...(remote.settings || {}), currentUserId: localUserId }
       };
       normalizePastPresidents(appState);
+      normalizeAllEventCheckins(appState);
       cloudAppliedAt = remoteStamp || '';
       saveLocalOnly();
       try {
@@ -1404,6 +1486,11 @@
                 </button>
               </div>
             </div>
+
+            <!-- 행사장 현장 QR 출석 (전용 QR 발급 · QR을 찍으면 바로 출석 기록) -->
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              ${renderEventCheckinBox(nextEvent)}
+            </div>
           </div>
           ` : ''}
 
@@ -1953,6 +2040,10 @@
                   </div>
                 </div>
 
+                <div class="space-y-2 pt-2 border-t border-slate-100">
+                  ${renderEventCheckinBox(ev)}
+                </div>
+
                 <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
                   <button onclick="openEventForm(${ev.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[10.5px] font-bold flex items-center gap-1 active:scale-95 transition">
                     <i data-lucide="pencil" class="w-3 h-3"></i> 수정
@@ -1972,9 +2063,15 @@
               <h2 class="text-base font-extrabold text-jci-navy">월례회 및 주요 행사 일정</h2>
               <p class="text-xs text-slate-500">현역·특우회 일정을 나눠 보고, 참석 투표까지 한 번에</p>
             </div>
-            <button onclick="openEventForm()" class="w-full py-2.5 rounded-xl bg-jci-navy text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
-              <i data-lucide="plus" class="w-4 h-4"></i> 행사·월례회 등록
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openEventForm()" class="py-2.5 rounded-xl bg-jci-navy text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> 행사·월례회 등록
+              </button>
+              <button onclick="openQrScanner()" class="py-2.5 rounded-xl bg-jci-gold text-jci-navy text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
+                <i data-lucide="scan-line" class="w-4 h-4"></i> 📷 QR 찍기
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed break-keep">행사장 QR을 찍으면 바로 현장 출석으로 기록됩니다. 이사회·월례회·임시총회·정기총회를 포함해 등록된 모든 회의·행사에 <strong class="text-jci-navy">📲 출석 QR</strong>이 있습니다.</p>
           </div>
 
           <!-- 대상 필터: 전체 / 현역 / 특우회 -->
@@ -2028,6 +2125,688 @@
       renderCurrentTab();
       const label = status === 'attending' ? '참석으로 등록되었습니다.' : status === 'absent' ? '불참으로 등록되었습니다.' : '미정으로 변경되었습니다.';
       showToast(label);
+    }
+
+    // ==========================================
+    // 7-1. 현장 QR 출석 확인
+    //   이사회·월례회·임시총회·정기총회·주요행사·지구행사·기타 — 등록된 모든 회의·행사가
+    //   예외 없이 같은 방식으로 행사 전용 QR을 발급하고, QR을 찍으면 현장 출석이 기록된다.
+    // ==========================================
+    let checkinEventId = null;
+    let checkinSelectedMemberId = null;
+    let checkinSearch = '';
+    let checkinDoneState = null;
+    let checkinShowPicker = false;
+    let eventCheckinOpen = {};
+    let qrModalEventId = null;
+    let qrModalUrl = '';
+    let qrModalDataUrl = '';
+    let scanStream = null;
+    let scanTimer = null;
+    let scanDetector = null;
+    let scanCanvas = null;
+    let scanLibPromise = null;
+    let scanBadAt = 0;
+
+    function currentMember() {
+      return (appState.members || []).find(m => String(m.id) === String(appState.settings.currentUserId)) || null;
+    }
+
+    // 예전에 저장된 일정에도 출석 기록 칸을 자동으로 만들어 준다
+    function ensureEventCheckinFields(ev) {
+      if (!ev) return ev;
+      if (!Array.isArray(ev.checkedInIds)) ev.checkedInIds = [];
+      if (!Array.isArray(ev.checkedInList)) {
+        ev.checkedInList = ev.checkedInIds.map(id => {
+          const m = (appState.members || []).find(x => String(x.id) === String(id));
+          return { id, name: m ? m.name : String(id), status: m && m.status ? m.status : '현역', at: '' };
+        });
+      } else {
+        ev.checkedInList.forEach(item => {
+          if (item && item.id != null && !ev.checkedInIds.some(x => String(x) === String(item.id))) ev.checkedInIds.push(item.id);
+        });
+      }
+      return ev;
+    }
+
+    function normalizeAllEventCheckins(state) {
+      (state && Array.isArray(state.events) ? state.events : []).forEach(ev => ensureEventCheckinFields(ev));
+      return state;
+    }
+
+    function eventCheckinList(ev) {
+      ensureEventCheckinFields(ev);
+      return (ev.checkedInList || []).filter(x => x && x.name);
+    }
+
+    function eventCheckinSplit(ev) {
+      const list = eventCheckinList(ev);
+      return {
+        total: list.length,
+        active: list.filter(x => x.status !== '특우회').length,
+        alumni: list.filter(x => x.status === '특우회').length
+      };
+    }
+
+    // 임시·정기총회처럼 성원(재적 과반) 확인이 필요한 회의인지
+    function isGeneralMeetingEvent(ev) {
+      if (!ev) return false;
+      return /총회/.test(String(ev.category || '')) || /총회/.test(String(ev.title || ''));
+    }
+
+    // 그 행사 전용 출석 QR 주소 (예: https://.../donggwangyang-jc/?checkin=201)
+    function buildCheckinUrl(evId) {
+      const base = String(getEffectiveAppUrl() || APP_SHARE_FALLBACK).split('#')[0].split('?')[0];
+      const sep = base.indexOf('?') >= 0 ? '&' : '?';
+      return base + sep + 'checkin=' + encodeURIComponent(evId);
+    }
+
+    function parseCheckinId(text) {
+      if (text == null) return '';
+      const s = String(text).trim();
+      if (!s) return '';
+      const m = s.match(/[?&]checkin=([^&#\s]+)/i);
+      if (m) {
+        try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+      }
+      if (/^[0-9]{1,15}$/.test(s)) return s;
+      return '';
+    }
+
+    function cleanCheckinParam() {
+      try {
+        if (window.location.search) history.replaceState(null, '', window.location.pathname + window.location.hash);
+      } catch (e) { /* file:// 같은 환경에서는 주소 정리를 건너뛴다 */ }
+    }
+
+    // --- QR 이미지 만들기 (외부 서버 없이 앱 안에서 생성) ---
+    function renderQrCanvas(canvas, text, px) {
+      const qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      const count = qr.getModuleCount();
+      const margin = 4;
+      const total = count + margin * 2;
+      canvas.width = px;
+      canvas.height = px;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, px, px);
+      ctx.fillStyle = '#111827';
+      const cell = px / total;
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(Math.floor((c + margin) * cell), Math.floor((r + margin) * cell), Math.ceil(cell) + 1, Math.ceil(cell) + 1);
+          }
+        }
+      }
+      return canvas;
+    }
+
+    function makeQrDataUrl(text, px) {
+      try {
+        const canvas = document.createElement('canvas');
+        renderQrCanvas(canvas, text, px || 720);
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        console.warn('QR 생성 실패:', e);
+        return '';
+      }
+    }
+
+    // --- 행사 카드에 붙는 현장 QR 출석 현황 박스 ---
+    function eventCheckinListHtml(ev) {
+      const list = eventCheckinList(ev);
+      if (!list.length) {
+        return '<div class="text-[10.5px] text-slate-400 leading-snug pt-0.5">아직 현장 QR로 출석한 회원이 없습니다.</div>';
+      }
+      const chips = list.slice().reverse().map(item => `
+        <span class="inline-flex items-center gap-1 text-[10.5px] font-bold px-2 py-1 rounded-lg border ${item.status === '특우회' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-white border-emerald-200 text-jci-navy'}">
+          ${esc(item.name)}${item.status === '특우회' ? ' · 특우' : ''}
+        </span>
+      `).join('');
+      return `<div class="flex flex-wrap gap-1 pt-0.5">${chips}</div>`;
+    }
+
+    function renderEventCheckinBox(ev) {
+      ensureEventCheckinFields(ev);
+      const split = eventCheckinSplit(ev);
+      const general = isGeneralMeetingEvent(ev);
+      const activeTotal = Number(appState.settings.totalActiveCount) || 0;
+      const quorum = Math.floor(activeTotal / 2) + 1;
+      const pct = activeTotal > 0 ? Math.min(100, Math.round((split.active / activeTotal) * 100)) : 0;
+      const open = !!eventCheckinOpen[String(ev.id)];
+      return `
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-emerald-900 flex items-center gap-1 min-w-0">
+              <i data-lucide="scan-line" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="min-w-0 break-keep">📷 현장 QR 출석 <span class="text-[13px]">${split.total}명</span>${general ? ` / 현역 ${activeTotal}명` : ''}</span>
+            </span>
+            <button onclick="toggleEventCheckinList(${ev.id})" class="shrink-0 text-[10.5px] font-bold text-emerald-700 underline whitespace-nowrap">${open ? '명단 접기' : '명단 보기'}</button>
+          </div>
+          ${general ? `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10.5px] font-bold text-slate-700 gap-2">
+                <span class="break-keep">현역 출석 ${split.active}명 / 재적 현역 ${activeTotal}명</span>
+                <span class="text-emerald-700 shrink-0">${pct}%</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-white border border-emerald-200 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
+              <div class="text-[9.5px] text-slate-500 leading-snug break-keep">성원 확인 참고용 · 재적 현역 과반 ${quorum}명 · 특우회 ${split.alumni}명 출석</div>
+            </div>
+          ` : ''}
+          ${open ? eventCheckinListHtml(ev) : ''}
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openEventQrModal(${ev.id})" class="py-2.5 rounded-xl bg-jci-gold text-jci-navy text-[11.5px] font-extrabold flex items-center justify-center gap-1 shadow-xs active:scale-95 transition">
+            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> 📲 출석 QR
+          </button>
+          <button onclick="openCheckinModal(${ev.id})" class="py-2.5 rounded-xl bg-white border border-jci-navy/25 text-jci-navy text-[11.5px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+            <i data-lucide="scan-line" class="w-3.5 h-3.5"></i> 📷 현장 출석
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleEventCheckinList(evId) {
+      eventCheckinOpen[String(evId)] = !eventCheckinOpen[String(evId)];
+      renderCurrentTab();
+    }
+
+    // --- 행사 전용 QR 발급 모달 ---
+    function openEventQrModal(evId) {
+      const ev = (appState.events || []).find(e => String(e.id) === String(evId));
+      if (!ev) return showToast('행사를 찾을 수 없습니다.');
+      ensureEventCheckinFields(ev);
+      qrModalEventId = ev.id;
+      qrModalUrl = buildCheckinUrl(ev.id);
+      qrModalDataUrl = makeQrDataUrl(qrModalUrl, 720);
+      const split = eventCheckinSplit(ev);
+      const general = isGeneralMeetingEvent(ev);
+      const activeTotal = Number(appState.settings.totalActiveCount) || 0;
+      const quorum = Math.floor(activeTotal / 2) + 1;
+      const pct = activeTotal > 0 ? Math.min(100, Math.round((split.active / activeTotal) * 100)) : 0;
+      document.getElementById('event-qr-body').innerHTML = `
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-1">
+          <span class="inline-flex text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-jci-navy text-white">${esc(ev.category || '행사')}</span>
+          <div class="font-extrabold text-sm text-jci-navy break-keep leading-snug">${esc(ev.title)}</div>
+          <div class="text-[11px] text-slate-600 break-keep">${esc(ev.date)} ${esc(ev.time)} · ${esc(ev.location)}</div>
+        </div>
+
+        <div class="rounded-2xl border-2 border-jci-navy/25 bg-white p-3 flex flex-col items-center gap-2 shadow-xs">
+          <div class="text-[11px] font-extrabold text-jci-navy text-center break-keep">회원 휴대폰 카메라로 찍으면<br/>바로 출석 확인 화면이 열립니다</div>
+          ${qrModalDataUrl
+            ? `<img src="${qrModalDataUrl}" alt="${esc(ev.title)} 현장 출석 QR코드" class="w-[236px] h-[236px] max-w-full object-contain" />`
+            : `<div class="w-[236px] h-[236px] max-w-full flex items-center justify-center text-center text-[11px] text-slate-400 border border-dashed border-slate-300 rounded-xl px-3">QR을 만들지 못했습니다.<br/>아래 주소를 직접 입력해 주세요.</div>`}
+          <div class="text-[10px] text-slate-500 break-all text-center leading-snug px-1">${esc(qrModalUrl)}</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="saveEventQrImage()" class="py-2.5 rounded-xl bg-jci-navy text-white font-extrabold text-[11.5px] flex items-center justify-center gap-1 active:scale-95 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> QR 이미지 저장
+          </button>
+          <button onclick="printEventQr()" class="py-2.5 rounded-xl bg-jci-gold text-jci-navy font-extrabold text-[11.5px] flex items-center justify-center gap-1 active:scale-95 transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> QR 인쇄
+          </button>
+        </div>
+
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-emerald-900">📷 현장 QR 출석</span>
+            <span class="text-sm font-extrabold text-emerald-900">${split.total}명${general ? ` / 현역 ${activeTotal}명` : ''}</span>
+          </div>
+          ${general ? `
+            <div class="flex items-center justify-between text-[10.5px] font-bold text-slate-700 gap-2">
+              <span class="break-keep">현역 출석 ${split.active}명 · 특우회 ${split.alumni}명</span>
+              <span class="text-emerald-700 shrink-0">${pct}%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-white border border-emerald-200 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
+            <div class="text-[10px] text-slate-500 leading-snug break-keep">성원 확인 참고용 · 재적 현역 과반 ${quorum}명</div>
+          ` : `<div class="text-[10.5px] text-slate-600">현역 ${split.active}명 · 특우회 ${split.alumni}명</div>`}
+          <button onclick="openEventCheckinListModal(${ev.id})" class="w-full mt-0.5 py-2 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-extrabold text-[11px]">출석 명단 보기</button>
+        </div>
+
+        <p class="text-[11px] text-slate-600 leading-relaxed break-keep bg-slate-50 border border-slate-200 rounded-xl p-3">
+          행사장 입구 태블릿에 이 화면을 그대로 띄워 두시면 됩니다. QR을 인쇄해 안내판에 붙여도 됩니다.<br/>
+          · <strong>이미지 저장</strong>을 누르면 사진첩에 저장되어 단톡방·출력물에 바로 쓸 수 있습니다.<br/>
+          · 회원이 QR을 찍으면 앱이 열리며 이름을 고르고 <strong>QR 출석 확인 완료</strong>를 누르면 됩니다.
+        </p>
+        <button onclick="closeEventQrModal(); openQrScanner()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px] flex items-center justify-center gap-1">
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i> 이 폰 카메라로 QR 찍기
+        </button>
+      `;
+      document.getElementById('event-qr-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEventQrModal() {
+      document.getElementById('event-qr-modal').classList.add('hidden');
+      qrModalEventId = null;
+    }
+
+    function saveEventQrImage() {
+      if (!qrModalDataUrl) return showToast('QR 이미지를 만들지 못했습니다. 주소를 직접 복사해 주세요.');
+      const ev = (appState.events || []).find(e => String(e.id) === String(qrModalEventId));
+      const safeTitle = String(ev ? ev.title : '행사').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 30);
+      try {
+        const link = document.createElement('a');
+        link.href = qrModalDataUrl;
+        link.download = `동광양JC_출석QR_${safeTitle}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('출석 QR 이미지가 저장되었습니다. 사진첩을 확인해 주세요.');
+      } catch (e) {
+        showToast('이미지를 저장하지 못했습니다. QR을 길게 눌러 저장해 주세요.');
+      }
+    }
+
+    function printEventQr() {
+      const ev = (appState.events || []).find(e => String(e.id) === String(qrModalEventId));
+      if (!ev || !qrModalDataUrl) return showToast('인쇄할 QR이 없습니다.');
+      const sheet = document.getElementById('qr-print-sheet');
+      sheet.innerHTML = `
+        <div style="font-family:'Noto Sans KR',sans-serif;color:#000;">
+          <div style="font-size:13px;font-weight:800;color:#003366;">동광양청년회의소 · 현장 출석 확인</div>
+          <div style="font-size:22px;font-weight:900;margin-top:8px;line-height:1.3;">${esc(ev.title)}</div>
+          <div style="font-size:13px;color:#334155;margin-top:6px;">${esc(ev.date)} (${esc(ev.time)}) · ${esc(ev.location)}</div>
+          <img src="${qrModalDataUrl}" alt="현장 출석 QR" style="width:300px;height:300px;margin:20px auto 10px;display:block;" />
+          <div style="font-size:17px;font-weight:900;">휴대폰 카메라로 위 QR을 찍어 출석 확인</div>
+          <div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.6;">앱이 열리면 본인 이름을 선택하고 [QR 출석 확인 완료]를 눌러 주세요.<br/>동광양청년회의소 공식 회원 앱</div>
+        </div>
+      `;
+      sheet.classList.remove('hidden');
+      setTimeout(() => { try { window.print(); } catch (e) {} }, 60);
+      setTimeout(() => { sheet.classList.add('hidden'); }, 2500);
+    }
+
+    // --- 출석 명단 모달 ---
+    function openEventCheckinListModal(evId) {
+      const ev = (appState.events || []).find(e => String(e.id) === String(evId));
+      if (!ev) return;
+      ensureEventCheckinFields(ev);
+      const list = eventCheckinList(ev).slice().reverse();
+      const split = eventCheckinSplit(ev);
+      const general = isGeneralMeetingEvent(ev);
+      const activeTotal = Number(appState.settings.totalActiveCount) || 0;
+      document.getElementById('modal-title').textContent = '📷 현장 QR 출석 명단';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-3 text-xs">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="font-extrabold text-jci-navy break-keep">${esc(ev.title)}</div>
+            <div class="text-[11px] text-slate-600 mt-0.5 break-keep">${esc(ev.date)} ${esc(ev.time)} · ${esc(ev.location)}</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-2"><div class="text-[10px] text-emerald-800 font-bold">현장 출석</div><div class="text-base font-extrabold text-emerald-900">${split.total}명</div></div>
+            <div class="rounded-xl border border-slate-200 bg-white p-2"><div class="text-[10px] text-slate-500 font-bold">현역</div><div class="text-base font-extrabold text-jci-navy">${split.active}명</div></div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-2"><div class="text-[10px] text-amber-700 font-bold">특우회</div><div class="text-base font-extrabold text-amber-800">${split.alumni}명</div></div>
+          </div>
+          ${general ? `<div class="text-[10.5px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 break-keep">성원 확인 참고용 · 현역 출석 ${split.active}명 / 재적 현역 ${activeTotal}명 (재적 과반 ${Math.floor(activeTotal / 2) + 1}명)</div>` : ''}
+          ${list.length ? `<div class="space-y-1.5">${list.map(item => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <span class="min-w-0 flex items-center gap-2">
+                <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded ${item.status === '특우회' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-jci-blue'} shrink-0">${esc(item.status || '현역')}</span>
+                <span class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(item.name)}</span>
+              </span>
+              <span class="text-[10px] font-bold text-slate-400 shrink-0">${item.at ? new Date(item.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '출석'}</span>
+            </div>
+          `).join('')}</div>` : `<div class="text-center py-6 text-slate-400 text-[11px]">아직 현장 QR로 출석한 회원이 없습니다.</div>`}
+          <p class="text-[11px] text-slate-500 leading-relaxed break-keep">행사장 QR을 찍은 회원이 이 명단에 실시간으로 함께 기록됩니다.</p>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // --- QR 현장 출석 확인 모달 ---
+    function openCheckinModal(evId) {
+      const ev = (appState.events || []).find(e => String(e.id) === String(evId));
+      if (!ev) {
+        showToast('QR에 담긴 행사를 찾을 수 없습니다.');
+        openManualEventPicker();
+        return;
+      }
+      ensureEventCheckinFields(ev);
+      checkinEventId = ev.id;
+      checkinDoneState = null;
+      checkinSearch = '';
+      checkinShowPicker = false;
+      const me = currentMember();
+      checkinSelectedMemberId = me ? me.id : null;
+      renderCheckinModal();
+      document.getElementById('checkin-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCheckinModal() {
+      document.getElementById('checkin-modal').classList.add('hidden');
+      checkinEventId = null;
+      checkinDoneState = null;
+    }
+
+    function pickCheckinMember(memberId) {
+      const ev = (appState.events || []).find(e => String(e.id) === String(checkinEventId));
+      if (!ev) return;
+      if (eventCheckinList(ev).some(x => String(x.id) === String(memberId))) {
+        showToast('이미 현장 출석 확인된 회원입니다.');
+        return;
+      }
+      checkinSelectedMemberId = memberId;
+      checkinShowPicker = false;
+      checkinSearch = '';
+      renderCheckinModal();
+    }
+
+    function filterCheckinMemberList(value) {
+      checkinSearch = value;
+      const q = String(value || '').trim().toLowerCase();
+      document.querySelectorAll('[data-checkin-member]').forEach(el => {
+        const name = String(el.getAttribute('data-name') || '').toLowerCase();
+        const chosung = String(el.getAttribute('data-chosung') || '');
+        const extra = String(el.getAttribute('data-extra') || '').toLowerCase();
+        const hit = !q || name.indexOf(q) >= 0 || chosung.indexOf(q) >= 0 || extra.indexOf(q) >= 0;
+        el.classList.toggle('hidden', !hit);
+      });
+    }
+
+    function renderCheckinModal() {
+      const ev = (appState.events || []).find(e => String(e.id) === String(checkinEventId));
+      const body = document.getElementById('checkin-body');
+      if (!ev || !body) return;
+      ensureEventCheckinFields(ev);
+      const split = eventCheckinSplit(ev);
+      const general = isGeneralMeetingEvent(ev);
+      const activeTotal = Number(appState.settings.totalActiveCount) || 0;
+      const quorum = Math.floor(activeTotal / 2) + 1;
+      const me = currentMember();
+      const list = eventCheckinList(ev);
+      const checkedIds = {};
+      list.forEach(x => { checkedIds[String(x.id)] = true; });
+      const selected = checkinSelectedMemberId != null
+        ? (appState.members || []).find(m => String(m.id) === String(checkinSelectedMemberId))
+        : null;
+      const selectedChecked = !!(selected && checkedIds[String(selected.id)]);
+      const canConfirm = !!(selected && !selectedChecked);
+
+      const header = `
+        <div class="bg-gradient-to-br from-jci-navy to-[#004c99] text-white rounded-2xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-jci-gold text-jci-navy shrink-0">${esc(ev.category || '행사')}</span>
+            <span class="text-[10.5px] font-bold text-sky-100 shrink-0">${esc(calcDDay(ev.date))}</span>
+          </div>
+          <div class="text-sm font-extrabold break-keep leading-snug">${esc(ev.title)}</div>
+          <div class="text-[11px] text-sky-100 break-keep">${esc(ev.date)} ${esc(ev.time)} · ${esc(ev.location)}</div>
+          <div class="pt-1 mt-1 border-t border-white/15 flex items-center justify-between gap-2 text-[11px] font-bold">
+            <span class="break-keep">📷 현장 QR 출석 ${split.total}명${general ? ` / 현역 ${activeTotal}명` : ''}</span>
+            ${general ? `<span class="text-jci-gold shrink-0">현역 ${split.active}명 · 과반 ${quorum}명</span>` : ''}
+          </div>
+        </div>
+      `;
+
+      if (checkinDoneState) {
+        body.innerHTML = header + `
+          <div class="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-center space-y-1.5">
+            <div class="text-[30px] leading-none">✅</div>
+            <div class="text-base font-extrabold text-emerald-900 break-keep leading-snug">${esc(checkinDoneState.name)} 회원님<br/>현장 출석 확인 완료!</div>
+            <div class="text-[11.5px] font-bold text-emerald-800 break-keep">이 행사 현장 QR 출석 ${eventCheckinSplit(ev).total}명${general ? ` / 현역 ${activeTotal}명` : ''}</div>
+            ${checkinDoneState.already ? '<div class="text-[11px] text-amber-700 font-bold break-keep">이미 출석 확인된 회원이라 중복으로 세지 않았습니다.</div>' : ''}
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 leading-relaxed break-keep">
+            이 폰은 <strong class="text-jci-navy">${esc(checkinDoneState.name)}</strong> 회원으로 기억해 두었습니다. 다음 행사부터는 이름을 고르지 않고 한 번에 출석할 수 있습니다.
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openEventCheckinListModal(${ev.id})" class="py-2.5 rounded-xl bg-white border border-slate-300 text-jci-navy font-extrabold text-[11.5px]">출석 명단 보기</button>
+            <button onclick="checkinDoneState=null; checkinShowPicker=true; renderCheckinModal();" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-[11.5px]">다른 회원 확인</button>
+          </div>
+          <button onclick="closeCheckinModal()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold text-xs">닫기</button>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const showPicker = checkinShowPicker || !selected;
+      const q = checkinSearch.trim().toLowerCase();
+      const members = (appState.members || [])
+        .filter(m => {
+          if (!q) return true;
+          return String(m.name || '').toLowerCase().indexOf(q) >= 0
+            || getChosung(String(m.name || '')).indexOf(q) >= 0
+            || String(m.company || '').toLowerCase().indexOf(q) >= 0
+            || String(m.role || '').toLowerCase().indexOf(q) >= 0;
+        })
+        .slice()
+        .sort((a, b) => {
+          if (a.status !== b.status) return a.status === '특우회' ? 1 : -1;
+          return String(a.name).localeCompare(String(b.name), 'ko');
+        });
+
+      body.innerHTML = header + `
+        <div class="rounded-2xl border ${selected && !selectedChecked ? 'border-jci-navy/30 bg-jci-light/60' : 'border-slate-200 bg-slate-50'} p-3.5 space-y-2">
+          <div class="text-[11px] font-bold text-slate-600">출석하실 회원</div>
+          <div class="text-base font-extrabold text-jci-navy break-keep leading-snug">
+            ${selected ? esc(selected.name) : '아래 목록에서 내 이름을 눌러 주세요'}
+            ${selected ? `<span class="text-[11px] font-bold text-slate-500">(${esc(selected.status || '현역')}${selected.role ? ' · ' + esc(selected.role) : ''})</span>` : ''}
+          </div>
+          ${selectedChecked ? '<div class="text-[11px] font-extrabold text-emerald-700 break-keep">✅ 이미 현장 출석 확인된 회원입니다. 다른 회원을 선택해 주세요.</div>' : ''}
+          <button onclick="confirmCheckin()" ${canConfirm ? '' : 'disabled'} class="w-full py-3.5 rounded-xl text-sm font-extrabold shadow-sm transition ${canConfirm ? 'bg-jci-navy text-white active:scale-[0.99]' : 'bg-slate-200 text-slate-400'}">
+            ${selected ? '✅ ' + esc(selected.name) + ' QR 출석 확인 완료' : '✅ QR 출석 확인 완료'}
+          </button>
+          ${me && selected && String(me.id) !== String(selected.id) ? `<button onclick="checkinSelectedMemberId=${me.id}; checkinShowPicker=false; renderCheckinModal();" class="w-full py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-[11px] font-bold">내 이름(${esc(me.name)})으로 돌아가기</button>` : ''}
+        </div>
+
+        ${showPicker ? `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] font-extrabold text-slate-700 break-keep">회원 이름 선택 <span class="text-slate-400 font-bold">(${members.length}명)</span></div>
+              ${me ? `<button onclick="checkinShowPicker=false; checkinSelectedMemberId=${me.id}; checkinSearch=''; renderCheckinModal();" class="text-[10.5px] font-bold text-jci-blue underline shrink-0">내 이름으로</button>` : ''}
+            </div>
+            <input type="search" value="${esc(checkinSearch)}" oninput="filterCheckinMemberList(this.value)" placeholder="이름 또는 초성 검색 (예: 김동, ㄱㄷㄱ)" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs" />
+            <div class="max-h-60 overflow-y-auto space-y-1.5 pr-0.5">
+              ${members.length ? members.map(m => {
+                const checked = !!checkedIds[String(m.id)];
+                const isSel = selected && String(selected.id) === String(m.id);
+                return `
+                  <button data-checkin-member="1" data-name="${esc(m.name)}" data-chosung="${esc(getChosung(String(m.name || '')))}" data-extra="${esc((m.company || '') + ' ' + (m.role || ''))}" onclick="pickCheckinMember(${m.id})" class="w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-xl border text-left transition ${isSel ? 'border-jci-navy bg-jci-light' : 'border-slate-200 bg-white active:scale-[0.99]'}">
+                    <span class="min-w-0 flex items-center gap-1.5">
+                      <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${m.status === '특우회' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-jci-blue'}">${esc(m.status || '현역')}</span>
+                      <span class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(m.name)}</span>
+                      <span class="text-[10px] text-slate-400 truncate">${esc(m.role || '')}</span>
+                    </span>
+                    ${checked ? '<span class="text-[9.5px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">출석완료</span>' : (isSel ? '<span class="text-[9.5px] font-extrabold text-white bg-jci-navy px-1.5 py-0.5 rounded shrink-0">선택</span>' : '')}
+                  </button>
+                `;
+              }).join('') : '<div class="text-center py-4 text-[11px] text-slate-400">검색 결과가 없습니다.</div>'}
+            </div>
+          </div>
+        ` : `<button onclick="checkinShowPicker=true; renderCheckinModal();" class="w-full py-2.5 rounded-xl bg-white border border-slate-300 text-jci-navy font-bold text-[11.5px]">다른 회원 이름으로 확인하기</button>`}
+
+        <p class="text-[10.5px] text-slate-500 leading-relaxed break-keep text-center">이름이 보이지 않으면 <strong>[내정보·관리]</strong> 탭에서 회원 등록을 먼저 해 주세요.</p>
+      `;
+      lucide.createIcons();
+    }
+
+    // 출석 기록 (중복 없이 · 참석 예정 집계도 함께 보정)
+    function checkInMember(evId, memberId) {
+      const ev = (appState.events || []).find(e => String(e.id) === String(evId));
+      const m = (appState.members || []).find(x => String(x.id) === String(memberId));
+      if (!ev || !m) return { ok: false, already: false };
+      ensureEventCheckinFields(ev);
+      if (ev.checkedInIds.some(id => String(id) === String(m.id))) return { ok: true, already: true };
+      ev.checkedInIds.push(m.id);
+      ev.checkedInList.push({ id: m.id, name: m.name, status: m.status || '현역', at: new Date().toISOString() });
+      const names = Array.isArray(ev.attendeeNames) ? ev.attendeeNames : [];
+      const alreadyListed = names.some(n => String(n).replace(/\s*\(특우\)$/, '').trim() === m.name);
+      if (!alreadyListed) {
+        ev.attendeeNames = names;
+        ev.attendeeNames.unshift(m.status === '특우회' ? m.name + '(특우)' : m.name);
+        if (m.status === '특우회') ev.alumniGoing = (Number(ev.alumniGoing) || 0) + 1;
+        else ev.activeGoing = (Number(ev.activeGoing) || 0) + 1;
+      }
+      return { ok: true, already: false };
+    }
+
+    function confirmCheckin() {
+      const ev = (appState.events || []).find(e => String(e.id) === String(checkinEventId));
+      const m = (appState.members || []).find(x => String(x.id) === String(checkinSelectedMemberId));
+      if (!ev || !m) return showToast('출석하실 회원 이름을 먼저 선택해 주세요.');
+      const res = checkInMember(ev.id, m.id);
+      appState.settings.currentUserId = m.id;
+      saveState();
+      checkinDoneState = { name: m.name, already: !!res.already };
+      renderCheckinModal();
+      renderCurrentTab();
+      showToast(res.already ? m.name + ' 회원은 이미 출석 확인되어 있습니다.' : '✅ ' + m.name + ' 회원 현장 출석 확인 완료!');
+    }
+
+    // 행사 목록에서 직접 고르기 (카메라를 못 쓰는 환경의 대체 경로)
+    function openManualEventPicker() {
+      const events = [...(appState.events || [])].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      document.getElementById('modal-title').textContent = '📷 현장 출석 확인할 행사 선택';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-2 text-xs">
+          <p class="text-[11px] text-slate-500 leading-relaxed break-keep">오늘 진행하는 회의·행사를 눌러 주세요. 행사장 QR을 찍은 것과 똑같이 현장 출석으로 기록됩니다.</p>
+          ${events.length ? events.map(ev => `
+            <button onclick="closeDetailModal(); openCheckinModal(${ev.id});" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-white space-y-0.5 active:scale-[0.99] transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-jci-light text-jci-blue shrink-0">${esc(ev.category || '행사')}</span>
+                <span class="text-[10.5px] font-bold text-slate-500 shrink-0">${esc(ev.date)}</span>
+              </div>
+              <div class="text-[12.5px] font-extrabold text-jci-navy break-keep">${esc(ev.title)}</div>
+              <div class="text-[10.5px] text-slate-500 truncate">${esc(ev.location || '')}</div>
+            </button>
+          `).join('') : '<div class="text-center py-6 text-slate-400 text-[11px]">등록된 행사가 없습니다.</div>'}
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // --- 앱 안 QR 스캔 (BarcodeDetector → jsQR 순서로 시도) ---
+    async function openQrScanner() {
+      const modal = document.getElementById('scan-modal');
+      const status = document.getElementById('scan-status');
+      const manualBtn = document.getElementById('scan-manual-btn');
+      modal.classList.remove('hidden');
+      status.textContent = '카메라를 준비하는 중…';
+      manualBtn.classList.add('hidden');
+      lucide.createIcons();
+      const video = document.getElementById('scan-video');
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera api');
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        video.srcObject = scanStream;
+        await video.play();
+        status.textContent = '행사장의 출석 QR을 네모 안에 맞춰 주세요.';
+        startScanLoop();
+      } catch (err) {
+        console.warn('카메라 열기 실패:', err);
+        status.textContent = '카메라를 열 수 없습니다. 휴대폰 기본 카메라로 현장 QR을 찍으셔도 바로 출석됩니다.';
+        manualBtn.classList.remove('hidden');
+      }
+    }
+
+    function closeQrScanner() {
+      stopScanLoop();
+      if (scanStream) {
+        try { scanStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        scanStream = null;
+      }
+      const v = document.getElementById('scan-video');
+      if (v) { try { v.srcObject = null; } catch (e) {} }
+      document.getElementById('scan-modal').classList.add('hidden');
+    }
+
+    function startScanLoop() {
+      stopScanLoop();
+      scanTimer = setInterval(async () => {
+        try {
+          const text = await detectQrOnce();
+          if (text) handleScannedText(text);
+        } catch (e) { /* 한 프레임 실패는 무시하고 계속 본다 */ }
+      }, 400);
+    }
+
+    function stopScanLoop() {
+      if (scanTimer) clearInterval(scanTimer);
+      scanTimer = null;
+    }
+
+    async function detectQrOnce() {
+      const video = document.getElementById('scan-video');
+      if (!video || !video.videoWidth) return null;
+      if ('BarcodeDetector' in window) {
+        try {
+          if (!scanDetector) scanDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+          const codes = await scanDetector.detect(video);
+          if (codes && codes.length) return codes[0].rawValue || '';
+          return null;
+        } catch (e) { /* BarcodeDetector 실패 → jsQR로 넘어간다 */ }
+      }
+      await ensureJsQrLib();
+      if (typeof window.jsQR !== 'function') return null;
+      if (!scanCanvas) scanCanvas = document.createElement('canvas');
+      const w = Math.min(video.videoWidth, 640);
+      const h = Math.round(video.videoHeight * (w / video.videoWidth));
+      scanCanvas.width = w;
+      scanCanvas.height = h;
+      const ctx = scanCanvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
+      const img = ctx.getImageData(0, 0, w, h);
+      const res = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+      return res && res.data ? res.data : null;
+    }
+
+    function ensureJsQrLib() {
+      if (typeof window.jsQR === 'function') return Promise.resolve();
+      if (scanLibPromise) return scanLibPromise;
+      scanLibPromise = new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+        s.onload = () => resolve();
+        s.onerror = () => resolve();
+        document.head.appendChild(s);
+      });
+      return scanLibPromise;
+    }
+
+    function handleScannedText(text) {
+      const id = parseCheckinId(text);
+      if (!id) {
+        // 출석 QR이 아닌 코드 → 계속 비추게 하고 잠시만 안내
+        if (Date.now() - scanBadAt > 2500) {
+          scanBadAt = Date.now();
+          document.getElementById('scan-status').textContent = '동광양JC 출석 QR이 아닙니다. 행사장 QR을 다시 맞춰 주세요.';
+        }
+        return;
+      }
+      stopScanLoop();
+      const ev = (appState.events || []).find(e => String(e.id) === String(id));
+      closeQrScanner();
+      if (!ev) {
+        showToast('QR에 담긴 행사를 찾을 수 없습니다. 행사 목록에서 직접 선택해 주세요.');
+        openManualEventPicker();
+        return;
+      }
+      openCheckinModal(ev.id);
+    }
+
+    // QR 주소로 앱이 열렸을 때 (?checkin=행사id) → 최신 자료를 받은 뒤 바로 출석 확인 모달
+    async function initCheckinFromUrl(initialPull) {
+      const raw = new URLSearchParams(window.location.search).get('checkin');
+      if (raw == null) return;
+      const id = parseCheckinId('?checkin=' + raw);
+      showToast('QR 출석 확인 화면을 준비하고 있습니다…');
+      try { if (initialPull && typeof initialPull.then === 'function') await initialPull; } catch (e) {}
+      const ev = id ? (appState.events || []).find(e => String(e.id) === String(id)) : null;
+      cleanCheckinParam();
+      if (!ev) {
+        showToast('QR에 담긴 행사를 찾을 수 없습니다. 행사 목록에서 직접 선택해 주세요.');
+        openManualEventPicker();
+        return;
+      }
+      switchTab('events');
+      openCheckinModal(ev.id);
     }
 
     // ==========================================
@@ -2897,6 +3676,8 @@
           activeGoing: 0,
           alumniGoing: 0,
           attendeeNames: [],
+          checkedInIds: [],
+          checkedInList: [],
           myRsvp: 'pending'
         });
       }
@@ -3315,6 +4096,7 @@
               settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
             };
             normalizePastPresidents(appState);
+            normalizeAllEventCheckins(appState);
             saveState();
             renderBrandLogos();
             renderCurrentTab();
@@ -3332,6 +4114,7 @@
     function resetAllData() {
       localStorage.removeItem(STORAGE_KEY);
       appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      normalizeAllEventCheckins(appState);
       saveState();
       renderBrandLogos();
       renderCurrentTab();
@@ -3415,11 +4198,13 @@
     }
 
     // 초기 실행
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       renderBrandLogos();
       switchTab('home');
-      pullFromFirebaseIfConfigured(true);
+      const firstPull = pullFromFirebaseIfConfigured(true);
       startCloudPolling();
+      // 행사장 QR로 앱이 열렸으면(?checkin=행사id) 최신 자료를 받은 뒤 바로 출석 확인을 띄운다
+      await initCheckinFromUrl(firstPull);
     });
   </script>
 </body>
