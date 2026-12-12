@@ -4352,108 +4352,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // ==========================================
     const JC_SONG_VIDEO_ID = '_wGr8QW4Hl4';
     const JC_SONG_WATCH_URL = 'https://www.youtube.com/watch?v=_wGr8QW4Hl4';
-    const JC_SONG_AUDIO_SRC = 'audio/korea-jc-song.mp3';
-    const JC_SONG_DURATION_LABEL = '2분 07초';
 
     function renderJcSongPlayer(prefix, dark) {
-      const shell = dark
-        ? 'border-white/15 bg-white/[0.06]'
-        : 'border-slate-200 bg-gradient-to-br from-slate-50 to-white';
-      const sub = dark ? 'text-white/55' : 'text-slate-400';
-      const title = dark ? 'text-white' : 'text-jci-navy';
+      // 앱 안 재생 대신 유튜브(금영 노래방 공식 영상 KY.4571)로 바로 넘긴다 — 누르면 유튜브 앱/페이지에서 끝까지 재생된다.
       return `
-        <div id="${prefix}-player" class="rounded-2xl border ${shell} p-3 shadow-xs">
-          <div class="flex items-center gap-3">
-            <button id="${prefix}-btn" onclick="jcSongToggle('${prefix}')" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition" style="background:linear-gradient(150deg,#F7E7B4,#D4B063 55%,#B08A3A)">
-              <i id="${prefix}-icon" data-lucide="play" class="w-5 h-5 ml-0.5 text-[#08243f]"></i>
-            </button>
-            <div class="min-w-0 flex-1">
-              <div class="text-[12px] font-extrabold ${title} truncate">한국JC의 노래</div>
-              <div class="text-[10px] ${sub} truncate">금영 노래방 KY.4571 · ${JC_SONG_DURATION_LABEL}</div>
-              <div class="flex items-center gap-2 mt-1.5">
-                <span id="${prefix}-cur" class="text-[9.5px] font-bold ${sub} tabular-nums w-[30px] shrink-0">0:00</span>
-                <input id="${prefix}-seek" type="range" min="0" max="1000" value="0" step="1" oninput="jcSongSeek('${prefix}', this.value)" class="flex-1 h-1 rounded-full appearance-none bg-slate-300/60 accent-[#B08A3A]" style="accent-color:#B08A3A" />
-                <span id="${prefix}-dur" class="text-[9.5px] font-bold ${sub} tabular-nums w-[30px] shrink-0 text-right">--:--</span>
-              </div>
-            </div>
-          </div>
-          <div id="${prefix}-fallback" class="hidden mt-2.5 rounded-xl px-2.5 py-2 text-[10.5px] leading-relaxed break-keep ${dark ? 'bg-white/[0.07] text-white/70' : 'bg-amber-50 border border-amber-200/70 text-amber-900'}">
-            앱에 담긴 음원 파일이 아직 없습니다. 아래 <strong>유튜브에서 열기</strong>로 노래를 끝까지 들으실 수 있고, 음원 파일(mp3)을 앱에 넣으면 이 자리에서 바로 재생됩니다.
-          </div>
-          <div class="flex items-center justify-between gap-2 mt-2">
-            <span class="text-[9.5px] ${sub} leading-snug break-keep">화면을 닫아도 노래는 계속 재생됩니다.</span>
-            <a href="${JC_SONG_WATCH_URL}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg ${dark ? 'bg-white/12 text-white' : 'bg-rose-50 text-rose-600 border border-rose-200'} text-[10px] font-extrabold flex items-center gap-1">
-              <i data-lucide="youtube" class="w-3.5 h-3.5"></i> 유튜브에서 열기
-            </a>
-          </div>
-          <audio id="${prefix}-audio" src="${JC_SONG_AUDIO_SRC}" preload="metadata"
-                 onloadedmetadata="jcSongMeta('${prefix}')"
-                 ontimeupdate="jcSongSync('${prefix}')"
-                 onplay="jcSongIcon('${prefix}', 'pause')"
-                 onpause="jcSongIcon('${prefix}', 'play')"
-                 onended="jcSongIcon('${prefix}', 'play')"
-                 onerror="jcSongMissing('${prefix}')"></audio>
-        </div>
+        <a href="${JC_SONG_WATCH_URL}" target="_blank" rel="noopener noreferrer"
+           class="w-full flex items-center gap-3 rounded-2xl px-3.5 py-3 shadow-sm active:scale-[0.99] transition"
+           style="background:linear-gradient(135deg,#B3261E 0%,#D93B30 55%,#F0564A 100%)">
+          <span class="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow">
+            <i data-lucide="play" class="w-5 h-5 ml-0.5 text-[#B3261E]"></i>
+          </span>
+          <span class="min-w-0 flex-1 text-left">
+            <span class="block text-[13px] font-extrabold text-white leading-tight">유튜브에서 한국JC의 노래 듣기</span>
+            <span class="block text-[10.5px] font-semibold text-white/80 mt-0.5">금영 노래방 공식 영상 (KY.4571) · 끝까지 재생</span>
+          </span>
+          <i data-lucide="external-link" class="w-4 h-4 text-white/80 shrink-0"></i>
+        </a>
       `;
-    }
-
-    function jcSongAudio(prefix) { return document.getElementById(prefix + '-audio'); }
-
-    function jcSongToggle(prefix) {
-      const a = jcSongAudio(prefix);
-      if (!a) return;
-      if (a.paused) {
-        const p = a.play();
-        if (p && typeof p.catch === 'function') p.catch(() => jcSongMissing(prefix));
-      } else {
-        a.pause();
-      }
-    }
-
-    function jcSongIcon(prefix, name) {
-      const el = document.getElementById(prefix + '-icon');
-      if (!el) return;
-      el.setAttribute('data-lucide', name);
-      try { lucide.createIcons(); } catch (e) { /* ignore */ }
-    }
-
-    function jcSongTimeText(sec) {
-      if (!isFinite(sec) || sec < 0) return '--:--';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return m + ':' + String(s).padStart(2, '0');
-    }
-
-    function jcSongMeta(prefix) {
-      const a = jcSongAudio(prefix);
-      if (!a) return;
-      const d = document.getElementById(prefix + '-dur');
-      if (d) d.textContent = jcSongTimeText(a.duration);
-      const fb = document.getElementById(prefix + '-fallback');
-      if (fb) fb.classList.add('hidden');
-    }
-
-    function jcSongSync(prefix) {
-      const a = jcSongAudio(prefix);
-      if (!a) return;
-      const c = document.getElementById(prefix + '-cur');
-      if (c) c.textContent = jcSongTimeText(a.currentTime);
-      const seek = document.getElementById(prefix + '-seek');
-      if (seek && a.duration) seek.value = String(Math.round((a.currentTime / a.duration) * 1000));
-    }
-
-    function jcSongSeek(prefix, value) {
-      const a = jcSongAudio(prefix);
-      if (!a || !a.duration) return;
-      a.currentTime = (Number(value) / 1000) * a.duration;
-    }
-
-    function jcSongMissing(prefix) {
-      const fb = document.getElementById(prefix + '-fallback');
-      if (fb) fb.classList.remove('hidden');
-      const d = document.getElementById(prefix + '-dur');
-      if (d) d.textContent = '--:--';
-      jcSongIcon(prefix, 'play');
     }
 
     // 관리자 로그인 화면 — 로그인 전에는 이 화면만 보인다 (다른 관리 기능·회원 명단 숨김)
@@ -6366,6 +6281,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
         `;
       }
+      try { lucide.createIcons(); } catch (e) { /* ignore */ }
     }
 
     // 초기 실행
