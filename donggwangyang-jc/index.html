@@ -3213,24 +3213,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <!-- 🏆 역대회장 사진 갤러리 (현역 · 특우회 · 관리자 등록) -->
           <div id="home-past-panel">${renderPastPresidentsGallery()}</div>
 
-          <!-- 이력 · 연도별 기록 / 골프동호회 바로가기 -->
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="openYearlyArchive()" class="bg-white rounded-2xl border border-slate-200 shadow-xs px-3 py-3 text-left active:scale-[0.99] transition flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-jci-light text-jci-navy flex items-center justify-center shrink-0"><i data-lucide="archive" class="w-4 h-4"></i></span>
-              <span class="min-w-0">
-                <span class="block text-[11.5px] font-extrabold text-jci-navy">이력 · 연도별 기록</span>
-                <span class="block text-[9.5px] text-slate-500 whitespace-nowrap">회장단·행사·출석·골프 보관</span>
-              </span>
-            </button>
-            <button onclick="switchTab('golf')" class="bg-white rounded-2xl border border-slate-200 shadow-xs px-3 py-3 text-left active:scale-[0.99] transition flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="flag" class="w-4 h-4"></i></span>
-              <span class="min-w-0">
-                <span class="block text-[11.5px] font-extrabold text-emerald-900">골프동호회</span>
-                <span class="block text-[9.5px] text-slate-500 whitespace-nowrap">라운딩·조편성·회비</span>
-              </span>
-            </button>
-          </div>
-
         </div>
       `;
     }
