@@ -515,7 +515,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     let appState = loadState();
     let currentTab = 'home';
-    let memberFilter = '전체';
+    let memberFilter = '현역';
     let pastPresidentFilter = '전체';
     let eventAudienceFilter = '전체';
     let industryFilter = '전체';
@@ -927,7 +927,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // 회원 소속(현역/특우회)과 별도로 휴회 상태를 따로 관리한다 (제명은 즉시 자동 삭제)
     const MEMBER_STATUSES = ['현역', '특우회'];
     const MEMBER_STATUS_FILTERS = [
-      { key: '전체', label: '전체' },
       { key: '현역', label: '현역회원' },
       { key: '특우회', label: '특우회원' },
       { key: '휴회', label: '휴회' },
@@ -1824,7 +1823,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
           <!-- 회원 현황 요약 바 -->
           <div class="grid grid-cols-3 gap-2.5">
-            <div onclick="memberFilter='전체'; switchTab('members')" class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs text-center cursor-pointer active:scale-95 transition">
+            <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs text-center">
               <div class="text-[11px] text-slate-500 font-medium">전체 회원</div>
               <div class="text-lg font-extrabold text-jci-navy mt-0.5">${totalMembers}<span class="text-xs font-normal text-slate-400 ml-0.5">명</span></div>
             </div>
@@ -2040,8 +2039,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             ` : ''}
           </div>
 
-          <!-- 구분 필터 탭 (휴회 회원 따로 보기) -->
-          <div class="grid grid-cols-5 gap-0.5 bg-slate-200/70 p-1 rounded-xl">
+          <!-- 구분 필터 탭 (현역회원이 기본 · 휴회 회원 따로 보기) -->
+          <div class="grid grid-cols-4 gap-0.5 bg-slate-200/70 p-1 rounded-xl">
             ${MEMBER_STATUS_FILTERS.map(tab => `
               <button onclick="memberFilter='${tab.key}'; renderCurrentTab();" class="py-2 rounded-lg text-[10.5px] font-bold transition whitespace-nowrap ${memberFilter === tab.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
                 ${tab.label}
@@ -4373,14 +4372,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       };
 
       // 제명: 확인 후 회원수첩에서 자동 삭제
+      let saved = null;
       if (id) {
         const m = appState.members.find(x => x.id === id);
         if (!m) return;
         Object.assign(m, payload);
+        saved = m;
       } else {
         const newId = Date.now();
-        appState.members.unshift({ id: newId, ...payload });
+        saved = { id: newId, ...payload };
+        appState.members.unshift(saved);
         if (formMemberAsMe) appState.settings.currentUserId = newId;
+      }
+      // 저장한 회원이 회원수첩에 바로 보이도록 소속 탭·업종 필터를 맞춰 준다
+      if (saved) {
+        memberFilter = isOnLeave(saved) ? '휴회' : saved.status;
+        industryFilter = '전체';
       }
       saveState();
       closeDetailModal();
