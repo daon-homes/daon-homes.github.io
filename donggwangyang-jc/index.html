@@ -2802,21 +2802,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       if (!m) {
         return `
-          <button onclick="openExecutivesEditor('${slot.group}')" class="flex flex-col items-center justify-center gap-0.5 px-0.5 py-1 rounded-xl border border-dashed ${tone} min-h-[92px] text-center active:scale-[0.99] transition">
-            <span class="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0">
-              <i data-lucide="user-plus" class="w-5 h-5"></i>
+          <button onclick="openExecutivesEditor('${slot.group}')" class="flex flex-col items-center justify-center gap-0 px-0.5 py-1 rounded-xl border border-dashed ${tone} min-h-[74px] text-center active:scale-[0.99] transition">
+            <span class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
             </span>
-            <span class="block w-full text-[12.5px] font-extrabold ${labelCls} leading-tight truncate">${label}</span>
-            <span class="block text-[12px] font-semibold text-slate-400 leading-tight">미지정</span>
+            <span class="block w-full text-[11.5px] font-extrabold ${labelCls} leading-none truncate">${label}</span>
+            <span class="block text-[11px] font-semibold text-slate-400 leading-none mt-0.5">미지정</span>
           </button>
         `;
       }
       return `
-        <button onclick="openMemberDetail(${m.id})" class="flex flex-col items-center justify-center gap-0.5 px-0.5 py-1 rounded-xl border ${tone} min-h-[100px] text-center active:scale-[0.99] transition">
-          ${renderMemberAvatar(m, 'w-11 h-11', 'text-[14px]', false)}
-          <span class="block w-full text-[12.5px] font-extrabold ${labelCls} leading-tight truncate">${label}</span>
-          <span class="block w-full text-[18px] font-extrabold text-slate-900 leading-tight tracking-[-0.02em] truncate">${esc(dispName(m.name))}</span>
-          ${(m.company || m.industry) ? `<span class="block w-full text-[10.5px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry)}</span>` : ''}
+        <button onclick="openMemberDetail(${m.id})" class="flex flex-col items-center justify-center gap-0 px-0.5 py-1 rounded-xl border ${tone} min-h-[80px] text-center active:scale-[0.99] transition">
+          ${renderMemberAvatar(m, 'w-8 h-8', 'text-[11.5px]', false)}
+          <span class="block w-full text-[11.5px] font-extrabold ${labelCls} leading-none truncate mt-0.5">${label}</span>
+          <span class="block w-full text-[18px] font-extrabold text-slate-900 leading-none tracking-[-0.02em] truncate mt-0.5">${esc(dispName(m.name))}</span>
+          ${(m.company || m.industry) ? `<span class="block w-full text-[9px] font-semibold text-slate-400 leading-none truncate mt-0.5">${esc(m.company || m.industry)}</span>` : ''}
         </button>
       `;
     }
@@ -2839,22 +2839,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       if (!m) {
         return `
-          <button onclick="openExecutivesEditor('${slot.group}')" class="w-full flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-xl border border-dashed border-jci-gold/70 bg-gradient-to-b from-amber-50 to-white min-h-[124px] text-center active:scale-[0.99] transition">
-            <span class="w-[52px] h-[52px] rounded-full bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0">
-              <i data-lucide="user-plus" class="w-6 h-6"></i>
+          <button onclick="openExecutivesEditor('${slot.group}')" class="w-full flex items-center justify-center gap-2.5 px-2 py-1.5 rounded-xl border border-dashed border-jci-gold/70 bg-gradient-to-b from-amber-50 to-white min-h-[64px] text-center active:scale-[0.99] transition">
+            <span class="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0">
+              <i data-lucide="user-plus" class="w-5 h-5"></i>
             </span>
-            <span class="block text-[13px] font-extrabold text-amber-700 leading-tight">${label}</span>
-            <span class="block text-[14px] font-semibold text-slate-400 leading-tight">미지정</span>
+            <span class="min-w-0 flex flex-col items-center">
+              <span class="block text-[12.5px] font-extrabold text-amber-700 leading-none">${label}</span>
+              <span class="block text-[13px] font-semibold text-slate-400 leading-tight mt-0.5">미지정</span>
+            </span>
           </button>
         `;
       }
       return `
-        <button onclick="openMemberDetail(${m.id})" class="relative w-full flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-xl border border-jci-gold/70 bg-gradient-to-b from-amber-50 to-white min-h-[132px] text-center active:scale-[0.99] transition">
-          <i data-lucide="crown" class="absolute top-1 right-1.5 w-4 h-4 text-jci-gold"></i>
-          ${renderMemberAvatar(m, 'w-[52px] h-[52px]', 'text-[18px]', false)}
-          <span class="block text-[13px] font-extrabold text-amber-700 leading-tight">${label}</span>
-          <span class="block w-full text-[22px] font-extrabold text-slate-900 leading-tight tracking-[-0.02em] truncate">${esc(dispName(m.name))}</span>
-          ${(m.company || m.industry) ? `<span class="block w-full text-[11px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry)}</span>` : ''}
+        <button onclick="openMemberDetail(${m.id})" class="relative w-full flex items-center justify-center gap-2.5 px-2 py-1.5 rounded-xl border border-jci-gold/70 bg-gradient-to-b from-amber-50 to-white min-h-[70px] text-center active:scale-[0.99] transition">
+          <i data-lucide="crown" class="absolute top-1 right-1.5 w-3.5 h-3.5 text-jci-gold"></i>
+          ${renderMemberAvatar(m, 'w-11 h-11', 'text-[15px]', false)}
+          <span class="min-w-0 flex flex-col items-center">
+            <span class="block text-[12.5px] font-extrabold text-amber-700 leading-none">${label}</span>
+            <span class="block text-[22px] font-extrabold text-slate-900 leading-none tracking-[-0.02em] truncate mt-0.5">${esc(dispName(m.name))}</span>
+            ${(m.company || m.industry) ? `<span class="block text-[9.5px] font-semibold text-slate-400 leading-none truncate mt-0.5">${esc(m.company || m.industry)}</span>` : ''}
+          </span>
         </button>
       `;
     }
@@ -2921,9 +2925,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <button onclick="setHomeExecGroup('특우회')" aria-pressed="${alumni ? 'true' : 'false'}" class="py-1.5 rounded-lg text-[11px] font-extrabold transition ${alumni ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500'}">특우회</button>
           </div>
 
-          <div class="space-y-1">
+          <div class="space-y-0.5">
             ${presidentSlot ? renderPresidentTile(presidentSlot) : ''}
-            <div class="grid grid-cols-2 gap-1">
+            <div class="grid grid-cols-2 gap-0.5">
               ${restSlots.map(s => renderExecutiveTile(s)).join('')}
             </div>
           </div>
