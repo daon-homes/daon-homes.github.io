@@ -2138,6 +2138,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let checkinDoneState = null;
     let checkinShowPicker = false;
     let eventCheckinOpen = {};
+    const IDENTITY_KEY = 'jci_identity_chosen_v1';
+
+    // 이 폰에서 이미 본인 이름을 한 번이라도 직접 골랐는지 (처음 QR을 찍는 회원 폰은 반드시 이름을 고르게 한다)
+    function hasChosenIdentity() {
+      try { return localStorage.getItem(IDENTITY_KEY) === '1'; } catch (e) { return false; }
+    }
+    function markIdentityChosen() {
+      try { localStorage.setItem(IDENTITY_KEY, '1'); } catch (e) {}
+    }
     let qrModalEventId = null;
     let qrModalUrl = '';
     let qrModalDataUrl = '';
@@ -2473,7 +2482,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       checkinSearch = '';
       checkinShowPicker = false;
       const me = currentMember();
-      checkinSelectedMemberId = me ? me.id : null;
+      const knownMe = !!(me && hasChosenIdentity());
+      checkinSelectedMemberId = knownMe ? me.id : null;
+      checkinShowPicker = !knownMe;
       renderCheckinModal();
       document.getElementById('checkin-modal').classList.remove('hidden');
       lucide.createIcons();
@@ -2508,6 +2519,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const hit = !q || name.indexOf(q) >= 0 || chosung.indexOf(q) >= 0 || extra.indexOf(q) >= 0;
         el.classList.toggle('hidden', !hit);
       });
+      const countEl = document.getElementById('checkin-count');
+      if (countEl) countEl.textContent = document.querySelectorAll('[data-checkin-member]:not(.hidden)').length;
     }
 
     function renderCheckinModal() {
@@ -2598,7 +2611,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ${showPicker ? `
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <div class="text-[11px] font-extrabold text-slate-700 break-keep">회원 이름 선택 <span class="text-slate-400 font-bold">(${members.length}명)</span></div>
+              <div class="text-[11px] font-extrabold text-slate-700 break-keep">회원 이름 선택 <span class="text-slate-400 font-bold">(<span id="checkin-count">${members.length}</span>명)</span></div>
               ${me ? `<button onclick="checkinShowPicker=false; checkinSelectedMemberId=${me.id}; checkinSearch=''; renderCheckinModal();" class="text-[10.5px] font-bold text-jci-blue underline shrink-0">내 이름으로</button>` : ''}
             </div>
             <input type="search" value="${esc(checkinSearch)}" oninput="filterCheckinMemberList(this.value)" placeholder="이름 또는 초성 검색 (예: 김동, ㄱㄷㄱ)" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs" />
@@ -2652,6 +2665,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!ev || !m) return showToast('출석하실 회원 이름을 먼저 선택해 주세요.');
       const res = checkInMember(ev.id, m.id);
       appState.settings.currentUserId = m.id;
+      markIdentityChosen();
       saveState();
       checkinDoneState = { name: m.name, already: !!res.already };
       renderCheckinModal();
@@ -2944,7 +2958,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <div class="text-xs">
               <label class="text-slate-500 font-bold block mb-1">본인 성함 선택 (또는 신규 등록)</label>
               <div class="flex gap-2">
-                <select onchange="appState.settings.currentUserId = Number(this.value); saveState(); renderCurrentTab();" class="flex-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800">
+                <select onchange="appState.settings.currentUserId = Number(this.value); markIdentityChosen(); saveState(); renderCurrentTab();" class="flex-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800">
                   ${appState.members.map(m => `<option value="${m.id}" ${m.id === me.id ? 'selected' : ''}>${m.name} (${m.status} · ${m.role})</option>`).join('')}
                 </select>
                 <button onclick="openAddMemberModal()" class="px-3 py-2 rounded-xl bg-jci-light text-jci-navy font-bold whitespace-nowrap border border-jci-blue/20">
