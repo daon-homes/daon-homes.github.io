@@ -425,6 +425,7 @@
     let cloudUpdatedAt = '';      // 서버에 저장된 최신 시각
     let cloudAppliedAt = '';      // 이 폰 화면에 반영한 서버 시각
     let pendingPush = false;      // 내 폰에서 저장했는데 아직 서버에 못 올린 상태
+    let localChangeSeq = 0;       // 내 폰에서 저장한 횟수 (동기화 중 덮어쓰기 방지)
     let pushTimer = null;
     let pollTimer = null;
     let isApplyingRemote = false;
@@ -447,6 +448,7 @@
     }
 
     function saveState() {
+      localChangeSeq++;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
@@ -574,6 +576,7 @@
         if (!force && stamp && stamp === cloudAppliedAt) return true;
         if (!force && pendingPush) return true; // 아직 안 올린 내 변경이 먼저
         cloudUpdatedAt = stamp;
+        const seqAtStart = localChangeSeq;
         const res2 = await fetch(cloudRowUrl(cfg, 'code,data,updated_at'), {
           headers: cloudHeaders(cfg),
           cache: 'no-store'
@@ -581,6 +584,8 @@
         if (!res2.ok) throw new Error('pull data failed ' + res2.status);
         const rows2 = await res2.json();
         if (!Array.isArray(rows2) || rows2.length === 0) return true;
+        // 받아오는 사이에 내 폰에서 저장한 내용이 있으면 서버 내용으로 덮어쓰지 않는다
+        if (!force && (pendingPush || localChangeSeq !== seqAtStart)) return true;
         const changed = applyRemoteState(rows2[0].data, rows2[0].updated_at || stamp);
         if (changed && !silent) showToast('회원 정보가 실시간으로 동기화되었습니다.');
         return true;
