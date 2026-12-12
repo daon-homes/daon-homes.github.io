@@ -589,7 +589,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       eventForm: a => openEventForm(a),
       memberForm: a => openMemberForm(a && a.id, a && a.asMe),
       verifyMember: () => openMemberVerifyModal(),
-      protocol: a => openProtocolModal(a || 'creed')
+      protocol: a => openProtocolModal(a || 'creed'),
+      lomInfo: a => openLomSheet(a)
     };
 
     // 모달 열기/닫기 — 화면이 바뀔 때마다 뒤로가기 기록도 함께 맞춘다
@@ -1450,6 +1451,117 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       loms: ['목포', '순천', '여수', '벌교', '광양', '고흥', '보성', '나주', '진도', '장흥', '강진', '녹동', '해남', '신안', '영광', '구례', '함평', '화순', '장성', '곡성', '무안', '완도', '동목포', '남악', '서여수', '순천승주', '동광양']
     };
 
+    // ==========================================
+    // 3-3. 전남지구 27개 지방JC 사무국 연락처
+    //   번호는 2026-12-12 공개 자료로 수집·대조한 값만 넣는다. 확인되지 않은 곳은 비워 둔다(지어내지 않음).
+    //   status: '확인' = 관공서·공식 문서 또는 서로 다른 자료 2곳 이상 일치
+    //           '참고' = 공개 자료 1곳 (실제 통화 확인 전)
+    //           '미확인' = 사무국 번호를 확인하지 못함
+    // ==========================================
+    const JC_LOMS = [
+      { name: '목포', no: '08-017', tel: '061-278-6608', status: '확인', addr: '목포시 양을로 204, 3층 (용당동)', fax: '061-278-6609', src: '목포시 홈페이지 기관·단체 연락처 · JCI 지방JC 자료' },
+      { name: '순천', no: '08-025', tel: '061-753-9323', status: '참고', addr: '순천시 시민로 7 (장천동 60-2)', src: '디지털순천문화대전' },
+      { name: '여수', no: '08-029', tel: '061-654-3773', status: '참고', addr: '여수시 미평11길 6 (미평동 673-1)', fax: '061-654-3775', src: '디지털여수문화대전' },
+      { name: '벌교', no: '08-065', tel: '061-857-1096', status: '참고', addr: '보성군 벌교읍 벌교리 880', src: '전화번호 공개자료' },
+      { name: '광양', no: '08-070', tel: '061-761-6000', status: '참고', addr: '광양시 광양읍 756-3', src: '전화번호 공개자료' },
+      { name: '고흥', no: '08-082', tel: '061-835-4668', status: '확인', addr: '고흥군 고흥읍 남계리 229', src: '전화번호 공개자료 2곳 일치' },
+      { name: '보성', no: '08-102', tel: '061-852-3197', status: '확인', addr: '보성군 보성읍 송재로 157 (보성리 830-3)', src: '전화번호 공개자료 2곳 일치' },
+      { name: '나주', no: '08-103', tel: '061-334-5485', status: '확인', addr: '나주시 시청길 21-7 (송월동 1099-7)', src: '전화번호 공개자료 2곳 일치' },
+      { name: '진도', no: '08-122', tel: '061-544-1494', status: '확인', addr: '진도군 진도읍 서문길 8-21 (성내리 46)', fax: '061-544-2494', src: '디지털진도문화대전 · 공개자료' },
+      { name: '장흥', no: '08-138', tel: '061-863-0569', status: '확인', addr: '장흥군 장흥읍 장흥대로 3437 (예양리 121-35)', src: '전화번호 공개자료 2곳 일치' },
+      { name: '강진', no: '08-139', tel: '061-433-0139', status: '참고', addr: '강진군 강진읍 평동리 169-5', src: '전화번호 공개자료' },
+      { name: '녹동', no: '08-142', tel: '', status: '미확인', addr: '고흥군 도양읍 녹동신항2길 9', src: '한국JC 지방JC 현황에 인준만 확인 · 사무국 번호 미등록' },
+      { name: '해남', no: '08-150', tel: '061-536-2916', status: '확인', addr: '해남군 해남읍 남부순환로 2 (해리 407-4)', src: '디지털해남문화대전 · 공개자료' },
+      { name: '신안', no: '08-156', tel: '', status: '미확인', addr: '목포시 백년대로 167 (용해동)', src: '한국JC 지방JC 현황에 인준만 확인 · 사무국 번호 미등록' },
+      { name: '영광', no: '08-184', tel: '061-353-9070', status: '참고', addr: '영광군 영광읍 신남로 256 (남천리 176)', src: '전화번호 공개자료' },
+      { name: '구례', no: '08-194', tel: '061-782-2391', status: '확인', addr: '구례군 구례읍 5일시장작은길 24 (봉동리 186-3)', src: '전화번호 공개자료 2곳 일치' },
+      { name: '함평', no: '08-198', tel: '061-322-2923', status: '참고', addr: '함평군 학교면 월산리 1230-1', src: '전화번호 공개자료' },
+      { name: '화순', no: '08-223', tel: '', status: '미확인', addr: '화순군 화순읍 교리 95-10', src: '한국JC 지방JC 현황에 인준만 확인 · 사무국 번호 미등록' },
+      { name: '장성', no: '08-225', tel: '061-392-4542', status: '확인', addr: '장성군 장성읍 영천로 166 (영천리 1022-5)', src: '전화번호 공개자료 2곳 일치' },
+      { name: '곡성', no: '08-240', tel: '', status: '미확인', addr: '', src: '한국JC 지방JC 현황에 인준만 확인 · 사무국 번호 미등록' },
+      { name: '무안', no: '08-252', tel: '061-453-3773', status: '확인', addr: '무안군 무안읍 공항로 7 (성동리 617)', src: '전화번호 공개자료 2곳 일치' },
+      { name: '완도', no: '08-268', tel: '061-554-3126', status: '참고', addr: '완도군 완도읍 해변공원로 130 (가용리 1014-1)', src: '전화번호 공개자료' },
+      { name: '동목포', no: '08-285', tel: '', status: '미확인', addr: '', src: '한국JC 지방JC 현황에 인준만 확인 · 사무국 번호 미등록' },
+      { name: '남악', no: '08-317', tel: '', status: '미확인', addr: '무안군 삼향읍 남악', src: '한국JC 지방JC 현황에 인준만 확인 · 사무국 번호 미등록' },
+      { name: '서여수', no: '08-348', tel: '', status: '미확인', addr: '여수시 선소로 92-1', src: '한국JC 지방JC 현황에 인준만 확인 · 사무국 번호 미등록' },
+      { name: '순천승주', no: '08-353', tel: '061-722-5724', status: '확인', addr: '순천시 연향동 1401-3', src: '전화번호 공개자료 2곳 일치' },
+      { name: '동광양', no: '08-354', tel: '061-791-7110', status: '확인', addr: '광양시 사동로 245 (중동)', src: '광양시 홈페이지 공지(2024) · 공개자료' }
+    ];
+
+    function lomByName(name) {
+      return JC_LOMS.find(l => l.name === name) || null;
+    }
+
+    function lomTelHref(tel) {
+      return 'tel:' + String(tel || '').replace(/[^0-9+]/g, '');
+    }
+
+    function lomStatusBadge(l) {
+      if (l.status === '확인') return '<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-400/25 text-emerald-100 border border-emerald-300/40 shrink-0 whitespace-nowrap">번호 확인</span>';
+      if (l.status === '참고') return '<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-amber-300/25 text-amber-100 border border-amber-200/40 shrink-0 whitespace-nowrap">공개자료</span>';
+      return '<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-white/15 text-slate-200 border border-white/25 shrink-0 whitespace-nowrap">확인 필요</span>';
+    }
+
+    function lomCounts() {
+      const ok = JC_LOMS.filter(l => l.status === '확인').length;
+      const some = JC_LOMS.filter(l => l.status === '참고').length;
+      const none = JC_LOMS.filter(l => l.status === '미확인').length;
+      return { ok, some, none, withTel: ok + some };
+    }
+
+    // 지역 칩을 누르면 열리는 사무국 정보 시트
+    function openLomSheet(name) {
+      const l = lomByName(name);
+      if (!l) return;
+      navSetView('lomInfo', name);
+      const has = !!l.tel;
+      const idx = JC_LOMS.findIndex(x => x.name === name);
+      const prev = JC_LOMS[(idx - 1 + JC_LOMS.length) % JC_LOMS.length];
+      const next = JC_LOMS[(idx + 1) % JC_LOMS.length];
+      openFormModal(`${l.name}청년회의소 사무국`, `
+        <div class="space-y-2.5">
+          <div class="rounded-2xl bg-gradient-to-br from-jci-navy to-[#004c99] text-white p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[13.5px] font-black break-keep">${l.name}청년회의소${l.name === '동광양' ? ' (우리 JC)' : ''}</div>
+                <div class="text-[10px] text-sky-200 font-semibold mt-0.5">전남지구 · 인준번호 ${l.no}</div>
+              </div>
+              ${lomStatusBadge(l)}
+            </div>
+            <div class="pt-2 border-t border-white/20">
+              <div class="text-[10px] text-sky-200 font-bold">사무국 전화</div>
+              <div class="text-[19px] font-black tracking-tight break-keep leading-tight mt-0.5">${has ? l.tel : '미등록(확인 필요)'}</div>
+              ${has ? '' : '<div class="text-[10px] text-sky-200 font-semibold mt-1 break-keep">공개 자료에서 확인되지 않아 번호를 넣지 않았습니다.</div>'}
+            </div>
+          </div>
+
+          ${has ? `
+          <a href="${lomTelHref(l.tel)}" class="w-full py-3 rounded-xl bg-jci-gold text-jci-navy text-[13px] font-black flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition">
+            <i data-lucide="phone-call" class="w-4 h-4"></i> 📞 ${l.name}JC 사무국 전화 걸기
+          </a>` : `
+          <a href="tel:0612857197" class="w-full py-3 rounded-xl bg-jci-gold text-jci-navy text-[13px] font-black flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition">
+            <i data-lucide="phone-call" class="w-4 h-4"></i> 📞 전남지구 사무국 전화 걸기
+          </a>
+          <p class="text-[10.5px] text-slate-500 leading-relaxed break-keep bg-slate-50 border border-slate-200 rounded-xl p-2.5">${l.name}JC 사무국 번호는 공개 자료에서 확인되지 않았습니다. 전남지구 사무국(061-285-7197)에 물어보시면 해당 지역 사무국 번호를 안내받을 수 있습니다.</p>
+          <a href="https://www.jcikorea.org/k_jc_j_hy.php" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-extrabold text-jci-navy flex items-center justify-center gap-1 active:scale-95 transition">한국JC 지방JC 현황에서 직접 확인 ↗</a>`}
+
+          <div class="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
+            ${l.addr ? `<div class="px-3 py-2 flex items-start gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-jci-blue shrink-0 mt-0.5"></i><div class="min-w-0"><div class="text-[10px] text-slate-400 font-bold">사무국 주소</div><div class="text-[11.5px] font-extrabold text-slate-700 break-keep">${l.addr}</div></div></div>` : ''}
+            ${l.fax ? `<div class="px-3 py-2 flex items-center justify-between gap-2"><span class="text-[10px] text-slate-400 font-bold">팩스</span><span class="text-[11.5px] font-extrabold text-slate-700">${l.fax}</span></div>` : ''}
+            <div class="px-3 py-2 flex items-center justify-between gap-2"><span class="text-[10px] text-slate-400 font-bold">지구 사무국</span><a href="tel:0612857197" class="text-[11.5px] font-extrabold text-jci-navy underline decoration-jci-blue/40 underline-offset-2">061-285-7197</a></div>
+          </div>
+
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">출처: ${l.src}<br/>2026-12-12 공개 자료 기준 · 실제 통화로 확인된 번호가 아닐 수 있습니다.</p>
+          <p class="text-[10px] text-jci-navy font-bold leading-relaxed break-keep bg-jci-light border border-jci-blue/20 rounded-xl p-2.5">번호가 다르거나 바뀌었으면 알려 주세요. 이 앱에서 바로 고쳐 두겠습니다.</p>
+
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button onclick="openLomSheet('${prev.name}')" class="py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-extrabold text-slate-600 flex items-center justify-center gap-1 active:scale-95 transition">← ${prev.name}</button>
+            <button onclick="openLomSheet('${next.name}')" class="py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-extrabold text-slate-600 flex items-center justify-center gap-1 active:scale-95 transition">${next.name} →</button>
+          </div>
+        </div>
+      `);
+    }
+
     function renderJcHub() {
       return `
           <!-- 한국JC · 전남지구JC 연동 허브 -->
@@ -1528,11 +1640,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             </a>
 
             <div>
-              <div class="text-[11px] font-extrabold text-slate-600 mb-1">전남지구 소속 지방JC ${JC_HUB.loms.length}곳 (동광양JC 포함)</div>
-              <div class="flex flex-wrap gap-1">
-                ${JC_HUB.loms.map(n => `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${n === '동광양' ? 'bg-jci-navy text-white' : 'bg-slate-100 text-slate-600'}">${n}</span>`).join('')}
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="text-[11px] font-extrabold text-slate-600 min-w-0 break-keep">전남지구 소속 지방JC ${JC_LOMS.length}곳 (동광양JC 포함)</div>
+                <span class="text-[9.5px] font-bold text-jci-blue bg-jci-light px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap">번호 ${lomCounts().withTel}/${JC_LOMS.length}</span>
               </div>
-              <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">동광양JC 인준번호 08-354 · 한국JC 공식 ‘지방JC 현황’ 기준</p>
+              <div class="grid grid-cols-3 gap-1">
+                ${JC_LOMS.map(l => `
+                  <button onclick="openLomSheet('${l.name}')" class="min-w-0 px-1 py-1.5 rounded-lg border flex items-center justify-center gap-1 active:scale-95 transition ${l.name === '동광양' ? 'bg-jci-navy border-jci-navy text-white' : l.tel ? 'bg-white border-slate-200 text-jci-navy' : 'bg-slate-50 border-dashed border-slate-300 text-slate-400'}">
+                    <i data-lucide="${l.tel ? 'phone' : 'search'}" class="w-3 h-3 shrink-0"></i>
+                    <span class="text-[10.5px] font-extrabold truncate">${l.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <p class="text-[10px] text-jci-blue font-bold mt-2 leading-relaxed break-keep flex items-start gap-1">
+                <i data-lucide="phone-call" class="w-3 h-3 shrink-0 mt-0.5"></i>
+                <span>지역을 누르면 사무국 전화번호가 뜨고, 그 자리에서 바로 전화 연결됩니다.</span>
+              </p>
+              <p class="text-[10px] text-slate-400 mt-1 leading-relaxed break-keep">동광양JC 인준번호 08-354 · 번호는 공개 자료 기준(2026.12.12 확인)이라 실제와 다를 수 있습니다. ‘확인 필요’ 지역은 지구 사무국(061-285-7197)에 물어보세요.</p>
             </div>
 
             <p class="text-[10.5px] text-slate-400 leading-relaxed border-t border-slate-100 pt-2">전남지구 전용 홈페이지는 현재 운영이 확인되지 않아, 한국JC 공식 지방JC 현황·행사일정과 지구 사무국 연락처로 연결해 두었습니다.</p>
