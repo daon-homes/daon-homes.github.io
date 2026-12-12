@@ -2728,25 +2728,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       if (!m) {
         return `
-          <button onclick="openExecutivesEditor('${slot.group}')" class="flex items-center gap-1.5 px-1.5 py-1 rounded-xl border border-dashed ${tone} min-h-[42px] text-left active:scale-[0.99] transition">
-            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+          <button onclick="openExecutivesEditor('${slot.group}')" class="flex flex-col items-center justify-center gap-0.5 px-1 py-2 rounded-xl border border-dashed ${tone} min-h-[78px] text-center active:scale-[0.99] transition">
+            <span class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
             </span>
-            <span class="min-w-0 flex-1">
-              <span class="block text-[9px] font-extrabold ${labelCls} leading-tight truncate">${label}</span>
-              <span class="block text-[10px] font-semibold text-slate-400 leading-tight">미지정</span>
-            </span>
+            <span class="block w-full text-[10px] font-extrabold ${labelCls} leading-tight truncate">${label}</span>
+            <span class="block text-[10.5px] font-semibold text-slate-400 leading-tight">미지정</span>
           </button>
         `;
       }
       return `
-        <button onclick="openMemberDetail(${m.id})" class="flex items-center gap-1.5 px-1.5 py-1 rounded-xl border ${tone} min-h-[42px] text-left active:scale-[0.99] transition">
-          ${renderMemberAvatar(m, 'w-7 h-7', 'text-[10px]', false)}
-          <span class="min-w-0 flex-1">
-            <span class="block text-[9px] font-extrabold ${labelCls} leading-tight truncate">${label}</span>
-            <span class="block text-[11.5px] font-extrabold text-slate-900 leading-tight truncate">${esc(dispName(m.name))}</span>
-            <span class="block text-[8.5px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry || '')}</span>
-          </span>
+        <button onclick="openMemberDetail(${m.id})" class="flex flex-col items-center justify-center gap-0.5 px-1 py-2 rounded-xl border ${tone} min-h-[86px] text-center active:scale-[0.99] transition">
+          ${renderMemberAvatar(m, 'w-9 h-9', 'text-[12px]', false)}
+          <span class="block w-full text-[10px] font-extrabold ${labelCls} leading-tight truncate">${label}</span>
+          <span class="block w-full text-[14px] font-extrabold text-slate-900 leading-tight truncate">${esc(dispName(m.name))}</span>
+          <span class="block w-full text-[9.5px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry || '')}</span>
         </button>
       `;
     }
@@ -2769,26 +2765,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       if (!m) {
         return `
-          <button onclick="openExecutivesEditor('${slot.group}')" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl border border-dashed border-jci-gold/70 bg-gradient-to-r from-amber-50 to-white min-h-[52px] text-left active:scale-[0.99] transition">
-            <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0">
-              <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <button onclick="openExecutivesEditor('${slot.group}')" class="w-full flex flex-col items-center justify-center gap-1 px-2 py-2.5 rounded-xl border border-dashed border-jci-gold/70 bg-gradient-to-b from-amber-50 to-white min-h-[92px] text-center active:scale-[0.99] transition">
+            <span class="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-300 flex items-center justify-center shrink-0">
+              <i data-lucide="user-plus" class="w-5 h-5"></i>
             </span>
-            <span class="min-w-0 flex-1">
-              <span class="block text-[9.5px] font-extrabold text-amber-700 leading-tight truncate">${label}</span>
-              <span class="block text-[11px] font-semibold text-slate-400 leading-tight">미지정</span>
-            </span>
+            <span class="block text-[10.5px] font-extrabold text-amber-700 leading-tight">${label}</span>
+            <span class="block text-[12px] font-semibold text-slate-400 leading-tight">미지정</span>
           </button>
         `;
       }
       return `
-        <button onclick="openMemberDetail(${m.id})" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border border-jci-gold/70 bg-gradient-to-r from-amber-50 to-white min-h-[52px] text-left active:scale-[0.99] transition">
-          ${renderMemberAvatar(m, 'w-9 h-9', 'text-[12px]', false)}
-          <span class="min-w-0 flex-1">
-            <span class="block text-[9.5px] font-extrabold text-amber-700 leading-tight truncate">${label}</span>
-            <span class="block text-[14px] font-extrabold text-slate-900 leading-tight truncate">${esc(dispName(m.name))}</span>
-            <span class="block text-[9px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry || '')}</span>
-          </span>
-          <i data-lucide="crown" class="w-4 h-4 text-jci-gold shrink-0"></i>
+        <button onclick="openMemberDetail(${m.id})" class="relative w-full flex flex-col items-center justify-center gap-1 px-2 py-2.5 rounded-xl border border-jci-gold/70 bg-gradient-to-b from-amber-50 to-white min-h-[104px] text-center active:scale-[0.99] transition">
+          <i data-lucide="crown" class="absolute top-1.5 right-2 w-4 h-4 text-jci-gold"></i>
+          ${renderMemberAvatar(m, 'w-12 h-12', 'text-[15px]', false)}
+          <span class="block text-[10.5px] font-extrabold text-amber-700 leading-tight">${label}</span>
+          <span class="block w-full text-[17px] font-extrabold text-slate-900 leading-tight truncate">${esc(dispName(m.name))}</span>
+          <span class="block w-full text-[10px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry || '')}</span>
         </button>
       `;
     }
