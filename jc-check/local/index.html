@@ -447,7 +447,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let appState = loadState();
     let currentTab = 'home';
     let memberFilter = '현역';
-    let eventAudienceFilter = '전체';
+    let eventAudienceFilter = '현역';
     let industryFilter = '전체';
     let memberSearch = '';
     let isLargeFont = false;
@@ -562,7 +562,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // 3) 탭 · 회원수첩 단계 복원
       if (s.tab) currentTab = s.tab;
       if (s.mf && MEMBER_STATUS_FILTERS.some(x => x.key === s.mf)) memberFilter = s.mf;
-      if (s.eaf) eventAudienceFilter = s.eaf;
+      if (s.eaf) eventAudienceFilter = EVENT_AUDIENCE_FILTERS.some(f => f.key === s.eaf) ? s.eaf : '현역';
       if (s.ind) industryFilter = s.ind;
       if (s.he) homeExecGroup = s.he;
       if (s.hpg) homePastGroup = s.hpg;
@@ -720,6 +720,130 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return state;
     }
 
+    // ==========================================
+    // 2-2. 마지막 수정본 즉시 저장 · 안전 병합 · 스냅샷 백업
+    //   · 저장은 지연 없이 바로 서버로 올린다.
+    //   · 올리기 직전에 서버 최신본을 읽어, 오래된 폰이 다른 폰의 최신 수정본을 덮어쓰지 않게 합친다.
+    //   · 저장할 때마다 최근 수정본을 이 폰에 스냅샷으로 남기고(최근 10개), 관리자 탭에서 골라 되산린다.
+    // ==========================================
+    const SNAPSHOT_KEY = 'jci_donggwangyang_snapshots_v1';
+    const SNAPSHOT_MAX = 10;
+    let syncBase = null;          // 서버와 마지막으로 맞춘 상태 (병합 기준)
+    let pushInFlight = false;
+    let pushAgain = false;
+
+    function cloneState(s) {
+      try { return JSON.parse(JSON.stringify(s)); } catch (e) { return null; }
+    }
+    function stateSameJson(a, b) {
+      return JSON.stringify(a) === JSON.stringify(b);
+    }
+
+    // id가 있는 목록(회원·공지·행사·역대회장)을 기준본(base)과 비교해 합친다
+    //   · 이 폰에서 바꿈(local ≠ base) → 이 폰 것을 쓴다
+    //   · 이 폰에서 그대로(local = base) → 서버 것을 쓴다
+    //   · 이 폰에서 지움(base에만 있음) → 지운 채로 둔다
+    //   · 다른 폰이 새로 넣은 것 → 살린다
+    function mergeIdLists(baseArr, localArr, remoteArr) {
+      const B = Array.isArray(baseArr) ? baseArr : [];
+      const L = Array.isArray(localArr) ? localArr : [];
+      const R = Array.isArray(remoteArr) ? remoteArr : [];
+      const mapId = arr => { const m = new Map(); arr.forEach(x => { if (x && x.id != null) m.set(String(x.id), x); }); return m; };
+      const bm = mapId(B), lm = mapId(L), rm = mapId(R);
+      const order = [];
+      const seen = new Set();
+      [...L, ...R].forEach(x => {
+        const id = x && x.id != null ? String(x.id) : null;
+        if (id && !seen.has(id)) { seen.add(id); order.push(id); }
+      });
+      const out = [];
+      order.forEach(id => {
+        const b = bm.get(id), l = lm.get(id), r = rm.get(id);
+        if (l && !r) {
+          if (!b) out.push(l);                 // 이 폰에서 새로 넣음
+          else if (!stateSameJson(l, b)) out.push(l); // 이 폰에서 고침
+          return;                              // 기준본과 같으면 서버에서 지운 것 → 빼는다
+        }
+        if (!l && r) {
+          if (b) return;                       // 이 폰에서 지움
+          out.push(r);                         // 다른 폰이 새로 넣음
+          return;
+        }
+        if (l && r) out.push(stateSameJson(l, b) ? r : l);
+      });
+      return out;
+    }
+
+    // 키가 있는 객체(settings·연도별 이력·임원진)를 같은 규칙으로 합친다
+    function mergeKeyedObjects(baseObj, localObj, remoteObj) {
+      const out = {};
+      const keys = new Set([
+        ...Object.keys(baseObj || {}),
+        ...Object.keys(localObj || {}),
+        ...Object.keys(remoteObj || {})
+      ]);
+      keys.forEach(k => {
+        const b = baseObj ? baseObj[k] : undefined;
+        const l = localObj ? localObj[k] : undefined;
+        const r = remoteObj ? remoteObj[k] : undefined;
+        out[k] = stateSameJson(l, b) ? (r === undefined ? l : r) : l;
+      });
+      return out;
+    }
+
+    // 이 폰 상태(local) + 서버 최신(remote) + 마지막 기준(base) → 합친 상태
+    function mergeAppStates(base, local, remote) {
+      if (!base || !local || !remote) return local;
+      const merged = {
+        ...DEFAULT_STATE,
+        ...mergeKeyedObjects(base, local, remote)
+      };
+      ['members', 'notices', 'events', 'pastPresidents'].forEach(k => {
+        merged[k] = mergeIdLists(base[k], local[k], remote[k]);
+      });
+      merged.settings = {
+        ...DEFAULT_STATE.settings,
+        ...mergeKeyedObjects(base.settings || {}, local.settings || {}, remote.settings || {}),
+        currentUserId: (local.settings || {}).currentUserId
+      };
+      merged.executiveHistory = mergeKeyedObjects(base.executiveHistory || {}, local.executiveHistory || {}, remote.executiveHistory || {});
+      merged.executives = mergeKeyedObjects(base.executives || {}, local.executives || {}, remote.executives || {});
+      merged.alumniExecutives = mergeKeyedObjects(base.alumniExecutives || {}, local.alumniExecutives || {}, remote.alumniExecutives || {});
+      return merged;
+    }
+
+    // ---- 최근 수정본 스냅샷 (이 폰에 최대 10개) ----
+    function readSnapshots() {
+      try {
+        const raw = localStorage.getItem(SNAPSHOT_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function writeSnapshots(arr) {
+      const tries = [arr, arr.slice(0, 5), arr.slice(0, 2), arr.slice(0, 1)];
+      for (const t of tries) {
+        try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(t)); return true; }
+        catch (e) { /* 공간이 부족하면 오래된 것부터 버리고 다시 */ }
+      }
+      console.warn('snapshot save failed: 저장 공간 부족');
+      return false;
+    }
+
+    function takeStateSnapshot() {
+      try {
+        const snap = cloneState(appState);
+        if (!snap) return;
+        const list = readSnapshots();
+        const at = new Date().toISOString();
+        // 몇 초 안에 연달아 저장되면 하나로 묶는다
+        if (list.length && list[0].at && Math.abs(new Date(list[0].at).getTime() - new Date(at).getTime()) < 1500) list.shift();
+        list.unshift({ at, data: snap });
+        writeSnapshots(list.slice(0, SNAPSHOT_MAX));
+      } catch (e) { console.warn('snapshot error', e); }
+    }
+
     function saveState() {
       localChangeSeq++;
       try {
@@ -728,7 +852,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         console.error('State save error:', e);
         showToast('저장 공간이 부족합니다. 사진 용량을 줄여주세요.');
       }
-      queueCloudPush();
+      takeStateSnapshot();
+      queueCloudPush();   // 지연 없이 바로 올린다 (올리기 직전 최신본과 합침)
     }
 
     // 로컬에만 저장 (서버에서 받아온 내용을 화면에 반영할 때 사용)
@@ -771,16 +896,57 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return `${cfg.url}/rest/v1/${cfg.table}?select=${select}&code=eq.${encodeURIComponent(cfg.rowId)}`;
     }
 
-    // 내 폰에서 바뀐 내용을 서버에 올린다 (0.7초 모아서 한 번)
+    // 내 폰에서 바뀐 내용을 지연 없이 바로 서버에 올린다
     function queueCloudPush() {
       pendingPush = true;
-      if (pushTimer) clearTimeout(pushTimer);
-      pushTimer = setTimeout(() => { pushTimer = null; cloudPush(true); }, 700);
+      cloudPush(true);
     }
 
     async function cloudPush(silent = true) {
+      // 이미 올리는 중이면 끝난 뒤 한 번 더 (마지막 수정본이 빠지지 않게)
+      if (pushInFlight) { pushAgain = true; return false; }
+      pushInFlight = true;
       const cfg = cloudCfg();
       try {
+        // 1) 올리기 직전에 서버 최신본을 읽어온다 — 다른 폰의 최신 수정본을 덮어쓰지 않기 위해
+        let remote = null;
+        let remoteStamp = '';
+        try {
+          const res0 = await fetch(cloudRowUrl(cfg, 'code,data,updated_at'), {
+            headers: cloudHeaders(cfg),
+            cache: 'no-store'
+          });
+          noteServerTime(res0);
+          if (res0.ok) {
+            const rows0 = await res0.json();
+            if (Array.isArray(rows0) && rows0.length && rows0[0].data) {
+              remote = rows0[0].data;
+              remoteStamp = rows0[0].updated_at || '';
+            }
+          }
+        } catch (e) { /* 못 읽으면 이 폰 자료를 그대로 올린다 */ }
+
+        // 서버가 이 폰이 마지막으로 맞춘 때보다 새로우면 → 합쳐서 올린다
+        if (remote && remote.members && remoteStamp && remoteStamp !== cloudAppliedAt) {
+          try {
+            const merged = mergeAppStates(syncBase, appState, remote);
+            if (merged && merged.members) {
+              const localUserId = appState.settings ? appState.settings.currentUserId : 1;
+              appState = { ...merged, settings: { ...(merged.settings || {}), currentUserId: localUserId } };
+              normalizeAdminSecurity(appState, (merged.settings || {}).adminPinVersion);
+              normalizePastPresidents(appState);
+              normalizeExecutiveHistory(appState);
+              normalizeAllEventCheckins(appState);
+              saveLocalOnly();
+              cloudUpdatedAt = remoteStamp;
+              try { renderCurrentTab(); } catch (e) { /* 화면을 못 그려도 저장은 이어간다 */ }
+            }
+          } catch (e) {
+            console.warn('merge before push failed — 이 폰 자료를 그대로 올립니다:', e);
+          }
+        }
+
+        // 2) 올린다
         const stamp = new Date().toISOString();
         const res = await fetch(`${cfg.url}/rest/v1/${cfg.table}?on_conflict=code`, {
           method: 'POST',
@@ -795,14 +961,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         pendingPush = false;
         cloudUpdatedAt = stamp;
         cloudAppliedAt = stamp;
+        syncBase = cloneState(appState);
         updateSyncStatusBadge(true);
-        if (!silent) showToast('실시간 공용 DB에 저장되었습니다.');
+        if (!silent) showToast('마지막 수정본이 바로 저장되었습니다.');
         return true;
       } catch (err) {
         console.warn('Supabase save error:', err);
         updateSyncStatusBadge(false);
         if (!silent) showToast('실시간 저장에 실패했습니다. 인터넷 연결을 확인해 주세요.');
         return false;
+      } finally {
+        pushInFlight = false;
+        if (pushAgain) { pushAgain = false; setTimeout(() => { cloudPush(true); }, 60); }
       }
     }
 
@@ -822,6 +992,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       normalizeAllEventCheckins(appState);
       cloudAppliedAt = remoteStamp || '';
       saveLocalOnly();
+      syncBase = cloneState(appState);
       try {
         renderBrandLogos();
         renderCurrentTab();
@@ -883,7 +1054,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(() => {
         if (document.hidden) return;
-        if (pendingPush || isApplyingRemote) return;
+        if (isApplyingRemote) return;
+        if (pendingPush) { cloudPush(true); return; }   // 아직 못 올린 내 변경은 다시 올린다
         cloudPull(true, false);
       }, CLOUD_POLL_MS);
     }
@@ -1209,12 +1381,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // 행사 유형 및 대상(현역 / 특우회 / 전체)
     const EVENT_CATEGORIES = ['이사회', '월례회', '임시총회', '정기총회', '주요행사', '지구행사', '기타'];
     const EVENT_AUDIENCES = [
-      { key: '전체', label: '전체(합동)', badge: '현역·특우회 합동', cls: 'bg-jci-navy text-white border-jci-navy' },
+      { key: '전체', label: '현역·특우회 합동', badge: '현역·특우회 합동', cls: 'bg-jci-navy text-white border-jci-navy' },
       { key: '현역', label: '현역', badge: '현역', cls: 'bg-jci-blue text-white border-jci-blue' },
       { key: '특우회', label: '특우회', badge: '특우회', cls: 'bg-amber-500 text-white border-amber-500' }
     ];
+    // 일정은 현역 / 특우회 둘로 나눠 본다. (합동 일정은 양쪽 탭에 모두 보인다)
     const EVENT_AUDIENCE_FILTERS = [
-      { key: '전체', label: '전체' },
       { key: '현역', label: '현역' },
       { key: '특우회', label: '특우회' }
     ];
@@ -1367,7 +1539,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
 
           <!-- 행사·월례회 탭과 연결 -->
-          <button onclick="eventAudienceFilter='전체'; switchTab('events');" class="w-full bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2 active:scale-[0.99] transition text-left">
+          <button onclick="eventAudienceFilter='현역'; switchTab('events');" class="w-full bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2 active:scale-[0.99] transition text-left">
             <span class="min-w-0">
               <span class="block text-xs font-extrabold text-jci-navy break-keep">지구행사 · 합동 월례회 일정 보기</span>
               <span class="block text-[11px] text-slate-500 break-keep">행사·월례회 탭에서 ‘지구행사’ 일정을 한 번에 확인</span>
@@ -3148,8 +3320,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <p class="text-[11px] text-slate-500 leading-relaxed break-keep">행사장 QR을 찍으면 바로 현장 출석으로 기록됩니다. 이사회·월례회·임시총회·정기총회를 포함해 등록된 모든 회의·행사에 <strong class="text-jci-navy">📲 출석 QR</strong>이 있습니다.</p>
           </div>
 
-          <!-- 대상 필터: 전체 / 현역 / 특우회 -->
-          <div class="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-xl">
+          <!-- 대상 필터: 현역 / 특우회 (합동 일정은 양쪽에 모두 보임) -->
+          <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-xl">
             ${EVENT_AUDIENCE_FILTERS.map(f => {
               const cnt = allEvents.filter(ev => eventMatchesAudience(ev, f.key)).length;
               return `
@@ -3176,7 +3348,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <div class="w-11 h-11 mx-auto rounded-2xl bg-slate-50 border border-slate-100 text-slate-300 flex items-center justify-center mb-3">
                   <i data-lucide="calendar-plus" class="w-5 h-5"></i>
                 </div>
-                <p class="text-[12.5px] font-extrabold text-slate-600">${eventAudienceFilter === '전체' ? '등록된 행사가 없습니다.' : eventAudienceFilter + ' 대상으로 등록된 일정이 없습니다.'}</p>
+                <p class="text-[12.5px] font-extrabold text-slate-600">${eventAudienceFilter} 대상으로 등록된 일정이 없습니다.</p>
                 <p class="text-[11px] text-slate-400 mt-1 leading-relaxed break-keep">
                   ${manageEvents ? '위의 <strong class="text-jci-navy">행사·월례회·이사회 등록</strong>을 눌러 일정을 등록해 주세요.' : '회장단·감사·사무국장으로 인증하면 등록할 수 있습니다.'}
                 </p>
@@ -4071,6 +4243,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <!-- 1-2. 공지 · 행사 · 회원 바로 관리 (관리자 전용) -->
           ${renderAdminManageLists()}
 
+          <!-- 1-3. 💾 최근 수정본 불러오기(복원) · 백업 파일 저장 -->
+          ${renderBackupSection()}
+
           <!-- 2. 앱 유포(배포) & 다른 AI 공유 센터 -->
           <div class="bg-gradient-to-br from-jci-navy to-[#004c99] text-white rounded-2xl p-4 shadow-md space-y-3">
             <div class="flex items-center justify-between">
@@ -4473,6 +4648,85 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
       } else {
         copyInviteMessage();
+      }
+    }
+
+    // ==========================================
+    // 11-3. 최근 수정본 불러오기(복원) · 백업 파일 저장 — 관리자 전용
+    // ==========================================
+    function snapshotSummary(s) {
+      const d = (s && s.data) || {};
+      const n = k => Array.isArray(d[k]) ? d[k].length : 0;
+      return `회원 ${n('members')} · 공지 ${n('notices')} · 행사 ${n('events')} · 역대회장 ${n('pastPresidents')}`;
+    }
+
+    function renderBackupSection() {
+      const list = readSnapshots();
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-jci-navy flex items-center gap-1.5 min-w-0">
+              <i data-lucide="history" class="w-4 h-4 text-jci-blue shrink-0"></i>
+              <span class="truncate">💾 최근 수정본 불러오기(복원) · 백업 파일 저장</span>
+            </h3>
+            <span class="shrink-0 text-[10px] font-bold text-slate-400">최근 ${list.length}개</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed break-keep">저장할 때마다 최근 수정본이 이 폰에 보관됩니다. 직전 시점을 골라 바로 되돌릴 수 있고, 서버 최신본도 언제든 다시 불러올 수 있습니다.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadStateBackup()" class="py-2.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> 백업 파일 저장
+            </button>
+            <button onclick="cloudPull(true, true)" class="py-2.5 rounded-xl bg-jci-light border border-jci-blue/25 text-jci-navy text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> 서버 최신본 불러오기
+            </button>
+          </div>
+          <div class="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">
+            ${list.length === 0 ? '<div class="text-center py-4 text-[11px] text-slate-400">아직 보관된 수정본이 없습니다. 저장하면 여기에 쌓입니다.</div>' : list.map((s, i) => `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-extrabold text-jci-navy truncate">${new Date(s.at).toLocaleString('ko-KR')}${i === 0 ? ' · 지금' : ''}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${snapshotSummary(s)}</div>
+                </div>
+                <button onclick="restoreSnapshot('${s.at}')" class="shrink-0 px-2 py-1.5 rounded-lg bg-jci-navy text-white text-[10px] font-extrabold active:scale-95 transition">복원</button>
+              </div>`).join('')}
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">복원하면 지금 화면은 새 수정본으로 한 번 더 보관되고, 되돌린 내용은 모든 회원 폰에 바로 반영됩니다.</p>
+        </div>
+      `;
+    }
+
+    function restoreSnapshot(at) {
+      if (!adminUnlocked()) return showToast('최근 수정본 복원은 관리자만 할 수 있습니다.');
+      const snap = readSnapshots().find(s => s && s.at === at);
+      if (!snap || !snap.data || !Array.isArray(snap.data.members)) return showToast('이 수정본을 찾을 수 없습니다.');
+      const when = new Date(at).toLocaleString('ko-KR');
+      if (!confirm(`${when} 수정본으로 되돌릴까요?\n\n지금 화면의 내용도 새 수정본으로 한 번 더 보관합니다.`)) return;
+      takeStateSnapshot();   // 되돌리기 전 상태도 보관
+      const localUserId = appState.settings ? appState.settings.currentUserId : 1;
+      appState = { ...DEFAULT_STATE, ...cloneState(snap.data) };
+      appState.settings = { ...DEFAULT_STATE.settings, ...(snap.data.settings || {}), currentUserId: localUserId };
+      normalizeAdminSecurity(appState, (snap.data.settings || {}).adminPinVersion);
+      normalizePastPresidents(appState);
+      normalizeExecutiveHistory(appState);
+      normalizeAllEventCheckins(appState);
+      saveState();   // 되돌린 내용을 바로 저장·서버 반영
+      renderBrandLogos();
+      renderCurrentTab();
+      showToast(`${when} 수정본을 불러왔습니다.`);
+    }
+
+    function downloadStateBackup() {
+      try {
+        const payload = { savedAt: new Date().toISOString(), app: 'donggwangyang-jc', state: appState };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `donggwangyang-jc-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        showToast('백업 파일(JSON)을 저장했습니다.');
+      } catch (e) {
+        console.error('backup download error', e);
+        showToast('백업 파일을 만들지 못했습니다.');
       }
     }
 
@@ -5860,6 +6114,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       navInitial = navSnap();
       try { history.replaceState({ jcNav: navInitial }, '', location.href); } catch (e) {}
       navReady = true;
+      syncBase = cloneState(appState);   // 병합 기준 — 지금 저장된 상태
       renderBrandLogos();
       switchTab('home');
       const firstPull = pullFromFirebaseIfConfigured(true);
