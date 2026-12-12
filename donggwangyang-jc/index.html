@@ -438,6 +438,9 @@
     const APP_SHARE_FALLBACK = 'https://daon-homes.github.io/donggwangyang-jc/';
     const CLOUD_POLL_MS = 5000;
 
+    // 역대회장단 소속 구분 (loadState 초기화 시점에 이미 필요하므로 여기서 먼저 선언)
+    const PAST_PRESIDENT_GROUPS = ['현역', '특우회'];
+
     let appState = loadState();
     let currentTab = 'home';
     let memberFilter = '전체';
@@ -480,8 +483,6 @@
 
     // 역대회장단 — 소속 구분(현역 / 특우회) 보정
     // 예전에 저장된 자료(구분 없음)도 이름·소속 회원 상태를 보고 자동으로 분류한다.
-    const PAST_PRESIDENT_GROUPS = ['현역', '특우회'];
-
     function pastPresidentGroupOf(p, members) {
       if (p && PAST_PRESIDENT_GROUPS.includes(p.group)) return p.group;
       const names = String((p && p.names) || '');
@@ -1119,6 +1120,166 @@
     }
 
     // ==========================================
+    // 4-2. 당해년도 임원진 대시보드 (회장·직전회장·부회장·감사)
+    // ==========================================
+    function normRole(v) {
+      return String(v || '').replace(/\s+/g, '');
+    }
+
+    const EXECUTIVE_SLOTS = [
+      { key: 'president', label: '회장', role: '회장', sub: '' },
+      { key: 'past', label: '직전회장', role: '직전회장', sub: '' },
+      { key: 'srVice', label: '상임부회장', role: '상임부회장', sub: '' },
+      { key: 'inVice', label: '내무부회장', role: '내무부회장', sub: '' },
+      { key: 'outVice', label: '외무부회장', role: '외무부회장', sub: '' },
+      { key: 'audit1', label: '감사', role: '감사', sub: '1' },
+      { key: 'audit2', label: '감사', role: '감사', sub: '2' }
+    ];
+
+    // 회원수첩의 직책으로 임원진 자리를 자동 매칭한다.
+    function getExecutiveAssignments() {
+      const list = (appState.members || []).filter(m => m && m.name);
+      const byRole = role => list.filter(m => normRole(m.role) === role);
+      const auditors = byRole('감사');
+      const picks = {
+        president: byRole('회장')[0] || null,
+        past: byRole('직전회장')[0] || null,
+        srVice: byRole('상임부회장')[0] || null,
+        inVice: byRole('내무부회장')[0] || null,
+        outVice: byRole('외무부회장')[0] || null,
+        audit1: auditors[0] || null,
+        audit2: auditors[1] || null
+      };
+      return EXECUTIVE_SLOTS.map(s => ({ ...s, member: picks[s.key] || null }));
+    }
+
+    function renderExecutiveTile(slot) {
+      const m = slot.member;
+      const label = slot.sub ? `${slot.label} ${slot.sub}` : slot.label;
+      const isPresident = slot.key === 'president';
+      const shell = `w-full p-2 rounded-xl border flex flex-col items-center gap-1 active:scale-[0.98] transition ${isPresident ? 'border-jci-gold/70 bg-gradient-to-b from-amber-50 to-white' : 'border-slate-200 bg-white'}`;
+
+      if (!m) {
+        return `
+          <button onclick="openExecutivesEditor()" class="${shell} border-dashed bg-slate-50 min-h-[112px] justify-center">
+            <div class="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-300 shrink-0">
+              <i data-lucide="user-plus" class="w-5 h-5"></i>
+            </div>
+            <div class="text-[10px] font-extrabold text-jci-blue leading-tight">${label}</div>
+            <div class="text-[10.5px] font-semibold text-slate-400">미지정</div>
+          </button>
+        `;
+      }
+      return `
+        <button onclick="openMemberDetail(${m.id})" class="${shell} min-h-[112px] justify-start">
+          ${isOnLeave(m) ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-500 text-white">휴회</span>' : ''}
+          <div class="${isOnLeave(m) ? 'grayscale opacity-80' : ''}">${renderMemberAvatar(m, 'w-11 h-11', 'text-base')}</div>
+          <div class="text-[10px] font-extrabold ${isPresident ? 'text-amber-700' : 'text-jci-blue'} leading-tight text-center w-full truncate">${label}</div>
+          <div class="text-[12.5px] font-extrabold text-slate-900 leading-tight w-full truncate">${esc(m.name)}</div>
+          <div class="text-[9.5px] font-semibold text-slate-400 leading-tight w-full truncate">${esc(m.company || m.industry || '')}</div>
+        </button>
+      `;
+    }
+
+    function renderExecutivesCard() {
+      const year = String(appState.settings.year || '').trim() || '2026';
+      const slots = getExecutiveAssignments();
+      const filled = slots.filter(s => s.member).length;
+      const pick = key => slots.find(s => s.key === key);
+
+      return `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-jci-navy flex items-center gap-1.5">
+                <i data-lucide="users-round" class="w-3.5 h-3.5 text-jci-gold shrink-0"></i> ${esc(year)} 당해년도 임원진
+              </div>
+              <div class="text-[10.5px] text-slate-400 mt-0.5">회장단·감사 ${filled}/7 자리 · 타일을 누르면 회원 정보</div>
+            </div>
+            <button onclick="openExecutivesEditor()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-jci-light border border-jci-blue/25 text-jci-navy text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition">
+              <i data-lucide="pencil" class="w-3 h-3"></i> 임원 편집
+            </button>
+          </div>
+
+          <!-- 회장 · 직전회장 -->
+          <div class="grid grid-cols-2 gap-1.5">
+            ${renderExecutiveTile(pick('president'))}
+            ${renderExecutiveTile(pick('past'))}
+          </div>
+
+          <!-- 부회장 3자리 -->
+          <div class="grid grid-cols-3 gap-1.5">
+            ${renderExecutiveTile(pick('srVice'))}
+            ${renderExecutiveTile(pick('inVice'))}
+            ${renderExecutiveTile(pick('outVice'))}
+          </div>
+
+          <!-- 감사 2자리 -->
+          <div class="grid grid-cols-2 gap-1.5">
+            ${renderExecutiveTile(pick('audit1'))}
+            ${renderExecutiveTile(pick('audit2'))}
+          </div>
+        </div>
+      `;
+    }
+
+    // 임원진 편집 — 직책별 담당 회원 선택 (회원수첩 직책도 함께 변경)
+    function openExecutivesEditor() {
+      const year = String(appState.settings.year || '').trim() || '2026';
+      const slots = getExecutiveAssignments();
+      openFormModal(`${year} 임원진 편집`, `
+        <div class="space-y-2.5 text-xs">
+          <p class="text-[11px] text-slate-500 leading-relaxed break-keep">직책별 담당 회원을 고르면 회원수첩의 직책도 함께 바뀝니다. 빈 자리는 두고 나중에 지정할 수 있습니다.</p>
+          ${slots.map(s => `
+            <div class="flex items-center gap-2">
+              <span class="w-[68px] shrink-0 text-[11px] font-extrabold text-jci-navy">${s.sub ? s.label + ' ' + s.sub : s.label}</span>
+              <select id="exec-sel-${s.key}" class="flex-1 min-w-0 p-2 rounded-xl border border-slate-200 bg-white text-xs">
+                <option value="">미지정</option>
+                ${(appState.members || []).map(m => `<option value="${m.id}" ${s.member && s.member.id === m.id ? 'selected' : ''}>${esc(m.name)}${m.role ? ' · ' + esc(m.role) : ''} (${esc(m.status)})</option>`).join('')}
+              </select>
+            </div>
+          `).join('')}
+          <button onclick="saveExecutives()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold active:scale-[0.99] transition">임원진 저장</button>
+          <p class="text-[10.5px] text-slate-400 text-center leading-relaxed">저장하면 모든 회원 폰의 홈 화면에 약 5초 안에 함께 반영됩니다.</p>
+        </div>
+      `);
+    }
+
+    function saveExecutives() {
+      const slots = getExecutiveAssignments();
+      const picks = slots.map(s => ({ slot: s, id: document.getElementById('exec-sel-' + s.key).value }));
+
+      const chosenIds = picks.filter(p => p.id).map(p => String(p.id));
+      const dup = chosenIds.find((v, i) => chosenIds.indexOf(v) !== i);
+      if (dup) return showToast('한 회원을 두 자리에 동시에 지정할 수 없습니다.');
+
+      // 1) 비운 자리의 기존 담당은 직책을 '회원'으로 돌린다
+      picks.forEach(p => {
+        if (p.id || !p.slot.member) return;
+        const old = appState.members.find(x => x.id === p.slot.member.id);
+        if (old && normRole(old.role) === p.slot.role) old.role = '회원';
+      });
+
+      // 2) 새로 지정한 회원의 직책을 바꾸고, 같은 직책의 기존 담당은 정리 (감사는 2명까지)
+      picks.forEach(p => {
+        if (!p.id) return;
+        const m = appState.members.find(x => String(x.id) === String(p.id));
+        if (!m) return;
+        m.role = p.slot.role;
+        if (p.slot.role === '감사') return;
+        appState.members.forEach(o => {
+          if (o.id === m.id) return;
+          if (normRole(o.role) === p.slot.role) o.role = '회원';
+        });
+      });
+
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast('임원진이 저장되었습니다. 모든 회원 폰의 홈 화면에 곧 반영됩니다.');
+    }
+
+    // ==========================================
     // 5. 탭 1: 홈 (대시보드)
     // ==========================================
     function renderHomeTab() {
@@ -1153,6 +1314,9 @@
               </div>
             </div>
           </div>
+
+          <!-- 당해년도 임원진 대시보드 (회장 · 직전회장 · 부회장 3명 · 감사 2명) -->
+          ${renderExecutivesCard()}
 
           <!-- 내 얼굴 사진 & 직업(사업장) 등록 유도 배너 -->
           <div onclick="switchTab('admin')" class="bg-white rounded-2xl p-3.5 border border-jci-blue/30 shadow-xs flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
