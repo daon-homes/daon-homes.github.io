@@ -15,6 +15,12 @@
   var q = new URLSearchParams(location.search);
   var src = q.get('src') || './index.html';
   document.write('<iframe src="' + src.replace(/"/g, '') + '"></iframe>');
+  window.addEventListener('load', function () {
+    var sc = Number(q.get('scroll') || 0);
+    if (!sc) return;
+    var f = document.querySelector('iframe');
+    try { f.contentWindow.scrollTo(0, sc); } catch (e) {}
+  });
 </script>
 </body>
 </html>
