@@ -3557,6 +3557,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       return `
         <div class="space-y-5 animate-fade">
+          <!-- 관리자 상단 바 — 이름 · 로그아웃 -->
+          <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-jci-navy to-[#004c99] text-white rounded-xl px-3 py-2 shadow-xs">
+            <div class="min-w-0">
+              <div class="text-[9.5px] font-bold text-jci-gold">관리자 모드 운영 중</div>
+              <div class="text-xs font-extrabold truncate">${esc(adminDisplayName())}</div>
+            </div>
+            <button onclick="lockAdmin()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-[10.5px] font-extrabold flex items-center gap-1 active:scale-95 transition">
+              <i data-lucide="log-out" class="w-3 h-3"></i> 로그아웃
+            </button>
+          </div>
+
           <!-- 1-2. 공지 · 행사 · 회원 바로 관리 (관리자 전용) -->
           ${renderAdminManageLists()}
 
