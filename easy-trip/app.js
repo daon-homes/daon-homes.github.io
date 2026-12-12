@@ -7176,6 +7176,106 @@
     );
   }
 
+  /* ------------------------------------------------------------
+     v103 — 📅 전체 일정 한눈에 보기
+     확정 일정 화면 맨 위에 1일차~마지막 날을 날짜 헤더 + 시간별 한 줄로
+     촘촘히 담아, 휴대폰 한 화면에서 여행 전체가 보이게 한다.
+     길찾기·이동배지·↑↓ 순서 고치기는 아래 '🔍 상세 일정'을 펼치면 그대로 나온다.
+     ------------------------------------------------------------ */
+  let cfDetailOpen = false; // 상세 일정(길찾기·순서 수정)을 펼쳤는지
+  function cfDayWhen(di) {
+    const d = parseDate(S.date);
+    if (!d) return "";
+    const x = addDays(d, di);
+    try {
+      return new Intl.DateTimeFormat(loc(), { month: "numeric", day: "numeric", weekday: "short" }).format(x);
+    } catch (e) {
+      return x.getMonth() + 1 + "." + x.getDate();
+    }
+  }
+  /* 1일차~마지막 날 — 날짜 헤더와 시간별 요약을 한 줄 흐름으로 이어 붙인다
+     (누르면 그 날 상세로 내려갑니다) */
+  function cfGlanceHTML(days) {
+    if (!days || !days.length) return "";
+    const short = function (s) {
+      /* 한눈에 보기에서는 괄호 설명은 떼어 짧게 (예: '도착 (현지 시각)' → '도착') */
+      return String(s || "")
+        .replace(/\s*\([^)]*\)/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    };
+    const rows = days
+      .map(function (d, di) {
+        const items = (d.items || []).filter(function (x) {
+          return x && (x.h || x.at);
+        });
+        const line = items
+          .map(function (x) {
+            return (
+              '<span class="cfg-i"><b>' + esc(String(x.time || "").trim()) + "</b> " +
+              esc(short(x.h || x.at)) + "</span>"
+            );
+          })
+          .join(' <span class="cfg-dot">·</span> ');
+        const when = cfDayWhen(di);
+        return (
+          '<li class="cfg-d">' +
+          '<button class="cfg-b" type="button" data-act="cfday" data-d="' + di + '">' +
+          '<b class="cfg-n">' + esc(TL("{n}일차", { n: di + 1 })) + "</b>" +
+          (when ? '<span class="cfg-w">' + esc(when) + "</span>" : "") +
+          (line || '<span class="cfg-i">' + esc(TL("아직 일정이 없어요")) + "</span>") +
+          "</button></li>"
+        );
+      })
+      .join("");
+    const foot = [];
+    const stay = (S.stay && S.stay.nm) || "";
+    if (stay) foot.push("🏨 " + esc(TL("숙소")) + " · " + esc(stay));
+    let food = [];
+    try {
+      food = (foodList(trip()) || [])
+        .slice(0, 2)
+        .map(function (f) {
+          return f && f.n ? String(f.n) : "";
+        })
+        .filter(Boolean);
+    } catch (e) {
+      food = [];
+    }
+    if (food.length) foot.push("🍽️ " + esc(TL("맛집")) + " · " + esc(food.join(", ")));
+    return (
+      '<div class="cfg" id="cfGlance">' +
+      '<p class="cfg-tt">📅 ' + esc(TL("전체 일정 한눈에 보기")) +
+      '<button class="cfg-share" type="button" data-act="cfShare">📋 ' + esc(TL("일정표 카톡 복사")) + "</button></p>" +
+      '<ol class="cfg-days">' + rows + "</ol>" +
+      (foot.length ? '<p class="cfg-x">' + foot.join('<i class="cfg-xd">·</i>') + "</p>" : "") +
+      "</div>"
+    );
+  }
+  /* 🔍 상세 일정 펼치기 / 접기 */
+  function cfToggleHTML() {
+    return (
+      '<button class="cfs-toggle" type="button" data-act="cfdetail" aria-expanded="' +
+      (cfDetailOpen ? "true" : "false") + '">' +
+      (cfDetailOpen
+        ? "▲ " + esc(TL("상세 일정 접기"))
+        : "🔍 " + esc(TL("상세 일정 · 순서 수정 / 길찾기 펼치기"))) +
+      "</button>"
+    );
+  }
+
+  /* 화면을 다시 그린다 (한눈에 보기 ↔ 상세 전환) — 예약하기와 6단계 양쪽 */
+  function cfRerender() {
+    renderBook();
+    const fin = $("#wzFinal");
+    if (fin && Number(S.wz) === 6) {
+      try {
+        renderMealStep();
+      } catch (e) {}
+    }
+    if (window.BKI18N) window.BKI18N.apply(document);
+  }
+
   function confirmedScheduleHTML() {
     if (!S.confirmed || !S.generated || !S.dest || planFromRoom()) return "";
     const t = trip();
@@ -7184,7 +7284,7 @@
       .map(function (d, di) {
         const items = d.items || [];
         return (
-          '<li class="cfs-day"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: di + 1 })) + "</span>" +
+          '<li class="cfs-day" id="cfD' + di + '"><span class="cfs-day-b">' + esc(TL("{n}일차", { n: di + 1 })) + "</span>" +
           '<ul class="cfs-list">' +
           (items.length
             ? items
@@ -7218,7 +7318,6 @@
         ? cfsAddFormHTML(list)
         : '<button class="cfs-add" type="button" data-act="cfAddOpen">＋ ' + esc(TL("일정 추가")) + "</button>") +
       '<p class="cfs-hint">' + esc(TL("✏️로 고치고 ×로 지울 수 있어요")) + "</p>" +
-      '<button class="cfs-share" type="button" data-act="cfShare">📋 ' + esc(TL("일정표 카톡 복사")) + "</button>" +
       '<button class="cf-cta cfs-go" type="button" data-act="guideopen">' +
         (simpleGuide() ? "🏞️ " + esc(TL("명소 추천 보기")) : "🧭 " + esc(TL("지도·맛집·길찾기 자세히 보기"))) + "</button>" +
       "</div>"
@@ -7844,25 +7943,27 @@
       ? TL("먹고 걷고 사진 찍기")
       : TL("처음 가면 꼭 봐야 하는 곳");
   }
-  /* 하루에 몇 곳씩 — 첫날 2, 가운데 2~3, 마지막 날 1 */
+  /* 하루에 몇 곳씩 — v103부터 알차게
+     · 첫날: 도착 + 오후·저녁 2곳
+     · 가운데 풀데이: 4곳(오전 → 점심 → 오후 → 저녁/야경), 긴 여행은 3곳
+     · 마지막 날: 오전 2곳 + 공항/출발
+     → 2박3일 8곳 · 3박4일 12곳 · 4박5일 15곳 · 4박6일 18곳 */
   function courseSlots(n) {
-    /* v100 — 하루 2곳을 기본으로, 짧은 여행은 3곳까지. 마지막 날은 돌아가는 날이라 1곳 */
     const out = [];
-    for (let i = 0; i < n; i++) {
-      if (n === 1) out.push(3);
-      else if (i === 0) out.push(2);
-      else if (i === n - 1) out.push(1);
-      else out.push(n <= 4 ? 3 : 2);
-    }
+    if (n <= 1) return [4];
+    if (n === 2) return [3, 2];
+    out.push(2);
+    for (let i = 2; i < n; i++) out.push(i < 4 ? 4 : 3);
+    out.push(2);
     return out;
   }
   /* 테마별 하루 이름 — 같은 코스라도 테마에 맞는 말로 */
   const DAY_TITLES = {
-    core: ["도착해서 대표 명소부터", "꼭 봐야 할 핵심 몰아 보기", "랜드마크를 따라", "마지막 핵심 한 곳"],
-    nature: ["바다부터 보며 출발", "자연 속으로 들어가기", "물빛과 숲을 따라", "노을 보고 마무리"],
-    local: ["저녁 골목부터 천천히", "시장 골목 한 바퀴", "야경을 따라 걷기", "마지막 야시장"],
-    food: ["도착하자마자 한 끼", "시장 먹거리 투어", "카페와 디저트", "마지막 한 접시"],
-    family: ["아이와 가볍게 출발", "온 가족 체험", "신나는 하루", "마무리 체험"],
+    core: ["도착해서 대표 명소부터", "꼭 봐야 할 핵심 몰아 보기", "랜드마크를 따라", "명소 사이 골목까지", "천천히 한 바퀴 더", "마지막 핵심 한 곳"],
+    nature: ["바다부터 보며 출발", "자연 속으로 들어가기", "물빛과 숲을 따라", "해변과 노을 사이", "숲길 산책 한 번 더", "노을 보고 마무리"],
+    local: ["저녁 골목부터 천천히", "시장 골목 한 바퀴", "야경을 따라 걷기", "골목과 야시장 사이", "로컬 카페 한 곳 더", "마지막 야시장"],
+    food: ["도착하자마자 한 끼", "시장 먹거리 투어", "카페와 디저트", "현지 식당 파고들기", "한 끼 더 아껴 두기", "마지막 한 접시"],
+    family: ["아이와 가볍게 출발", "온 가족 체험", "신나는 하루", "체험 하나 더", "천천히 같이 걷기", "마무리 체험"],
   };
   function courseDayTitle(key, d, n) {
     if (d === n - 1) return TL("천천히 돌아오는 날");
@@ -7871,17 +7972,26 @@
   }
   /* 코스 하나의 일차별 일정 만들기 */
   function courseSpread(cap, total) {
-    /* 하루에 몰아 넣지 않고 1곳씩 번갈아 채운 뒤, 남으면 둘째·셋째 곳을 더한다 */
+    /* v103 — 하루 3~4곳을 빠듯하게 채운다.
+       남는 자리가 많은 날부터 하나씩 나눠 주어, 어느 날도 두 곳만 남지 않게 한다. */
     const take = cap.map(function () {
       return 0;
     });
     let left = total;
-    for (let round = 1; round <= 3 && left > 0; round++) {
-      for (let d = 0; d < cap.length && left > 0; d++) {
-        if (take[d] >= cap[d] || take[d] >= round) continue;
-        take[d]++;
-        left--;
+    while (left > 0) {
+      let best = -1;
+      let bs = -1e9;
+      for (let d = 0; d < cap.length; d++) {
+        if (take[d] >= cap[d]) continue;
+        const score = cap[d] - take[d] * 1.5;
+        if (score > bs) {
+          bs = score;
+          best = d;
+        }
       }
+      if (best < 0) break;
+      take[best]++;
+      left--;
     }
     return take;
   }
@@ -7940,9 +8050,13 @@
         })[0];
         if (line) items.push(Object.assign({}, line));
       }
-      /* 시각 — 오전·오후·저녁 흐름으로 (하루 2곳이면 오전과 오후) */
+      /* 시각 — 오전 → 점심 → 오후 → 저녁/야경 흐름으로 (하루 4곳까지) */
       const times =
-        d === 0 ? ["14:30", "17:00", "18:30"] : d === n - 1 ? ["09:30", "12:00", "14:30"] : ["10:00", "15:00", "18:00"];
+        d === 0
+          ? ["14:00", "16:30", "19:00", "20:30"]
+          : d === n - 1
+          ? ["09:00", "11:30", "14:00", "16:00"]
+          : ["09:30", "13:00", "16:00", "19:00"];
       let prevLL = items.length && items[0].at ? courseLL(items[0].at) : start;
       mine.forEach(function (p, i) {
         /* 앞 장소에서 여기까지 대략 몇 분·몇 km 인지 (도로는 직선보다 조금 길다) */
@@ -8074,7 +8188,7 @@
 
   /* 다른 테마에서 한 곳 빌리기 — 테마에 어울리는 곳(alt)을 먼저, 이미 고른 곳과 가까운 곳을 먼저.
      같은 상대 테마에서는 한 곳만 빌린다 → 두 코스가 겹치는 곳은 최대 2곳(서로 한 곳씩) */
-  function pickBorrow(key, mine, spots, used) {
+  function pickBorrow(key, mine, spots, borrowUse) {
     const tag = THEME_TAG[key];
     const have = {};
     const fromTheme = {};
@@ -8085,9 +8199,14 @@
     let best = null;
     let bs = 1e9;
     spots.forEach(function (sp) {
-      if (sp.th === tag || have[sp.nm] || used[sp.nm]) return;
-      if ((fromTheme[sp.th] || 0) >= 1) return;
+      if (sp.th === tag || have[sp.nm]) return;
+      /* v103 — 코스를 알차게 채우려면 다른 테마에서 여러 곳을 빌려야 한다.
+         ① 같은 테마에서 너무 많이 빌리면 테마 색깔이 흐려지니 벌점
+         ② 다른 코스가 이미 빌려 간 곳은 뒤로 미루기 (코스끼리 너무 겹치지 않게) */
+      if ((fromTheme[sp.th] || 0) >= 5) return;
       let score = sp.alt.indexOf(tag) >= 0 ? 0 : 40;
+      score += (fromTheme[sp.th] || 0) * 14;
+      score += ((borrowUse && borrowUse[sp.nm]) || 0) * 45;
       let near = 1e8;
       mine.forEach(function (p) {
         const d = kmBetween(p.ll, sp.ll);
@@ -8119,12 +8238,15 @@
     if (!spots.length) return buildCoursesLegacy(t);
     const start = courseStart(t);
     const n = daysOfTrip();
-    const need = courseSlots(n).reduce(function (a, b) {
-      return a + b;
-    }, 0);
+    /* 하루 3~4곳씩 알차게 — 다만 도시 장소 표에 있는 곳보다 많이 넣지는 않는다 */
+    const need = Math.min(
+      courseSlots(n).reduce(function (a, b) {
+        return a + b;
+      }, 0),
+      Math.max(6, Math.floor(spots.length * 0.8))
+    );
     /* 1) 테마별 내 장소를 먼저 (표에 적힌 순서가 곧 추천 순서) */
     const picks = {};
-    const used = {};
     DEFS.forEach(function (d) {
       picks[d.key] = spots
         .filter(function (sp) {
@@ -8134,15 +8256,17 @@
           return Object.assign({}, sp, { src: sp.th });
         });
     });
-    /* 2) 모자란 코스는 다른 테마에서 번갈아 한 곳씩 빌려 채운다 */
+    /* 2) 모자란 코스는 다른 테마에서 빌려 채운다 (한 코스가 먼저 가져간 곳은
+       다른 코스가 뒤에 고른다 → 다섯 코스가 서로 비슷해지지 않게) */
+    const borrowUse = {};
     let grew = true;
     while (grew) {
       grew = false;
       DEFS.forEach(function (d) {
         if (picks[d.key].length >= need) return;
-        const c = pickBorrow(d.key, picks[d.key], spots, used);
+        const c = pickBorrow(d.key, picks[d.key], spots, borrowUse);
         if (!c) return;
-        used[c.nm] = d.key;
+        borrowUse[c.nm] = (borrowUse[c.nm] || 0) + 1;
         picks[d.key].push(Object.assign({}, c, { src: c.th }));
         grew = true;
       });
@@ -8954,19 +9078,19 @@
       [TL("코스"), c ? c.title : TL("기본 일정")],
       [TL("현지 이동"), loc ? loc.nm : "-"],
     ];
-    html += '<dl class="final-info">';
-    rows.forEach(function (r) {
-      html += "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>";
-    });
-    html += "</dl>";
-    html += '<button class="cfs-share" type="button" data-act="cfShare">📋 ' + esc(TL("일정표 카톡 복사")) + "</button>";
+    /* v103 — ① 1일차~마지막 날 전체를 한 화면에 먼저 보여 주고,
+       ② 여행 정보와 상세 일정(길찾기·↑↓·이동배지)은 그 아래로 내린다.
+       (📋 일정표 카톡 복사는 위 '한눈에 보기' 줄 안에 있습니다) */
+    html += cfGlanceHTML(days);
+    html += cfToggleHTML();
+    html += '<div class="cfs-detail"' + (cfDetailOpen ? "" : " hidden") + '>';
     html += '<p class="fx-hint">' + esc(TL("↑↓ 로 일정 순서를 바꾸면 이동시간도 다시 계산해요")) + "</p>";
     html += '<div class="days final-days">';
     days.forEach(function (d, di) {
       const no = di + 1;
       const items = (d.items || []).filter(Boolean);
       const spots = items.filter(isSpotRow).length;
-      html += '<div class="day-card">';
+      html += '<div class="day-card" id="cfD' + di + '">';
       html +=
         '<div class="day-head"><span class="day-badge">' + esc(TL("{n}일차", { n: no })) + "</span><h3>" + esc(d.title || "") + "</h3>" +
         (spots ? '<span class="day-spots">🏞️ ' + esc(TL("명소 {n}곳", { n: spots })) + "</span>" : "") +
@@ -8985,7 +9109,13 @@
       html += "</ul>";
       html += "</div>";
     });
-    html += "</div>";
+    html += "</div></div>";
+    /* 여행 정보(여행지·가는 방법·숙소·코스·현지 이동) — 참고용이라 맨 아래에 둔다 */
+    html += '<dl class="final-info">';
+    rows.forEach(function (r) {
+      html += "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>";
+    });
+    html += "</dl>";
     return html;
   }
 
@@ -9058,7 +9188,7 @@
             .map(function (x) {
               return x.h;
             })
-            .slice(0, 3)
+            .slice(0, 4)
             .join(" → ");
           return nm ? "<li><b>" + esc(TL("{n}일차", { n: i + 1 })) + "</b> " + esc(nm) + "</li>" : "";
         })
@@ -11897,6 +12027,28 @@
       toast(TL("순서를 바꿨어요 — 이동시간도 다시 계산했어요"));
       return;
     }
+    /* v103 — 📅 한눈에 보기 ↔ 🔍 상세 일정 전환 */
+    if (act === "cfdetail") {
+      cfDetailOpen = !cfDetailOpen;
+      cfEdit = null;
+      cfAdd = false;
+      cfRerender();
+      return;
+    }
+    /* 날짜 블록을 누르면 그 날 상세로 바로 내려간다 */
+    if (act === "cfday") {
+      cfDetailOpen = true;
+      cfEdit = null;
+      cfAdd = false;
+      cfRerender();
+      const target = $("#cfD" + (Number(el.dataset.d) || 0));
+      if (target && target.scrollIntoView) {
+        try {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (e) {}
+      }
+      return;
+    }
     /* v101 — 📋 일정표 카톡 복사 */
     if (act === "cfShare") {
       copyScheduleForKakao();
@@ -13136,7 +13288,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 102;
+  window.BK_APP_VER = 103;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

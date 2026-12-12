@@ -397,6 +397,12 @@
 
     /* ---------- 📅 확정된 여행 일정 ---------- */
     ["확정된 여행 일정", "Confirmed trip plan", "確定した旅行プラン", "已确定的旅行行程", "Lịch trình đã xác nhận", "Plan confirmado"],
+    /* v103 — 한눈에 보기 / 상세 일정 */
+    ["전체 일정 한눈에 보기", "Whole trip at a glance", "全日程を一覧で", "全部行程一目了然", "Toàn bộ lịch trong một màn hình", "Todo el viaje de un vistazo"],
+    ["상세 일정 · 순서 수정 / 길찾기 펼치기", "Details · edit order / directions", "詳細・順番の変更 / ルート", "详细·调整顺序／路线", "Chi tiết · đổi thứ tự / chỉ đường", "Detalles · cambiar orden / ruta"],
+    ["상세 일정 접기", "Hide details", "詳細を閉じる", "收起详情", "Ẩn chi tiết", "Ocultar detalles"],
+    ["숙소", "Stay", "宿", "住宿", "Chỗ ở", "Alojamiento"],
+    ["맛집", "Food", "グルメ", "美食", "Quán ăn", "Comida"],
     ["{d} 예정", "{d} (planned)", "{d}予定", "{d}（预定）", "{d} (dự kiến)", "{d} (previsto)"],
     ["지도·맛집·길찾기 자세히 보기", "See map, food and directions", "地図・グルメ・ルートを詳しく", "查看地图·美食·路线", "Xem bản đồ, đồ ăn, chỉ đường", "Ver mapa, comida y ruta"],
     ["외 {n}일 더 있어요", "{n} more days", "ほか{n}日", "还有{n}天", "Còn {n} ngày nữa", "{n} días más"],
