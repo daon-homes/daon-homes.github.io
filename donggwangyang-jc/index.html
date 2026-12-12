@@ -76,6 +76,64 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     .animate-fade {
       animation: fadeIn 0.22s ease-out forwards;
     }
+    /* ===== 상단 회장 배너 — 고급스러운 은은한 애니메이션 (2026-12-13) ===== */
+    @keyframes jcShimmer {
+      0% { background-position: -140% 0; }
+      55%, 100% { background-position: 240% 0; }
+    }
+    @keyframes jcGoldPulse {
+      0%, 100% { opacity: 0.18; }
+      50% { opacity: 0.55; }
+    }
+    @keyframes jcBreathe {
+      0%, 100% { opacity: 0.05; transform: scale(1); }
+      50% { opacity: 0.11; transform: scale(1.045); }
+    }
+    @keyframes jcRingTurn {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes jcRiseIn {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .jc-shimmer-layer {
+      border-radius: 22px;
+      background-image: linear-gradient(112deg, rgba(255,255,255,0) 32%, rgba(247,222,160,0.13) 46%, rgba(255,255,255,0.06) 51%, rgba(255,255,255,0) 64%);
+      background-size: 220% 100%;
+      background-repeat: no-repeat;
+      animation: jcShimmer 11s ease-in-out infinite;
+    }
+    .jc-gold-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      box-shadow: inset 0 0 0 1.5px rgba(243,208,107,0.55), inset 0 0 18px rgba(212,176,99,0.12);
+      animation: jcGoldPulse 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .jc-breathe { animation: jcBreathe 9s ease-in-out infinite; }
+    .jc-ring-turn { animation: jcRingTurn 90s linear infinite; }
+    .jc-ring-turn-rev { animation: jcRingTurn 140s linear infinite reverse; }
+    .jc-rise { animation: jcRiseIn 0.75s cubic-bezier(0.22, 0.7, 0.25, 1) both; }
+    .jc-divider-glow { animation: jcGoldPulse 5.5s ease-in-out infinite; }
+    .jc-frame-shimmer { position: relative; overflow: hidden; }
+    .jc-frame-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 19px;
+      background: linear-gradient(125deg, rgba(255,255,255,0) 38%, rgba(255,248,222,0.34) 48%, rgba(255,255,255,0) 60%);
+      background-size: 220% 100%;
+      animation: jcShimmer 13s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .jc-shimmer-layer, .jc-gold-frame::after, .jc-breathe, .jc-ring-turn, .jc-ring-turn-rev, .jc-rise, .jc-divider-glow, .jc-frame-shimmer::after {
+        animation: none !important;
+      }
+    }
     /* 등록·수정 모달의 선택 버튼(유형·대상) 스타일 */
     .seg-btn {
       padding: 0.5rem 0.3rem;
@@ -191,28 +249,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <!-- 동적 렌더링 -->
     </main>
 
-    <!-- 하단 5탭 고정 내비게이션 -->
-    <nav id="main-nav" class="fixed bottom-0 left-0 right-0 z-30 mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
-      <div class="grid grid-cols-5 gap-1">
-        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-jci-navy font-bold transition">
-          <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[11px]">홈</span>
+    <!-- 하단 6탭 고정 내비게이션 (390px에서 가로 넘침 없이 6개가 들어간다) -->
+    <nav id="main-nav" class="fixed bottom-0 left-0 right-0 z-30 mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <div class="grid grid-cols-6 gap-0.5">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-jci-navy font-bold transition">
+          <i data-lucide="home" class="w-[19px] h-[19px] mb-0.5"></i>
+          <span class="text-[9.5px] leading-none whitespace-nowrap">홈</span>
         </button>
-        <button onclick="switchTab('members')" data-tab="members" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[11px]">회원수첩</span>
+        <button onclick="switchTab('members')" data-tab="members" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="users" class="w-[19px] h-[19px] mb-0.5"></i>
+          <span class="text-[9.5px] leading-none whitespace-nowrap">회원수첩</span>
         </button>
-        <button onclick="switchTab('events')" data-tab="events" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="calendar-check" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[11px]">행사·월례회</span>
+        <button onclick="switchTab('golf')" data-tab="golf" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="flag" class="w-[19px] h-[19px] mb-0.5"></i>
+          <span class="text-[9.5px] leading-none whitespace-nowrap">골프</span>
         </button>
-        <button onclick="switchTab('protocol')" data-tab="protocol" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="award" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[11px]">JC의전·자료</span>
+        <button onclick="switchTab('events')" data-tab="events" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="calendar-check" class="w-[19px] h-[19px] mb-0.5"></i>
+          <span class="text-[9.5px] leading-none whitespace-nowrap">행사</span>
         </button>
-        <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="user-cog" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[11px]">관리자</span>
+        <button onclick="switchTab('protocol')" data-tab="protocol" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="award" class="w-[19px] h-[19px] mb-0.5"></i>
+          <span class="text-[9.5px] leading-none whitespace-nowrap">의전·자료</span>
+        </button>
+        <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="user-cog" class="w-[19px] h-[19px] mb-0.5"></i>
+          <span class="text-[9.5px] leading-none whitespace-nowrap">관리자</span>
         </button>
       </div>
     </nav>
@@ -239,6 +301,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="text-center text-xs text-sky-300/80 border-t border-white/10 pt-3">
       동광양청년회의소 공식 의전 뷰어
     </div>
+  </div>
+
+  <!-- 회의 진행법 · 용어 사전 전체화면 모달 (JC의전·자료 탭에서 분리 · 2026-12-13) -->
+  <div id="parl-modal" class="fixed inset-0 z-50 hidden bg-slate-100 flex flex-col mx-auto">
+    <div class="shrink-0 bg-gradient-to-r from-jci-navy to-[#004c99] text-white px-4 py-3 flex items-center justify-between gap-2 shadow-md">
+      <div class="min-w-0">
+        <div class="text-[9px] font-extrabold tracking-[0.12em] text-jci-gold">JCI MEETING PROCEDURE</div>
+        <h2 class="text-sm font-extrabold truncate">🔨 회의 진행법 · 용어 사전</h2>
+      </div>
+      <button onclick="closeParliamentaryModal()" class="p-2 rounded-full bg-white/15 hover:bg-white/25 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="parl-modal-body" class="flex-1 overflow-y-auto px-3 py-3 pb-8"></div>
   </div>
 
   <!-- 범용 상세 모달 (회원 상세 / 앱 유포·코드복사 모달 / 관리자 폼) -->
@@ -419,7 +493,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       executiveHistory: {},
       // 당해년도 임원진 스냅샷 한 벌 (화면은 회원수첩 직책에서 그때그때 계산 · 이 값은 백업·이력용)
       executives: null,
-      alumniExecutives: null
+      alumniExecutives: null,
+
+      // ==========================================
+      // ⛳ 골프동호회 자료 (2026-12-13 신설 · 굿브라더스 골프동호회 앱 모티브)
+      //   members : 동호회 회원(회원수첩 146명과 연결) · 핸디캡·직책
+      //   rounds  : 정기 라운딩(골프장·일시·티오프·그린피) + 참석 신청 + 4인 1조 + 스코어 + 시상
+      //   dues    : 회비 납부 현황(연도별)
+      //   ledger  : 수입·지출 장부(잔액 자동 계산)
+      // ==========================================
+      golfClub: {
+        settings: { duesAmount: 300000, bankAccount: '', note: '' },
+        members: [],
+        rounds: [],
+        dues: [],
+        ledger: []
+      },
+
+      // 연도별 영구 아카이브 : { "2026": { year, term, executives, alumniExecutives, events, notices, golf, ... } }
+      // 해가 바뀌어도 그해 회장단·행사·QR출석·골프 기록을 지우지 않고 연도 단위로 영구 보존한다.
+      yearlyArchives: {},
+
+      // 최근 수정 이력 (최대 10개 · 관리자 탭 백업 영역에 표시)
+      autoBackups: []
     };
 
     // ==========================================
@@ -427,6 +523,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // 2. 상태 관리 및 Supabase 실시간 공용 DB 동기화
     //    (모든 회원 폰이 같은 데이터를 함께 봄 · 설정 필요 없이 자동 연결)
     // ==========================================
+    // ==========================================
+    // 골프동호회 기본값 · 상수 (loadState 초기화 전에 필요하므로 여기서 먼저 선언)
+    // ==========================================
+    const GOLF_ROLES = ['회장', '총무', '회원'];
+    const GOLF_RSVP_STATES = ['참석', '불참', '미정'];
+
+    // 전남·광주권 주요 골프장 — 공식 홈페이지·대표전화 (2026-12-13 확인)
+    const GOLF_COURSES = [
+      { name: '포라이즌CC (구 승주CC)', area: '순천 별량', tel: '061-740-8000', site: 'https://www.fourizon.co.kr/', note: '회원제 27홀' },
+      { name: '파인힐스CC', area: '순천 주암', tel: '061-750-9000', site: 'http://www.pinehills.co.kr/', note: '대중제 18홀' },
+      { name: '순천부영CC', area: '순천 해룡', tel: '061-816-5500', site: 'https://www.scbooyoungcc.co.kr/', note: '대중제 18홀' },
+      { name: '세이지우드 여수경도CC', area: '여수', tel: '061-660-1000', site: 'https://www.sagewood.co.kr/yeosu/reservation/golf', note: '예약 페이지' },
+      { name: '디오션CC', area: '여수 화양', tel: '1588-0377', site: 'https://www.theoceanresort.co.kr/country', note: '리조트형' },
+      { name: '골드레이크CC', area: '나주 남평', tel: '061-339-3000', site: 'https://www.goldlake.co.kr/', note: '36홀' },
+      { name: '해피니스CC', area: '나주 다도', tel: '061-330-5000', site: 'https://www.happinesscc.com/', note: '45홀' },
+      { name: '담양레이나CC', area: '담양', tel: '061-380-7600', site: 'https://www.reinacc.co.kr/', note: '18홀' }
+    ];
+
     const STORAGE_KEY = 'jci_donggwangyang_final_v1';
 
     // 공용 저장소 기본값 (BK TRAVEL과 같은 Supabase 프로젝트 · 동광양JC 전용 행)
@@ -459,7 +573,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // ==========================================
     // 화면(탭 · 회원수첩의 소속/검색 · 열린 모달)이 바뀔 때마다 기록을 한 칸씩 쌓아 두고,
     // 뒤로가기를 누르면 그 직전 화면으로 되돌린다. 앱 밖으로 나가는 것은 첫 화면에서뿐이다.
-    const NAV_MODAL_IDS = ['detail-modal', 'event-qr-modal', 'checkin-modal', 'scan-modal', 'protocol-modal'];
+    const NAV_MODAL_IDS = ['detail-modal', 'event-qr-modal', 'checkin-modal', 'scan-modal', 'protocol-modal', 'parl-modal'];
     let navReady = false;      // 앱이 다 뜨기 전에는 기록을 쌓지 않는다
     let navRestoring = false;  // 뒤로가기로 되돌리는 중에는 다시 쌓지 않는다
     let navPopping = 0;        // 내가 부른 history.back()은 popstate에서 한 번 건너뛴다
@@ -487,6 +601,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         q: memberSearch,
         he: homeExecGroup,
         hpg: homePastGroup,
+        gv: golfView,
         modals: navOpenModals(),
         view: navView,
         y: Math.round(window.scrollY || 0)
@@ -505,7 +620,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function navKey(s) {
       if (!s) return '';
       const v = s.view || {};
-      return [s.tab, s.mf, s.eaf, s.ind, s.he, s.hpg, (s.modals || []).join('+'), v.k || '', navArgKey(v.a)].join('|');
+      return [s.tab, s.mf, s.eaf, s.ind, s.he, s.hpg, s.gv, (s.modals || []).join('+'), v.k || '', navArgKey(v.a)].join('|');
     }
 
     function navSync() {
@@ -565,6 +680,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (s.ind) industryFilter = s.ind;
       if (s.he) homeExecGroup = s.he;
       if (s.hpg) homePastGroup = s.hpg;
+      if (s.gv) golfView = ['schedule', 'score', 'members', 'dues', 'courses'].includes(s.gv) ? s.gv : 'schedule';
       if (typeof s.q === 'string') memberSearch = s.q;
       navPaintButtons();
       renderCurrentTab();
@@ -589,7 +705,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       memberForm: a => openMemberForm(a && a.id, a && a.asMe),
       verifyMember: () => openMemberVerifyModal(),
       protocol: a => openProtocolModal(a || 'creed'),
-      lomInfo: a => openLomSheet(a)
+      parlGuide: () => openParliamentaryModal(),
+      lomInfo: a => openLomSheet(a),
+      yearArchive: a => openYearlyArchive(a),
+      golfGroups: a => openGolfGroupEditor(a && a.roundId),
+      golfScore: a => openGolfScoreForm(a && a.roundId),
+      golfRoundForm: a => openGolfRoundForm(a && a.id),
+      golfMemberForm: a => openGolfMemberForm(a && a.id)
     };
 
     // 모달 열기/닫기 — 화면이 바뀔 때마다 뒤로가기 기록도 함께 맞춘다
@@ -656,6 +778,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           normalizePastPresidents(merged);
           normalizeExecutiveHistory(merged);
           normalizeAllEventCheckins(merged);
+          normalizeGolfClub(merged);
+          normalizeYearlyArchives(merged);
+          normalizeAutoBackups(merged);
           return merged;
         }
       } catch (e) {
@@ -809,7 +934,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       merged.executiveHistory = mergeKeyedObjects(base.executiveHistory || {}, local.executiveHistory || {}, remote.executiveHistory || {});
       merged.executives = mergeKeyedObjects(base.executives || {}, local.executives || {}, remote.executives || {});
       merged.alumniExecutives = mergeKeyedObjects(base.alumniExecutives || {}, local.alumniExecutives || {}, remote.alumniExecutives || {});
+      merged.golfClub = mergeGolfClub(base.golfClub, local.golfClub, remote.golfClub);
+      merged.yearlyArchives = mergeKeyedObjects(base.yearlyArchives || {}, local.yearlyArchives || {}, remote.yearlyArchives || {});
+      merged.autoBackups = mergeAutoBackupList(local.autoBackups, remote.autoBackups);
       return merged;
+    }
+
+    // 골프동호회 자료도 폰과 서버가 서로 덮어쓰지 않게 id 기준으로 합친다
+    function mergeGolfClub(base, local, remote) {
+      const B = base || {}, L = local || {}, R = remote || {};
+      const out = {};
+      ['members', 'rounds', 'dues', 'ledger'].forEach(k => { out[k] = mergeIdLists(B[k], L[k], R[k]); });
+      out.settings = mergeKeyedObjects(B.settings || {}, L.settings || {}, R.settings || {});
+      return out;
+    }
+
+    // 최근 수정 이력은 양쪽을 모아 최신 10개만 남긴다
+    function mergeAutoBackupList(localArr, remoteArr) {
+      const map = new Map();
+      [...(Array.isArray(localArr) ? localArr : []), ...(Array.isArray(remoteArr) ? remoteArr : [])].forEach(x => {
+        if (x && x.at) map.set(String(x.at), x);
+      });
+      return Array.from(map.values()).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 10);
     }
 
     // ---- 최근 수정본 스냅샷 (이 폰에 최대 10개) ----
@@ -846,6 +992,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function saveState() {
       localChangeSeq++;
+      // 저장할 때마다 '올해 기록'을 한 벌씩 함께 담아 둔다 (해가 바뀌어도 그해 자료는 아카이브로 남는다)
+      try { refreshCurrentYearArchive(); } catch (e) { console.warn('year archive error:', e); }
+      rememberAutoBackup();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
@@ -937,6 +1086,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               normalizePastPresidents(appState);
               normalizeExecutiveHistory(appState);
               normalizeAllEventCheckins(appState);
+              normalizeGolfClub(appState);
+              normalizeYearlyArchives(appState);
+              normalizeAutoBackups(appState);
               saveLocalOnly();
               cloudUpdatedAt = remoteStamp;
               try { renderCurrentTab(); } catch (e) { /* 화면을 못 그려도 저장은 이어간다 */ }
@@ -963,6 +1115,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         cloudAppliedAt = stamp;
         syncBase = cloneState(appState);
         updateSyncStatusBadge(true);
+        // 공용 DB에 저장되면 별도 안전 백업 행(DONGGWANGYANG_JC_BACKUP)에도 한 벌 더 남긴다
+        try { scheduleSafetyBackup(); } catch (e) { /* 백업을 못해도 저장은 그대로 */ }
         if (!silent) showToast('마지막 수정본이 바로 저장되었습니다.');
         return true;
       } catch (err) {
@@ -990,6 +1144,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       normalizePastPresidents(appState);
       normalizeExecutiveHistory(appState);
       normalizeAllEventCheckins(appState);
+      normalizeGolfClub(appState);
+      normalizeYearlyArchives(appState);
+      normalizeAutoBackups(appState);
       cloudAppliedAt = remoteStamp || '';
       saveLocalOnly();
       syncBase = cloneState(appState);
@@ -1880,6 +2037,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const container = document.getElementById('main-content');
       if (currentTab === 'home') container.innerHTML = renderHomeTab();
       else if (currentTab === 'members') container.innerHTML = renderMembersTab();
+      else if (currentTab === 'golf') container.innerHTML = renderGolfTab();
       else if (currentTab === 'events') container.innerHTML = renderEventsTab();
       else if (currentTab === 'protocol') container.innerHTML = renderProtocolTab();
       else if (currentTab === 'admin') container.innerHTML = renderAdminTab();
@@ -2076,6 +2234,159 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return state;
     }
 
+    // ==========================================
+    // 2-3. 골프동호회 · 연도별 아카이브 · 수정 이력 보정
+    //   · 예전 자료(칸이 없는 상태)도 오류 없이 열리도록 빈 구조를 채운다.
+    //   · 이미 저장된 값은 지우거나 바꾸지 않는다.
+    // ==========================================
+    function normalizeGolfClub(state) {
+      const t = state || appState;
+      const g = (t.golfClub && typeof t.golfClub === 'object' && !Array.isArray(t.golfClub)) ? t.golfClub : {};
+      t.golfClub = g;
+      ['members', 'rounds', 'dues', 'ledger'].forEach(k => { if (!Array.isArray(g[k])) g[k] = []; });
+      if (!g.settings || typeof g.settings !== 'object' || Array.isArray(g.settings)) g.settings = {};
+      const s = g.settings;
+      if (s.duesAmount === undefined || s.duesAmount === null || s.duesAmount === '') s.duesAmount = 300000;
+      s.duesAmount = Number(s.duesAmount) || 0;
+      s.bankAccount = String(s.bankAccount || '');
+      s.note = String(s.note || '');
+
+      g.members = g.members.filter(x => x && typeof x === 'object').map((x, i) => ({
+        id: x.id != null ? x.id : (Date.now() + i),
+        memberId: x.memberId != null ? x.memberId : null,
+        name: String(x.name || ''),
+        handicap: (x.handicap === '' || x.handicap === null || x.handicap === undefined) ? '' : (Math.round((Number(x.handicap) || 0) * 10) / 10),
+        role: GOLF_ROLES.includes(x.role) ? x.role : '회원',
+        joinedAt: String(x.joinedAt || ''),
+        memo: String(x.memo || '')
+      }));
+
+      g.rounds = g.rounds.filter(x => x && typeof x === 'object').map((x, i) => {
+        const r = {
+          id: x.id != null ? x.id : (Date.now() + i),
+          title: String(x.title || ''),
+          course: String(x.course || ''),
+          date: String(x.date || ''),
+          teeTime: String(x.teeTime || x.teeOff || ''),
+          greenFee: Number(x.greenFee) || 0,
+          memo: String(x.memo || ''),
+          status: x.status === '완료' ? '완료' : '예정',
+          createdAt: String(x.createdAt || ''),
+          updatedAt: String(x.updatedAt || '')
+        };
+        r.rsvps = (Array.isArray(x.rsvps) ? x.rsvps : []).filter(v => v && typeof v === 'object').map(v => ({
+          memberId: v.memberId != null ? v.memberId : null,
+          name: String(v.name || ''),
+          status: GOLF_RSVP_STATES.includes(v.status) ? v.status : '미정',
+          at: String(v.at || '')
+        }));
+        r.groups = (Array.isArray(x.groups) ? x.groups : []).filter(v => v && typeof v === 'object').map((v, gi) => ({
+          no: Number(v.no) || (gi + 1),
+          memberIds: (Array.isArray(v.memberIds) ? v.memberIds : []).map(String)
+        }));
+        r.scores = (Array.isArray(x.scores) ? x.scores : []).filter(v => v && typeof v === 'object').map(v => ({
+          memberId: v.memberId != null ? v.memberId : null,
+          name: String(v.name || ''),
+          gross: (v.gross === '' || v.gross == null) ? '' : (Number(v.gross) || 0),
+          net: (v.net === '' || v.net == null) ? '' : (Number(v.net) || 0),
+          memo: String(v.memo || '')
+        }));
+        const aw = (x.awards && typeof x.awards === 'object') ? x.awards : {};
+        r.awards = {
+          medalist: String(aw.medalist || ''),
+          sinperio: String(aw.sinperio || ''),
+          nearest: String(aw.nearest || ''),
+          longest: String(aw.longest || '')
+        };
+        return r;
+      });
+
+      g.dues = g.dues.filter(x => x && typeof x === 'object').map((x, i) => ({
+        id: x.id != null ? x.id : (Date.now() + i),
+        year: String(x.year || ''),
+        memberId: x.memberId != null ? x.memberId : null,
+        name: String(x.name || ''),
+        amount: Number(x.amount) || 0,
+        paid: !!x.paid,
+        paidAt: String(x.paidAt || ''),
+        memo: String(x.memo || '')
+      }));
+
+      g.ledger = g.ledger.filter(x => x && typeof x === 'object').map((x, i) => ({
+        id: x.id != null ? x.id : (Date.now() + i),
+        date: String(x.date || ''),
+        kind: x.kind === '지출' ? '지출' : '수입',
+        category: String(x.category || ''),
+        desc: String(x.desc || ''),
+        amount: Number(x.amount) || 0,
+        by: String(x.by || ''),
+        createdAt: String(x.createdAt || '')
+      }));
+      return t;
+    }
+
+    function normalizeYearlyArchives(state) {
+      const t = state || appState;
+      if (!t.yearlyArchives || typeof t.yearlyArchives !== 'object' || Array.isArray(t.yearlyArchives)) t.yearlyArchives = {};
+      const store = t.yearlyArchives;
+      Object.keys(store).forEach(k => {
+        if (!/^\d{4}$/.test(k)) { delete store[k]; return; }
+        const a = store[k];
+        if (!a || typeof a !== 'object') { delete store[k]; return; }
+        a.year = String(a.year || k);
+        if (!Array.isArray(a.events)) a.events = [];
+        if (!Array.isArray(a.notices)) a.notices = [];
+        if (!a.golf || typeof a.golf !== 'object') a.golf = {};
+        ['rounds', 'dues', 'ledger', 'members'].forEach(x => { if (!Array.isArray(a.golf[x])) a.golf[x] = []; });
+        a.archivedAt = String(a.archivedAt || '');
+        a.createdAt = String(a.createdAt || '');
+        a.source = String(a.source || '');
+      });
+      // 회장단 이력만 있던 예전 연도도 '연도별 기록'에서 함께 보이도록 빈 기록을 한 벌 만든다 (저장은 다음 저장 때).
+      ensureYearArchivesFromHistory(t);
+      return t;
+    }
+
+    function ensureYearArchivesFromHistory(state) {
+      const t = state || appState;
+      if (!t.yearlyArchives || typeof t.yearlyArchives !== 'object') t.yearlyArchives = {};
+      const hist = (t.executiveHistory && typeof t.executiveHistory === 'object') ? t.executiveHistory : {};
+      const thisYear = String((t.settings && t.settings.year) || '').trim();
+      Object.keys(hist).forEach(y => {
+        if (!/^\d{4}$/.test(y)) return;
+        if (t.yearlyArchives[y]) return;
+        if (thisYear && y === thisYear) return; // 당해년도 기록은 실제 자료로 채운다
+        const item = hist[y] || {};
+        t.yearlyArchives[y] = {
+          version: 1,
+          year: y,
+          term: Number(item.term) || 0,
+          executives: item.executives || emptyExecutives(),
+          alumniExecutives: item.alumniExecutives || emptyExecutives(),
+          presidentName: String(item.presidentName || ''),
+          presidentPhotoDataUrl: String(item.presidentPhotoDataUrl || ''),
+          events: [],
+          notices: [],
+          golf: { rounds: [], dues: [], ledger: [], members: [] },
+          createdAt: String(item.createdAt || ''),
+          archivedAt: '',
+          source: 'history'
+        };
+      });
+      return t.yearlyArchives;
+    }
+
+    function normalizeAutoBackups(state) {
+      const t = state || appState;
+      if (!Array.isArray(t.autoBackups)) t.autoBackups = [];
+      t.autoBackups = t.autoBackups
+        .filter(x => x && typeof x === 'object' && x.at)
+        .map(x => ({ at: String(x.at), action: String(x.action || ''), summary: String(x.summary || ''), by: String(x.by || '') }))
+        .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+        .slice(0, 10);
+      return t;
+    }
+
     function currentYearKey() {
       const y = String((appState.settings && appState.settings.year) || '').trim();
       if (/^\d{4}$/.test(y)) return y;
@@ -2189,6 +2500,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const store = ensureHistoryStore();
       const prevYear = Number(newYear) - 1;
       const prevKey = String(prevYear);
+
+      // 0) 해가 넘어가기 전에 지난해 자료(회장단·행사·QR출석·공지·골프 기록)를 연도 기록으로 통째로 보관한다
+      try {
+        if (prevYear === Number((appState.settings || {}).year)) refreshCurrentYearArchive();
+      } catch (e) { console.warn('rollover archive error:', e); }
 
       // 1) 지난해 회장단 스냅샷은 그대로 보존 (이미 있으면 손대지 않는다)
       if (!store[prevKey] || !store[prevKey].executives) writeYearSnapshot(prevKey);
@@ -2674,7 +2990,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         : `"${esc(sloganRaw)}"`;
 
       const presidentPhotoHtml = `
-        <div class="relative shrink-0 p-[1.5px] rounded-[19px]" style="background:linear-gradient(150deg,#F7E7B4 0%,#D4B063 38%,#8A6A28 68%,#EFD79A 100%);box-shadow:0 6px 18px rgba(0,0,0,0.35)">
+        <div class="relative shrink-0 p-[1.5px] rounded-[19px] jc-frame-shimmer jc-rise" style="background:linear-gradient(150deg,#F7E7B4 0%,#D4B063 38%,#8A6A28 68%,#EFD79A 100%);box-shadow:0 6px 18px rgba(0,0,0,0.35)">
           <div class="w-[88px] h-[110px] rounded-[17px] overflow-hidden bg-[#04182c]">${presidentPhotoInner}</div>
         </div>`;
 
@@ -2684,23 +3000,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const presidentBadgeHtml = `<span class="shrink-0 px-2 py-[4px] rounded-[6px] text-[10px] font-extrabold tracking-[0.1em]" style="color:#F3E2B6;background:rgba(212,176,99,0.16);border:1px solid rgba(212,176,99,0.48)">회장</span>`;
 
       const bannerDecor = `
-            <div class="absolute -right-12 -bottom-14 pointer-events-none" style="opacity:0.07">
+            <div class="absolute inset-0 pointer-events-none jc-shimmer-layer"></div>
+            <div class="absolute -right-12 -bottom-14 pointer-events-none jc-breathe" style="opacity:0.07">
               <i data-lucide="globe" class="w-[186px] h-[186px]"></i>
             </div>
-            <div class="absolute right-2 -bottom-16 w-36 h-36 rounded-full pointer-events-none" style="border:1px solid rgba(212,176,99,0.13)"></div>
-            <div class="absolute right-12 -bottom-8 w-24 h-24 rounded-full pointer-events-none" style="border:1px solid rgba(212,176,99,0.09)"></div>
+            <div class="absolute right-2 -bottom-16 w-36 h-36 rounded-full pointer-events-none jc-ring-turn" style="border:1px solid rgba(212,176,99,0.15)"></div>
+            <div class="absolute right-12 -bottom-8 w-24 h-24 rounded-full pointer-events-none jc-ring-turn-rev" style="border:1px solid rgba(212,176,99,0.11)"></div>
       `;
 
       const bannerBody = `
             <div class="relative z-10 flex items-center gap-3">
               ${presidentPhotoHtml}
               <div class="min-w-0 flex-1 flex flex-col items-center text-center">
-                <div class="text-[10.5px] font-extrabold tracking-[0.06em]" style="color:#E4C884">동광양청년회의소 제${termNow}대 회장</div>
-                <h2 class="mt-2.5 font-extrabold text-white" style="font-size:clamp(18px,5.4vw,21px);line-height:1.36;letter-spacing:-0.02em;word-break:keep-all">
+                <div class="jc-rise whitespace-nowrap font-black" style="font-size:clamp(14.5px,4vw,16px);line-height:1.2;letter-spacing:-0.01em;color:#F5E3B3;text-shadow:0 1px 2px rgba(0,0,0,0.45),0 0 10px rgba(212,176,99,0.22);animation-delay:0.08s">동광양청년회의소 제${termNow}대 회장</div>
+                <h2 class="jc-rise mt-2.5 font-extrabold text-white" style="font-size:clamp(18px,5.4vw,21px);line-height:1.36;letter-spacing:-0.02em;word-break:keep-all;animation-delay:0.16s">
                   ${sloganHtml}
                 </h2>
-                <div class="mt-3 w-20 h-[2px] rounded-full" style="background:linear-gradient(90deg,rgba(228,200,132,0) 0%,rgba(228,200,132,0.95) 50%,rgba(228,200,132,0) 100%);box-shadow:0 0 6px rgba(228,200,132,0.45)"></div>
-                <div class="mt-3 flex items-center justify-center gap-2">
+                <div class="jc-divider-glow mt-3 w-20 h-[2px] rounded-full" style="background:linear-gradient(90deg,rgba(228,200,132,0) 0%,rgba(228,200,132,0.95) 50%,rgba(228,200,132,0) 100%);box-shadow:0 0 6px rgba(228,200,132,0.45)"></div>
+                <div class="jc-rise mt-3 flex items-center justify-center gap-2" style="animation-delay:0.24s">
                   ${presidentBadgeHtml}
                   <span class="text-[22px] font-extrabold leading-none tracking-[-0.02em] text-white">${presidentNameText}</span>
                 </div>
@@ -2715,7 +3032,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                style="background:radial-gradient(125% 130% at 88% 6%, #1b5090 0%, #0f3a6b 38%, #072442 68%, #04182c 100%)">
             <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(58% 52% at 8% -6%, rgba(86,158,226,0.42) 0%, rgba(4,24,44,0) 72%)"></div>
             <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0) 34%)"></div>
-            <div class="absolute inset-0 rounded-[22px] pointer-events-none" style="box-shadow:inset 0 0 0 1px rgba(212,176,99,0.38), inset 0 1px 0 rgba(255,255,255,0.12)"></div>
+            <div class="absolute inset-0 rounded-[22px] pointer-events-none jc-gold-frame" style="box-shadow:inset 0 0 0 1px rgba(212,176,99,0.38), inset 0 1px 0 rgba(255,255,255,0.12)"></div>
             ${bannerDecor}
             ${bannerBody}
           </div>
@@ -2794,6 +3111,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
           <!-- 🏆 역대회장 사진 갤러리 (현역 · 특우회 · 관리자 등록) -->
           <div id="home-past-panel">${renderPastPresidentsGallery()}</div>
+
+          <!-- 이력 · 연도별 기록 / 골프동호회 바로가기 -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openYearlyArchive()" class="bg-white rounded-2xl border border-slate-200 shadow-xs px-3 py-3 text-left active:scale-[0.99] transition flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-jci-light text-jci-navy flex items-center justify-center shrink-0"><i data-lucide="archive" class="w-4 h-4"></i></span>
+              <span class="min-w-0">
+                <span class="block text-[11.5px] font-extrabold text-jci-navy">이력 · 연도별 기록</span>
+                <span class="block text-[9.5px] text-slate-500 whitespace-nowrap">회장단·행사·출석·골프 보관</span>
+              </span>
+            </button>
+            <button onclick="switchTab('golf')" class="bg-white rounded-2xl border border-slate-200 shadow-xs px-3 py-3 text-left active:scale-[0.99] transition flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="flag" class="w-4 h-4"></i></span>
+              <span class="min-w-0">
+                <span class="block text-[11.5px] font-extrabold text-emerald-900">골프동호회</span>
+                <span class="block text-[9.5px] text-slate-500 whitespace-nowrap">라운딩·조편성·회비</span>
+              </span>
+            </button>
+          </div>
 
         </div>
       `;
@@ -4260,8 +4595,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             </div>
           </div>
 
-          <!-- 회의 진행법 · 용어 사전 (로버트 회의진행법 + 국회식 의사절차) -->
-          ${renderParliamentaryGuide()}
+          <!-- 회의 진행법 · 용어 사전 — 별도 전체화면으로 분리 (본문 스크롤 간결화) -->
+          <button onclick="openParliamentaryModal()" class="w-full bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center gap-3 text-left active:scale-[0.99] transition">
+            <span class="w-10 h-10 rounded-xl bg-jci-light text-jci-navy flex items-center justify-center shrink-0"><i data-lucide="gavel" class="w-5 h-5"></i></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[12.5px] font-extrabold text-jci-navy leading-snug break-keep">🔨 국회 수준 회의 진행법 · 용어 사전 (51개)</span>
+              <span class="block text-[10.5px] text-slate-500 mt-0.5 leading-snug break-keep">정족수·동의·토론·표결·의장 멘트를 검색으로 바로 찾기</span>
+            </span>
+            <span class="shrink-0 text-[11px] font-extrabold text-jci-blue whitespace-nowrap">열기 →</span>
+          </button>
 
           <!-- 한국JC · 전남지구JC 자료 허브 (27개 지방JC 사무국 전화 연결) -->
           ${renderJcHub()}
@@ -4289,6 +4631,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         box.outerHTML = renderParliamentaryGuide();
         try { lucide.createIcons(); } catch (e) { /* ignore */ }
       }
+    }
+
+    // 회의 진행법 · 용어 사전 — JC의전·자료 탭에서 빼서 전체화면 모달로 연다
+    function openParliamentaryModal() {
+      navSetView('parlGuide', null);
+      showModalEl('parl-modal');
+      const body = document.getElementById('parl-modal-body');
+      if (body) {
+        body.innerHTML = renderParliamentaryGuide();
+        body.scrollTop = 0;
+      }
+      try { lucide.createIcons(); } catch (e) { /* ignore */ }
+    }
+
+    function closeParliamentaryModal() {
+      hideModalEl('parl-modal');
     }
 
     function filterParlItems() {
@@ -4388,6 +4746,1386 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // 관리자 로그인 화면 — 로그인 전에는 이 화면만 보인다 (다른 관리 기능·회원 명단 숨김)
+    // ==========================================
+    // 8-2. 연도별 영구 기록 보관(yearlyArchives) · 절대 소실 방지 백업
+    //   · 해가 바뀌어도 그해 회장단·행사·QR출석·골프 기록·회비 결산을 연도 단위로 남긴다.
+    //   · 공용 DB(DONGGWANGYANG_JC_STATE)와 별도로 DONGGWANGYANG_JC_BACKUP 행에도 한 벌 더 백업한다.
+    // ==========================================
+    const BACKUP_ROW_ID = 'DONGGWANGYANG_JC_BACKUP';
+    let safetyBackup = { at: '', ok: null, msg: '확인 전', busy: false };
+    let safetyTimer = null;
+    let safetyLastPushMs = 0;
+    let yearArchiveViewYear = '';
+
+    function snapshotCounts(s) {
+      const d = s || appState;
+      const n = k => Array.isArray(d[k]) ? d[k].length : 0;
+      const g = d.golfClub || {};
+      return `회원 ${n('members')} · 공지 ${n('notices')} · 행사 ${n('events')} · 골프 라운딩 ${Array.isArray(g.rounds) ? g.rounds.length : 0} · 연도기록 ${Object.keys(d.yearlyArchives || {}).length}`;
+    }
+
+    // 그해 자료를 한 벌로 묶는다 (원본은 그대로 두고 사본만 만든다)
+    function buildYearArchive(year) {
+      const y = String(year);
+      const isCurrent = y === currentYearKey();
+      const histStore = ensureHistoryStore();
+      const hist = histStore[y] || null;
+      const executives = isCurrent ? currentExecutivesSnapshot('현역') : ((hist && hist.executives) || emptyExecutives());
+      const alumniExecutives = isCurrent ? currentExecutivesSnapshot('특우회') : ((hist && hist.alumniExecutives) || emptyExecutives());
+      const term = (hist && Number(hist.term)) || execTermOf(y);
+      const presidentName = isCurrent ? currentPresidentName() : String((hist && hist.presidentName) || '');
+      const members = appState.members || [];
+
+      const events = (appState.events || [])
+        .filter(ev => golfYearOf(ev.date) === y)
+        .map(ev => ({
+          id: ev.id, title: ev.title, date: ev.date, time: ev.time, location: ev.location,
+          category: ev.category, audience: ev.audience, desc: ev.desc,
+          activeGoing: Number(ev.activeGoing) || 0, alumniGoing: Number(ev.alumniGoing) || 0,
+          attendeeNames: Array.isArray(ev.attendeeNames) ? ev.attendeeNames.slice() : [],
+          checkedInIds: Array.isArray(ev.checkedInIds) ? ev.checkedInIds.slice() : [],
+          checkedInList: Array.isArray(ev.checkedInList) ? ev.checkedInList.map(x => ({ id: x.id, name: x.name, status: x.status, at: x.at })) : []
+        }));
+
+      const notices = (appState.notices || [])
+        .filter(n => golfYearOf(n.date) === y)
+        .map(n => ({ id: n.id, type: n.type, title: n.title, date: n.date, location: n.location, content: n.content, account: n.account }));
+
+      const g = appState.golfClub || {};
+      const rounds = (g.rounds || [])
+        .filter(r => golfYearOf(r.date) === y)
+        .map(r => ({
+          id: r.id, title: r.title, course: r.course, date: r.date, teeTime: r.teeTime, greenFee: r.greenFee,
+          status: r.status, memo: r.memo,
+          rsvps: (r.rsvps || []).map(v => ({ memberId: v.memberId, name: v.name, status: v.status, at: v.at })),
+          groups: (r.groups || []).map(x => ({ no: x.no, memberIds: (x.memberIds || []).slice() })),
+          scores: (r.scores || []).map(x => ({ memberId: x.memberId, name: x.name, gross: x.gross, net: x.net, memo: x.memo })),
+          awards: { ...(r.awards || {}) }
+        }));
+      const dues = (g.dues || []).filter(d => String(d.year) === y).map(d => ({ ...d }));
+      const ledger = (g.ledger || []).filter(l => golfYearOf(l.date) === y).map(l => ({ ...l }));
+      const income = ledger.filter(l => l.kind === '수입').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const expense = ledger.filter(l => l.kind === '지출').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const duesPaid = dues.filter(d => d.paid).reduce((a, b) => a + (Number(b.amount) || 0), 0);
+
+      return {
+        version: 1,
+        year: y,
+        term,
+        executives,
+        alumniExecutives,
+        presidentName,
+        presidentPhotoDataUrl: isCurrent ? String(appState.settings.presidentPhotoDataUrl || '') : String((hist && hist.presidentPhotoDataUrl) || ''),
+        events,
+        notices,
+        golf: {
+          rounds, dues, ledger,
+          members: (g.members || []).map(m => ({ id: m.id, name: m.name, handicap: m.handicap, role: m.role })),
+          duesPaidTotal: duesPaid,
+          income, expense, balance: income - expense
+        },
+        membersTotal: members.length,
+        membersActive: members.filter(m => m.status === '현역').length,
+        membersAlumni: members.filter(m => m.status === '특우회').length,
+        pastPresidents: (appState.pastPresidents || []).map(p => ({ term: p.term, names: p.names, group: p.group, year: p.year })),
+        createdAt: '',
+        archivedAt: '',
+        source: 'auto'
+      };
+    }
+
+    function yearArchiveSignature(a) {
+      if (!a) return '';
+      try {
+        const copy = JSON.parse(JSON.stringify(a));
+        delete copy.archivedAt;
+        delete copy.createdAt;
+        return JSON.stringify(copy);
+      } catch (e) { return ''; }
+    }
+
+    // 올해 기록은 저장할 때마다 최신으로 맞춘다 (내용이 그대로면 건드리지 않는다)
+    function refreshCurrentYearArchive() {
+      if (!appState || !Array.isArray(appState.members) || !appState.members.length) return null;
+      const year = currentYearKey();
+      if (!appState.yearlyArchives || typeof appState.yearlyArchives !== 'object') appState.yearlyArchives = {};
+      const store = appState.yearlyArchives;
+      const built = buildYearArchive(year);
+      const prev = store[year];
+      if (prev && yearArchiveSignature(prev) === yearArchiveSignature(built)) return prev;
+      built.archivedAt = new Date().toISOString();
+      built.createdAt = (prev && prev.createdAt) || built.archivedAt;
+      store[year] = built;
+      return built;
+    }
+
+    // 지난해 기록은 한 번 보관되면 그대로 둔다 (관리자가 강제로 새로 보관할 때만 덮어쓴다)
+    function archiveYearNow(year, opts = {}) {
+      const y = String(year);
+      if (y === currentYearKey() && !opts.force) return refreshCurrentYearArchive();
+      if (!appState.yearlyArchives || typeof appState.yearlyArchives !== 'object') appState.yearlyArchives = {};
+      const store = appState.yearlyArchives;
+      const exists = !!store[y];
+      if (exists && !opts.force) return store[y];
+      const built = buildYearArchive(y);
+      built.archivedAt = new Date().toISOString();
+      built.createdAt = (exists && store[y].createdAt) || built.archivedAt;
+      store[y] = built;
+      return built;
+    }
+
+    function rememberAutoBackup(action) {
+      const at = new Date().toISOString();
+      const list = Array.isArray(appState.autoBackups) ? appState.autoBackups : (appState.autoBackups = []);
+      if (list.length && list[0].at && Math.abs(new Date(list[0].at).getTime() - new Date(at).getTime()) < 2500) return;
+      list.unshift({ at, action: action || '저장', summary: snapshotCounts(appState), by: adminDisplayNameSafe() });
+      appState.autoBackups = list.slice(0, 10);
+    }
+
+    function adminDisplayNameSafe() {
+      try { return adminDisplayName(); } catch (e) { return ''; }
+    }
+
+    function yearArchiveYears() {
+      const set = new Set(Object.keys(appState.yearlyArchives || {}).filter(y => /^\d{4}$/.test(y)));
+      Object.keys(appState.executiveHistory || {}).forEach(y => { if (/^\d{4}$/.test(y)) set.add(y); });
+      set.add(currentYearKey());
+      return Array.from(set).sort((a, b) => b.localeCompare(a));
+    }
+
+    function openYearlyArchive(year) {
+      const years = yearArchiveYears();
+      yearArchiveViewYear = String(year || '') || years[0] || currentYearKey();
+      navSetView('yearArchive', yearArchiveViewYear);
+      openFormModal('📚 이력 / 연도별 기록', renderYearArchiveBody());
+    }
+
+    function showYearArchiveYear(year) {
+      yearArchiveViewYear = String(year);
+      const body = document.getElementById('modal-body');
+      if (!body) return;
+      body.innerHTML = renderYearArchiveBody();
+      lucide.createIcons();
+    }
+
+    function yearArchivePeople(exec) {
+      const e = exec || {};
+      return [
+        { label: '회장', p: e.president },
+        { label: '직전회장', p: e.immediatePastPresident },
+        { label: '상임부회장', p: e.executiveVp },
+        { label: '내무부회장', p: e.internalVp },
+        { label: '외무부회장', p: e.externalVp },
+        { label: '선임감사', p: (e.auditors || [])[0] },
+        { label: '후임감사', p: (e.auditors || [])[1] }
+      ].filter(x => x.p && x.p.name);
+    }
+
+    function renderYearArchiveBody() {
+      const years = yearArchiveYears();
+      const year = years.includes(yearArchiveViewYear) ? yearArchiveViewYear : years[0];
+      yearArchiveViewYear = year;
+      const saved = (appState.yearlyArchives || {})[year] || null;
+      const isCurrent = year === currentYearKey();
+      const a = saved || buildYearArchive(year);
+      const term = Number(a.term) || execTermOf(year);
+      const people = yearArchivePeople(a.executives);
+      const alumniPeople = yearArchivePeople(a.alumniExecutives);
+      const events = Array.isArray(a.events) ? a.events : [];
+      const notices = Array.isArray(a.notices) ? a.notices : [];
+      const golf = a.golf || {};
+      const rounds = Array.isArray(golf.rounds) ? golf.rounds : [];
+      const checkinCount = events.reduce((n, ev) => n + (Array.isArray(ev.checkedInList) ? ev.checkedInList.length : (ev.checkedInIds || []).length), 0);
+
+      const personLine = (list) => list.length
+        ? list.map(x => `<span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200 px-1.5 py-1 mr-1 mb-1"><span class="text-[9.5px] font-extrabold text-jci-blue">${x.label}</span><span class="text-[11px] font-extrabold text-slate-800">${esc(dispName(x.p.name))}</span></span>`).join('')
+        : '<span class="text-[10.5px] text-slate-400">기록 없음</span>';
+
+      const eventRows = events.length ? events.map(ev => `
+        <div class="py-1.5 border-b border-slate-100 last:border-0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11.5px] font-extrabold text-slate-800 break-keep">${esc(dispText(ev.title))}</div>
+              <div class="text-[10px] text-slate-500">${esc(ev.date || '')} ${esc(ev.time || '')} · ${esc(ev.location || '')}</div>
+            </div>
+            <span class="shrink-0 text-[9.5px] font-bold text-jci-navy bg-jci-light px-1.5 py-0.5 rounded">QR ${Array.isArray(ev.checkedInList) ? ev.checkedInList.length : (ev.checkedInIds || []).length}명</span>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-0.5">참석신청 현역 ${Number(ev.activeGoing) || 0} · 특우회 ${Number(ev.alumniGoing) || 0}명</div>
+        </div>`).join('') : '<div class="text-[10.5px] text-slate-400 py-2 text-center">이 해에 등록된 행사 기록이 없습니다.</div>';
+
+      const noticeRows = notices.length ? notices.map(n => `
+        <div class="py-1 border-b border-slate-100 last:border-0 flex items-start justify-between gap-2">
+          <span class="text-[11px] text-slate-700 break-keep min-w-0">${esc(dispText(n.title))}</span>
+          <span class="text-[9.5px] text-slate-400 shrink-0">${esc(n.date || '')}</span>
+        </div>`).join('') : '<div class="text-[10.5px] text-slate-400 py-2 text-center">이 해에 등록된 공지가 없습니다.</div>';
+
+      const roundRows = rounds.length ? rounds.map(r => {
+        const aw = r.awards || {};
+        const awardLine = [aw.medalist ? `메달리스트 ${aw.medalist}` : '', aw.sinperio ? `신페리오 ${aw.sinperio}` : '', aw.nearest ? `니어리스트 ${aw.nearest}` : '', aw.longest ? `롱기스트 ${aw.longest}` : ''].filter(Boolean).join(' · ');
+        const scores = (r.scores || []).filter(s => s && (s.gross !== '' && s.gross != null)).sort((x, y) => Number(x.gross) - Number(y.gross));
+        return `<div class="py-2 border-b border-slate-100 last:border-0 space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0"><div class="text-[11.5px] font-extrabold text-slate-800 break-keep">${esc(r.title || r.course || '라운딩')}</div>
+            <div class="text-[10px] text-slate-500">${esc(r.date || '')} ${esc(r.teeTime || '')} · ${esc(r.course || '')}</div></div>
+            <span class="shrink-0 text-[9.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">${esc(r.status || '')}</span>
+          </div>
+          ${awardLine ? `<div class="text-[10px] font-bold text-amber-700 break-keep">🏆 ${esc(awardLine)}</div>` : ''}
+          ${scores.length ? `<div class="text-[10px] text-slate-600 break-keep">${scores.map(s => `${esc(dispName(s.name))} ${s.gross}타${s.net !== '' && s.net != null ? ` (네트 ${s.net})` : ''}`).join(' · ')}</div>` : ''}
+        </div>`;
+      }).join('') : '<div class="text-[10.5px] text-slate-400 py-2 text-center">이 해에 기록된 라운딩이 없습니다.</div>';
+
+      return `
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            ${years.map(y => `<button onclick="showYearArchiveYear('${y}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold border whitespace-nowrap transition ${y === year ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">${y}년</button>`).join('')}
+          </div>
+
+          <div class="bg-gradient-to-br from-jci-navy to-[#004488] text-white rounded-xl px-3.5 py-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10.5px] font-bold text-jci-gold">제${term}대 · 동광양청년회의소</div>
+                <div class="text-sm font-extrabold truncate">${year}년 기록 보관함</div>
+              </div>
+              <span class="shrink-0 text-[9.5px] font-bold bg-white/15 px-2 py-1 rounded-lg text-right leading-tight">${saved ? '보관됨' : '지금 화면 자료'}<br/>${saved && saved.archivedAt ? new Date(saved.archivedAt).toLocaleDateString('ko-KR') : (isCurrent ? '실시간' : '')}</span>
+            </div>
+            <div class="text-[10.5px] text-sky-100 mt-1.5">회장 ${esc(dispName(a.presidentName) || '미지정')} · 회원 ${Number(a.membersTotal) || 0}명(현역 ${Number(a.membersActive) || 0} · 특우회 ${Number(a.membersAlumni) || 0})</div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+            <div class="flex items-center justify-between pb-1.5 border-b border-slate-200">
+              <span class="text-[11px] font-extrabold text-jci-navy">현역 회장단</span>
+              <span class="text-[9.5px] font-bold text-slate-400">${people.length}/7 자리</span>
+            </div>
+            <div class="pt-1.5">${personLine(people)}</div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-amber-200 p-2.5">
+            <div class="flex items-center justify-between pb-1.5 border-b border-slate-200">
+              <span class="text-[11px] font-extrabold text-amber-800">특우회 임원진</span>
+              <span class="text-[9.5px] font-bold text-slate-400">${alumniPeople.length}/7 자리</span>
+            </div>
+            <div class="pt-1.5">${personLine(alumniPeople)}</div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+            <div class="flex items-center justify-between pb-1 border-b border-slate-200">
+              <span class="text-[11px] font-extrabold text-jci-navy">행사 · 웙례회 · QR출석</span>
+              <span class="text-[9.5px] font-bold text-slate-400">${events.length}건 · QR ${checkinCount}명</span>
+            </div>
+            ${eventRows}
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-2.5">
+            <div class="flex items-center justify-between pb-1 border-b border-slate-200">
+              <span class="text-[11px] font-extrabold text-jci-navy">공지사항</span>
+              <span class="text-[9.5px] font-bold text-slate-400">${notices.length}건</span>
+            </div>
+            ${noticeRows}
+          </div>
+
+          <div class="bg-white rounded-xl border border-emerald-200 p-2.5">
+            <div class="flex items-center justify-between pb-1 border-b border-slate-200">
+              <span class="text-[11px] font-extrabold text-emerald-900">⛳ 골프동호회 기록</span>
+              <span class="text-[9.5px] font-bold text-slate-400">라운딩 ${rounds.length}회</span>
+            </div>
+            ${roundRows}
+            <div class="grid grid-cols-3 gap-1.5 pt-2">
+              <div class="bg-slate-50 rounded-lg px-1.5 py-1.5 text-center"><div class="text-[9px] text-slate-500">수입</div><div class="text-[11px] font-extrabold text-slate-800">${Number(golf.income || 0).toLocaleString('ko-KR')}</div></div>
+              <div class="bg-slate-50 rounded-lg px-1.5 py-1.5 text-center"><div class="text-[9px] text-slate-500">지출</div><div class="text-[11px] font-extrabold text-slate-800">${Number(golf.expense || 0).toLocaleString('ko-KR')}</div></div>
+              <div class="bg-emerald-50 rounded-lg px-1.5 py-1.5 text-center"><div class="text-[9px] text-emerald-700">잔액</div><div class="text-[11px] font-extrabold text-emerald-800">${Number(golf.balance || 0).toLocaleString('ko-KR')}</div></div>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1">회비 납부 합계 ${Number(golf.duesPaidTotal || 0).toLocaleString('ko-KR')}원</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadYearArchive('${year}')" class="py-2.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> 이 해 기록 저장
+            </button>
+            <button onclick="manualArchiveNow('${year}')" class="py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="archive" class="w-3.5 h-3.5"></i> 지금 다시 보관
+            </button>
+          </div>
+
+          <div class="bg-jci-light/70 border border-jci-blue/25 rounded-xl p-3 leading-relaxed break-keep text-[11px] text-slate-700">
+            해가 바뀌면 그해 회장단·행사 일정과 QR 출석부·공지·골프 라운딩과 결산이 이렇게 <strong class="text-jci-navy">연도별로 영구 보관</strong>됩니다. 앱은 공용 DB와 별도 안전 백업 행에 자료를 함께 보관해, 휴대폰을 바꾸거나 앱을 지워도 기록이 사라지지 않습니다.
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadYearArchive(year) {
+      const y = String(year);
+      const a = (appState.yearlyArchives || {})[y] || buildYearArchive(y);
+      try {
+        const payload = { savedAt: new Date().toISOString(), app: 'donggwangyang-jc', kind: 'year-archive', year: y, archive: a };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `동광양JC_${y}년_기록.json`;
+        link.click();
+        showToast(`${y}년 기록 파일을 저장했습니다.`);
+      } catch (e) {
+        showToast('기록 파일을 만들지 못했습니다.');
+      }
+    }
+
+    function manualArchiveNow(year) {
+      if (!adminUnlocked()) return showToast('연도 기록 보관은 관리자만 할 수 있습니다.');
+      const y = String(year || currentYearKey());
+      const a = archiveYearNow(y, { force: true });
+      saveState();
+      if (currentTab === 'admin') renderCurrentTab();
+      const body = document.getElementById('modal-body');
+      if (body && !document.getElementById('detail-modal').classList.contains('hidden')) body.innerHTML = renderYearArchiveBody();
+      lucide.createIcons();
+      showToast(`${y}년 기록을 보관했습니다.`);
+      return a;
+    }
+
+    // ---- 별도 안전 백업 행 (DONGGWANGYANG_JC_BACKUP) ----
+    function backupCfg() {
+      const cfg = cloudCfg();
+      return { url: cfg.url, key: cfg.key, table: cfg.table, rowId: BACKUP_ROW_ID };
+    }
+
+    function backupRowUrl(cfg, select) {
+      return `${cfg.url}/rest/v1/${cfg.table}?select=${select}&code=eq.${encodeURIComponent(cfg.rowId)}`;
+    }
+
+    function scheduleSafetyBackup(force) {
+      if (safetyTimer) clearTimeout(safetyTimer);
+      safetyTimer = setTimeout(() => {
+        safetyTimer = null;
+        pushSafetyBackup(force ? '수동 백업' : '자동 백업', !!force);
+      }, force ? 100 : 10000);
+    }
+
+    async function pushSafetyBackup(reason, force) {
+      if (!force && Date.now() - safetyLastPushMs < 60000) return false; // 1분에 한 번만
+      if (!Array.isArray(appState.members) || !appState.members.length) return false; // 빈 자료는 백업하지 않는다
+      const cfg = backupCfg();
+      safetyBackup.busy = true;
+      try {
+        const stamp = new Date().toISOString();
+        const res = await fetch(`${cfg.url}/rest/v1/${cfg.table}?on_conflict=code`, {
+          method: 'POST',
+          headers: cloudHeaders(cfg, { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify([{
+            code: cfg.rowId,
+            updated_at: stamp,
+            data: {
+              version: 1,
+              app: 'donggwangyang-jc',
+              savedAt: stamp,
+              reason: reason || '자동 백업',
+              primaryUpdatedAt: cloudUpdatedAt || '',
+              summary: snapshotCounts(appState),
+              state: cloneState(appState)
+            }
+          }])
+        });
+        noteServerTime(res);
+        if (!res.ok) throw new Error('backup push failed ' + res.status);
+        safetyLastPushMs = Date.now();
+        safetyBackup = { at: stamp, ok: true, msg: '안전 백업 완료', busy: false };
+        const el = document.getElementById('safety-backup-at');
+        if (el) el.textContent = new Date(stamp).toLocaleString('ko-KR');
+        return true;
+      } catch (err) {
+        console.warn('safety backup error:', err);
+        safetyBackup = { ...safetyBackup, ok: false, msg: '안전 백업 실패', busy: false };
+        return false;
+      }
+    }
+
+    async function refreshSafetyBackupStatus() {
+      const cfg = backupCfg();
+      try {
+        const res = await fetch(backupRowUrl(cfg, 'code,updated_at'), { headers: cloudHeaders(cfg), cache: 'no-store' });
+        noteServerTime(res);
+        if (!res.ok) throw new Error('backup status ' + res.status);
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length && rows[0].updated_at) {
+          safetyBackup = { at: rows[0].updated_at, ok: true, msg: '안전 백업 있음', busy: false };
+        } else {
+          safetyBackup = { at: '', ok: true, msg: '아직 안전 백업 없음', busy: false };
+        }
+      } catch (e) {
+        safetyBackup = { ...safetyBackup, ok: false, msg: '상태 확인 실패', busy: false };
+      }
+      const el = document.getElementById('safety-backup-at');
+      if (el) el.textContent = safetyBackup.at ? new Date(safetyBackup.at).toLocaleString('ko-KR') : '아직 없음';
+      return safetyBackup;
+    }
+
+    async function manualSafetyBackup() {
+      if (!adminUnlocked()) return showToast('안전 백업은 관리자만 할 수 있습니다.');
+      const ok = await pushSafetyBackup('수동 백업', true);
+      showToast(ok ? '별도 안전 백업 행에 한 벌 더 저장했습니다.' : '안전 백업에 실패했습니다. 인터넷 연결을 확인해 주세요.');
+      return ok;
+    }
+
+    async function restoreFromSafetyBackup() {
+      if (!adminUnlocked()) return showToast('안전 백업 복원은 관리자만 할 수 있습니다.');
+      const cfg = backupCfg();
+      try {
+        const res = await fetch(`${cfg.url}/rest/v1/${cfg.table}?select=code,updated_at,data&code=eq.${encodeURIComponent(cfg.rowId)}`, { headers: cloudHeaders(cfg), cache: 'no-store' });
+        noteServerTime(res);
+        if (!res.ok) throw new Error('backup read ' + res.status);
+        const rows = await res.json();
+        const row = Array.isArray(rows) ? rows[0] : null;
+        const st = row && row.data ? (row.data.state || row.data) : null;
+        if (!st || !Array.isArray(st.members) || !st.members.length) return showToast('복원할 안전 백업을 찾지 못했습니다.');
+        const when = row.updated_at ? new Date(row.updated_at).toLocaleString('ko-KR') : '시각 미상';
+        if (!confirm(`안전 백업(${when} · ${snapshotCounts(st)})으로 되돌릴까요?\n\n지금 화면의 자료도 새 수정본으로 한 번 더 보관합니다.`)) return;
+        takeStateSnapshot();
+        if (!applyStatePayload(st)) return showToast('안전 백업 내용을 읽지 못했습니다.');
+        saveState();
+        renderBrandLogos();
+        renderCurrentTab();
+        showToast(`${when} 안전 백업으로 되돌렸습니다.`);
+      } catch (e) {
+        console.warn('restore from safety backup error:', e);
+        showToast('안전 백업을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
+      }
+    }
+
+    // 백업 파일·안전 백업·스냅샷 복원이 모두 같은 방식으로 자료를 되돌리게 한다
+    function applyStatePayload(raw) {
+      const src = (raw && raw.state && Array.isArray(raw.state.members)) ? raw.state : raw;
+      if (!src || !Array.isArray(src.members)) return false;
+      const localUserId = appState.settings ? appState.settings.currentUserId : 1;
+      appState = { ...DEFAULT_STATE, ...cloneState(src) };
+      appState.settings = { ...DEFAULT_STATE.settings, ...(src.settings || {}), currentUserId: localUserId };
+      normalizeAdminSecurity(appState, (src.settings || {}).adminPinVersion);
+      normalizePastPresidents(appState);
+      normalizeExecutiveHistory(appState);
+      normalizeAllEventCheckins(appState);
+      normalizeGolfClub(appState);
+      normalizeYearlyArchives(appState);
+      normalizeAutoBackups(appState);
+      return true;
+    }
+
+    // ==========================================
+    // 8-1. ⛳ 골프동호회 탭 (굿브라더스 골프동호회 앱 모티브)
+    //   ① 정기 라운딩·참석·4인 1조 조편성
+    //   ② 동호회 회원·핸디캡 (회원수첩 146명과 연결)
+    //   ③ 스코어·친목 시상(메달리스트·신페리오·니어리스트·롱기스트)
+    //   ④ 회비·회계 장부(잔액 자동 계산)
+    //   ⑤ 전남·광주 주요 골프장 공홈·예약 바로가기
+    // ==========================================
+    let golfView = 'schedule';
+    let golfScoreRoundId = null;
+
+    function golfYearOf(dateStr) {
+      const m = String(dateStr || '').match(/(19|20)\d{2}/);
+      return m ? m[0] : '';
+    }
+
+    function todayStr() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    function won(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
+
+    function golfClubData() {
+      return appState.golfClub || { members: [], rounds: [], dues: [], ledger: [], settings: {} };
+    }
+    function golfMembers() { return golfClubData().members || []; }
+    function golfRounds() { return golfClubData().rounds || []; }
+    function golfDuesList() { return golfClubData().dues || []; }
+    function golfLedger() { return golfClubData().ledger || []; }
+    function golfMember(mid) { return golfMembers().find(m => String(m.memberId) === String(mid)) || null; }
+    function golfMemberById(id) { return golfMembers().find(m => String(m.id) === String(id)) || null; }
+    function golfRoundById(id) { return golfRounds().find(r => String(r.id) === String(id)) || null; }
+    function golfRsvpOf(round, mid) { return ((round && round.rsvps) || []).find(v => String(v.memberId) === String(mid)) || null; }
+    function golfGoing(round) { return ((round && round.rsvps) || []).filter(v => v.status === '참석'); }
+
+    // 이름은 동호회 회원 → 회원수첩 순서로 찾는다
+    function golfPersonName(mid) {
+      const gm = golfMember(mid);
+      if (gm && gm.name) return gm.name;
+      const m = (appState.members || []).find(x => String(x.id) === String(mid));
+      return m ? m.name : '';
+    }
+
+    function golfHandicap(mid) {
+      const gm = golfMember(mid);
+      if (!gm || gm.handicap === '' || gm.handicap == null) return null;
+      const h = Number(gm.handicap);
+      return Number.isFinite(h) ? h : null;
+    }
+
+    // 동호회 일정·조편성·스코어·장부는 관리자(0707) 또는 지정된 동호회 회장·총무만
+    function golfCanManage() {
+      if (adminUnlocked()) return true;
+      const me = verifiedMember();
+      if (!me) return false;
+      const gm = golfMember(me.id);
+      return !!(gm && (gm.role === '회장' || gm.role === '총무'));
+    }
+
+    function golfRequireManage() {
+      if (golfCanManage()) return true;
+      showToast('동호회 회장·총무 또는 관리자만 할 수 있습니다.');
+      return false;
+    }
+
+    function golfNeedVerify() {
+      if (verifiedMember()) return false;
+      showToast('회원 인증을 하면 참석 신청과 내 기록을 남길 수 있습니다.');
+      openMemberVerifyModal();
+      return true;
+    }
+
+    function golfDDay(dateStr) {
+      const d = String(dateStr || '');
+      if (!/^\d{4}-\d{2}-\d{2}/.test(d)) return '';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const t = new Date(d.slice(0, 10) + 'T00:00:00');
+      const diff = Math.round((t.getTime() - today.getTime()) / 86400000);
+      if (!Number.isFinite(diff)) return '';
+      if (diff === 0) return '오늘';
+      return diff > 0 ? `D-${diff}` : `D+${-diff}`;
+    }
+
+    function setGolfView(v) {
+      golfView = ['schedule', 'score', 'members', 'dues', 'courses'].includes(v) ? v : 'schedule';
+      renderCurrentTab();
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    }
+
+    function renderGolfTab() {
+      const members = golfMembers();
+      const rounds = golfRounds();
+      const today = todayStr();
+      const manage = golfCanManage();
+      const next = rounds.filter(r => r.date && r.date >= today).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0] || null;
+      const views = [
+        { key: 'schedule', label: '일정·조편성' },
+        { key: 'score', label: '스코어·시상' },
+        { key: 'members', label: '동호회 회원' },
+        { key: 'dues', label: '회비·장부' },
+        { key: 'courses', label: '골프장 예약' }
+      ];
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="relative overflow-hidden rounded-2xl text-white p-4 shadow-md" style="background:radial-gradient(120% 130% at 85% 0%, #13795b 0%, #0b5b41 45%, #053324 100%)">
+            <div class="flex items-start justify-between gap-2 relative z-10">
+              <div class="min-w-0">
+                <div class="text-[9.5px] font-extrabold tracking-[0.12em] text-emerald-200">DONGGWANGYANG JC GOLF CLUB</div>
+                <h2 class="text-base font-extrabold mt-0.5 truncate">⛳ 동광양JC 골프동호회</h2>
+                <p class="text-[10.5px] text-emerald-50/90 mt-1 leading-relaxed break-keep">동호회 회원 ${members.length}명 · 라운딩 ${rounds.length}회 · 회원 간 화합과 친목 라운딩</p>
+              </div>
+              <i data-lucide="flag" class="w-7 h-7 text-emerald-200 shrink-0"></i>
+            </div>
+            ${next ? `<div class="mt-3 bg-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2 relative z-10">
+              <div class="min-w-0">
+                <div class="text-[9.5px] text-emerald-100">다음 라운딩</div>
+                <div class="text-[12px] font-extrabold truncate">${esc(next.course || next.title || '라운딩')} · ${esc(next.date)} ${esc(next.teeTime || '')}</div>
+              </div>
+              <span class="shrink-0 text-[11px] font-extrabold bg-emerald-300 text-emerald-950 px-2 py-1 rounded-lg">${golfDDay(next.date)}</span>
+            </div>` : `<div class="mt-3 text-[10.5px] text-emerald-50/90 bg-white/10 rounded-xl px-3 py-2 relative z-10 leading-relaxed break-keep">아직 등록된 라운딩 일정이 없습니다.${manage ? ' 아래에서 일정을 등록해 주세요.' : ' 총무·회장이 일정을 등록하면 여기에 표시됩니다.'}</div>`}
+          </div>
+
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            ${views.map(v => `<button onclick="setGolfView('${v.key}')" class="shrink-0 px-2.5 py-1.5 rounded-full text-[10.5px] font-extrabold border whitespace-nowrap transition ${golfView === v.key ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">${v.label}</button>`).join('')}
+          </div>
+
+          ${!isViewerVerified() ? renderVerifyBanner() : ''}
+          ${golfView === 'schedule' ? renderGolfSchedule() : ''}
+          ${golfView === 'score' ? renderGolfScoreSection() : ''}
+          ${golfView === 'members' ? renderGolfMemberSection() : ''}
+          ${golfView === 'dues' ? renderGolfDuesSection() : ''}
+          ${golfView === 'courses' ? renderGolfCourseSection() : ''}
+        </div>
+      `;
+    }
+
+    // ----- ① 일정 · 참석 · 조편성 -----
+    function renderGolfSchedule() {
+      const manage = golfCanManage();
+      const today = todayStr();
+      const rounds = golfRounds().slice();
+      const upcoming = rounds.filter(r => (r.date || '') >= today).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const past = rounds.filter(r => (r.date || '') < today).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const ordered = [...upcoming, ...past];
+      return `
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-jci-navy">정기 라운딩 · 참석 · 조편성</h3>
+              <p class="text-[10.5px] text-slate-500 leading-relaxed break-keep">일정을 확인하고 참석 여부를 남겨 주세요.</p>
+            </div>
+            ${manage ? `<button onclick="openGolfRoundForm()" class="shrink-0 px-2.5 py-2 rounded-xl bg-jci-navy text-white text-[10.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> 일정 등록</button>` : ''}
+          </div>
+          ${ordered.length === 0 ? `
+            <div class="bg-white rounded-2xl p-6 border border-dashed border-slate-200 text-center text-[11.5px] text-slate-400 leading-relaxed break-keep">
+              아직 등록된 라운딩이 없습니다.<br/>${manage ? '위의 <strong class="text-jci-navy">일정 등록</strong>을 눌러 첫 라운딩을 올려 주세요.' : '동호회 총무·회장이 일정을 등록하면 여기에 보입니다.'}
+            </div>` : ordered.map(renderGolfRoundCard).join('')}
+        </div>
+      `;
+    }
+
+    function renderGolfRoundCard(r) {
+      const manage = golfCanManage();
+      const me = verifiedMember();
+      const mine = me ? golfRsvpOf(r, me.id) : null;
+      const going = golfGoing(r);
+      const absent = (r.rsvps || []).filter(v => v.status === '불참').length;
+      const pending = (r.rsvps || []).filter(v => v.status === '미정').length;
+      const groups = (r.groups || []).filter(g => (g.memberIds || []).length);
+      const groupLine = (g) => (g.memberIds || []).map(id => esc(dispName(golfPersonName(id) || '미정'))).join(', ');
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[9.5px] font-extrabold px-2 py-0.5 rounded-md ${r.status === '완료' ? 'bg-slate-100 text-slate-600 border border-slate-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">${r.status === '완료' ? '라운딩 완료' : '라운딩 예정'}</span>
+            <span class="text-[11px] font-extrabold text-emerald-700">${golfDDay(r.date)}</span>
+          </div>
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-900 break-keep">${esc(r.title || r.course || '라운딩')}</h4>
+            <div class="text-[11px] text-slate-600 mt-1 space-y-0.5">
+              <div class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-3 h-3 text-jci-blue shrink-0"></i><span>${esc(r.date || '')} ${esc(r.teeTime || '')}</span></div>
+              <div class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3 h-3 text-jci-blue shrink-0"></i><span class="truncate">${esc(r.course || '')}</span></div>
+              <div class="flex items-center gap-1.5"><i data-lucide="wallet" class="w-3 h-3 text-jci-blue shrink-0"></i><span>그린피 ${won(r.greenFee)}원</span></div>
+            </div>
+            ${r.memo ? `<p class="text-[10.5px] text-slate-500 mt-1 leading-relaxed break-keep">${esc(dispText(r.memo))}</p>` : ''}
+          </div>
+          <div class="flex items-center justify-between text-[11px] bg-slate-50 rounded-xl px-2.5 py-2">
+            <span class="font-extrabold text-emerald-700">참석 ${going.length}명</span>
+            <span class="text-slate-500">불참 ${absent} · 미정 ${pending}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${GOLF_RSVP_STATES.map(st => `<button onclick="golfRsvp('${r.id}','${st}')" class="py-2 rounded-xl text-[10.5px] font-bold border transition ${mine && mine.status === st ? (st === '참석' ? 'bg-emerald-600 text-white border-emerald-600' : st === '불참' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-white text-slate-600 border-slate-200'}">${st === '참석' ? '✓ 참석' : st === '불참' ? '✕ 불참' : '? 미정'}</button>`).join('')}
+          </div>
+          <div class="pt-1 border-t border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-jci-navy">4인 1조 조편성</span>
+              ${manage ? `<button onclick="openGolfGroupEditor('${r.id}')" class="text-[10px] font-bold text-jci-blue underline">조 편집</button>` : ''}
+            </div>
+            ${groups.length ? groups.map(g => `<div class="text-[10.5px] text-slate-700 bg-emerald-50/70 border border-emerald-100 rounded-lg px-2 py-1 break-keep"><strong class="text-emerald-900">${g.no}조</strong> · ${groupLine(g) || '미배정'}</div>`).join('') : `<div class="text-[10px] text-slate-400 leading-relaxed break-keep">아직 조편성이 없습니다.${manage ? ' 참석 인원으로 자동 조편성할 수 있습니다.' : ''}</div>`}
+            ${manage ? `<div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button onclick="golfAutoGroup('${r.id}')" class="py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold active:scale-95 transition">자동 조편성(4인)</button>
+              <button onclick="openGolfScoreForm('${r.id}')" class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-extrabold active:scale-95 transition">스코어·시상 입력</button>
+            </div>` : ''}
+          </div>
+          ${manage ? `<div class="flex items-center justify-end gap-1.5 pt-1">
+            <button onclick="openGolfRoundForm('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold">수정</button>
+            <button onclick="deleteGolfRound('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-bold">삭제</button>
+          </div>` : ''}
+        </div>
+      `;
+    }
+
+    function golfRsvp(roundId, status) {
+      if (golfNeedVerify()) return;
+      const me = verifiedMember();
+      const r = golfRoundById(roundId);
+      if (!me || !r) return;
+      r.rsvps = Array.isArray(r.rsvps) ? r.rsvps : [];
+      const cur = golfRsvpOf(r, me.id);
+      if (cur) { cur.status = status; cur.at = new Date().toISOString(); cur.name = me.name; }
+      else r.rsvps.push({ memberId: me.id, name: me.name, status, at: new Date().toISOString() });
+      r.updatedAt = new Date().toISOString();
+      saveState();
+      renderCurrentTab();
+      showToast(`${me.name}님 ${status}으로 저장했습니다.`);
+    }
+
+    function golfAutoGroup(roundId) {
+      if (!golfRequireManage()) return;
+      const r = golfRoundById(roundId);
+      if (!r) return;
+      const going = golfGoing(r);
+      if (!going.length) return showToast('먼저 참석 신청을 받아 주세요.');
+      const list = going.slice().sort((a, b) => String(golfPersonName(a.memberId)).localeCompare(String(golfPersonName(b.memberId)), 'ko'));
+      const groups = [];
+      list.forEach((v, i) => {
+        const no = Math.floor(i / 4) + 1;
+        if (!groups[no - 1]) groups[no - 1] = { no, memberIds: [] };
+        groups[no - 1].memberIds.push(String(v.memberId));
+      });
+      r.groups = groups;
+      r.updatedAt = new Date().toISOString();
+      saveState();
+      renderCurrentTab();
+      showToast(`${groups.length}개 조로 자동 편성했습니다. (4인 1조)`);
+    }
+
+    function openGolfGroupEditor(roundId) {
+      if (!golfRequireManage()) return;
+      const r = golfRoundById(roundId);
+      if (!r) return;
+      const going = golfGoing(r);
+      if (!going.length) return showToast('참석 신청한 회원이 없습니다.');
+      const cur = {};
+      (r.groups || []).forEach(g => (g.memberIds || []).forEach(id => { cur[String(id)] = g.no; }));
+      navSetView('golfGroups', { roundId: String(roundId) });
+      openFormModal('4인 1조 조편성', `
+        <div class="space-y-3 text-xs">
+          <p class="text-[11px] text-slate-600 leading-relaxed break-keep">참석 회원마다 조를 골라 주세요. 한 조에 4명이 기준입니다.</p>
+          <div class="space-y-1.5">
+            ${going.map(v => `<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+              <span class="text-[12px] font-extrabold text-slate-800 truncate">${esc(dispName(v.name || golfPersonName(v.memberId)))}</span>
+              <select id="golf-grp-${v.memberId}" class="p-1.5 rounded-lg border border-slate-200 bg-white text-[11px] shrink-0">
+                <option value="0"${!cur[String(v.memberId)] ? ' selected' : ''}>미배정</option>
+                ${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}"${String(cur[String(v.memberId)]) === String(n) ? ' selected' : ''}>${n}조</option>`).join('')}
+              </select>
+            </div>`).join('')}
+          </div>
+          <button onclick="saveGolfGroups('${r.id}')" class="w-full py-2.5 rounded-xl bg-jci-navy text-white font-extrabold">조편성 저장</button>
+        </div>
+      `);
+    }
+
+    function saveGolfGroups(roundId) {
+      if (!golfRequireManage()) return;
+      const r = golfRoundById(roundId);
+      if (!r) return;
+      const map = {};
+      (r.rsvps || []).forEach(v => {
+        if (v.status !== '참석') return;
+        const el = document.getElementById(`golf-grp-${v.memberId}`);
+        const no = el ? Number(el.value) || 0 : 0;
+        if (!no) return;
+        if (!map[no]) map[no] = [];
+        map[no].push(String(v.memberId));
+      });
+      r.groups = Object.keys(map).map(Number).sort((a, b) => a - b).map(no => ({ no, memberIds: map[no] }));
+      r.updatedAt = new Date().toISOString();
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast('조편성을 저장했습니다.');
+    }
+
+    // ----- ② 스코어 · 시상 -----
+    function renderGolfScoreSection() {
+      const rounds = golfRounds().slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      if (!rounds.length) {
+        return `<div class="bg-white rounded-2xl p-6 border border-dashed border-slate-200 text-center text-[11.5px] text-slate-400 leading-relaxed break-keep">라운딩 일정을 먼저 등록하면 스코어와 시상을 기록할 수 있습니다.</div>`;
+      }
+      const pick = rounds.find(r => String(r.id) === String(golfScoreRoundId)) || rounds[0];
+      golfScoreRoundId = pick.id;
+      const manage = golfCanManage();
+      const scores = (pick.scores || []).filter(s => s && s.gross !== '' && s.gross != null)
+        .slice().sort((a, b) => (Number(a.net || a.gross) || 999) - (Number(b.net || b.gross) || 999));
+      const aw = pick.awards || {};
+      const awardChips = [['medalist', '메달리스트'], ['sinperio', '신페리오'], ['nearest', '니어리스트'], ['longest', '롱기스트']]
+        .filter(([k]) => aw[k]);
+      return `
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-jci-navy">스코어 · 친목 시상 기록</h3>
+              <p class="text-[10.5px] text-slate-500">라운딩별 타수와 시상 내역을 남깁니다.</p>
+            </div>
+            ${manage ? `<button onclick="openGolfScoreForm('${pick.id}')" class="shrink-0 px-2.5 py-2 rounded-xl bg-jci-navy text-white text-[10.5px] font-extrabold active:scale-95 transition">기록 입력</button>` : ''}
+          </div>
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            ${rounds.slice(0, 10).map(r => `<button onclick="pickGolfScoreRound('${r.id}')" class="shrink-0 px-2.5 py-1.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${String(r.id) === String(pick.id) ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-600 border-slate-200'}">${esc((r.date || '').slice(5))} ${esc(r.course || '')}</button>`).join('')}
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[12.5px] font-extrabold text-slate-900 truncate break-keep">${esc(pick.title || pick.course || '라운딩')}</div>
+                <div class="text-[10.5px] text-slate-500">${esc(pick.date || '')} ${esc(pick.teeTime || '')} · ${esc(pick.course || '')}</div>
+              </div>
+              <span class="shrink-0 text-[9.5px] font-bold px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600">${esc(pick.status || '')}</span>
+            </div>
+            ${scores.length ? `
+              <div class="pt-1">
+                <div class="grid grid-cols-12 text-[9.5px] font-bold text-slate-400 px-1 pb-1">
+                  <span class="col-span-2">순위</span><span class="col-span-5">이름</span><span class="col-span-2 text-right">타수</span><span class="col-span-3 text-right">네트</span>
+                </div>
+                ${scores.map((s, i) => `<div class="grid grid-cols-12 items-center text-[11.5px] py-1 border-t border-slate-100">
+                  <span class="col-span-2 font-extrabold ${i === 0 ? 'text-amber-600' : 'text-slate-500'}">${i === 0 ? '🏆1' : (i + 1)}</span>
+                  <span class="col-span-5 font-extrabold text-slate-800 truncate">${esc(dispName(s.name))}</span>
+                  <span class="col-span-2 text-right font-bold text-slate-700">${s.gross}</span>
+                  <span class="col-span-3 text-right text-slate-500">${s.net !== '' && s.net != null ? s.net : '-'}</span>
+                </div>`).join('')}
+              </div>` : `<div class="text-[10.5px] text-slate-400 py-3 text-center leading-relaxed break-keep">아직 기록된 스코어가 없습니다.${manage ? ' 위의 <strong>기록 입력</strong>을 눌러 주세요.' : ''}</div>`}
+            ${awardChips.length ? `<div class="flex flex-wrap gap-1 pt-1">${awardChips.map(([k, label]) => `<span class="text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-900 px-1.5 py-1 rounded-lg">${label} <strong>${esc(aw[k])}</strong></span>`).join('')}</div>` : ''}
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">네트 스코어는 동호회 회원 핸디캡으로 자동 계산됩니다(타수 − 핸디캡).</p>
+        </div>
+      `;
+    }
+
+    function pickGolfScoreRound(id) {
+      golfScoreRoundId = id;
+      renderCurrentTab();
+    }
+
+    function openGolfScoreForm(roundId) {
+      if (!golfRequireManage()) return;
+      const r = golfRoundById(roundId);
+      if (!r) return;
+      const list = golfGoing(r).length ? golfGoing(r) : (r.rsvps || []);
+      if (!list.length) return showToast('참석 명단이 있어야 스코어를 기록할 수 있습니다.');
+      const scoreOf = mid => (r.scores || []).find(s => String(s.memberId) === String(mid)) || null;
+      const aw = r.awards || {};
+      navSetView('golfScore', { roundId: String(roundId) });
+      openFormModal('스코어 · 시상 기록', `
+        <div class="space-y-3 text-xs">
+          <div class="text-[11px] text-slate-500 leading-relaxed break-keep">${esc(r.date || '')} · ${esc(r.course || '')}<br/>타수를 넣으면 핸디캡으로 네트 스코어를 자동 계산합니다.</div>
+          <div class="space-y-1.5">
+            ${list.map(v => {
+              const sc = scoreOf(v.memberId);
+              const h = golfHandicap(v.memberId);
+              return `<div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[12px] font-extrabold text-slate-800 truncate">${esc(dispName(v.name || golfPersonName(v.memberId)))}</div>
+                  <div class="text-[10px] text-slate-400">핸디캡 ${h == null ? '-' : h}</div>
+                </div>
+                <input type="number" inputmode="numeric" id="golf-gross-${v.memberId}" value="${sc && sc.gross !== '' ? sc.gross : ''}" placeholder="타수" class="w-16 shrink-0 p-1.5 rounded-lg border border-slate-200 text-center font-bold" />
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-amber-900">🏆 친목 시상</div>
+            ${[['medalist', '메달리스트'], ['sinperio', '신페리오'], ['nearest', '니어리스트'], ['longest', '롱기스트']].map(([k, label]) => `<div class="flex items-center gap-2">
+              <span class="w-16 shrink-0 text-[10.5px] font-bold text-amber-800">${label}</span>
+              <input type="text" id="golf-award-${k}" value="${esc(aw[k] || '')}" placeholder="이름" class="flex-1 min-w-0 p-1.5 rounded-lg border border-amber-200 bg-white text-[11px]" />
+            </div>`).join('')}
+          </div>
+          <label class="flex items-center gap-1.5 text-[11px] text-slate-600"><input type="checkbox" id="golf-round-done" class="w-3.5 h-3.5" ${r.status === '완료' ? 'checked' : ''}/> 라운딩 완료로 표시</label>
+          <button onclick="saveGolfScores('${r.id}')" class="w-full py-2.5 rounded-xl bg-jci-navy text-white font-extrabold">스코어 · 시상 저장</button>
+        </div>
+      `);
+    }
+
+    function saveGolfScores(roundId) {
+      if (!golfRequireManage()) return;
+      const r = golfRoundById(roundId);
+      if (!r) return;
+      const list = golfGoing(r).length ? golfGoing(r) : (r.rsvps || []);
+      const scores = [];
+      list.forEach(v => {
+        const el = document.getElementById(`golf-gross-${v.memberId}`);
+        const raw = el ? String(el.value || '').trim() : '';
+        if (!raw) return;
+        const gross = Number(raw);
+        if (!Number.isFinite(gross) || gross <= 0) return;
+        const h = golfHandicap(v.memberId);
+        scores.push({
+          memberId: v.memberId,
+          name: v.name || golfPersonName(v.memberId),
+          gross,
+          net: h == null ? '' : Math.round((gross - h) * 10) / 10,
+          memo: ''
+        });
+      });
+      r.scores = scores;
+      const aw = {};
+      ['medalist', 'sinperio', 'nearest', 'longest'].forEach(k => {
+        const el = document.getElementById(`golf-award-${k}`);
+        aw[k] = el ? String(el.value || '').trim() : '';
+      });
+      r.awards = aw;
+      const done = document.getElementById('golf-round-done');
+      r.status = done && done.checked ? '완료' : '예정';
+      r.updatedAt = new Date().toISOString();
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast(`${scores.length}명의 스코어와 시상을 저장했습니다.`);
+    }
+
+    // ----- ③ 동호회 회원 · 핸디캡 -----
+    function renderGolfMemberSection() {
+      const manage = golfCanManage();
+      const list = golfMembers().slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+      const duty = list.filter(m => m.role !== '회원');
+      return `
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-jci-navy">동호회 회원 · 핸디캡</h3>
+              <p class="text-[10.5px] text-slate-500 leading-relaxed break-keep">회원수첩의 동광양JC 회원을 골라 동호회 회원으로 등록합니다.</p>
+            </div>
+            ${manage ? `<button onclick="openGolfMemberForm()" class="shrink-0 px-2.5 py-2 rounded-xl bg-jci-navy text-white text-[10.5px] font-extrabold flex items-center gap-1 active:scale-95 transition"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> 회원 추가</button>` : ''}
+          </div>
+          ${duty.length ? `<div class="text-[10.5px] text-emerald-900 bg-emerald-50 border border-emerald-100 rounded-xl px-2.5 py-2 break-keep">동호회 임원: ${duty.map(m => `${esc(dispName(m.name))}(${esc(m.role)})`).join(' · ')}</div>` : ''}
+          ${list.length === 0 ? `
+            <div class="bg-white rounded-2xl p-6 border border-dashed border-slate-200 text-center text-[11.5px] text-slate-400 leading-relaxed break-keep">
+              아직 등록된 골프동호회 회원이 없습니다.<br/>${manage ? '위의 <strong class="text-jci-navy">회원 추가</strong>로 회원수첩에서 회원을 골라 주세요.' : '동호회 총무·회장이 회원을 등록하면 여기에 보입니다.'}
+            </div>` : list.map(m => `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs px-3 py-2.5 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-jci-light text-jci-navy flex items-center justify-center font-extrabold text-[13px] shrink-0">${esc(String(m.name || '?').slice(0, 1))}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(dispName(m.name))}</span>
+                  ${m.role !== '회원' ? `<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">${esc(m.role)}</span>` : ''}
+                </div>
+                <div class="text-[10px] text-slate-500">핸디캡 ${m.handicap === '' || m.handicap == null ? '-' : m.handicap}${m.memo ? ` · ${esc(dispText(m.memo))}` : ''}</div>
+              </div>
+              ${manage ? `<div class="flex items-center gap-1 shrink-0">
+                <button onclick="openGolfMemberForm('${m.id}')" class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold">수정</button>
+                <button onclick="deleteGolfMember('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-bold">빼기</button>
+              </div>` : ''}
+            </div>`).join('')}
+        </div>
+      `;
+    }
+
+    function openGolfMemberForm(id) {
+      if (!golfRequireManage()) return;
+      const gm = id ? golfMemberById(id) : null;
+      const used = golfMembers().map(m => String(m.memberId));
+      const candidates = (appState.members || [])
+        .filter(m => gm ? true : !used.includes(String(m.id)))
+        .slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+      navSetView('golfMemberForm', id ? { id: String(id) } : null);
+      openFormModal(gm ? '동호회 회원 수정' : '동호회 회원 추가', `
+        <div class="space-y-3 text-xs">
+          ${gm ? `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <div class="text-[12px] font-extrabold text-slate-800">${esc(dispName(gm.name))}</div>
+            <div class="text-[10px] text-slate-500">회원수첩 연결 ${gm.memberId != null ? '됨' : '없음(이름만 등록)'}</div>
+          </div>
+          <input type="hidden" id="golf-m-member" value="${gm.memberId != null ? gm.memberId : ''}" />
+          ` : `
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">회원수첩에서 고르기 <span class="text-rose-500">*</span></label>
+            <select id="golf-m-member" class="w-full p-2.5 rounded-lg border border-slate-200 bg-white text-[11.5]">
+              <option value="">회원을 선택하세요</option>
+              ${candidates.map(m => `<option value="${m.id}">${esc(m.name)} (${esc(m.status)})${m.role && m.role !== '회원' ? ` · ${esc(m.role)}` : ''}</option>`).join('')}
+            </select>
+            <p class="text-[10px] text-slate-400 mt-1 leading-relaxed break-keep">명단에 없는 분은 회원수첩에 먼저 등록해 주세요.</p>
+          </div>
+          `}
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">핸디캡</label>
+              <input type="number" inputmode="decimal" id="golf-m-handicap" value="${gm && gm.handicap !== '' && gm.handicap != null ? gm.handicap : ''}" placeholder="예: 18" class="w-full p-2.5 rounded-lg border border-slate-200 text-center font-bold" />
+            </div>
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">동호회 직책</label>
+              <select id="golf-m-role" class="w-full p-2.5 rounded-lg border border-slate-200 bg-white text-[11.5]">
+                ${GOLF_ROLES.map(r => `<option value="${r}"${gm && gm.role === r ? ' selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">가입일 / 비고</label>
+            <input type="date" id="golf-m-joined" value="${gm && gm.joinedAt ? gm.joinedAt.slice(0, 10) : ''}" class="w-full p-2.5 rounded-lg border border-slate-200" />
+            <input type="text" id="golf-m-memo" value="${gm ? esc(gm.memo) : ''}" placeholder="예: 좌타 · 주말 선호" class="w-full p-2.5 rounded-lg border border-slate-200 mt-1.5" />
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">동호회 회장·총무로 지정하면 일정·조편성·스코어·장부를 관리할 수 있습니다.</p>
+          <button onclick="saveGolfMemberForm('${gm ? gm.id : ''}')" class="w-full py-2.5 rounded-xl bg-jci-navy text-white font-extrabold">저장</button>
+        </div>
+      `);
+    }
+
+    function saveGolfMemberForm(id) {
+      if (!golfRequireManage()) return;
+      const g = golfClubData();
+      const gm = id ? golfMemberById(id) : null;
+      const memberSel = document.getElementById('golf-m-member');
+      const handicapEl = document.getElementById('golf-m-handicap');
+      const roleEl = document.getElementById('golf-m-role');
+      const joinedEl = document.getElementById('golf-m-joined');
+      const memoEl = document.getElementById('golf-m-memo');
+      const handicap = handicapEl && String(handicapEl.value || '').trim() !== '' ? Number(handicapEl.value) : '';
+      const role = roleEl && GOLF_ROLES.includes(roleEl.value) ? roleEl.value : '회원';
+      const joinedAt = joinedEl ? String(joinedEl.value || '') : '';
+      const memo = memoEl ? String(memoEl.value || '').trim() : '';
+
+      if (gm) {
+        gm.handicap = handicap === '' ? '' : (Number.isFinite(Number(handicap)) ? Math.round(Number(handicap) * 10) / 10 : '');
+        gm.role = role;
+        gm.joinedAt = joinedAt;
+        gm.memo = memo;
+      } else {
+        const mid = memberSel ? String(memberSel.value || '') : '';
+        if (!mid) return showToast('회원수첩에서 회원을 먼저 골라 주세요.');
+        if (golfMember(mid)) return showToast('이미 동호회 회원으로 등록된 분입니다.');
+        const m = (appState.members || []).find(x => String(x.id) === String(mid));
+        if (!m) return showToast('회원을 찾지 못했습니다.');
+        g.members.push({
+          id: Date.now(), memberId: m.id, name: m.name,
+          handicap: handicap === '' ? '' : (Number.isFinite(Number(handicap)) ? Math.round(Number(handicap) * 10) / 10 : ''),
+          role, joinedAt: joinedAt || todayStr(), memo
+        });
+      }
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast('동호회 회원 정보를 저장했습니다.');
+    }
+
+    function deleteGolfMember(id) {
+      if (!golfRequireManage()) return;
+      const gm = golfMemberById(id);
+      if (!gm) return;
+      if (!confirm(`${gm.name || '이 회원'}님을 동호회 회원 명단에서 뺄까요?\n\n(회원수첩·과거 기록은 그대로 남습니다)`)) return;
+      const g = golfClubData();
+      g.members = g.members.filter(m => String(m.id) !== String(id));
+      saveState();
+      renderCurrentTab();
+      showToast('동호회 회원 명단에서 뺐습니다.');
+    }
+
+    // ----- ④ 회비 · 회계 장부 -----
+    function golfDuesOfYear(year) { return golfDuesList().filter(d => String(d.year) === String(year)); }
+    function golfLedgerOfYear(year) { return golfLedger().filter(l => golfYearOf(l.date) === String(year)); }
+
+    function renderGolfDuesSection() {
+      const manage = golfCanManage();
+      const year = currentYearKey();
+      const list = golfDuesOfYear(year).slice().sort((a, b) => (a.paid === b.paid ? String(a.name).localeCompare(String(b.name), 'ko') : (a.paid ? 1 : -1)));
+      const paid = list.filter(d => d.paid);
+      const paidAmount = paid.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const unpaidAmount = list.filter(d => !d.paid).reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const ledger = golfLedgerOfYear(year).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const income = ledger.filter(l => l.kind === '수입').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const expense = ledger.filter(l => l.kind === '지출').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const duesAmount = Number((golfClubData().settings || {}).duesAmount) || 0;
+      return `
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold text-jci-navy">회비 납부 · 회계 장부</h3>
+              <p class="text-[10.5px] text-slate-500">동호회 관리자·임원이 기록하고 회원은 투명하게 열람합니다.</p>
+            </div>
+            <span class="shrink-0 text-[9.5px] font-bold px-2 py-1 rounded-lg bg-jci-navy text-white">${year}년</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-white rounded-2xl border border-slate-200 p-3">
+              <div class="text-[10px] text-slate-500">연회비</div>
+              <div class="text-[15px] font-extrabold text-jci-navy mt-0.5">${won(duesAmount)}<span class="text-[10px] font-normal text-slate-400">원</span></div>
+              <div class="text-[10px] text-slate-400 mt-1">납부 ${paid.length}/${list.length}명</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-emerald-200 p-3">
+              <div class="text-[10px] text-emerald-700">장부 잔액</div>
+              <div class="text-[15px] font-extrabold text-emerald-800 mt-0.5">${won(income - expense)}<span class="text-[10px] font-normal text-slate-400">원</span></div>
+              <div class="text-[10px] text-slate-400 mt-1">수입 ${won(income)} · 지출 ${won(expense)}</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11.5px] font-extrabold text-jci-navy">회비 납부 현황</span>
+              ${manage ? `<button onclick="makeGolfDues('${year}')" class="shrink-0 px-2 py-1 rounded-lg bg-jci-light border border-jci-blue/25 text-jci-navy text-[10px] font-extrabold">${year}년 명단 만들기</button>` : ''}
+            </div>
+            ${list.length === 0 ? `<div class="text-[10.5px] text-slate-400 py-3 text-center leading-relaxed break-keep">${year}년 회비 명단이 없습니다.${manage ? ' <strong>명단 만들기</strong>를 누르면 동호회 회원 전원이 추가됩니다.' : ''}</div>`
+              : list.map(d => `
+              <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+                <div class="min-w-0">
+                  <div class="text-[11.5px] font-extrabold text-slate-800 truncate">${esc(dispName(d.name))}</div>
+                  <div class="text-[10px] text-slate-400">${won(d.amount)}원${d.paid && d.paidAt ? ` · ${esc(d.paidAt.slice(0, 10))} 납부` : ''}</div>
+                </div>
+                ${manage
+                  ? `<button onclick="toggleGolfDues('${d.id}')" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold border ${d.paid ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-300'}">${d.paid ? '납부완료' : '미납'}</button>`
+                  : `<span class="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-lg border ${d.paid ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}">${d.paid ? '납부' : '미납'}</span>`}
+              </div>`).join('')}
+            ${list.length ? `<div class="flex items-center justify-between text-[10.5px] pt-1"><span class="text-slate-500">납부 합계</span><span class="font-extrabold text-emerald-700">${won(paidAmount)}원</span></div>
+            <div class="flex items-center justify-between text-[10.5px]"><span class="text-slate-500">미납 합계</span><span class="font-extrabold text-rose-600">${won(unpaidAmount)}원</span></div>` : ''}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11.5px] font-extrabold text-jci-navy">수입 · 지출 내역</span>
+              ${manage ? `<button onclick="openGolfLedgerForm()" class="shrink-0 px-2 py-1 rounded-lg bg-jci-navy text-white text-[10px] font-extrabold">+ 내역 추가</button>` : ''}
+            </div>
+            ${ledger.length === 0 ? `<div class="text-[10.5px] text-slate-400 py-3 text-center">${year}년 장부 내역이 없습니다.</div>`
+              : ledger.map(l => `
+              <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+                <div class="min-w-0">
+                  <div class="text-[11.5px] font-extrabold text-slate-800 truncate">${esc(l.desc || l.category || '내역')}</div>
+                  <div class="text-[10px] text-slate-400">${esc(l.date || '')}${l.category ? ` · ${esc(l.category)}` : ''}${l.by ? ` · ${esc(l.by)}` : ''}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[11.5px] font-extrabold ${l.kind === '수입' ? 'text-emerald-700' : 'text-rose-600'}">${l.kind === '수입' ? '+' : '−'}${won(l.amount)}</span>
+                  ${manage ? `<button onclick="deleteGolfLedger('${l.id}')" class="text-slate-300 text-[11px]">✕</button>` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+          ${manage ? `<button onclick="openGolfDuesSettings()" class="w-full py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-[10.5px] font-bold">연회비 · 계좌 설정</button>` : ''}
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">잔액은 수입 합계 − 지출 합계로 자동 계산됩니다. 연도별 결산은 관리자 탭의 <strong>연도별 기록</strong>에도 함께 보관됩니다.</p>
+        </div>
+      `;
+    }
+
+    function makeGolfDues(year, force) {
+      if (!golfRequireManage()) return;
+      const y = String(year || currentYearKey());
+      const g = golfClubData();
+      const amount = Number((g.settings || {}).duesAmount) || 0;
+      const existing = golfDuesOfYear(y);
+      let added = 0;
+      golfMembers().forEach(m => {
+        if (existing.some(d => String(d.memberId) === String(m.memberId))) return;
+        g.dues.push({ id: Date.now() + added, year: y, memberId: m.memberId, name: m.name, amount, paid: false, paidAt: '', memo: '' });
+        added++;
+      });
+      if (!golfMembers().length) return showToast('동호회 회원을 먼저 등록해 주세요.');
+      saveState();
+      renderCurrentTab();
+      showToast(added ? `${y}년 회비 명단에 ${added}명을 추가했습니다.` : `${y}년 회비 명단이 이미 모두 만들어져 있습니다.`);
+    }
+
+    function toggleGolfDues(id) {
+      if (!golfRequireManage()) return;
+      const d = golfDuesList().find(x => String(x.id) === String(id));
+      if (!d) return;
+      d.paid = !d.paid;
+      d.paidAt = d.paid ? todayStr() : '';
+      saveState();
+      renderCurrentTab();
+      showToast(d.paid ? `${d.name}님 납부 완료로 표시했습니다.` : `${d.name}님을 미납으로 되돌렸습니다.`);
+    }
+
+    function openGolfLedgerForm() {
+      if (!golfRequireManage()) return;
+      openFormModal('수입 · 지출 추가', `
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">구분</label>
+              <select id="golf-l-kind" class="w-full p-2.5 rounded-lg border border-slate-200 bg-white text-[11.5]">
+                <option value="수입">수입</option>
+                <option value="지출">지출</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">날짜</label>
+              <input type="date" id="golf-l-date" value="${todayStr()}" class="w-full p-2.5 rounded-lg border border-slate-200" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">분류</label>
+              <input type="text" id="golf-l-cat" placeholder="예: 회비 · 그린피 · 시상품" class="w-full p-2.5 rounded-lg border border-slate-200" />
+            </div>
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">금액(원)</label>
+              <input type="number" inputmode="numeric" id="golf-l-amount" placeholder="0" class="w-full p-2.5 rounded-lg border border-slate-200 text-right font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">내용</label>
+            <input type="text" id="golf-l-desc" placeholder="예: 12월 정기 라운딩 그린피" class="w-full p-2.5 rounded-lg border border-slate-200" />
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">담당</label>
+            <input type="text" id="golf-l-by" value="${esc(adminDisplayNameSafe() || '')}" placeholder="예: 총무" class="w-full p-2.5 rounded-lg border border-slate-200" />
+          </div>
+          <button onclick="saveGolfLedger()" class="w-full py-2.5 rounded-xl bg-jci-navy text-white font-extrabold">장부에 저장</button>
+        </div>
+      `);
+    }
+
+    function saveGolfLedger() {
+      if (!golfRequireManage()) return;
+      const kindEl = document.getElementById('golf-l-kind');
+      const dateEl = document.getElementById('golf-l-date');
+      const catEl = document.getElementById('golf-l-cat');
+      const amountEl = document.getElementById('golf-l-amount');
+      const descEl = document.getElementById('golf-l-desc');
+      const byEl = document.getElementById('golf-l-by');
+      const amount = Number(amountEl ? amountEl.value : 0) || 0;
+      if (!amount) return showToast('금액을 입력해 주세요.');
+      golfClubData().ledger.push({
+        id: Date.now(),
+        date: dateEl ? String(dateEl.value || todayStr()) : todayStr(),
+        kind: kindEl && kindEl.value === '지출' ? '지출' : '수입',
+        category: catEl ? String(catEl.value || '').trim() : '',
+        desc: descEl ? String(descEl.value || '').trim() : '',
+        amount,
+        by: byEl ? String(byEl.value || '').trim() : '',
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast('장부에 저장했습니다.');
+    }
+
+    function deleteGolfLedger(id) {
+      if (!golfRequireManage()) return;
+      const l = golfLedger().find(x => String(x.id) === String(id));
+      if (!l) return;
+      if (!confirm(`${l.desc || l.category || '이 내역'}(${won(l.amount)}원)을 지울까요?`)) return;
+      const g = golfClubData();
+      g.ledger = g.ledger.filter(x => String(x.id) !== String(id));
+      saveState();
+      renderCurrentTab();
+      showToast('장부 내역을 지웠습니다.');
+    }
+
+    function openGolfDuesSettings() {
+      if (!golfRequireManage()) return;
+      const st = golfClubData().settings || {};
+      openFormModal('연회비 · 계좌 설정', `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">연회비(원)</label>
+            <input type="number" inputmode="numeric" id="golf-set-dues" value="${Number(st.duesAmount) || 0}" class="w-full p-2.5 rounded-lg border border-slate-200 text-right font-bold" />
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">입금 계좌 안내</label>
+            <input type="text" id="golf-set-account" value="${esc(st.bankAccount || '')}" placeholder="예: 농협 000-0000-0000-00 (총무 홍길동)" class="w-full p-2.5 rounded-lg border border-slate-200" />
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">안내 문구</label>
+            <textarea id="golf-set-note" rows="2" class="w-full p-2.5 rounded-lg border border-slate-200">${esc(st.note || '')}</textarea>
+          </div>
+          <button onclick="saveGolfDuesSettings()" class="w-full py-2.5 rounded-xl bg-jci-navy text-white font-extrabold">설정 저장</button>
+        </div>
+      `);
+    }
+
+    function saveGolfDuesSettings() {
+      if (!golfRequireManage()) return;
+      const g = golfClubData();
+      g.settings = g.settings || {};
+      const d = document.getElementById('golf-set-dues');
+      const a = document.getElementById('golf-set-account');
+      const n = document.getElementById('golf-set-note');
+      g.settings.duesAmount = Number(d ? d.value : 0) || 0;
+      g.settings.bankAccount = a ? String(a.value || '').trim() : '';
+      g.settings.note = n ? String(n.value || '').trim() : '';
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast('동호회 회비 설정을 저장했습니다.');
+    }
+
+    // ----- ⑤ 라운딩 등록/수정 -----
+    function openGolfRoundForm(id) {
+      if (!golfRequireManage()) return;
+      const r = id ? golfRoundById(id) : null;
+      navSetView('golfRoundForm', id ? { id: String(id) } : null);
+      openFormModal(r ? '라운딩 일정 수정' : '라운딩 일정 등록', `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">골프장 <span class="text-rose-500">*</span></label>
+            <input type="text" id="golf-r-course" list="golf-course-list" value="${r ? esc(r.course) : ''}" placeholder="예: 순천부영CC" class="w-full p-2.5 rounded-lg border border-slate-200" />
+            <datalist id="golf-course-list">${GOLF_COURSES.map(c => `<option value="${esc(c.name)}"></option>`).join('')}</datalist>
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">일정 이름 (비우면 골프장 이름)</label>
+            <input type="text" id="golf-r-title" value="${r ? esc(r.title) : ''}" placeholder="예: 12월 정기 라운딩" class="w-full p-2.5 rounded-lg border border-slate-200" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">날짜 <span class="text-rose-500">*</span></label>
+              <input type="date" id="golf-r-date" value="${r && r.date ? r.date.slice(0, 10) : todayStr()}" class="w-full p-2.5 rounded-lg border border-slate-200" />
+            </div>
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">티오프</label>
+              <input type="time" id="golf-r-time" value="${r && /^\d{2}:\d{2}/.test(r.teeTime || '') ? r.teeTime.slice(0, 5) : '06:30'}" class="w-full p-2.5 rounded-lg border border-slate-200" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">그린피(원)</label>
+              <input type="number" inputmode="numeric" id="golf-r-fee" value="${r ? Number(r.greenFee) || 0 : ''}" placeholder="예: 120000" class="w-full p-2.5 rounded-lg border border-slate-200 text-right" />
+            </div>
+            <div>
+              <label class="text-slate-500 font-bold block mb-1">상태</label>
+              <select id="golf-r-status" class="w-full p-2.5 rounded-lg border border-slate-200 bg-white text-[11.5]">
+                <option value="예정"${!r || r.status !== '완료' ? ' selected' : ''}>예정</option>
+                <option value="완료"${r && r.status === '완료' ? ' selected' : ''}>완료</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">안내 문구</label>
+            <textarea id="golf-r-memo" rows="2" placeholder="예: 4인 1조, 카트 2대 · 우천 시 취소" class="w-full p-2.5 rounded-lg border border-slate-200">${r ? esc(r.memo) : ''}</textarea>
+          </div>
+          <button onclick="saveGolfRoundForm('${r ? r.id : ''}')" class="w-full py-2.5 rounded-xl bg-jci-navy text-white font-extrabold">저장</button>
+        </div>
+      `);
+    }
+
+    function saveGolfRoundForm(id) {
+      if (!golfRequireManage()) return;
+      const course = String((document.getElementById('golf-r-course') || {}).value || '').trim();
+      const date = String((document.getElementById('golf-r-date') || {}).value || '').trim();
+      if (!course) return showToast('골프장 이름을 입력해 주세요.');
+      if (!date) return showToast('날짜를 입력해 주세요.');
+      const g = golfClubData();
+      const timeEl = document.getElementById('golf-r-time');
+      const feeEl = document.getElementById('golf-r-fee');
+      const statusEl = document.getElementById('golf-r-status');
+      const titleEl = document.getElementById('golf-r-title');
+      const memoEl = document.getElementById('golf-r-memo');
+      const payload = {
+        course,
+        date,
+        teeTime: timeEl ? String(timeEl.value || '') : '',
+        greenFee: Number(feeEl ? feeEl.value : 0) || 0,
+        status: statusEl && statusEl.value === '완료' ? '완료' : '예정',
+        title: titleEl ? String(titleEl.value || '').trim() : '',
+        memo: memoEl ? String(memoEl.value || '').trim() : '',
+        updatedAt: new Date().toISOString()
+      };
+      if (id) {
+        const r = golfRoundById(id);
+        if (!r) return showToast('일정을 찾지 못했습니다.');
+        Object.assign(r, payload);
+      } else {
+        g.rounds.push({
+          id: Date.now(), ...payload,
+          createdAt: new Date().toISOString(),
+          rsvps: [], groups: [], scores: [],
+          awards: { medalist: '', sinperio: '', nearest: '', longest: '' }
+        });
+      }
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast('라운딩 일정을 저장했습니다.');
+    }
+
+    function deleteGolfRound(id) {
+      if (!golfRequireManage()) return;
+      const r = golfRoundById(id);
+      if (!r) return;
+      if (!confirm(`${r.date || ''} ${r.course || '라운딩'} 일정을 지울까요?\n\n참석 신청·조편성·스코어도 함께 지워집니다.`)) return;
+      const g = golfClubData();
+      g.rounds = g.rounds.filter(x => String(x.id) !== String(id));
+      saveState();
+      renderCurrentTab();
+      showToast('라운딩 일정을 지웠습니다.');
+    }
+
+    // ----- ⑥ 전남·광주 주요 골프장 예약 바로가기 -----
+    function renderGolfCourseSection() {
+      return `
+        <div class="space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-jci-navy">전남·광주 주요 골프장 예약</h3>
+            <p class="text-[10.5px] text-slate-500 leading-relaxed break-keep">골프장 공식 홈페이지와 대표전화로 바로 연결됩니다. 잔여 티타임·요금은 각 골프장 예약 화면에서 확인하세요.</p>
+          </div>
+          ${GOLF_COURSES.map(c => `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs px-3 py-2.5 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[12.5px] font-extrabold text-slate-900 break-keep">${esc(c.name)}</div>
+                <div class="text-[10px] text-slate-500">${esc(c.area)} · ${esc(c.note)}</div>
+              </div>
+              <span class="shrink-0 text-[9.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">${esc(c.area.split(' ')[0])}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <a href="${c.site}" target="_blank" rel="noopener" class="py-1.5 rounded-lg bg-jci-navy text-white text-[10px] font-extrabold text-center">공홈·예약</a>
+              <a href="tel:${c.tel.replace(/-/g, '')}" class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-extrabold text-center">${esc(c.tel)}</a>
+              <a href="https://map.kakao.com/link/search/${encodeURIComponent(c.name)}" target="_blank" rel="noopener" class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-extrabold text-center">지도</a>
+            </div>
+          </div>`).join('')}
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">※ 골프장 사정에 따라 예약 방식·요금이 바뀔 수 있습니다. 예약 전 공식 홈페이지나 대표전화로 확인해 주세요.</p>
+        </div>
+      `;
+    }
+
     function renderAdminLoginScreen() {
       return `
         <div class="space-y-4 animate-fade">
@@ -4432,6 +6170,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
           <!-- 1-2. 공지 · 행사 · 회원 바로 관리 (관리자 전용) -->
           ${renderAdminManageLists()}
+
+          <!-- 1-2-1. 현역 → 특우회 전역 전환 (만 45세 · 한 방향) -->
+          ${renderRetireTransferCard()}
 
           <!-- 1-3. 💾 최근 수정본 불러오기(복원) · 백업 파일 저장 -->
           ${renderBackupSection()}
@@ -4696,7 +6437,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
               <i data-lucide="info" class="w-4 h-4 text-jci-blue"></i> 앱 정보
             </h3>
-            <p class="text-[11px] text-slate-500 leading-relaxed">동광양청년회의소 회원수첩 앱 · 버전 1.3.0<br/>회원 정보는 앱을 쓰는 회원분만 볼 수 있도록, 회원 인증(성명 + 휴대폰 뒷 4자리) 전에는 이름·전화번호를 가려서 보여 드립니다.</p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">동광양청년회의소 회원수첩 앱 · 버전 1.6.0 (골프동호회 · 연도별 기록 보관)<br/>회원 정보는 앱을 쓰는 회원분만 볼 수 있도록, 회원 인증(성명 + 휴대폰 뒷 4자리) 전에는 이름·전화번호를 가려서 보여 드립니다.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <a href="./privacy.html" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-jci-blue"></i> 개인정보 처리방침
@@ -4852,34 +6593,88 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function renderBackupSection() {
       const list = readSnapshots();
+      const years = yearArchiveYears();
+      const ab = Array.isArray(appState.autoBackups) ? appState.autoBackups : [];
+      const safetyText = safetyBackup.at ? new Date(safetyBackup.at).toLocaleString('ko-KR') : '아직 없음';
       return `
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-jci-navy flex items-center gap-1.5 min-w-0">
-              <i data-lucide="history" class="w-4 h-4 text-jci-blue shrink-0"></i>
-              <span class="truncate">💾 최근 수정본 불러오기(복원) · 백업 파일 저장</span>
+              <i data-lucide="archive" class="w-4 h-4 text-jci-blue shrink-0"></i>
+              <span class="truncate">💾 백업 · 복원 · 연도별 기록 보관</span>
             </h3>
-            <span class="shrink-0 text-[10px] font-bold text-slate-400">최근 ${list.length}개</span>
+            <span class="shrink-0 text-[10px] font-bold text-slate-400">${years.length}년 기록</span>
           </div>
-          <p class="text-[11px] text-slate-500 leading-relaxed break-keep">저장할 때마다 최근 수정본이 이 폰에 보관됩니다. 직전 시점을 골라 바로 되돌릴 수 있고, 서버 최신본도 언제든 다시 불러올 수 있습니다.</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed break-keep">회원·공지·행사·골프 기록은 공용 DB와 <strong>별도 안전 백업 행</strong>에 함께 보관됩니다. 해가 바뀌어도 그해 기록은 지워지지 않고 연도별로 남습니다.</p>
+
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="downloadStateBackup()" class="py-2.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> 백업 파일 저장
+            <button onclick="downloadStateBackup()" class="py-2.5 px-2 rounded-xl bg-jci-navy text-white text-[10.5px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i> ① 전체 데이터 내려받기
             </button>
-            <button onclick="cloudPull(true, true)" class="py-2.5 rounded-xl bg-jci-light border border-jci-blue/25 text-jci-navy text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
-              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> 서버 최신본 불러오기
+            <label class="py-2.5 px-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-[10.5px] font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition text-center">
+              <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i> ② JSON 파일로 복원
+              <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+            </label>
+            <button onclick="manualArchiveNow()" class="py-2.5 px-2 rounded-xl bg-jci-light border border-jci-blue/25 text-jci-navy text-[10.5px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="archive" class="w-3.5 h-3.5 shrink-0"></i> ③ 올해 기록 지금 보관
+            </button>
+            <button onclick="openYearlyArchive()" class="py-2.5 px-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-[10.5px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+              <i data-lucide="calendar-clock" class="w-3.5 h-3.5 shrink-0"></i> ④ 연도별 기록 보기
             </button>
           </div>
-          <div class="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">
-            ${list.length === 0 ? '<div class="text-center py-4 text-[11px] text-slate-400">아직 보관된 수정본이 없습니다. 저장하면 여기에 쌓입니다.</div>' : list.map((s, i) => `
-              <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50">
-                <div class="min-w-0">
-                  <div class="text-[11px] font-extrabold text-jci-navy truncate">${new Date(s.at).toLocaleString('ko-KR')}${i === 0 ? ' · 지금' : ''}</div>
-                  <div class="text-[10px] text-slate-500 truncate">${snapshotSummary(s)}</div>
-                </div>
-                <button onclick="restoreSnapshot('${s.at}')" class="shrink-0 px-2 py-1.5 rounded-lg bg-jci-navy text-white text-[10px] font-extrabold active:scale-95 transition">복원</button>
+
+          <!-- 별도 안전 백업 행 -->
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[10.5px] font-extrabold text-emerald-900 min-w-0 truncate">🔐 별도 안전 백업 · DONGGWANGYANG_JC_BACKUP</div>
+              <span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white">이중 보관</span>
+            </div>
+            <div class="flex items-center justify-between text-[10.5px]">
+              <span class="text-emerald-800">마지막 안전 백업</span>
+              <span id="safety-backup-at" class="font-bold text-emerald-900 truncate pl-2 text-right">${safetyText}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="manualSafetyBackup()" class="py-2 rounded-lg bg-emerald-700 text-white text-[10px] font-extrabold active:scale-95 transition">지금 백업</button>
+              <button onclick="restoreFromSafetyBackup()" class="py-2 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-[10px] font-extrabold active:scale-95 transition">백업에서 복원</button>
+              <button onclick="refreshSafetyBackupStatus()" class="py-2 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-[10px] font-extrabold active:scale-95 transition">상태 확인</button>
+            </div>
+          </div>
+
+          <button onclick="cloudPull(true, true)" class="w-full py-2.5 rounded-xl bg-white border border-jci-blue/30 text-jci-navy text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-95 transition">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> 서버 최신본 불러오기
+          </button>
+
+          <!-- 자동 백업 시점별 복원 -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-jci-navy">③ 자동 백업 시점별 1클릭 복원</span>
+              <span class="text-[10px] font-bold text-slate-400">이 폰 최근 ${list.length}개</span>
+            </div>
+            <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+              ${list.length === 0 ? '<div class="text-center py-4 text-[11px] text-slate-400">아직 보관된 자동 백업이 없습니다. 저장하면 여기에 쌓입니다.</div>' : list.map((s, i) => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-extrabold text-jci-navy truncate">${new Date(s.at).toLocaleString('ko-KR')}${i === 0 ? ' · 지금' : ''}</div>
+                    <div class="text-[10px] text-slate-500 truncate">${snapshotSummary(s)}</div>
+                  </div>
+                  <button onclick="restoreSnapshot('${s.at}')" class="shrink-0 px-2 py-1.5 rounded-lg bg-jci-navy text-white text-[10px] font-extrabold active:scale-95 transition">복원</button>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <!-- 최근 수정 이력 -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-jci-navy">최근 수정 이력</span>
+              <span class="text-[10px] font-bold text-slate-400">최대 10개 · 공용 DB에도 함께 보관</span>
+            </div>
+            ${ab.length === 0 ? '<div class="text-center py-3 text-[10.5px] text-slate-400">아직 기록이 없습니다.</div>' : ab.map(x => `
+              <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-0">
+                <span class="text-[10.5px] text-slate-600 truncate">${new Date(x.at).toLocaleString('ko-KR')}${x.by ? ` · ${esc(x.by)}` : ''}</span>
+                <span class="text-[10px] text-slate-400 truncate pl-2 text-right">${esc(x.summary || x.action || '')}</span>
               </div>`).join('')}
           </div>
+
           <p class="text-[10px] text-slate-400 leading-relaxed break-keep">복원하면 지금 화면은 새 수정본으로 한 번 더 보관되고, 되돌린 내용은 모든 회원 폰에 바로 반영됩니다.</p>
         </div>
       `;
@@ -4892,13 +6687,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const when = new Date(at).toLocaleString('ko-KR');
       if (!confirm(`${when} 수정본으로 되돌릴까요?\n\n지금 화면의 내용도 새 수정본으로 한 번 더 보관합니다.`)) return;
       takeStateSnapshot();   // 되돌리기 전 상태도 보관
-      const localUserId = appState.settings ? appState.settings.currentUserId : 1;
-      appState = { ...DEFAULT_STATE, ...cloneState(snap.data) };
-      appState.settings = { ...DEFAULT_STATE.settings, ...(snap.data.settings || {}), currentUserId: localUserId };
-      normalizeAdminSecurity(appState, (snap.data.settings || {}).adminPinVersion);
-      normalizePastPresidents(appState);
-      normalizeExecutiveHistory(appState);
-      normalizeAllEventCheckins(appState);
+      if (!applyStatePayload(snap.data)) return showToast('이 수정본을 읽지 못했습니다.');
       saveState();   // 되돌린 내용을 바로 저장·서버 반영
       renderBrandLogos();
       renderCurrentTab();
@@ -5819,12 +7608,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
           <div>
             <label class="text-slate-500 font-bold block mb-1">소속 구분</label>
-            ${adminMode ? `<div class="grid grid-cols-2 gap-1">
-              ${MEMBER_STATUSES.map(s => `
-                <button type="button" data-seg="m-status" data-seg-value="${s}" onclick="pickOption('m-status', '${s}')" class="seg-btn ${s === status ? 'is-on' : ''}">${s}</button>
-              `).join('')}
-            </div>` : `<div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold">${esc(status)}</div>`}
-            <input type="hidden" id="form-m-status" value="${status}" />
+            ${adminMode
+              ? (m && m.status === '특우회'
+                ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold">특우회원</div>
+                   <p class="text-[10px] text-amber-700 mt-1 leading-relaxed break-keep">특우회원은 현역으로 되돌릴 수 없습니다. (만 45세 전역 후 특우회로 등록)</p>
+                   <input type="hidden" id="form-m-status" value="특우회" />`
+                : `<div class="grid grid-cols-2 gap-1">
+                     <button type="button" data-seg="m-status" data-seg-value="현역" onclick="pickOption('m-status', '현역')" class="seg-btn ${status === '현역' ? 'is-on' : ''}">현역회원</button>
+                     <button type="button" data-seg="m-status" data-seg-value="특우회" onclick="pickOption('m-status', '특우회')" class="seg-btn ${status === '특우회' ? 'is-on' : ''}">특우회로 전역</button>
+                   </div>
+                   <p class="text-[10px] text-slate-400 mt-1 leading-relaxed break-keep">현역회원이 만 45세가 되면 특우회로 전역합니다. 한 번 전역하면 되돌릴 수 없습니다.</p>
+                   <input type="hidden" id="form-m-status" value="${status}" />`)
+              : `<div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold">${esc(status)}</div>
+                 <input type="hidden" id="form-m-status" value="${status}" />`}
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -5927,9 +7723,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       const name = (document.getElementById('form-m-name').value || '').trim();
       if (!name) return showToast('회원 성명을 입력해 주세요.');
+      const statusEl = document.getElementById('form-m-status');
+      let nextStatus = (statusEl && statusEl.value) || '현역';
+      if (!MEMBER_STATUSES.includes(nextStatus)) nextStatus = '현역';
+      // 특우회 → 현역 되돌리기는 없다 (2026-12-13 지시 · 만 45세 전역은 한 방향)
+      if (id) {
+        const cur = appState.members.find(x => x.id === id);
+        if (cur && cur.status === '특우회') nextStatus = '특우회';
+      }
       const payload = {
         name,
-        status: document.getElementById('form-m-status').value || '현역',
+        status: nextStatus,
         joinYear: (document.getElementById('form-m-year').value || '').trim(),
         role: (document.getElementById('form-m-role').value || '').trim() || '회원',
         company: (document.getElementById('form-m-company').value || '').trim(),
@@ -5946,7 +7750,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (id) {
         const m = appState.members.find(x => x.id === id);
         if (!m) return;
+        const prevStatus = m.status;
         Object.assign(m, payload);
+        if (prevStatus !== m.status) {
+          if (m.status === '특우회' && !m.graduatedYear) m.graduatedYear = currentYearKey();
+          adjustMemberCounts(prevStatus, m.status);
+        }
         saved = m;
       } else {
         const newId = Date.now();
@@ -5965,6 +7774,102 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       closeDetailModal();
       renderCurrentTab();
       showToast(id ? `${name} 회원 정보가 수정되었습니다.` : `${name} 회원이 등록되었습니다.`);
+    }
+
+    // ==========================================
+    // 11-1. 🎓 현역 → 특우회 전역 전환 (만 45세 · 한 방향만)
+    //   · 특우회 → 현역으로 되돌리는 기능은 두지 않는다 (2026-12-13 지시)
+    //   · 이름·전화번호·기수·사진·사업장 정보는 그대로 보존한다
+    // ==========================================
+    function renderRetireTransferCard() {
+      const list = (appState.members || []).filter(m => m && m.status !== '특우회')
+        .slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5 min-w-0">
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span class="truncate">🎓 현역 → 특우회 전역 전환</span>
+            </h3>
+            <span id="retire-count" class="shrink-0 text-[10px] font-bold text-slate-400">${list.length}명</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed break-keep">현역회원이 만 45세가 되면 특우회원으로 전역합니다. 이름·초성으로 찾아 한 번만 누르면 소속이 바뀝니다.<br/><strong class="text-slate-700">이름·전화번호·기수·사진·사업장 정보는 그대로 보존</strong>되고, 전역 연도가 자동 기록됩니다. <strong class="text-amber-700">특우회 → 현역 이동은 없습니다.</strong></p>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="retire-search" type="search" oninput="filterRetireList()" placeholder="이름 · 초성 검색 (예: 마영철 / ㅁㅇㅊ)" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[12px] font-semibold text-slate-700 placeholder:text-slate-400" />
+          </div>
+          <div id="retire-list" class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5">
+            ${list.map(m => `
+              <div class="retire-item flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50" data-name="${esc(m.name)}" data-search="${esc([m.name, getChosung(m.name), m.phone || '', m.joinYear || '', m.role || ''].join(' '))}">
+                <div class="min-w-0">
+                  <div class="text-[11.5px] font-extrabold text-slate-800 truncate">${esc(m.name)}${m.role && m.role !== '회원' ? ` <span class="text-[9px] font-bold text-jci-blue">${esc(m.role)}</span>` : ''}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${m.joinYear ? `${esc(m.joinYear)}년 입회 · ` : ''}${esc(m.phone || '연락처 없음')}</div>
+                </div>
+                <button onclick="retireMember(${m.id})" class="shrink-0 px-2 py-1.5 rounded-lg bg-amber-600 text-white text-[10px] font-extrabold active:scale-95 transition">특우회로 전역</button>
+              </div>`).join('')}
+          </div>
+          <p id="retire-empty" class="hidden text-center text-[11px] text-slate-400 py-3">해당하는 현역회원이 없습니다.</p>
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">전역한 회원은 회원수첩 <strong>특우회</strong> 탭으로 옮겨집니다. 그해 전역 기록은 관리자 탭의 <strong>연도별 기록</strong>에도 함께 보관됩니다.</p>
+        </div>
+      `;
+    }
+
+    function filterRetireList() {
+      const el = document.getElementById('retire-search');
+      const q = String((el && el.value) || '').trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('#retire-list .retire-item').forEach(row => {
+        const hay = String(row.getAttribute('data-search') || '').toLowerCase();
+        const on = !q || hay.includes(q);
+        row.classList.toggle('hidden', !on);
+        if (on) shown++;
+      });
+      const cnt = document.getElementById('retire-count');
+      if (cnt) cnt.textContent = shown + '명';
+      const empty = document.getElementById('retire-empty');
+      if (empty) empty.classList.toggle('hidden', shown !== 0);
+    }
+
+    const ANNUAL_EXEC_ROLES = ['회장', '특우회장', '직전회장', '특우회 직전회장', '상임부회장', '내무부회장', '외무부회장', '부회장', '선임감사', '후임감사', '감사', '사무국장'];
+
+    function adjustMemberCounts(from, to) {
+      if (!from || !to || from === to) return;
+      const s = appState.settings = appState.settings || {};
+      if (from === '현역') {
+        s.totalActiveCount = Math.max(0, (Number(s.totalActiveCount) || 0) - 1);
+        s.totalAlumniCount = (Number(s.totalAlumniCount) || 0) + 1;
+      } else if (from === '특우회') {
+        s.totalAlumniCount = Math.max(0, (Number(s.totalAlumniCount) || 0) - 1);
+        s.totalActiveCount = (Number(s.totalActiveCount) || 0) + 1;
+      }
+    }
+
+    function retireMember(id) {
+      if (!requireAdmin('소속 전환은 관리자만 할 수 있습니다.')) return;
+      const m = appState.members.find(x => String(x.id) === String(id));
+      if (!m) return;
+      if (m.status === '특우회') return showToast('이미 특우회원입니다. (특우회 → 현역 이동은 없습니다)');
+      const isExec = ANNUAL_EXEC_ROLES.includes(normRole(m.role));
+      const year = currentYearKey();
+      const msg = `${m.name}님을 특우회원으로 전역 처리할까요?\n\n`
+        + `· 전역 연도: ${year}년 (만 45세 전역)\n`
+        + `· 이름·전화번호·기수·사진·사업장 정보는 그대로 보존됩니다.\n`
+        + (isExec ? `· 지금 맡은 현역 임원직(${m.role})은 '회원'으로 비워집니다. 필요하면 회원수첩에서 다시 지정해 주세요.\n` : '')
+        + `\n특우회 → 현역으로 되돌리는 기능은 없습니다.`;
+      if (!confirm(msg)) return;
+      const prevRole = m.role;
+      m.status = '특우회';
+      m.graduatedYear = year;
+      if (isExec) {
+        m.graduatedRole = prevRole;
+        m.role = '회원';
+      } else if (!m.role) {
+        m.role = '회원';
+      }
+      adjustMemberCounts('현역', '특우회');
+      saveState();
+      renderCurrentTab();
+      showToast(`${m.name}님을 특우회원으로 전역 처리했습니다. (${year}년)`);
     }
 
     function deleteMember(id) {
@@ -6174,30 +8079,55 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function importJsonBackup(e) {
-      const file = e.target.files[0];
+      const file = e.target && e.target.files ? e.target.files[0] : null;
       if (!file) return;
+      if (!adminUnlocked()) {
+        showToast('JSON 복원은 관리자만 할 수 있습니다.');
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = function (evt) {
         try {
           const parsed = JSON.parse(evt.target.result);
-          if (parsed && parsed.members) {
-            appState = {
-              ...DEFAULT_STATE,
-              ...parsed,
-              settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
-            };
-            normalizePastPresidents(appState);
-            normalizeAllEventCheckins(appState);
-            saveState();
-            renderBrandLogos();
-            renderCurrentTab();
-            showToast('백업 데이터가 성공적으로 복원되었습니다!');
-          } else {
-            showToast('올바른 동광양JC 백업 파일이 아닙니다.');
+          // ① 전체 상태 JSON ② { app, state } 형태의 백업 파일 ③ 연도 기록 파일을 모두 받는다
+          let raw = parsed && parsed.state && Array.isArray(parsed.state.members) ? parsed.state : parsed;
+          if (parsed && parsed.archive && parsed.archive.year && !raw.members) {
+            // 연도 기록 파일은 그 해 아카이브로만 보관한다 (현재 자료 덮어쓰기 금지)
+            const y = String(parsed.archive.year);
+            appState.yearlyArchives = appState.yearlyArchives || {};
+            if (!appState.yearlyArchives[y] || confirm(`${y}년 기록을 불러올까요?\n\n이미 보관된 ${y}년 기록은 이 파일로 바뀝니다.`)) {
+              appState.yearlyArchives[y] = parsed.archive;
+              saveState();
+              renderCurrentTab();
+              showToast(`${y}년 기록을 불러왔습니다.`);
+            }
+            e.target.value = '';
+            return;
           }
+          if (!raw || !Array.isArray(raw.members)) {
+            showToast('올바른 동광양JC 백업 파일이 아닙니다.');
+            e.target.value = '';
+            return;
+          }
+          if (!confirm(`백업 파일(${snapshotCounts(raw)})로 복원할까요?\n\n지금 화면의 자료도 새 수정본으로 한 번 더 보관합니다.`)) {
+            e.target.value = '';
+            return;
+          }
+          takeStateSnapshot();
+          if (!applyStatePayload(raw)) {
+            showToast('백업 내용을 읽지 못했습니다.');
+            e.target.value = '';
+            return;
+          }
+          saveState();
+          renderBrandLogos();
+          renderCurrentTab();
+          showToast('백업 데이터가 성공적으로 복원되었습니다!');
         } catch (err) {
           showToast('JSON 파일을 읽는 중 오류가 발생했습니다.');
         }
+        e.target.value = '';
       };
       reader.readAsText(file, 'UTF-8');
     }
@@ -6321,6 +8251,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       refreshCurrentYearHistory({ onlyIfMissing: true });
       const rolledOver = checkAutoYearRollover();
       if ((!hadCurrentHistory && pullOk !== false) || rolledOver) saveState();
+      // 별도 안전 백업 행 상태만 확인한다 (자료를 쓰지 않는다)
+      try { refreshSafetyBackupStatus(); } catch (e) { /* 상태 확인 실패해도 앱은 그대로 */ }
       try { renderCurrentTab(); } catch (e) {}
     });
   </script>
