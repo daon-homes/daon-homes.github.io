@@ -1058,14 +1058,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return isViewerVerified() ? String(phone == null ? '' : phone) : maskPhoneNumber(phone);
     }
 
-    // 소개 글 안에 적힌 전화번호도 인증 전에는 가린다
+    // 소개 글·공지처럼 자유롭게 쓴 글 안에 적힌 회원 이름과 전화번호도 인증 전에는 가린다
     function dispText(text) {
       const s = String(text == null ? '' : text);
       if (isViewerVerified()) return s;
-      return s.replace(/0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/g, m => {
+      let out = s.replace(/0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}/g, m => {
         const digits = m.replace(/\D/g, '');
         return `${digits.slice(0, 3)}-****-****`;
       });
+      const names = (appState.members || [])
+        .map(m => String((m && m.name) || '').trim())
+        .filter(n => n.length >= 2)
+        .sort((a, b) => b.length - a.length);
+      names.forEach(n => { if (out.indexOf(n) >= 0) out = out.split(n).join(maskPersonName(n)); });
+      return out;
     }
 
     // 홈 · 회원수첩 위쪽 안내 배너 — 인증 전에는 '회원 인증' 버튼, 인증 후에는 인증된 사람 표시
@@ -2457,8 +2463,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded border shrink-0 ${noticeBadge(notice)}">${esc(notice.type)}</span>
                   <span class="text-[11px] text-slate-400 text-right min-w-0 break-keep">${esc(notice.date)}</span>
                 </div>
-                <h4 class="font-bold text-sm text-slate-900 break-keep">${esc(notice.title)}</h4>
-                ${notice.content ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${esc(notice.content)}</p>` : ''}
+                <h4 class="font-bold text-sm text-slate-900 break-keep">${esc(dispText(notice.title))}</h4>
+                ${notice.content ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${esc(dispText(notice.content))}</p>` : ''}
                 <div class="text-[11px] text-slate-500 flex items-center gap-1">
                   <i data-lucide="map-pin" class="w-3 h-3 text-slate-400 shrink-0"></i> <span class="break-keep">${esc(notice.location)}</span>
                 </div>
@@ -3140,8 +3146,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>
 
                 <div>
-                  <h3 class="font-extrabold text-base text-slate-900 break-keep">${esc(ev.title)}</h3>
-                  ${ev.desc ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed whitespace-pre-line">${esc(ev.desc)}</p>` : ''}
+                  <h3 class="font-extrabold text-base text-slate-900 break-keep">${esc(dispText(ev.title))}</h3>
+                  ${ev.desc ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed whitespace-pre-line">${esc(dispText(ev.desc))}</p>` : ''}
                 </div>
 
                 <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs text-slate-700">
@@ -3416,7 +3422,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       const chips = list.slice().reverse().map(item => `
         <span class="inline-flex items-center gap-1 text-[10.5px] font-bold px-2 py-1 rounded-lg border ${item.status === '특우회' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-white border-emerald-200 text-jci-navy'}">
-          ${esc(item.name)}${item.status === '특우회' ? ' · 특우' : ''}
+          ${esc(dispName(item.name))}${item.status === '특우회' ? ' · 특우' : ''}
         </span>
       `).join('');
       return `<div class="flex flex-wrap gap-1 pt-0.5">${chips}</div>`;
