@@ -2735,6 +2735,56 @@
   function depAP() {
     return AIR[depCode()] || AIRPORTS[0];
   }
+  /* ---------------- 👥 1단계에서 바로 단체 여행방 만들기 (v105)
+     지금 고른 여행지·날짜·인원·스타일과 기본 추천 일정으로 모임방을 만들어 바로 연다. */
+  function planDaysForRoom() {
+    try {
+      return tripDays(trip()).map(function (d) {
+        return {
+          title: d && d.title ? d.title : "",
+          items: ((d && d.items) || [])
+            .filter(Boolean)
+            .map(function (it) {
+              return { time: it.time || "", h: it.h || "", at: it.at || "" };
+            }),
+        };
+      });
+    } catch (e) {
+      return [];
+    }
+  }
+  function makeRoomFromPlan() {
+    if (!S.dest) {
+      toast(TL("여행지를 먼저 골라 주세요") + " ✈️");
+      const g = $("#destGrid");
+      if (g) {
+        try {
+          g.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (e) {}
+      }
+      return;
+    }
+    if (!window.BKROOM || !window.BKROOM.createFromPlan) {
+      toast(TL("모임방을 열 수 없어요. 화면을 새로 고침해 주세요"));
+      return;
+    }
+    const nights = Number(S.nights) || 0;
+    const auto = S.dest + " " + TL("{n}박 {m}일", { n: nights, m: nights + 1 }) + " " + TL("단체 여행");
+    window.BKROOM.createFromPlan({
+      dest: S.dest,
+      region: S.region,
+      nights: nights,
+      pax: paxCount(),
+      style: S.style,
+      startDate: S.date || "",
+      endDate: tripEndYmd(),
+      origin: (S.origin && S.origin.name) || "",
+      mode: S.mode || "",
+      name: String(S.tripName || "").trim() || auto,
+      daysList: planDaysForRoom(),
+    });
+  }
+
   function paxCount() {
     const n = Number(S.pax) || PAX[S.people] || 2;
     return Math.max(PAX_MIN, Math.min(PAX_MAX, Math.round(n)));
@@ -11791,6 +11841,10 @@
         return;
       }
       setWz(step);
+      return;
+    }
+    if (act === "makeroom") {
+      makeRoomFromPlan();
       return;
     }
     if (act === "wznext") {

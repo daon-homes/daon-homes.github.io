@@ -1462,6 +1462,107 @@
     }
   }
 
+  /* ---------------- 👥 여행짜기 화면에서 바로 단체 여행방 만들기 (v105)
+     고른 여행지·날짜·인원·스타일과 기본 추천 일정을 그대로 담아 방을 만들고,
+     바로 공유 저장소(Supabase)에 올린 뒤 그 방을 연다. 코드는 4자리 숫자. */
+  function genCode4() {
+    return String(1000 + Math.floor(Math.random() * 9000));
+  }
+  /* 앱이 짜 둔 1일차~마지막 날 일정을 방 시간표 모양으로 */
+  function planRoomDays(o) {
+    var tt = {};
+    var list = o && o.daysList;
+    if (!list || !list.length) return tt;
+    list.forEach(function (d, i) {
+      var day = i + 1;
+      if (day > 10) return;
+      var arr = [];
+      ((d && d.items) || []).forEach(function (x) {
+        if (!x) return;
+        var title = String(x.h || "").trim().slice(0, 60);
+        var place = String(x.at || "").trim().slice(0, 40);
+        if (!title && !place) return;
+        arr.push({ id: uid("t"), time: String(x.time || "").trim(), title: title || place, place: place, who: "", updated: now() });
+      });
+      if (arr.length) tt[day] = arr;
+    });
+    return tt;
+  }
+
+  function createFromPlan(o) {
+    o = o || {};
+    var dest = String(o.dest || "").trim().slice(0, 20);
+    if (!dest) {
+      toast("여행지를 먼저 골라 주세요 ✈️");
+      return false;
+    }
+    var nick = savedNick() || (CUR && CUR.nick) || "나";
+    var nights = Math.max(0, Math.min(30, Number(o.nights) || 0));
+    var days = Math.max(1, Math.min(10, nights + 1));
+    var nm = String(o.name || "").trim().slice(0, 24) || dest + " " + nights + "박 " + (nights + 1) + "일 단체 여행";
+    var openIt = function (code) {
+      var R = newRoom(code, nm, nick);
+      R.days = days;
+      R.trip = {
+        dest: dest,
+        region: o.region === "overseas" ? "overseas" : "domestic",
+        nights: nights,
+        pax: Math.max(1, Math.min(20, Number(o.pax) || 2)),
+        style: String(o.style || "휴양·힐링").slice(0, 20),
+        startDate: String(o.startDate || "").slice(0, 10),
+        endDate: String(o.endDate || "").slice(0, 10),
+        origin: String(o.origin || "").slice(0, 20),
+        mode: String(o.mode || "").slice(0, 10),
+        src: "plan",
+        updated: now(),
+      };
+      R.timetable = planRoomDays(o);
+      joinAsMember(R, nick, true);
+      ROOMS[code] = R;
+      CUR = { code: code, nick: nick };
+      rmView = "room";
+      saveCur();
+      UI.day = 1;
+      UI.ttMore = false;
+      saveUI();
+      persist(); // 이 폰에 저장 + 공유 저장소로 올린다
+      render();
+      startPoll();
+      var b = bridge();
+      if (b && b.goTab) b.goTab("room");
+      if (b && b.refreshRooms) b.refreshRooms();
+      toast("단체 여행방을 만들었어요! 초대 링크를 보내 보세요 🎉");
+      return true;
+    };
+    if (!remoteOn()) return openIt(genCode4());
+    /* 이미 쓰는 4자리 코드를 피해서 (방이 아주 많아질 때까지는 한두 번이면 된다) */
+    var tryOne = function (left) {
+      var code = genCode4();
+      if (ROOMS[code]) {
+        if (left <= 1) {
+          toast("방 코드를 만들지 못했어요. 잠시 뒤 다시 해 주세요");
+          return false;
+        }
+        return tryOne(left - 1);
+      }
+      remoteGet(code)
+        .then(function (data) {
+          if (data) {
+            if (left <= 1) toast("방 코드를 만들지 못했어요. 잠시 뒤 다시 해 주세요");
+            else tryOne(left - 1);
+            return;
+          }
+          openIt(code);
+        })
+        .catch(function () {
+          // 연결이 잠깐 안 되면 이 폰에 먼저 만들고, 연결되면 그때 올라간다
+          openIt(code);
+        });
+      return true;
+    };
+    return tryOne(6);
+  }
+
   /* ---------------------------------------------- 📅 전체 일정 한눈에 보기 (v105)
      앱(v103·v104)의 '전체 일정 한눈에 보기'를 모임방에 그대로 옮겼다.
        · 1일차~마지막 날까지 시간·이름을 칩으로 모아 한 화면에 보여 준다
@@ -4331,6 +4432,8 @@
       doJoin(code, myNick() || savedNick() || "나");
       return true;
     },
+    // 여행짜기 1단계에서 '👥 단체 여행방으로 만들기'를 눌렀을 때 — 지금 고른 여행으로 방을 만든다
+    createFromPlan: createFromPlan,
     // '새 모임방 만들기' — 지금 보고 있던 방은 목록에 남기고 만들기 화면을 연다
     newRoom: function () {
       CUR = null;
