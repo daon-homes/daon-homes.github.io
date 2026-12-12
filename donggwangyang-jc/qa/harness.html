@@ -81,7 +81,7 @@
     function run(cmd) {
       try {
         if (cmd === 'qr') { ev("openEventQrModal(201)"); setTimeout(status, 600); }
-        else if (cmd === 'checkin') { f.src = '../?checkin=201'; f.onload = () => setTimeout(status, 4000); }
+        else if (cmd === 'checkin') { f.src = '../?checkin=201&cb=' + Date.now(); f.onload = () => setTimeout(status, 4000); }
         else if (cmd === 'bigfont') { ev("toggleFontSize()"); setTimeout(measure, 500); }
         else if (cmd === 'home') { ev("switchTab('home')"); setTimeout(measure, 500); }
         else if (cmd === 'events') { ev("switchTab('events')"); setTimeout(measure, 500); }
