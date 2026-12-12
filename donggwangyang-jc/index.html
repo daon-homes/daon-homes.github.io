@@ -456,6 +456,169 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let currentProtocolSlide = 'creed';
     let isCloudConnected = false;
 
+    // ==========================================
+    // 3-1. 휴대폰 뒤로가기 — 바로 전 단계로 되돌아가기
+    // ==========================================
+    // 화면(탭 · 회원수첩의 소속/검색 · 열린 모달)이 바뀔 때마다 기록을 한 칸씩 쌓아 두고,
+    // 뒤로가기를 누르면 그 직전 화면으로 되돌린다. 앱 밖으로 나가는 것은 첫 화면에서뿐이다.
+    const NAV_MODAL_IDS = ['detail-modal', 'event-qr-modal', 'checkin-modal', 'scan-modal', 'protocol-modal'];
+    let navReady = false;      // 앱이 다 뜨기 전에는 기록을 쌓지 않는다
+    let navRestoring = false;  // 뒤로가기로 되돌리는 중에는 다시 쌓지 않는다
+    let navPopping = 0;        // 내가 부른 history.back()은 popstate에서 한 번 건너뛴다
+    let navInitial = null;     // 앱을 처음 연 화면
+    let navView = { k: '', a: null };  // 지금 모달에 띄운 내용 (회원 상세·수정 폼 등)
+
+    function navSetView(kind, arg) {
+      navView = { k: kind || '', a: arg === undefined ? null : arg };
+    }
+
+    function navOpenModals() {
+      return NAV_MODAL_IDS.filter(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    function navSnap() {
+      return {
+        v: 1,
+        tab: currentTab,
+        mf: memberFilter,
+        ppf: pastPresidentFilter,
+        eaf: eventAudienceFilter,
+        ind: industryFilter,
+        q: memberSearch,
+        he: homeExecGroup,
+        modals: navOpenModals(),
+        view: navView,
+        y: Math.round(window.scrollY || 0)
+      };
+    }
+
+    function navArgKey(a) {
+      if (a === null || a === undefined) return '';
+      if (typeof a === 'object') {
+        try { return JSON.stringify(Object.keys(a).sort().reduce((o, k) => { o[k] = a[k]; return o; }, {})); } catch (e) { return ''; }
+      }
+      return String(a);
+    }
+
+    // 검색어·스크롤은 '화면이 바뀌었는지' 판단에서 뺀다 (글자마다 기록이 쌓이지 않게)
+    function navKey(s) {
+      if (!s) return '';
+      const v = s.view || {};
+      return [s.tab, s.mf, s.ppf, s.eaf, s.ind, s.he, (s.modals || []).join('+'), v.k || '', navArgKey(v.a)].join('|');
+    }
+
+    function navSync() {
+      if (!navReady || navRestoring || navPopping > 0) return;
+      const snap = navSnap();
+      const cur = history.state && history.state.jcNav;
+      if (navKey(cur) === navKey(snap)) return;
+      try { history.pushState({ jcNav: snap }, '', location.href); } catch (e) { /* 기록을 못 쌓아도 앱은 그대로 쓴다 */ }
+    }
+
+    // 화면의 닫기 버튼으로 모달을 닫았을 때: 쌓아 둔 기록 한 칸을 같이 지운다
+    // (그래야 다음 뒤로가기가 '아무 일도 없는 칸'을 지나치지 않는다)
+    function navAfterClose() {
+      if (!navReady || navRestoring) return;
+      const cur = history.state && history.state.jcNav;
+      const before = cur && cur.modals ? cur.modals.length : 0;
+      if (before > navOpenModals().length) {
+        navPopping += 1;
+        try { history.back(); } catch (e) { navPopping -= 1; }
+      }
+    }
+
+    function navPaintButtons() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === currentTab) {
+          btn.classList.remove('text-slate-400', 'hover:text-slate-600');
+          btn.classList.add('text-jci-navy', 'font-bold', 'bg-jci-light/70');
+        } else {
+          btn.classList.add('text-slate-400', 'hover:text-slate-600');
+          btn.classList.remove('text-jci-navy', 'font-bold', 'bg-jci-light/70');
+        }
+      });
+    }
+
+    // 뒤로가기로 되돌아온 화면을 그대로 다시 그린다
+    function navApply(snap) {
+      const s = snap || navInitial || { tab: 'home' };
+      const keep = s.modals || [];
+      const targetView = s.view || { k: '', a: null };
+      const sameView = navView.k === targetView.k && navArgKey(navView.a) === navArgKey(targetView.a);
+      // 1) 되돌아간 화면에 없던 모달은 닫는다
+      NAV_MODAL_IDS.forEach(id => {
+        if (keep.indexOf(id) < 0) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+        }
+      });
+      // 2) 같은 모달 창 안에서 다른 내용을 보고 있었다면 그 내용을 다시 연다 (회원 상세 → 수정 폼 등)
+      navView = { k: targetView.k || '', a: targetView.a === undefined ? null : targetView.a };
+      if (!sameView && navView.k && keep.length && typeof NAV_OPENERS[navView.k] === 'function') {
+        try { NAV_OPENERS[navView.k](navView.a); } catch (e) { /* 못 열면 닫힌 채로 둔다 */ }
+      }
+      // 3) 탭 · 회원수첩 단계 복원
+      if (s.tab) currentTab = s.tab;
+      if (s.mf) memberFilter = s.mf;
+      if (s.ppf) pastPresidentFilter = s.ppf;
+      if (s.eaf) eventAudienceFilter = s.eaf;
+      if (s.ind) industryFilter = s.ind;
+      if (s.he) homeExecGroup = s.he;
+      if (typeof s.q === 'string') memberSearch = s.q;
+      navPaintButtons();
+      renderCurrentTab();
+      try { window.scrollTo(0, s.y || 0); } catch (e) {}
+    }
+
+    // 모달에 띄운 화면 이름 → 같은 화면을 다시 열 수 있는 함수
+    const NAV_OPENERS = {
+      memberDetail: a => openMemberDetail(a),
+      execHistory: a => openExecutiveHistory(a),
+      execEditor: a => openExecutivesEditor(a),
+      pastForm: a => openPastPresidentForm(a),
+      eventQr: a => openEventQrModal(a),
+      checkinList: a => openEventCheckinListModal(a),
+      checkin: a => openCheckinModal(a),
+      manualPicker: () => openManualEventPicker(),
+      scanner: () => openQrScanner(),
+      shareApp: () => openShareAppModal(),
+      selfProfile: () => openSelfProfileModal(),
+      noticeForm: a => openNoticeForm(a),
+      eventForm: a => openEventForm(a),
+      memberForm: a => openMemberForm(a && a.id, a && a.asMe),
+      protocol: a => openProtocolModal(a || 'creed')
+    };
+
+    // 모달 열기/닫기 — 화면이 바뀔 때마다 뒤로가기 기록도 함께 맞춘다
+    function showModalEl(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      navSync();
+    }
+
+    function hideModalEl(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      navAfterClose();
+    }
+
+    window.addEventListener('popstate', (e) => {
+      if (!navReady) return;
+      if (navPopping > 0) {
+        // 내가 닫으면서 지운 칸 — 화면은 이미 맞으니 기록만 지금 화면으로 고쳐 둔다
+        navPopping -= 1;
+        try { history.replaceState({ jcNav: navSnap() }, '', location.href); } catch (err) {}
+        return;
+      }
+      navRestoring = true;
+      try { navApply(e.state && e.state.jcNav); } finally { navRestoring = false; }
+    });
+
     // 동기화 상태 기억값
     let cloudUpdatedAt = '';      // 서버에 저장된 최신 시각
     let cloudAppliedAt = '';      // 이 폰 화면에 반영한 서버 시각
@@ -1065,7 +1228,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function copyMemberCard(id) {
       const m = appState.members.find(x => x.id === id);
       if (!m) return;
-      const lines = [`[동광양JC 명함]`, `성명: ${m.name} (${m.status} · ${m.role})`];
+      const lines = [`[동광양JC 명함]`, `성명: ${m.name} (${m.status} · ${memberRoleLabel(m)})`];
       if (m.company || m.jobTitle || m.industry) {
         const biz = m.company || '';
         const detail = m.jobTitle || m.industry || '';
@@ -1206,6 +1369,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else if (currentTab === 'protocol') container.innerHTML = renderProtocolTab();
       else if (currentTab === 'admin') container.innerHTML = renderAdminTab();
       lucide.createIcons();
+      // 화면(탭·소속·업종·검색)이 실제로 바뀌었으면 뒤로가기 기록을 한 칸 쌓는다
+      navSync();
     }
 
     // ==========================================
@@ -1224,16 +1389,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return v === '특우회' ? '특우회' : '현역';
     }
 
-    // 자리 정의 — 현역·특우회 모두 7자리(회장/특우회장 · 직전회장 · 부회장 3 · 감사 2).
+    // 자리 정의 — 현역·특우회 모두 7자리.
+    //  · 현역  : 회장 · 직전회장 · 상임부회장 · 내무부회장 · 외무부회장 · 선임감사 · 후임감사
+    //  · 특우회: 특우회장 · 직전회장 · 상임부회장 · 부회장 · 부회장 · 선임감사 · 후임감사
+    //    (특우회는 내무·외무를 나누지 않고 둘 다 '부회장'으로 표시한다)
     // role 은 회원수첩에 적히는 직책이고, roles 는 예전에 다른 표기로 저장된 직책도 같은 자리로 알아보기 위한 목록이다.
     const EXECUTIVE_SLOT_DEFS = [
       { key: 'president', label: '회장', alumniLabel: '특우회장', role: '회장', alumniRole: '특우회장', roles: ['회장'], alumniRoles: ['특우회장', '특우회 회장', '회장'], sub: '' },
       { key: 'past', label: '직전회장', alumniLabel: '직전회장', role: '직전회장', alumniRole: '특우회 직전회장', roles: ['직전회장'], alumniRoles: ['특우회 직전회장', '직전회장'], sub: '' },
       { key: 'srVice', label: '상임부회장', alumniLabel: '상임부회장', role: '상임부회장', alumniRole: '상임부회장', roles: ['상임부회장'], alumniRoles: ['상임부회장'], sub: '' },
-      { key: 'inVice', label: '내무부회장', alumniLabel: '내무부회장', role: '내무부회장', alumniRole: '내무부회장', roles: ['내무부회장'], alumniRoles: ['내무부회장'], sub: '' },
-      { key: 'outVice', label: '외무부회장', alumniLabel: '외무부회장', role: '외무부회장', alumniRole: '외무부회장', roles: ['외무부회장'], alumniRoles: ['외무부회장'], sub: '' },
-      { key: 'audit1', label: '감사', alumniLabel: '감사', role: '감사', alumniRole: '감사', roles: ['감사'], alumniRoles: ['감사'], sub: '1' },
-      { key: 'audit2', label: '감사', alumniLabel: '감사', role: '감사', alumniRole: '감사', roles: ['감사'], alumniRoles: ['감사'], sub: '2' }
+      { key: 'inVice', label: '내무부회장', alumniLabel: '부회장', role: '내무부회장', alumniRole: '부회장', roles: ['내무부회장'], alumniRoles: ['부회장', '내무부회장'], sub: '' },
+      { key: 'outVice', label: '외무부회장', alumniLabel: '부회장', role: '외무부회장', alumniRole: '부회장', roles: ['외무부회장'], alumniRoles: ['부회장', '외무부회장'], sub: '' },
+      { key: 'audit1', label: '선임감사', alumniLabel: '선임감사', role: '선임감사', alumniRole: '선임감사', roles: ['선임감사', '감사'], alumniRoles: ['선임감사', '감사'], sub: '' },
+      { key: 'audit2', label: '후임감사', alumniLabel: '후임감사', role: '후임감사', alumniRole: '후임감사', roles: ['후임감사', '감사'], alumniRoles: ['후임감사', '감사'], sub: '' }
     ];
 
     // 한 묶음(현역/특우회)의 7자리 정의를 만든다.
@@ -1251,17 +1419,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // 회원수첩의 소속·직책으로 임원진 자리를 자동 매칭한다 (소속이 다르면 절대 섞이지 않는다).
+    // 부회장이 두 자리인 특우회처럼 같은 직책이 여러 자리에 있어도 한 사람이 두 자리에 들어가지 않게 한다.
     function getExecutiveAssignments(group) {
       const g = executiveGroupKey(group);
       const list = (appState.members || []).filter(m => m && m.name && executiveGroupKey(m.status) === g);
       const listSlots = executiveSlots(g);
       const picks = {};
+      const used = new Set();
       const roleMatch = roles => {
         for (let i = 0; i < roles.length; i++) {
           const target = normRole(roles[i]);
           if (!target) continue;
-          const found = list.find(m => normRole(m.role) === target);
-          if (found) return found;
+          const found = list.find(m => !used.has(String(m.id)) && normRole(m.role) === target);
+          if (found) { used.add(String(found.id)); return found; }
         }
         return null;
       };
@@ -1269,10 +1439,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (slot.key === 'audit1' || slot.key === 'audit2') return;
         picks[slot.key] = roleMatch(slot.roles);
       });
-      const auditors = list.filter(m => normRole(m.role) === normRole('감사'));
-      picks.audit1 = auditors[0] || null;
-      picks.audit2 = auditors[1] || null;
+      // 감사는 선임·후임 자리로 나눠 두 사람을 고른다 (예전 '감사' 표기도 함께 본다)
+      picks.audit1 = roleMatch(['선임감사', '감사']);
+      picks.audit2 = roleMatch(['후임감사', '감사']);
       return listSlots.map(s => ({ ...s, member: picks[s.key] || null }));
+    }
+
+    // 회원수첩에 적힌 직책을 화면에 보여 줄 이름으로 바꾼다
+    //  · 예전 표기 '감사' 두 명 → 선임감사 · 후임감사
+    //  · 특우회원의 '내무부회장' · '외무부회장' → 부회장
+    function memberRoleLabel(m) {
+      if (!m) return '';
+      const raw = String(m.role || '');
+      const r = normRole(raw);
+      if (!r) return raw;
+      const group = executiveGroupKey(m.status);
+      if (r === '감사') {
+        const same = (appState.members || []).filter(x => x && executiveGroupKey(x.status) === group && normRole(x.role) === '감사');
+        const idx = same.findIndex(x => String(x.id) === String(m.id));
+        return idx === 1 ? '후임감사' : '선임감사';
+      }
+      if (group === '특우회' && (r === '내무부회장' || r === '외무부회장')) return '부회장';
+      return raw;
     }
 
     // 지금 화면에 보여 줄 임원진 묶음 (홈 카드의 현역/특우회 전환 상태)
@@ -1509,7 +1697,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
 
       // 2-1) 새해 회장·부회장·감사 자리는 비워 두고 임원 편집에서 새로 선임한다 (지난해 기록은 이력에 보관)
-      const ANNUAL_ROLES = ['상임부회장', '내무부회장', '외무부회장', '감사'];
+      const ANNUAL_ROLES = ['상임부회장', '내무부회장', '외무부회장', '부회장', '선임감사', '후임감사', '감사'];
       (appState.members || []).forEach(m => {
         if (m && executiveGroupKey(m.status) === '현역' && ANNUAL_ROLES.includes(normRole(m.role))) m.role = '회원';
       });
@@ -1603,6 +1791,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function openExecutiveHistory(year) {
       const years = executiveHistoryYears();
       execHistoryViewYear = String(year || '') || years[0] || currentYearKey();
+      navSetView('execHistory', execHistoryViewYear);
       openFormModal('연도별 회장단 이력', renderExecutiveHistoryBody());
     }
 
@@ -1632,10 +1821,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           { label: alumni ? '특우회장' : '회장', person: exec.president, main: true },
           { label: '직전회장', person: exec.immediatePastPresident },
           { label: '상임부회장', person: exec.executiveVp },
-          { label: '내무부회장', person: exec.internalVp },
-          { label: '외무부회장', person: exec.externalVp },
-          { label: '감사 1', person: (exec.auditors || [])[0] },
-          { label: '감사 2', person: (exec.auditors || [])[1] }
+          { label: alumni ? '부회장' : '내무부회장', person: exec.internalVp },
+          { label: alumni ? '부회장' : '외무부회장', person: exec.externalVp },
+          { label: '선임감사', person: (exec.auditors || [])[0] },
+          { label: '후임감사', person: (exec.auditors || [])[1] }
         ];
       };
       const rowHtml = (r, group) => r.person
@@ -1739,6 +1928,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (box) {
         box.innerHTML = renderExecutivesCard(homeExecGroup);
         try { lucide.createIcons(); } catch (e) { /* ignore */ }
+        navSync();
       } else {
         renderCurrentTab();
       }
@@ -1815,6 +2005,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!requireAdmin('임원진 편집은 관리자만 할 수 있습니다.')) return;
       const g = executiveGroupKey(group || execSection);
       execSection = g;
+      navSetView('execEditor', g);
       const alumni = g === '특우회';
       const year = String(appState.settings.year || '').trim() || '2026';
       const slots = getExecutiveAssignments(g);
@@ -1842,7 +2033,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <span class="w-[76px] shrink-0 text-[11px] font-extrabold ${alumni ? 'text-amber-800' : 'text-jci-navy'}">${s.sub ? s.label + ' ' + s.sub : s.label}</span>
               <select id="exec-sel-${g}-${s.key}" class="flex-1 min-w-0 p-2 rounded-xl border border-slate-200 bg-white text-xs">
                 <option value="">미지정</option>
-                ${candidates.map(m => `<option value="${m.id}" ${selectedOf(s.key) === String(m.id) ? 'selected' : ''}>${esc(m.name)}${m.role && m.role !== '회원' ? ' · ' + esc(m.role) : ''}</option>`).join('')}
+                ${candidates.map(m => `<option value="${m.id}" ${selectedOf(s.key) === String(m.id) ? 'selected' : ''}>${esc(m.name)}${m.role && m.role !== '회원' ? ' · ' + esc(memberRoleLabel(m)) : ''}</option>`).join('')}
               </select>
             </div>
           `).join('')}
@@ -1869,24 +2060,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const dup = chosenIds.find((v, i) => chosenIds.indexOf(v) !== i);
       if (dup) return showToast('한 회원을 두 자리에 동시에 지정할 수 없습니다.');
 
-      // 1) 비운 자리의 기존 담당은 직책을 '회원'으로 돌린다 (같은 소속만)
-      picks.forEach(p => {
-        if (p.id || !p.slot.member) return;
-        const old = appState.members.find(x => x.id === p.slot.member.id);
-        if (old && sameGroup(old) && p.slot.roles.some(r => normRole(old.role) === normRole(r))) old.role = '회원';
+      // 1) 이 묶음의 자리 직책을 달고 있던 사람 중 이번에 고르지 않은 사람은 직책을 '회원'으로 돌린다 (같은 소속만)
+      //    (특우회 부회장처럼 같은 직책이 두 자리여도 고른 사람은 그대로 둔다)
+      const allRoles = [];
+      slots.forEach(s => s.roles.forEach(r => { if (!allRoles.some(x => normRole(x) === normRole(r))) allRoles.push(r); }));
+      appState.members.forEach(o => {
+        if (!sameGroup(o)) return;
+        if (chosenIds.indexOf(String(o.id)) >= 0) return;
+        if (allRoles.some(r => normRole(o.role) === normRole(r))) o.role = '회원';
       });
 
-      // 2) 새로 지정한 회원의 직책을 바꾸고, 같은 직책의 기존 담당은 정리 (감사는 2명까지)
+      // 2) 새로 지정한 회원의 직책을 그 자리의 이름으로 바꿔 준다
       picks.forEach(p => {
         if (!p.id) return;
         const m = appState.members.find(x => String(x.id) === String(p.id));
         if (!m) return;
         m.role = p.slot.role;
-        if (normRole(p.slot.role) === normRole('감사')) return;
-        appState.members.forEach(o => {
-          if (o.id === m.id || !sameGroup(o)) return;
-          if (p.slot.roles.some(r => normRole(o.role) === normRole(r))) o.role = '회원';
-        });
       });
 
       execDraft[g] = null;
@@ -2255,7 +2444,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                       <div class="flex items-center gap-1 min-w-0">
                         <span class="text-[13px] font-extrabold text-slate-900 truncate shrink-0 max-w-[45%]">${esc(m.name)}</span>
                         <span class="text-[8.5px] font-bold px-1 py-px rounded-full shrink-0 ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
-                        ${m.role && m.role !== '회원' ? `<span class="text-[9.5px] font-extrabold text-jci-navy truncate">${esc(m.role)}</span>` : ''}
+                        ${m.role && m.role !== '회원' ? `<span class="text-[9.5px] font-extrabold text-jci-navy truncate">${esc(memberRoleLabel(m))}</span>` : ''}
                       </div>
                       <div class="text-[10.5px] font-semibold text-slate-500 truncate leading-tight mt-px">${esc(line2)}</div>
                     </div>
@@ -2382,6 +2571,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!requireAdmin('역대회장 등록·수정은 관리자만 할 수 있습니다.')) return;
       const p = id ? (appState.pastPresidents || []).find(x => x.id === id) : null;
       const group = p && PAST_PRESIDENT_GROUPS.includes(p.group) ? p.group : '특우회';
+      navSetView('pastForm', id || null);
       openFormModal(p ? '역대회장 정보 수정' : '역대회장 등록', `
         <div class="space-y-3 text-xs">
           <div>
@@ -2473,7 +2663,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <span class="text-xl font-extrabold text-slate-900">${esc(m.name)}</span>
               <span class="text-xs font-bold px-2 py-0.5 rounded-full ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
             </div>
-            <div class="text-sm font-bold text-jci-navy mt-0.5">${esc(m.role)}${m.joinYear ? ` · ${esc(m.joinYear)}년 입회` : ''}</div>
+            <div class="text-sm font-bold text-jci-navy mt-0.5">${esc(memberRoleLabel(m))}${m.joinYear ? ` · ${esc(m.joinYear)}년 입회` : ''}</div>
             <div class="text-xs font-semibold text-jci-blue mt-1">${esc(m.jobTitle || m.industry)}</div>
           </div>
         </div>
@@ -2526,7 +2716,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>`)}
         </div>
       `;
-      document.getElementById('detail-modal').classList.remove('hidden');
+      navSetView('memberDetail', id);
+      showModalEl('detail-modal');
       lucide.createIcons();
     }
 
@@ -2778,7 +2969,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function cleanCheckinParam() {
       try {
-        if (window.location.search) history.replaceState(null, '', window.location.pathname + window.location.hash);
+        if (window.location.search) history.replaceState(history.state, '', window.location.pathname + window.location.hash);
       } catch (e) { /* file:// 같은 환경에서는 주소 정리를 건너뛴다 */ }
     }
 
@@ -2939,12 +3130,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <i data-lucide="camera" class="w-3.5 h-3.5"></i> 이 폰 카메라로 QR 찍기
         </button>
       `;
-      document.getElementById('event-qr-modal').classList.remove('hidden');
+      navSetView('eventQr', evId);
+      showModalEl('event-qr-modal');
       lucide.createIcons();
     }
 
     function closeEventQrModal() {
-      document.getElementById('event-qr-modal').classList.add('hidden');
+      hideModalEl('event-qr-modal');
       qrModalEventId = null;
     }
 
@@ -3018,7 +3210,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <p class="text-[11px] text-slate-500 leading-relaxed break-keep">행사장 QR을 찍은 회원이 이 명단에 실시간으로 함께 기록됩니다.</p>
         </div>
       `;
-      document.getElementById('detail-modal').classList.remove('hidden');
+      navSetView('checkinList', evId);
+      showModalEl('detail-modal');
       lucide.createIcons();
     }
 
@@ -3040,12 +3233,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       checkinSelectedMemberId = knownMe ? me.id : null;
       checkinShowPicker = !knownMe;
       renderCheckinModal();
-      document.getElementById('checkin-modal').classList.remove('hidden');
+      navSetView('checkin', evId);
+      showModalEl('checkin-modal');
       lucide.createIcons();
     }
 
     function closeCheckinModal() {
-      document.getElementById('checkin-modal').classList.add('hidden');
+      hideModalEl('checkin-modal');
       checkinEventId = null;
       checkinDoneState = null;
     }
@@ -3178,7 +3372,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <span class="min-w-0 flex items-center gap-1.5">
                       <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${m.status === '특우회' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-jci-blue'}">${esc(m.status || '현역')}</span>
                       <span class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(m.name)}</span>
-                      <span class="text-[10px] text-slate-400 truncate">${esc(m.role || '')}</span>
+                      <span class="text-[10px] text-slate-400 truncate">${esc(memberRoleLabel(m))}</span>
                     </span>
                     ${checked ? '<span class="text-[9.5px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">출석완료</span>' : (isSel ? '<span class="text-[9.5px] font-extrabold text-white bg-jci-navy px-1.5 py-0.5 rounded shrink-0">선택</span>' : '')}
                   </button>
@@ -3246,7 +3440,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           `).join('') : '<div class="text-center py-6 text-slate-400 text-[11px]">등록된 행사가 없습니다.</div>'}
         </div>
       `;
-      document.getElementById('detail-modal').classList.remove('hidden');
+      navSetView('manualPicker', null);
+      showModalEl('detail-modal');
       lucide.createIcons();
     }
 
@@ -3255,7 +3450,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const modal = document.getElementById('scan-modal');
       const status = document.getElementById('scan-status');
       const manualBtn = document.getElementById('scan-manual-btn');
-      modal.classList.remove('hidden');
+      navSetView('scanner', null);
+      showModalEl('scan-modal');
       status.textContent = '카메라를 준비하는 중…';
       manualBtn.classList.add('hidden');
       lucide.createIcons();
@@ -3282,7 +3478,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       const v = document.getElementById('scan-video');
       if (v) { try { v.srcObject = null; } catch (e) {} }
-      document.getElementById('scan-modal').classList.add('hidden');
+      hideModalEl('scan-modal');
     }
 
     function startScanLoop() {
@@ -3896,7 +4092,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </button>
         </div>
       `;
-      document.getElementById('detail-modal').classList.remove('hidden');
+      navSetView('shareApp', null);
+      showModalEl('detail-modal');
       lucide.createIcons();
     }
 
@@ -4008,6 +4205,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function renderSelfProfileModal() {
       const sel = selfRegMember();
       const showForm = !!sel || selfReg.isNew;
+      navSetView('selfProfile', null);
       openFormModal('내 사진 · 직업 등록', `
         <div class="space-y-3.5 text-xs">
           <div class="rounded-2xl bg-jci-light/70 border border-jci-blue/20 p-3 text-[11.5px] leading-relaxed text-slate-700">
@@ -4522,7 +4720,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function openFormModal(title, html) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = html;
-      document.getElementById('detail-modal').classList.remove('hidden');
+      showModalEl('detail-modal');
       lucide.createIcons();
     }
 
@@ -4530,6 +4728,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function openNoticeForm(id) {
       const n = id ? appState.notices.find(x => x.id === id) : null;
       const curType = n ? (NOTICE_TYPES.includes(n.type) ? n.type : '경사') : '공지';
+      navSetView('noticeForm', id || null);
       openFormModal(n ? '공지 · 경조사 수정' : '공지 · 경조사 등록', `
         <div class="space-y-3 text-xs">
           <div>
@@ -4614,6 +4813,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const ev = id ? appState.events.find(x => x.id === id) : null;
       const curCat = ev ? (EVENT_CATEGORIES.includes(ev.category) ? ev.category : '기타') : '월례회';
       const curAud = eventAudienceKey(ev);
+      navSetView('eventForm', id || null);
       openFormModal(ev ? '행사 · 월례회 수정' : '행사 · 월례회 등록', `
         <div class="space-y-3 text-xs">
           <div>
@@ -4743,6 +4943,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       formMemberAsMe = !m && !!asMe;
       const adminMode = adminUnlocked();
       const status = m ? (MEMBER_STATUSES.includes(m.status) ? m.status : '현역') : (memberFilter === '특우회' ? '특우회' : '현역');
+      navSetView('memberForm', { id: id || null, asMe: !!asMe });
       openFormModal(m ? `${m.name} 회원 정보 수정` : '회원 등록', `
         <div class="space-y-3 text-xs">
           <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
@@ -4994,7 +5195,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const memberRows = appState.members.length ? appState.members.map(m => `
         <div class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2 py-1.5 border border-slate-100">
           <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
-          <span class="flex-1 min-w-0 text-[11px] font-semibold text-slate-800 truncate">${esc(m.name)}<span class="text-slate-400 font-normal"> · ${esc(m.role)} · ${esc(m.company)}</span></span>
+          <span class="flex-1 min-w-0 text-[11px] font-semibold text-slate-800 truncate">${esc(m.name)}<span class="text-slate-400 font-normal"> · ${esc(memberRoleLabel(m))} · ${esc(m.company)}</span></span>
           <button onclick="openMemberForm(${m.id})" class="p-1.5 rounded-lg bg-white border border-slate-200 text-jci-blue shrink-0 active:scale-95 transition" aria-label="회원 수정">
             <i data-lucide="pencil" class="w-3 h-3"></i>
           </button>
@@ -5162,19 +5363,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function closeDetailModal() {
-      document.getElementById('detail-modal').classList.add('hidden');
+      hideModalEl('detail-modal');
     }
 
     // ==========================================
     // 12. 전체화면 의전 모달 컨트롤 (JCI 신조 / 미션·비전 / 강령 / 노래)
     // ==========================================
     function openProtocolModal(type) {
-      document.getElementById('protocol-modal').classList.remove('hidden');
+      navSetView('protocol', type);
+      showModalEl('protocol-modal');
       setProtocolSlide(type);
     }
 
     function closeProtocolModal() {
-      document.getElementById('protocol-modal').classList.add('hidden');
+      hideModalEl('protocol-modal');
     }
 
     function setProtocolSlide(type) {
@@ -5239,6 +5441,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // 초기 실행
     window.addEventListener('DOMContentLoaded', async () => {
+      // 뒤로가기 기록의 첫 칸 — 지금 화면을 앱의 첫 화면으로 남긴다
+      navInitial = navSnap();
+      try { history.replaceState({ jcNav: navInitial }, '', location.href); } catch (e) {}
+      navReady = true;
       renderBrandLogos();
       switchTab('home');
       const firstPull = pullFromFirebaseIfConfigured(true);
