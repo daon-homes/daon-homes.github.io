@@ -2681,7 +2681,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // 2026-12-13 요청: 왼쪽에 금테 JC 모노그램 로고(회장 사진이 등록되면 그 사진)를 두고,
       // 남은 오른쪽 영역 안에서 라벨·슬로건·구분선·회장 이름을 가운데 정렬한다.
       const presidentNameText = esc(dispName(presidentName) || '회장 선임 중');
-      const presidentBadgeHtml = `<span class="shrink-0 px-1.5 py-[3px] rounded-[5px] text-[9px] font-extrabold tracking-[0.12em]" style="color:#F3E2B6;background:rgba(212,176,99,0.16);border:1px solid rgba(212,176,99,0.48)">회장</span>`;
+      const presidentBadgeHtml = `<span class="shrink-0 px-2 py-[4px] rounded-[6px] text-[10px] font-extrabold tracking-[0.1em]" style="color:#F3E2B6;background:rgba(212,176,99,0.16);border:1px solid rgba(212,176,99,0.48)">회장</span>`;
 
       const bannerDecor = `
             <div class="absolute -right-12 -bottom-14 pointer-events-none" style="opacity:0.07">
@@ -2696,13 +2696,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               ${presidentPhotoHtml}
               <div class="min-w-0 flex-1 flex flex-col items-center text-center">
                 <div class="text-[10.5px] font-extrabold tracking-[0.06em]" style="color:#E4C884">동광양청년회의소 제${termNow}대 회장</div>
-                <h2 class="mt-2 font-extrabold text-white" style="font-size:clamp(17px,4.9vw,19px);line-height:1.38;letter-spacing:-0.015em;word-break:keep-all">
+                <h2 class="mt-2.5 font-extrabold text-white" style="font-size:clamp(18px,5.4vw,21px);line-height:1.36;letter-spacing:-0.02em;word-break:keep-all">
                   ${sloganHtml}
                 </h2>
-                <div class="mt-3 w-16 h-[2px] rounded-full" style="background:linear-gradient(90deg,rgba(228,200,132,0) 0%,rgba(228,200,132,0.95) 50%,rgba(228,200,132,0) 100%);box-shadow:0 0 6px rgba(228,200,132,0.45)"></div>
+                <div class="mt-3 w-20 h-[2px] rounded-full" style="background:linear-gradient(90deg,rgba(228,200,132,0) 0%,rgba(228,200,132,0.95) 50%,rgba(228,200,132,0) 100%);box-shadow:0 0 6px rgba(228,200,132,0.45)"></div>
                 <div class="mt-3 flex items-center justify-center gap-2">
                   ${presidentBadgeHtml}
-                  <span class="text-[21px] font-extrabold leading-none tracking-[-0.02em] text-white">${presidentNameText}</span>
+                  <span class="text-[22px] font-extrabold leading-none tracking-[-0.02em] text-white">${presidentNameText}</span>
                 </div>
               </div>
             </div>
