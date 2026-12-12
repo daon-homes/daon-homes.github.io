@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>동광양JC QR 출석 QA (임시 검수용)</title>
+<style>
+  body { margin: 0; background: #0f172a; font-family: system-ui, sans-serif; color: #e2e8f0; }
+  #bar { padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #bar button { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 0; background: #38bdf8; color: #04283a; cursor: pointer; }
+  #panel { padding: 8px; font-size: 12px; white-space: pre-wrap; color: #fde68a; }
+  #app { width: 390px; height: 844px; border: 0; background: #fff; display: block; }
+</style>
+</head>
+<body>
+  <div id="bar">
+    <button onclick="openQr()">📲 출석QR 모달(201)</button>
+    <button onclick="goQr()">QR로 앱 열기(?checkin=201)</button>
+    <button onclick="bigFont()">큰글씨 토글</button>
+    <button onclick="tab('home')">홈</button>
+    <button onclick="tab('events')">행사탭</button>
+    <button onclick="measure()">가로넘침 측정</button>
+    <button onclick="status()">상태</button>
+  </div>
+  <div id="panel">ready</div>
+  <iframe id="app" src="../" width="390" height="844"></iframe>
+  <script>
+    const f = document.getElementById('app');
+    const panel = document.getElementById('panel');
+    const w = () => f.contentWindow;
+    const log = (o) => { panel.textContent = typeof o === 'string' ? o : JSON.stringify(o, null, 1); };
+
+    function openQr() { try { w().openEventQrModal(201); status(); } catch (e) { log('ERR ' + e); } }
+    function goQr() { f.src = '../?checkin=201'; f.onload = () => setTimeout(status, 3500); }
+    function bigFont() { try { w().toggleFontSize(); measure(); } catch (e) { log('ERR ' + e); } }
+    function tab(t) { try { w().switchTab(t); setTimeout(measure, 500); } catch (e) { log('ERR ' + e); } }
+
+    function measure() {
+      try {
+        const d = f.contentDocument, win = f.contentWindow;
+        const m = d.getElementById('main-content');
+        const wide = [];
+        d.querySelectorAll('#main-content *').forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (r.right > 390.5 || r.left < -0.5) wide.push((el.tagName + '.' + (el.className || '').toString().split(' ')[0]).slice(0, 60));
+        });
+        log({
+          tab: win.currentTab,
+          largeFont: d.documentElement.classList.contains('large-font'),
+          innerWidth: win.innerWidth,
+          docScrollWidth: d.documentElement.scrollWidth,
+          bodyScrollWidth: d.body.scrollWidth,
+          mainOverflow: m ? m.scrollWidth - m.clientWidth : null,
+          overflowing: wide.slice(0, 6),
+          overflowingCount: wide.length
+        });
+      } catch (e) { log('ERR ' + e); }
+    }
+
+    function status() {
+      try {
+        const d = f.contentDocument, win = f.contentWindow;
+        const qr = d.getElementById('event-qr-modal');
+        const ck = d.getElementById('checkin-modal');
+        const img = qr ? qr.querySelector('img') : null;
+        log({
+          hasQrLib: typeof win.qrcode,
+          currentTab: win.currentTab,
+          search: win.location.search,
+          events: (win.appState.events || []).map(e => ({ id: e.id, cat: e.category, checked: (e.checkedInIds || []).length })),
+          qrModalOpen: qr ? !qr.classList.contains('hidden') : null,
+          qrImg: img ? img.src.length : 0,
+          checkinModalOpen: ck ? !ck.classList.contains('hidden') : null,
+          checkinText: ck && !ck.classList.contains('hidden') ? ck.innerText.replace(/\s+/g, ' ').slice(0, 160) : ''
+        });
+      } catch (e) { log('ERR ' + e); }
+    }
+    setTimeout(status, 3000);
+  </script>
+</body>
+</html>
