@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="동광양JC" />
+  <meta name="theme-color" content="#003366" />
+  <title>동광양청년회의소 (JCI Donggwangyang)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            jci: {
+              blue: '#0097D7',
+              navy: '#003366',
+              dark: '#001F3F',
+              gold: '#D4AF37',
+              light: '#E6F5FC'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    html.large-font {
+      font-size: 18px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased select-none">
+
+  <!-- 앱 전체 컨테이너 -->
+  <div id="app-shell" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl relative flex flex-col pb-20">
+
+    <!-- 상단 고정 헤더 (모바일 한 줄 정렬, 겹침/줄바꿈 방지) -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-jci-navy via-[#004080] to-jci-blue text-white px-3 py-2.5 shadow-md">
+      <div class="flex items-center justify-between gap-1.5">
+        <!-- 좌측 로고 + 타이틀 + 연동 상태 배지 -->
+        <div class="flex items-center gap-2 cursor-pointer min-w-0 flex-1" onclick="switchTab('home')">
+          <div id="header-logo-box" class="w-9 h-9 rounded-xl bg-white/95 p-0.5 flex items-center justify-center shadow-md border border-jci-gold/75 shrink-0 overflow-hidden">
+            <!-- JCI 공식 방패 엠블럼 또는 커스텀 로고 -->
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1 whitespace-nowrap">
+              <span id="sync-status-badge" class="text-[9px] font-bold tracking-tight bg-jci-gold/25 text-jci-gold border border-jci-gold/40 px-1.5 py-0.2 rounded truncate">전남지구 | JCI Korea · 로컬</span>
+            </div>
+            <h1 class="text-[14px] font-extrabold tracking-tight leading-tight whitespace-nowrap mt-0.5">동광양청년회의소</h1>
+          </div>
+        </div>
+
+        <!-- 우측 액션 버튼 3개 -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="toggleFontSize()" id="font-toggle-btn" class="px-1.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[10.5px] font-bold flex items-center gap-0.5 transition active:scale-95 whitespace-nowrap" title="글자 크기 변경">
+            <i data-lucide="type" class="w-3 h-3 shrink-0"></i>
+            <span id="font-toggle-label">큰글씨</span>
+          </button>
+          <button onclick="openProtocolModal('creed')" class="px-1.5 py-1.5 rounded-lg bg-jci-gold text-jci-navy font-extrabold text-[10.5px] flex items-center gap-0.5 shadow hover:brightness-105 transition active:scale-95 whitespace-nowrap">
+            <i data-lucide="book-open" class="w-3 h-3 shrink-0"></i>
+            <span>의전</span>
+          </button>
+          <button onclick="openShareAppModal()" class="px-1.5 py-1.5 rounded-lg bg-white text-jci-navy font-extrabold text-[10.5px] flex items-center gap-0.5 shadow hover:bg-sky-50 transition active:scale-95 whitespace-nowrap">
+            <i data-lucide="share-2" class="w-3 h-3 shrink-0 text-jci-blue"></i>
+            <span>공유</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-5">
+      <!-- 동적 렌더링 -->
+    </main>
+
+    <!-- 하단 5탭 고정 내비게이션 -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-jci-navy font-bold transition">
+          <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[11px]">홈</span>
+        </button>
+        <button onclick="switchTab('members')" data-tab="members" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[11px]">회원수첩</span>
+        </button>
+        <button onclick="switchTab('events')" data-tab="events" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="calendar-check" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[11px]">행사·월례회</span>
+        </button>
+        <button onclick="switchTab('protocol')" data-tab="protocol" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="award" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[11px]">JC의전·자료</span>
+        </button>
+        <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="user-cog" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[11px]">내정보·관리</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 의전 전체화면 모달 (JCI 신조 / 미션·비전 / 강령 / 노래 4대 항목 완비) -->
+  <div id="protocol-modal" class="fixed inset-0 z-50 hidden bg-jci-dark/95 text-white flex flex-col justify-between p-5 max-w-md mx-auto">
+    <div class="flex items-center justify-between gap-1.5 border-b border-white/15 pb-3">
+      <div class="grid grid-cols-4 gap-1 flex-1">
+        <button onclick="setProtocolSlide('creed')" id="btn-slide-creed" class="py-1.5 px-1 rounded-lg text-[11px] font-bold bg-jci-blue text-white whitespace-nowrap">JCI 신조</button>
+        <button onclick="setProtocolSlide('mission')" id="btn-slide-mission" class="py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white/10 text-slate-300 whitespace-nowrap">미션·비전</button>
+        <button onclick="setProtocolSlide('pledge')" id="btn-slide-pledge" class="py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white/10 text-slate-300 whitespace-nowrap">한국JC 강령</button>
+        <button onclick="setProtocolSlide('song')" id="btn-slide-song" class="py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white/10 text-slate-300 whitespace-nowrap">한국JC 노래</button>
+      </div>
+      <button onclick="closeProtocolModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 shrink-0">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="protocol-slide-content" class="my-auto py-5 overflow-y-auto space-y-5 text-center">
+      <!-- 동적 삽입 -->
+    </div>
+
+    <div class="text-center text-xs text-sky-300/80 border-t border-white/10 pt-3">
+      동광양청년회의소 공식 의전 뷰어
+    </div>
+  </div>
+
+  <!-- 범용 상세 모달 (회원 상세 / 앱 유포·코드복사 모달 / 관리자 폼) -->
+  <div id="detail-modal" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl animate-fade overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50">
+        <h3 id="modal-title" class="font-bold text-base text-jci-navy">상세 정보</h3>
+        <button onclick="closeDetailModal()" class="p-1.5 rounded-full bg-slate-200/70 hover:bg-slate-300 text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- 동적 콘텐츠 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2 transition whitespace-nowrap">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-jci-gold shrink-0"></i>
+    <span id="toast-msg">완료되었습니다.</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 공식 JCI 데이터 (신조, 미션·비전, 강령, 한국JC 노래)
+    // ==========================================
+    const OFFICIAL_JCI_DATA = {
+      koreaSlogan: "조국의 미래, 청년의 책임",
+      mission: "청년들이 긍정적인 변화를 창출할 수 있도록 발전 기회를 제공하는 것",
+      vision: "청년들을 위한 세계 최고의 네트워크가 되는 것",
+      creed: [
+        "신앙은 인간생활에 의의와 목적을 부여하며,",
+        "인류는 국경을 초월한 형제애로 맺어져 있고,",
+        "경제적 정의는 자유기업을 통한 자유인에 의하여 최선으로 달성되며,",
+        "정부는 법률에 의거하여야 하며, 인치에 의거하여서는 안 되며,",
+        "이 지상의 가장 위대한 보배는 인간 개성에 있으며,",
+        "인류에의 봉사가 인생의 가장 아름다운 사업임을 우리는 믿는다."
+      ],
+      pledge: [
+        "1. 우리는 청년의 지성과 정열을 모아 지역사회 개발과 조국 번영에 이바지한다.",
+        "2. 우리는 세계와의 우의를 두텁게 하여 인류 평화와 번영에 공헌한다.",
+        "3. 우리는 지도력을 계발하여 창조적이며 책임 있는 사회인이 된다."
+      ],
+      song: [
+        "[1절]",
+        "백두산 정기를 이어 받은 우리들",
+        "정의와 자유의 횃불을 높이 들고",
+        "새 역사의 창조자 조국의 역군",
+        "피끓는 젊은 가슴 하나로 뭉쳤다",
+        "후렴) 아~ 아~ 우리는 청년회의소",
+        "새 시대의 선구자 한국JC",
+        "",
+        "[2절]",
+        "동해의 푸른 물결 우리들의 기상",
+        "평화와 번영의 내일을 바라보며",
+        "지역사회 개발과 인류에 봉사",
+        "슬기와 정열을 한데 모았다",
+        "후렴) 아~ 아~ 우리는 청년회의소",
+        "새 시대의 선구자 한국JC",
+        "",
+        "[3절]",
+        "태극기 휘날리는 자유의 땅 위에",
+        "우정과 신의로 굳게 뭉친 우리들",
+        "세계로 뻗어가는 젊은 사자들",
+        "찬란한 조국의 미래를 열자",
+        "후렴) 아~ 아~ 우리는 청년회의소",
+        "새 시대의 선구자 한국JC"
+      ],
+      meetingOrder: [
+        { step: "1", title: "개회선언 및 개회타종", desc: "의장(회장) 개회 선언 및 타종 3타" },
+        { step: "2", title: "국민의례", desc: "국기에 대한 경례 및 애국가 제창" },
+        { step: "3", title: "JCI 신조 제창 · 미션 및 비전 낭독", desc: "전 회원 기립 후 선창자 따라 제창 및 낭독" },
+        { step: "4", title: "한국JC 강령 낭독", desc: "강령 낭독자 선창" },
+        { step: "5", title: "내빈 및 특우회 선배 소개", desc: "역대회장단, 특우회장 및 외빈 소개" },
+        { step: "6", title: "기념사 및 격려사", desc: "회장 기념사, 특우회장 격려사" },
+        { step: "7", title: "성원보고 및 의안심의", desc: "사무국장 성원보고, 전차 회의록 승인, 안건 상정" },
+        { step: "8", title: "공지사항 및 한국JC 노래 제창", desc: "분과별 공지 후 한국JC 노래 제창" },
+        { step: "9", title: "폐회선언 및 폐회타종", desc: "의장 폐회 선언 및 기념촬영" }
+      ],
+      robertsRules: [
+        { term: "동의 (Motion)", desc: "회원이 의안이나 제안을 공식적으로 발의하는 절차 ('의장, ~할 것을 동의합니다')" },
+        { term: "재청 (Second)", desc: "다른 회원이 동의에 찬성하여 토론에 부칠 가치가 있음을 지지하는 절차 ('재청합니다')" },
+        { term: "개회정족수", desc: "총회 및 이사회가 적법하게 성립하기 위한 최소 출석 인원 (통상 재적회원 과반수)" },
+        { term: "의결정족수", desc: "상정된 안건이 가결되기 위한 찬성 수 (일반안건 출석 과반수, 정관개정 등 2/3 이상)" }
+      ]
+    };
+
+    const INDUSTRY_CATEGORIES = [
+      "전체",
+      "건설·부동산",
+      "제조·플랜트",
+      "금융·법무",
+      "유통·요식업",
+      "의료·교육",
+      "기타"
+    ];
+
+    // 초기 샘플 데이터 (현역 8명, 특우회 4명, 역대회장 4건)
+    const DEFAULT_STATE = {
+      settings: {
+        localSlogan: "하나되는 전남JC, 도약하는 동광양JC",
+        presidentName: "김동광",
+        presidentPhotoDataUrl: "",
+        year: "2026",
+        totalActiveCount: 68,
+        totalAlumniCount: 84,
+        adminPin: "1234",
+        currentUserId: 1,
+        customLogoDataUrl: "",
+        firebaseDbUrl: "",
+        supabaseUrl: "",
+        supabaseKey: "",
+        appShareUrl: ""
+      },
+      notices: [
+        {
+          id: 101,
+          type: "경조사",
+          badgeColor: "bg-amber-100 text-amber-800 border-amber-300",
+          title: "[경사] 내무부회장 박준혁 회원 장남 돌잔치 안내",
+          date: "2026-12-19 (토) 12:00",
+          location: "광양 중마동 락희호텔 2층 연회장",
+          account: "농협 352-1234-5678-90 (박준혁)",
+          content: "동광양JC 현역 및 특우회 선배님들의 따뜻한 축하 부탁드립니다."
+        },
+        {
+          id: 102,
+          type: "공지",
+          badgeColor: "bg-sky-100 text-sky-800 border-sky-300",
+          title: "회장단 및 감사 이·취임식 복장 및 집결 안내",
+          date: "2026-12-22 (화) 18:30",
+          location: "광양 커뮤니티센터 다목적홀",
+          account: "",
+          content: "현역회원은 감색 정장, 흰색 와이셔츠, JC 공식 넥타이 및 배지 착용 필수입니다. (17:30까지 사전 집결)"
+        },
+        {
+          id: 103,
+          type: "개업",
+          badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-300",
+          title: "[축개업] 정현우 회원 '(주)광양스마트플랜트' 확장이전",
+          date: "2026-12-15 (화) 11:00~17:00",
+          location: "전남 광양시 공단로 142 (태인동)",
+          account: "기업 010-9876-5432 (정현우)",
+          content: "회원 여러분의 사업 번창과 함께 새로운 보금자리에서 인사드립니다."
+        }
+      ],
+      events: [
+        {
+          id: 201,
+          title: "12월 정기월례회 및 회장단 이·취임식",
+          category: "주요행사",
+          date: "2026-12-22",
+          time: "18:30",
+          location: "광양 커뮤니티센터 다목적홀 (중마동)",
+          dressCode: "정장 + JC 공식 넥타이 + 배지",
+          desc: "결산 보고 및 신임 회장단 취임식을 겸한 정기월례회입니다. 특우회 선배님들의 많은 참석 바랍니다.",
+          activeGoing: 54,
+          alumniGoing: 38,
+          attendeeNames: ["김동광", "이승민", "박준혁", "최성훈", "송기철(특우)", "오영석(특우)"],
+          myRsvp: "attending"
+        },
+        {
+          id: 202,
+          title: "2027년 신년하례회 및 시무식",
+          category: "월례회",
+          date: "2027-01-08",
+          time: "18:30",
+          location: "동광양JC 회관 3층 회의실",
+          dressCode: "정장 및 JC 배지",
+          desc: "새해를 맞아 현역 및 특우회가 함께하는 신년인사회 및 첫 월례회입니다.",
+          activeGoing: 48,
+          alumniGoing: 29,
+          attendeeNames: ["김동광", "이승민", "조태양", "송기철(특우)"],
+          myRsvp: "pending"
+        },
+        {
+          id: 203,
+          title: "전남지구JC 제1차 임시총회 및 합동월례회",
+          category: "지구행사",
+          date: "2027-01-23",
+          time: "15:00",
+          location: "순천 에코그라드 호텔 컨벤션홀",
+          dressCode: "정장 + JC 넥타이",
+          desc: "전남지구 22개 로컬이 함께하는 합동월례회입니다. 14:00 중마동 시청 앞 단체버스 출발.",
+          activeGoing: 31,
+          alumniGoing: 12,
+          attendeeNames: ["김동광", "박준혁", "최성훈"],
+          myRsvp: "pending"
+        }
+      ],
+      members: [
+        { id: 1, name: "김동광", status: "현역", joinYear: "2017", role: "회장", company: "(주)대광엔지니어링", industry: "제조·플랜트", jobTitle: "대표이사 (플랜트 설비)", phone: "010-3412-8801", address: "전남 광양시 중마중앙로 118", pr: "제철소 설비 정비 및 산업플랜트 시공 전문. 회원사 견적 우대!", photoDataUrl: "" },
+        { id: 2, name: "이승민", status: "현역", joinYear: "2018", role: "상임부회장", company: "광양중앙법무사사무소", industry: "금융·법무", jobTitle: "대표 법무사", phone: "010-5521-4920", address: "전남 광양시 시청로 45", pr: "부동산 등기, 법인설립, 민사·상사 법률 무료 초기 상담", photoDataUrl: "" },
+        { id: 3, name: "박준혁", status: "현역", joinYear: "2019", role: "내무부회장", company: "한울종합건설(주)", industry: "건설·부동산", jobTitle: "대표이사 (종합건설)", phone: "010-7789-1104", address: "전남 광양시 사동로 82", pr: "토목·건축 시공 및 상가·주택 신축 책임시공", photoDataUrl: "" },
+        { id: 4, name: "최성훈", status: "현역", joinYear: "2019", role: "외무부회장", company: "남해물류운수(주)", industry: "기타", jobTitle: "전무이사 (항만·물류)", phone: "010-2390-6651", address: "전남 광양시 항만대로 310", pr: "광양항 컨테이너 운송 및 종합 물류 솔루션", photoDataUrl: "" },
+        { id: 5, name: "정현우", status: "현역", joinYear: "2020", role: "감사", company: "(주)광양스마트플랜트", industry: "제조·플랜트", jobTitle: "대표이사 (전기·계장)", phone: "010-9876-5432", address: "전남 광양시 공단로 142", pr: "스마트팩토리 자동화 설비 및 전기계장 시공", photoDataUrl: "" },
+        { id: 6, name: "강민수", status: "현역", joinYear: "2020", role: "감사", company: "세무법인 백운 지점", industry: "금융·법무", jobTitle: "대표 세무사", phone: "010-4102-7733", address: "전남 광양시 중동로 64", pr: "법인세무조정, 양도·상속세 절세 컨설팅", photoDataUrl: "" },
+        { id: 7, name: "조태양", status: "현역", joinYear: "2021", role: "사무국장", company: "더블유디자인스튜디오", industry: "기타", jobTitle: "대표 (광고·IT·웹)", phone: "010-8912-3049", address: "전남 광양시 마동로 29", pr: "브랜딩, 옥외간판, 홈페이지·모바일 앱 제작", photoDataUrl: "" },
+        { id: 8, name: "윤재호", status: "현역", joinYear: "2022", role: "총무이사", company: "청담한우프라자 중마점", industry: "유통·요식업", jobTitle: "대표 (한우전문식당)", phone: "010-6234-9910", address: "전남 광양시 중마로 205", pr: "1++ 한우 전문점, JC 회원 단체 회식 및 선물세트 특별할인", photoDataUrl: "" },
+        { id: 9, name: "송기철", status: "특우회", joinYear: "2008", role: "특우회장", company: "(주)태인철강산업", industry: "제조·플랜트", jobTitle: "대표이사 (철강가공)", phone: "010-3611-5001", address: "전남 광양시 태인4길 55", pr: "철강재 가공 및 산업자재 유통 전문기업", photoDataUrl: "" },
+        { id: 10, name: "오영석", status: "특우회", joinYear: "2005", role: "역대회장 (제24대)", company: "광양종합건재(주)", industry: "건설·부동산", jobTitle: "회장 (건축자재)", phone: "010-4622-7100", address: "전남 광양시 옥곡면 강변로 12", pr: "건축자재 도소매 및 골재·레미콘 납품", photoDataUrl: "" },
+        { id: 11, name: "장성민", status: "특우회", joinYear: "2010", role: "역대회장 (제29대)", company: "동광양메디컬약국", industry: "의료·교육", jobTitle: "대표 약사", phone: "010-7120-3399", address: "전남 광양시 중마중앙로 150", pr: "처방조제 및 건강기능식품 전문 상담 (회원 상비약 우대)", photoDataUrl: "" },
+        { id: 12, name: "백종훈", status: "특우회", joinYear: "2014", role: "역대회장 (제34대)", company: "(주)에코그린환경", industry: "제조·플랜트", jobTitle: "대표이사 (환경·태양광)", phone: "010-9104-6820", address: "전남 광양시 초남공단2길 30", pr: "산업폐기물 처리 및 공장 지붕 태양광 발전 시공", photoDataUrl: "" }
+      ],
+      pastPresidents: [
+        { term: "초대~제5대", names: "김영수 · 박정호 · 이병철 · 최광식 · 정동수" },
+        { term: "제24대", names: "오영석 (2012년)" },
+        { term: "제29대", names: "장성민 (2017년)" },
+        { term: "제38대", names: "김동광 (2026년 현 회장)" }
+      ]
+    };
+
+    // ==========================================
+    // ==========================================
+    // 2. 상태 관리 및 Supabase 실시간 공용 DB 동기화
+    //    (모든 회원 폰이 같은 데이터를 함께 봄 · 설정 필요 없이 자동 연결)
+    // ==========================================
+    const STORAGE_KEY = 'jci_donggwangyang_final_v1';
+
+    // 공용 저장소 기본값 (BK TRAVEL과 같은 Supabase 프로젝트 · 동광양JC 전용 행)
+    const CLOUD_DEFAULT = {
+      url: 'https://oqzutbnktgqsfunapanu.supabase.co',
+      key: 'sb_publishable_Y96Wvi8Wom6BHNKGd4idnQ_rDImlVyK',
+      table: 'bk_rooms',
+      rowId: 'DONGGWANGYANG_JC_STATE'
+    };
+    // 배포 주소 기본값 (appShareUrl이 비어 있을 때 자동으로 쓰임)
+    const APP_SHARE_FALLBACK = 'https://daon-homes.github.io/donggwangyang-jc/';
+    const CLOUD_POLL_MS = 5000;
+
+    let appState = loadState();
+    let currentTab = 'home';
+    let memberFilter = '전체';
+    let industryFilter = '전체';
+    let memberSearch = '';
+    let isLargeFont = false;
+    let isAdminUnlocked = false;
+    let currentProtocolSlide = 'creed';
+    let isCloudConnected = false;
+
+    // 동기화 상태 기억값
+    let cloudUpdatedAt = '';      // 서버에 저장된 최신 시각
+    let cloudAppliedAt = '';      // 이 폰 화면에 반영한 서버 시각
+    let pendingPush = false;      // 내 폰에서 저장했는데 아직 서버에 못 올린 상태
+    let pushTimer = null;
+    let pollTimer = null;
+    let isApplyingRemote = false;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('State load error:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('State save error:', e);
+        showToast('저장 공간이 부족합니다. 사진 용량을 줄여주세요.');
+      }
+      queueCloudPush();
+    }
+
+    // 로컬에만 저장 (서버에서 받아온 내용을 화면에 반영할 때 사용)
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('State save error:', e);
+      }
+    }
+
+    function updateSyncStatusBadge(connected) {
+      isCloudConnected = connected;
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      if (connected) {
+        badge.textContent = '전남지구 | JCI Korea · 실시간';
+        badge.className = 'text-[9px] font-extrabold tracking-tight px-1.5 py-0.2 rounded bg-emerald-400/25 text-emerald-200 border border-emerald-300/40 truncate';
+      } else {
+        badge.textContent = '전남지구 | JCI Korea · 로컬';
+        badge.className = 'text-[9px] font-bold tracking-tight px-1.5 py-0.2 rounded bg-jci-gold/25 text-jci-gold border border-jci-gold/40 truncate';
+      }
+    }
+
+    function cloudCfg() {
+      const st = appState.settings || {};
+      const url = ((st.supabaseUrl || '').trim() || CLOUD_DEFAULT.url).replace(/\/+$/, '');
+      const key = (st.supabaseKey || '').trim() || CLOUD_DEFAULT.key;
+      return { url, key, table: CLOUD_DEFAULT.table, rowId: CLOUD_DEFAULT.rowId };
+    }
+
+    function cloudHeaders(cfg, extra) {
+      return Object.assign({
+        'apikey': cfg.key,
+        'Authorization': 'Bearer ' + cfg.key
+      }, extra || {});
+    }
+
+    function cloudRowUrl(cfg, select) {
+      return `${cfg.url}/rest/v1/${cfg.table}?select=${select}&code=eq.${encodeURIComponent(cfg.rowId)}`;
+    }
+
+    // 내 폰에서 바뀐 내용을 서버에 올린다 (0.7초 모아서 한 번)
+    function queueCloudPush() {
+      pendingPush = true;
+      if (pushTimer) clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => { pushTimer = null; cloudPush(true); }, 700);
+    }
+
+    async function cloudPush(silent = true) {
+      const cfg = cloudCfg();
+      try {
+        const stamp = new Date().toISOString();
+        const res = await fetch(`${cfg.url}/rest/v1/${cfg.table}?on_conflict=code`, {
+          method: 'POST',
+          headers: cloudHeaders(cfg, {
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          }),
+          body: JSON.stringify([{ code: cfg.rowId, data: appState, updated_at: stamp }])
+        });
+        if (!res.ok) throw new Error('push failed ' + res.status);
+        pendingPush = false;
+        cloudUpdatedAt = stamp;
+        cloudAppliedAt = stamp;
+        updateSyncStatusBadge(true);
+        if (!silent) showToast('실시간 공용 DB에 저장되었습니다.');
+        return true;
+      } catch (err) {
+        console.warn('Supabase save error:', err);
+        updateSyncStatusBadge(false);
+        if (!silent) showToast('실시간 저장에 실패했습니다. 인터넷 연결을 확인해 주세요.');
+        return false;
+      }
+    }
+
+    // 서버의 최신 내용을 이 폰 화면에 반영
+    function applyRemoteState(remote, remoteStamp) {
+      if (!remote || !remote.members) return false;
+      const localUserId = appState.settings ? appState.settings.currentUserId : 1;
+      isApplyingRemote = true;
+      appState = {
+        ...DEFAULT_STATE,
+        ...remote,
+        settings: { ...DEFAULT_STATE.settings, ...(remote.settings || {}), currentUserId: localUserId }
+      };
+      cloudAppliedAt = remoteStamp || '';
+      saveLocalOnly();
+      try {
+        renderBrandLogos();
+        renderCurrentTab();
+      } catch (e) {
+        console.warn('render after sync error:', e);
+      }
+      setTimeout(() => { isApplyingRemote = false; }, 100);
+      return true;
+    }
+
+    // 서버에서 내려받기 (처음 실행 시 서버가 비어 있으면 이 폰 데이터를 씨앗으로 올림)
+    async function cloudPull(silent = true, force = false) {
+      const cfg = cloudCfg();
+      try {
+        const res = await fetch(cloudRowUrl(cfg, 'code,updated_at'), {
+          headers: cloudHeaders(cfg),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('pull failed ' + res.status);
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          // 서버에 아직 데이터가 없음 → 이 폰의 데이터를 올린다
+          updateSyncStatusBadge(true);
+          await cloudPush(true);
+          if (!silent) showToast('실시간 공용 DB에 처음 데이터를 등록했습니다.');
+          return true;
+        }
+        const stamp = rows[0].updated_at || '';
+        updateSyncStatusBadge(true);
+        if (!force && stamp && stamp === cloudAppliedAt) return true;
+        if (!force && pendingPush) return true; // 아직 안 올린 내 변경이 먼저
+        cloudUpdatedAt = stamp;
+        const res2 = await fetch(cloudRowUrl(cfg, 'code,data,updated_at'), {
+          headers: cloudHeaders(cfg),
+          cache: 'no-store'
+        });
+        if (!res2.ok) throw new Error('pull data failed ' + res2.status);
+        const rows2 = await res2.json();
+        if (!Array.isArray(rows2) || rows2.length === 0) return true;
+        const changed = applyRemoteState(rows2[0].data, rows2[0].updated_at || stamp);
+        if (changed && !silent) showToast('회원 정보가 실시간으로 동기화되었습니다.');
+        return true;
+      } catch (err) {
+        console.warn('Supabase load error:', err);
+        updateSyncStatusBadge(false);
+        if (!silent) showToast('실시간 DB 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        return false;
+      }
+    }
+
+    // 5초마다 서버의 변경 여부만 확인 (바뀐 게 있을 때만 데이터를 받아옴)
+    function startCloudPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (document.hidden) return;
+        if (pendingPush || isApplyingRemote) return;
+        cloudPull(true, false);
+      }, CLOUD_POLL_MS);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) cloudPull(true, false);
+    });
+
+    // 예전 Firebase 주소를 넣어 둔 경우에도 에러 없이 동작하도록 남겨 둔 호환 함수
+    function syncToFirebaseIfConfigured() {
+      const dbUrl = (appState.settings.firebaseDbUrl || '').trim().replace(/\/$/, '');
+      if (!dbUrl || !dbUrl.startsWith('http')) return;
+      try {
+        fetch(`${dbUrl}/donggwangyang_jc_state.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appState)
+        }).catch(() => {});
+      } catch (err) {
+        console.warn('Firebase(legacy) sync skipped:', err);
+      }
+    }
+
+    function pullFromFirebaseIfConfigured(silent = true) {
+      return cloudPull(silent, false);
+    }
+
+    // 2-1. 공식 JCI 방패 엠블럼 & 회원 프로필 헬퍼
+    // ==========================================
+    function getOfficialJciLogoSvg(className = "w-full h-full") {
+      return `
+        <svg class="${className}" viewBox="0 0 120 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="JCI 동광양청년회의소 공식 엠블럼">
+          <defs>
+            <linearGradient id="jciShieldGrad" x1="15" y1="8" x2="105" y2="122" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0097D7"/>
+              <stop offset="55%" stop-color="#005596"/>
+              <stop offset="100%" stop-color="#002B5B"/>
+            </linearGradient>
+            <linearGradient id="jciGoldGrad" x1="10" y1="5" x2="110" y2="125" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F3D06B"/>
+              <stop offset="50%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#AA821C"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 4L14 19V61C14 93.5 33.8 117.6 60 128C86.2 117.6 106 93.5 106 61V19L60 4Z" fill="url(#jciGoldGrad)"/>
+          <path d="M60 10L20 23.2V60.5C20 89.6 37.4 111.2 60 120.8C82.6 111.2 100 89.6 100 60.5V23.2L60 10Z" fill="url(#jciShieldGrad)"/>
+          <path d="M24 26L60 14.5L96 26V36H24V26Z" fill="#002244" fill-opacity="0.72"/>
+          <text x="60" y="31" text-anchor="middle" fill="#F3D06B" font-family="sans-serif" font-weight="800" font-size="9.5" letter-spacing="2.2">KOREA</text>
+          <circle cx="60" cy="67" r="27" stroke="#7DD3FC" stroke-opacity="0.45" stroke-width="1.4"/>
+          <ellipse cx="60" cy="67" rx="14" ry="27" stroke="#7DD3FC" stroke-opacity="0.45" stroke-width="1.3"/>
+          <line x1="33" y1="67" x2="87" y2="67" stroke="#7DD3FC" stroke-opacity="0.45" stroke-width="1.3"/>
+          <path d="M37 54C44 57 76 57 83 54" stroke="#7DD3FC" stroke-opacity="0.4" stroke-width="1.2"/>
+          <path d="M37 80C44 77 76 77 83 80" stroke="#7DD3FC" stroke-opacity="0.4" stroke-width="1.2"/>
+          <rect x="27" y="54" width="66" height="25" rx="5" fill="#001F3F" fill-opacity="0.82" stroke="#D4AF37" stroke-width="1.2"/>
+          <text x="60" y="73" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="21" letter-spacing="1.5">JCI</text>
+          <text x="60" y="96" text-anchor="middle" fill="#FDE68A" font-family="'Noto Sans KR', sans-serif" font-weight="800" font-size="11.5" letter-spacing="0.8">동광양</text>
+          <path d="M46 103L60 111L74 103" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function renderBrandLogos() {
+      const headerBox = document.getElementById('header-logo-box');
+      if (!headerBox) return;
+      if (appState.settings.customLogoDataUrl) {
+        headerBox.innerHTML = `<img src="${appState.settings.customLogoDataUrl}" alt="동광양JC 로고" class="w-full h-full object-contain rounded-lg" />`;
+      } else {
+        headerBox.innerHTML = getOfficialJciLogoSvg("w-full h-full");
+      }
+    }
+
+    function getPresidentAvatarSvg() {
+      return `
+        <svg class="w-full h-full" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="동광양청년회의소 회장 프로필 기본 이미지">
+          <rect width="100" height="120" fill="#0B2D52"/>
+          <circle cx="50" cy="44" r="21" fill="#E2E8F0"/>
+          <path d="M14 120C14 93 29 78 50 78C71 78 86 93 86 120H14Z" fill="#1E3A5F"/>
+          <path d="M40 78L50 96L60 78H40Z" fill="#FFFFFF"/>
+          <path d="M47 82L50 86L53 82L54 108L50 114L46 108L47 82Z" fill="#0097D7"/>
+          <circle cx="65" cy="95" r="3.2" fill="#D4AF37"/>
+        </svg>
+      `;
+    }
+
+    function renderMemberAvatar(member, sizeClass = "w-16 h-16", textSize = "text-xl") {
+      if (member && member.photoDataUrl) {
+        return `<img src="${member.photoDataUrl}" alt="${member.name} 얼굴 사진" class="${sizeClass} rounded-2xl object-cover object-top border border-slate-200 shadow-xs shrink-0 bg-slate-100" />`;
+      }
+      const isActive = member.status === '현역';
+      return `
+        <div class="${sizeClass} rounded-2xl flex flex-col items-center justify-center font-extrabold ${textSize} shrink-0 relative ${isActive ? 'bg-jci-light text-jci-navy border border-jci-blue/25' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+          <span>${member.name.slice(0, 1)}</span>
+          <span class="text-[8px] font-semibold opacity-65 -mt-0.5">사진미등록</span>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 3. 유틸리티 및 초경량 이미지 압축 (150명 무료 DB 최적화)
+    // ==========================================
+    const CHOSUNG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    function getChosung(str) {
+      let result = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i) - 44032;
+        if (code > -1 && code < 11172) {
+          result += CHOSUNG[Math.floor(code / 588)];
+        } else {
+          result += str.charAt(i);
+        }
+      }
+      return result;
+    }
+
+    function calcDDay(dateStr) {
+      const target = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+      if (diff === 0) return 'D-DAY';
+      if (diff > 0) return `D-${diff}`;
+      return `D+${Math.abs(diff)}`;
+    }
+
+    function copyText(text, message = '클립보드에 복사되었습니다.') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast(message);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function toggleFontSize() {
+      isLargeFont = !isLargeFont;
+      document.documentElement.classList.toggle('large-font', isLargeFont);
+      document.getElementById('font-toggle-label').textContent = isLargeFont ? '기본글씨' : '큰글씨';
+      showToast(isLargeFont ? '큰 글씨 모드로 전환되었습니다.' : '기본 글씨 모드로 전환되었습니다.');
+    }
+
+    // 1장당 약 30~45KB 수준으로 자동 리사이징·압축
+    function processImageFile(file, maxDim = 240, quality = 0.78, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==========================================
+    // 4. 내비게이션 및 탭 전환
+    // ==========================================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.classList.remove('text-slate-400', 'hover:text-slate-600');
+          btn.classList.add('text-jci-navy', 'font-bold', 'bg-jci-light/70');
+        } else {
+          btn.classList.add('text-slate-400', 'hover:text-slate-600');
+          btn.classList.remove('text-jci-navy', 'font-bold', 'bg-jci-light/70');
+        }
+      });
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('main-content');
+      if (currentTab === 'home') container.innerHTML = renderHomeTab();
+      else if (currentTab === 'members') container.innerHTML = renderMembersTab();
+      else if (currentTab === 'events') container.innerHTML = renderEventsTab();
+      else if (currentTab === 'protocol') container.innerHTML = renderProtocolTab();
+      else if (currentTab === 'admin') container.innerHTML = renderAdminTab();
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // 5. 탭 1: 홈 (대시보드)
+    // ==========================================
+    function renderHomeTab() {
+      const nextEvent = appState.events[0];
+      const totalMembers = Number(appState.settings.totalActiveCount) + Number(appState.settings.totalAlumniCount);
+      const presidentName = (appState.settings.presidentName || "김동광").trim();
+      const presidentPhotoHtml = appState.settings.presidentPhotoDataUrl
+        ? `<img src="${appState.settings.presidentPhotoDataUrl}" alt="동광양청년회의소 회장 ${presidentName}" class="w-20 h-24 object-cover object-top rounded-2xl bg-slate-900 shadow-lg border-2 border-jci-gold/75 shrink-0" />`
+        : `<div class="w-20 h-24 rounded-2xl overflow-hidden shadow-lg border-2 border-jci-gold/75 shrink-0">${getPresidentAvatarSvg()}</div>`;
+
+      return `
+        <div class="space-y-5 animate-fade">
+          <!-- 최상단 메인 배너 카드: 회장 사진 + 슬로건 + 회장 성함만 배치 (부가 텍스트 일체 제거) -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-jci-navy via-[#003d7a] to-jci-blue text-white p-5 shadow-lg">
+            <div class="absolute -right-6 -bottom-6 opacity-10 pointer-events-none">
+              <i data-lucide="globe" class="w-36 h-36"></i>
+            </div>
+            <div class="flex items-center gap-4 relative z-10">
+              ${presidentPhotoHtml}
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-jci-gold tracking-wide">동광양청년회의소 회장</div>
+                <h2 class="text-[17px] font-extrabold leading-snug tracking-tight text-white break-keep mt-1">
+                  "${appState.settings.localSlogan}"
+                </h2>
+                <div class="mt-2 pt-2 border-t border-white/15">
+                  <span class="text-base font-extrabold text-white tracking-wider">${presidentName}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 내 얼굴 사진 & 직업(사업장) 등록 유도 배너 -->
+          <div onclick="switchTab('admin')" class="bg-white rounded-2xl p-3.5 border border-jci-blue/30 shadow-xs flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-jci-light text-jci-blue flex items-center justify-center shrink-0">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-jci-navy truncate">내 얼굴 사진 & 직업(사업장) 등록하기</div>
+                <div class="text-[11px] text-slate-500 truncate">회원 간 얼굴을 익히고 서로의 사업을 응원해요!</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1.5 rounded-lg bg-jci-blue text-white text-[11px] font-bold shrink-0">등록</span>
+          </div>
+
+          <!-- 회원 현황 요약 바 -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div onclick="memberFilter='전체'; switchTab('members')" class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs text-center cursor-pointer active:scale-95 transition">
+              <div class="text-[11px] text-slate-500 font-medium">전체 회원</div>
+              <div class="text-lg font-extrabold text-jci-navy mt-0.5">${totalMembers}<span class="text-xs font-normal text-slate-400 ml-0.5">명</span></div>
+            </div>
+            <div onclick="memberFilter='현역'; switchTab('members')" class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs text-center cursor-pointer active:scale-95 transition">
+              <div class="text-[11px] text-jci-blue font-semibold">현역회원</div>
+              <div class="text-lg font-extrabold text-jci-blue mt-0.5">${appState.settings.totalActiveCount}<span class="text-xs font-normal text-slate-400 ml-0.5">명</span></div>
+            </div>
+            <div onclick="memberFilter='특우회'; switchTab('members')" class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs text-center cursor-pointer active:scale-95 transition">
+              <div class="text-[11px] text-amber-700 font-semibold">특우회원</div>
+              <div class="text-lg font-extrabold text-amber-600 mt-0.5">${appState.settings.totalAlumniCount}<span class="text-xs font-normal text-slate-400 ml-0.5">명</span></div>
+            </div>
+          </div>
+
+          <!-- 월례회 의전 빠른 실행 바 (신조 · 미션·비전 · 강령 · 노래) -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-jci-navy flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 text-jci-gold"></i> 월례회 빠른 의전 뷰어
+              </span>
+              <span class="text-[10px] text-slate-400">터치 시 큰글씨 전체화면</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="openProtocolModal('creed')" class="py-2 rounded-xl bg-jci-navy text-white text-[11px] font-bold">JCI 신조</button>
+              <button onclick="openProtocolModal('mission')" class="py-2 rounded-xl bg-jci-blue text-white text-[11px] font-bold">미션·비전</button>
+              <button onclick="openProtocolModal('pledge')" class="py-2 rounded-xl bg-jci-light text-jci-navy text-[11px] font-bold">한국JC 강령</button>
+              <button onclick="openProtocolModal('song')" class="py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70 text-[11px] font-bold">한국JC 노래</button>
+            </div>
+          </div>
+
+          <!-- 다가오는 월례회/행사 D-Day 카드 -->
+          ${nextEvent ? `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center gap-1 text-xs font-bold text-jci-blue bg-jci-light px-2.5 py-1 rounded-lg">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 다가오는 주요 일정
+              </span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200">
+                ${calcDDay(nextEvent.date)}
+              </span>
+            </div>
+            <h3 class="font-bold text-base text-slate-900 mt-1">${nextEvent.title}</h3>
+            <div class="mt-2 space-y-1 text-xs text-slate-600">
+              <div class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i> ${nextEvent.date} ${nextEvent.time}</div>
+              <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${nextEvent.location}</div>
+              <div class="flex items-center gap-1.5"><i data-lucide="shirt" class="w-3.5 h-3.5 text-slate-400"></i> 복장: <span class="font-semibold text-jci-navy">${nextEvent.dressCode}</span></div>
+            </div>
+
+            <!-- 실시간 참석 집계 및 원터치 투표 -->
+            <div class="mt-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="text-slate-500">실시간 참석 예정</span>
+                <span class="font-bold text-jci-navy">현역 ${nextEvent.activeGoing}명 · 특우회 ${nextEvent.alumniGoing}명 (총 ${nextEvent.activeGoing + nextEvent.alumniGoing}명)</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="voteEvent(${nextEvent.id}, 'attending')" class="py-2 rounded-xl text-xs font-bold border transition ${nextEvent.myRsvp === 'attending' ? 'bg-jci-navy text-white border-jci-navy shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                  ✓ 참석
+                </button>
+                <button onclick="voteEvent(${nextEvent.id}, 'absent')" class="py-2 rounded-xl text-xs font-bold border transition ${nextEvent.myRsvp === 'absent' ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                  ✕ 불참
+                </button>
+                <button onclick="voteEvent(${nextEvent.id}, 'pending')" class="py-2 rounded-xl text-xs font-bold border transition ${nextEvent.myRsvp === 'pending' ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                  ? 미정
+                </button>
+              </div>
+            </div>
+          </div>
+          ` : ''}
+
+          <!-- 긴급 공지 및 경조사 알림 카드 -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="megaphone" class="w-4 h-4 text-jci-blue"></i> 공지사항 및 회원 경조사
+              </h3>
+              <button onclick="switchTab('admin')" class="text-xs text-jci-blue font-semibold">+ 등록</button>
+            </div>
+
+            ${appState.notices.map(notice => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${notice.badgeColor}">${notice.type}</span>
+                  <span class="text-[11px] text-slate-400">${notice.date}</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-900">${notice.title}</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">${notice.content}</p>
+                <div class="text-[11px] text-slate-500 flex items-center gap-1">
+                  <i data-lucide="map-pin" class="w-3 h-3 text-slate-400"></i> ${notice.location}
+                </div>
+                ${notice.account ? `
+                  <div class="pt-1">
+                    <button onclick="copyText('${notice.account}', '계좌번호가 복사되었습니다!')" class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-jci-light border border-slate-200 flex items-center justify-between text-xs font-semibold text-jci-navy transition">
+                      <span>💳 ${notice.account}</span>
+                      <span class="text-jci-blue flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> 복사</span>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 앱 유포 및 다른 AI 공유 배너 -->
+          <div class="bg-gradient-to-r from-jci-navy to-[#004c99] text-white rounded-2xl p-4 flex items-center justify-between shadow-sm">
+            <div>
+              <div class="text-xs text-jci-gold font-bold">동광양JC 150명 회원 공유 · 코드복사</div>
+              <div class="text-sm font-bold mt-0.5">단톡방 초대 · QR코드 · AI 코드공유</div>
+            </div>
+            <button onclick="openShareAppModal()" class="px-3.5 py-2 rounded-xl bg-jci-gold text-jci-navy text-xs font-extrabold shadow transition active:scale-95">
+              열기
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 6. 탭 2: 회원수첩 (얼굴 + 직업 소통 디렉토리)
+    // ==========================================
+    function renderMembersTab() {
+      const q = memberSearch.trim().toLowerCase();
+      const filtered = appState.members.filter(m => {
+        if (memberFilter === '현역' && m.status !== '현역') return false;
+        if (memberFilter === '특우회' && m.status !== '특우회') return false;
+        if (industryFilter !== '전체' && m.industry !== industryFilter) return false;
+        if (!q) return true;
+        const chosungName = getChosung(m.name);
+        return (
+          m.name.toLowerCase().includes(q) ||
+          chosungName.includes(q) ||
+          (m.role || '').toLowerCase().includes(q) ||
+          (m.company || '').toLowerCase().includes(q) ||
+          (m.industry || '').toLowerCase().includes(q) ||
+          (m.jobTitle || '').toLowerCase().includes(q) ||
+          (m.pr || '').toLowerCase().includes(q) ||
+          (m.joinYear || '').includes(q) ||
+          (m.phone || '').includes(q)
+        );
+      });
+
+      return `
+        <div class="space-y-3.5 animate-fade">
+          <!-- 실시간 검색바 -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              value="${memberSearch}"
+              oninput="memberSearch = this.value; renderCurrentTab();"
+              placeholder="이름, 초성(ㄱㄷㄱ), 기수, 직책, 상호명, 업종 검색..."
+              class="w-full pl-10 pr-9 py-3 rounded-2xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-jci-blue shadow-xs"
+            />
+            ${memberSearch ? `
+              <button onclick="memberSearch=''; renderCurrentTab();" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                <i data-lucide="x-circle" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- 구분 필터 탭 -->
+          <div class="grid grid-cols-4 gap-1 bg-slate-200/70 p-1 rounded-xl">
+            ${[
+              { key: '전체', label: '전체' },
+              { key: '현역', label: '현역회원' },
+              { key: '특우회', label: '특우회원' },
+              { key: '역대회장', label: '역대회장단' }
+            ].map(tab => `
+              <button onclick="memberFilter='${tab.key}'; renderCurrentTab();" class="py-2 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${memberFilter === tab.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
+                ${tab.label}
+              </button>
+            `).join('')}
+          </div>
+
+          ${memberFilter !== '역대회장' ? `
+            <!-- 업종별 가로 스크롤 필터 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              ${INDUSTRY_CATEGORIES.map(ind => `
+                <button onclick="industryFilter='${ind}'; renderCurrentTab();" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition ${industryFilter === ind ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                  ${ind}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${memberFilter === '역대회장' ? `
+            <!-- 역대회장단 명예의 전당 -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                <i data-lucide="crown" class="w-5 h-5 text-jci-gold"></i>
+                <div>
+                  <h3 class="font-bold text-sm text-jci-navy">동광양청년회의소 역대회장단</h3>
+                  <p class="text-[11px] text-slate-400">동광양JC의 빛나는 역사를 이끄신 선배님들</p>
+                </div>
+              </div>
+              <div class="space-y-2.5">
+                ${appState.pastPresidents.map(p => `
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-xs font-bold text-jci-blue">${p.term}</span>
+                    <span class="text-xs font-bold text-slate-800">${p.names}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <!-- 검색 결과 및 내 프로필/사진 수정 바로가기 -->
+            <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+              <span>검색결과: <strong class="text-jci-navy">${filtered.length}명</strong> (총원 ${Number(appState.settings.totalActiveCount) + Number(appState.settings.totalAlumniCount)}명)</span>
+              <button onclick="switchTab('admin')" class="text-jci-blue font-bold underline">+ 내 사진·직업 등록</button>
+            </div>
+
+            <!-- 회원 카드 리스트 (얼굴 사진 + 상호·업종 + 한줄 소개) -->
+            <div class="space-y-3">
+              ${filtered.length === 0 ? `
+                <div class="text-center py-12 bg-white rounded-2xl border border-slate-100 text-slate-400 text-xs">
+                  검색 조건에 일치하는 회원이 없습니다.
+                </div>
+              ` : filtered.map(m => `
+                <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs hover:border-jci-blue/40 transition">
+                  <div class="flex items-start gap-3.5 cursor-pointer" onclick="openMemberDetail(${m.id})">
+                    <!-- 선명한 얼굴 사진 -->
+                    ${renderMemberAvatar(m, "w-16 h-16", "text-xl")}
+
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-extrabold text-base text-slate-900">${m.name}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.status === '현역' ? 'bg-jci-blue/10 text-jci-blue' : 'bg-amber-100 text-amber-800'}">
+                          ${m.status}
+                        </span>
+                        <span class="text-[11px] text-slate-400">${m.joinYear}년 입회</span>
+                      </div>
+
+                      <div class="text-xs font-bold text-jci-navy mt-0.5">${m.role}</div>
+
+                      <!-- 상호명 및 업종 배지 -->
+                      <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-bold text-slate-800">${m.company}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-jci-navy border border-slate-200/80">${m.industry}</span>
+                      </div>
+                      ${m.jobTitle ? `<div class="text-[11px] text-jci-blue font-semibold mt-0.5">💼 ${m.jobTitle}</div>` : ''}
+                    </div>
+                  </div>
+
+                  <!-- 사업장 한줄 소개 & 주소 -->
+                  <div onclick="openMemberDetail(${m.id})" class="mt-2.5 px-3 py-2 rounded-xl bg-slate-50 text-[11px] text-slate-600 space-y-0.5 cursor-pointer">
+                    ${m.pr ? `<div class="font-medium text-slate-700 line-clamp-1">"${m.pr}"</div>` : ''}
+                    <div class="text-[10.5px] text-slate-400 flex items-center gap-1 truncate">
+                      <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i> ${m.address}
+                    </div>
+                  </div>
+
+                  <!-- 원터치 소통 버튼 -->
+                  <div class="grid grid-cols-4 gap-1.5 mt-3 pt-2.5 border-t border-slate-100">
+                    <a href="tel:${m.phone}" class="py-2 rounded-xl bg-jci-navy text-white text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                      <i data-lucide="phone" class="w-3 h-3"></i> 전화
+                    </a>
+                    <a href="sms:${m.phone}" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                      <i data-lucide="message-square" class="w-3 h-3"></i> 문자
+                    </a>
+                    <button onclick="openMemberDetail(${m.id})" class="py-2 rounded-xl bg-jci-light hover:bg-sky-100 text-jci-navy text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                      <i data-lucide="briefcase" class="w-3 h-3"></i> 상세
+                    </button>
+                    <button onclick="editSpecificMemberProfile(${m.id})" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/70 text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                      <i data-lucide="camera" class="w-3 h-3"></i> 사진수정
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function editSpecificMemberProfile(id) {
+      appState.settings.currentUserId = id;
+      saveState();
+      switchTab('admin');
+      showToast('선택하신 회원의 사진 및 사업장 정보를 수정할 수 있습니다.');
+    }
+
+    function openMemberDetail(id) {
+      const m = appState.members.find(item => item.id === id);
+      if (!m) return;
+      document.getElementById('modal-title').textContent = `${m.name} 회원 프로필 · 사업장 안내`;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+          ${renderMemberAvatar(m, "w-20 h-20", "text-2xl")}
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xl font-extrabold text-slate-900">${m.name}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${m.status === '현역' ? 'bg-jci-light text-jci-blue' : 'bg-amber-100 text-amber-800'}">${m.status}</span>
+            </div>
+            <div class="text-sm font-bold text-jci-navy mt-0.5">${m.role} · ${m.joinYear}년 입회</div>
+            <div class="text-xs font-semibold text-jci-blue mt-1">${m.jobTitle || m.industry}</div>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="bg-slate-50 p-3.5 rounded-2xl space-y-2.5">
+            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">소속 상호명</span><span class="font-bold text-slate-800 text-right">${m.company}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">업종 분야</span><span class="font-bold text-jci-blue">${m.industry}</span></div>
+            ${m.jobTitle ? `<div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">담당 직무</span><span class="font-semibold text-slate-800 text-right">${m.jobTitle}</span></div>` : ''}
+            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">휴대폰 번호</span><span class="font-bold text-slate-800">${m.phone}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400 shrink-0">사업장 주소</span><span class="font-medium text-slate-700 text-right">${m.address}</span></div>
+          </div>
+
+          <div class="bg-jci-light/70 p-3.5 rounded-2xl border border-jci-blue/20">
+            <div class="text-[11px] font-extrabold text-jci-navy mb-1">🤝 사업 소개 및 JC 회원 우대 혜택</div>
+            <p class="text-xs text-slate-700 leading-relaxed">${m.pr || '동광양청년회의소 회원 여러분의 많은 관심과 성원 부탁드립니다.'}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <a href="tel:${m.phone}" class="py-3 rounded-xl bg-jci-navy text-white font-bold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="phone" class="w-4 h-4"></i> 전화걸기
+          </a>
+          <a href="sms:${m.phone}" class="py-3 rounded-xl bg-jci-blue text-white font-bold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> 문자보내기
+          </a>
+          <button onclick="copyText('[동광양JC 사업장 명함]\\n성명: ${m.name} (${m.role})\\n상호: ${m.company} (${m.jobTitle || m.industry})\\n연락처: ${m.phone}\\n주소: ${m.address}\\n소개: ${m.pr || ''}', '${m.name} 회원의 사업장 명함이 복사되었습니다!')" class="py-3 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i> 사업장 명함 공유
+          </button>
+          <a href="https://map.kakao.com/link/search/${encodeURIComponent(m.address)}" target="_blank" class="py-3 rounded-xl bg-jci-gold text-jci-navy font-bold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> 지도 위치보기
+          </a>
+        </div>
+        <button onclick="closeDetailModal(); editSpecificMemberProfile(${m.id});" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs mt-1">
+          내 프로필 / 얼굴 사진 수정하기
+        </button>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // 7. 탭 3: 행사·월례회 & 참석 관리
+    // ==========================================
+    function renderEventsTab() {
+      return `
+        <div class="space-y-4 animate-fade">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-jci-navy">월례회 및 주요 행사 일정</h2>
+              <p class="text-xs text-slate-500">복장·장소 확인 및 원터치 참석 투표</p>
+            </div>
+            <button onclick="switchTab('admin')" class="px-3 py-1.5 rounded-xl bg-jci-navy text-white text-xs font-bold">
+              + 일정등록
+            </button>
+          </div>
+
+          <div class="space-y-3.5">
+            ${appState.events.map(ev => `
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-jci-light text-jci-navy">${ev.category}</span>
+                  <span class="text-xs font-extrabold text-jci-blue">${calcDDay(ev.date)}</span>
+                </div>
+
+                <div>
+                  <h3 class="font-extrabold text-base text-slate-900">${ev.title}</h3>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">${ev.desc}</p>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs text-slate-700">
+                  <div class="flex items-center gap-2"><i data-lucide="calendar" class="w-3.5 h-3.5 text-jci-blue"></i> <strong>일시:</strong> ${ev.date} (${ev.time})</div>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-jci-blue shrink-0"></i> <span class="truncate"><strong>장소:</strong> ${ev.location}</span></div>
+                    <a href="https://map.kakao.com/link/search/${encodeURIComponent(ev.location)}" target="_blank" class="text-[11px] font-bold text-jci-blue underline shrink-0">지도</a>
+                  </div>
+                  <div class="flex items-center gap-2"><i data-lucide="shirt" class="w-3.5 h-3.5 text-jci-blue"></i> <strong>복장:</strong> ${ev.dressCode}</div>
+                </div>
+
+                ${ev.attendeeNames && ev.attendeeNames.length > 0 ? `
+                  <div class="text-[11px] text-slate-500 bg-slate-50/70 px-3 py-2 rounded-xl border border-slate-100">
+                    <strong class="text-jci-navy">주요 참석자:</strong> ${ev.attendeeNames.join(', ')} 외
+                  </div>
+                ` : ''}
+
+                <div class="pt-1">
+                  <div class="flex items-center justify-between text-xs mb-2">
+                    <span class="font-semibold text-slate-500">실시간 참석 집계</span>
+                    <span class="font-bold text-jci-navy">현역 ${ev.activeGoing}명 · 특우회 ${ev.alumniGoing}명</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button onclick="voteEvent(${ev.id}, 'attending')" class="py-2.5 rounded-xl text-xs font-bold border transition ${ev.myRsvp === 'attending' ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">
+                      ✓ 참석 (${ev.activeGoing + ev.alumniGoing})
+                    </button>
+                    <button onclick="voteEvent(${ev.id}, 'absent')" class="py-2.5 rounded-xl text-xs font-bold border transition ${ev.myRsvp === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200'}">
+                      ✕ 불참
+                    </button>
+                    <button onclick="voteEvent(${ev.id}, 'pending')" class="py-2.5 rounded-xl text-xs font-bold border transition ${ev.myRsvp === 'pending' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-200'}">
+                      ? 미정
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function voteEvent(eventId, status) {
+      const ev = appState.events.find(e => e.id === eventId);
+      if (!ev) return;
+      const me = appState.members.find(m => m.id === appState.settings.currentUserId);
+      if (ev.myRsvp !== 'attending' && status === 'attending') {
+        ev.activeGoing += 1;
+        if (me && !ev.attendeeNames.includes(me.name)) {
+          ev.attendeeNames.unshift(me.name);
+        }
+      } else if (ev.myRsvp === 'attending' && status !== 'attending') {
+        ev.activeGoing = Math.max(0, ev.activeGoing - 1);
+      }
+      ev.myRsvp = status;
+      saveState();
+      renderCurrentTab();
+      const label = status === 'attending' ? '참석으로 등록되었습니다.' : status === 'absent' ? '불참으로 등록되었습니다.' : '미정으로 변경되었습니다.';
+      showToast(label);
+    }
+
+    // ==========================================
+    // 8. 탭 4: JC 의전·자료실 (미션·비전 의전 뷰어 연동 완료)
+    // ==========================================
+    function renderProtocolTab() {
+      return `
+        <div class="space-y-5 animate-fade">
+          <!-- 의전 모드 바로가기 4대 버튼 패널 -->
+          <div class="bg-white rounded-2xl p-4 border border-jci-blue/25 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-4 h-4 text-jci-blue"></i> 의전 모드 (전체화면 큰글씨)
+              </h3>
+              <span class="text-[11px] text-slate-400">월례회·행사 의전용</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="openProtocolModal('creed')" class="py-2.5 px-1 rounded-xl bg-jci-navy text-white text-[11px] font-bold shadow-xs">JCI 신조</button>
+              <button onclick="openProtocolModal('mission')" class="py-2.5 px-1 rounded-xl bg-jci-blue text-white text-[11px] font-bold shadow-xs">미션·비전</button>
+              <button onclick="openProtocolModal('pledge')" class="py-2.5 px-1 rounded-xl bg-jci-light text-jci-navy text-[11px] font-bold">한국JC 강령</button>
+              <button onclick="openProtocolModal('song')" class="py-2.5 px-1 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70 text-[11px] font-bold">한국JC 노래</button>
+            </div>
+          </div>
+
+          <!-- JCI 미션 및 비전 카드 (전체화면 의전 버튼 포함) -->
+          <div class="bg-gradient-to-br from-jci-navy to-[#004488] text-white rounded-2xl p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between border-b border-white/15 pb-2">
+              <span class="text-xs font-extrabold text-jci-gold">JCI 미션 · 비전 (Mission & Vision)</span>
+              <button onclick="openProtocolModal('mission')" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg">전체화면 의전 모드</button>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-jci-gold">JCI MISSION (미션)</span>
+              <p class="text-xs font-semibold mt-0.5 leading-relaxed break-keep">${OFFICIAL_JCI_DATA.mission}</p>
+            </div>
+            <div class="border-t border-white/15 pt-2.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-jci-gold">JCI VISION (비전)</span>
+              <p class="text-xs font-semibold mt-0.5 leading-relaxed break-keep">${OFFICIAL_JCI_DATA.vision}</p>
+            </div>
+          </div>
+
+          <!-- JCI 신조 카드 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-jci-navy">JCI 신조 (JCI Creed)</h3>
+              <button onclick="openProtocolModal('creed')" class="text-xs font-bold text-jci-blue bg-jci-light px-2.5 py-1 rounded-lg">전체화면 의전 모드</button>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1.5 leading-relaxed font-medium break-keep">
+              ${OFFICIAL_JCI_DATA.creed.map((line, idx) => `<p class="${idx === OFFICIAL_JCI_DATA.creed.length - 1 ? 'font-extrabold text-jci-navy pt-0.5' : ''}">${line}</p>`).join('')}
+            </div>
+          </div>
+
+          <!-- 한국JC 강령 카드 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-jci-navy">한국JC 강령</h3>
+              <button onclick="openProtocolModal('pledge')" class="text-xs font-bold text-jci-blue bg-jci-light px-2.5 py-1 rounded-lg">전체화면 의전 모드</button>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-2 leading-relaxed font-medium break-keep">
+              ${OFFICIAL_JCI_DATA.pledge.map(line => `<p>${line}</p>`).join('')}
+            </div>
+          </div>
+
+          <!-- 한국JC 노래 가사 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-jci-navy">한국JC 노래</h3>
+              <button onclick="openProtocolModal('song')" class="text-xs font-bold text-jci-blue bg-jci-light px-2.5 py-1 rounded-lg">전체화면 의전 모드</button>
+            </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl text-xs text-slate-700 space-y-1 leading-relaxed font-medium break-keep">
+              ${OFFICIAL_JCI_DATA.song.map(line => {
+                if (!line) return '<div class="h-2"></div>';
+                if (line.startsWith('[')) return `<div class="font-extrabold text-jci-blue pt-0.5">${line}</div>`;
+                if (line.startsWith('후렴)')) return `<div class="font-bold text-jci-navy pt-0.5">${line}</div>`;
+                return `<p>${line}</p>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 월례회 공식 식순 가이드 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
+              <i data-lucide="list-ordered" class="w-4 h-4 text-jci-blue"></i> 월례회 및 공식 행사 식순 가이드
+            </h3>
+            <div class="space-y-2">
+              ${OFFICIAL_JCI_DATA.meetingOrder.map(item => `
+                <div class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50">
+                  <span class="w-6 h-6 rounded-full bg-jci-navy text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${item.step}</span>
+                  <div>
+                    <div class="text-xs font-bold text-slate-900">${item.title}</div>
+                    <div class="text-[11px] text-slate-500">${item.desc}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 로버트 회의진행법 핵심 요약 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+            <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
+              <i data-lucide="gavel" class="w-4 h-4 text-jci-blue"></i> 로버트 회의진행법 핵심 용어
+            </h3>
+            <div class="grid grid-cols-1 gap-2">
+              ${OFFICIAL_JCI_DATA.robertsRules.map(rule => `
+                <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70">
+                  <div class="text-xs font-bold text-jci-blue">${rule.term}</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${rule.desc}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 9. 탭 5: 내 얼굴·사업장 등록 & 앱 유포·코드복사 & 사무국 관리자
+    // ==========================================
+    function renderAdminTab() {
+      const me = appState.members.find(m => m.id === appState.settings.currentUserId) || appState.members[0];
+
+      return `
+        <div class="space-y-5 animate-fade">
+          <!-- 1. 내 얼굴 사진 & 사업장(직업) 등록 카드 -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-jci-blue/30 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
+                <i data-lucide="camera" class="w-4 h-4 text-jci-blue"></i> 내 얼굴 사진 · 사업장(직업) 등록
+              </h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-jci-light text-jci-navy font-bold">${me.status}</span>
+            </div>
+
+            <!-- 본인 선택 -->
+            <div class="text-xs">
+              <label class="text-slate-500 font-bold block mb-1">본인 성함 선택 (또는 신규 등록)</label>
+              <div class="flex gap-2">
+                <select onchange="appState.settings.currentUserId = Number(this.value); saveState(); renderCurrentTab();" class="flex-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800">
+                  ${appState.members.map(m => `<option value="${m.id}" ${m.id === me.id ? 'selected' : ''}>${m.name} (${m.status} · ${m.role})</option>`).join('')}
+                </select>
+                <button onclick="openAddMemberModal()" class="px-3 py-2 rounded-xl bg-jci-light text-jci-navy font-bold whitespace-nowrap border border-jci-blue/20">
+                  + 신규본인
+                </button>
+              </div>
+            </div>
+
+            <!-- 얼굴 사진 미리보기 & 초경량 자동 압축 업로드 -->
+            <div class="flex items-center gap-3.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+              ${renderMemberAvatar(me, "w-20 h-20", "text-2xl")}
+              <div class="flex-1 space-y-2 text-xs">
+                <div class="font-bold text-slate-800">${me.name} 회원의 얼굴 사진</div>
+                <p class="text-[11px] text-slate-500 leading-snug">자동 초경량 압축(약 35KB)되어 150명 전원 등록 시에도 무료로 빠르게 동기화됩니다.</p>
+                <div class="flex gap-1.5">
+                  <label class="flex-1 py-2 px-2.5 rounded-xl bg-jci-blue text-white font-bold text-center cursor-pointer flex items-center justify-center gap-1 shadow-xs">
+                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> 사진 선택/촬영
+                    <input type="file" accept="image/*" onchange="handleMyPhotoUpload(event, ${me.id})" class="hidden" />
+                  </label>
+                  ${me.photoDataUrl ? `
+                    <button onclick="removeMyPhoto(${me.id})" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 font-bold">삭제</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- 직업 · 상호 · 사업장 정보 입력 -->
+            <div class="space-y-2.5 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-slate-500 font-semibold block mb-1">현 직책</label>
+                  <input type="text" id="my-role-input" value="${me.role || ''}" placeholder="예: 회원, 분과위원장" class="w-full p-2.5 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label class="text-slate-500 font-semibold block mb-1">업종 분류</label>
+                  <select id="my-industry-input" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white">
+                    ${INDUSTRY_CATEGORIES.filter(i => i !== '전체').map(ind => `<option value="${ind}" ${me.industry === ind ? 'selected' : ''}>${ind}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-slate-500 font-semibold block mb-1">상호명 / 직장명</label>
+                  <input type="text" id="my-company-input" value="${me.company || ''}" placeholder="회사 또는 가게명" class="w-full p-2.5 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label class="text-slate-500 font-semibold block mb-1">직업 / 직위 상세</label>
+                  <input type="text" id="my-jobtitle-input" value="${me.jobTitle || ''}" placeholder="예: 대표이사, 법무사" class="w-full p-2.5 rounded-xl border border-slate-200" />
+                </div>
+              </div>
+
+              <div>
+                <label class="text-slate-500 font-semibold block mb-1">휴대폰 번호</label>
+                <input type="tel" id="my-phone-input" value="${me.phone || ''}" placeholder="010-0000-0000" class="w-full p-2.5 rounded-xl border border-slate-200" />
+              </div>
+
+              <div>
+                <label class="text-slate-500 font-semibold block mb-1">사업장 소개 및 회원 우대 혜택</label>
+                <input type="text" id="my-pr-input" value="${me.pr || ''}" placeholder="어떤 일을 하시는지 자유롭게 적어주세요" class="w-full p-2.5 rounded-xl border border-slate-200" />
+              </div>
+
+              <div>
+                <label class="text-slate-500 font-semibold block mb-1">사업장 주소</label>
+                <input type="text" id="my-addr-input" value="${me.address || ''}" placeholder="전남 광양시 ..." class="w-full p-2.5 rounded-xl border border-slate-200" />
+              </div>
+
+              <button onclick="updateMyProfile(${me.id})" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold shadow-sm active:scale-[0.99] transition">
+                내 사진 및 사업장(직업) 정보 저장
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 앱 유포(배포) & 다른 AI 공유 센터 -->
+          <div class="bg-gradient-to-br from-jci-navy to-[#004c99] text-white rounded-2xl p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-jci-gold">동광양JC 앱 유포 · 코드 공유 센터</div>
+                <h3 class="text-base font-extrabold mt-0.5">전 회원 배포 및 다른 AI 공유</h3>
+              </div>
+              <i data-lucide="share-2" class="w-6 h-6 text-jci-gold"></i>
+            </div>
+            <p class="text-xs text-sky-100 leading-relaxed">
+              단톡방 초대 문구와 월례회 현장 QR코드로 150명 회원에게 앱을 배포하고, 전체 소스코드를 복사해 다른 AI에 그대로 전달할 수 있습니다.
+            </p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="openShareAppModal()" class="py-2.5 px-3 rounded-xl bg-jci-gold text-jci-navy font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
+                <i data-lucide="qr-code" class="w-4 h-4"></i> 단톡방유포 · QR
+              </button>
+              <button onclick="copyFullHtmlCode(false)" class="py-2.5 px-3 rounded-xl bg-white text-jci-navy font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
+                <i data-lucide="code-2" class="w-4 h-4 text-jci-blue"></i> 전체 코드 복사
+              </button>
+            </div>
+            <button onclick="downloadStandaloneAppHtml()" class="w-full py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs flex items-center justify-center gap-1.5 border border-white/25">
+              <i data-lucide="download" class="w-4 h-4"></i> 무료 호스팅 배포용 HTML 파일(index.html) 저장
+            </button>
+          </div>
+
+          <!-- 3. 사무국 관리자 영역 (PIN: 1234) -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-jci-gold"></i> 사무국 관리자 모드
+                </h3>
+                <p class="text-[11px] text-slate-400">무료 실시간 DB 연동, 회장 프로필·슬로건, 로고, 150명 CSV 일괄등록</p>
+              </div>
+              ${isAdminUnlocked ? `<span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">인증됨</span>` : ''}
+            </div>
+
+            ${!isAdminUnlocked ? `
+              <div class="space-y-2.5 py-2">
+                <p class="text-xs text-slate-600">사무국 관리자 PIN 번호를 입력하세요. (초기 기본값: <strong>1234</strong>)</p>
+                <div class="flex gap-2">
+                  <input type="password" id="admin-pin-input" maxlength="6" placeholder="PIN 4자리" class="flex-1 p-2.5 rounded-xl border border-slate-200 text-center font-bold tracking-widest" />
+                  <button onclick="unlockAdmin()" class="px-5 py-2.5 rounded-xl bg-jci-blue text-white font-bold text-xs">잠금해제</button>
+                </div>
+              </div>
+            ` : `
+              <!-- 관리자 잠금 해제 후 컨트롤 패널 -->
+              <div class="space-y-4 text-xs">
+                <!-- 1. 실시간 공용 DB(Supabase) 연동 — 설정 없이 자동 연결 -->
+                <div class="bg-emerald-50/70 p-3.5 rounded-xl space-y-2.5 border border-emerald-200">
+                  <div class="flex items-center justify-between">
+                    <div class="font-extrabold text-emerald-950">1. 실시간 공용 DB 연동 (무료)</div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isCloudConnected ? 'bg-emerald-600' : 'bg-slate-400'} text-white">${isCloudConnected ? '실시간 연결됨' : '연결 확인 중'}</span>
+                  </div>
+                  <p class="text-[11px] text-emerald-900 leading-relaxed">
+                    회원 사진·공지·행사·참석 투표가 모든 회원 폰에서 함께 보이도록 <strong>설정 없이 자동 연결</strong>되어 있습니다. 저장하면 약 5초 안에 다른 회원 폰에도 똑같이 나타납니다.
+                  </p>
+                  <div class="bg-white rounded-lg border border-emerald-200 px-2.5 py-2 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] text-slate-500 font-semibold">마지막 동기화</span>
+                      <span id="cloud-last-sync" class="text-[10px] font-bold text-emerald-800">${cloudAppliedAt ? new Date(cloudAppliedAt).toLocaleTimeString('ko-KR') : '확인 중'}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] text-slate-500 font-semibold">내 정보 저장</span>
+                      <span class="text-[10px] font-bold ${pendingPush ? 'text-amber-600' : 'text-emerald-800'}">${pendingPush ? '올리는 중…' : '모두 저장됨'}</span>
+                    </div>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-semibold">앱 배포 주소 (비워두면 지금 접속한 주소가 자동 사용됩니다)</span>
+                    <input type="url" id="admin-share-url" value="${appState.settings.appShareUrl || ''}" placeholder="${getEffectiveAppUrl()}" class="w-full p-2 rounded-lg border border-emerald-300 bg-white text-[11px] mt-0.5" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="saveCloudSettings()" class="py-2 rounded-lg bg-emerald-700 text-white font-bold">배포 주소 저장</button>
+                    <button onclick="forceCloudSync()" class="py-2 rounded-lg bg-white border border-emerald-300 text-emerald-900 font-bold">지금 동기화</button>
+                  </div>
+                </div>
+
+                <!-- 2. 회장 사진 · 성함 · 슬로건 및 총원 설정 -->
+                <div class="bg-slate-50 p-3.5 rounded-xl space-y-2.5 border border-slate-200/70">
+                  <div class="font-bold text-jci-navy">2. 동광양JC 회장 프로필 · 슬로건 및 총원 설정</div>
+                  <div class="space-y-2">
+                    <div>
+                      <span class="text-[11px] text-slate-500 font-semibold">동광양JC 슬로건</span>
+                      <input type="text" id="admin-slogan" value="${appState.settings.localSlogan}" class="w-full p-2 rounded-lg border border-slate-200 bg-white mt-0.5 font-semibold" />
+                    </div>
+                    <div>
+                      <span class="text-[11px] text-slate-500 font-semibold">동광양청년회의소 회장 성함</span>
+                      <input type="text" id="admin-president-name" value="${appState.settings.presidentName || '김동광'}" class="w-full p-2 rounded-lg border border-slate-200 bg-white mt-0.5 font-semibold" />
+                    </div>
+                    <div class="pt-1">
+                      <span class="text-[11px] text-slate-500 font-semibold block mb-1">회장 사진 등록 (PNG/JPG)</span>
+                      <div class="grid grid-cols-2 gap-2">
+                        <label class="py-2 px-2.5 rounded-lg bg-jci-blue text-white font-bold text-center cursor-pointer flex items-center justify-center gap-1">
+                          <i data-lucide="camera" class="w-3.5 h-3.5"></i> 회장 사진 업로드
+                          <input type="file" accept="image/*" onchange="handlePresidentPhotoUpload(event)" class="hidden" />
+                        </label>
+                        <button onclick="resetPresidentPhoto()" class="py-2 px-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold flex items-center justify-center gap-1">
+                          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 기본 이미지 복원
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div>
+                      <span class="text-[11px] text-slate-500">현역 정원(명)</span>
+                      <input type="number" id="admin-active-cnt" value="${appState.settings.totalActiveCount}" class="w-full p-2 rounded-lg border border-slate-200 bg-white mt-0.5" />
+                    </div>
+                    <div>
+                      <span class="text-[11px] text-slate-500">특우회 정원(명)</span>
+                      <input type="number" id="admin-alumni-cnt" value="${appState.settings.totalAlumniCount}" class="w-full p-2 rounded-lg border border-slate-200 bg-white mt-0.5" />
+                    </div>
+                  </div>
+                  <button onclick="saveAdminSettings()" class="w-full py-2.5 rounded-lg bg-jci-navy text-white font-bold">회장 정보 및 설정 저장</button>
+                </div>
+
+                <!-- 3. 동광양JC 공식 로고 이미지 커스텀 업로드 -->
+                <div class="bg-slate-50 p-3.5 rounded-xl space-y-2.5 border border-slate-200/70">
+                  <div class="flex items-center justify-between">
+                    <div class="font-bold text-jci-navy">3. 동광양JC 공식 로고 이미지 설정</div>
+                    ${appState.settings.customLogoDataUrl ? `<span class="text-[10px] font-bold text-jci-blue">커스텀 로고 적용중</span>` : `<span class="text-[10px] text-slate-400">기본 JCI 엠블럼</span>`}
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="py-2.5 px-3 rounded-xl bg-jci-navy text-white font-bold text-center cursor-pointer flex items-center justify-center gap-1">
+                      <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> 로고 업로드
+                      <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+                    </label>
+                    <button onclick="resetCustomLogo()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold flex items-center justify-center gap-1">
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 기본 엠블럼 복원
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 4. 빠른 공지·경조사 / 일정 / 회원 추가 버튼 -->
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="openAddNoticeModal()" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold flex flex-col items-center gap-1">
+                    <i data-lucide="bell-plus" class="w-4 h-4"></i>
+                    <span>공지·경조사</span>
+                  </button>
+                  <button onclick="openAddEventModal()" class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-jci-navy font-bold flex flex-col items-center gap-1">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <span>행사·월례회</span>
+                  </button>
+                  <button onclick="openAddMemberModal()" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold flex flex-col items-center gap-1">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>신규회원</span>
+                  </button>
+                </div>
+
+                <!-- 5. 150명 회원 명단 CSV 일괄 업로드 및 JSON/CSV 백업 -->
+                <div class="bg-slate-50 p-3.5 rounded-xl space-y-2.5 border border-slate-200/70">
+                  <div class="font-bold text-jci-navy">4. 150명 회원 명단 CSV 일괄 등록 및 백업</div>
+                  <p class="text-[11px] text-slate-500 leading-relaxed">
+                    엑셀에서 <strong>이름,구분(현역/특우회),입회연도,직책,상호명,업종,직업상세,전화번호,주소,사업소개</strong> 순서로 CSV 저장 후 업로드하세요.
+                  </p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="py-2.5 px-3 rounded-xl bg-jci-blue text-white font-bold text-center cursor-pointer flex items-center justify-center gap-1">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i> CSV 일괄업로드
+                      <input type="file" accept=".csv" onchange="handleCsvUpload(event)" class="hidden" />
+                    </label>
+                    <button onclick="exportCsv()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold flex items-center justify-center gap-1">
+                      <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV 엑셀다운
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="exportJsonBackup()" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold flex items-center justify-center gap-1">
+                      <i data-lucide="database" class="w-3.5 h-3.5"></i> JSON 전체백업
+                    </button>
+                    <label class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-center cursor-pointer flex items-center justify-center gap-1">
+                      <i data-lucide="folder-up" class="w-3.5 h-3.5"></i> JSON 복원
+                      <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+
+                <!-- 6. 데이터 초기화 -->
+                <button onclick="resetAllData()" class="w-full py-2 text-[11px] text-rose-500 underline">
+                  초기 샘플 데이터로 되돌리기
+                </button>
+              </div>
+            `}
+          </div>
+
+          <!-- 4. 앱 정보 · 개인정보 처리방침 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
+            <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
+              <i data-lucide="info" class="w-4 h-4 text-jci-blue"></i> 앱 정보
+            </h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">동광양청년회의소 회원수첩 앱 · 버전 1.0.0<br/>회원 정보는 앱을 쓰는 회원들만 볼 수 있는 공용 DB에 저장됩니다.</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <a href="./privacy.html" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-jci-blue"></i> 개인정보 처리방침
+              </a>
+              <button onclick="openShareAppModal()" class="py-2.5 px-3 rounded-xl bg-jci-navy text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="share-2" class="w-4 h-4 text-jci-gold"></i> 앱 공유·QR
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 text-center pt-1">동광양청년회의소 · 전남지구 JCI Korea</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 10. 앱 유포(배포) & 다른 AI 공유용 전체 코드 복사 모달
+    // ==========================================
+    function getEffectiveAppUrl() {
+      if (appState.settings.appShareUrl && appState.settings.appShareUrl.trim().startsWith('http')) {
+        return appState.settings.appShareUrl.trim();
+      }
+      // 설정이 비어 있으면 지금 접속한 배포 주소를 그대로 사용 (index.html·물음표 등은 정리)
+      const href = window.location.href;
+      if (href.startsWith('http')) {
+        try {
+          const u = new URL(href);
+          let path = u.pathname.replace(/index\.html?$/i, '');
+          if (!path.endsWith('/')) path += '/';
+          return u.origin + path;
+        } catch (e) {
+          return href.split('#')[0].split('?')[0];
+        }
+      }
+      return APP_SHARE_FALLBACK;
+    }
+
+    function openShareAppModal() {
+      const shareUrl = getEffectiveAppUrl();
+      const inviteText = `[동광양청년회의소 공식 회원 앱 안내]\n\n전남지구JC 산하 동광양청년회의소 현역·특우회원 전용 스마트 회원수첩 앱입니다.\n\n▶ 앱 바로가기: ${shareUrl}\n\n[주요 기능]\n1. 내 얼굴 사진 및 사업장(직업) 등록\n2. 현역·특우회 150명 회원수첩 및 원터치 연락\n3. 월례회·이사회 일정 및 참석 투표\n4. 경조사 안내 및 JCI 신조·미션·강령 의전 뷰어\n\n※ 접속 후 스마트폰 '홈 화면에 추가'를 누르시면 일반 앱처럼 편리하게 사용하실 수 있습니다!`;
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(shareUrl)}`;
+
+      document.getElementById('modal-title').textContent = '앱 유포 · QR 설치 · 다른 AI 코드 공유';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-4 text-xs">
+          <!-- 1. 다른 AI 공유용 전체 코드 원터치 복사 -->
+          <div class="bg-jci-light/70 p-3.5 rounded-2xl border border-jci-blue/30 space-y-2">
+            <div class="font-extrabold text-jci-navy flex items-center gap-1.5">
+              <i data-lucide="code-2" class="w-4 h-4 text-jci-blue"></i> 다른 AI 공유용 전체 코드 복사
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              현재 실행 중인 완전한 HTML 소스코드 전체를 복사하여 ChatGPT, Claude, Cursor 등 다른 AI에 그대로 붙여넣어 이어서 작업할 수 있습니다.
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="copyFullHtmlCode(false)" class="py-2.5 px-2.5 rounded-xl bg-jci-navy text-white font-extrabold flex items-center justify-center gap-1 shadow-xs">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 전체 코드만 복사
+              </button>
+              <button onclick="copyFullHtmlCode(true)" class="py-2.5 px-2.5 rounded-xl bg-jci-blue text-white font-extrabold flex items-center justify-center gap-1 shadow-xs">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI 프롬프트+코드 복사
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 월례회 현장 QR 코드 -->
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 flex flex-col items-center text-center space-y-2">
+            <span class="text-[11px] font-extrabold text-jci-blue bg-jci-light px-2.5 py-0.5 rounded-full">월례회 현장 스캔용 QR코드</span>
+            <div class="p-2.5 bg-white rounded-2xl shadow-xs border border-slate-100">
+              <img src="${qrApiUrl}" alt="동광양JC 앱 QR코드" class="w-36 h-36 object-contain" onerror="this.parentElement.innerHTML='<div class=\\'p-4 text-slate-400\\'>오프라인 상태입니다.<br/>아래 초대 문구를 복사해 공유하세요.</div>'" />
+            </div>
+            <p class="text-[11px] text-slate-500">회원 스마트폰 카메라로 QR코드를 비추면 즉시 앱이 열립니다.</p>
+          </div>
+
+          <!-- 3. 단톡방 유포용 초대 메시지 복사 -->
+          <div class="space-y-2">
+            <div class="font-bold text-jci-navy">📢 단톡방 초대 문구 복사 (150명 회원 배포용)</div>
+            <textarea id="share-invite-textarea" rows="5" readonly class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 leading-relaxed">${inviteText}</textarea>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="copyInviteMessage()" class="py-3 rounded-xl bg-jci-navy text-white font-extrabold flex items-center justify-center gap-1.5 shadow-xs">
+                <i data-lucide="copy" class="w-4 h-4"></i> 초대 문구 복사
+              </button>
+              <button onclick="nativeWebShare()" class="py-3 rounded-xl bg-jci-gold text-jci-navy font-extrabold flex items-center justify-center gap-1.5 shadow-xs">
+                <i data-lucide="share-2" class="w-4 h-4"></i> 카톡·문자 보내기
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. 스마트폰 홈 화면 앱 아이콘 설치 방법 -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-1.5">
+            <div class="font-extrabold text-jci-navy">📲 아이폰 / 갤럭시 홈 화면 앱 설치 안내</div>
+            <p class="text-[11px] text-slate-700">• <strong>아이폰(Safari):</strong> 하단 [공유 버튼 ⬆] → [홈 화면에 추가]</p>
+            <p class="text-[11px] text-slate-700">• <strong>갤럭시(Chrome):</strong> 우측 상단 [메뉴 ⋮] → [홈 화면에 추가]</p>
+          </div>
+
+          <!-- 5. HTML 파일 저장 -->
+          <button onclick="downloadStandaloneAppHtml()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="file-code" class="w-4 h-4 text-jci-blue"></i> HTML 파일 저장 (index.html 다운로드)
+          </button>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function buildFullStandaloneHtml() {
+      let htmlSource = document.documentElement.outerHTML;
+      const serializedState = JSON.stringify(appState);
+      htmlSource = htmlSource.replace(
+        /const STORAGE_KEY = 'jci_donggwangyang_final_v1';/,
+        `const STORAGE_KEY = 'jci_donggwangyang_final_v1';\n    if (!localStorage.getItem(STORAGE_KEY)) { localStorage.setItem(STORAGE_KEY, ${JSON.stringify(serializedState)}); }`
+      );
+      return '<!DOCTYPE html>\n' + htmlSource;
+    }
+
+    function copyFullHtmlCode(withPromptGuide = false) {
+      const fullHtml = buildFullStandaloneHtml();
+      const payload = withPromptGuide
+        ? `다음은 전남지구청년회의소 산하 '동광양청년회의소(JCI Donggwangyang)' 현역·특우회원 150명을 위한 단일 HTML 모바일 PWA 앱 소스코드입니다. 이 코드의 구조와 데이터, JCI 신조·미션·비전·강령 및 무료 Firebase 실시간 연동 구조를 유지하면서 요청하는 기능을 수정·추가해 주세요.\n\n\`\`\`html\n${fullHtml}\n\`\`\``
+        : fullHtml;
+      copyText(payload, withPromptGuide ? 'AI 전달용 프롬프트와 전체 HTML 코드가 복사되었습니다!' : '전체 HTML 소스코드가 클립보드에 복사되었습니다!');
+    }
+
+    function copyInviteMessage() {
+      const txt = document.getElementById('share-invite-textarea').value;
+      copyText(txt, '단톡방 초대 문구가 복사되었습니다! 카톡방에 붙여넣기 하세요.');
+    }
+
+    async function nativeWebShare() {
+      const txt = document.getElementById('share-invite-textarea').value;
+      const url = getEffectiveAppUrl();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: '동광양청년회의소 (JCI) 공식 회원 앱',
+            text: txt,
+            url: url
+          });
+        } catch (e) {
+          copyInviteMessage();
+        }
+      } else {
+        copyInviteMessage();
+      }
+    }
+
+    function downloadStandaloneAppHtml() {
+      const fullHtml = buildFullStandaloneHtml();
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+      showToast('동광양JC 앱 파일(index.html)이 저장되었습니다!');
+    }
+
+    // ==========================================
+    // 11. 회원 사진 등록 & 사무국 관리자 액션 핸들러
+    // ==========================================
+    function handleMyPhotoUpload(e, memberId) {
+      const file = e.target.files[0];
+      processImageFile(file, 240, 0.78, (dataUrl) => {
+        const m = appState.members.find(item => item.id === memberId);
+        if (!m) return;
+        m.photoDataUrl = dataUrl;
+        saveState();
+        renderCurrentTab();
+        showToast(`${m.name} 회원의 얼굴 사진이 등록되었습니다!`);
+      });
+    }
+
+    function removeMyPhoto(memberId) {
+      const m = appState.members.find(item => item.id === memberId);
+      if (!m) return;
+      m.photoDataUrl = "";
+      saveState();
+      renderCurrentTab();
+      showToast('프로필 사진이 삭제되었습니다.');
+    }
+
+    function updateMyProfile(id) {
+      const m = appState.members.find(item => item.id === id);
+      if (!m) return;
+      m.role = document.getElementById('my-role-input').value.trim() || m.role;
+      m.industry = document.getElementById('my-industry-input').value;
+      m.company = document.getElementById('my-company-input').value.trim() || m.company;
+      m.jobTitle = document.getElementById('my-jobtitle-input').value.trim();
+      m.phone = document.getElementById('my-phone-input').value.trim() || m.phone;
+      m.pr = document.getElementById('my-pr-input').value.trim();
+      m.address = document.getElementById('my-addr-input').value.trim();
+      saveState();
+      renderCurrentTab();
+      showToast(`${m.name} 회원의 사진 및 사업장 정보가 반영되었습니다!`);
+    }
+
+    function unlockAdmin() {
+      const pin = document.getElementById('admin-pin-input').value;
+      if (pin === appState.settings.adminPin) {
+        isAdminUnlocked = true;
+        renderCurrentTab();
+        showToast('사무국 관리자 모드가 활성화되었습니다.');
+      } else {
+        showToast('PIN 번호가 일치하지 않습니다. (기본: 1234)');
+      }
+    }
+
+    function saveAdminSettings() {
+      appState.settings.localSlogan = document.getElementById('admin-slogan').value;
+      appState.settings.presidentName = document.getElementById('admin-president-name').value.trim() || "김동광";
+      appState.settings.totalActiveCount = Number(document.getElementById('admin-active-cnt').value) || 0;
+      appState.settings.totalAlumniCount = Number(document.getElementById('admin-alumni-cnt').value) || 0;
+      saveState();
+      renderCurrentTab();
+      showToast('회장 프로필 및 동광양JC 설정이 저장되었습니다.');
+    }
+
+    async function saveCloudSettings() {
+      const shareInput = document.getElementById('admin-share-url');
+      appState.settings.appShareUrl = shareInput ? shareInput.value.trim() : (appState.settings.appShareUrl || '');
+      saveState();
+      await cloudPush(true);
+      renderCurrentTab();
+      showToast('배포 주소가 저장되었습니다. 공유·QR에 이 주소가 쓰입니다.');
+    }
+
+    async function forceCloudSync() {
+      showToast('실시간 공용 DB에서 최신 내용을 받아오는 중입니다…');
+      const ok = await cloudPull(false, true);
+      renderCurrentTab();
+      if (ok) showToast('최신 회원 정보로 동기화되었습니다.');
+    }
+
+    function handlePresidentPhotoUpload(e) {
+      const file = e.target.files[0];
+      processImageFile(file, 300, 0.85, (dataUrl) => {
+        appState.settings.presidentPhotoDataUrl = dataUrl;
+        saveState();
+        renderCurrentTab();
+        showToast('동광양청년회의소 회장 사진이 등록되었습니다!');
+      });
+    }
+
+    function resetPresidentPhoto() {
+      appState.settings.presidentPhotoDataUrl = "";
+      saveState();
+      renderCurrentTab();
+      showToast('기본 회장 프로필 이미지로 복원되었습니다.');
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 220;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          appState.settings.customLogoDataUrl = canvas.toDataURL('image/png');
+          saveState();
+          renderBrandLogos();
+          renderCurrentTab();
+          showToast('동광양JC 공식 로고 이미지가 적용되었습니다!');
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomLogo() {
+      appState.settings.customLogoDataUrl = "";
+      saveState();
+      renderBrandLogos();
+      renderCurrentTab();
+      showToast('기본 JCI 공식 엠블럼으로 복원되었습니다.');
+    }
+
+    function openAddNoticeModal() {
+      document.getElementById('modal-title').textContent = '공지사항 / 회원 경조사 등록';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-3 text-xs">
+          <select id="new-notice-type" class="w-full p-2.5 rounded-xl border border-slate-200">
+            <option value="경조사">경조사 (결혼·돌잔치·부고)</option>
+            <option value="공지">일반 공지사항</option>
+            <option value="개업">회원 사업장 개업·이전</option>
+          </select>
+          <input type="text" id="new-notice-title" placeholder="제목 (예: [경사] 홍길동 회원 결혼식)" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <input type="text" id="new-notice-date" placeholder="일시 (예: 2026-12-27 (일) 13:00)" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <input type="text" id="new-notice-loc" placeholder="장소" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <input type="text" id="new-notice-acc" placeholder="마음 전하실 계좌번호 (선택)" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <textarea id="new-notice-desc" rows="3" placeholder="상세 내용" class="w-full p-2.5 rounded-xl border border-slate-200"></textarea>
+          <button onclick="submitNewNotice()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-bold">등록하기</button>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function submitNewNotice() {
+      const type = document.getElementById('new-notice-type').value;
+      const title = document.getElementById('new-notice-title').value;
+      if (!title) return showToast('제목을 입력해 주세요.');
+      const badgeColor = type === '경조사' ? 'bg-amber-100 text-amber-800 border-amber-300' : type === '개업' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-sky-100 text-sky-800 border-sky-300';
+      appState.notices.unshift({
+        id: Date.now(),
+        type,
+        badgeColor,
+        title,
+        date: document.getElementById('new-notice-date').value || '일시 추후 공지',
+        location: document.getElementById('new-notice-loc').value || '광양시 일원',
+        account: document.getElementById('new-notice-acc').value,
+        content: document.getElementById('new-notice-desc').value
+      });
+      saveState();
+      closeDetailModal();
+      switchTab('home');
+      showToast('새 공지/경조사가 등록되었습니다.');
+    }
+
+    function openAddEventModal() {
+      document.getElementById('modal-title').textContent = '월례회 및 주요 행사 등록';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-3 text-xs">
+          <input type="text" id="new-ev-title" placeholder="행사명 (예: 2월 정기월례회)" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <div class="grid grid-cols-2 gap-2">
+            <input type="date" id="new-ev-date" value="2027-02-15" class="w-full p-2.5 rounded-xl border border-slate-200" />
+            <input type="text" id="new-ev-time" placeholder="시간 (18:30)" value="18:30" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <input type="text" id="new-ev-loc" placeholder="장소 (예: 동광양JC 회관)" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <input type="text" id="new-ev-dress" placeholder="복장 (예: 정장 + JC넥타이)" value="정장 및 JC 배지" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <textarea id="new-ev-desc" rows="2" placeholder="안내 사항" class="w-full p-2.5 rounded-xl border border-slate-200"></textarea>
+          <button onclick="submitNewEvent()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-bold">일정 추가</button>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function submitNewEvent() {
+      const title = document.getElementById('new-ev-title').value;
+      if (!title) return showToast('행사명을 입력해 주세요.');
+      appState.events.unshift({
+        id: Date.now(),
+        title,
+        category: '월례회',
+        date: document.getElementById('new-ev-date').value,
+        time: document.getElementById('new-ev-time').value,
+        location: document.getElementById('new-ev-loc').value || '동광양JC 회관',
+        dressCode: document.getElementById('new-ev-dress').value,
+        desc: document.getElementById('new-ev-desc').value,
+        activeGoing: 1,
+        alumniGoing: 0,
+        attendeeNames: [],
+        myRsvp: 'attending'
+      });
+      saveState();
+      closeDetailModal();
+      switchTab('events');
+      showToast('새 일정이 등록되었습니다.');
+    }
+
+    function openAddMemberModal() {
+      document.getElementById('modal-title').textContent = '회원 등록 (본인 또는 신규 입회)';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="new-m-name" placeholder="성명" class="p-2.5 rounded-xl border border-slate-200" />
+            <select id="new-m-status" class="p-2.5 rounded-xl border border-slate-200">
+              <option value="현역">현역회원</option>
+              <option value="특우회">특우회원</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="new-m-year" placeholder="입회연도 (예: 2026)" value="2026" class="p-2.5 rounded-xl border border-slate-200" />
+            <input type="text" id="new-m-role" placeholder="직책 (예: 회원)" value="회원" class="p-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="new-m-company" placeholder="상호명/직장명" class="p-2.5 rounded-xl border border-slate-200" />
+            <select id="new-m-industry" class="p-2.5 rounded-xl border border-slate-200 bg-white">
+              ${INDUSTRY_CATEGORIES.filter(i => i !== '전체').map(ind => `<option value="${ind}">${ind}</option>`).join('')}
+            </select>
+          </div>
+          <input type="text" id="new-m-jobtitle" placeholder="직업/직위 상세 (예: 대표이사, 약사, 공인중개사)" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <input type="tel" id="new-m-phone" placeholder="휴대폰 (010-0000-0000)" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <input type="text" id="new-m-addr" placeholder="사업장 주소" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <input type="text" id="new-m-pr" placeholder="사업장 한줄 소개" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          <button onclick="submitNewMember()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-bold">회원수첩에 등록 및 내 계정 선택</button>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function submitNewMember() {
+      const name = document.getElementById('new-m-name').value.trim();
+      if (!name) return showToast('회원 성명을 입력해 주세요.');
+      const newId = Date.now();
+      appState.members.unshift({
+        id: newId,
+        name,
+        status: document.getElementById('new-m-status').value,
+        joinYear: document.getElementById('new-m-year').value,
+        role: document.getElementById('new-m-role').value,
+        company: document.getElementById('new-m-company').value || '-',
+        industry: document.getElementById('new-m-industry').value || '기타',
+        jobTitle: document.getElementById('new-m-jobtitle').value || '',
+        phone: document.getElementById('new-m-phone').value || '010-0000-0000',
+        address: document.getElementById('new-m-addr').value || '전남 광양시',
+        pr: document.getElementById('new-m-pr').value || '',
+        photoDataUrl: ''
+      });
+      appState.settings.currentUserId = newId;
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast(`${name} 회원이 등록되었습니다. 이제 얼굴 사진을 올려주세요!`);
+    }
+
+    function handleCsvUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const lines = evt.target.result.split(/\r?\n/).filter(l => l.trim());
+        const imported = [];
+        lines.forEach((line, idx) => {
+          if (idx === 0 && line.includes('이름')) return;
+          const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          if (cols[0]) {
+            imported.push({
+              id: Date.now() + idx,
+              name: cols[0],
+              status: cols[1] === '특우회' ? '특우회' : '현역',
+              joinYear: cols[2] || '2020',
+              role: cols[3] || '회원',
+              company: cols[4] || '-',
+              industry: cols[5] || '기타',
+              jobTitle: cols[6] || '',
+              phone: cols[7] || '',
+              address: cols[8] || '전남 광양시',
+              pr: cols[9] || '',
+              photoDataUrl: ''
+            });
+          }
+        });
+        if (imported.length > 0) {
+          appState.members = imported;
+          appState.settings.totalActiveCount = imported.filter(m => m.status === '현역').length;
+          appState.settings.totalAlumniCount = imported.filter(m => m.status === '특우회').length;
+          saveState();
+          renderCurrentTab();
+          showToast(`총 ${imported.length}명의 회원 명단이 일괄 반영되었습니다!`);
+        } else {
+          showToast('CSV 형식을 확인해 주세요.');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function exportCsv() {
+      const header = '이름,구분,입회연도,직책,상호명,업종,직업상세,전화번호,주소,사업소개\n';
+      const rows = appState.members.map(m =>
+        `"${m.name}","${m.status}","${m.joinYear}","${m.role}","${m.company}","${m.industry}","${m.jobTitle || ''}","${m.phone}","${m.address}","${m.pr || ''}"`
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `동광양JC_회원명부_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+      showToast('회원 명단 CSV 파일이 다운로드되었습니다.');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `동광양JC_전체백업_${new Date().toISOString().slice(0,10)}.json`;
+      link.click();
+      showToast('전체 데이터 JSON 백업 파일이 저장되었습니다.');
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed && parsed.members) {
+            appState = {
+              ...DEFAULT_STATE,
+              ...parsed,
+              settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+            };
+            saveState();
+            renderBrandLogos();
+            renderCurrentTab();
+            showToast('백업 데이터가 성공적으로 복원되었습니다!');
+          } else {
+            showToast('올바른 동광양JC 백업 파일이 아닙니다.');
+          }
+        } catch (err) {
+          showToast('JSON 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderBrandLogos();
+      renderCurrentTab();
+      showToast('초기 샘플 데이터로 복원되었습니다.');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 12. 전체화면 의전 모달 컨트롤 (JCI 신조 / 미션·비전 / 강령 / 노래)
+    // ==========================================
+    function openProtocolModal(type) {
+      document.getElementById('protocol-modal').classList.remove('hidden');
+      setProtocolSlide(type);
+    }
+
+    function closeProtocolModal() {
+      document.getElementById('protocol-modal').classList.add('hidden');
+    }
+
+    function setProtocolSlide(type) {
+      currentProtocolSlide = type;
+      ['creed', 'mission', 'pledge', 'song'].forEach(t => {
+        const btn = document.getElementById(`btn-slide-${t}`);
+        if (!btn) return;
+        if (t === type) {
+          btn.className = 'py-1.5 px-1 rounded-lg text-[11px] font-bold bg-jci-blue text-white whitespace-nowrap shadow-xs';
+        } else {
+          btn.className = 'py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white/10 text-slate-300 whitespace-nowrap';
+        }
+      });
+
+      const content = document.getElementById('protocol-slide-content');
+      if (type === 'creed') {
+        content.innerHTML = `
+          <div class="text-jci-gold text-xs font-bold tracking-widest uppercase">JCI CREED</div>
+          <h2 class="text-2xl font-extrabold text-white">J C I 신 조</h2>
+          <div class="space-y-3 text-lg font-bold leading-relaxed text-sky-50 pt-2 break-keep">
+            ${OFFICIAL_JCI_DATA.creed.map((l, idx) => `<p class="${idx === OFFICIAL_JCI_DATA.creed.length - 1 ? 'text-jci-gold font-extrabold' : ''}">${l}</p>`).join('')}
+          </div>
+        `;
+      } else if (type === 'mission') {
+        content.innerHTML = `
+          <div class="text-jci-gold text-xs font-bold tracking-widest uppercase">JCI MISSION & VISION</div>
+          <h2 class="text-2xl font-extrabold text-white">JCI 미션 · 비전</h2>
+          <div class="space-y-5 text-left pt-2 break-keep">
+            <div class="bg-white/10 p-5 rounded-2xl border border-jci-gold/40 space-y-2">
+              <div class="text-xs font-extrabold text-jci-gold tracking-wider uppercase">JCI MISSION (미션)</div>
+              <p class="text-xl font-extrabold text-white leading-relaxed">${OFFICIAL_JCI_DATA.mission}</p>
+            </div>
+            <div class="bg-white/10 p-5 rounded-2xl border border-sky-400/40 space-y-2">
+              <div class="text-xs font-extrabold text-sky-300 tracking-wider uppercase">JCI VISION (비전)</div>
+              <p class="text-xl font-extrabold text-white leading-relaxed">${OFFICIAL_JCI_DATA.vision}</p>
+            </div>
+          </div>
+        `;
+      } else if (type === 'pledge') {
+        content.innerHTML = `
+          <div class="text-jci-gold text-xs font-bold tracking-widest uppercase">JCI KOREA PLEDGE</div>
+          <h2 class="text-2xl font-extrabold text-white">한국JC 강령</h2>
+          <div class="space-y-4 text-lg font-bold leading-relaxed text-sky-50 text-left bg-white/5 p-5 rounded-2xl break-keep">
+            ${OFFICIAL_JCI_DATA.pledge.map(l => `<p>${l}</p>`).join('')}
+          </div>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="text-jci-gold text-xs font-bold tracking-widest uppercase">JCI KOREA ANTHEM</div>
+          <h2 class="text-2xl font-extrabold text-white">한국JC 노래</h2>
+          <div class="space-y-1.5 text-base font-bold leading-relaxed text-sky-50 bg-white/5 p-5 rounded-2xl text-left break-keep">
+            ${OFFICIAL_JCI_DATA.song.map(l => {
+              if (!l) return '<div class="h-2.5"></div>';
+              if (l.startsWith('[')) return `<div class="text-sm font-extrabold text-jci-gold">${l}</div>`;
+              if (l.startsWith('후렴)')) return `<div class="text-sky-300 font-extrabold pt-0.5">${l}</div>`;
+              return `<p>${l}</p>`;
+            }).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // 초기 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      renderBrandLogos();
+      switchTab('home');
+      pullFromFirebaseIfConfigured(true);
+      startCloudPolling();
+    });
+  </script>
+</body>
+</html>
