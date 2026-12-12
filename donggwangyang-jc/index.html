@@ -756,6 +756,25 @@
       { key: '특우회', label: '특우회' }
     ];
 
+    // 회원 소속(현역/특우회)과 별도로 휴회 상태를 따로 관리한다 (제명은 즉시 자동 삭제)
+    const MEMBER_STATUSES = ['현역', '특우회'];
+    const MEMBER_STATUS_FILTERS = [
+      { key: '전체', label: '전체' },
+      { key: '현역', label: '현역회원' },
+      { key: '특우회', label: '특우회원' },
+      { key: '휴회', label: '휴회' },
+      { key: '역대회장', label: '역대회장단' }
+    ];
+
+    function isOnLeave(m) {
+      return !!(m && m.isOnLeave);
+    }
+
+    function memberStatusChipClass(status) {
+      if (status === '특우회') return 'bg-amber-100 text-amber-800 border border-amber-200';
+      return 'bg-jci-blue/10 text-jci-blue border border-jci-blue/20';
+    }
+
     function noticeBadge(n) {
       return (n && (n.badgeColor || NOTICE_TYPE_STYLE[n.type])) || NOTICE_TYPE_STYLE['공지'];
     }
@@ -1073,8 +1092,9 @@
     function renderMembersTab() {
       const q = memberSearch.trim().toLowerCase();
       const filtered = appState.members.filter(m => {
-        if (memberFilter === '현역' && m.status !== '현역') return false;
-        if (memberFilter === '특우회' && m.status !== '특우회') return false;
+        if (memberFilter === '현역' && (m.status !== '현역' || isOnLeave(m))) return false;
+        if (memberFilter === '특우회' && (m.status !== '특우회' || isOnLeave(m))) return false;
+        if (memberFilter === '휴회' && !isOnLeave(m)) return false;
         if (industryFilter !== '전체' && m.industry !== industryFilter) return false;
         if (!q) return true;
         const chosungName = getChosung(m.name);
@@ -1120,15 +1140,10 @@
             ` : ''}
           </div>
 
-          <!-- 구분 필터 탭 -->
-          <div class="grid grid-cols-4 gap-1 bg-slate-200/70 p-1 rounded-xl">
-            ${[
-              { key: '전체', label: '전체' },
-              { key: '현역', label: '현역회원' },
-              { key: '특우회', label: '특우회원' },
-              { key: '역대회장', label: '역대회장단' }
-            ].map(tab => `
-              <button onclick="memberFilter='${tab.key}'; renderCurrentTab();" class="py-2 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${memberFilter === tab.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
+          <!-- 구분 필터 탭 (휴회 회원 따로 보기) -->
+          <div class="grid grid-cols-5 gap-0.5 bg-slate-200/70 p-1 rounded-xl">
+            ${MEMBER_STATUS_FILTERS.map(tab => `
+              <button onclick="memberFilter='${tab.key}'; renderCurrentTab();" class="py-2 rounded-lg text-[10.5px] font-bold transition whitespace-nowrap ${memberFilter === tab.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
                 ${tab.label}
               </button>
             `).join('')}
@@ -1170,6 +1185,11 @@
               <span>검색결과: <strong class="text-jci-navy">${filtered.length}명</strong> (총원 ${Number(appState.settings.totalActiveCount) + Number(appState.settings.totalAlumniCount)}명)</span>
               <span class="text-slate-400">카드를 누르면 상세 정보</span>
             </div>
+            <div class="flex items-center gap-1.5 text-[10.5px] font-bold px-1 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full bg-jci-blue/10 text-jci-blue">현역 ${appState.members.filter(m => m.status === '현역' && !isOnLeave(m)).length}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">특우회 ${appState.members.filter(m => m.status === '특우회' && !isOnLeave(m)).length}</span>
+              <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">휴회 ${appState.members.filter(m => isOnLeave(m)).length}</span>
+            </div>
 
             <!-- 회원 카드 리스트 (얼굴 사진 + 상호·업종 + 한줄 소개) -->
             <div class="space-y-3">
@@ -1178,21 +1198,23 @@
                   검색 조건에 일치하는 회원이 없습니다.
                 </div>
               ` : filtered.map(m => `
-                <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs hover:border-jci-blue/40 transition">
+                <div class="rounded-2xl p-4 border shadow-xs transition ${isOnLeave(m) ? 'bg-orange-50/50 border-orange-200' : 'bg-white border-slate-100 hover:border-jci-blue/40'}">
                   <div class="flex items-start gap-3.5 cursor-pointer" onclick="openMemberDetail(${m.id})">
-                    <!-- 선명한 얼굴 사진 -->
-                    ${renderMemberAvatar(m, "w-16 h-16", "text-xl")}
+                    <!-- 선명한 얼굴 사진 (휴회 회원은 흐리게) -->
+                    <div class="${isOnLeave(m) ? 'grayscale opacity-80' : ''}">${renderMemberAvatar(m, "w-16 h-16", "text-xl")}</div>
 
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="font-extrabold text-base text-slate-900">${esc(m.name)}</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.status === '현역' ? 'bg-jci-blue/10 text-jci-blue' : 'bg-amber-100 text-amber-800'}">
+                        <span class="font-extrabold text-base ${isOnLeave(m) ? 'text-slate-500' : 'text-slate-900'}">${esc(m.name)}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${memberStatusChipClass(m.status)}">
                           ${esc(m.status)}
                         </span>
+                        ${isOnLeave(m) ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white shadow-xs">⏸ 휴회</span>` : ''}
                         <span class="text-[11px] text-slate-400">${esc(m.joinYear)}년 입회</span>
                       </div>
 
                       <div class="text-xs font-bold text-jci-navy mt-0.5">${esc(m.role)}</div>
+                      ${isOnLeave(m) ? `<div class="text-[10.5px] font-bold text-orange-700 mt-0.5">휴회 중인 회원입니다 · 현역·특우회 집계에서 별도 표시</div>` : ''}
 
                       <!-- 상호명 및 업종 배지 -->
                       <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
@@ -1247,14 +1269,16 @@
       document.getElementById('modal-title').textContent = `${m.name} 회원 프로필 · 사업장 안내`;
       document.getElementById('modal-body').innerHTML = `
         <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
-          ${renderMemberAvatar(m, "w-20 h-20", "text-2xl")}
+          <div class="${isOnLeave(m) ? 'grayscale opacity-80' : ''}">${renderMemberAvatar(m, "w-20 h-20", "text-2xl")}</div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xl font-extrabold text-slate-900">${esc(m.name)}</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${m.status === '현역' ? 'bg-jci-light text-jci-blue' : 'bg-amber-100 text-amber-800'}">${esc(m.status)}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
+              ${isOnLeave(m) ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white shadow-xs">⏸ 휴회</span>` : ''}
             </div>
             <div class="text-sm font-bold text-jci-navy mt-0.5">${esc(m.role)} · ${esc(m.joinYear)}년 입회</div>
             <div class="text-xs font-semibold text-jci-blue mt-1">${esc(m.jobTitle || m.industry)}</div>
+            ${isOnLeave(m) ? `<div class="text-[11px] font-bold text-orange-700 mt-1">지금은 휴회 중인 회원입니다 (모임·행사 참석 집계 제외)</div>` : ''}
           </div>
         </div>
 
@@ -1287,6 +1311,20 @@
             <i data-lucide="map-pin" class="w-4 h-4"></i> 지도 위치보기
           </a>
         </div>
+        <!-- 회원 상태 처리: 소속(현역/특우회)과 별도 -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+          <div class="text-[11px] font-extrabold text-slate-600">회원 상태 처리 (소속과 별도)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="toggleMemberLeave(${m.id})" class="py-2.5 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-1.5 ${isOnLeave(m) ? 'bg-emerald-600' : 'bg-orange-500'}">
+              ${isOnLeave(m) ? '▶ 휴회 해제(복귀)' : '⏸ 휴회 처리'}
+            </button>
+            <button onclick="disciplineMember(${m.id})" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+              🚫 제명 처리
+            </button>
+          </div>
+          <p class="text-[10.5px] text-slate-400 leading-relaxed">휴회는 소속(현역/특우회)을 유지한 채 <strong class="text-orange-700">휴회</strong> 배지로 표시됩니다. 제명은 확인 후 회원수첩에서 즉시 자동 삭제됩니다.</p>
+        </div>
+
         <div class="grid grid-cols-2 gap-2 mt-1">
           <button onclick="openMemberForm(${m.id})" class="py-2.5 rounded-xl bg-jci-navy text-white font-bold text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="pencil" class="w-4 h-4"></i> 정보 전체 수정
@@ -2326,7 +2364,7 @@
       const m = id ? appState.members.find(x => x.id === id) : null;
       formMemberPhoto = m ? (m.photoDataUrl || '') : '';
       formMemberAsMe = !m && !!asMe;
-      const status = m ? (m.status === '특우회' ? '특우회' : '현역') : '현역';
+      const status = m ? (MEMBER_STATUSES.includes(m.status) ? m.status : '현역') : '현역';
       openFormModal(m ? `${m.name} 회원 정보 수정` : '회원 등록', `
         <div class="space-y-3 text-xs">
           <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
@@ -2344,20 +2382,35 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-slate-500 font-bold block mb-1">성명 <span class="text-rose-500">*</span></label>
-              <input type="text" id="form-m-name" value="${esc(m ? m.name : '')}" placeholder="성명" class="w-full p-2.5 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-              <label class="text-slate-500 font-bold block mb-1">구분</label>
-              <div class="grid grid-cols-2 gap-1">
-                <button type="button" data-seg="m-status" data-seg-value="현역" onclick="pickOption('m-status', '현역')" class="seg-btn ${status === '현역' ? 'is-on' : ''}">현역</button>
-                <button type="button" data-seg="m-status" data-seg-value="특우회" onclick="pickOption('m-status', '특우회')" class="seg-btn ${status === '특우회' ? 'is-on' : ''}">특우회</button>
-              </div>
-              <input type="hidden" id="form-m-status" value="${status}" />
-            </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">성명 <span class="text-rose-500">*</span></label>
+            <input type="text" id="form-m-name" value="${esc(m ? m.name : '')}" placeholder="성명" class="w-full p-2.5 rounded-xl border border-slate-200" />
           </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">소속 구분</label>
+            <div class="grid grid-cols-2 gap-1">
+              ${MEMBER_STATUSES.map(s => `
+                <button type="button" data-seg="m-status" data-seg-value="${s}" onclick="pickOption('m-status', '${s}')" class="seg-btn ${s === status ? 'is-on' : ''}">${s}</button>
+              `).join('')}
+            </div>
+            <input type="hidden" id="form-m-status" value="${status}" />
+          </div>
+
+          ${m ? `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+            <div class="text-[11px] font-extrabold text-slate-600">회원 상태 처리 (소속과 별도)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="toggleMemberLeave(${m.id})" class="py-2.5 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-1 ${isOnLeave(m) ? 'bg-emerald-600' : 'bg-orange-500'}">
+                ${isOnLeave(m) ? '▶ 휴회 해제(복귀)' : '⏸ 휴회 처리'}
+              </button>
+              <button type="button" onclick="disciplineMember(${m.id})" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1">
+                🚫 제명 처리
+              </button>
+            </div>
+            <p class="text-[10.5px] text-slate-400 leading-relaxed">휴회는 소속(현역/특우회)을 유지한 채 <strong class="text-orange-700">휴회</strong> 배지로 표시됩니다. 제명은 확인 후 회원수첩에서 <strong class="text-rose-600">즉시 자동 삭제</strong>됩니다.</p>
+          </div>
+          ` : ''}
 
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -2453,6 +2506,8 @@
         pr: (document.getElementById('form-m-pr').value || '').trim(),
         photoDataUrl: formMemberPhoto
       };
+
+      // 제명: 확인 후 회원수첩에서 자동 삭제
       if (id) {
         const m = appState.members.find(x => x.id === id);
         if (!m) return;
@@ -2484,6 +2539,39 @@
       closeDetailModal();
       renderCurrentTab();
       showToast(`${m.name} 회원이 삭제되었습니다.`);
+    }
+
+    // ⏸ 휴회 처리 / ▶ 휴회 해제 — 소속(현역/특우회)은 그대로 유지
+    function toggleMemberLeave(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      m.isOnLeave = !m.isOnLeave;
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast(m.isOnLeave
+        ? `${m.name} 회원을 휴회로 표시했습니다. (${m.status} 소속 유지)`
+        : `${m.name} 회원이 휴회에서 복귀했습니다. (${m.status})`);
+    }
+
+    // 🚫 제명 처리 — 확인 후 회원수첩에서 즉시 자동 삭제
+    function disciplineMember(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      if (appState.members.length <= 1) {
+        showToast('마지막 남은 회원은 제명 처리할 수 없습니다.');
+        return;
+      }
+      if (!confirm(`${m.name} 회원을 제명 처리할까요?\n\n제명 처리된 회원은 회원수첩에서 즉시 자동 삭제됩니다.`)) return;
+      const rest = appState.members.filter(x => x.id !== id);
+      appState.members = rest;
+      if (appState.settings.currentUserId === id && rest.length) {
+        appState.settings.currentUserId = rest[0].id;
+      }
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast(`${m.name} 회원이 제명 처리되어 회원수첩에서 자동 삭제되었습니다.`);
     }
 
     // 기존 버튼과의 호환 (관리자 빠른 등록 버튼 등)
@@ -2532,7 +2620,8 @@
 
       const memberRows = appState.members.length ? appState.members.map(m => `
         <div class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2 py-1.5 border border-slate-100">
-          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${m.status === '현역' ? 'bg-jci-blue/10 text-jci-blue' : 'bg-amber-100 text-amber-800'}">${esc(m.status)}</span>
+          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
+          ${isOnLeave(m) ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-orange-500 text-white shrink-0">휴회</span>` : ''}
           <span class="flex-1 min-w-0 text-[11px] font-semibold text-slate-800 truncate">${esc(m.name)}<span class="text-slate-400 font-normal"> · ${esc(m.role)} · ${esc(m.company)}</span></span>
           <button onclick="openMemberForm(${m.id})" class="p-1.5 rounded-lg bg-white border border-slate-200 text-jci-blue shrink-0 active:scale-95 transition" aria-label="회원 수정">
             <i data-lucide="pencil" class="w-3 h-3"></i>
