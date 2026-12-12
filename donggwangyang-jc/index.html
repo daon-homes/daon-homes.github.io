@@ -260,10 +260,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <i data-lucide="users" class="w-[19px] h-[19px] mb-0.5"></i>
           <span class="text-[9.5px] leading-none whitespace-nowrap">회원수첩</span>
         </button>
-        <button onclick="switchTab('golf')" data-tab="golf" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
-          <i data-lucide="flag" class="w-[19px] h-[19px] mb-0.5"></i>
-          <span class="text-[9.5px] leading-none whitespace-nowrap">골프</span>
-        </button>
         <button onclick="switchTab('events')" data-tab="events" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
           <i data-lucide="calendar-check" class="w-[19px] h-[19px] mb-0.5"></i>
           <span class="text-[9.5px] leading-none whitespace-nowrap">행사</span>
@@ -271,6 +267,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <button onclick="switchTab('protocol')" data-tab="protocol" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
           <i data-lucide="award" class="w-[19px] h-[19px] mb-0.5"></i>
           <span class="text-[9.5px] leading-none whitespace-nowrap">의전·자료</span>
+        </button>
+        <button onclick="switchTab('golf')" data-tab="golf" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
+          <i data-lucide="flag" class="w-[19px] h-[19px] mb-0.5"></i>
+          <span class="text-[9.5px] leading-none whitespace-nowrap">골프</span>
         </button>
         <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
           <i data-lucide="user-cog" class="w-[19px] h-[19px] mb-0.5"></i>
@@ -2332,6 +2332,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         name: String(x.name || ''),
         handicap: (x.handicap === '' || x.handicap === null || x.handicap === undefined) ? '' : (Math.round((Number(x.handicap) || 0) * 10) / 10),
         role: GOLF_ROLES.includes(x.role) ? x.role : '회원',
+        phone: String(x.phone || ''),
         joinedAt: String(x.joinedAt || ''),
         memo: String(x.memo || '')
       }));
@@ -2815,7 +2816,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ${renderMemberAvatar(m, 'w-9 h-9', 'text-[12px]', false)}
           <span class="block w-full text-[10px] font-extrabold ${labelCls} leading-tight truncate">${label}</span>
           <span class="block w-full text-[14px] font-extrabold text-slate-900 leading-tight truncate">${esc(dispName(m.name))}</span>
-          <span class="block w-full text-[9.5px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry || '')}</span>
+          ${(m.company || m.industry) ? `<span class="block w-full text-[9.5px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry)}</span>` : ''}
         </button>
       `;
     }
@@ -2853,7 +2854,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ${renderMemberAvatar(m, 'w-12 h-12', 'text-[15px]', false)}
           <span class="block text-[10.5px] font-extrabold text-amber-700 leading-tight">${label}</span>
           <span class="block w-full text-[17px] font-extrabold text-slate-900 leading-tight truncate">${esc(dispName(m.name))}</span>
-          <span class="block w-full text-[10px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry || '')}</span>
+          ${(m.company || m.industry) ? `<span class="block w-full text-[10px] font-semibold text-slate-400 leading-tight truncate">${esc(m.company || m.industry)}</span>` : ''}
         </button>
       `;
     }
@@ -3755,7 +3756,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             ${photos.slice(0, EVENT_MEDIA_MAX_PHOTOS).map((p, i) => `<button onclick="openGalleryPhoto(${ev.id}, ${i})" class="relative aspect-square rounded-lg overflow-hidden bg-slate-100 active:scale-95 transition"><img src="${p.data}" alt="${esc(dispText(ev.title))} 활동 사진 ${i + 1}" class="w-full h-full object-cover" loading="lazy" /></button>`).join('')}
           </div>` : ''}
           ${videos.length ? `<div class="flex flex-wrap gap-1.5">
-            ${videos.map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="text-[10px] font-bold px-2 py-1 rounded-lg border ${v.kind === 'youtube' ? 'bg-rose-50 text-rose-700 border-rose-200' : v.kind === 'reels' ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200' : 'bg-slate-50 text-slate-700 border-slate-200'}">${videoKindLabel(v.kind)}${v.title ? ' ' + esc(dispText(v.title)) : ''}</a>`).join('')}
+            ${videos.map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="text-[10px] font-bold px-2 py-1 rounded-lg border ${v.kind === 'youtube' ? 'bg-rose-50 text-rose-700 border-rose-200' : v.kind === 'reels' ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200' : 'bg-slate-50 text-slate-700 border-slate-200'}">${videoKindLabel(v.kind)}</a>`).join('')}
           </div>` : ''}
           ${(!photos.length && !videos.length) ? `<div class="text-[10px] text-slate-400 leading-relaxed break-keep">행사 후 활동 사진과 쇼츠·릴스 링크를 올리면 회원과 방문자 모두에게 홍보됩니다.</div>` : ''}
         </div>`;
@@ -5599,12 +5600,68 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // 동호회 일정·조편성·스코어·장부는 관리자(0707) 또는 지정된 동호회 회장·총무만
+    let golfUnlocked = false;
+
     function golfCanManage() {
-      if (adminUnlocked()) return true;
+      if (adminUnlocked() || golfUnlocked) return true;
       const me = verifiedMember();
       if (!me) return false;
       const gm = golfMember(me.id);
       return !!(gm && (gm.role === '회장' || gm.role === '총무'));
+    }
+
+    // 관리자 탭에 가지 않고 이 화면에서 바로 동호회 관리를 연다
+    function openGolfUnlock() {
+      const me = verifiedMember();
+      if (me) {
+        const gm = golfMember(me.id);
+        if (gm && (gm.role === '회장' || gm.role === '총무')) {
+          golfUnlocked = true;
+          renderCurrentTab();
+          showToast('동호회 관리가 열렸습니다.');
+          return;
+        }
+      }
+      navSetView('golfUnlock', null);
+      openFormModal('⛳ 동호회 관리 열기', `
+        <div class="space-y-3 text-xs">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-[11px] leading-relaxed text-emerald-900 break-keep">
+            동호회 회장·총무로 등록된 회원은 <strong>회원 인증</strong>만 하면 바로 관리할 수 있습니다.<br/>
+            그 밖에는 관리자 비밀번호(<strong>0707</strong>)를 넣으면 이 화면에서 동호회 회원·일정·조편성·스코어·회비를 모두 관리할 수 있습니다.
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">관리 비밀번호</label>
+            <input type="password" id="golf-pin-input" maxlength="6" inputmode="numeric" onkeydown="if(event.key==='Enter'){event.preventDefault();submitGolfUnlock();}" placeholder="예: 0707" class="w-full p-3 rounded-xl border border-slate-200 text-center font-bold tracking-widest" />
+          </div>
+          <button onclick="submitGolfUnlock()" class="w-full py-2.5 rounded-xl bg-jci-navy text-white font-extrabold">동호회 관리 열기</button>
+          <button onclick="closeDetailModal(); openMemberVerifyModal();" class="w-full py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-bold">회원 인증 먼저 하기</button>
+        </div>
+      `);
+      setTimeout(() => { const el = document.getElementById('golf-pin-input'); if (el) el.focus(); }, 250);
+    }
+
+    function submitGolfUnlock() {
+      const el = document.getElementById('golf-pin-input');
+      const pin = String((el && el.value) || '').trim();
+      if (!pin) return showToast('비밀번호를 입력해 주세요.');
+      if (pin !== String((appState.settings || {}).adminPin || '0707')) return showToast('비밀번호가 일치하지 않습니다.');
+      golfUnlocked = true;
+      closeDetailModal();
+      renderCurrentTab();
+      showToast('동호회 관리가 열렸습니다. 회원·일정·조편성·스코어·회비를 관리할 수 있습니다.');
+    }
+
+    function renderGolfManageBar() {
+      if (golfCanManage()) {
+        return `<div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-2">
+          <span class="text-[10.5px] font-extrabold text-emerald-900 whitespace-nowrap">⛳ 동호회 관리 중</span>
+          <span class="text-[9.5px] text-emerald-700 text-right leading-snug break-keep">회원·일정·조편성·스코어·회비를 이 화면에서 바로 관리합니다</span>
+        </div>`;
+      }
+      return `<div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-2">
+        <span class="text-[10px] text-slate-500 leading-snug break-keep">동호회 회장·총무는 회원 인증만 하면 바로 관리할 수 있습니다</span>
+        <button onclick="openGolfUnlock()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-jci-navy text-white text-[10px] font-extrabold active:scale-95 transition">동호회 관리 열기</button>
+      </div>`;
     }
 
     function golfRequireManage() {
@@ -5674,6 +5731,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
             ${views.map(v => `<button onclick="setGolfView('${v.key}')" class="shrink-0 px-2 py-1.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap transition ${golfView === v.key ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">${v.label}</button>`).join('')}
           </div>
+
+          ${renderGolfManageBar()}
 
           ${!isViewerVerified() ? renderVerifyBanner() : ''}
           ${golfView === 'schedule' ? renderGolfSchedule() : ''}
@@ -6003,7 +6062,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   <span class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(dispName(m.name))}</span>
                   ${m.role !== '회원' ? `<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">${esc(m.role)}</span>` : ''}
                 </div>
-                <div class="text-[10px] text-slate-500">핸디캡 ${m.handicap === '' || m.handicap == null ? '-' : m.handicap}${m.memo ? ` · ${esc(dispText(m.memo))}` : ''}</div>
+                <div class="text-[10px] text-slate-500">핸디캡 ${m.handicap === '' || m.handicap == null ? '-' : m.handicap}${m.memberId == null && m.phone ? ` · ${esc(dispPhone(m.phone))}` : ''}${m.memo ? ` · ${esc(dispText(m.memo))}` : ''}</div>
               </div>
               ${manage ? `<div class="flex items-center gap-1 shrink-0">
                 <button onclick="openGolfMemberForm('${m.id}')" class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold">수정</button>
@@ -6017,27 +6076,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function openGolfMemberForm(id) {
       if (!golfRequireManage()) return;
       const gm = id ? golfMemberById(id) : null;
-      const used = golfMembers().map(m => String(m.memberId));
+      const used = golfMembers().map(m => String(m.memberId)).filter(x => x !== 'null');
       const candidates = (appState.members || [])
         .filter(m => gm ? true : !used.includes(String(m.id)))
         .slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+      const linked = !!(gm && gm.memberId != null);
       navSetView('golfMemberForm', id ? { id: String(id) } : null);
       openFormModal(gm ? '동호회 회원 수정' : '동호회 회원 추가', `
         <div class="space-y-3 text-xs">
           ${gm ? `
           <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <div class="text-[12px] font-extrabold text-slate-800">${esc(dispName(gm.name))}</div>
-            <div class="text-[10px] text-slate-500">회원수첩 연결 ${gm.memberId != null ? '됨' : '없음(이름만 등록)'}</div>
+            <div class="text-[10px] text-slate-500">${linked ? '회원수첩과 연결된 회원' : '동호회 명단에만 등록된 회원'}</div>
           </div>
-          <input type="hidden" id="golf-m-member" value="${gm.memberId != null ? gm.memberId : ''}" />
+          <input type="hidden" id="golf-m-member" value="${linked ? gm.memberId : ''}" />
+          ${linked ? '' : `<div class="grid grid-cols-2 gap-2">
+            <input type="text" id="golf-m-name-input" value="${esc(gm.name)}" placeholder="이름" class="w-full p-2.5 rounded-lg border border-slate-200" />
+            <input type="tel" id="golf-m-phone-input" value="${esc(gm.phone || '')}" placeholder="연락처" class="w-full p-2.5 rounded-lg border border-slate-200" />
+          </div>`}
           ` : `
           <div>
-            <label class="text-slate-500 font-bold block mb-1">회원수첩에서 고르기 <span class="text-rose-500">*</span></label>
+            <label class="text-slate-500 font-bold block mb-1">회원수첩에서 고르기</label>
             <select id="golf-m-member" class="w-full p-2.5 rounded-lg border border-slate-200 bg-white text-[11.5]">
               <option value="">회원을 선택하세요</option>
               ${candidates.map(m => `<option value="${m.id}">${esc(m.name)} (${esc(m.status)})${m.role && m.role !== '회원' ? ` · ${esc(m.role)}` : ''}</option>`).join('')}
             </select>
-            <p class="text-[10px] text-slate-400 mt-1 leading-relaxed break-keep">명단에 없는 분은 회원수첩에 먼저 등록해 주세요.</p>
+            <div class="text-[10px] text-slate-400 text-center my-1.5">— 또는 명단에 없는 분은 직접 입력 —</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="golf-m-name-input" placeholder="이름" class="w-full p-2.5 rounded-lg border border-slate-200" />
+              <input type="tel" id="golf-m-phone-input" placeholder="연락처(선택)" class="w-full p-2.5 rounded-lg border border-slate-200" />
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1 leading-relaxed break-keep">직접 입력한 분은 회원수첩이 아니라 <strong>동호회 명단에만</strong> 등록됩니다.</p>
           </div>
           `}
           <div class="grid grid-cols-2 gap-2">
@@ -6076,23 +6145,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const role = roleEl && GOLF_ROLES.includes(roleEl.value) ? roleEl.value : '회원';
       const joinedAt = joinedEl ? String(joinedEl.value || '') : '';
       const memo = memoEl ? String(memoEl.value || '').trim() : '';
+      const nameEl = document.getElementById('golf-m-name-input');
+      const phoneEl = document.getElementById('golf-m-phone-input');
+      const typedName = nameEl ? String(nameEl.value || '').trim() : '';
+      const typedPhone = phoneEl ? String(phoneEl.value || '').trim() : '';
+      const hc = handicap === '' ? '' : (Number.isFinite(Number(handicap)) ? Math.round(Number(handicap) * 10) / 10 : '');
 
       if (gm) {
-        gm.handicap = handicap === '' ? '' : (Number.isFinite(Number(handicap)) ? Math.round(Number(handicap) * 10) / 10 : '');
+        if (gm.memberId == null) {
+          if (!typedName) return showToast('이름을 입력해 주세요.');
+          gm.name = typedName;
+          gm.phone = typedPhone;
+        }
+        gm.handicap = hc;
         gm.role = role;
         gm.joinedAt = joinedAt;
         gm.memo = memo;
       } else {
         const mid = memberSel ? String(memberSel.value || '') : '';
-        if (!mid) return showToast('회원수첩에서 회원을 먼저 골라 주세요.');
-        if (golfMember(mid)) return showToast('이미 동호회 회원으로 등록된 분입니다.');
-        const m = (appState.members || []).find(x => String(x.id) === String(mid));
-        if (!m) return showToast('회원을 찾지 못했습니다.');
-        g.members.push({
-          id: Date.now(), memberId: m.id, name: m.name,
-          handicap: handicap === '' ? '' : (Number.isFinite(Number(handicap)) ? Math.round(Number(handicap) * 10) / 10 : ''),
-          role, joinedAt: joinedAt || todayStr(), memo
-        });
+        if (mid) {
+          if (golfMember(mid)) return showToast('이미 동호회 회원으로 등록된 분입니다.');
+          const m = (appState.members || []).find(x => String(x.id) === String(mid));
+          if (!m) return showToast('회원을 찾지 못했습니다.');
+          g.members.push({ id: Date.now(), memberId: m.id, name: m.name, phone: '', handicap: hc, role, joinedAt: joinedAt || todayStr(), memo });
+        } else if (typedName) {
+          g.members.push({ id: Date.now(), memberId: null, name: typedName, phone: typedPhone, handicap: hc, role, joinedAt: joinedAt || todayStr(), memo });
+        } else {
+          return showToast('회원수첩에서 회원을 고르거나 이름을 직접 입력해 주세요.');
+        }
       }
       saveState();
       closeDetailModal();
