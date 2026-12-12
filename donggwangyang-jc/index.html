@@ -2666,6 +2666,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const presidentPhotoInner = presidentPhotoSrc
         ? `<img src="${presidentPhotoSrc}" alt="동광양청년회의소 회장 ${esc(presidentName || '')}" class="w-full h-full object-cover object-top" />`
         : getPresidentAvatarSvg();
+      // 슬로건은 쉼표 뒤에서 정확히 두 줄로 나눈다 (모바일에서 어색한 3줄 끊김 방지)
+      const sloganRaw = String(appState.settings.localSlogan || '').trim();
+      const sloganCut = sloganRaw.indexOf(',');
+      const sloganHtml = sloganCut > -1
+        ? `"${esc(sloganRaw.slice(0, sloganCut + 1))}<br/>${esc(sloganRaw.slice(sloganCut + 1).trim())}"`
+        : `"${esc(sloganRaw)}"`;
+
       const presidentPhotoHtml = `
         <div class="relative shrink-0 p-[1.5px] rounded-[19px]" style="background:linear-gradient(150deg,#F7E7B4 0%,#D4B063 38%,#8A6A28 68%,#EFD79A 100%);box-shadow:0 6px 18px rgba(0,0,0,0.35)">
           <div class="w-[84px] h-[106px] rounded-[17px] overflow-hidden bg-[#04182c]">${presidentPhotoInner}</div>
@@ -2689,8 +2696,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               ${presidentPhotoHtml}
               <div class="min-w-0 flex-1 h-[106px] flex flex-col justify-center">
                 <div class="text-[10px] font-extrabold tracking-[0.16em]" style="color:#E4C884">동광양청년회의소 제${termNow}대 회장</div>
-                <h2 class="mt-2 text-[15.5px] font-extrabold leading-[1.5] tracking-[-0.01em] text-white break-keep">
-                  "${appState.settings.localSlogan}"
+                <h2 class="mt-2 font-extrabold text-white" style="font-size:clamp(13px,4.05vw,15.5px);line-height:1.45;letter-spacing:-0.01em;word-break:keep-all">
+                  ${sloganHtml}
                 </h2>
                 <div class="mt-2.5 pt-2.5 flex items-center gap-2" style="border-top:1px solid rgba(212,176,99,0.34)">
                   <span class="shrink-0 px-1.5 py-[3px] rounded-[5px] text-[9px] font-extrabold tracking-[0.12em]" style="color:#F3E2B6;background:rgba(212,176,99,0.16);border:1px solid rgba(212,176,99,0.48)">회장</span>
