@@ -279,13 +279,14 @@ img.brand-mark {
   position: relative;
   z-index: 1;
   margin-top: 13px;
-  max-width: 240px;
+  max-width: none;
 }
 
 .app-link-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   min-height: 42px;
   padding: 0 15px;
   border-radius: 999px;
@@ -306,6 +307,8 @@ img.brand-mark {
 }
 
 .app-link-fallback {
+  position: relative;
+  z-index: 2;
   margin-top: 8px;
 }
 
