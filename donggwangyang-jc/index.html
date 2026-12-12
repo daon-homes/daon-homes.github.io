@@ -2915,15 +2915,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               </button>
             </div>` : ''}
 
-            <!-- 업종별 가로 스크롤 필터 -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-              ${INDUSTRY_CATEGORIES.map(ind => `
-                <button onclick="industryFilter='${ind}'; renderCurrentTab();" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition ${industryFilter === ind ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
-                  ${ind}
-                </button>
-              `).join('')}
-            </div>
-
           <!-- 검색 결과 한 줄 -->
             <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500 px-1">
               <span class="truncate">검색결과 <strong class="text-jci-navy">${filtered.length}</strong>명 · 총 ${(appState.members || []).length}명</span>
