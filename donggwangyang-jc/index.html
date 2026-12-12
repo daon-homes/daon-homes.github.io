@@ -5588,6 +5588,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // ==========================================
     let golfView = 'round';
     let golfScoreRoundId = null;
+    let golfDuesYear = '';
 
     function golfYearOf(dateStr) {
       const m = String(dateStr || '').match(/(19|20)\d{2}/);
@@ -6285,13 +6286,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function golfDuesOfYear(year) { return golfDuesList().filter(d => String(d.year) === String(year)); }
     function golfLedgerOfYear(year) { return golfLedger().filter(l => golfYearOf(l.date) === String(year)); }
 
+    function golfDuesDefaultYear() {
+      // 회비·장부는 다음 연도(2027) 기준으로 열린다 (연도 전환 가능)
+      const y = String((appState.settings || {}).year || currentYearKey());
+      return String(Number(y) + 1);
+    }
+    function golfShiftDuesYear(delta) {
+      const base = golfDuesYear || golfDuesDefaultYear();
+      golfDuesYear = String(Number(base) + delta);
+      renderCurrentTab();
+    }
+
     function renderGolfDuesSection() {
       const manage = golfCanManage();
-      const year = currentYearKey();
+      const year = golfDuesYear || golfDuesDefaultYear();
       const list = golfDuesOfYear(year).slice().sort((a, b) => (a.paid === b.paid ? String(a.name).localeCompare(String(b.name), 'ko') : (a.paid ? 1 : -1)));
       const paid = list.filter(d => d.paid);
       const paidAmount = paid.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-      const unpaidAmount = list.filter(d => !d.paid).reduce((a, b) => a + (Number(b.amount) || 0), 0);
       const ledger = golfLedgerOfYear(year).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
       const income = ledger.filter(l => l.kind === '수입').reduce((a, b) => a + (Number(b.amount) || 0), 0);
       const expense = ledger.filter(l => l.kind === '지출').reduce((a, b) => a + (Number(b.amount) || 0), 0);
@@ -6303,14 +6314,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <h3 class="text-sm font-extrabold text-jci-navy">회비 납부 · 회계 장부</h3>
               <p class="text-[10.5px] text-slate-500">동호회 관리자·임원이 기록하고 회원은 투명하게 열람합니다.</p>
             </div>
-            <span class="shrink-0 text-[9.5px] font-bold px-2 py-1 rounded-lg bg-jci-navy text-white">${year}년</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="golfShiftDuesYear(-1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-bold">◀</button>
+              <span class="text-[9.5px] font-bold px-2 py-1 rounded-lg bg-jci-navy text-white whitespace-nowrap">${year}년</span>
+              <button onclick="golfShiftDuesYear(1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-bold">▶</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div class="bg-white rounded-2xl border border-slate-200 p-3">
               <div class="text-[10px] text-slate-500">연회비</div>
               <div class="text-[15px] font-extrabold text-jci-navy mt-0.5">${won(duesAmount)}<span class="text-[10px] font-normal text-slate-400">원</span></div>
-              <div class="text-[10px] text-slate-400 mt-1">납부 ${paid.length}/${list.length}명</div>
+              <div class="text-[10px] text-slate-400 mt-1">납부 ${paid.length}명 / 회원 ${list.length}명</div>
             </div>
             <div class="bg-white rounded-2xl border border-emerald-200 p-3">
               <div class="text-[10px] text-emerald-700">장부 잔액</div>
@@ -6332,11 +6347,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   <div class="text-[10px] text-slate-400">${won(d.amount)}원${d.paid && d.paidAt ? ` · ${esc(d.paidAt.slice(0, 10))} 납부` : ''}</div>
                 </div>
                 ${manage
-                  ? `<button onclick="toggleGolfDues('${d.id}')" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold border ${d.paid ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-300'}">${d.paid ? '납부완료' : '미납'}</button>`
-                  : `<span class="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-lg border ${d.paid ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}">${d.paid ? '납부' : '미납'}</span>`}
+                  ? `<button onclick="toggleGolfDues('${d.id}')" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold border ${d.paid ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-300'}">${d.paid ? '납부 완료' : '납부 처리'}</button>`
+                  : (d.paid ? `<span class="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200">납부</span>` : `<span class="shrink-0 w-6 h-6 rounded-lg border border-slate-200 bg-white"></span>`)}
               </div>`).join('')}
-            ${list.length ? `<div class="flex items-center justify-between text-[10.5px] pt-1"><span class="text-slate-500">납부 합계</span><span class="font-extrabold text-emerald-700">${won(paidAmount)}원</span></div>
-            <div class="flex items-center justify-between text-[10.5px]"><span class="text-slate-500">미납 합계</span><span class="font-extrabold text-rose-600">${won(unpaidAmount)}원</span></div>` : ''}
+            ${list.length ? `<div class="flex items-center justify-between text-[10.5px] pt-1"><span class="text-slate-500">납부 합계</span><span class="font-extrabold text-emerald-700">${won(paidAmount)}원</span></div>` : ''}
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
@@ -6389,7 +6403,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       d.paidAt = d.paid ? todayStr() : '';
       saveState();
       renderCurrentTab();
-      showToast(d.paid ? `${d.name}님 납부 완료로 표시했습니다.` : `${d.name}님을 미납으로 되돌렸습니다.`);
+      showToast(d.paid ? `${d.name}님 납부 완료로 표시했습니다.` : `${d.name}님의 납부 표시를 해제했습니다.`);
     }
 
     function openGolfLedgerForm() {
@@ -8366,7 +8380,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       adjustMemberCounts('현역', '특우회');
       saveState();
       renderCurrentTab();
-      showToast(`${m.name}님을 특우회원으로 전역 처리했습니다. (${year}년)`);
+      showToast(`${m.name}님을 전역 처리했습니다. 특우회 신입회원으로 등록했습니다. (${year}년)`);
     }
 
     function deleteMember(id) {
