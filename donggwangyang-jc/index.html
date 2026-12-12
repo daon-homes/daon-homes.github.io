@@ -1876,6 +1876,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="text-[9.5px] text-slate-400 text-center">사진을 누르면 크게 볼 수 있습니다</div>`;
     }
 
+    // 홍보 쇼츠 영상 — 파일이 준비되면 자동으로 플레이어가 뜨고, 없으면 안내 문구만 보인다 (404 노출 없음)
+    const JC_SHORTS_SRC = './videos/jc-shorts-ep1.mp4';
+    const JC_SHORTS_POSTER = './images/invitation-2027.jpg';
+    let jcShortsReady = null;
+
+    function noticeVideoHtml(n) {
+      if (!isInvitationNotice(n)) return '';
+      return `
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50" data-jc-video="1">
+          <div class="w-full h-24 flex items-center justify-center text-[10.5px] text-slate-400">🎬 홍보 영상을 불러오는 중…</div>
+        </div>`;
+    }
+
+    function hydrateJcVideos() {
+      const slots = Array.prototype.slice.call(document.querySelectorAll('[data-jc-video="1"]'));
+      if (!slots.length) return;
+      if (jcShortsReady === null) {
+        fetch(JC_SHORTS_SRC, { method: 'HEAD' })
+          .then(r => { jcShortsReady = !!r.ok; })
+          .catch(() => { jcShortsReady = false; })
+          .then(() => hydrateJcVideos());
+        return;
+      }
+      slots.forEach(slot => {
+        if (slot.getAttribute('data-done') === '1') return;
+        slot.setAttribute('data-done', '1');
+        slot.innerHTML = jcShortsReady
+          ? `<video controls playsinline preload="metadata" poster="${JC_SHORTS_POSTER}" class="w-full max-h-[360px] bg-black"><source src="${JC_SHORTS_SRC}" type="video/mp4" /></video>
+             <div class="px-2.5 py-1.5 text-[9.5px] text-slate-500 bg-white text-center">🎬 2027 이·취임식 홍보 쇼츠</div>`
+          : `<div class="px-3 py-4 text-center text-[10.5px] text-slate-400 leading-relaxed break-keep">🎬 2027 이·취임식 홍보 쇼츠 영상을 준비하고 있습니다.</div>`;
+      });
+    }
+
     function openImageModal(url, title) {
       if (!url) return;
       navSetView('image', { url: String(url), title: String(title || '') });
@@ -2124,6 +2157,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else if (currentTab === 'parliament') container.innerHTML = renderParliamentaryTab();
       else if (currentTab === 'admin') container.innerHTML = renderAdminTab();
       lucide.createIcons();
+      try { hydrateJcVideos(); } catch (e) { /* 영상이 없어도 화면은 그대로 */ }
       // 화면(탭·소속·업종·검색)이 실제로 바뀌었으면 뒤로가기 기록을 한 칸 쌓는다
       navSync();
     }
@@ -3186,6 +3220,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>
                 <h4 class="font-bold text-sm text-slate-900 break-keep">${esc(dispText(notice.title))}</h4>
                 ${noticeImageUrl(notice) ? `<div class="space-y-1">${noticeImageHtml(notice, 340)}</div>` : ''}
+                ${noticeVideoHtml(notice)}
                 ${notice.content ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${esc(dispText(notice.content))}</p>` : ''}
                 <div class="text-[11px] text-slate-500 flex items-center gap-1">
                   <i data-lucide="map-pin" class="w-3 h-3 text-slate-400 shrink-0"></i> <span class="break-keep">${esc(notice.location)}</span>
@@ -3999,6 +4034,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   <h3 class="font-extrabold text-base text-slate-900 break-keep">${esc(dispText(ev.title))}</h3>
                   ${ev.desc ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed whitespace-pre-line">${esc(dispText(ev.desc))}</p>` : ''}
                   ${isInvitationNotice(ev) ? `<div class="mt-2 space-y-1">${noticeImageHtml(ev, 340)}</div>` : ''}
+                  ${noticeVideoHtml(ev)}
                 </div>
 
                 <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs text-slate-700">
