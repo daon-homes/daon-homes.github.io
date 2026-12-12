@@ -711,7 +711,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       golfGroups: a => openGolfGroupEditor(a && a.roundId),
       golfScore: a => openGolfScoreForm(a && a.roundId),
       golfRoundForm: a => openGolfRoundForm(a && a.id),
-      golfMemberForm: a => openGolfMemberForm(a && a.id)
+      golfMemberForm: a => openGolfMemberForm(a && a.id),
+      eventGallery: a => openEventGalleryForm(a && a.evId),
+      galleryPhoto: a => openGalleryPhoto(a && a.evId, a && a.index)
     };
 
     // 모달 열기/닫기 — 화면이 바뀔 때마다 뒤로가기 기록도 함께 맞춘다
@@ -2503,7 +2505,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       // 0) 해가 넘어가기 전에 지난해 자료(회장단·행사·QR출석·공지·골프 기록)를 연도 기록으로 통째로 보관한다
       try {
-        if (prevYear === Number((appState.settings || {}).year)) refreshCurrentYearArchive();
+        if (prevYear === Number((appState.settings || {}).year)) archiveYearNow(prevYear, { force: true, fullMedia: true });
       } catch (e) { console.warn('rollover archive error:', e); }
 
       // 1) 지난해 회장단 스냅샷은 그대로 보존 (이미 있으면 손대지 않는다)
@@ -3632,6 +3634,258 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // ==========================================
     // 7. 탭 3: 행사·월례회 & 참석 관리
     // ==========================================
+    // ==========================================
+    // 7-1. 📸 행사 활동 사진 · 영상 (홍보 갤러리 · 2026-12-13 신설)
+    //   · 관리자 또는 회장단·감사·사무국장(인증 회원)이 사진·쇼츠·릴스 링크를 등록
+    //   · 등록된 사진·영상은 비회원 방문자도 바로 볼 수 있다 (홍보용)
+    //   · 연도별 기록에도 행사별 사진·영상 링크가 함께 보관된다
+    // ==========================================
+    const EVENT_MEDIA_MAX_PHOTOS = 6;
+    let evGalleryDraft = { evId: null, photos: [], videos: [] };
+    let galleryPhotoView = { evId: null, index: 0 };
+
+    function ensureEventGallery(ev) {
+      if (!ev) return ev;
+      if (!ev.gallery || typeof ev.gallery !== 'object' || Array.isArray(ev.gallery)) ev.gallery = {};
+      const g = ev.gallery;
+      if (!Array.isArray(g.photos)) g.photos = [];
+      g.photos = g.photos.filter(p => p && typeof p === 'object' && p.data).map((p, i) => ({
+        id: p.id != null ? p.id : (i + 1),
+        data: String(p.data || ''),
+        caption: String(p.caption || ''),
+        at: String(p.at || '')
+      }));
+      if (!Array.isArray(g.videos)) g.videos = [];
+      g.videos = g.videos.filter(v => v && typeof v === 'object' && v.url).map(v => ({
+        kind: ['youtube', 'reels', 'link'].includes(v.kind) ? v.kind : 'link',
+        title: String(v.title || ''),
+        url: String(v.url || '')
+      }));
+      g.updatedAt = String(g.updatedAt || '');
+      return ev;
+    }
+
+    function eventGalleryPhotos(ev) { return ((ev && ev.gallery) || {}).photos || []; }
+    function eventGalleryVideos(ev) { return ((ev && ev.gallery) || {}).videos || []; }
+
+    function videoKindLabel(kind) {
+      if (kind === 'youtube') return '▶ 쇼츠';
+      if (kind === 'reels') return '◎ 릴스';
+      return '▶ 영상';
+    }
+
+    function renderEventGallery(ev) {
+      const photos = eventGalleryPhotos(ev);
+      const videos = eventGalleryVideos(ev);
+      const manage = canManageEvents();
+      if (!photos.length && !videos.length && !manage) return '';
+      return `
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-jci-navy">📸 활동 사진·영상 <span class="text-[9px] font-bold text-slate-400">홍보 갤러리</span></span>
+            ${manage ? `<button onclick="openEventGalleryForm(${ev.id})" class="shrink-0 px-2 py-1 rounded-lg bg-jci-light border border-jci-blue/25 text-jci-navy text-[10px] font-extrabold active:scale-95 transition">${photos.length || videos.length ? '편집' : '올리기'}</button>` : ''}
+          </div>
+          ${photos.length ? `<div class="grid grid-cols-3 gap-1.5">
+            ${photos.slice(0, EVENT_MEDIA_MAX_PHOTOS).map((p, i) => `<button onclick="openGalleryPhoto(${ev.id}, ${i})" class="relative aspect-square rounded-lg overflow-hidden bg-slate-100 active:scale-95 transition"><img src="${p.data}" alt="${esc(dispText(ev.title))} 활동 사진 ${i + 1}" class="w-full h-full object-cover" loading="lazy" /></button>`).join('')}
+          </div>` : ''}
+          ${videos.length ? `<div class="flex flex-wrap gap-1.5">
+            ${videos.map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="text-[10px] font-bold px-2 py-1 rounded-lg border ${v.kind === 'youtube' ? 'bg-rose-50 text-rose-700 border-rose-200' : v.kind === 'reels' ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200' : 'bg-slate-50 text-slate-700 border-slate-200'}">${videoKindLabel(v.kind)}${v.title ? ' ' + esc(dispText(v.title)) : ''}</a>`).join('')}
+          </div>` : ''}
+          ${(!photos.length && !videos.length) ? `<div class="text-[10px] text-slate-400 leading-relaxed break-keep">행사 후 활동 사진과 쇼츠·릴스 링크를 올리면 회원과 방문자 모두에게 홍보됩니다.</div>` : ''}
+        </div>`;
+    }
+
+    function openGalleryPhoto(evId, index) {
+      const ev = (appState.events || []).find(x => String(x.id) === String(evId));
+      if (!ev) return;
+      const photos = eventGalleryPhotos(ev);
+      if (!photos.length) return;
+      galleryPhotoView = { evId: String(evId), index: Math.max(0, Math.min(Number(index) || 0, photos.length - 1)) };
+      navSetView('galleryPhoto', { evId: String(evId), index: galleryPhotoView.index });
+      openFormModal('📸 활동 사진', renderGalleryPhotoBody());
+    }
+
+    function renderGalleryPhotoBody() {
+      const ev = (appState.events || []).find(x => String(x.id) === String(galleryPhotoView.evId));
+      if (!ev) return '<div class="text-xs text-slate-500">행사를 찾지 못했습니다.</div>';
+      const photos = eventGalleryPhotos(ev);
+      const i = Math.max(0, Math.min(galleryPhotoView.index, photos.length - 1));
+      const p = photos[i];
+      if (!p) return '<div class="text-xs text-slate-500">사진을 찾지 못했습니다.</div>';
+      return `
+        <div class="space-y-2.5">
+          <img src="${p.data}" alt="${esc(dispText(ev.title))} 활동 사진" class="w-full rounded-2xl border border-slate-200 bg-slate-100" />
+          <div class="text-[11px] text-slate-600 leading-relaxed break-keep">
+            <strong class="text-jci-navy">${esc(dispText(ev.title))}</strong><br/>
+            ${esc(ev.date || '')} · ${esc(ev.location || '')}
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="showGalleryPhoto(${i - 1})" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold ${i === 0 ? 'opacity-40' : ''}">← 이전</button>
+            <span class="text-[10.5px] font-bold text-slate-500">${i + 1} / ${photos.length}</span>
+            <button onclick="showGalleryPhoto(${i + 1})" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold ${i >= photos.length - 1 ? 'opacity-40' : ''}">다음 →</button>
+          </div>
+          <button onclick="shareEventGallery(${ev.id})" class="w-full py-2.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold">쇼츠·릴스로 공유</button>
+        </div>`;
+    }
+
+    function showGalleryPhoto(index) {
+      const ev = (appState.events || []).find(x => String(x.id) === String(galleryPhotoView.evId));
+      if (!ev) return;
+      const photos = eventGalleryPhotos(ev);
+      galleryPhotoView.index = Math.max(0, Math.min(Number(index) || 0, photos.length - 1));
+      const body = document.getElementById('modal-body');
+      if (body) { body.innerHTML = renderGalleryPhotoBody(); lucide.createIcons(); }
+    }
+
+    function openEventGalleryForm(evId) {
+      if (!requireEventManager('활동 사진·영상 등록은 관리자·회장단·사무국장만 할 수 있습니다.')) return;
+      const ev = (appState.events || []).find(x => String(x.id) === String(evId));
+      if (!ev) return;
+      ensureEventGallery(ev);
+      evGalleryDraft = {
+        evId: String(ev.id),
+        photos: eventGalleryPhotos(ev).map(p => ({ ...p })),
+        videos: eventGalleryVideos(ev).map(v => ({ ...v }))
+      };
+      navSetView('eventGallery', { evId: String(evId) });
+      openFormModal('📸 활동 사진 · 영상 (홍보 갤러리)', renderEventGalleryForm());
+    }
+
+    function renderEventGalleryForm() {
+      const ev = (appState.events || []).find(x => String(x.id) === String(evGalleryDraft.evId));
+      if (!ev) return '<div class="text-xs text-slate-500">행사를 찾지 못했습니다.</div>';
+      const photos = evGalleryDraft.photos;
+      const v = k => (evGalleryDraft.videos.find(x => x.kind === k) || {}).url || '';
+      const slots = EVENT_MEDIA_MAX_PHOTOS - photos.length;
+      return `
+        <div class="space-y-3 text-xs">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <div class="text-[12px] font-extrabold text-slate-800 break-keep">${esc(dispText(ev.title))}</div>
+            <div class="text-[10px] text-slate-500">${esc(ev.date || '')} · ${esc(ev.location || '')}</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-jci-navy">활동 사진 <span class="text-slate-400">(${photos.length}/${EVENT_MEDIA_MAX_PHOTOS})</span></span>
+              <span class="text-[9.5px] text-slate-400">자동으로 작게 압축됩니다</span>
+            </div>
+            ${photos.length ? `<div class="grid grid-cols-3 gap-1.5">
+              ${photos.map((p, i) => `<div class="relative aspect-square rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
+                <img src="${p.data}" alt="활동 사진 ${i + 1}" class="w-full h-full object-cover" />
+                <button onclick="removeEventGalleryPhoto(${i})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white text-[10px] font-bold">✕</button>
+              </div>`).join('')}
+            </div>` : '<p class="text-[10.5px] text-slate-400 leading-relaxed break-keep">아직 사진이 없습니다. 아래에서 여러 장을 한 번에 고를 수 있습니다.</p>'}
+            ${slots > 0 ? `<label class="block py-2.5 rounded-xl bg-jci-blue text-white text-[11px] font-extrabold text-center cursor-pointer active:scale-95 transition">
+              📷 사진 올리기 (${slots}장 더)
+              <input type="file" accept="image/*" multiple onchange="handleEventGalleryPhotos(event)" class="hidden" />
+            </label>` : ''}
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold text-jci-navy">쇼츠 · 릴스 · 영상 링크</div>
+            <input type="url" id="ev-gal-youtube" value="${esc(v('youtube'))}" placeholder="유튜브 쇼츠 링크 (youtube.com/shorts/...)" class="w-full p-2.5 rounded-lg border border-slate-200 text-[11px]" />
+            <input type="url" id="ev-gal-reels" value="${esc(v('reels'))}" placeholder="인스타 릴스 링크 (instagram.com/reel/...)" class="w-full p-2.5 rounded-lg border border-slate-200 text-[11px]" />
+            <input type="url" id="ev-gal-link" value="${esc(v('link'))}" placeholder="그 밖의 영상·기사 링크" class="w-full p-2.5 rounded-lg border border-slate-200 text-[11px]" />
+            <p class="text-[10px] text-slate-400 leading-relaxed break-keep">유튜브 쇼츠·인스타 릴스에 먼저 올린 뒤 링크를 붙이면, 앱 갤러리에도 함께 보입니다. 아래 <strong>쇼츠·릴스로 공유</strong>를 누르면 사진과 홍보 문구가 바로 공유됩니다.</p>
+          </div>
+
+          <button onclick="shareEventGallery(${ev.id})" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-[11px] font-extrabold">📤 쇼츠·릴스로 공유 (사진+문구)</button>
+          <button onclick="saveEventGallery()" class="w-full py-2.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold">저장</button>
+        </div>`;
+    }
+
+    function handleEventGalleryPhotos(e) {
+      if (!requireEventManager('활동 사진 등록은 관리자·회장단·사무국장만 할 수 있습니다.')) return;
+      const files = Array.from((e.target && e.target.files) || []);
+      if (!files.length) return;
+      const slots = EVENT_MEDIA_MAX_PHOTOS - evGalleryDraft.photos.length;
+      if (slots <= 0) return showToast(`사진은 한 행사에 ${EVENT_MEDIA_MAX_PHOTOS}장까지 올릴 수 있습니다.`);
+      const take = files.slice(0, slots);
+      let done = 0;
+      showToast(`${take.length}장을 압축해 올리는 중입니다…`);
+      take.forEach(file => {
+        processImageFile(file, 900, 0.68, (dataUrl) => {
+          evGalleryDraft.photos.push({ id: Date.now() + done, data: dataUrl, caption: '', at: new Date().toISOString() });
+          done += 1;
+          const body = document.getElementById('modal-body');
+          if (body && !document.getElementById('detail-modal').classList.contains('hidden')) {
+            body.innerHTML = renderEventGalleryForm();
+            lucide.createIcons();
+          }
+          if (done === take.length) showToast(`${done}장을 올렸습니다. 저장을 눌러 주세요.`);
+        });
+      });
+      e.target.value = '';
+    }
+
+    function removeEventGalleryPhoto(index) {
+      evGalleryDraft.photos.splice(index, 1);
+      const body = document.getElementById('modal-body');
+      if (body) { body.innerHTML = renderEventGalleryForm(); lucide.createIcons(); }
+    }
+
+    function saveEventGallery() {
+      if (!requireEventManager('활동 사진·영상 저장은 관리자·회장단·사무국장만 할 수 있습니다.')) return;
+      const ev = (appState.events || []).find(x => String(x.id) === String(evGalleryDraft.evId));
+      if (!ev) return;
+      ensureEventGallery(ev);
+      const read = id => {
+        const el = document.getElementById(id);
+        return el ? String(el.value || '').trim() : '';
+      };
+      const videos = [];
+      const yt = read('ev-gal-youtube');
+      const reels = read('ev-gal-reels');
+      const link = read('ev-gal-link');
+      if (yt) videos.push({ kind: 'youtube', title: '', url: yt });
+      if (reels) videos.push({ kind: 'reels', title: '', url: reels });
+      if (link) videos.push({ kind: 'link', title: '', url: link });
+      ev.gallery.photos = evGalleryDraft.photos.map((p, i) => ({ ...p, id: p.id != null ? p.id : (i + 1) }));
+      ev.gallery.videos = videos;
+      ev.gallery.updatedAt = new Date().toISOString();
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast('활동 사진·영상을 저장했습니다. 회원과 방문자 모두 볼 수 있습니다.');
+    }
+
+    function eventGalleryCaption(ev) {
+      const lines = [];
+      lines.push(`[${ev.date || ''} ${ev.time || ''}] ${ev.title || ''}`.trim());
+      if (ev.location) lines.push(`📍 ${ev.location}`);
+      lines.push(`동광양청년회의소 제${execTermOf(currentYearKey())}대`);
+      lines.push('#동광양청년회의소 #JCI #전남JC #광양 #청년회의소 #지역사회 #봉사');
+      return lines.join('\n');
+    }
+
+    async function shareEventGallery(evId) {
+      const ev = (appState.events || []).find(x => String(x.id) === String(evId));
+      if (!ev) return;
+      const text = eventGalleryCaption(ev) + '\n' + getEffectiveAppUrl();
+      try {
+        const photos = eventGalleryPhotos(ev).slice(0, 4);
+        const files = [];
+        for (let i = 0; i < photos.length; i++) {
+          try {
+            const blob = await (await fetch(photos[i].data)).blob();
+            files.push(new File([blob], `activity-${i + 1}.jpg`, { type: 'image/jpeg' }));
+          } catch (e) { /* 사진 한 장을 못 붙여도 문구는 공유한다 */ }
+        }
+        if (navigator.canShare && files.length && navigator.canShare({ files })) {
+          await navigator.share({ files, text });
+          showToast('공유 창에서 유튜브·인스타그램을 고르면 쇼츠·릴스로 올릴 수 있습니다.');
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({ text });
+          return;
+        }
+        copyText(text, '홍보 문구를 복사했습니다. 쇼츠·릴스에 붙여 넣어 주세요.');
+      } catch (err) {
+        if (String((err && err.name) || '') !== 'AbortError') copyText(text, '홍보 문구를 복사했습니다. 쇼츠·릴스에 붙여 넣어 주세요.');
+      }
+    }
+
     function renderEventsTab() {
       const allEvents = appState.events || [];
       const filtered = allEvents.filter(ev => eventMatchesAudience(ev, eventAudienceFilter));
@@ -3692,6 +3946,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <div class="space-y-2 pt-2 border-t border-slate-100">
                   ${renderEventCheckinBox(ev)}
                 </div>
+
+                <!-- 📸 행사 후 활동 사진·영상 (홍보 갤러리 · 비회원도 열람) -->
+                ${renderEventGallery(ev)}
 
                 ${manageEvents ? `<div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
                   <button onclick="openEventForm(${ev.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[10.5px] font-bold flex items-center gap-1 active:scale-95 transition">
@@ -3842,6 +4099,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (item && item.id != null && !ev.checkedInIds.some(x => String(x) === String(item.id))) ev.checkedInIds.push(item.id);
         });
       }
+      ensureEventGallery(ev);
       return ev;
     }
 
@@ -4765,7 +5023,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // 그해 자료를 한 벌로 묶는다 (원본은 그대로 두고 사본만 만든다)
-    function buildYearArchive(year) {
+    function buildYearArchive(year, opts = {}) {
       const y = String(year);
       const isCurrent = y === currentYearKey();
       const histStore = ensureHistoryStore();
@@ -4784,7 +5042,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           activeGoing: Number(ev.activeGoing) || 0, alumniGoing: Number(ev.alumniGoing) || 0,
           attendeeNames: Array.isArray(ev.attendeeNames) ? ev.attendeeNames.slice() : [],
           checkedInIds: Array.isArray(ev.checkedInIds) ? ev.checkedInIds.slice() : [],
-          checkedInList: Array.isArray(ev.checkedInList) ? ev.checkedInList.map(x => ({ id: x.id, name: x.name, status: x.status, at: x.at })) : []
+          checkedInList: Array.isArray(ev.checkedInList) ? ev.checkedInList.map(x => ({ id: x.id, name: x.name, status: x.status, at: x.at })) : [],
+          // 활동 사진·영상: 지난해 기록으로 확정될 때는 사진 원본까지 함께 보관한다 (그해 진행 중에는 링크만 가볍게)
+          gallery: (() => {
+            const g = ev.gallery || {};
+            const photos = Array.isArray(g.photos) ? g.photos : [];
+            const videos = Array.isArray(g.videos) ? g.videos : [];
+            return {
+              videos: videos.map(v => ({ kind: v.kind, title: v.title, url: v.url })),
+              photos: opts.fullMedia ? photos.map(p => ({ id: p.id, data: p.data, caption: p.caption, at: p.at })) : [],
+              photoCount: photos.length
+            };
+          })()
         }));
 
       const notices = (appState.notices || [])
@@ -4867,7 +5136,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const store = appState.yearlyArchives;
       const exists = !!store[y];
       if (exists && !opts.force) return store[y];
-      const built = buildYearArchive(y);
+      const built = buildYearArchive(y, { fullMedia: opts.fullMedia !== false });
       built.archivedAt = new Date().toISOString();
       built.createdAt = (exists && store[y].createdAt) || built.archivedAt;
       store[y] = built;
@@ -4951,6 +5220,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <span class="shrink-0 text-[9.5px] font-bold text-jci-navy bg-jci-light px-1.5 py-0.5 rounded">QR ${Array.isArray(ev.checkedInList) ? ev.checkedInList.length : (ev.checkedInIds || []).length}명</span>
           </div>
           <div class="text-[10px] text-slate-500 mt-0.5">참석신청 현역 ${Number(ev.activeGoing) || 0} · 특우회 ${Number(ev.alumniGoing) || 0}명</div>
+          ${(ev.gallery && (ev.gallery.videos || []).length) ? `<div class="flex flex-wrap gap-2 mt-0.5">${ev.gallery.videos.map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="text-[9.5px] font-bold text-jci-blue underline">${videoKindLabel(v.kind)}</a>`).join('')}</div>` : ''}
+          ${(ev.gallery && ((ev.gallery.photos || []).length || ev.gallery.photoCount)) ? `<div class="text-[9.5px] text-slate-400 mt-0.5">📸 활동 사진 ${(ev.gallery.photos || []).length || ev.gallery.photoCount}장 보관</div>` : ''}
+          ${(ev.gallery && (ev.gallery.photos || []).length) ? `<div class="grid grid-cols-4 gap-1 mt-1">${ev.gallery.photos.slice(0, 4).map((p, pi) => `<img src="${p.data}" alt="활동 사진 ${pi + 1}" class="w-full aspect-square object-cover rounded-md border border-slate-200" />`).join('')}</div>` : ''}
         </div>`).join('') : '<div class="text-[10.5px] text-slate-400 py-2 text-center">이 해에 등록된 행사 기록이 없습니다.</div>';
 
       const noticeRows = notices.length ? notices.map(n => `
@@ -5009,7 +5281,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
           <div class="bg-white rounded-xl border border-slate-200 p-2.5">
             <div class="flex items-center justify-between pb-1 border-b border-slate-200">
-              <span class="text-[11px] font-extrabold text-jci-navy">행사 · 웙례회 · QR출석</span>
+              <span class="text-[11px] font-extrabold text-jci-navy">행사 · 월례회 · QR출석</span>
               <span class="text-[9.5px] font-bold text-slate-400">${events.length}건 · QR ${checkinCount}명</span>
             </div>
             ${eventRows}
@@ -5333,7 +5605,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
 
           <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            ${views.map(v => `<button onclick="setGolfView('${v.key}')" class="shrink-0 px-2.5 py-1.5 rounded-full text-[10.5px] font-extrabold border whitespace-nowrap transition ${golfView === v.key ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">${v.label}</button>`).join('')}
+            ${views.map(v => `<button onclick="setGolfView('${v.key}')" class="shrink-0 px-2 py-1.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap transition ${golfView === v.key ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">${v.label}</button>`).join('')}
           </div>
 
           ${!isViewerVerified() ? renderVerifyBanner() : ''}
@@ -5509,7 +5781,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!rounds.length) {
         return `<div class="bg-white rounded-2xl p-6 border border-dashed border-slate-200 text-center text-[11.5px] text-slate-400 leading-relaxed break-keep">라운딩 일정을 먼저 등록하면 스코어와 시상을 기록할 수 있습니다.</div>`;
       }
-      const pick = rounds.find(r => String(r.id) === String(golfScoreRoundId)) || rounds[0];
+      const pick = rounds.find(r => String(r.id) === String(golfScoreRoundId))
+        || rounds.find(r => (r.scores || []).some(s => s && s.gross !== '' && s.gross != null))
+        || rounds[0];
       golfScoreRoundId = pick.id;
       const manage = golfCanManage();
       const scores = (pick.scores || []).filter(s => s && s.gross !== '' && s.gross != null)
@@ -6437,7 +6711,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
               <i data-lucide="info" class="w-4 h-4 text-jci-blue"></i> 앱 정보
             </h3>
-            <p class="text-[11px] text-slate-500 leading-relaxed">동광양청년회의소 회원수첩 앱 · 버전 1.6.0 (골프동호회 · 연도별 기록 보관)<br/>회원 정보는 앱을 쓰는 회원분만 볼 수 있도록, 회원 인증(성명 + 휴대폰 뒷 4자리) 전에는 이름·전화번호를 가려서 보여 드립니다.</p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">동광양청년회의소 회원수첩 앱 · 버전 1.7.0 (골프동호회 · 활동 갤러리 · 연도별 기록 보관)<br/>회원 정보는 앱을 쓰는 회원분만 볼 수 있도록, 회원 인증(성명 + 휴대폰 뒷 4자리) 전에는 이름·전화번호를 가려서 보여 드립니다.</p>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <a href="./privacy.html" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-jci-blue"></i> 개인정보 처리방침
@@ -7789,7 +8063,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5 min-w-0">
               <i data-lucide="graduation-cap" class="w-4 h-4 text-amber-600 shrink-0"></i>
-              <span class="truncate">🎓 현역 → 특우회 전역 전환</span>
+              <span class="truncate">현역 → 특우회 전역 전환</span>
             </h3>
             <span id="retire-count" class="shrink-0 text-[10px] font-bold text-slate-400">${list.length}명</span>
           </div>
