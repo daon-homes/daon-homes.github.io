@@ -447,7 +447,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let appState = loadState();
     let currentTab = 'home';
     let memberFilter = '현역';
-    let pastPresidentFilter = '현역';
     let eventAudienceFilter = '전체';
     let industryFilter = '전체';
     let memberSearch = '';
@@ -484,7 +483,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         v: 1,
         tab: currentTab,
         mf: memberFilter,
-        ppf: pastPresidentFilter,
         eaf: eventAudienceFilter,
         ind: industryFilter,
         q: memberSearch,
@@ -508,7 +506,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function navKey(s) {
       if (!s) return '';
       const v = s.view || {};
-      return [s.tab, s.mf, s.ppf, s.eaf, s.ind, s.he, s.hpg, (s.modals || []).join('+'), v.k || '', navArgKey(v.a)].join('|');
+      return [s.tab, s.mf, s.eaf, s.ind, s.he, s.hpg, (s.modals || []).join('+'), v.k || '', navArgKey(v.a)].join('|');
     }
 
     function navSync() {
@@ -563,8 +561,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       // 3) 탭 · 회원수첩 단계 복원
       if (s.tab) currentTab = s.tab;
-      if (s.mf) memberFilter = s.mf;
-      if (s.ppf) pastPresidentFilter = PAST_PRESIDENT_GROUPS.includes(s.ppf) ? s.ppf : '현역';
+      if (s.mf && MEMBER_STATUS_FILTERS.some(x => x.key === s.mf)) memberFilter = s.mf;
       if (s.eaf) eventAudienceFilter = s.eaf;
       if (s.ind) industryFilter = s.ind;
       if (s.he) homeExecGroup = s.he;
@@ -1226,8 +1223,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const MEMBER_STATUSES = ['현역', '특우회'];
     const MEMBER_STATUS_FILTERS = [
       { key: '현역', label: '현역회원' },
-      { key: '특우회', label: '특우회원' },
-      { key: '역대회장', label: '역대회장단' }
+      { key: '특우회', label: '특우회원' }
     ];
 
     function memberStatusChipClass(status) {
@@ -1465,6 +1461,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const el = document.getElementById('admin-pin-input');
         if (el) el.focus();
       }, 260);
+      return false;
+    }
+
+    // ===== 행사·월례회·이사회 등록·수정·삭제 권한 =====
+    //   관리자(0707) 이거나, 회장단·감사·사무국장으로 회원 인증을 마친 회원
+    //   (당해년도 현역·특우회 임원진 자리에 배정된 회원도 포함)
+    const EVENT_MANAGER_ROLES = ['회장', '특우회장', '직전회장', '상임부회장', '내무부회장', '외무부회장', '부회장', '선임감사', '후임감사', '감사', '사무국장'];
+
+    function canManageEvents() {
+      if (adminUnlocked()) return true;
+      const me = verifiedMember();
+      if (!me) return false;
+      const role = normRole(me.role).replace(/^특우회/, '');
+      if (EVENT_MANAGER_ROLES.some(r => normRole(r) === role)) return true;
+      return ['현역', '특우회'].some(g => getExecutiveAssignments(g).some(s => s.member && String(s.member.id) === String(me.id)));
+    }
+
+    function requireEventManager(message) {
+      if (canManageEvents()) return true;
+      showToast(message || '행사·월례회·이사회 등록은 회장단·감사·사무국장 또는 관리자만 할 수 있습니다.');
+      try {
+        const dm = document.getElementById('detail-modal');
+        if (dm && !dm.classList.contains('hidden')) closeDetailModal();
+      } catch (e) {}
       return false;
     }
 
@@ -2432,7 +2452,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             </div>
             <p class="text-[12.5px] font-extrabold text-slate-600 mt-2.5">등록된 행사가 없습니다.</p>
             <p class="text-[11px] text-slate-400 mt-1 leading-relaxed break-keep">
-              관리자 로그인 후 <strong class="text-jci-navy">행사·월례회</strong> 탭에서 일정을 등록해 주세요.
+              ${canManageEvents() ? '행사·월례회 탭에서 일정을 등록해 주세요.' : '회장단·감사·사무국장 또는 관리자가 등록할 수 있습니다.'}
             </p>
             <button onclick="switchTab('events')" class="mt-3 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-jci-navy text-[11px] font-bold active:scale-95 transition">
               행사·월례회 탭으로 가기
@@ -2592,8 +2612,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             ` : ''}
           </div>
 
-          <!-- 구분 필터 탭 (현역회원이 기본 · 특우회원 · 역대회장단) -->
-          <div class="grid grid-cols-3 gap-0.5 bg-slate-200/70 p-1 rounded-xl">
+          <!-- 구분 필터 탭 (현역회원이 기본 · 특우회원) — 역대회장은 홈 아래 🏆 역대회장에서 본다 -->
+          <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-xl">
             ${MEMBER_STATUS_FILTERS.map(tab => `
               <button onclick="memberFilter='${tab.key}'; renderCurrentTab();" class="py-1.5 rounded-lg text-[10.5px] font-bold transition whitespace-nowrap ${memberFilter === tab.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
                 ${tab.label}
@@ -2601,9 +2621,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             `).join('')}
           </div>
 
-          ${memberFilter !== '역대회장' ? `
-            <!-- 이 소속의 당해년도 임원진 편집 바로가기 (관리자 전용) -->
-            ${adminUnlocked() ? `
+          <!-- 이 소속의 당해년도 임원진 편집 바로가기 (관리자 전용) -->
+          ${adminUnlocked() ? `
             <div class="flex items-center justify-between gap-2 bg-white rounded-xl border ${memberFilter === '특우회' ? 'border-amber-200' : 'border-jci-blue/25'} px-3 py-1.5">
               <div class="min-w-0 text-[10.5px] font-bold ${memberFilter === '특우회' ? 'text-amber-800' : 'text-jci-navy'} truncate">
                 ${memberFilter === '특우회' ? '특우회' : '현역'} 임원진 ${getExecutiveAssignments(memberFilter).filter(s => s.member).length}/7 자리 · ${memberFilter}회원 중에서 지정
@@ -2621,10 +2640,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </button>
               `).join('')}
             </div>
-          ` : ''}
 
-          ${memberFilter === '역대회장' ? `${renderPastPresidentsPanel()}` : `
-            <!-- 검색 결과 한 줄 -->
+          <!-- 검색 결과 한 줄 -->
             <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500 px-1">
               <span class="truncate">검색결과 <strong class="text-jci-navy">${filtered.length}</strong>명 · 총 ${(appState.members || []).length}명</span>
               <span class="text-[10px] text-slate-400 shrink-0">${q ? '🔍 검색 중' : '카드를 누르면 상세'}${adminUnlocked() ? ' · 관리자' : ''}</span>
@@ -2667,116 +2684,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>`;
               }).join('')}
             </div>
-          `}
         </div>
       `;
     }
 
     // ==========================================
-    // 6-1. 역대회장단 명예의 전당 (현역 / 특우회 구분 · 등록·수정·삭제)
+    // 6-1. 역대회장 명예의 전당 — 자료(pastPresidents) 공통 함수
+    //   화면은 홈 아래쪽 '🏆 역대회장' 갤러리 하나에서만 보여 준다.
     // ==========================================
-    function pastPresidentGroupChipClass(group) {
-      if (group === '현역') return 'bg-jci-blue text-white border border-sky-300/70';
-      return 'bg-jci-gold text-jci-navy border border-amber-400/80';
-    }
-
     function splitPastPresidentNames(names) {
       const raw = String(names || '').trim();
       const m = raw.match(/^(.*?)\s*[\(（](.*)[\)）]\s*$/);
       if (m) return { name: m[1].trim(), note: m[2].trim() };
       return { name: raw, note: '' };
-    }
-
-    function renderPastPresidentsPanel() {
-      const list = Array.isArray(appState.pastPresidents) ? appState.pastPresidents : [];
-      const activeCount = list.filter(p => p.group === '현역').length;
-      const alumniCount = list.filter(p => p.group === '특우회').length;
-      // [전체] 없이 [현역] · [특우회] 둘로만 본다 (예전 '전체' 값이 남아 있으면 현역으로 본다)
-      const g = PAST_PRESIDENT_GROUPS.includes(pastPresidentFilter) ? pastPresidentFilter : '현역';
-      pastPresidentFilter = g;
-      const shown = list.filter(p => p.group === g);
-      const filters = [
-        { key: '현역', label: '현역', count: activeCount },
-        { key: '특우회', label: '특우회', count: alumniCount }
-      ];
-
-      return `
-        <!-- 역대회장단 명예의 전당 -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3">
-          <div class="flex items-start gap-2 border-b border-slate-100 pb-2.5">
-            <i data-lucide="crown" class="w-5 h-5 text-jci-gold shrink-0"></i>
-            <div class="min-w-0">
-              <h3 class="font-bold text-sm text-jci-navy">동광양청년회의소 역대회장단</h3>
-              <p class="text-[11px] text-slate-400 break-keep">동광양JC의 빛나는 역사를 이끄신 선배님들</p>
-            </div>
-          </div>
-
-          <!-- 현역 / 특우회 구분 필터 ([전체] 없이 둘만) -->
-          <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-xl">
-            ${filters.map(f => `
-              <button onclick="pastPresidentFilter='${f.key}'; renderCurrentTab();" class="py-2 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${pastPresidentFilter === f.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
-                ${f.label}<span class="ml-1 text-[10px] ${pastPresidentFilter === f.key ? 'text-jci-blue' : 'text-slate-400'}">${f.count}</span>
-              </button>
-            `).join('')}
-          </div>
-
-          <!-- 현역·특우회 요약 + 등록 버튼 -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1 text-[10.5px] font-bold flex-wrap min-w-0">
-              <span class="px-2 py-0.5 rounded-full bg-jci-blue/10 text-jci-blue whitespace-nowrap">현역 ${activeCount}명</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">특우회 ${alumniCount}명</span>
-            </div>
-            ${adminUnlocked() ? `<button onclick="openPastPresidentForm(null, '${pastPresidentFilter}')" class="shrink-0 py-2 px-2.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-xs active:scale-[0.99] transition whitespace-nowrap">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 역대회장 등록
-            </button>` : `<span class="text-[10px] text-slate-400 text-right leading-snug break-keep shrink-0">등록·수정은<br/>관리자만</span>`}
-          </div>
-
-          <!-- 연도별 회장단 이력 -->
-          <button onclick="openExecutiveHistory()" class="w-full py-2 rounded-xl bg-jci-light border border-jci-blue/25 text-jci-navy text-[11px] font-extrabold flex items-center justify-center gap-1 active:scale-[0.99] transition">
-            <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> ${currentYearKey()}년 포함 연도별 회장단 이력 보기
-          </button>
-
-          <!-- 역대회장 카드 목록 -->
-          <div class="space-y-2.5">
-            ${shown.length === 0 ? `
-              <div class="text-center py-8 px-3 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-slate-400 text-[11px] leading-relaxed break-keep">
-                ${esc(pastPresidentFilter)} 역대회장이 아직 없습니다.<br/>${adminUnlocked() ? '위의 <strong class="text-jci-navy">역대회장 등록</strong> 버튼으로 추가해 주세요.' : '관리자가 등록하면 여기에 표시됩니다.'}
-              </div>
-            ` : shown.map(p => {
-              const { name, sub } = pastPresidentDisplay(p);
-              const isActive = p.group === '현역';
-              return `
-                <div class="rounded-xl p-2.5 border ${isActive ? 'bg-jci-light/60 border-jci-blue/30' : 'bg-amber-50/50 border-amber-200/70'}">
-                  <div class="flex items-start gap-2.5">
-                    <div class="w-12 h-14 rounded-lg overflow-hidden bg-white border border-white shadow-xs shrink-0">
-                      ${renderPastPresidentPhoto(p)}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        ${p.term ? `<span class="text-[11px] font-extrabold text-jci-blue whitespace-nowrap">${esc(p.term)}</span>` : ''}
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shadow-xs ${pastPresidentGroupChipClass(p.group)}">${esc(p.group)}</span>
-                      </div>
-                      <div class="text-sm font-extrabold text-slate-900 mt-0.5 break-keep">${esc(dispName(name))}</div>
-                      ${sub ? `<div class="text-[10.5px] font-semibold text-slate-500 mt-0.5 break-keep">${esc(sub)}</div>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0 ml-auto">
-                      ${adminUnlocked() ? `
-                      <button onclick="openPastPresidentForm(${p.id})" class="py-1.5 px-2 rounded-lg bg-white border border-jci-blue/25 text-jci-navy text-[10.5px] font-bold flex items-center gap-0.5 active:scale-95 transition">
-                        <i data-lucide="pencil" class="w-3 h-3"></i> 수정
-                      </button>
-                      <button onclick="deletePastPresident(${p.id})" class="py-1.5 px-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-[10.5px] font-bold flex items-center gap-0.5 active:scale-95 transition">
-                        <i data-lucide="trash-2" class="w-3 h-3"></i> 삭제
-                      </button>` : ''}
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <p class="text-[10.5px] text-slate-400 leading-relaxed break-keep">현역은 지금 활동 중인 회장단, 특우회는 활동을 마친 선배 회장님입니다. 등록·수정 내용은 모든 회원 폰에 약 5초 안에 함께 반영됩니다.</p>
-        </div>
-      `;
     }
 
     // ------------------------------------------
@@ -2890,7 +2810,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }).join('')}
           </div>`}
 
-          <p class="text-[10px] text-slate-400 leading-relaxed break-keep text-center">사진과 성명만 보여 드립니다. 회원수첩의 <strong class="text-jci-navy">역대회장단</strong>과 같은 자료라 한쪽에서 고치면 양쪽이 함께 바뀝니다.</p>
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep text-center">사진과 성명만 보여 드립니다. 등록·수정한 내용은 모든 회원 폰에 약 5초 안에 함께 반영됩니다.</p>
         </div>
       `;
     }
@@ -2990,7 +2910,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ${p ? `
             <button onclick="deletePastPresident(${p.id})" class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 font-bold">이 역대회장 삭제</button>
           ` : ''}
-          <p class="text-[11px] text-slate-400 text-center leading-relaxed break-keep">저장하면 회원수첩 &gt; 역대회장단과 홈 화면 역대회장 갤러리에 함께 표시되고, 다른 회원 폰에도 약 5초 안에 반영됩니다.</p>
+          <p class="text-[11px] text-slate-400 text-center leading-relaxed break-keep">저장하면 홈 화면의 역대회장 갤러리에 바로 표시되고, 다른 회원 폰에도 약 5초 안에 반영됩니다.</p>
         </div>
       `);
     }
@@ -3017,7 +2937,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       // 등록·수정한 소속을 갤러리에서 바로 보여 준다
       homePastGroup = group;
-      pastPresidentFilter = group;
       saveState();
       closeDetailModal();
       renderCurrentTab();
@@ -3130,6 +3049,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function renderEventsTab() {
       const allEvents = appState.events || [];
       const filtered = allEvents.filter(ev => eventMatchesAudience(ev, eventAudienceFilter));
+      const manageEvents = canManageEvents();
 
       const eventCard = (ev) => {
         const aud = eventAudienceInfo(ev);
@@ -3187,7 +3107,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   ${renderEventCheckinBox(ev)}
                 </div>
 
-                ${adminUnlocked() ? `<div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
+                ${manageEvents ? `<div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
                   <button onclick="openEventForm(${ev.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[10.5px] font-bold flex items-center gap-1 active:scale-95 transition">
                     <i data-lucide="pencil" class="w-3 h-3"></i> 수정
                   </button>
@@ -3206,14 +3126,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <h2 class="text-base font-extrabold text-jci-navy">월례회 및 주요 행사 일정</h2>
               <p class="text-xs text-slate-500">현역·특우회 일정을 나눠 보고, 참석 투표까지 한 번에</p>
             </div>
-            <div class="grid ${adminUnlocked() ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-              ${adminUnlocked() ? `<button onclick="openEventForm()" class="py-2.5 rounded-xl bg-jci-navy text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
-                <i data-lucide="plus" class="w-4 h-4"></i> 행사·월례회 등록
+            <div class="grid ${manageEvents ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+              ${manageEvents ? `<button onclick="openEventForm()" class="py-2.5 rounded-xl bg-jci-navy text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> 행사·월례회·이사회 등록
               </button>` : ''}
               <button onclick="openQrScanner()" class="py-2.5 rounded-xl bg-jci-gold text-jci-navy text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
                 <i data-lucide="scan-line" class="w-4 h-4"></i> 📷 QR 찍기
               </button>
             </div>
+            ${manageEvents ? '' : `
+            <div class="bg-white rounded-2xl border border-jci-blue/25 shadow-xs p-3 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-jci-light text-jci-navy flex items-center justify-center shrink-0">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[11.5px] font-extrabold text-jci-navy break-keep">행사·월례회·이사회 등록은 회장단·감사·사무국장만</div>
+                <div class="text-[10.5px] text-slate-500 leading-snug break-keep mt-0.5">회원 인증을 마치면 본인 직책에 따라 등록·수정·삭제 버튼이 보입니다.</div>
+              </div>
+              <button onclick="openMemberVerifyModal()" class="shrink-0 px-2.5 py-2 rounded-xl bg-jci-navy text-white text-[10.5px] font-extrabold whitespace-nowrap active:scale-95 transition">🔒 회원 인증</button>
+            </div>`}
             <p class="text-[11px] text-slate-500 leading-relaxed break-keep">행사장 QR을 찍으면 바로 현장 출석으로 기록됩니다. 이사회·월례회·임시총회·정기총회를 포함해 등록된 모든 회의·행사에 <strong class="text-jci-navy">📲 출석 QR</strong>이 있습니다.</p>
           </div>
 
@@ -3247,7 +3178,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>
                 <p class="text-[12.5px] font-extrabold text-slate-600">${eventAudienceFilter === '전체' ? '등록된 행사가 없습니다.' : eventAudienceFilter + ' 대상으로 등록된 일정이 없습니다.'}</p>
                 <p class="text-[11px] text-slate-400 mt-1 leading-relaxed break-keep">
-                  관리자 로그인 후 위의 <strong class="text-jci-navy">행사·월례회 등록</strong>을 눌러 일정을 등록해 주세요.
+                  ${manageEvents ? '위의 <strong class="text-jci-navy">행사·월례회·이사회 등록</strong>을 눌러 일정을 등록해 주세요.' : '회장단·감사·사무국장으로 인증하면 등록할 수 있습니다.'}
                 </p>
               </div>
             ` : filtered.map(eventCard).join('')}
@@ -5280,12 +5211,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // ----- 2) 행사 · 월례회 (현역 / 특우회 / 전체 구분) -----
     function openEventForm(id) {
-      if (!requireAdmin('행사·월례회 등록·수정은 관리자만 할 수 있습니다.')) return;
+      if (!requireEventManager('행사·월례회·이사회 등록·수정은 회장단·감사·사무국장 또는 관리자만 할 수 있습니다.')) return;
       const ev = id ? appState.events.find(x => x.id === id) : null;
       const curCat = ev ? (EVENT_CATEGORIES.includes(ev.category) ? ev.category : '기타') : '월례회';
       const curAud = eventAudienceKey(ev);
       navSetView('eventForm', id || null);
-      openFormModal(ev ? '행사 · 월례회 수정' : '행사 · 월례회 등록', `
+      openFormModal(ev ? '행사 · 월례회 수정' : '행사 · 월례회 · 이사회 등록', `
         <div class="space-y-3 text-xs">
           <div>
             <label class="text-slate-500 font-bold block mb-1">대상</label>
@@ -5344,6 +5275,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function saveEventForm(id) {
+      if (!canManageEvents()) return showToast('행사·월례회·이사회 저장은 회장단·감사·사무국장 또는 관리자만 할 수 있습니다.');
       const title = (document.getElementById('form-ev-title').value || '').trim();
       if (!title) return showToast('행사명을 입력해 주세요.');
       const dateVal = (document.getElementById('form-ev-date').value || '').trim();
@@ -5381,7 +5313,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function deleteEvent(id) {
-      if (!requireAdmin('일정 삭제는 관리자만 할 수 있습니다.')) return;
+      if (!requireEventManager('일정 삭제는 회장단·감사·사무국장 또는 관리자만 할 수 있습니다.')) return;
       const ev = appState.events.find(x => x.id === id);
       if (!ev) return;
       if (!confirm(`'${ev.title}' 일정을 삭제할까요?\n\n삭제하면 모든 회원 폰에서도 함께 사라집니다.`)) return;
@@ -5459,7 +5391,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <div>
               <label class="text-slate-500 font-bold block mb-1">직책</label>
               ${adminMode
-                ? `<input type="text" id="form-m-role" value="${esc(m ? m.role : '')}" placeholder="예: 회원, 분과위원장" class="w-full p-2.5 rounded-xl border border-slate-200" />`
+                ? `<input type="text" id="form-m-role" value="${esc(m ? m.role : '')}" placeholder="예: 회원, 사무국장, 분과위원장" class="w-full p-2.5 rounded-xl border border-slate-200" />`
                 : `<div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold truncate">${esc(m ? m.role : '회원')}</div><input type="hidden" id="form-m-role" value="${esc(m ? m.role : '')}" />`}
             </div>
           </div>
