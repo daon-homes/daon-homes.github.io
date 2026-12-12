@@ -2605,14 +2605,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <button onclick="confirmCheckin()" ${canConfirm ? '' : 'disabled'} class="w-full py-3.5 rounded-xl text-sm font-extrabold shadow-sm transition ${canConfirm ? 'bg-jci-navy text-white active:scale-[0.99]' : 'bg-slate-200 text-slate-400'}">
             ${selected ? '✅ ' + esc(selected.name) + ' QR 출석 확인 완료' : '✅ QR 출석 확인 완료'}
           </button>
-          ${me && selected && String(me.id) !== String(selected.id) ? `<button onclick="checkinSelectedMemberId=${me.id}; checkinShowPicker=false; renderCheckinModal();" class="w-full py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-[11px] font-bold">내 이름(${esc(me.name)})으로 돌아가기</button>` : ''}
+          ${me && selected && String(me.id) !== String(selected.id) ? `<button onclick="checkinSelectedMemberId=${me.id}; checkinShowPicker=false; renderCheckinModal();" class="w-full py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-[11px] font-bold">이 폰에 기억된 이름(${esc(me.name)})으로 돌아가기</button>` : ''}
         </div>
 
         ${showPicker ? `
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="text-[11px] font-extrabold text-slate-700 break-keep">회원 이름 선택 <span class="text-slate-400 font-bold">(<span id="checkin-count">${members.length}</span>명)</span></div>
-              ${me ? `<button onclick="checkinShowPicker=false; checkinSelectedMemberId=${me.id}; checkinSearch=''; renderCheckinModal();" class="text-[10.5px] font-bold text-jci-blue underline shrink-0">내 이름으로</button>` : ''}
+              ${me ? `<button onclick="checkinShowPicker=false; checkinSelectedMemberId=${me.id}; checkinSearch=''; renderCheckinModal();" class="text-[10.5px] font-bold text-jci-blue underline shrink-0">기억된 이름으로</button>` : ''}
             </div>
             <input type="search" value="${esc(checkinSearch)}" oninput="filterCheckinMemberList(this.value)" placeholder="이름 또는 초성 검색 (예: 김동, ㄱㄷㄱ)" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs" />
             <div class="max-h-60 overflow-y-auto space-y-1.5 pr-0.5">
