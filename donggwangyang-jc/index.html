@@ -717,6 +717,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       golfRoundForm: a => openGolfRoundForm(a && a.id),
       golfMemberForm: a => openGolfMemberForm(a && a.id),
       eventGallery: a => openEventGalleryForm(a && a.evId),
+      golfOfficers: () => openGolfOfficersForm(),
+      golfOfficersHistory: () => openGolfOfficerHistory(),
       galleryPhoto: a => openGalleryPhoto(a && a.evId, a && a.index),
       image: a => openImageModal(a && a.url, a && a.title)
     };
@@ -2341,6 +2343,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         joinedAt: String(x.joinedAt || ''),
         memo: String(x.memo || '')
       }));
+
+      // 동호회 임원진 (연도별) — 2026-12-13 지시: 2027 회장 백용순 · 총무 정성원
+      if (!Array.isArray(g.officers)) g.officers = [];
+      g.officers = g.officers
+        .filter(o => o && typeof o === 'object' && /^\d{4}$/.test(String(o.year || '')))
+        .map(o => ({ year: String(o.year), president: String(o.president || ''), secretary: String(o.secretary || '') }));
+      if (!g.officers.length) g.officers = [{ year: '2027', president: '백용순', secretary: '정성원' }];
+
+      // 동호회 기본 회원 — 백용순(회장)·정성원(총무)을 한 번만 등록한다.
+      //  회원수첩 146명 실데이터는 건드리지 않고, 같은 이름이 있으면 memberId만 연결한다.
+      if (!g.seeded && !g.members.length) {
+        const findId = (name) => {
+          const m = (Array.isArray(t.members) ? t.members : []).find(x => x && String(x.name) === name);
+          return m ? m.id : null;
+        };
+        g.members = [
+          { id: 7001, memberId: findId('백용순'), name: '백용순', handicap: '', role: '회장', phone: '', joinedAt: '', memo: '' },
+          { id: 7002, memberId: findId('정성원'), name: '정성원', handicap: '', role: '총무', phone: '', joinedAt: '', memo: '' }
+        ];
+        g.seeded = '2027';
+      }
 
       g.rounds = g.rounds.filter(x => x && typeof x === 'object').map((x, i) => {
         const r = {
@@ -5168,6 +5191,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         events,
         notices,
         golf: {
+          officers: (() => {
+            const o = golfOfficersFor(y);
+            return o ? { year: o.year, president: o.president, secretary: o.secretary } : null;
+          })(),
           rounds, dues, ledger,
           members: (g.members || []).map(m => ({ id: m.id, name: m.name, handicap: m.handicap, role: m.role })),
           duesPaidTotal: duesPaid,
@@ -5380,6 +5407,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <span class="text-[11px] font-extrabold text-emerald-900">⛳ 골프동호회 기록</span>
               <span class="text-[9.5px] font-bold text-slate-400">라운딩 ${rounds.length}회</span>
             </div>
+            ${golf.officers ? `<div class="text-[10.5px] font-bold text-emerald-900 py-1 break-keep">${esc(golf.officers.year)} 동호회 임원진 · 회장 ${esc(dispName(golf.officers.president || '미정'))} · 총무 ${esc(dispName(golf.officers.secretary || '미정'))}</div>` : ''}
             ${roundRows}
             <div class="grid grid-cols-3 gap-1.5 pt-2">
               <div class="bg-slate-50 rounded-lg px-1.5 py-1.5 text-center"><div class="text-[9px] text-slate-500">수입</div><div class="text-[11px] font-extrabold text-slate-800">${Number(golf.income || 0).toLocaleString('ko-KR')}</div></div>
@@ -5663,6 +5691,102 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       showToast('동호회 관리가 열렸습니다. 회원·일정·조편성·스코어·회비를 관리할 수 있습니다.');
     }
 
+    // ----- 동호회 임원진 (연도별) -----
+    function golfOfficers() {
+      const g = golfClubData();
+      return Array.isArray(g.officers) ? g.officers.slice().sort((a, b) => String(b.year).localeCompare(String(a.year))) : [];
+    }
+    function golfOfficersLatest() {
+      return golfOfficers()[0] || null;
+    }
+    function golfOfficersFor(year) {
+      const y = String(year);
+      const list = golfOfficers();
+      return list.find(o => o.year === y) || list.find(o => o.year <= y) || list[0] || null;
+    }
+
+    function renderGolfOfficersCard() {
+      const o = golfOfficersLatest();
+      const manage = golfCanManage();
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11.5px] font-extrabold text-jci-navy whitespace-nowrap">동호회 임원진</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openGolfOfficerHistory()" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[10px] font-extrabold active:scale-95 transition">연도별 기록</button>
+              ${manage ? `<button onclick="openGolfOfficersForm()" class="px-2 py-1 rounded-lg bg-jci-light border border-jci-blue/25 text-jci-navy text-[10px] font-extrabold active:scale-95 transition">수정</button>` : ''}
+            </div>
+          </div>
+          ${o ? `<div class="text-[12px] font-extrabold text-slate-800 leading-relaxed break-keep">${esc(o.year)} 동호회 임원진 · <span class="text-jci-blue">회장 ${esc(dispName(o.president || '미정'))}</span> · <span class="text-amber-700">총무 ${esc(dispName(o.secretary || '미정'))}</span></div>` : `<div class="text-[10.5px] text-slate-400">아직 등록된 임원진이 없습니다.${manage ? ' 수정을 눌러 등록해 주세요.' : ''}</div>`}
+        </div>
+      `;
+    }
+
+    function openGolfOfficersForm() {
+      if (!golfRequireManage()) return;
+      const o = golfOfficersLatest() || { year: String(Number(currentYearKey()) + 1), president: '', secretary: '' };
+      navSetView('golfOfficers', { year: String(o.year) });
+      openFormModal('동호회 임원진 등록 · 수정', `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">연도</label>
+            <input type="number" id="golf-off-year" value="${esc(o.year)}" class="w-full p-2.5 rounded-lg border border-slate-200 text-center font-bold" />
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">동호회 회장</label>
+            <input type="text" id="golf-off-president" value="${esc(o.president || '')}" placeholder="예: 백용순" class="w-full p-2.5 rounded-lg border border-slate-200" />
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">동호회 총무</label>
+            <input type="text" id="golf-off-secretary" value="${esc(o.secretary || '')}" placeholder="예: 정성원" class="w-full p-2.5 rounded-lg border border-slate-200" />
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">입력한 분은 동호회 회원 명단에도 같은 직책으로 함께 등록됩니다. (회원수첩 146명 자료는 그대로 둘니다)</p>
+          <button onclick="saveGolfOfficers()" class="w-full py-2.5 rounded-xl bg-jci-navy text-white font-extrabold">저장</button>
+        </div>
+      `);
+    }
+
+    function saveGolfOfficers() {
+      if (!golfRequireManage()) return;
+      const yEl = document.getElementById('golf-off-year');
+      const pEl = document.getElementById('golf-off-president');
+      const sEl = document.getElementById('golf-off-secretary');
+      const year = String((yEl && yEl.value) || '').trim();
+      if (!/^\d{4}$/.test(year)) return showToast('연도를 4자리로 입력해 주세요.');
+      const president = String((pEl && pEl.value) || '').trim();
+      const secretary = String((sEl && sEl.value) || '').trim();
+      const g = golfClubData();
+      g.officers = Array.isArray(g.officers) ? g.officers : [];
+      const found = g.officers.find(o => String(o.year) === year);
+      if (found) { found.president = president; found.secretary = secretary; }
+      else g.officers.push({ year, president, secretary });
+      const applyRole = (name, role) => {
+        if (!name) return;
+        const gm = g.members.find(m => String(m.name) === name);
+        if (gm) gm.role = role;
+      };
+      applyRole(president, '회장');
+      applyRole(secretary, '총무');
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast(`${year}년 동호회 임원진을 저장했습니다. (회장 ${president || '미정'} · 총무 ${secretary || '미정'})`);
+    }
+
+    function openGolfOfficerHistory() {
+      const list = golfOfficers();
+      navSetView('golfOfficersHistory', null);
+      openFormModal('동호회 임원진 연도별 기록', `
+        <div class="space-y-2 text-xs">
+          ${list.length ? list.map(o => `<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+            <span class="text-[11.5px] font-extrabold text-jci-navy whitespace-nowrap">${esc(o.year)}년</span>
+            <span class="text-[11px] text-slate-700 text-right break-keep">회장 <strong>${esc(dispName(o.president || '미정'))}</strong> · 총무 <strong>${esc(dispName(o.secretary || '미정'))}</strong></span>
+          </div>`).join('') : '<div class="text-center text-[11px] text-slate-400 py-4">등록된 임원진 기록이 없습니다.</div>'}
+          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">연도별 임원진은 그해 라운딩·결산 기록과 함께 <strong>연도별 기록</strong>에도 보관됩니다.</p>
+        </div>
+      `);
+    }
+
     function renderGolfManageBar() {
       if (golfCanManage()) {
         return `<div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-2">
@@ -5742,6 +5866,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <div class="text-[9.5px] font-extrabold tracking-[0.12em] text-emerald-200">DONGGWANGYANG JC GOLF CLUB</div>
                 <h2 class="text-base font-extrabold mt-0.5 truncate">⛳ 동광양JC 골프동호회</h2>
                 <p class="text-[10.5px] text-emerald-50/90 mt-1 leading-relaxed break-keep">동호회 회원 ${members.length}명 · 라운딩 ${rounds.length}회 · 회원 간 화합과 친목 라운딩</p>
+                ${golfOfficersLatest() ? `<p class="text-[10.5px] font-extrabold text-emerald-200 mt-1 leading-relaxed break-keep">${esc(golfOfficersLatest().year)} 동호회 임원진 · 회장 ${esc(dispName(golfOfficersLatest().president || '미정'))} · 총무 ${esc(dispName(golfOfficersLatest().secretary || '미정'))}</p>` : ''}
               </div>
               <i data-lucide="flag" class="w-7 h-7 text-emerald-200 shrink-0"></i>
             </div>
@@ -5759,6 +5884,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
 
           ${renderGolfManageBar()}
+          ${renderGolfOfficersCard()}
 
           ${!isViewerVerified() ? renderVerifyBanner() : ''}
           ${golfView === 'round' ? renderGolfSchedule() : ''}
