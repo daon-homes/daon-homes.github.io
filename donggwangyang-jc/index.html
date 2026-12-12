@@ -924,18 +924,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       { key: '특우회', label: '특우회' }
     ];
 
-    // 회원 소속(현역/특우회)과 별도로 휴회 상태를 따로 관리한다 (제명은 즉시 자동 삭제)
+    // 회원 소속은 현역 / 특우회 두 가지만 둔다. (제명은 확인 후 즉시 삭제)
     const MEMBER_STATUSES = ['현역', '특우회'];
     const MEMBER_STATUS_FILTERS = [
       { key: '현역', label: '현역회원' },
       { key: '특우회', label: '특우회원' },
-      { key: '휴회', label: '휴회' },
       { key: '역대회장', label: '역대회장단' }
     ];
-
-    function isOnLeave(m) {
-      return !!(m && m.isOnLeave);
-    }
 
     function memberStatusChipClass(status) {
       if (status === '특우회') return 'bg-amber-100 text-amber-800 border border-amber-200';
@@ -1646,8 +1641,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       return `
         <button onclick="openMemberDetail(${m.id})" class="${shell} min-h-[112px] justify-start">
-          ${isOnLeave(m) ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-500 text-white">휴회</span>' : ''}
-          <div class="${isOnLeave(m) ? 'grayscale opacity-80' : ''}">${renderMemberAvatar(m, 'w-11 h-11', 'text-base')}</div>
+          ${renderMemberAvatar(m, 'w-11 h-11', 'text-base')}
           <div class="text-[10px] font-extrabold ${isPresident ? 'text-amber-700' : 'text-jci-blue'} leading-tight text-center w-full truncate">${label}</div>
           <div class="text-[12.5px] font-extrabold text-slate-900 leading-tight w-full truncate">${esc(m.name)}</div>
           <div class="text-[9.5px] font-semibold text-slate-400 leading-tight w-full truncate">${esc(m.company || m.industry || '')}</div>
@@ -1808,7 +1802,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ${renderExecutivesCard()}
 
           <!-- 내 얼굴 사진 & 직업(사업장) 등록 유도 배너 -->
-          <div onclick="switchTab('admin')" class="bg-white rounded-2xl p-3.5 border border-jci-blue/30 shadow-xs flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+          <div onclick="openSelfProfileModal()" class="bg-white rounded-2xl p-3.5 border border-jci-blue/30 shadow-xs flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-10 h-10 rounded-xl bg-jci-light text-jci-blue flex items-center justify-center shrink-0">
                 <i data-lucide="camera" class="w-5 h-5"></i>
@@ -1991,9 +1985,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function renderMembersTab() {
       const q = memberSearch.trim().toLowerCase();
       const filtered = appState.members.filter(m => {
-        if (memberFilter === '현역' && (m.status !== '현역' || isOnLeave(m))) return false;
-        if (memberFilter === '특우회' && (m.status !== '특우회' || isOnLeave(m))) return false;
-        if (memberFilter === '휴회' && !isOnLeave(m)) return false;
+        if (memberFilter === '현역' && m.status !== '현역') return false;
+        if (memberFilter === '특우회' && m.status !== '특우회') return false;
         if (industryFilter !== '전체' && m.industry !== industryFilter) return false;
         if (!q) return true;
         const chosungName = getChosung(m.name);
@@ -2017,7 +2010,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <button onclick="openMemberForm()" class="flex-1 py-2.5 rounded-xl bg-jci-navy text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition">
               <i data-lucide="user-plus" class="w-4 h-4"></i> 회원 등록
             </button>
-            <button onclick="switchTab('admin')" class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-jci-navy text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+            <button onclick="openSelfProfileModal()" class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-jci-navy text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
               <i data-lucide="camera" class="w-4 h-4 text-jci-blue"></i> 내 사진·직업
             </button>
           </div>
@@ -2039,8 +2032,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             ` : ''}
           </div>
 
-          <!-- 구분 필터 탭 (현역회원이 기본 · 휴회 회원 따로 보기) -->
-          <div class="grid grid-cols-4 gap-0.5 bg-slate-200/70 p-1 rounded-xl">
+          <!-- 구분 필터 탭 (현역회원이 기본 · 특우회원 · 역대회장단) -->
+          <div class="grid grid-cols-3 gap-0.5 bg-slate-200/70 p-1 rounded-xl">
             ${MEMBER_STATUS_FILTERS.map(tab => `
               <button onclick="memberFilter='${tab.key}'; renderCurrentTab();" class="py-2 rounded-lg text-[10.5px] font-bold transition whitespace-nowrap ${memberFilter === tab.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
                 ${tab.label}
@@ -2066,9 +2059,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <span class="text-slate-400">카드를 누르면 상세 정보</span>
             </div>
             <div class="flex items-center gap-1.5 text-[10.5px] font-bold px-1 flex-wrap">
-              <span class="px-2 py-0.5 rounded-full bg-jci-blue/10 text-jci-blue">현역 ${appState.members.filter(m => m.status === '현역' && !isOnLeave(m)).length}</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">특우회 ${appState.members.filter(m => m.status === '특우회' && !isOnLeave(m)).length}</span>
-              <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">휴회 ${appState.members.filter(m => isOnLeave(m)).length}</span>
+              <span class="px-2 py-0.5 rounded-full bg-jci-blue/10 text-jci-blue">현역 ${appState.members.filter(m => m.status === '현역').length}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">특우회 ${appState.members.filter(m => m.status === '특우회').length}</span>
             </div>
 
             <!-- 회원 카드 리스트 (얼굴 사진 + 상호·업종 + 한줄 소개) -->
@@ -2078,18 +2070,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   검색 조건에 일치하는 회원이 없습니다.
                 </div>
               ` : filtered.map(m => `
-                <div class="rounded-2xl p-4 border shadow-xs transition ${isOnLeave(m) ? 'bg-orange-50/50 border-orange-200' : 'bg-white border-slate-100 hover:border-jci-blue/40'}">
+                <div class="rounded-2xl p-4 border shadow-xs transition bg-white border-slate-100 hover:border-jci-blue/40">
                   <div class="flex items-start gap-3.5 cursor-pointer" onclick="openMemberDetail(${m.id})">
-                    <!-- 선명한 얼굴 사진 (휴회 회원은 흐리게) -->
-                    <div class="${isOnLeave(m) ? 'grayscale opacity-80' : ''}">${renderMemberAvatar(m, "w-16 h-16", "text-xl")}</div>
+                    <!-- 등록한 얼굴 사진 -->
+                    ${renderMemberAvatar(m, "w-16 h-16", "text-xl")}
 
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="font-extrabold text-base ${isOnLeave(m) ? 'text-slate-500' : 'text-slate-900'}">${esc(m.name)}</span>
+                        <span class="font-extrabold text-base text-slate-900">${esc(m.name)}</span>
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${memberStatusChipClass(m.status)}">
                           ${esc(m.status)}
                         </span>
-                        ${isOnLeave(m) ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white shadow-xs">⏸ 휴회</span>` : ''}
                         ${m.joinYear ? `<span class="text-[11px] text-slate-400">${esc(m.joinYear)}년 입회</span>` : ''}
                       </div>
 
@@ -2097,7 +2088,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                       <div class="text-[11.5px] font-semibold ${m.phone ? 'text-slate-600' : 'text-slate-400'} mt-0.5 flex items-center gap-1">
                         <i data-lucide="phone" class="w-3 h-3 shrink-0"></i> ${esc(m.phone || '번호 미등록')}
                       </div>
-                      ${isOnLeave(m) ? `<div class="text-[10.5px] font-bold text-orange-700 mt-0.5">휴회 중인 회원입니다 · 현역·특우회 집계에서 별도 표시</div>` : ''}
 
                       <!-- 상호명 및 업종 배지 -->
                       ${(m.company || m.industry) ? `
@@ -2332,16 +2322,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.getElementById('modal-title').textContent = `${m.name} 회원 프로필 · 사업장 안내`;
       document.getElementById('modal-body').innerHTML = `
         <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
-          <div class="${isOnLeave(m) ? 'grayscale opacity-80' : ''}">${renderMemberAvatar(m, "w-20 h-20", "text-2xl")}</div>
+          ${renderMemberAvatar(m, "w-20 h-20", "text-2xl")}
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xl font-extrabold text-slate-900">${esc(m.name)}</span>
               <span class="text-xs font-bold px-2 py-0.5 rounded-full ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
-              ${isOnLeave(m) ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white shadow-xs">⏸ 휴회</span>` : ''}
             </div>
             <div class="text-sm font-bold text-jci-navy mt-0.5">${esc(m.role)}${m.joinYear ? ` · ${esc(m.joinYear)}년 입회` : ''}</div>
             <div class="text-xs font-semibold text-jci-blue mt-1">${esc(m.jobTitle || m.industry)}</div>
-            ${isOnLeave(m) ? `<div class="text-[11px] font-bold text-orange-700 mt-1">지금은 휴회 중인 회원입니다 (모임·행사 참석 집계 제외)</div>` : ''}
           </div>
         </div>
 
@@ -2377,18 +2365,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <i data-lucide="map-pin" class="w-4 h-4"></i> 지도 위치보기
           </a>` : `<span class="py-3 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5">주소 미등록</span>`}
         </div>
-        <!-- 회원 상태 처리: 소속(현역/특우회)과 별도 -->
+        <!-- 회원 정리: 제명 처리하면 회원수첩에서 즉시 삭제 -->
         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2">
-          <div class="text-[11px] font-extrabold text-slate-600">회원 상태 처리 (소속과 별도)</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="toggleMemberLeave(${m.id})" class="py-2.5 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-1.5 ${isOnLeave(m) ? 'bg-emerald-600' : 'bg-orange-500'}">
-              ${isOnLeave(m) ? '▶ 휴회 해제(복귀)' : '⏸ 휴회 처리'}
-            </button>
-            <button onclick="disciplineMember(${m.id})" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
-              🚫 제명 처리
-            </button>
-          </div>
-          <p class="text-[10.5px] text-slate-400 leading-relaxed">휴회는 소속(현역/특우회)을 유지한 채 <strong class="text-orange-700">휴회</strong> 배지로 표시됩니다. 제명은 확인 후 회원수첩에서 즉시 자동 삭제됩니다.</p>
+          <div class="text-[11px] font-extrabold text-slate-600">회원 정리</div>
+          <button onclick="disciplineMember(${m.id})" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+            🚫 제명 처리 (회원수첩에서 삭제)
+          </button>
+          <p class="text-[10.5px] text-slate-400 leading-relaxed">제명은 확인 후 회원수첩에서 <strong class="text-rose-600">즉시 자동 삭제</strong>됩니다. 되돌릴 수 없습니다.</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 mt-1">
@@ -3057,7 +3040,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
         ` : `<button onclick="checkinShowPicker=true; renderCheckinModal();" class="w-full py-2.5 rounded-xl bg-white border border-slate-300 text-jci-navy font-bold text-[11.5px]">다른 회원 이름으로 확인하기</button>`}
 
-        <p class="text-[10.5px] text-slate-500 leading-relaxed break-keep text-center">이름이 보이지 않으면 <strong>[내정보·관리]</strong> 탭에서 회원 등록을 먼저 해 주세요.</p>
+        <p class="text-[10.5px] text-slate-500 leading-relaxed break-keep text-center">이름이 보이지 않으면 <strong>회원수첩 상단 [📷 내 사진·직업]</strong>에서 본인을 골라 주세요.</p>
       `;
       lucide.createIcons();
     }
@@ -3364,95 +3347,35 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // 9. 탭 5: 내 얼굴·사업장 등록 & 앱 유포·코드복사 & 사무국 관리자
     // ==========================================
     function renderAdminTab() {
-      const me = appState.members.find(m => m.id === appState.settings.currentUserId) || appState.members[0];
+      const me = appState.members.find(m => m.id === appState.settings.currentUserId) || appState.members[0] || null;
 
       return `
         <div class="space-y-5 animate-fade">
-          <!-- 1. 내 얼굴 사진 & 사업장(직업) 등록 카드 -->
+          <!-- 1. 내 사진 · 직업(사업장) 등록 카드 -->
           <div class="bg-white rounded-2xl p-4 border-2 border-jci-blue/30 shadow-sm space-y-3.5">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <h3 class="font-extrabold text-sm text-jci-navy flex items-center gap-1.5">
-                <i data-lucide="camera" class="w-4 h-4 text-jci-blue"></i> 내 얼굴 사진 · 사업장(직업) 등록
+                <i data-lucide="camera" class="w-4 h-4 text-jci-blue"></i> 내 사진 · 직업(사업장) 등록
               </h3>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-jci-light text-jci-navy font-bold">${me.status}</span>
+              ${me ? `<span class="text-[11px] px-2 py-0.5 rounded bg-jci-light text-jci-navy font-bold">${esc(me.status)}</span>` : ''}
             </div>
 
-            <!-- 본인 선택 -->
-            <div class="text-xs">
-              <label class="text-slate-500 font-bold block mb-1">본인 성함 선택 (또는 신규 등록)</label>
-              <div class="flex gap-2">
-                <select onchange="appState.settings.currentUserId = Number(this.value); markIdentityChosen(); saveState(); renderCurrentTab();" class="flex-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800">
-                  ${appState.members.map(m => `<option value="${m.id}" ${m.id === me.id ? 'selected' : ''}>${m.name} (${m.status} · ${m.role})</option>`).join('')}
-                </select>
-                <button onclick="openAddMemberModal()" class="px-3 py-2 rounded-xl bg-jci-light text-jci-navy font-bold whitespace-nowrap border border-jci-blue/20">
-                  + 신규본인
-                </button>
-              </div>
-            </div>
-
-            <!-- 얼굴 사진 미리보기 & 초경량 자동 압축 업로드 -->
             <div class="flex items-center gap-3.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
-              ${renderMemberAvatar(me, "w-20 h-20", "text-2xl")}
-              <div class="flex-1 space-y-2 text-xs">
-                <div class="font-bold text-slate-800">${me.name} 회원의 얼굴 사진</div>
-                <p class="text-[11px] text-slate-500 leading-snug">자동 초경량 압축(약 35KB)되어 회원 전원이 등록해도 무료로 빠르게 동기화됩니다.</p>
-                <div class="flex gap-1.5">
-                  <label class="flex-1 py-2 px-2.5 rounded-xl bg-jci-blue text-white font-bold text-center cursor-pointer flex items-center justify-center gap-1 shadow-xs">
-                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> 사진 선택/촬영
-                    <input type="file" accept="image/*" onchange="handleMyPhotoUpload(event, ${me.id})" class="hidden" />
-                  </label>
-                  ${me.photoDataUrl ? `
-                    <button onclick="removeMyPhoto(${me.id})" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 font-bold">삭제</button>
-                  ` : ''}
-                </div>
+              ${me ? renderMemberAvatar(me, "w-20 h-20", "text-2xl") : `<div class="w-20 h-20 rounded-2xl bg-white border border-dashed border-slate-300 text-slate-400 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-7 h-7"></i></div>`}
+              <div class="flex-1 min-w-0 text-xs space-y-1">
+                <div class="font-extrabold text-slate-900 text-sm truncate">${esc(me ? me.name : '내 이름을 아직 고르지 않았습니다')}</div>
+                <div class="text-[11.5px] font-semibold text-slate-600 truncate">${esc(me && (me.company || me.jobTitle || me.industry) ? [me.company, me.jobTitle || me.industry].filter(Boolean).join(' · ') : '사진과 직업을 등록해 보세요')}</div>
+                <div class="text-[11px] text-slate-400 truncate">${esc(me && me.phone ? me.phone : '')}</div>
               </div>
             </div>
 
-            <!-- 직업 · 상호 · 사업장 정보 입력 -->
-            <div class="space-y-2.5 text-xs">
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-slate-500 font-semibold block mb-1">현 직책</label>
-                  <input type="text" id="my-role-input" value="${me.role || ''}" placeholder="예: 회원, 분과위원장" class="w-full p-2.5 rounded-xl border border-slate-200" />
-                </div>
-                <div>
-                  <label class="text-slate-500 font-semibold block mb-1">업종 분류</label>
-                  <select id="my-industry-input" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white">
-                    ${INDUSTRY_CATEGORIES.filter(i => i !== '전체').map(ind => `<option value="${ind}" ${me.industry === ind ? 'selected' : ''}>${ind}</option>`).join('')}
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-slate-500 font-semibold block mb-1">상호명 / 직장명</label>
-                  <input type="text" id="my-company-input" value="${me.company || ''}" placeholder="회사 또는 가게명" class="w-full p-2.5 rounded-xl border border-slate-200" />
-                </div>
-                <div>
-                  <label class="text-slate-500 font-semibold block mb-1">직업 / 직위 상세</label>
-                  <input type="text" id="my-jobtitle-input" value="${me.jobTitle || ''}" placeholder="예: 대표이사, 법무사" class="w-full p-2.5 rounded-xl border border-slate-200" />
-                </div>
-              </div>
-
-              <div>
-                <label class="text-slate-500 font-semibold block mb-1">휴대폰 번호</label>
-                <input type="tel" id="my-phone-input" value="${me.phone || ''}" placeholder="010-0000-0000" class="w-full p-2.5 rounded-xl border border-slate-200" />
-              </div>
-
-              <div>
-                <label class="text-slate-500 font-semibold block mb-1">사업장 소개 및 회원 우대 혜택</label>
-                <input type="text" id="my-pr-input" value="${me.pr || ''}" placeholder="어떤 일을 하시는지 자유롭게 적어주세요" class="w-full p-2.5 rounded-xl border border-slate-200" />
-              </div>
-
-              <div>
-                <label class="text-slate-500 font-semibold block mb-1">사업장 주소</label>
-                <input type="text" id="my-addr-input" value="${me.address || ''}" placeholder="전남 광양시 ..." class="w-full p-2.5 rounded-xl border border-slate-200" />
-              </div>
-
-              <button onclick="updateMyProfile(${me.id})" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold shadow-sm active:scale-[0.99] transition">
-                내 사진 및 사업장(직업) 정보 저장
-              </button>
-            </div>
+            <button onclick="openSelfProfileModal()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold shadow-sm active:scale-[0.99] transition flex items-center justify-center gap-1.5">
+              <i data-lucide="camera" class="w-4 h-4"></i> 내 사진 · 직업 등록/수정
+            </button>
+            <p class="text-[11px] text-slate-500 leading-relaxed text-center break-keep">
+              현역·특우회 모두 사진과 직업(상호·직책)을 등록할 수 있습니다.<br/>
+              저장하면 회원수첩 카드에 바로 나타나고 다른 회원 폰에도 약 5초 안에 반영됩니다.
+            </p>
           </div>
 
           <!-- 1-2. 공지 · 행사 · 회원 바로 관리 (등록/수정/삭제 · PIN 없이 누구나) -->
@@ -3829,45 +3752,344 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // ==========================================
-    // 11. 회원 사진 등록 & 사무국 관리자 액션 핸들러
+    // 11. 내 사진 · 직업(사업장) 본인 등록 → 회원수첩 바로 연동
+    //   · 이름·초성으로 명단에서 본인을 찾아 사진·업종·상호·직책·전화 저장
+    //   · 명단에 없으면 신규 회원으로 회원수첩(현역/특우회)에 바로 추가
     // ==========================================
-    function handleMyPhotoUpload(e, memberId) {
-      const file = e.target.files[0];
+    let selfReg = { memberId: null, isNew: false, photo: '', query: '', status: '현역' };
+
+    function selfRegMember() {
+      return (appState.members || []).find(m => String(m.id) === String(selfReg.memberId)) || null;
+    }
+
+    function selfRegVal(id) {
+      const el = document.getElementById(id);
+      return el ? String(el.value || '').trim() : '';
+    }
+
+    function selfRegPhotoBox() {
+      if (selfReg.photo) {
+        return `<img src="${selfReg.photo}" alt="내 사진 미리보기" class="w-20 h-20 rounded-2xl object-cover object-top border border-slate-200 shadow-xs bg-slate-100" />`;
+      }
+      return `<div class="w-20 h-20 rounded-2xl bg-white border border-dashed border-slate-300 text-slate-400 flex items-center justify-center shrink-0"><i data-lucide="camera" class="w-6 h-6"></i></div>`;
+    }
+
+    function selfRegPhotoControl() {
+      return `
+        <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+          ${selfRegPhotoBox()}
+          <div class="flex-1 space-y-1.5 min-w-0">
+            <div class="flex gap-1.5">
+              <label class="flex-1 py-2 px-2 rounded-xl bg-jci-blue text-white font-bold text-center cursor-pointer flex items-center justify-center gap-1">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> 사진 선택/촬영
+                <input type="file" accept="image/*" onchange="handleSelfRegPhoto(event)" class="hidden" />
+              </label>
+              ${selfReg.photo ? `<button type="button" onclick="removeSelfRegPhoto()" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 font-bold shrink-0">삭제</button>` : ''}
+            </div>
+            <p class="text-[10.5px] text-slate-400 leading-snug">휴대폰 갤러리·카메라 사진을 고르면 자동으로 작게 압축됩니다.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // 1) 열기 — 이 폰에서 이미 본인을 골랐다면 그 회원으로, 처음이면 이름 찾기부터
+    function openSelfProfileModal() {
+      const known = hasChosenIdentity() ? currentMember() : null;
+      selfReg = {
+        memberId: known ? known.id : null,
+        isNew: false,
+        photo: known ? (known.photoDataUrl || '') : '',
+        query: '',
+        status: known ? known.status : (memberFilter === '특우회' ? '특우회' : '현역')
+      };
+      renderSelfProfileModal();
+    }
+
+    function renderSelfProfileModal() {
+      const sel = selfRegMember();
+      const showForm = !!sel || selfReg.isNew;
+      openFormModal('내 사진 · 직업 등록', `
+        <div class="space-y-3.5 text-xs">
+          <div class="rounded-2xl bg-jci-light/70 border border-jci-blue/20 p-3 text-[11.5px] leading-relaxed text-slate-700">
+            <strong class="text-jci-navy">현역회원·특우회원 모두</strong> 얼굴 사진과 직업(상호·직책)을 등록할 수 있습니다.<br/>
+            아래에서 <strong>내 이름을 찾아</strong> 저장하면 회원수첩의 내 카드에 바로 나타납니다.
+          </div>
+          ${showForm ? renderSelfRegForm(sel) : renderSelfRegPicker()}
+        </div>
+      `);
+    }
+
+    // 2) 이름 찾기 (146명 명단 · 이름/초성 검색)
+    function renderSelfRegPicker() {
+      return `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-slate-700 font-extrabold">1단계 · 내 이름 찾기</span>
+            <span class="text-[10.5px] text-slate-400">전체 ${(appState.members || []).length}명</span>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="self-reg-search" type="text" value="${esc(selfReg.query)}" oninput="selfReg.query=this.value; renderSelfRegResults();" placeholder="이름 또는 초성(ㄱㄷㄱ) 검색" class="w-full pl-10 pr-3 py-3 rounded-2xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-jci-blue" />
+          </div>
+          <div id="self-reg-results" class="max-h-[46vh] overflow-y-auto rounded-2xl border border-slate-200 divide-y divide-slate-100 bg-white">
+            ${selfRegResultRows()}
+          </div>
+          <button type="button" onclick="startSelfRegNew()" class="w-full py-3 rounded-xl bg-jci-gold text-jci-navy font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> 명단에 없음 (신규 회원으로 직접 등록)
+          </button>
+        </div>
+      `;
+    }
+
+    function selfRegMatches() {
+      const q = (selfReg.query || '').trim().toLowerCase();
+      if (!q) return appState.members || [];
+      return (appState.members || []).filter(m =>
+        String(m.name || '').toLowerCase().includes(q) ||
+        getChosung(String(m.name || '')).includes(q) ||
+        String(m.phone || '').includes(q) ||
+        String(m.company || '').toLowerCase().includes(q) ||
+        String(m.industry || '').toLowerCase().includes(q)
+      );
+    }
+
+    function selfRegResultRows() {
+      const list = selfRegMatches();
+      if (!list.length) {
+        return `<div class="p-4 text-center text-[11.5px] text-slate-400 leading-relaxed">일치하는 회원이 없습니다.<br/>아래 <strong class="text-jci-navy">명단에 없음</strong>을 눌러 새로 등록해 주세요.</div>`;
+      }
+      return list.map(m => `
+        <button type="button" onclick="pickSelfRegMember(${m.id})" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left active:bg-jci-light/70">
+          <span class="w-9 h-9 rounded-full overflow-hidden shrink-0 flex items-center justify-center font-extrabold text-sm ${m.status === '현역' ? 'bg-jci-light text-jci-navy' : 'bg-amber-50 text-amber-800'}">
+            ${m.photoDataUrl ? `<img src="${m.photoDataUrl}" alt="" class="w-full h-full object-cover object-top" />` : esc(String(m.name || '').slice(0, 1))}
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-1.5">
+              <span class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(m.name)}</span>
+              <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
+            </span>
+            <span class="block text-[10.5px] text-slate-500 truncate">${esc([m.company, m.jobTitle || m.industry, m.phone].filter(Boolean).join(' · ') || '사진 · 직업 미등록')}</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+        </button>
+      `).join('');
+    }
+
+    function renderSelfRegResults() {
+      const box = document.getElementById('self-reg-results');
+      if (!box) return;
+      box.innerHTML = selfRegResultRows();
+      lucide.createIcons();
+    }
+
+    function pickSelfRegMember(id) {
+      const m = (appState.members || []).find(x => String(x.id) === String(id));
+      if (!m) return;
+      selfReg.memberId = m.id;
+      selfReg.isNew = false;
+      selfReg.photo = m.photoDataUrl || '';
+      renderSelfProfileModal();
+    }
+
+    function startSelfRegNew() {
+      selfReg.memberId = null;
+      selfReg.isNew = true;
+      selfReg.photo = '';
+      selfReg.status = memberFilter === '특우회' ? '특우회' : '현역';
+      renderSelfProfileModal();
+    }
+
+    function clearSelfRegPick() {
+      selfReg.memberId = null;
+      selfReg.isNew = false;
+      selfReg.photo = '';
+      selfReg.query = '';
+      renderSelfProfileModal();
+    }
+
+    function cancelSelfRegNew() {
+      selfReg.isNew = false;
+      selfReg.photo = '';
+      renderSelfProfileModal();
+    }
+
+    // 3) 입력 칸 (기존 회원은 본인 카드 정보가 미리 채워짐 · 신규는 빈 칸)
+    function renderSelfRegForm(sel) {
+      const isNew = !sel;
+      const status = isNew ? (selfReg.status || '현역') : sel.status;
+      const industry = sel ? (sel.industry || '') : '';
+      return `
+        <div class="space-y-3">
+          <div class="rounded-2xl border border-jci-blue/30 bg-white p-3 flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 bg-slate-100 flex items-center justify-center font-extrabold text-jci-navy text-lg">
+              ${selfReg.photo ? `<img src="${selfReg.photo}" alt="" class="w-full h-full object-cover object-top" />` : esc(String((sel && sel.name) || '?').slice(0, 1))}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                <span class="truncate">${esc(isNew ? '신규 회원' : sel.name)}</span>
+                ${isNew ? '' : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${memberStatusChipClass(status)}">${esc(status)}</span>`}
+              </div>
+              <div class="text-[11px] text-slate-500 truncate">${isNew ? '회원수첩에 새로 추가됩니다' : esc(sel.phone || '연락처 미등록')}</div>
+            </div>
+            <button type="button" onclick="${isNew ? 'cancelSelfRegNew()' : 'clearSelfRegPick()'}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">${isNew ? '취소' : '변경'}</button>
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">얼굴 사진</label>
+            <div id="self-reg-photo-box">${selfRegPhotoControl()}</div>
+          </div>
+
+          ${isNew ? `
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">이름 <span class="text-rose-500">*</span></label>
+            <input type="text" id="self-name" value="" placeholder="성명" class="w-full p-3 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">소속</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${MEMBER_STATUSES.map(s => `
+                <button type="button" data-seg="self-status" data-seg-value="${s}" onclick="pickOption('self-status', '${s}')" class="seg-btn ${s === status ? 'is-on' : ''}">${s === '특우회' ? '특우회원' : '현역회원'}</button>
+              `).join('')}
+            </div>
+            <input type="hidden" id="form-self-status" value="${status}" />
+          </div>` : ''}
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">업종</label>
+            <select id="self-industry" class="w-full p-3 rounded-xl border border-slate-200 bg-white">
+              <option value="" ${industry ? '' : 'selected'}>업종 선택</option>
+              ${INDUSTRY_CATEGORIES.filter(i => i !== '전체').map(ind => `<option value="${ind}" ${industry === ind ? 'selected' : ''}>${ind}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">상호명 / 직장명</label>
+            <input type="text" id="self-company" value="${esc(sel ? (sel.company || '') : '')}" placeholder="회사 또는 가게명" class="w-full p-3 rounded-xl border border-slate-200" />
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">직책 / 직위</label>
+            <input type="text" id="self-jobtitle" value="${esc(sel ? (sel.jobTitle || '') : '')}" placeholder="예: 대표이사, 법무사, 약사" class="w-full p-3 rounded-xl border border-slate-200" />
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">휴대폰 번호</label>
+            <input type="tel" id="self-phone" value="${esc(sel ? (sel.phone || '') : '')}" placeholder="010-0000-0000" class="w-full p-3 rounded-xl border border-slate-200" />
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">입회연도</label>
+            <input type="text" id="self-year" value="${esc(sel ? (sel.joinYear || '') : String(new Date().getFullYear()))}" placeholder="예: 2019" class="w-full p-3 rounded-xl border border-slate-200" />
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">사업장 주소</label>
+            <input type="text" id="self-address" value="${esc(sel ? (sel.address || '') : '')}" placeholder="전남 광양시 ..." class="w-full p-3 rounded-xl border border-slate-200" />
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">한줄 소개 / 회원 우대 혜택</label>
+            <textarea id="self-pr" rows="2" placeholder="어떤 일을 하시는지, 회원께 드리는 혜택" class="w-full p-3 rounded-xl border border-slate-200">${esc(sel ? (sel.pr || '') : '')}</textarea>
+          </div>
+
+          <button type="button" onclick="saveSelfProfile()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold shadow-sm active:scale-[0.99] transition">
+            ${isNew ? '신규 회원으로 등록 (회원수첩에 바로 추가)' : '내 사진·직업 저장 (회원수첩 바로 반영)'}
+          </button>
+          <p class="text-[11px] text-slate-400 text-center leading-relaxed">저장하면 회원수첩 카드에 바로 나타나고, 다른 회원 폰에도 약 5초 안에 함께 반영됩니다.</p>
+        </div>
+      `;
+    }
+
+    // 4) 사진 선택·삭제 (모달 안에서만 미리보기, 저장을 눌러야 반영)
+    function handleSelfRegPhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
       processImageFile(file, 240, 0.78, (dataUrl) => {
-        const m = appState.members.find(item => item.id === memberId);
-        if (!m) return;
-        m.photoDataUrl = dataUrl;
-        saveState();
-        renderCurrentTab();
-        showToast(`${m.name} 회원의 얼굴 사진이 등록되었습니다!`);
+        selfReg.photo = dataUrl;
+        const box = document.getElementById('self-reg-photo-box');
+        if (box) {
+          box.innerHTML = selfRegPhotoControl();
+          lucide.createIcons();
+        }
+        showToast('사진이 준비되었습니다. 아래 저장 버튼을 눌러 주세요.');
       });
     }
 
-    function removeMyPhoto(memberId) {
-      const m = appState.members.find(item => item.id === memberId);
-      if (!m) return;
-      m.photoDataUrl = "";
-      saveState();
-      renderCurrentTab();
-      showToast('프로필 사진이 삭제되었습니다.');
+    function removeSelfRegPhoto() {
+      selfReg.photo = '';
+      const box = document.getElementById('self-reg-photo-box');
+      if (box) {
+        box.innerHTML = selfRegPhotoControl();
+        lucide.createIcons();
+      }
     }
 
-    function updateMyProfile(id) {
-      const m = appState.members.find(item => item.id === id);
-      if (!m) return;
-      m.role = document.getElementById('my-role-input').value.trim() || m.role;
-      m.industry = document.getElementById('my-industry-input').value;
-      m.company = document.getElementById('my-company-input').value.trim() || m.company;
-      m.jobTitle = document.getElementById('my-jobtitle-input').value.trim();
-      m.phone = document.getElementById('my-phone-input').value.trim() || m.phone;
-      m.pr = document.getElementById('my-pr-input').value.trim();
-      m.address = document.getElementById('my-addr-input').value.trim();
+    // 5) 저장 — 회원수첩(공용 DB)에 즉시 반영
+    function saveSelfProfile() {
+      const sel = selfRegMember();
+      const isNew = !sel;
+      const industry = selfRegVal('self-industry');
+      const company = selfRegVal('self-company');
+      const jobTitle = selfRegVal('self-jobtitle');
+      const phone = selfRegVal('self-phone');
+      const address = selfRegVal('self-address');
+      const pr = selfRegVal('self-pr');
+      const joinYear = selfRegVal('self-year');
+
+      if (isNew) {
+        const name = selfRegVal('self-name');
+        if (!name) return showToast('이름을 입력해 주세요.');
+        const statusEl = document.getElementById('form-self-status');
+        const status = statusEl && statusEl.value === '특우회' ? '특우회' : '현역';
+        const dup = appState.members.find(m => m.name === name && m.status === status);
+        if (dup && !confirm(`${name} 님이 이미 ${status} 명단에 있습니다.\n같은 이름으로 한 명 더 등록할까요?`)) return;
+        const newId = Date.now();
+        const memberNo = (appState.members || []).reduce((mx, m) => Math.max(mx, Number(m.memberNo) || 0), 0) + 1;
+        const m = {
+          id: newId, name, status, role: '회원',
+          phone, company, industry, jobTitle, address, pr,
+          joinYear: joinYear || String(new Date().getFullYear()),
+          photoDataUrl: selfReg.photo || '',
+          memberNo, memberStatus: '활동'
+        };
+        appState.members.push(m);
+        if (status === '특우회') appState.settings.totalAlumniCount = (Number(appState.settings.totalAlumniCount) || 0) + 1;
+        else appState.settings.totalActiveCount = (Number(appState.settings.totalActiveCount) || 0) + 1;
+        appState.settings.currentUserId = newId;
+        markIdentityChosen();
+        syncPresidentNameFromAssignments();
+        refreshPastPresidentNotes();
+        refreshCurrentYearHistory();
+        saveState();
+        closeDetailModal();
+        memberFilter = status;
+        industryFilter = '전체';
+        memberSearch = name;
+        switchTab('members');
+        showToast(`${name} 회원이 ${status} 회원수첩에 등록되었습니다.`);
+        return;
+      }
+
+      sel.photoDataUrl = selfReg.photo || '';
+      sel.industry = industry;
+      sel.company = company;
+      sel.jobTitle = jobTitle;
+      sel.phone = phone;
+      sel.address = address;
+      sel.pr = pr;
+      if (joinYear) sel.joinYear = joinYear;
+      appState.settings.currentUserId = sel.id;
+      markIdentityChosen();
       syncPresidentNameFromAssignments();
       refreshPastPresidentNotes();
       refreshCurrentYearHistory();
       saveState();
-      renderCurrentTab();
-      showToast(`${m.name} 회원의 사진 및 사업장 정보가 반영되었습니다!`);
+      closeDetailModal();
+      memberFilter = sel.status;
+      industryFilter = '전체';
+      memberSearch = sel.name;
+      switchTab('members');
+      showToast(`${sel.name} 회원의 사진·직업 정보가 회원수첩에 반영되었습니다.`);
     }
 
     function unlockAdmin() {
@@ -4228,7 +4450,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const m = id ? appState.members.find(x => x.id === id) : null;
       formMemberPhoto = m ? (m.photoDataUrl || '') : '';
       formMemberAsMe = !m && !!asMe;
-      const status = m ? (MEMBER_STATUSES.includes(m.status) ? m.status : '현역') : '현역';
+      const status = m ? (MEMBER_STATUSES.includes(m.status) ? m.status : '현역') : (memberFilter === '특우회' ? '특우회' : '현역');
       openFormModal(m ? `${m.name} 회원 정보 수정` : '회원 등록', `
         <div class="space-y-3 text-xs">
           <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
@@ -4261,21 +4483,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <input type="hidden" id="form-m-status" value="${status}" />
           </div>
 
-          ${m ? `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2">
-            <div class="text-[11px] font-extrabold text-slate-600">회원 상태 처리 (소속과 별도)</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="toggleMemberLeave(${m.id})" class="py-2.5 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-1 ${isOnLeave(m) ? 'bg-emerald-600' : 'bg-orange-500'}">
-                ${isOnLeave(m) ? '▶ 휴회 해제(복귀)' : '⏸ 휴회 처리'}
-              </button>
-              <button type="button" onclick="disciplineMember(${m.id})" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1">
-                🚫 제명 처리
-              </button>
-            </div>
-            <p class="text-[10.5px] text-slate-400 leading-relaxed">휴회는 소속(현역/특우회)을 유지한 채 <strong class="text-orange-700">휴회</strong> 배지로 표시됩니다. 제명은 확인 후 회원수첩에서 <strong class="text-rose-600">즉시 자동 삭제</strong>됩니다.</p>
-          </div>
-          ` : ''}
-
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-slate-500 font-bold block mb-1">입회연도</label>
@@ -4295,6 +4502,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <div>
               <label class="text-slate-500 font-bold block mb-1">업종</label>
               <select id="form-m-industry" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white">
+                <option value="" ${m && m.industry ? '' : 'selected'}>업종 선택</option>
                 ${INDUSTRY_CATEGORIES.filter(i => i !== '전체').map(ind => `<option value="${ind}" ${m && m.industry === ind ? 'selected' : ''}>${ind}</option>`).join('')}
               </select>
             </div>
@@ -4326,7 +4534,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ${m ? `
             <button onclick="deleteMember(${m.id})" class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 font-bold">이 회원 삭제</button>
           ` : ''}
-          <p class="text-[11px] text-slate-400 text-center leading-relaxed">저장하면 모든 회원 폰의 회원수첩에 약 5초 안에 함께 반영됩니다.</p>
+          <p class="text-[11px] text-slate-400 text-center leading-relaxed">사진과 직업·상호는 현역·특우회 모두 등록할 수 있습니다.<br/>저장하면 모든 회원 폰의 회원수첩에 약 5초 안에 함께 반영됩니다.</p>
         </div>
       `);
     }
@@ -4362,11 +4570,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         status: document.getElementById('form-m-status').value || '현역',
         joinYear: (document.getElementById('form-m-year').value || '').trim(),
         role: (document.getElementById('form-m-role').value || '').trim() || '회원',
-        company: (document.getElementById('form-m-company').value || '').trim() || '-',
-        industry: document.getElementById('form-m-industry').value || '기타',
+        company: (document.getElementById('form-m-company').value || '').trim(),
+        industry: document.getElementById('form-m-industry').value || '',
         jobTitle: (document.getElementById('form-m-jobtitle').value || '').trim(),
-        phone: (document.getElementById('form-m-phone').value || '').trim() || '010-0000-0000',
-        address: (document.getElementById('form-m-addr').value || '').trim() || '전남 광양시',
+        phone: (document.getElementById('form-m-phone').value || '').trim(),
+        address: (document.getElementById('form-m-addr').value || '').trim(),
         pr: (document.getElementById('form-m-pr').value || '').trim(),
         photoDataUrl: formMemberPhoto
       };
@@ -4382,11 +4590,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const newId = Date.now();
         saved = { id: newId, ...payload };
         appState.members.unshift(saved);
+        if (payload.status === '특우회') appState.settings.totalAlumniCount = (Number(appState.settings.totalAlumniCount) || 0) + 1;
+        else appState.settings.totalActiveCount = (Number(appState.settings.totalActiveCount) || 0) + 1;
         if (formMemberAsMe) appState.settings.currentUserId = newId;
       }
       // 저장한 회원이 회원수첩에 바로 보이도록 소속 탭·업종 필터를 맞춰 준다
       if (saved) {
-        memberFilter = isOnLeave(saved) ? '휴회' : saved.status;
+        memberFilter = saved.status;
         industryFilter = '전체';
       }
       saveState();
@@ -4411,19 +4621,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       closeDetailModal();
       renderCurrentTab();
       showToast(`${m.name} 회원이 삭제되었습니다.`);
-    }
-
-    // ⏸ 휴회 처리 / ▶ 휴회 해제 — 소속(현역/특우회)은 그대로 유지
-    function toggleMemberLeave(id) {
-      const m = appState.members.find(x => x.id === id);
-      if (!m) return;
-      m.isOnLeave = !m.isOnLeave;
-      saveState();
-      closeDetailModal();
-      renderCurrentTab();
-      showToast(m.isOnLeave
-        ? `${m.name} 회원을 휴회로 표시했습니다. (${m.status} 소속 유지)`
-        : `${m.name} 회원이 휴회에서 복귀했습니다. (${m.status})`);
     }
 
     // 🚫 제명 처리 — 확인 후 회원수첩에서 즉시 자동 삭제
@@ -4493,7 +4690,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const memberRows = appState.members.length ? appState.members.map(m => `
         <div class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2 py-1.5 border border-slate-100">
           <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
-          ${isOnLeave(m) ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-orange-500 text-white shrink-0">휴회</span>` : ''}
           <span class="flex-1 min-w-0 text-[11px] font-semibold text-slate-800 truncate">${esc(m.name)}<span class="text-slate-400 font-normal"> · ${esc(m.role)} · ${esc(m.company)}</span></span>
           <button onclick="openMemberForm(${m.id})" class="p-1.5 rounded-lg bg-white border border-slate-200 text-jci-blue shrink-0 active:scale-95 transition" aria-label="회원 수정">
             <i data-lucide="pencil" class="w-3 h-3"></i>
