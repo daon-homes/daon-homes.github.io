@@ -1285,9 +1285,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return false;
     }
 
-    // 본인 카드 또는 관리자만 회원 정보를 고칠 수 있다
+    // ===== 내 사진·직업 '최초 1회 등록 후 잠금' 안전장치 =====
+    //   · 아직 사진·직업이 등록되지 않은 회원은 비밀번호 없이 본인이 바로 등록한다.
+    //   · 한 번 저장하면 selfRegistered = true 로 잠기고, 그 뒤로는 관리자만 수정·삭제할 수 있다.
+    //   · 예전에 이미 사진이나 상호·직업을 넣어 둔 회원(마영철 님 등)도 자동으로 등록 완료(잠금) 상태로 본다.
+    function isSelfRegLocked(m) {
+      if (!m) return true;
+      if (m.selfRegistered === true) return true;
+      return !!(String(m.photoDataUrl || '').trim() || String(m.company || '').trim() || String(m.jobTitle || '').trim() || String(m.industry || '').trim());
+    }
+
+    // 본인 카드 또는 관리자만 회원 정보를 고칠 수 있다 (내 카드라도 등록을 마쳤으면 관리자만)
     function canEditMember(id) {
-      return adminUnlocked() || isMyMemberId(id);
+      if (adminUnlocked()) return true;
+      const m = (appState.members || []).find(x => String(x.id) === String(id));
+      return !!(m && isMyMemberId(id) && !isSelfRegLocked(m));
     }
 
     function copyText(text, message = '클립보드에 복사되었습니다.') {
@@ -2454,7 +2466,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <a href="sms:${tel}" aria-label="${esc(m.name)} 문자" class="w-8 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center active:scale-95 transition"><i data-lucide="message-square" class="w-3.5 h-3.5"></i></a>` : `<span class="w-8 h-7 rounded-lg bg-slate-50 text-slate-300 flex items-center justify-center"><i data-lucide="phone-off" class="w-3.5 h-3.5"></i></span>`}
                     ${admin ? `<button onclick="openMemberForm(${m.id})" aria-label="${esc(m.name)} 수정" class="w-8 h-7 rounded-lg bg-jci-light text-jci-navy border border-jci-blue/20 flex items-center justify-center active:scale-95 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                     <button onclick="deleteMember(${m.id})" aria-label="${esc(m.name)} 삭제" class="w-8 h-7 rounded-lg bg-rose-50 text-rose-500 border border-rose-200 flex items-center justify-center active:scale-95 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
-                      : (mine ? `<button onclick="openMemberForm(${m.id})" aria-label="내 정보 수정" class="w-8 h-7 rounded-lg bg-jci-light text-jci-navy border border-jci-blue/20 flex items-center justify-center active:scale-95 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : '')}
+                      : (mine && !isSelfRegLocked(m) ? `<button onclick="openMemberForm(${m.id})" aria-label="내 정보 수정" class="w-8 h-7 rounded-lg bg-jci-light text-jci-navy border border-jci-blue/20 flex items-center justify-center active:scale-95 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : '')}
                   </div>
                 </div>`;
               }).join('')}
@@ -2707,12 +2719,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </button>
           <button onclick="deleteMember(${m.id})" class="py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="trash-2" class="w-4 h-4"></i> 회원 삭제
-          </button>` : (isMyMemberId(m.id) ? `
+          </button>` : (isMyMemberId(m.id) && !isSelfRegLocked(m) ? `
           <button onclick="openMemberForm(${m.id})" class="col-span-2 py-2.5 rounded-xl bg-jci-navy text-white font-bold text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="pencil" class="w-4 h-4"></i> 내 정보 수정
           </button>` : `
-          <div class="col-span-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 text-[11px] font-semibold text-center">
-            회원 정보 수정·삭제는 본인 또는 관리자만 할 수 있습니다.
+          <div class="col-span-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 text-[11px] font-semibold text-center leading-relaxed">
+            ${isMyMemberId(m.id) ? '등록이 완료된 카드입니다. 수정·삭제는 관리자에게 문의해 주세요.' : '회원 정보 수정·삭제는 본인 또는 관리자만 할 수 있습니다.'}
           </div>`)}
         </div>
       `;
@@ -4189,36 +4201,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       `;
     }
 
-    // 1) 열기 — 이 폰에서 이미 본인을 골랐다면 그 회원으로, 처음이면 이름 찾기부터
+    // 1) 열기 — 이름을 골라 본인을 찾는다 (아직 등록 전이면 바로 등록, 등록을 마쳤으면 안내만)
     function openSelfProfileModal() {
       const known = hasChosenIdentity() ? currentMember() : null;
       selfReg = {
-        memberId: known ? known.id : null,
+        memberId: null,
         isNew: false,
-        photo: known ? (known.photoDataUrl || '') : '',
-        query: '',
-        status: known ? known.status : (memberFilter === '특우회' ? '특우회' : '현역')
+        photo: '',
+        query: adminUnlocked() ? '' : (known ? known.name : ''),
+        status: (known && known.status) || (memberFilter === '특우회' ? '특우회' : '현역')
       };
       renderSelfProfileModal();
     }
 
     function renderSelfProfileModal() {
       const sel = selfRegMember();
-      const showForm = !!sel || selfReg.isNew;
+      const admin = adminUnlocked();
+      const locked = !!sel && !admin && isSelfRegLocked(sel);
+      const showForm = (!!sel && (admin || !isSelfRegLocked(sel))) || (selfReg.isNew && admin);
+      const headNote = admin
+        ? `<div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-[11.5px] leading-relaxed text-amber-900"><strong>🔓 관리자 모드</strong> — 등록 완료 여부와 상관없이 146명 중 누구든 사진·직업을 등록·수정·삭제할 수 있습니다.</div>`
+        : `<div class="rounded-2xl bg-jci-light/70 border border-jci-blue/20 p-3 text-[11.5px] leading-relaxed text-slate-700"><strong class="text-jci-navy">아직 등록하지 않은 회원</strong>은 비밀번호 없이 본인이 바로 등록할 수 있습니다.<br/>한 번 저장하면 <strong>등록 완료로 잠기고</strong>, 그 뒤 수정·삭제는 <strong>관리자만</strong> 할 수 있습니다.</div>`;
       navSetView('selfProfile', null);
       openFormModal('내 사진 · 직업 등록', `
         <div class="space-y-3.5 text-xs">
-          <div class="rounded-2xl bg-jci-light/70 border border-jci-blue/20 p-3 text-[11.5px] leading-relaxed text-slate-700">
-            <strong class="text-jci-navy">현역회원·특우회원 모두</strong> 얼굴 사진과 직업(상호·직책)을 등록할 수 있습니다.<br/>
-            아래에서 <strong>내 이름을 찾아</strong> 저장하면 회원수첩의 내 카드에 바로 나타납니다.
-          </div>
-          ${showForm ? renderSelfRegForm(sel) : renderSelfRegPicker()}
+          ${headNote}
+          ${showForm ? renderSelfRegForm(sel) : (locked ? renderSelfRegLockedNotice(sel) : renderSelfRegPicker())}
         </div>
       `);
     }
 
     // 2) 이름 찾기 (146명 명단 · 이름/초성 검색)
     function renderSelfRegPicker() {
+      const admin = adminUnlocked();
       return `
         <div class="space-y-2">
           <div class="flex items-center justify-between px-1">
@@ -4232,19 +4247,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div id="self-reg-results" class="max-h-[46vh] overflow-y-auto rounded-2xl border border-slate-200 divide-y divide-slate-100 bg-white">
             ${selfRegResultRows()}
           </div>
+          ${admin ? `
           <button type="button" onclick="startSelfRegNew()" class="w-full py-3 rounded-xl bg-jci-gold text-jci-navy font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
             <i data-lucide="user-plus" class="w-4 h-4"></i> 명단에 없음 (신규 회원으로 직접 등록)
-          </button>
+          </button>` : `
+          <p class="px-1 text-[10.5px] text-slate-500 leading-relaxed break-keep">명단에 없으면 <strong class="text-jci-navy">관리자에게 회원 등록을 요청</strong>해 주세요.<br/>(신규 회원 등록은 관리자만 할 수 있습니다.)</p>`}
         </div>
       `;
     }
 
     function selfRegMatches() {
-      const admin = adminUnlocked();
-      const me = myMember();
-      let base = appState.members || [];
-      // 내 이름을 이미 정한 폰에서는 본인 카드만 보인다 (타인 카드 수정 금지)
-      if (!admin && me) base = base.filter(m => String(m.id) === String(me.id));
+      const base = appState.members || [];
       const q = (selfReg.query || '').trim().toLowerCase();
       if (!q) return base;
       return base.filter(m =>
@@ -4259,9 +4272,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function selfRegResultRows() {
       const list = selfRegMatches();
       if (!list.length) {
-        return `<div class="p-4 text-center text-[11.5px] text-slate-400 leading-relaxed">일치하는 회원이 없습니다.<br/>아래 <strong class="text-jci-navy">명단에 없음</strong>을 눌러 새로 등록해 주세요.</div>`;
+        return `<div class="p-4 text-center text-[11.5px] text-slate-400 leading-relaxed">일치하는 회원이 없습니다.<br/>${adminUnlocked() ? '아래 <strong class="text-jci-navy">명단에 없음</strong>을 눌러 새로 등록해 주세요.' : '<strong class="text-jci-navy">관리자에게 회원 등록을 요청</strong>해 주세요.'}</div>`;
       }
-      return list.map(m => `
+      return list.map(m => {
+        const locked = isSelfRegLocked(m);
+        return `
         <button type="button" onclick="pickSelfRegMember(${m.id})" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-left active:bg-jci-light/70">
           <span class="w-9 h-9 rounded-full overflow-hidden shrink-0 flex items-center justify-center font-extrabold text-sm ${m.status === '현역' ? 'bg-jci-light text-jci-navy' : 'bg-amber-50 text-amber-800'}">
             ${m.photoDataUrl ? `<img src="${m.photoDataUrl}" alt="" class="w-full h-full object-cover object-top" />` : esc(String(m.name || '').slice(0, 1))}
@@ -4270,12 +4285,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <span class="flex items-center gap-1.5">
               <span class="text-[12.5px] font-extrabold text-slate-900 truncate">${esc(m.name)}</span>
               <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
+              ${isMyMemberId(m.id) ? `<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 bg-jci-navy text-white">내 카드</span>` : ''}
             </span>
-            <span class="block text-[10.5px] text-slate-500 truncate">${esc([m.company, m.jobTitle || m.industry, m.phone].filter(Boolean).join(' · ') || '사진 · 직업 미등록')}</span>
+            <span class="block text-[10.5px] truncate ${locked ? 'text-slate-400' : 'text-emerald-700 font-bold'}">${locked ? '등록 완료 (수정 불가 · 관리자 문의)' : '아직 미등록 · 지금 등록 가능'}</span>
           </span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
-        </button>
-      `).join('');
+          <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${locked ? 'bg-slate-100 text-slate-500 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${locked ? '🔒 등록 완료' : '등록 전'}</span>
+        </button>`;
+      }).join('');
     }
 
     function renderSelfRegResults() {
@@ -4288,18 +4304,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function pickSelfRegMember(id) {
       const m = (appState.members || []).find(x => String(x.id) === String(id));
       if (!m) return;
-      // 이미 내 이름을 정한 폰에서는 관리자만 다른 사람 카드를 고를 수 있다.
-      const me = myMember();
-      if (!adminUnlocked() && me && String(me.id) !== String(m.id)) {
-        return showToast('이 폰에서는 본인 카드만 수정할 수 있습니다. 다른 회원 정보는 관리자에게 문의해 주세요.');
-      }
       selfReg.memberId = m.id;
       selfReg.isNew = false;
       selfReg.photo = m.photoDataUrl || '';
+      selfReg.status = m.status;
       renderSelfProfileModal();
     }
 
     function startSelfRegNew() {
+      if (!adminUnlocked()) return showToast('신규 회원 등록은 관리자만 할 수 있습니다. 명단에 없으면 관리자에게 회원 등록을 요청해 주세요.');
       selfReg.memberId = null;
       selfReg.isNew = true;
       selfReg.photo = '';
@@ -4321,9 +4334,43 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderSelfProfileModal();
     }
 
+    // 2-1) 이미 등록을 마친 회원 — 수정창을 열지 않고 안내만 (관리자만 수정·삭제 가능)
+    function renderSelfRegLockedNotice(m) {
+      return `
+        <div class="rounded-2xl border border-jci-blue/30 bg-white p-3 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl overflow-hidden shrink-0 bg-slate-100 flex items-center justify-center font-extrabold text-jci-navy text-base">
+            ${m.photoDataUrl ? `<img src="${m.photoDataUrl}" alt="" class="w-full h-full object-cover object-top" />` : esc(String(m.name || '?').slice(0, 1))}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
+              <span class="truncate">${esc(m.name)}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${memberStatusChipClass(m.status)}">${esc(m.status)}</span>
+              <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">🔒 등록 완료</span>
+            </div>
+            <div class="text-[11px] text-slate-500 truncate">${esc([m.company, m.jobTitle || m.industry].filter(Boolean).join(' · ') || '사진 · 직업 등록됨')}</div>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-[12px] leading-relaxed text-amber-900">
+          <strong>이미 등록이 완료되었습니다.</strong><br/>
+          수정·삭제는 <strong>관리자에게 문의</strong>해 주세요. (관리자 로그인 후에는 자유롭게 수정할 수 있습니다.)
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="clearSelfRegPick()" class="py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold active:scale-[0.99] transition">다른 이름 찾기</button>
+          <button type="button" onclick="goAdminFromSelfReg()" class="py-3 rounded-xl bg-jci-navy text-white font-extrabold active:scale-[0.99] transition">관리자 로그인</button>
+        </div>`;
+    }
+
+    function goAdminFromSelfReg() {
+      closeDetailModal();
+      switchTab('admin');
+      showToast('관리자 비밀번호(최초 0707)를 입력하면 모든 회원을 수정할 수 있습니다.');
+      setTimeout(() => { const el = document.getElementById('admin-pin-input'); if (el) el.focus(); }, 300);
+    }
+
     // 3) 입력 칸 (기존 회원은 본인 카드 정보가 미리 채워짐 · 신규는 빈 칸)
     function renderSelfRegForm(sel) {
       const isNew = !sel;
+      const admin = adminUnlocked();
       const status = isNew ? (selfReg.status || '현역') : sel.status;
       const industry = sel ? (sel.industry || '') : '';
       return `
@@ -4336,11 +4383,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <div class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
                 <span class="truncate">${esc(isNew ? '신규 회원' : sel.name)}</span>
                 ${isNew ? '' : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${memberStatusChipClass(status)}">${esc(status)}</span>`}
+                ${!isNew && !admin ? `<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">최초 등록</span>` : ''}
               </div>
               <div class="text-[11px] text-slate-500 truncate">${isNew ? '회원수첩에 새로 추가됩니다' : esc(sel.phone || '연락처 미등록')}</div>
             </div>
             <button type="button" onclick="${isNew ? 'cancelSelfRegNew()' : 'clearSelfRegPick()'}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">${isNew ? '취소' : '변경'}</button>
           </div>
+
+          ${!isNew && admin ? `
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-2.5 text-[10.5px] leading-relaxed text-amber-900">
+            🔓 <strong>관리자</strong> — 이 회원은 <strong>${isSelfRegLocked(sel) ? '등록 완료(잠금)' : '아직 미등록'}</strong> 상태입니다. 관리자는 언제든 등록·수정할 수 있습니다.
+          </div>` : ''}
 
           <div>
             <label class="text-slate-500 font-bold block mb-1">얼굴 사진</label>
@@ -4401,9 +4454,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
 
           <button type="button" onclick="saveSelfProfile()" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold shadow-sm active:scale-[0.99] transition">
-            ${isNew ? '신규 회원으로 등록 (회원수첩에 바로 추가)' : '내 사진·직업 저장 (회원수첩 바로 반영)'}
+            ${isNew ? '신규 회원으로 등록 (회원수첩에 바로 추가)' : (admin ? '수정 내용 저장 (회원수첩 바로 반영)' : '내 사진·직업 저장하고 마치기')}
           </button>
-          <p class="text-[11px] text-slate-400 text-center leading-relaxed">저장하면 회원수첩 카드에 바로 나타나고, 다른 회원 폰에도 약 5초 안에 함께 반영됩니다.</p>
+          <p class="text-[11px] text-slate-400 text-center leading-relaxed">${isNew || admin ? '저장하면 회원수첩 카드에 바로 나타나고, 다른 회원 폰에도 약 5초 안에 함께 반영됩니다.' : '저장하면 <strong>등록 완료로 잠깁니다.</strong> 그 뒤 수정·삭제는 관리자만 할 수 있습니다.'}</p>
         </div>
       `;
     }
@@ -4432,11 +4485,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     }
 
-    // 5) 저장 — 회원수첩(공용 DB)에 즉시 반영
+    // 5) 저장 — 회원수첩(공용 DB)에 즉시 반영 · 저장하는 순간 '등록 완료'로 잠긴다
     function saveSelfProfile() {
+      const admin = adminUnlocked();
       const sel = selfRegMember();
       const isNew = !sel;
-      if (sel && !canEditMember(sel.id)) return showToast('본인 카드 또는 관리자만 회원 정보를 수정할 수 있습니다.');
+      if (!admin) {
+        if (isNew) return showToast('신규 회원 등록은 관리자만 할 수 있습니다. 명단에 없으면 관리자에게 회원 등록을 요청해 주세요.');
+        if (isSelfRegLocked(sel)) return showToast('이미 등록이 완료되었습니다. 수정·삭제는 관리자에게 문의해 주세요.');
+      }
       const industry = selfRegVal('self-industry');
       const company = selfRegVal('self-company');
       const jobTitle = selfRegVal('self-jobtitle');
@@ -4459,7 +4516,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           phone, company, industry, jobTitle, address, pr,
           joinYear: joinYear || String(new Date().getFullYear()),
           photoDataUrl: selfReg.photo || '',
-          memberNo, memberStatus: '활동'
+          memberNo, memberStatus: '활동',
+          selfRegistered: true, selfRegisteredAt: new Date().toISOString().slice(0, 10)
         };
         appState.members.push(m);
         if (status === '특우회') appState.settings.totalAlumniCount = (Number(appState.settings.totalAlumniCount) || 0) + 1;
@@ -4479,6 +4537,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return;
       }
 
+      // 아무것도 없이 저장하면 잠기기만 하므로, 사진이나 상호·직업 중 하나는 받는다
+      if (!admin && !selfReg.photo && !company && !jobTitle && !industry) {
+        return showToast('얼굴 사진이나 상호·직업 중 하나는 입력해 주세요.');
+      }
       sel.photoDataUrl = selfReg.photo || '';
       sel.industry = industry;
       sel.company = company;
@@ -4487,6 +4549,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       sel.address = address;
       sel.pr = pr;
       if (joinYear) sel.joinYear = joinYear;
+      // 저장 = 등록 완료 → 이 회원은 곧바로 잠긴다 (이후 수정·삭제는 관리자만)
+      sel.selfRegistered = true;
+      sel.selfRegisteredAt = new Date().toISOString().slice(0, 10);
       appState.settings.currentUserId = sel.id;
       markIdentityChosen();
       syncPresidentNameFromAssignments();
@@ -4498,7 +4563,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       industryFilter = '전체';
       memberSearch = sel.name;
       switchTab('members');
-      showToast(`${sel.name} 회원의 사진·직업 정보가 회원수첩에 반영되었습니다.`);
+      showToast(admin ? `${sel.name} 회원의 사진·직업 정보가 회원수첩에 반영되었습니다.` : `${sel.name} 회원의 사진·직업 등록이 완료되었습니다. 수정·삭제는 관리자에게 문의해 주세요.`);
     }
 
     function unlockAdmin() {
@@ -4938,9 +5003,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function openMemberForm(id, asMe) {
       const m = id ? appState.members.find(x => x.id === id) : null;
       if (id && !m) return;
-      if (m) {
-        if (!canEditMember(m.id)) return showToast('본인 카드 또는 관리자만 회원 정보를 수정할 수 있습니다.');
-      } else if (!requireAdmin('회원 등록은 관리자만 할 수 있습니다. (본인 등록은 ‘내 사진·직업’에서)')) {
+      if (m && !adminUnlocked()) {
+        // 일반 회원: 아직 등록 전인 본인 카드만 고칠 수 있다 (등록을 마쳤으면 관리자만)
+        if (!isMyMemberId(m.id)) return showToast('본인 카드 또는 관리자만 회원 정보를 수정할 수 있습니다.');
+        if (isSelfRegLocked(m)) return showToast('이미 등록이 완료되었습니다. 수정·삭제는 관리자에게 문의해 주세요.');
+      } else if (!m && !requireAdmin('회원 등록은 관리자만 할 수 있습니다. (본인 등록은 ‘내 사진·직업’에서)')) {
         return;
       }
       formMemberPhoto = m ? (m.photoDataUrl || '') : '';
@@ -5028,6 +5095,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <textarea id="form-m-pr" rows="2" placeholder="어떤 일을 하시는지, 회원께 드리는 혜택" class="w-full p-2.5 rounded-xl border border-slate-200">${esc(m ? m.pr : '')}</textarea>
           </div>
 
+          ${m && adminMode ? `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-2.5 text-[10.5px] leading-relaxed text-slate-600">
+            🔓 <strong>관리자</strong> — 이 회원의 사진·직업은 <strong>${isSelfRegLocked(m) ? '등록 완료(잠금)' : '아직 미등록'}</strong> 상태입니다. 관리자는 언제든 수정·삭제할 수 있습니다.
+          </div>` : ''}
+
           <button onclick="saveMemberForm(${m ? m.id : 'null'})" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold active:scale-[0.99] transition">
             ${m ? '수정 내용 저장' : (formMemberAsMe ? '회원 등록 (나로 설정)' : '회원 등록')}
           </button>
@@ -5063,14 +5135,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function saveMemberForm(id) {
-      const name = (document.getElementById('form-m-name').value || '').trim();
+      // 권한 확인을 먼저 한다 (등록 완료된 카드는 관리자만 저장할 수 있다)
       if (id) {
         const target = appState.members.find(x => x.id === id);
         if (!target) return;
-        if (!canEditMember(target.id)) return showToast('본인 카드 또는 관리자만 회원 정보를 수정할 수 있습니다.');
+        if (!canEditMember(target.id)) {
+          const mine = isMyMemberId(target.id);
+          return showToast(mine && isSelfRegLocked(target) ? '이미 등록이 완료되었습니다. 수정·삭제는 관리자에게 문의해 주세요.' : '본인 카드 또는 관리자만 회원 정보를 수정할 수 있습니다.');
+        }
       } else if (!adminUnlocked()) {
         return showToast('회원 등록은 관리자만 할 수 있습니다.');
       }
+      const name = (document.getElementById('form-m-name').value || '').trim();
       if (!name) return showToast('회원 성명을 입력해 주세요.');
       const payload = {
         name,
