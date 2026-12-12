@@ -16,8 +16,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=104" />
-<link rel="stylesheet" href="overseas.css?v=104" />
+<link rel="stylesheet" href="style.css?v=105" />
+<link rel="stylesheet" href="overseas.css?v=105" />
 </head>
 <body>
 
@@ -354,7 +354,7 @@
   <div class="cx-card" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
     <div class="cx-ico" aria-hidden="true">🧳</div>
     <h2 id="resetTitle">여행 일정을 삭제할까요?</h2>
-    <p>지금 여행과 예약 기록, 📋 내 여행에 저장된 기록까지 지워지고 처음 화면으로 돌아가요. 준비물 체크리스트·모임방 대화·사진·여권 정보는 그대로 남아요.</p>
+    <p>지금 여행과 예약 기록, 📋 내 여행에 저장된 기록까지 지워지고 처음 화면으로 돌아가요. 준비물 체크리스트·모임방 일정·사진·여권 정보는 그대로 남아요.</p>
     <div class="cx-btns">
       <button class="cx-btn ghost" type="button" data-act="resetClose">그만두기</button>
       <button class="cx-btn danger" type="button" id="resetOk" data-act="resetDo">삭제하기</button>
@@ -383,6 +383,18 @@
       <button class="rm-modal-x" type="button" data-act="glclose" aria-label="닫기">✕</button>
     </div>
     <div class="rm-modal-body" id="glBody"></div>
+  </div>
+</div>
+
+<!-- v105 · 모임방 📅 한눈에 보기에서 일정 고치기 · 추가 -->
+<div class="rm-modal ss-modal" id="rmGlSheet" hidden>
+  <div class="rm-modal-bg" data-act="rmGlClose"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="rmGlTitle">
+    <div class="rm-modal-head">
+      <h2 id="rmGlTitle">✏️ 일정 고치기</h2>
+      <button class="rm-modal-x" type="button" data-act="rmGlClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body" id="rmGlBody"></div>
   </div>
 </div>
 
@@ -445,14 +457,10 @@
   </div>
 </div>
 
-<!-- 모임방 · 대화방에 사진/파일 붙이기 (화면을 다시 그려도 사라지지 않게 여기 둔다) -->
-<input type="file" id="rmChatPhoto" accept="image/*,.heic,.heif" multiple hidden />
-<input type="file" id="rmChatFile" hidden />
-
-<script src="i18n.js?v=104"></script>
-<script src="courses-data.js?v=104"></script>
-<script src="app.js?v=104"></script>
-<script src="overseas.js?v=104"></script>
-<script src="room.js?v=104"></script>
+<script src="i18n.js?v=105"></script>
+<script src="courses-data.js?v=105"></script>
+<script src="app.js?v=105"></script>
+<script src="overseas.js?v=105"></script>
+<script src="room.js?v=105"></script>
 </body>
 </html>

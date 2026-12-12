@@ -2,8 +2,8 @@
    BK TRAVEL · 👥 모임방 (room.js)
    --------------------------------------------------------------------------
    한 방에서 같이 쓰는 것
-     ① 💬 단체 대화방   ② ⏰ 시간 계획표   ③ 📸 단체 앨범   ④ ✅ 같이 체크
-     (✅ 같이 체크는 맨 끝 — 필요한 준비물만 골라서 등록한다)
+     ① 📅 전체 일정 한눈에 보기   ② ⏰ 상세 일정(시간 계획표)   ③ 📸 단체 앨범   ④ ✅ 같이 체크
+     (v105 — 단체 대화방은 없앴다. 모임방은 일정·동선·준비물만 본다)
    저장 방식
      · 기본: 이 폰에만 저장 (localStorage + 사진은 IndexedDB)  → '내 폰 미리보기 모드'
      · 공용 저장소(Supabase)를 연결하면: 모든 폰에서 4초마다 새로 고쳐 함께 봄 → '실시간 공유 중'
@@ -393,7 +393,7 @@
 
   var backupBusy = false;
   var lastBackup = 0;
-  /* 방의 단체 앨범·대화 사진을 여행별 사진첩으로 옮겨 담는다 (같은 사진은 한 번만) */
+  /* 방의 단체 앨범 사진을 여행별 사진첩으로 옮겨 담는다 (같은 사진은 한 번만) */
   function backupRoomPhotos(R, force) {
     if (!R || !R.code || backupBusy) return;
     var t = now();
@@ -478,23 +478,6 @@
         from: "album",
       });
       have[p.id] = true;
-    });
-    (R.chat || []).forEach(function (m) {
-      if (!m || m.deleted || m.kind !== "photo" || !m.id || have[m.id]) return;
-      adds.push({
-        id: m.id,
-        at: m.at || t,
-        takenAt: 0,
-        place: "",
-        memo: m.text || "",
-        lat: null,
-        lng: null,
-        geoSrc: "",
-        nick: m.nick || "",
-        url: m.img && String(m.img).indexOf("data:") === 0 ? "" : m.img || "",
-        from: "chat",
-      });
-      have[m.id] = true;
     });
     if (!adds.length) {
       if (dirty) saveMemories(list);
@@ -752,6 +735,19 @@
 
   /* ------------------------------------------------------------ 상태 */
   var ROOMS = readJSON(ROOMS_KEY, {});
+  /* v105 — 단체 대화방을 없앴다. 이 폰에 남아 있던 옛 대화는 지우고(공유 저장소로도 올리지 않는다)
+     다시 저장한다. 방의 일정·체크·사진은 그대로 둔다. */
+  (function dropLegacyChat() {
+    var hit = 0;
+    Object.keys(ROOMS).forEach(function (c) {
+      var R = ROOMS[c];
+      if (R && Object.prototype.hasOwnProperty.call(R, "chat")) {
+        delete R.chat;
+        hit++;
+      }
+    });
+    if (hit) writeJSON(ROOMS_KEY, ROOMS);
+  })();
   var CUR = readJSON(CUR_KEY, null); // { code, nick }
   var UI = readJSON(UI_KEY, {}); // { day, sync:{at,ok}, editId, joinCode }
   UI.day = UI.day || 1;
@@ -861,7 +857,6 @@
   function ttClearArmed() {
     return !!(ttClearArm && now() - ttClearArm < 5000);
   }
-  var delArm = {}; // 메시지별 '한 번 더' 시각
   function saveRooms() {
     writeJSON(ROOMS_KEY, ROOMS);
   }
@@ -918,37 +913,12 @@
       timetableResetAt: 0,
       // 새 방의 '같이 체크'는 비어 있는 채로 시작한다 (필요한 것만 골라서 등록)
       checks: [],
-      chat: [],
       photos: [],
       members: {},
       createdAt: now(),
       updatedAt: now(),
     };
     return R;
-  }
-
-  /* 입장 알림 — 같은 사람이 새로고침만 해도 쌓이지 않게 한 번만 남긴다 */
-  function addJoinMessage(R, cid, nick) {
-    if (!R || !cid || !nick) return false;
-    R.chat = R.chat || [];
-    var text = nick + " 님이 입장했어요";
-    // ① 이 폰(사람)으로는 이미 입장 인사를 남겼으면 또 남기지 않는다
-    //    (나갔다가 다시 들어온 뒤에는 새로 인사한다)
-    var lastLeft = -1;
-    R.chat.forEach(function (m, i) {
-      if (m && m.sys && m.cid === cid && /나갔어요/.test(String(m.text || ""))) lastLeft = i;
-    });
-    for (var i = lastLeft + 1; i < R.chat.length; i++) {
-      var mm = R.chat[i];
-      if (mm && mm.sys && mm.cid === cid && !/나갔어요/.test(String(mm.text || ""))) return false;
-    }
-    // ② 바로 앞에서 같은 이름이 들어왔으면 두 번 쓰지 않는다 (연타·동시 입장)
-    var last = R.chat.slice().sort(function (a, b) {
-      return (a.at || 0) - (b.at || 0);
-    }).pop();
-    if (last && last.sys && String(last.text || "") === text) return false;
-    R.chat.push({ id: uid("s"), sys: true, cid: cid, nick: nick, text: text, at: now(), updated: now() });
-    return true;
   }
 
   /* quiet: 이름만 바꿀 때는 입장 인사를 남기지 않는다 */
@@ -959,7 +929,6 @@
     var same = !!(known && String(known.nick || "").trim() === nick);
     R.members[cid] = { nick: nick, at: (known && known.at) || now(), updated: now() };
     lsSet(NICK_KEY, nick);
-    if (!quiet) addJoinMessage(R, cid, nick);
     return !same;
   }
 
@@ -1120,7 +1089,7 @@
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
     // 아직 저장하지 않은 글 (입력 중이거나 남아 있는 글)
-    var drafts = ["rmChatIn", "rmTTitle", "rmTPlace", "rmTWho", "rmCkIn", "customDest", "originInput"];
+    var drafts = ["rmTTitle", "rmTPlace", "rmTWho", "rmCkIn", "customDest", "originInput"];
     for (var i = 0; i < drafts.length; i++) {
       var el = $("#" + drafts[i]);
       if (el && String(el.value || "").trim()) return true;
@@ -1153,7 +1122,7 @@
   }
   function autoTick() {
     lastAutoAt = now();
-    // ① 방 자료를 한 번 더 확실히 맞춘다 (대화가 끊기지 않게 4초 간격은 그대로)
+    // ① 방 자료를 한 번 더 확실히 맞춘다 (4초 간격은 그대로)
     if (!document.hidden && room()) {
       if (!pollTimer) startPoll();
       pull();
@@ -1291,9 +1260,8 @@
     out.archivedAt = Number(local.archivedAt) || 0;
     out.members = mergeMembers(local.members, remote && remote.members);
     out.checks = mergeList(local.checks, remote && remote.checks);
-    out.chat = mergeList(local.chat, remote && remote.chat).sort(function (a, b) {
-      return (a.at || 0) - (b.at || 0);
-    });
+    // v105 — 단체 대화방은 없앴다. 옛 폰 자료에 남은 chat 은 합치지도 올리지도 않는다
+    delete out.chat;
     out.photos = mergeList(local.photos, remote && remote.photos).sort(function (a, b) {
       return (a.at || 0) - (b.at || 0);
     });
@@ -1494,6 +1462,323 @@
     }
   }
 
+  /* ---------------------------------------------- 📅 전체 일정 한눈에 보기 (v105)
+     앱(v103·v104)의 '전체 일정 한눈에 보기'를 모임방에 그대로 옮겼다.
+       · 1일차~마지막 날까지 시간·이름을 칩으로 모아 한 화면에 보여 준다
+       · 칩을 누르면 바로 고치기 시트 — 시간·이름·장소, ↑↓ 순서, 지우기
+       · 일차마다 `＋ 추가`로 새 일정
+       · 고치면 이 폰에 저장하고 곧바로 공유 저장소(Supabase)로 올려 다른 사람 폰에도 보인다
+     이동시간·길찾기·담당은 `🔍 상세 일정`을 펼치면 그대로 나온다. */
+  var glSel = null; // { mode: "edit" | "add", d: 일차, id: 일정 id }
+  var glDelArm = 0;
+
+  /* 일차 → 날짜 글자 (방 여행 출발일이 있으면 `1.26.(화)` 처럼) */
+  function rmDayWhen(R, d) {
+    var t = roomTrip(R);
+    var sd = t && t.startDate;
+    if (!sd || !/^\d{4}-\d{2}-\d{2}$/.test(sd)) return "";
+    var x = new Date(sd + "T00:00:00");
+    if (isNaN(x.getTime())) return "";
+    x.setDate(x.getDate() + (Math.max(1, Number(d) || 1) - 1));
+    try {
+      return new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", weekday: "short" }).format(x);
+    } catch (e) {
+      return x.getMonth() + 1 + "." + x.getDate();
+    }
+  }
+  function rmDayText(R, d) {
+    var w = rmDayWhen(R, d);
+    return d + "일차" + (w ? " · " + w : "");
+  }
+  /* 한눈에 보기에서는 괄호 설명을 떼어 짧게 (예: '도착 (현지 시각)' → '도착') */
+  function rmShortTitle(v) {
+    var a = String(v || "").replace(/\s+/g, " ").trim();
+    var b = a.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+    return b || a;
+  }
+  function rmGlItem(R, d, id) {
+    var list = (R.timetable || {})[d] || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) return list[i];
+    }
+    return null;
+  }
+  /* 새 일정은 그 날 마지막 시각 1시간 뒤에 놓는다 (없으면 10:00) */
+  function rmNextTime(R, d) {
+    var last = "";
+    ttItems(R, d).forEach(function (it) {
+      var tm = String((it && it.time) || "").trim();
+      if (/^\d{1,2}:\d{2}$/.test(tm) && (!last || tm > last)) last = tm;
+    });
+    if (!last) return "10:00";
+    var p = last.split(":");
+    var h = Math.min(23, Number(p[0]) + 1);
+    return (h < 10 ? "0" : "") + h + ":" + p[1];
+  }
+
+  function rmGlanceHTML(R) {
+    var days = Math.max(1, Math.min(10, Number(R.days) || 1));
+    var rows = "";
+    for (var d = 1; d <= days; d++) {
+      var items = ttItems(R, d);
+      var chips = items.length
+        ? items
+            .map(function (it) {
+              var tm = String(it.time || "").trim();
+              var nm = rmShortTitle(it.title || it.place || "");
+              return (
+                '<button class="cfg-i" type="button" data-act="rmGlEdit" data-d="' + d + '" data-id="' + esc(it.id) + '"' +
+                ' aria-label="' + esc(rmDayText(R, d) + " " + tm + " " + nm) + '">' +
+                (tm ? "<b>" + esc(tm) + "</b> " : "") + esc(nm) +
+                "</button>"
+              );
+            })
+            .join("")
+        : '<span class="cfg-none">아직 일정이 없어요</span>';
+      var when = rmDayWhen(R, d);
+      rows +=
+        '<li class="cfg-d"><div class="cfg-dh">' +
+        '<button class="cfg-day" type="button" data-act="rmGlDay" data-d="' + d + '">' +
+        '<b class="cfg-n">' + d + "일차</b>" +
+        (when ? '<span class="cfg-w">' + esc(when) + "</span>" : "") +
+        "</button>" +
+        '<button class="cfg-add" type="button" data-act="rmGlAdd" data-d="' + d + '" aria-label="' +
+        esc(rmDayText(R, d) + " 일정 추가") + '">＋ 추가</button>' +
+        "</div>" +
+        '<div class="cfg-items">' + chips + "</div></li>";
+    }
+    return (
+      '<div class="card" id="rmSecGl">' +
+      '<div class="block-head"><span class="step-no">1</span><div><h2>📅 전체 일정 한눈에 보기</h2>' +
+      "<p>한 화면에서 보고, 눌러서 바로 고쳐요</p></div></div>" +
+      '<div class="rm-gl-top"><span class="rm-gl-sum">' + days + "일 · 일정 " + ttCount(R) + "개</span>" +
+      '<button class="cfg-share" type="button" data-act="rmGlShare">📋 일정표 카톡 복사</button></div>' +
+      '<div class="cfg">' +
+      '<p class="cfg-hint"><span aria-hidden="true">✏️</span> 항목을 누르면 수정·삭제, ＋ 추가로 새 일정</p>' +
+      '<ol class="cfg-days">' + rows + "</ol>" +
+      "</div></div>"
+    );
+  }
+
+  /* 🔍 상세 일정(이동시간·길찾기·담당) 펼치기 / 접기 */
+  function rmTtToggleHTML(R) {
+    return (
+      '<button class="cfs-toggle" type="button" data-act="rmTtMore" aria-expanded="' + (UI.ttMore ? "true" : "false") + '">' +
+      (UI.ttMore ? "▲ 상세 일정 접기" : "🔍 상세 일정 · 순서 수정 / 길찾기 펼치기") +
+      "</button>"
+    );
+  }
+
+  /* 📋 일정표 카톡 복사 — 방의 일정을 그대로 글로 만든다 */
+  function rmYmdDot(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ""));
+    return m ? Number(m[1]) + "." + Number(m[2]) + "." + Number(m[3]) : String(v || "");
+  }
+  function rmShareText(R) {
+    var t = roomTrip(R);
+    var out = [];
+    out.push("[BK TRAVEL] " + (R.name || "모임방 " + R.code) + " 일정");
+    var head = [];
+    if (t && t.startDate && t.endDate) head.push(rmYmdDot(t.startDate) + "~" + rmYmdDot(t.endDate));
+    if (t && t.nights) head.push(t.nights + "박 " + (t.nights + 1) + "일");
+    if (t && t.pax) head.push(t.pax + "명");
+    if (head.length) out.push("🗓️ " + head.join(" · "));
+    out.push("");
+    var days = Math.max(1, Math.min(10, Number(R.days) || 1));
+    for (var d = 1; d <= days; d++) {
+      var items = ttItems(R, d);
+      if (!items.length) continue;
+      out.push("▶ " + rmDayText(R, d));
+      items.forEach(function (it) {
+        var tm = String(it.time || "").trim();
+        var nm = String(it.title || "").trim() || String(it.place || "").trim();
+        var pl = String(it.place || "").trim();
+        var extra = pl && pl !== nm && nm.indexOf(pl) < 0 ? " 📍" + pl : "";
+        if (!nm) return;
+        out.push("· " + [tm, nm].filter(Boolean).join(" ") + extra);
+      });
+      out.push("");
+    }
+    out.push("👥 " + (memberList(R).length || 1) + "명 함께 · 방 코드 " + R.code);
+    out.push("✈️ BK TRAVEL 모임방 일정이에요");
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  /* ---------------- ✏️ 일정 고치기 · 추가 시트 (한눈에 보기에서 바로) ---------------- */
+  function rmGlSheetHTML() {
+    var R = room();
+    if (!R || !glSel) return "";
+    var edit = glSel.mode === "edit";
+    var it = edit ? rmGlItem(R, glSel.d, glSel.id) : null;
+    if (edit && !it) {
+      glSel = null;
+      return "";
+    }
+    var d = glSel.d;
+    var html = '<p class="gl-day">' + esc(rmDayText(R, d)) + "</p>";
+    html +=
+      '<label class="gl-lbl" for="rmGlTime">시간</label>' +
+      '<input class="cfs-in" type="time" id="rmGlTime" value="' + esc(edit ? it.time || "09:00" : rmNextTime(R, d)) + '" aria-label="시간">' +
+      '<label class="gl-lbl" for="rmGlName">일정 이름</label>' +
+      '<input class="cfs-in" id="rmGlName" maxlength="40" value="' + esc(edit ? it.title || "" : "") +
+      '" placeholder="무엇을 하나요? 예: 해변 산책" aria-label="일정 이름">' +
+      '<label class="gl-lbl" for="rmGlPlace">장소·메모 (선택)</label>' +
+      '<input class="cfs-in" id="rmGlPlace" maxlength="40" value="' + esc(edit ? it.place || "" : "") +
+      '" placeholder="장소나 메모 (선택)" aria-label="장소나 메모">';
+    if (edit) {
+      var list = ttItems(R, d);
+      var at = -1;
+      for (var k = 0; k < list.length; k++) {
+        if (list[k] && list[k].id === it.id) {
+          at = k;
+          break;
+        }
+      }
+      html +=
+        '<div class="gl-ord">' +
+        '<button class="cfs-b ghost" type="button" data-act="rmGlUp"' + (at > 0 ? "" : " disabled") + ">↑ 위로</button>" +
+        '<button class="cfs-b ghost" type="button" data-act="rmGlDown"' + (at >= 0 && at < list.length - 1 ? "" : " disabled") + ">↓ 아래로</button>" +
+        "</div>" +
+        '<div class="gl-btns">' +
+        '<button class="cfs-b sky" type="button" data-act="rmGlSave">저장</button>' +
+        '<button class="cfs-b danger' + (glDelArm ? " is-armed" : "") + '" type="button" data-act="rmGlDel">' +
+        (glDelArm && now() - glDelArm < 5000 ? "한 번 더 누르면 지워요" : "지우기") +
+        "</button></div>";
+    } else {
+      html +=
+        '<div class="gl-btns">' +
+        '<button class="cfs-b sky" type="button" data-act="rmGlAddSave">추가</button>' +
+        '<button class="cfs-b ghost" type="button" data-act="rmGlClose">취소</button></div>';
+    }
+    return html;
+  }
+
+  function rmGlRenderSheet() {
+    var body = $("#rmGlBody");
+    if (body && glSel) {
+      body.innerHTML = rmGlSheetHTML();
+      if (window.BKI18N) window.BKI18N.apply(body);
+    }
+  }
+
+  function openGlSheet(mode, d, id) {
+    var R = room();
+    if (!R) return;
+    var days = Math.max(1, Math.min(10, Number(R.days) || 1));
+    var di = Math.max(1, Math.min(days, Number(d) || 1));
+    glSel = { mode: mode, d: di, id: mode === "edit" ? String(id || "") : "" };
+    glDelArm = 0;
+    var el = $("#rmGlSheet");
+    var ttl = $("#rmGlTitle");
+    if (ttl) ttl.textContent = mode === "edit" ? "✏️ 일정 고치기" : "＋ 일정 추가";
+    rmGlRenderSheet();
+    if (el) el.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (window.BKI18N && el) window.BKI18N.apply(el);
+    var nm = $("#rmGlName");
+    if (nm) {
+      try {
+        nm.focus({ preventScroll: true });
+      } catch (e) {
+        nm.focus();
+      }
+    }
+  }
+
+  function closeGlSheet() {
+    glSel = null;
+    glDelArm = 0;
+    var el = $("#rmGlSheet");
+    if (el) el.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function rmGlSave() {
+    var R = room();
+    if (!R || !glSel || glSel.mode !== "edit") return;
+    var it = rmGlItem(R, glSel.d, glSel.id);
+    if (!it) {
+      closeGlSheet();
+      return;
+    }
+    var time = (($("#rmGlTime") || {}).value || "").trim() || it.time || "09:00";
+    var nm = (($("#rmGlName") || {}).value || "").trim().slice(0, 40);
+    var pl = (($("#rmGlPlace") || {}).value || "").trim().slice(0, 40);
+    if (!nm && !pl) {
+      toast("일정 이름을 적어 주세요");
+      var e1 = $("#rmGlName");
+      if (e1) e1.focus();
+      return;
+    }
+    it.time = time;
+    it.title = nm || pl;
+    it.place = pl;
+    it.delArmed = false;
+    it.updated = now();
+    closeGlSheet();
+    persist();
+    render();
+    toast("일정을 고쳤어요 ✏️");
+  }
+
+  function rmGlAddSave() {
+    var R = room();
+    if (!R || !glSel || glSel.mode !== "add") return;
+    var time = (($("#rmGlTime") || {}).value || "").trim() || "10:00";
+    var nm = (($("#rmGlName") || {}).value || "").trim().slice(0, 40);
+    var pl = (($("#rmGlPlace") || {}).value || "").trim().slice(0, 40);
+    if (!nm && !pl) {
+      toast("일정 이름을 적어 주세요");
+      var e1 = $("#rmGlName");
+      if (e1) e1.focus();
+      return;
+    }
+    var d = glSel.d;
+    R.timetable = R.timetable || {};
+    R.timetable[d] = R.timetable[d] || [];
+    R.timetable[d].push({ id: uid("t"), time: time, title: nm || pl, place: pl, who: "", updated: now() });
+    closeGlSheet();
+    persist();
+    render();
+    toast(d + "일차에 넣었어요 ⏰");
+  }
+
+  function rmGlDelete() {
+    var R = room();
+    if (!R || !glSel || glSel.mode !== "edit") return;
+    var it = rmGlItem(R, glSel.d, glSel.id);
+    if (!it) {
+      closeGlSheet();
+      return;
+    }
+    if (!glDelArm || now() - glDelArm > 5000) {
+      glDelArm = now();
+      rmGlRenderSheet();
+      toast("한 번 더 누르면 지워요");
+      return;
+    }
+    var d = glSel.d;
+    it.deleted = true;
+    it.updated = now();
+    closeGlSheet();
+    persist();
+    render();
+    toast(d + "일차 일정을 지웠어요");
+  }
+
+  /* ↑↓ — 방 시간표는 시각 순서로 보여 주므로 두 줄의 시각을 맞바꾼다 */
+  function rmGlMove(dir) {
+    var R = room();
+    if (!R || !glSel || glSel.mode !== "edit") return;
+    if (!ttSwap(glSel.d, glSel.id, dir)) {
+      toast("이 순서에서는 더 옮길 수 없어요");
+      return;
+    }
+    glSel.id = glSel.id; // 같은 일정을 계속 고친다
+    rmGlRenderSheet();
+    toast("순서를 바꿨어요 — 이동시간도 다시 계산했어요");
+  }
+
   /* v101 — 한 줄을 위/아래 줄과 맞바꾼다.
      시간표는 시각 순서로 보여 주므로 '시각을 맞바꾸는 것'이 곧 순서 바꾸기다.
      (두 줄 시각이 같으면 updated 순서로 자리를 정한다) */
@@ -1636,7 +1921,7 @@
       .join("");
     return (
       '<div class="card" id="rmSecTt">' +
-      '<div class="block-head"><span class="step-no">1</span><div><h2>⏰ 시간 계획표</h2>' +
+      '<div class="block-head"><span class="step-no">2</span><div><h2>⏰ 시간 계획표</h2>' +
       "<p>몇 시에 뭐 할지 같이 정해요</p></div></div>" +
       dayChips(R) +
       (items.length
@@ -1778,164 +2063,6 @@
     );
   }
 
-  function sizeText(n) {
-    n = Number(n) || 0;
-    if (n >= 1048576) return (n / 1048576).toFixed(1) + "MB";
-    if (n >= 1024) return Math.max(1, Math.round(n / 1024)) + "KB";
-    return n + "B";
-  }
-
-  /* 말풍선 안쪽 — 글 / 사진 / 파일 */
-  function msgInnerHTML(m) {
-    if (m.kind === "photo") {
-      return (
-        '<button class="rm-ph-msg" type="button" data-act="rmChatPhotoOpen" data-id="' + esc(m.id) + '" aria-label="보낸 사진 크게 보기">' +
-        '<span class="rm-ph-none" aria-hidden="true">📷</span>' +
-        '<img data-cimg="' + esc(m.id) + '"' + (m.img ? ' src="' + esc(m.img) + '"' : "") + ' alt="보낸 사진" loading="lazy" />' +
-        "</button>" +
-        (m.text ? '<span class="rm-cap">' + esc(m.text) + "</span>" : "")
-      );
-    }
-    if (m.kind === "file") {
-      return (
-        '<button class="rm-filecard" type="button" data-act="rmChatFileOpen" data-id="' + esc(m.id) + '" aria-label="' + esc(m.fileName || "파일") + ' 열기">' +
-        '<span class="rm-file-ico" aria-hidden="true">📎</span>' +
-        '<span class="rm-file-txt"><b>' + esc(m.fileName || "파일") + "</b><small>" + esc(sizeText(m.fileSize)) + "</small></span>" +
-        "</button>"
-      );
-    }
-    return esc(m.text);
-  }
-
-  function attachMenuHTML() {
-    return (
-      '<div class="rm-attach-menu" role="menu">' +
-      '<label class="rm-attach-item" for="rmChatPhoto" role="menuitem">📷 사진 보내기</label>' +
-      '<label class="rm-attach-item" for="rmChatFile" role="menuitem">📎 파일 보내기 <small>10MB까지</small></label>' +
-      "</div>"
-    );
-  }
-
-  function chHTML(R) {
-    var me = clientId();
-    var all = (R.chat || []).slice().sort(function (a, b) {
-      return (a.at || 0) - (b.at || 0);
-    });
-    var msgs = all.slice(-80);
-    var rows = msgs
-      .filter(function (m) {
-        return m && !m.deleted;
-      })
-      .map(function (m) {
-        if (m.sys) {
-          return '<div class="rm-sys"><span class="rm-sys-pill">👋 ' + esc(m.text) + "</span></div>";
-        }
-        var mine = m.cid === me;
-        var canDel = !m.sys && (mine || R.hostId === me);
-        var armed = canDel && delArm[m.id] && now() - delArm[m.id] < 5000;
-        return (
-          '<div class="rm-msg' + (mine ? " is-me" : "") + '">' +
-          (mine ? "" : '<span class="rm-who">' + esc(m.nick || "이름 없음") + "</span>") +
-          '<div class="rm-bubble' + (m.kind ? " is-media" : "") + '">' + msgInnerHTML(m) + "</div>" +
-          '<span class="rm-meta">' + (mine ? "나 · " : "") + esc(fmtTime(m.at || now())) +
-          (canDel
-            ? ' <button class="rm-del' + (armed ? " is-armed" : "") + '" type="button" data-act="rmChatDel" data-id="' + esc(m.id) + '" aria-label="메시지 지우기">' + (armed ? "지울까요?" : "🗑") + "</button>"
-            : "") +
-          "</span></div>"
-        );
-      })
-      .join("");
-    return (
-      '<div class="card" id="rmSecCh">' +
-      '<div class="block-head"><span class="step-no">1</span><div><h2>💬 단체 대화방</h2>' +
-      "<p>보낸 말은 우리 방 사람만 봐요</p></div></div>" +
-      membersHTML(R, true) +
-      '<div class="rm-chat" id="rmChatList">' +
-      (rows ? rows : '<p class="rm-empty">아직 말이 없어요. 첫 인사를 남겨 보세요 👋</p>') +
-      "</div>" +
-      '<div class="rm-send">' +
-      '<div class="rm-attach">' +
-      '<button class="rm-plus' + (UI.attach ? " is-on" : "") + '" type="button" data-act="rmAttach" aria-label="사진이나 파일 붙이기" aria-expanded="' + (UI.attach ? "true" : "false") + '">＋</button>' +
-      (UI.attach ? attachMenuHTML() : "") +
-      "</div>" +
-      '<input id="rmChatIn" maxlength="500" placeholder="메시지를 적어 주세요" aria-label="메시지" />' +
-      '<button class="rm-btn sky" type="button" data-act="rmSend">전송</button></div>' +
-      "</div>"
-    );
-  }
-
-  /* ---------------------------------------------- 💬 대화방 탭 (일정마다 따로)
-     방(일정)을 고르면 그 방의 실시간 대화방으로 바로 바뀐다. */
-  function chatRoomsHTML(R) {
-    var list = Object.keys(ROOMS)
-      .map(function (c) {
-        return ROOMS[c];
-      })
-      .filter(function (r) {
-        return r && r.code && !r.archived;
-      });
-    // 지금 보고 있는 방을 맨 앞에 두고, 나머지는 최근에 쓴 방부터
-    list.sort(function (a, b) {
-      var ac = R && a.code === R.code ? 1 : 0;
-      var bc = R && b.code === R.code ? 1 : 0;
-      if (ac !== bc) return bc - ac;
-      return (b.updatedAt || 0) - (a.updatedAt || 0);
-    });
-    var chips = list
-      .map(function (r) {
-        var on = !!(R && r.code === R.code);
-        var n = memberList(r).length;
-        var talk = (r.chat || []).filter(function (m) {
-          return m && !m.sys && !m.deleted;
-        }).length;
-        return (
-          '<button class="chat-room' + (on ? " is-on" : "") + '" type="button" data-act="rmChatRoom" data-code="' + esc(r.code) +
-          '" aria-pressed="' + on + '">' +
-          "<b>" + esc(r.name || r.code) + "</b>" +
-          "<small>" + n + "명 · 대화 " + talk + "개</small></button>"
-        );
-      })
-      .join("");
-    return (
-      '<div class="chat-room-pick">' +
-      '<p class="chat-room-t">💬 어느 일정의 대화방을 볼까요?</p>' +
-      '<div class="chat-rooms">' + chips + "</div>" +
-      '<div class="chat-room-acts">' +
-      '<span class="chat-room-now">👥 ' + esc(R.name || R.code) + "</span>" +
-      '<button class="rm-btn ghost" type="button" data-act="rmLeaveAsk"><span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "나가기") + "</button>" +
-      "</div></div>"
-    );
-  }
-
-  function renderChat() {
-    var box = $("#chatBody");
-    if (!box) return;
-    var R = room();
-    if (!R) {
-      box.innerHTML =
-        '<div class="card empty">' +
-        '<div class="big" aria-hidden="true">💬</div>' +
-        "<h3>아직 대화방이 없어요</h3>" +
-        "<p>모임방을 만들거나 초대 코드로 들어가면 일정마다 대화방이 생겨요.</p>" +
-        '<button class="cta" type="button" data-act="rmRoomsOpen">💬 모임방 열기</button></div>';
-      return;
-    }
-    var ci = $("#rmChatIn");
-    var val = ci ? ci.value : "";
-    var focus = ci && document.activeElement === ci;
-    var listEl = $("#rmChatList");
-    var atBottom = listEl ? listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 40 : true;
-    box.innerHTML = chatRoomsHTML(R) + chHTML(R);
-    var n = $("#rmChatIn");
-    if (n) {
-      if (val) n.value = val;
-      if (focus) n.focus();
-    }
-    var cl = $("#rmChatList");
-    if (cl && (atBottom || !val)) cl.scrollTop = cl.scrollHeight;
-    hydratePhotos();
-  }
-
   /* --------------------------------------------------- 함께 있는 사람 */
   function memberList(R) {
     var members = (R && R.members) || {};
@@ -1957,27 +2084,6 @@
       seen[key] = true;
       return true;
     });
-  }
-
-  function membersHTML(R, compact) {
-    var list = memberList(R);
-    if (!list.length) return "";
-    var me = clientId();
-    var chips = list
-      .map(function (m) {
-        return (
-          '<span class="rm-chip' + (m.host ? " is-host" : "") + (m.cid === me ? " is-me" : "") + '">' +
-          (m.host ? "👑 " : "") + esc(m.nick) + (m.cid === me ? ' <i class="rm-chip-me">나</i>' : "") +
-          "</span>"
-        );
-      })
-      .join("");
-    return (
-      '<div class="rm-people' + (compact ? " is-compact" : "") + '">' +
-      '<span class="rm-people-t">' + (compact ? "지금 이 방" : "함께하는 사람") + " " + list.length + '명</span>' +
-      chips +
-      "</div>"
-    );
   }
 
   function joinCardHTML() {
@@ -2077,19 +2183,21 @@
     );
   }
 
-  /* 방 하나를 열었을 때 — 머리 · 시간표 · 대화 · 삭제 */
+  /* 방 하나를 열었을 때 — 머리 · 일정 한눈에 보기 · 상세 일정 · 삭제 */
   function roomDetailHTML(R) {
     return (
       '<button class="mt-back" type="button" data-act="rmListBack">‹ 내 여행 목록</button>' +
       inviteBannerHTML() +
       headHTML(R) +
-      ttHTML(R) +
+      rmGlanceHTML(R) +
+      rmTtToggleHTML(R) +
+      (UI.ttMore ? ttHTML(R) : "") +
       '<div class="mt-danger">' +
       '<button class="mt-leave-btn' + (leaveArm && now() - leaveArm < 5000 ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
       '<span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "이 모임방 나가기") + "</button>" +
       '<button class="mt-danger-btn" type="button" data-act="rmDelAsk" data-code="' + esc(R.code) + '">' +
       '<span aria-hidden="true">🗑️</span> 이 모임방 삭제</button>' +
-      "<p>나가면 내 목록에서 빠지고, 삭제하면 일정·대화·체크리스트가 모두 사라져요.</p></div>" +
+      "<p>나가면 내 목록에서 빠지고, 삭제하면 일정·체크리스트가 모두 사라져요.</p></div>" +
       tailHTML()
     );
   }
@@ -2124,8 +2232,6 @@
     if (!a) return false;
     var box = $("#roomBody");
     if (!box || !box.contains(a)) return false;
-    // 값만 살려서 다시 그리는 칸들은 기다리지 않는다
-    if (a.id === "rmChatIn") return false;
     return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   }
 
@@ -2142,24 +2248,22 @@
     // 목록 보기(📋 내 여행) — 방이 열려 있어도 목록을 먼저 보여 준다
     if (!R || rmView !== "room") {
       box.innerHTML = myTripsHTML();
-      if (document.body.dataset.tab === "chat") renderChat();
       return;
     }
     syncTripToApp();
-    // 💬 대화 · ✅ 같이 체크 · 📸 단체 앨범은 각각 방 안·준비물·추억앨범에서 본다
-    // (모임방 안은 시간 계획표 · 대화에 집중)
+    // 모임방 안은 일정 한눈에 보기 · 상세 일정 · 동선에 집중한다
+    // (✅ 같이 체크는 준비물 탭, 📸 단체 앨범은 추억앨범 탭에서 본다)
     box.innerHTML = roomDetailHTML(R);
     hydratePhotos();
     hydrateMemPhotos();
     glanceAfterRender();
-    if (document.body.dataset.tab === "chat") renderChat();
     // 시간표가 바뀌었으면(내가 고쳤거나 다른 폰이 고쳤거나) 열려 있는 여행안내 도우미도 맞춘다
     var gb = bridge();
     if (gb && gb.guideChanged) gb.guideChanged();
   }
 
   function hydratePhotos() {
-    var imgs = Array.prototype.slice.call(document.querySelectorAll("#roomBody img[data-pid], #roomBody img[data-cimg]"));
+    var imgs = Array.prototype.slice.call(document.querySelectorAll("#roomBody img[data-pid]"));
     imgs.forEach(function (img) {
       if (img.getAttribute("src")) return;
       var id = img.getAttribute("data-pid") || img.getAttribute("data-cimg");
@@ -2279,7 +2383,7 @@
           toast("그 코드의 방을 찾지 못했어요. 코드를 다시 확인해 주세요");
           return;
         }
-        var R = mergeRoom({ code: code, name: data.name || "모임방 " + code, members: {}, checks: [], chat: [], photos: [], timetable: {}, days: 1, createdAt: now(), updatedAt: 0 }, data);
+        var R = mergeRoom({ code: code, name: data.name || "모임방 " + code, members: {}, checks: [], photos: [], timetable: {}, days: 1, createdAt: now(), updatedAt: 0 }, data);
         R.code = code;
         R.members = data.members || {};
         open(R);
@@ -2496,271 +2600,8 @@
     toast(n + "개 미체크 항목을 지웠어요. 방 사람 모두에게서 사라져요");
   }
 
-  function sendChat() {
-    var R = room();
-    if (!R) return;
-    var inp = $("#rmChatIn");
-    var text = ((inp && inp.value) || "").trim().slice(0, 500);
-    if (!text) return;
-    R.chat = R.chat || [];
-    R.chat.push({ id: uid("m"), cid: clientId(), nick: myNick(R) || "이름 없음", text: text, at: now(), updated: now() });
-    if (inp) inp.value = "";
-    persist();
-    render();
-    var n = $("#rmChatIn");
-    if (n) n.focus();
-  }
-
-  /* ----------------------------------------- 대화방에 사진·파일 붙이기 */
-  var CHAT_MAX_FILE = 10 * 1024 * 1024;
-
-  function pushChat(R, obj) {
-    R.chat = R.chat || [];
-    obj.id = obj.id || uid("m");
-    obj.cid = obj.cid || clientId();
-    obj.nick = obj.nick || myNick(R) || "이름 없음";
-    obj.at = obj.at || now();
-    obj.updated = now();
-    R.chat.push(obj);
-    return obj;
-  }
-
-  // 업로드가 끝난 뒤에는 방금 넣은 객체가 아니라 '지금 방에 있는' 메시지를 찾아 고친다
-  // (4초마다 합치기가 돌면 목록이 새 객체로 바뀌어 있을 수 있음)
-  function patchChat(id, patch) {
-    var R = room();
-    if (!R) return;
-    var cur = (R.chat || []).filter(function (x) {
-      return x.id === id;
-    })[0];
-    if (!cur) return;
-    Object.keys(patch).forEach(function (k) {
-      cur[k] = patch[k];
-    });
-    cur.updated = now();
-    persist();
-    render();
-  }
-
-  // 이 폰 미리보기용 사진은 IndexedDB에 넣고, 화면에 바로 보이게 한다
-  function showLocalPhoto(id, dataUrl) {
-    var el = document.querySelector('#roomBody img[data-cimg="' + id + '"]');
-    if (el && !el.getAttribute("src")) el.src = dataUrl;
-  }
-
-  // 저장소 경로에 쓰는 이름은 반드시 영문·숫자만 (한글 파일명으로 생기는 주소 오류 방지)
-  function safeExt(name, mime) {
-    var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || ""));
-    if (m) return m[1].toLowerCase();
-    var byMime = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/gif": "gif",
-      "image/webp": "webp",
-      "application/pdf": "pdf",
-      "text/plain": "txt",
-      "text/csv": "csv",
-    };
-    return byMime[String(mime || "").toLowerCase()] || "bin";
-  }
-
-  function uploadChatPhoto(R, id, dataUrl) {
-    var c = cfg();
-    var path = "chat/" + R.code + "/" + id + ".jpg";
-    return fetch(dataUrl)
-      .then(function (r) {
-        return r.blob();
-      })
-      .then(function (blob) {
-        return fetch(c.url + "/storage/v1/object/bk-photos/" + path, {
-          method: "POST",
-          headers: {
-            apikey: c.key,
-            Authorization: "Bearer " + c.key,
-            "Content-Type": "image/jpeg",
-            "x-upsert": "true",
-            "cache-control": "3600",
-          },
-          body: blob,
-        });
-      })
-      .then(function (r) {
-        if (!r.ok) throw new Error("upload_" + r.status);
-        return c.url + "/storage/v1/object/public/bk-photos/" + path;
-      });
-  }
-
-  function uploadChatFile(R, id, file) {
-    var c = cfg();
-    var path = "chatfiles/" + R.code + "/" + id + "." + safeExt(file.name, file.type);
-    return fetch(c.url + "/storage/v1/object/bk-photos/" + path, {
-      method: "POST",
-      headers: {
-        apikey: c.key,
-        Authorization: "Bearer " + c.key,
-        "Content-Type": file.type || "application/octet-stream",
-        "x-upsert": "true",
-        "cache-control": "3600",
-      },
-      body: file,
-    }).then(function (r) {
-      if (!r.ok) throw new Error("upload_" + r.status);
-      return c.url + "/storage/v1/object/public/bk-photos/" + path;
-    });
-  }
-
-  function sendPhotoFiles(files) {
-    var R = room();
-    if (!R) return;
-    var arr = Array.prototype.slice.call(files || []).slice(0, 6);
-    if (!arr.length) return;
-    UI.attach = false;
-    toast(arr.length > 1 ? "사진 " + arr.length + "장 보내는 중이에요…" : "사진 보내는 중이에요…");
-    var chain = Promise.resolve();
-    var sent = 0;
-    arr.forEach(function (f) {
-      chain = chain.then(function () {
-        return shrinkImage(f).then(function (dataUrl) {
-          if (!dataUrl) {
-            toast(photoFailMsg(f));
-            return;
-          }
-          var m = pushChat(R, { kind: "photo", img: "", text: "" });
-          sent++;
-          persist();
-          render();
-          var local = PhotoStore.put(m.id, dataUrl);
-          if (!remoteOn()) {
-            return local.then(function () {
-              showLocalPhoto(m.id, dataUrl);
-            });
-          }
-          return local
-            .then(function () {
-              showLocalPhoto(m.id, dataUrl);
-              return uploadChatPhoto(R, m.id, dataUrl);
-            })
-            .then(function (u) {
-              patchChat(m.id, { img: u });
-            })
-            .catch(function () {});
-        });
-      });
-    });
-    chain.then(function () {
-      if (!sent) return;
-      persist();
-      render();
-      toast(sent + "장 보냈어요 📷");
-    });
-  }
-
-  function sendOneFile(file) {
-    var R = room();
-    if (!R || !file) return;
-    UI.attach = false;
-    if (file.size > CHAT_MAX_FILE) {
-      toast("📎 파일은 10MB까지만 보낼 수 있어요 (이 파일은 " + sizeText(file.size) + ")");
-      render();
-      return;
-    }
-    var m = pushChat(R, {
-      kind: "file",
-      fileName: String(file.name || "파일").slice(0, 120),
-      fileSize: file.size || 0,
-      fileType: String(file.type || ""),
-      fileUrl: "",
-      text: "",
-    });
-    persist();
-    render();
-    if (!remoteOn()) {
-      PhotoStore.put(m.id, file);
-      toast("파일을 붙였어요 📎");
-      return;
-    }
-    toast("파일 올리는 중이에요… (" + sizeText(file.size) + ")");
-    uploadChatFile(R, m.id, file)
-      .then(function (u) {
-        patchChat(m.id, { fileUrl: u });
-        toast("파일을 보냈어요 📎");
-      })
-      .catch(function () {
-        PhotoStore.put(m.id, file);
-        toast("파일을 올리지 못했어요. 이 폰에는 남겨 두었어요");
-      });
-  }
-
-  function openChatFile(id) {
-    var R = room();
-    if (!R) return;
-    var m = (R.chat || []).filter(function (x) {
-      return x.id === id;
-    })[0];
-    if (!m) return;
-    var go = function (href, revoke, newTab) {
-      var a = document.createElement("a");
-      a.href = href;
-      a.download = m.fileName || "bk-travel-file";
-      if (newTab) a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      if (revoke)
-        setTimeout(function () {
-          URL.revokeObjectURL(href);
-        }, 5000);
-    };
-    if (m.fileUrl) {
-      go(m.fileUrl, false, true);
-      return;
-    }
-    PhotoStore.get(id).then(function (blob) {
-      if (!blob || typeof blob === "string") {
-        toast("이 파일은 이 폰에 없어요. 보낸 사람 폰에서 내려받을 수 있어요");
-        return;
-      }
-      go(URL.createObjectURL(blob), true, false);
-    });
-  }
-
-  /* ------------------------------------------ 메시지 지우기 · 방 나가기 · 기록 보관 */
-  function delChatMsg(id) {
-    var R = room();
-    if (!R) return;
-    var m = (R.chat || []).filter(function (x) {
-      return x.id === id;
-    })[0];
-    if (!m) return;
-    var me = clientId();
-    if (m.cid !== me && R.hostId !== me) {
-      toast("내가 보낸 말만 지울 수 있어요");
-      return;
-    }
-    if (!delArm[id] || now() - delArm[id] > 5000) {
-      delArm[id] = now();
-      render();
-      toast("한 번 더 누르면 지워요");
-      setTimeout(function () {
-        if (delArm[id] && now() - delArm[id] >= 5000) {
-          delete delArm[id];
-          render();
-        }
-      }, 5200);
-      return;
-    }
-    delete delArm[id];
-    m.deleted = true;
-    m.updated = now();
-    persist();
-    render();
-    toast("메시지를 지웠어요");
-  }
-
   /* --------------------------------------------------- 나가기
-     나가기: 입장자 목록에서 빠지고 내 폰 방 목록에서도 지운다 (다시 들어가기는 코드로).
-     버튼은 💬 대화방 탭에만 둔다. */
+     나가기: 입장자 목록에서 빠지고 내 폰 방 목록에서도 지운다 (다시 들어가기는 코드로). */
   /* 지운 방 대신에 열 다음 방 (최근에 쓴 방부터) */
   function nextRoomAfter(code) {
     var list = Object.keys(ROOMS)
@@ -2789,7 +2630,6 @@
       saveUI();
       startPoll();
       render();
-      renderChat();
       pull();
       return;
     }
@@ -2798,7 +2638,6 @@
     saveCur();
     stopPoll();
     render();
-    renderChat();
   }
 
   function closeModalBox() {
@@ -2823,7 +2662,7 @@
       if (!R) return;
       title = "모임방을 삭제할까요?";
       name = (R.name || R.code) + " (" + R.code + ")";
-      warn = "삭제하면 방의 일정·대화·체크리스트가 모두 지워집니다.<br>되돌릴 수 없어요.";
+      warn = "삭제하면 방의 일정·체크리스트가 모두 지워집니다.<br>되돌릴 수 없어요.";
       if (remoteOn()) warn += "<br>함께 쓰는 방이라 다른 사람 폰에서도 사라져요.";
     } else {
       var t = personalTrips()[Number(c.i)];
@@ -2885,15 +2724,12 @@
     }
     rmView = "list";
     leaveArm = 0;
-    delArm = {};
-    UI.attach = false;
     UI.editId = "";
     UI.day = 1;
     saveUI();
     cfm = null;
     closeModalBox();
     render();
-    renderChat();
     var b = bridge();
     if (b && b.roomGone) b.roomGone(code); // 이 방 여행으로 짜 둔 계획이면 내 여행으로 돌린다
     if (b && b.refreshRooms) b.refreshRooms(); // 첫 화면·헤더의 숫자를 바로 맞춘다
@@ -2916,8 +2752,6 @@
     var nick = myNick(R) || "이름 없음";
     R.members = R.members || {};
     delete R.members[cid];
-    R.chat = R.chat || [];
-    R.chat.push({ id: uid("s"), sys: true, cid: cid, nick: nick, text: nick + " 님이 나갔어요", at: now(), updated: now() });
     R.updatedAt = now();
     ROOMS[code] = R;
     saveRooms();
@@ -2928,8 +2762,6 @@
     delete ROOMS[code];
     saveRooms();
     leaveArm = 0;
-    delArm = {};
-    UI.attach = false;
     UI.editId = "";
     UI.day = 1;
     saveUI();
@@ -2938,7 +2770,7 @@
     openRoomOrEmpty(next);
     toast(
       next
-        ? "방에서 나왔어요. ‘" + (next.name || next.code) + "’ 대화방으로 옮겼어요"
+        ? "방에서 나왔어요. ‘" + (next.name || next.code) + "’ 방으로 옮겼어요"
         : "방에서 나왔어요. 내 방 목록에서도 빠졌어요. 사진은 내 여행 앨범에 그대로 남아 있어요"
     );
   }
@@ -3576,7 +3408,7 @@
   }
 
   var lbId = "";
-  var lbKind = "album"; // album: 단체 앨범 사진 / chat: 대화방에서 보낸 사진
+  var lbKind = "album"; // 단체 앨범 사진
   function openLb(id) {
     var R = room();
     if (!R) return;
@@ -3627,37 +3459,6 @@
     if (mm && !mm.hidden) hydrateMemPhotos();
   }
 
-  /* 대화방에서 보낸 사진 크게 보기 (+ 저장) */
-  function openChatPhoto(id) {
-    var R = room();
-    if (!R) return;
-    var m = (R.chat || []).filter(function (x) {
-      return x.id === id && x.kind === "photo" && !x.deleted;
-    })[0];
-    if (!m) return;
-    lbKind = "chat";
-    lbId = id;
-    var el = $("#rmLb");
-    var img = $("#rmLbImg");
-    img.removeAttribute("src");
-    if (m.img) img.src = m.img;
-    $("#rmLbInfo").innerHTML =
-      '<div class="rm-lb-head"><b>' + esc(m.nick || "이름 없음") + "</b>" +
-      '<span class="rm-lb-when">🕒 ' + esc(fmtStamp(m.at)) + " 보냄</span></div>" +
-      (m.text ? '<p class="rm-lb-geo">' + esc(m.text) + "</p>" : "");
-    $("#rmLbActs").innerHTML =
-      '<a class="rm-btn sky" id="rmLbDl" download="bk-travel-photo-' + esc(m.id) + '.jpg" href="' + esc(m.img || "") + '">⬇️ 저장</a>';
-    el.hidden = false;
-    document.body.style.overflow = "hidden";
-    if (!m.img) {
-      PhotoStore.get(id).then(function (d) {
-        if (!d || lbId !== id || lbKind !== "chat") return;
-        img.src = d;
-        var a = $("#rmLbDl");
-        if (a) a.setAttribute("href", d);
-      });
-    }
-  }
   function delPhoto(id) {
     var R = room();
     if (!R) return;
@@ -3737,7 +3538,7 @@
         '<div class="rm-field"><label for="rmJoinNick2">내 이름</label>' +
         '<input class="rm-in" id="rmJoinNick2" maxlength="12" value="' + esc(myNick() || savedNick()) + '" /></div>' +
         '<button class="rm-cta" type="button" data-act="rmJoinGo">🔑 이 방 들어가기</button>' +
-        '<p class="rm-mem-note">방마다 대화·일정·사진이 완전히 따로 저장돼요.</p>';
+        '<p class="rm-mem-note">방마다 일정·사진이 완전히 따로 저장돼요.</p>';
       return;
     }
     var rows = list
@@ -3753,7 +3554,7 @@
       })
       .join("");
     body.innerHTML =
-      '<p class="rm-mem-stat">내 모임방 <b>' + list.length + "개</b> · 방마다 대화·일정·사진이 따로 저장돼요</p>" +
+      '<p class="rm-mem-stat">내 모임방 <b>' + list.length + "개</b> · 방마다 일정·사진이 따로 저장돼요</p>" +
       (rows ? '<div class="rm-roomset">' + rows + "</div>" : '<p class="rm-empty">아직 다른 방이 없어요.</p>') +
       '<div class="rm-set-btns">' +
       '<button class="rm-btn ghost" type="button" data-act="rmJoinNew">🔑 코드로 들어가기</button>' +
@@ -3831,17 +3632,6 @@
   /* --------------------------------------------------------------- 이벤트 */
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-act]");
-    // 열려 있는 붙이기 메뉴는 바깥을 누르면 닫는다 (화면을 통째로 다시 그리지 않게)
-    if (UI.attach && !(e.target.closest && e.target.closest(".rm-attach"))) {
-      UI.attach = false;
-      var am = document.querySelector(".rm-attach-menu");
-      if (am && am.parentNode) am.parentNode.removeChild(am);
-      var pb = document.querySelector(".rm-plus");
-      if (pb) {
-        pb.classList.remove("is-on");
-        pb.setAttribute("aria-expanded", "false");
-      }
-    }
     if (!el) return;
     var act = el.dataset.act;
     if (act.indexOf("rm") !== 0) return;
@@ -3874,7 +3664,7 @@
       if (!R) return;
       var link = inviteLink(R.code);
       var head = "✈️ " + R.name + " 모임방이에요.";
-      var body = "아래 링크를 누르면 시간 계획표·체크·사진·대화를 같이 볼 수 있어요.";
+      var body = "아래 링크를 누르면 일정·동선·사진을 같이 볼 수 있어요.";
       if (navigator.share) {
         navigator
           .share({ title: R.name + " 모임방", text: head + " " + body, url: link })
@@ -3908,31 +3698,6 @@
     if (act === "rmJump") {
       var map = { ch: "#rmSecCh", tt: "#rmSecTt", ck: "#rmSecCk", ph: "#rmSecPh" };
       scrollTo(map[el.dataset.val] || "#rmSecCh");
-      return;
-    }
-    // 💬 이 방 대화방으로 → 방 안 대화 칸으로 내려간다 (대화방 탭은 v97에 없앴다)
-    if (act === "rmChatOpen") {
-      scrollTo("#rmSecCh");
-      return;
-    }
-    // 대화방 탭에서 다른 일정(방)을 고르면 그 방 대화방으로 바로 바뀐다
-    if (act === "rmChatRoom") {
-      var cc = el.dataset.code;
-      if (!cc || !ROOMS[cc] || (R && R.code === cc)) return;
-      var cn = myNick(R) || savedNick() || "나";
-      CUR = { code: cc, nick: cn };
-      saveCur();
-      UI.day = 1;
-      saveUI();
-      leaveArm = 0;
-      delArm = {};
-      UI.attach = false;
-      UI.pick = false;
-      render();
-      renderChat();
-      startPoll();
-      pull();
-      toast((ROOMS[cc].name || cc) + " 대화방으로 바뀌었어요");
       return;
     }
     if (act === "rmMap") {
@@ -4079,25 +3844,58 @@
       render();
       return;
     }
-    if (act === "rmSend") {
-      sendChat();
+    /* ---------- 📅 전체 일정 한눈에 보기 (v105) ---------- */
+    if (act === "rmGlEdit") {
+      openGlSheet("edit", Number(el.dataset.d) || 1, el.dataset.id || "");
       return;
     }
-    if (act === "rmAttach") {
-      UI.attach = !UI.attach;
+    if (act === "rmGlAdd") {
+      openGlSheet("add", Number(el.dataset.d) || 1, "");
+      return;
+    }
+    if (act === "rmGlClose") {
+      closeGlSheet();
+      return;
+    }
+    if (act === "rmGlSave") {
+      rmGlSave();
+      return;
+    }
+    if (act === "rmGlAddSave") {
+      rmGlAddSave();
+      return;
+    }
+    if (act === "rmGlDel") {
+      rmGlDelete();
+      return;
+    }
+    if (act === "rmGlUp" || act === "rmGlDown") {
+      rmGlMove(act === "rmGlUp" ? -1 : 1);
+      return;
+    }
+    if (act === "rmGlShare") {
+      if (!R) return;
+      copy(rmShareText(R), "일정표를 복사");
+      return;
+    }
+    if (act === "rmGlDay") {
+      UI.day = Math.max(1, Math.min(10, Number(el.dataset.d) || 1));
+      UI.ttMore = true;
+      saveUI();
       render();
+      setTimeout(function () {
+        scrollTo("#rmSecTt");
+      }, 30);
       return;
     }
-    if (act === "rmChatPhotoOpen") {
-      openChatPhoto(el.dataset.id);
-      return;
-    }
-    if (act === "rmChatFileOpen") {
-      openChatFile(el.dataset.id);
-      return;
-    }
-    if (act === "rmChatDel") {
-      delChatMsg(el.dataset.id);
+    if (act === "rmTtMore") {
+      UI.ttMore = !UI.ttMore;
+      render();
+      if (UI.ttMore) {
+        setTimeout(function () {
+          scrollTo("#rmSecTt");
+        }, 30);
+      }
       return;
     }
     if (act === "rmLeaveAsk") {
@@ -4105,7 +3903,7 @@
       if (!leaveArm || now() - leaveArm > 5000) {
         leaveArm = now();
         render();
-        toast("한 번 더 누르면 방에서 나가요. 대화·사진 기록은 그대로 보관돼요");
+        toast("한 번 더 누르면 방에서 나가요. 사진 기록은 그대로 보관돼요");
         setTimeout(function () {
           if (leaveArm && now() - leaveArm >= 5000) {
             leaveArm = 0;
@@ -4201,8 +3999,6 @@
       UI.day = 1;
       saveUI();
       leaveArm = 0;
-      delArm = {};
-      UI.attach = false;
       var sw = $("#rmModal");
       if (sw) sw.hidden = true;
       var sw2 = $("#rmRooms");
@@ -4388,10 +4184,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
     var id = e.target && e.target.id;
-    if (id === "rmChatIn") {
-      e.preventDefault();
-      sendChat();
-    } else if (id === "rmCkIn") {
+    if (id === "rmCkIn") {
       e.preventDefault();
       addCheck();
     } else if (id === "rmTTitle" || id === "rmTPlace" || id === "rmTWho" || id === "rmTTime") {
@@ -4415,14 +4208,6 @@
     }
     if (e.target && e.target.id === "rmMemFile") {
       addMemPhotos(e.target.getAttribute("data-code") || memView, e.target.files, ($("#rmMemMemo") || {}).value || "");
-    }
-    if (e.target && e.target.id === "rmChatPhoto") {
-      sendPhotoFiles(e.target.files);
-      e.target.value = "";
-    }
-    if (e.target && e.target.id === "rmChatFile") {
-      sendOneFile(e.target.files && e.target.files[0]);
-      e.target.value = "";
     }
     if (e.target && (e.target.id === "rmLbMemo" || e.target.id === "rmLbPlace")) {
       lbSaveMemo();
@@ -4487,8 +4272,6 @@
     isList: function () {
       return rmView !== "room";
     },
-    // 💬 대화방 탭 (일정마다 따로) — app.js가 이 화면을 그린다
-    renderChat: renderChat,
     // 추억앨범 탭 (여행별 사진첩 목록) — app.js가 이 HTML을 탭에 그린다
     albumHTML: albumTabHTML,
     hydrateAlbum: hydrateMemPhotos,

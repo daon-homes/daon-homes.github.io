@@ -10582,6 +10582,33 @@ li.fx-hop::before {
   margin-top: 5px;
 }
 
+/* ---------- v105 · 모임방 📅 전체 일정 한눈에 보기 ----------
+   모임방 카드 안에서 쓰는 머리 줄(일수·개수 + 카톡 복사)과 칸 간격. */
+.rm-gl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
+.rm-gl-sum {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #0f6f5c;
+}
+
+.rm-gl-top .cfg-share {
+  padding: 6px 10px;
+  font-size: 11.5px;
+}
+
+/* 모임방 한눈에 보기 카드 — 카톡 복사 버튼이 손가락에 닿는 크기로 */
+#rmSecGl .cfg-hint {
+  margin: 0 0 6px;
+}
+
 /* ---------- v104 · 📅 한눈에 보기에서 바로 고치기 · 추가 ----------
    일정은 누를 수 있는 칩으로(시간 + 이름), 일차 머리 오른쪽에 ＋ 추가. */
 .cfg-hint {

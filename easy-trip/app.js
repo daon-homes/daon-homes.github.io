@@ -9569,7 +9569,6 @@
     renderGuides();
     renderSavedBtn();
     renderAlbum();
-    if (window.BKROOM && window.BKROOM.renderChat) window.BKROOM.renderChat();
     if (window.BKI18N) window.BKI18N.apply(document);
     ovSync();
   }
@@ -9603,7 +9602,6 @@
       book: planFromRoom() && g ? "개인 여행을 만들면 예약할 수 있어요" : g ? "예약은 위에서부터 순서대로 하면 돼요" : "먼저 '여행짜기'에서 여행을 골라 주세요",
       pack: "체크만 하면 돼요. 다 챙기면 끝!",
       room: "개인 여행과 단체 여행을 한 곳에서 봐요",
-      chat: "일정마다 따로 있는 대화방이에요. 위에서 방을 골라요",
       go: g
         ? simpleGuide()
           ? "여행지 명소와 길찾기만 모았어요"
@@ -13431,7 +13429,7 @@
     }
     const h = (location.hash || "").replace("#", "");
     S.tab = ["plan", "book", "pack", "room", "go", "album"].indexOf(h) >= 0 ? h : "plan";
-    // v97에 대화방 탭을 없앴다 — 예전에 그 탭을 보던 기록은 '내 여행'으로 옮긴다
+    // 대화방 탭은 v97에, 단체 대화방은 v105에 없앴다 — 예전에 그 탭을 보던 기록은 '내 여행'으로 옮긴다
     if (S.tab === "chat") S.tab = "room";
     // 준비물 탭은 여행과 상관없는 내 체크리스트라 여행이 없어도 열린다
     if (["book", "go"].indexOf(S.tab) >= 0 && (!S.generated || !S.dest)) S.tab = "plan";
