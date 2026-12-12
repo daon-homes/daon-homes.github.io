@@ -2866,6 +2866,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const fa = execSnapshotFilled(active);
       const fb = execSnapshotFilled(alumni);
       if (!fa && !fb) return showToast('지금 등록된 임원진이 없습니다. 회원수첩의 직책을 먼저 지정해 주세요.');
+      // 저장된 기록보다 지금 자리가 적으면, 빈 자리로 덮어쓰기 전에 한 번 확인한다.
+      const prev = ensureHistoryStore()[year];
+      const prevFilled = prev ? (execSnapshotFilled(prev.executives) + execSnapshotFilled(prev.alumniExecutives)) : 0;
+      if (prevFilled > fa + fb) {
+        const ok = confirm(`${year}년에 저장된 이력은 ${prevFilled}자리인데 지금 회원수첩은 ${fa + fb}자리입니다.\n\n빈 자리가 있는 그대로 저장하면 이전 기록의 일부가 비워집니다. 그래도 저장할까요?`);
+        if (!ok) return;
+      }
       writeYearSnapshot(year, { executives: active, alumniExecutives: alumni });
       saveState();
       execHistoryViewYear = year;
