@@ -333,9 +333,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         "빛내자 마음의 등불",
         "우리는 JC JC",
         "",
-        "[후렴]",
         "맑은 태양을 가슴에 안고",
         "서로 믿고 서로 돕는 우리 젊은이",
+        "세계를 하나로 발맞추어 나아가는",
+        "JC JC JC JC",
+        "",
+        "[2절]",
+        "우리는 앞장 선다 강한 나라로",
+        "지성과 용기로 새 천지를 세운다",
+        "미래를 책임지는",
+        "우리는 JC JC",
+        "",
+        "자유 평화를 지키면서",
+        "봉사하고 사랑하는 우리 형제는",
         "세계를 하나로 발맞추어 나아가는",
         "JC JC JC JC"
       ],
@@ -4230,7 +4240,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 return `<p>${line}</p>`;
               }).join('')}
             </div>
-            <p class="text-[10.5px] text-slate-400 leading-relaxed break-keep">이 곡은 1절과 후렴을 두 번 반복해 부릅니다. (금영 노래방 KY.4571 · 금영 공식 영상 기준)</p>
+            <p class="text-[10.5px] text-slate-400 leading-relaxed break-keep">한국JC의 노래 전체 가사(1절·2절) · 금영 노래방 KY.4571 연결</p>
           </div>
 
           <!-- 월례회 공식 식순 가이드 -->
@@ -6278,7 +6288,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="text-jci-gold text-xs font-bold tracking-widest uppercase">JCI KOREA ANTHEM</div>
           <h2 class="text-2xl font-extrabold text-white">한국JC 노래</h2>
           <div class="text-left">${renderJcSongPlayer('jc-song-prot', true)}</div>
-          <div class="space-y-1.5 text-base font-bold leading-relaxed text-sky-50 bg-white/5 p-5 rounded-2xl text-left break-keep">
+          <div class="space-y-1.5 text-[14.5px] font-bold leading-snug text-sky-50 bg-white/5 p-4 rounded-2xl text-left break-keep">
             ${OFFICIAL_JCI_DATA.song.map(l => {
               if (!l) return '<div class="h-2.5"></div>';
               if (l.startsWith('[')) return `<div class="text-sm font-extrabold text-jci-gold">${l}</div>`;
