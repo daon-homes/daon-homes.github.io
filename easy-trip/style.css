@@ -273,6 +273,69 @@ img.brand-mark {
   border-radius: 50%;
 }
 
+/* ---------- 홈 화면 · 앱 링크 복사 (v107) ---------- */
+
+.hero-share {
+  position: relative;
+  z-index: 1;
+  margin-top: 13px;
+  max-width: 240px;
+}
+
+.app-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid rgba(27, 127, 199, 0.32);
+  color: var(--sky-deep);
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: left;
+  box-shadow: 0 8px 18px -12px rgba(19, 71, 116, 0.5);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.app-link-btn:active {
+  transform: scale(0.97);
+  background: var(--sky-soft);
+}
+
+.app-link-fallback {
+  margin-top: 8px;
+}
+
+.app-link-fallback[hidden] {
+  display: none;
+}
+
+.app-link-fallback input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.app-link-fallback p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted-2);
+}
+
+@media (max-width: 359px) {
+  .hero-share {
+    max-width: none;
+  }
+}
+
 /* 다른 탭에서는 인사말을 접어서 내용에 자리를 준다 */
 body[data-tab="book"] .hero,
 body[data-tab="pack"] .hero,

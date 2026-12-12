@@ -9681,6 +9681,71 @@
     copyText(text + "\n" + APP_URL, "추천 문구를");
   }
 
+  /* ------------------------------------------------- 앱 링크 복사 (v107)
+     홈 화면의 🔗 버튼 — 누르면 주소만 바로 클립보드에 넣는다.
+     · navigator.share 를 쓰지 않는다 (안드로이드 WebView 에서는 공유창만 뜨고 복사가 안 될 수 있다)
+     · 클립보드 API 가 막히면 execCommand('copy') 로 한 번 더 시도하고,
+       그래도 안 되면 주소 칸을 펼쳐 길게 눌러 복사하게 한다. */
+  function hideAppLinkFallback() {
+    const box = $("#appLinkFallback");
+    if (box) box.hidden = true;
+  }
+  function showAppLinkFallback() {
+    const box = $("#appLinkFallback");
+    if (!box) {
+      toast(TL("주소를 길게 눌러 복사해 주세요"));
+      return;
+    }
+    box.hidden = false;
+    const inp = $("#appLinkInput");
+    if (inp) {
+      inp.value = APP_URL;
+      try {
+        inp.focus();
+        inp.select();
+        inp.setSelectionRange(0, APP_URL.length);
+      } catch (e) {}
+    }
+    toast(TL("주소를 길게 눌러 복사해 주세요"));
+  }
+  function copyAppLink() {
+    const ok = function () {
+      hideAppLinkFallback();
+      toast(TL("앱 링크를 복사했어요! 카톡에 붙여넣기 하세요"));
+    };
+    const fail = function () {
+      showAppLinkFallback();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(APP_URL).then(ok, function () {
+        legacyCopyAppLink(ok, fail);
+      });
+      return;
+    }
+    legacyCopyAppLink(ok, fail);
+  }
+  function legacyCopyAppLink(ok, fail) {
+    let sent = false;
+    const ta = document.createElement("textarea");
+    try {
+      ta.value = APP_URL;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, APP_URL.length);
+      sent = document.execCommand("copy");
+    } catch (e) {
+      sent = false;
+    }
+    try {
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+    } catch (e2) {}
+    if (sent) ok();
+    else fail();
+  }
+
   /* ------------------------------------------------------------ 탭 이동
      휴대폰 뒤로가기: 화면(탭·단계·모달)을 옮길 때마다 기록을 하나씩 쌓고,
      뒤로가기를 누르면 바로 전 화면으로 돌아간다. */
@@ -12110,6 +12175,10 @@
       });
       return;
     }
+    if (act === "copylink") {
+      copyAppLink();
+      return;
+    }
     if (act === "shareapp") {
       shareApp();
       return;
@@ -13694,7 +13763,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 103;
+  window.BK_APP_VER = 107;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {

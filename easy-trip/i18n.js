@@ -29,6 +29,10 @@
     ["골라 주세요", "where you want to go", "選んでください", "选一下就好", "nơi bạn muốn đến", "el destino que quieras"],
     ["예약 순서부터 챙길 것까지, 하나씩 알려 드릴게요.", "From booking steps to packing, one step at a time.", "予約の順番から持ち物まで、ひとつずつ案内します。", "从预订顺序到要带的东西，一步步告诉你。", "Từ thứ tự đặt chỗ đến đồ cần mang, tôi hướng dẫn từng bước.", "De las reservas a la maleta, te lo explico paso a paso."],
     ["언어 선택", "Choose language", "言語を選ぶ", "选择语言", "Chọn ngôn ngữ", "Elegir idioma"],
+    ["앱 링크 복사", "Copy app link", "アプリリンクをコピー", "复制应用链接", "Sao chép liên kết ứng dụng", "Copiar enlace de la app"],
+    ["앱 링크를 복사했어요! 카톡에 붙여넣기 하세요", "App link copied! Paste it in KakaoTalk", "アプリのリンクをコピーしました！カカオトークに貼り付けてください", "已复制应用链接！请粘贴到KakaoTalk", "Đã sao chép liên kết ứng dụng! Hãy dán vào KakaoTalk", "¡Enlace de la app copiado! Pégalo en KakaoTalk"],
+    ["앱 주소", "App address", "アプリのアドレス", "应用地址", "Địa chỉ ứng dụng", "Dirección de la app"],
+    ["주소를 길게 눌러 복사해 주세요", "Press and hold the address to copy it", "アドレスを長押ししてコピーしてください", "请长按地址进行复制", "Hãy nhấn giữ địa chỉ để sao chép", "Mantén pulsada la dirección para copiarla"],
     ["닫기", "Close", "閉じる", "关闭", "Đóng", "Cerrar"],
 
     /* ---------- 탭 ---------- */
