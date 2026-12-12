@@ -684,7 +684,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (s.ind) industryFilter = s.ind;
       if (s.he) homeExecGroup = s.he;
       if (s.hpg) homePastGroup = s.hpg;
-      if (s.gv) golfView = ['round', 'calendar', 'score', 'members', 'dues'].includes(s.gv) ? s.gv : 'round';
+      if (s.gv) golfView = ['round', 'members', 'dues'].includes(s.gv) ? s.gv : 'round';
       if (typeof s.q === 'string') memberSearch = s.q;
       navPaintButtons();
       renderCurrentTab();
@@ -5569,8 +5569,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // ==========================================
     let golfView = 'round';
     let golfScoreRoundId = null;
-    let golfCalMonth = '';
-    let golfCalYearView = false;
 
     function golfYearOf(dateStr) {
       const m = String(dateStr || '').match(/(19|20)\d{2}/);
@@ -5704,7 +5702,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function setGolfView(v) {
-      golfView = ['round', 'calendar', 'score', 'members', 'dues'].includes(v) ? v : 'round';
+      golfView = ['round', 'members', 'dues'].includes(v) ? v : 'round';
       renderCurrentTab();
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
     }
@@ -5733,8 +5731,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const next = rounds.filter(r => r.date && r.date >= today).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0] || null;
       const views = [
         { key: 'round', label: '정기라운딩' },
-        { key: 'calendar', label: '일정' },
-        { key: 'score', label: '스코어·시상' },
         { key: 'members', label: '회원' },
         { key: 'dues', label: '회비·장부' }
       ];
@@ -5758,16 +5754,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             </div>` : `<div class="mt-3 text-[10.5px] text-emerald-50/90 bg-white/10 rounded-xl px-3 py-2 relative z-10 leading-relaxed break-keep">아직 등록된 라운딩 일정이 없습니다.${manage ? ' 아래에서 일정을 등록해 주세요.' : ' 총무·회장이 일정을 등록하면 여기에 표시됩니다.'}</div>`}
           </div>
 
-          <div class="grid grid-cols-5 gap-1">
-            ${views.map(v => `<button onclick="setGolfView('${v.key}')" class="py-2 px-0.5 rounded-xl text-[10px] font-extrabold border whitespace-nowrap transition ${golfView === v.key ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">${v.label}</button>`).join('')}
+          <div class="grid grid-cols-3 gap-1">
+            ${views.map(v => `<button onclick="setGolfView('${v.key}')" class="py-2 px-0.5 rounded-xl text-[11px] font-extrabold border whitespace-nowrap transition ${golfView === v.key ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">${v.label}</button>`).join('')}
           </div>
 
           ${renderGolfManageBar()}
 
           ${!isViewerVerified() ? renderVerifyBanner() : ''}
           ${golfView === 'round' ? renderGolfSchedule() : ''}
-          ${golfView === 'calendar' ? renderGolfCalendar() : ''}
-          ${golfView === 'score' ? renderGolfScoreSection() : ''}
           ${golfView === 'members' ? renderGolfMemberSection() : ''}
           ${golfView === 'dues' ? renderGolfDuesSection() : ''}
         </div>
@@ -5808,6 +5802,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const pending = (r.rsvps || []).filter(v => v.status === '미정').length;
       const groups = (r.groups || []).filter(g => (g.memberIds || []).length);
       const groupLine = (g) => (g.memberIds || []).map(id => esc(dispName(golfPersonName(id) || '미정'))).join(', ');
+      const topScores = (r.scores || []).filter(x => x && x.gross !== '' && x.gross != null)
+        .slice().sort((a, b) => (Number(a.net || a.gross) || 999) - (Number(b.net || b.gross) || 999)).slice(0, 3);
+      const aw = r.awards || {};
+      const awardLine = [aw.medalist ? `메달리스트 ${aw.medalist}` : '', aw.sinperio ? `신페리오 ${aw.sinperio}` : '', aw.nearest ? `니어리스트 ${aw.nearest}` : '', aw.longest ? `롱기스트 ${aw.longest}` : ''].filter(Boolean).join(' · ');
       return `
         <div id="golf-round-${r.id}" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -5823,6 +5821,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             </div>
             ${r.memo ? `<p class="text-[10.5px] text-slate-500 mt-1 leading-relaxed break-keep">${esc(dispText(r.memo))}</p>` : ''}
           </div>
+          ${(topScores.length || awardLine) ? `<div class="bg-amber-50/70 border border-amber-200 rounded-xl px-2.5 py-2 space-y-0.5">
+            ${topScores.map((x, i) => `<div class="flex items-center justify-between gap-2 text-[10.5px]"><span class="font-extrabold text-amber-900 truncate">${i === 0 ? '🏆 ' : ''}${esc(dispName(x.name))}</span><span class="shrink-0 text-slate-600">${x.gross}타${x.net !== '' && x.net != null ? ` (네트 ${x.net})` : ''}</span></div>`).join('')}
+            ${awardLine ? `<div class="text-[9.5px] font-bold text-amber-700 break-keep pt-0.5">🏅 ${esc(awardLine)}</div>` : ''}
+          </div>` : ''}
           <div class="flex items-center justify-between text-[11px] bg-slate-50 rounded-xl px-2.5 py-2">
             <span class="font-extrabold text-emerald-700">참석 ${going.length}명</span>
             <span class="text-slate-500">불참 ${absent} · 미정 ${pending}</span>
@@ -5929,66 +5931,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       closeDetailModal();
       renderCurrentTab();
       showToast('조편성을 저장했습니다.');
-    }
-
-    // ----- ② 스코어 · 시상 -----
-    function renderGolfScoreSection() {
-      const rounds = golfRounds().slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-      if (!rounds.length) {
-        return `<div class="bg-white rounded-2xl p-6 border border-dashed border-slate-200 text-center text-[11.5px] text-slate-400 leading-relaxed break-keep">라운딩 일정을 먼저 등록하면 스코어와 시상을 기록할 수 있습니다.</div>`;
-      }
-      const pick = rounds.find(r => String(r.id) === String(golfScoreRoundId))
-        || rounds.find(r => (r.scores || []).some(s => s && s.gross !== '' && s.gross != null))
-        || rounds[0];
-      golfScoreRoundId = pick.id;
-      const manage = golfCanManage();
-      const scores = (pick.scores || []).filter(s => s && s.gross !== '' && s.gross != null)
-        .slice().sort((a, b) => (Number(a.net || a.gross) || 999) - (Number(b.net || b.gross) || 999));
-      const aw = pick.awards || {};
-      const awardChips = [['medalist', '메달리스트'], ['sinperio', '신페리오'], ['nearest', '니어리스트'], ['longest', '롱기스트']]
-        .filter(([k]) => aw[k]);
-      return `
-        <div class="space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <h3 class="text-sm font-extrabold text-jci-navy">스코어 · 친목 시상 기록</h3>
-              <p class="text-[10.5px] text-slate-500">라운딩별 타수와 시상 내역을 남깁니다.</p>
-            </div>
-            ${manage ? `<button onclick="openGolfScoreForm('${pick.id}')" class="shrink-0 px-2.5 py-2 rounded-xl bg-jci-navy text-white text-[10.5px] font-extrabold active:scale-95 transition">기록 입력</button>` : ''}
-          </div>
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            ${rounds.slice(0, 10).map(r => `<button onclick="pickGolfScoreRound('${r.id}')" class="shrink-0 px-2.5 py-1.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${String(r.id) === String(pick.id) ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-600 border-slate-200'}">${esc((r.date || '').slice(5))} ${esc(r.course || '')}</button>`).join('')}
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[12.5px] font-extrabold text-slate-900 truncate break-keep">${esc(pick.title || pick.course || '라운딩')}</div>
-                <div class="text-[10.5px] text-slate-500">${esc(pick.date || '')} ${esc(pick.teeTime || '')} · ${esc(pick.course || '')}</div>
-              </div>
-              <span class="shrink-0 text-[9.5px] font-bold px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600">${esc(pick.status || '')}</span>
-            </div>
-            ${scores.length ? `
-              <div class="pt-1">
-                <div class="grid grid-cols-12 text-[9.5px] font-bold text-slate-400 px-1 pb-1">
-                  <span class="col-span-2">순위</span><span class="col-span-5">이름</span><span class="col-span-2 text-right">타수</span><span class="col-span-3 text-right">네트</span>
-                </div>
-                ${scores.map((s, i) => `<div class="grid grid-cols-12 items-center text-[11.5px] py-1 border-t border-slate-100">
-                  <span class="col-span-2 font-extrabold ${i === 0 ? 'text-amber-600' : 'text-slate-500'}">${i === 0 ? '🏆1' : (i + 1)}</span>
-                  <span class="col-span-5 font-extrabold text-slate-800 truncate">${esc(dispName(s.name))}</span>
-                  <span class="col-span-2 text-right font-bold text-slate-700">${s.gross}</span>
-                  <span class="col-span-3 text-right text-slate-500">${s.net !== '' && s.net != null ? s.net : '-'}</span>
-                </div>`).join('')}
-              </div>` : `<div class="text-[10.5px] text-slate-400 py-3 text-center leading-relaxed break-keep">아직 기록된 스코어가 없습니다.${manage ? ' 위의 <strong>기록 입력</strong>을 눌러 주세요.' : ''}</div>`}
-            ${awardChips.length ? `<div class="flex flex-wrap gap-1 pt-1">${awardChips.map(([k, label]) => `<span class="text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-900 px-1.5 py-1 rounded-lg">${label} <strong>${esc(aw[k])}</strong></span>`).join('')}</div>` : ''}
-          </div>
-          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">네트 스코어는 동호회 회원 핸디캡으로 자동 계산됩니다(타수 − 핸디캡).</p>
-        </div>
-      `;
-    }
-
-    function pickGolfScoreRound(id) {
-      golfScoreRoundId = id;
-      renderCurrentTab();
     }
 
     function openGolfScoreForm(roundId) {
@@ -6550,108 +6492,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // ----- ⑥ 전남·광주 주요 골프장 예약 바로가기 -----
-    // ----- 일정 (월간·연간 라운딩 달력) -----
-    function golfCalKey() {
-      if (golfCalMonth && /^\d{4}-\d{2}$/.test(golfCalMonth)) return golfCalMonth;
-      return todayStr().slice(0, 7);
-    }
-    function golfCalYearNum() { return Number(golfCalKey().slice(0, 4)) || Number(todayStr().slice(0, 4)); }
-    function golfShiftMonth(delta) {
-      const [y, m] = golfCalKey().split('-').map(Number);
-      const d = new Date(y, m - 1 + delta, 1);
-      golfCalMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      renderCurrentTab();
-    }
-    function golfPickMonth(mk) { golfCalMonth = mk; golfCalYearView = false; renderCurrentTab(); }
-    function golfToggleCalYear() { golfCalYearView = !golfCalYearView; renderCurrentTab(); }
-    function jumpGolfRound(id) {
-      golfView = 'round';
-      renderCurrentTab();
-      setTimeout(() => {
-        const el = document.getElementById(`golf-round-${id}`);
-        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 120);
-    }
-
-    function renderGolfCalendar() {
-      const manage = golfCanManage();
-      const key = golfCalKey();
-      const [yy, mm] = key.split('-').map(Number);
-      const rounds = golfRounds();
-      const monthRounds = rounds.filter(r => String(r.date || '').slice(0, 7) === key).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-      const byDay = {};
-      monthRounds.forEach(r => { const d = String(r.date).slice(8, 10); (byDay[d] = byDay[d] || []).push(r); });
-
-      const head = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1">
-            ${golfCalYearView ? `<button onclick="golfPickMonth('${yy - 1}-${String(mm).padStart(2, '0')}')" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 text-[12px] font-bold">◀</button>` : `<button onclick="golfShiftMonth(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 text-[12px] font-bold">◀</button>`}
-            <span class="text-[13px] font-extrabold text-jci-navy whitespace-nowrap">${yy}년 ${golfCalYearView ? '전체' : mm + '월'}</span>
-            ${golfCalYearView ? `<button onclick="golfPickMonth('${yy + 1}-${String(mm).padStart(2, '0')}')" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 text-[12px] font-bold">▶</button>` : `<button onclick="golfShiftMonth(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 text-[12px] font-bold">▶</button>`}
-          </div>
-          <div class="flex items-center gap-1">
-            <button onclick="golfToggleCalYear()" class="px-2 py-1 rounded-lg text-[10px] font-extrabold border whitespace-nowrap ${golfCalYearView ? 'bg-jci-navy text-white border-jci-navy' : 'bg-white text-slate-600 border-slate-200'}">연간</button>
-            ${manage ? `<button onclick="openGolfRoundForm()" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold whitespace-nowrap active:scale-95 transition">+ 일정</button>` : ''}
-          </div>
-        </div>`;
-
-      if (golfCalYearView) {
-        const cells = Array.from({ length: 12 }, (_, i) => {
-          const mk = `${yy}-${String(i + 1).padStart(2, '0')}`;
-          const n = rounds.filter(r => String(r.date || '').slice(0, 7) === mk).length;
-          return `<button onclick="golfPickMonth('${mk}')" class="py-2 rounded-xl border text-center ${mk === key ? 'border-jci-navy bg-jci-light' : 'border-slate-200 bg-white'} active:scale-95 transition">
-            <div class="text-[11px] font-extrabold text-slate-700">${i + 1}월</div>
-            <div class="text-[9.5px] font-bold ${n ? 'text-emerald-700' : 'text-slate-300'}">${n ? n + '회' : '–'}</div>
-          </button>`;
-        }).join('');
-        return `<div class="space-y-3">${head}<div class="grid grid-cols-4 gap-1.5">${cells}</div>
-          <p class="text-[10px] text-slate-400 leading-relaxed break-keep">달을 누르면 그 달 라운딩 일정과 조편성을 볼 수 있습니다.</p></div>`;
-      }
-
-      const first = new Date(yy, mm - 1, 1);
-      const startDow = first.getDay();
-      const days = new Date(yy, mm, 0).getDate();
-      const cells = [];
-      for (let i = 0; i < startDow; i++) cells.push('<div></div>');
-      for (let d = 1; d <= days; d++) {
-        const ds = String(d).padStart(2, '0');
-        const has = byDay[ds];
-        const isToday = `${key}-${ds}` === todayStr();
-        cells.push(`<div class="h-9 rounded-lg flex flex-col items-center justify-center ${has ? 'bg-emerald-50 border border-emerald-200' : ''} ${isToday ? 'ring-1 ring-jci-blue' : ''}">
-          <span class="text-[10.5px] font-bold ${has ? 'text-emerald-900' : 'text-slate-500'}">${d}</span>
-          ${has ? `<span class="text-[8px] font-extrabold text-emerald-700 leading-none">${has.length > 1 ? has.length + '건' : '⛳'}</span>` : ''}
-        </div>`);
-      }
-      const dows = ['일', '월', '화', '수', '목', '금', '토'].map((x, i) => `<div class="text-center text-[9px] font-bold ${i === 0 ? 'text-rose-400' : i === 6 ? 'text-jci-blue' : 'text-slate-400'}">${x}</div>`).join('');
-
-      return `<div class="space-y-3">
-        ${head}
-        <div class="bg-white rounded-2xl border border-slate-200 p-2">
-          <div class="grid grid-cols-7 gap-0.5">${dows}${cells.join('')}</div>
-        </div>
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold text-jci-navy whitespace-nowrap">${mm}월 라운딩 ${monthRounds.length}회</span>
-            <span class="text-[9.5px] text-slate-400 text-right">${manage ? '일정을 누르면 조편성까지 관리' : '총무·회장이 등록한 일정'}</span>
-          </div>
-          ${monthRounds.length ? monthRounds.map(r => {
-            const going = golfGoing(r).length;
-            const groups = (r.groups || []).filter(g => (g.memberIds || []).length).length;
-            return `<button onclick="jumpGolfRound('${r.id}')" class="w-full text-left bg-white rounded-xl border border-slate-200 px-2.5 py-2 active:scale-[0.99] transition">
-              <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-[11.5px] font-extrabold text-slate-900 truncate">${esc(String(r.date).slice(5).replace('-', '/'))} ${esc(r.teeTime || '')} · ${esc(r.course || r.title || '라운딩')}</div>
-                  <div class="text-[9.5px] text-slate-500">참석 ${going}명 · 조편성 ${groups ? groups + '개조' : '미편성'} · ${esc(r.status || '')}</div>
-                </div>
-                <span class="shrink-0 text-[9.5px] font-extrabold text-emerald-700">${golfDDay(r.date)}</span>
-              </div>
-            </button>`;
-          }).join('') : `<div class="text-center text-[10.5px] text-slate-400 py-3 leading-relaxed break-keep">이 달에 등록된 라운딩이 없습니다.${manage ? ' 위의 <strong>+ 일정</strong>으로 추가할 수 있습니다.' : ''}</div>`}
-        </div>
-        <p class="text-[10px] text-slate-400 leading-relaxed break-keep">라운딩 참석·4인 1조 조편성은 <strong>정기라운딩</strong> 화면에서 함께 관리됩니다.</p>
-      </div>`;
-    }
-
     function renderAdminLoginScreen() {
       return `
         <div class="space-y-4 animate-fade">
