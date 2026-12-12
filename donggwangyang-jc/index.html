@@ -3385,7 +3385,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <i data-lucide="scan-line" class="w-4 h-4"></i> 📷 QR 찍기
               </button>
             </div>
-            ${manageEvents ? '' : `
+            ${(manageEvents || isViewerVerified()) ? '' : `
             <div class="bg-white rounded-2xl border border-jci-blue/25 shadow-xs p-3 flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-jci-light text-jci-navy flex items-center justify-center shrink-0">
                 <i data-lucide="lock" class="w-4 h-4"></i>
