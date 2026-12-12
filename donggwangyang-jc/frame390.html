@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>390×844 검증 프레임 (임시)</title>
+<style>
+  html,body{margin:0;background:#0f172a;}
+  body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;}
+  iframe{width:390px;height:844px;border:0;background:#fff;display:block;}
+</style>
+</head>
+<body>
+<script>
+  // 사용법: frame390.html?src=./stage-protected.html
+  var q = new URLSearchParams(location.search);
+  var src = q.get('src') || './index.html';
+  document.write('<iframe src="' + src.replace(/"/g, '') + '"></iframe>');
+</script>
+</body>
+</html>
