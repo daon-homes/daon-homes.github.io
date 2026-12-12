@@ -413,10 +413,10 @@
         { id: 12, name: "백종훈", status: "특우회", joinYear: "2014", role: "역대회장 (제34대)", company: "(주)에코그린환경", industry: "제조·플랜트", jobTitle: "대표이사 (환경·태양광)", phone: "010-9104-6820", address: "전남 광양시 초남공단2길 30", pr: "산업폐기물 처리 및 공장 지붕 태양광 발전 시공", photoDataUrl: "" }
       ],
       pastPresidents: [
-        { term: "초대~제5대", names: "김영수 · 박정호 · 이병철 · 최광식 · 정동수" },
-        { term: "제24대", names: "오영석 (2012년)" },
-        { term: "제29대", names: "장성민 (2017년)" },
-        { term: "제38대", names: "김동광 (2026년 현 회장)" }
+        { id: 1, term: "초대~제5대", names: "김영수 · 박정호 · 이병철 · 최광식 · 정동수", group: "특우회" },
+        { id: 2, term: "제24대", names: "오영석 (2012년)", group: "특우회" },
+        { id: 3, term: "제29대", names: "장성민 (2017년)", group: "특우회" },
+        { id: 4, term: "제38대", names: "김동광 (2026년 현 회장)", group: "현역" }
       ]
     };
 
@@ -441,6 +441,7 @@
     let appState = loadState();
     let currentTab = 'home';
     let memberFilter = '전체';
+    let pastPresidentFilter = '전체';
     let eventAudienceFilter = '전체';
     let industryFilter = '전체';
     let memberSearch = '';
@@ -463,16 +464,52 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          return {
+          const merged = {
             ...DEFAULT_STATE,
             ...parsed,
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
           };
+          normalizePastPresidents(merged);
+          return merged;
         }
       } catch (e) {
         console.error('State load error:', e);
       }
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    // 역대회장단 — 소속 구분(현역 / 특우회) 보정
+    // 예전에 저장된 자료(구분 없음)도 이름·소속 회원 상태를 보고 자동으로 분류한다.
+    const PAST_PRESIDENT_GROUPS = ['현역', '특우회'];
+
+    function pastPresidentGroupOf(p, members) {
+      if (p && PAST_PRESIDENT_GROUPS.includes(p.group)) return p.group;
+      const names = String((p && p.names) || '');
+      // "2026년 현 회장" 처럼 현직임을 적어 둔 항목은 현역
+      if (/현\s*회장|현재\s*회장|현역/.test(names)) return '현역';
+      // 그 사람이 회원수첩에서 현역 소속이면 현역, 아니면 특우회
+      const plain = names.split('(')[0].trim();
+      const m = (members || []).find(x => x && x.name === plain);
+      if (m && m.status === '현역') return '현역';
+      return '특우회';
+    }
+
+    function normalizePastPresidents(state) {
+      if (!state) return state;
+      if (!Array.isArray(state.pastPresidents) || state.pastPresidents.length === 0) {
+        state.pastPresidents = JSON.parse(JSON.stringify(DEFAULT_STATE.pastPresidents));
+        return state;
+      }
+      state.pastPresidents = state.pastPresidents.map((p, idx) => {
+        const item = p || {};
+        return {
+          id: item.id != null ? item.id : (idx + 1),
+          term: String(item.term || ''),
+          names: String(item.names || ''),
+          group: pastPresidentGroupOf(item, state.members)
+        };
+      });
+      return state;
     }
 
     function saveState() {
@@ -570,6 +607,7 @@
         ...remote,
         settings: { ...DEFAULT_STATE.settings, ...(remote.settings || {}), currentUserId: localUserId }
       };
+      normalizePastPresidents(appState);
       cloudAppliedAt = remoteStamp || '';
       saveLocalOnly();
       try {
@@ -1363,26 +1401,7 @@
             </div>
           ` : ''}
 
-          ${memberFilter === '역대회장' ? `
-            <!-- 역대회장단 명예의 전당 -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3">
-              <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                <i data-lucide="crown" class="w-5 h-5 text-jci-gold"></i>
-                <div>
-                  <h3 class="font-bold text-sm text-jci-navy">동광양청년회의소 역대회장단</h3>
-                  <p class="text-[11px] text-slate-400">동광양JC의 빛나는 역사를 이끄신 선배님들</p>
-                </div>
-              </div>
-              <div class="space-y-2.5">
-                ${appState.pastPresidents.map(p => `
-                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span class="text-xs font-bold text-jci-blue">${p.term}</span>
-                    <span class="text-xs font-bold text-slate-800">${p.names}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : `
+          ${memberFilter === '역대회장' ? `${renderPastPresidentsPanel()}` : `
             <!-- 검색 결과 및 내 프로필/사진 수정 바로가기 -->
             <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
               <span>검색결과: <strong class="text-jci-navy">${filtered.length}명</strong> (총원 ${Number(appState.settings.totalActiveCount) + Number(appState.settings.totalAlumniCount)}명)</span>
@@ -1457,6 +1476,176 @@
           `}
         </div>
       `;
+    }
+
+    // ==========================================
+    // 6-1. 역대회장단 명예의 전당 (현역 / 특우회 구분 · 등록·수정·삭제)
+    // ==========================================
+    function pastPresidentGroupChipClass(group) {
+      if (group === '현역') return 'bg-jci-blue text-white border border-sky-300/70';
+      return 'bg-jci-gold text-jci-navy border border-amber-400/80';
+    }
+
+    function splitPastPresidentNames(names) {
+      const raw = String(names || '').trim();
+      const m = raw.match(/^(.*?)\s*[\(（](.*)[\)）]\s*$/);
+      if (m) return { name: m[1].trim(), note: m[2].trim() };
+      return { name: raw, note: '' };
+    }
+
+    function renderPastPresidentsPanel() {
+      const list = Array.isArray(appState.pastPresidents) ? appState.pastPresidents : [];
+      const activeCount = list.filter(p => p.group === '현역').length;
+      const alumniCount = list.filter(p => p.group === '특우회').length;
+      const shown = list.filter(p => pastPresidentFilter === '전체' || p.group === pastPresidentFilter);
+      const filters = [
+        { key: '전체', label: '전체', count: list.length },
+        { key: '현역', label: '현역', count: activeCount },
+        { key: '특우회', label: '특우회', count: alumniCount }
+      ];
+
+      return `
+        <!-- 역대회장단 명예의 전당 -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3">
+          <div class="flex items-start gap-2 border-b border-slate-100 pb-2.5">
+            <i data-lucide="crown" class="w-5 h-5 text-jci-gold shrink-0"></i>
+            <div class="min-w-0">
+              <h3 class="font-bold text-sm text-jci-navy">동광양청년회의소 역대회장단</h3>
+              <p class="text-[11px] text-slate-400 break-keep">동광양JC의 빛나는 역사를 이끄신 선배님들</p>
+            </div>
+          </div>
+
+          <!-- 현역 / 특우회 구분 필터 -->
+          <div class="grid grid-cols-3 gap-0.5 bg-slate-200/70 p-1 rounded-xl">
+            ${filters.map(f => `
+              <button onclick="pastPresidentFilter='${f.key}'; renderCurrentTab();" class="py-2 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${pastPresidentFilter === f.key ? 'bg-white text-jci-navy shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
+                ${f.label}<span class="ml-1 text-[10px] ${pastPresidentFilter === f.key ? 'text-jci-blue' : 'text-slate-400'}">${f.count}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- 현역·특우회 요약 + 등록 버튼 -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1 text-[10.5px] font-bold flex-wrap min-w-0">
+              <span class="px-2 py-0.5 rounded-full bg-jci-blue/10 text-jci-blue whitespace-nowrap">현역 ${activeCount}명</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">특우회 ${alumniCount}명</span>
+            </div>
+            <button onclick="openPastPresidentForm()" class="shrink-0 py-2 px-2.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-xs active:scale-[0.99] transition whitespace-nowrap">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 역대회장 등록
+            </button>
+          </div>
+
+          <!-- 역대회장 카드 목록 -->
+          <div class="space-y-2.5">
+            ${shown.length === 0 ? `
+              <div class="text-center py-8 px-3 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-slate-400 text-[11px] leading-relaxed break-keep">
+                ${esc(pastPresidentFilter)} 역대회장이 아직 없습니다.<br/>위의 <strong class="text-jci-navy">역대회장 등록</strong> 버튼으로 추가해 주세요.
+              </div>
+            ` : shown.map(p => {
+              const { name, note } = splitPastPresidentNames(p.names);
+              const isActive = p.group === '현역';
+              return `
+                <div class="rounded-xl p-3 border ${isActive ? 'bg-jci-light/60 border-jci-blue/30' : 'bg-amber-50/50 border-amber-200/70'}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[11px] font-extrabold text-jci-blue whitespace-nowrap">${esc(p.term)}</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shadow-xs ${pastPresidentGroupChipClass(p.group)}">${esc(p.group)}</span>
+                      </div>
+                      <div class="text-sm font-extrabold text-slate-900 mt-1 break-keep">${esc(name)}</div>
+                      ${note ? `<div class="text-[10.5px] font-semibold text-slate-500 mt-0.5 break-keep">${esc(note)}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="openPastPresidentForm(${p.id})" class="py-1.5 px-2 rounded-lg bg-white border border-jci-blue/25 text-jci-navy text-[10.5px] font-bold flex items-center gap-0.5 active:scale-95 transition">
+                        <i data-lucide="pencil" class="w-3 h-3"></i> 수정
+                      </button>
+                      <button onclick="deletePastPresident(${p.id})" class="py-1.5 px-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-[10.5px] font-bold flex items-center gap-0.5 active:scale-95 transition">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i> 삭제
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <p class="text-[10.5px] text-slate-400 leading-relaxed break-keep">현역은 지금 활동 중인 회장단, 특우회는 활동을 마친 선배 회장님입니다. 등록·수정 내용은 모든 회원 폰에 약 5초 안에 함께 반영됩니다.</p>
+        </div>
+      `;
+    }
+
+    // 역대회장 등록 · 수정 모달
+    function openPastPresidentForm(id) {
+      const p = id ? (appState.pastPresidents || []).find(x => x.id === id) : null;
+      const group = p && PAST_PRESIDENT_GROUPS.includes(p.group) ? p.group : '특우회';
+      openFormModal(p ? '역대회장 정보 수정' : '역대회장 등록', `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">대수 <span class="text-rose-500">*</span></label>
+            <input type="text" id="form-pp-term" value="${esc(p ? p.term : '')}" placeholder="예: 제38대" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">성명 · 연도 <span class="text-rose-500">*</span></label>
+            <input type="text" id="form-pp-names" value="${esc(p ? p.names : '')}" placeholder="예: 김동광 (2026년 현 회장)" class="w-full p-2.5 rounded-xl border border-slate-200" />
+            <p class="text-[10.5px] text-slate-400 mt-1 leading-relaxed break-keep">괄호 안에 연도를 적으면 카드에 작게 함께 표시됩니다. (예: 오영석 (2012년))</p>
+          </div>
+
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">소속 구분</label>
+            <div class="grid grid-cols-2 gap-1">
+              ${PAST_PRESIDENT_GROUPS.map(g => `
+                <button type="button" data-seg="pp-group" data-seg-value="${g}" onclick="pickOption('pp-group', '${g}')" class="seg-btn ${g === group ? 'is-on' : ''}">${g}</button>
+              `).join('')}
+            </div>
+            <input type="hidden" id="form-pp-group" value="${group}" />
+            <p class="text-[10.5px] text-slate-400 mt-1 leading-relaxed break-keep">현역 = 지금 활동 중인 회장단 / 특우회 = 활동을 마친 선배 회장님</p>
+          </div>
+
+          <button onclick="savePastPresidentForm(${p ? p.id : 'null'})" class="w-full py-3 rounded-xl bg-jci-navy text-white font-extrabold active:scale-[0.99] transition">
+            ${p ? '수정 내용 저장' : '역대회장 등록'}
+          </button>
+          ${p ? `
+            <button onclick="deletePastPresident(${p.id})" class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 font-bold">이 역대회장 삭제</button>
+          ` : ''}
+          <p class="text-[11px] text-slate-400 text-center leading-relaxed">저장하면 모든 회원 폰의 역대회장단에 약 5초 안에 함께 반영됩니다.</p>
+        </div>
+      `);
+    }
+
+    function savePastPresidentForm(id) {
+      const term = (document.getElementById('form-pp-term').value || '').trim();
+      const names = (document.getElementById('form-pp-names').value || '').trim();
+      if (!term) return showToast('대수를 입력해 주세요. (예: 제38대)');
+      if (!names) return showToast('역대회장 성명을 입력해 주세요.');
+      const groupValue = document.getElementById('form-pp-group').value || '';
+      const group = PAST_PRESIDENT_GROUPS.includes(groupValue) ? groupValue : '특우회';
+      const payload = { term, names, group };
+
+      if (!Array.isArray(appState.pastPresidents)) appState.pastPresidents = [];
+      if (id) {
+        const p = appState.pastPresidents.find(x => x.id === id);
+        if (!p) return;
+        Object.assign(p, payload);
+      } else {
+        appState.pastPresidents.push({ id: Date.now(), ...payload });
+      }
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast(id ? `${term} 역대회장 정보가 수정되었습니다.` : `${term} 역대회장이 등록되었습니다.`);
+    }
+
+    function deletePastPresident(id) {
+      const p = (appState.pastPresidents || []).find(x => x.id === id);
+      if (!p) return;
+      const { name } = splitPastPresidentNames(p.names);
+      if (!confirm(`${p.term} ${name} 역대회장을 명예의 전당에서 삭제할까요?\n\n삭제하면 모든 회원 폰에서도 함께 사라지며, 되돌릴 수 없습니다.`)) return;
+      appState.pastPresidents = appState.pastPresidents.filter(x => x.id !== id);
+      saveState();
+      closeDetailModal();
+      renderCurrentTab();
+      showToast(`${p.term} ${name} 역대회장이 삭제되었습니다.`);
     }
 
     function editSpecificMemberProfile(id) {
@@ -2961,6 +3150,7 @@
               ...parsed,
               settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
             };
+            normalizePastPresidents(appState);
             saveState();
             renderBrandLogos();
             renderCurrentTab();
