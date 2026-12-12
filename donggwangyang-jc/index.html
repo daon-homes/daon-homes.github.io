@@ -713,7 +713,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       golfRoundForm: a => openGolfRoundForm(a && a.id),
       golfMemberForm: a => openGolfMemberForm(a && a.id),
       eventGallery: a => openEventGalleryForm(a && a.evId),
-      galleryPhoto: a => openGalleryPhoto(a && a.evId, a && a.index)
+      galleryPhoto: a => openGalleryPhoto(a && a.evId, a && a.index),
+      image: a => openImageModal(a && a.url, a && a.title)
     };
 
     // 모달 열기/닫기 — 화면이 바뀔 때마다 뒤로가기 기록도 함께 맞춘다
@@ -1834,6 +1835,78 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <i data-lucide="arrow-right" class="w-4 h-4 text-jci-blue shrink-0"></i>
           </button>
       `;
+    }
+
+    // ==========================================
+    // 5-2. 공지·행사 이미지 (초대장·안내문) — 2026-12-13
+    //   · 공지에 imageUrl이 있으면 그 이미지를, 2027 이·취임식 공지는 첨부한 초대장을 보여 준다.
+    //   · 공용 DB(DONGGWANGYANG_JC_STATE)를 건드리지 않고 화면에서만 연결한다.
+    // ==========================================
+    const INVITATION_IMAGE_URL = './images/invitation-2027.jpg';
+    let noticeDraftImage = '';
+
+    function isInvitationNotice(n) {
+      const t = String((n && (n.title || n.name)) || '');
+      if (/2027년도\s*동광양청년회의소\s*회장단/.test(t)) return true;
+      return t.indexOf('2027') >= 0 && (t.indexOf('이·취임식') >= 0 || t.indexOf('취임식') >= 0);
+    }
+
+    function noticeImageUrl(n) {
+      if (!n) return '';
+      if (n.imageUrl) return String(n.imageUrl);
+      if (isInvitationNotice(n)) return INVITATION_IMAGE_URL;
+      return '';
+    }
+
+    function noticeImageHtml(n, maxH) {
+      const url = noticeImageUrl(n);
+      if (!url) return '';
+      const h = maxH || 320;
+      const safeTitle = String((n && n.title) || '').replace(/'/g, ' ');
+      return `
+        <button onclick="openImageModal('${esc(url)}', '${esc(safeTitle)}')" class="block w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50 cursor-zoom-in active:scale-[0.99] transition">
+          <img src="${esc(url)}" alt="${esc(String((n && n.title) || '공지 이미지'))}" class="w-full object-contain bg-white" style="max-height:${h}px" loading="lazy" />
+        </button>
+        <div class="text-[9.5px] text-slate-400 text-center">사진을 누르면 크게 볼 수 있습니다</div>`;
+    }
+
+    function openImageModal(url, title) {
+      if (!url) return;
+      navSetView('image', { url: String(url), title: String(title || '') });
+      openFormModal('📷 이미지 크게 보기', `
+        <div class="space-y-2.5">
+          <img src="${esc(url)}" alt="${esc(title || '이미지')}" class="w-full rounded-xl border border-slate-200 bg-white" />
+          <div class="text-[11px] text-slate-500 leading-relaxed break-keep">${esc(title || '')}</div>
+          <a href="${esc(url)}" target="_blank" rel="noopener" class="block w-full py-2.5 rounded-xl bg-jci-navy text-white text-[11px] font-extrabold text-center">원본 크기로 열기</a>
+        </div>`);
+    }
+
+    function noticeImageBox() {
+      if (!noticeDraftImage) {
+        return `<div class="w-full h-24 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-slate-400 flex flex-col items-center justify-center gap-1 text-[10.5px]"><i data-lucide="image-plus" class="w-5 h-5"></i>첨부된 이미지 없음</div>`;
+      }
+      return `<div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+        <img src="${esc(noticeDraftImage)}" alt="공지 이미지 미리보기" class="w-full object-contain bg-white" style="max-height:180px" />
+        <button onclick="removeNoticeImage()" class="absolute top-1.5 right-1.5 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-bold">✕ 빼기</button>
+      </div>`;
+    }
+
+    function handleNoticeImage(e) {
+      const file = e.target && e.target.files ? e.target.files[0] : null;
+      if (!file) return;
+      processImageFile(file, 1200, 0.78, (dataUrl) => {
+        noticeDraftImage = dataUrl;
+        const box = document.getElementById('form-notice-image-box');
+        if (box) { box.innerHTML = noticeImageBox(); lucide.createIcons(); }
+        showToast('이미지를 첨부했습니다. 저장을 눌러 주세요.');
+      });
+      e.target.value = '';
+    }
+
+    function removeNoticeImage() {
+      noticeDraftImage = '';
+      const box = document.getElementById('form-notice-image-box');
+      if (box) { box.innerHTML = noticeImageBox(); lucide.createIcons(); }
     }
 
     function noticeBadge(n) {
@@ -3079,6 +3152,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   <span class="text-[11px] text-slate-400 text-right min-w-0 break-keep">${esc(notice.date)}</span>
                 </div>
                 <h4 class="font-bold text-sm text-slate-900 break-keep">${esc(dispText(notice.title))}</h4>
+                ${noticeImageUrl(notice) ? `<div class="space-y-1">${noticeImageHtml(notice, 340)}</div>` : ''}
                 ${notice.content ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${esc(dispText(notice.content))}</p>` : ''}
                 <div class="text-[11px] text-slate-500 flex items-center gap-1">
                   <i data-lucide="map-pin" class="w-3 h-3 text-slate-400 shrink-0"></i> <span class="break-keep">${esc(notice.location)}</span>
@@ -3900,6 +3974,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <div>
                   <h3 class="font-extrabold text-base text-slate-900 break-keep">${esc(dispText(ev.title))}</h3>
                   ${ev.desc ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed whitespace-pre-line">${esc(dispText(ev.desc))}</p>` : ''}
+                  ${isInvitationNotice(ev) ? `<div class="mt-2 space-y-1">${noticeImageHtml(ev, 340)}</div>` : ''}
                 </div>
 
                 <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs text-slate-700">
@@ -7627,6 +7702,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!requireAdmin('공지 등록·수정은 관리자만 할 수 있습니다.')) return;
       const n = id ? appState.notices.find(x => x.id === id) : null;
       const curType = n ? (NOTICE_TYPES.includes(n.type) ? n.type : '경사') : '공지';
+      noticeDraftImage = n ? noticeImageUrl(n) : '';
       navSetView('noticeForm', id || null);
       openFormModal(n ? '공지 · 경조사 수정' : '공지 · 경조사 등록', `
         <div class="space-y-3 text-xs">
@@ -7650,6 +7726,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div>
             <label class="text-slate-500 font-bold block mb-1">장소</label>
             <input type="text" id="form-notice-loc" value="${esc(n ? n.location : '')}" placeholder="예: 광양 중마동 ○○호텔 2층 연회장" class="w-full p-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="text-slate-500 font-bold block mb-1">이미지 첨부 (초대장 · 안내문)</label>
+            <div id="form-notice-image-box">${noticeImageBox()}</div>
+            <label class="block py-2 rounded-xl bg-jci-blue text-white text-[11px] font-extrabold text-center cursor-pointer mt-1.5">
+              📷 이미지 선택
+              <input type="file" accept="image/*" onchange="handleNoticeImage(event)" class="hidden" />
+            </label>
+            <p class="text-[10px] text-slate-400 mt-1 leading-relaxed break-keep">초대장·안내문 사진을 첨부하면 공지 카드에 함께 보이고, 누르면 크게 볼 수 있습니다. (자동으로 작게 압축됩니다)</p>
           </div>
           <div>
             <label class="text-slate-500 font-bold block mb-1">계좌 / 연락처 (선택)</label>
@@ -7681,7 +7766,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         date: (document.getElementById('form-notice-date').value || '').trim() || '일시 추후 공지',
         location: (document.getElementById('form-notice-loc').value || '').trim() || '광양시 일원',
         account: (document.getElementById('form-notice-acc').value || '').trim(),
-        content: (document.getElementById('form-notice-content').value || '').trim()
+        content: (document.getElementById('form-notice-content').value || '').trim(),
+        imageUrl: noticeDraftImage || ''
       };
       if (id) {
         const n = appState.notices.find(x => x.id === id);
