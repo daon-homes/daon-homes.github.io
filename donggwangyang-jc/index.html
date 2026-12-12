@@ -1730,6 +1730,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     // 당해년도 임원진 카드 — 현역 카드와 특우회 카드를 홈에 위아래로 함께 보여 준다.
+    // 임원진 카드 — 홈에서는 카드 하나에 [현역] · [특우회] 버튼으로 전환해 본다.
+    let homeExecGroup = '현역';
+
+    function setHomeExecGroup(group) {
+      homeExecGroup = executiveGroupKey(group);
+      const box = document.getElementById('home-exec-panel');
+      if (box) {
+        box.innerHTML = renderExecutivesCard(homeExecGroup);
+        try { lucide.createIcons(); } catch (e) { /* ignore */ }
+      } else {
+        renderCurrentTab();
+      }
+    }
+
+    function renderExecutivesPanel() {
+      return `<div id="home-exec-panel">${renderExecutivesCard(homeExecGroup)}</div>`;
+    }
+
     function renderExecutivesCard(group) {
       const year = String(appState.settings.year || '').trim() || '2026';
       const g = executiveGroupKey(group);
@@ -1747,18 +1765,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <div class="min-w-0">
               <div class="text-[11.5px] font-extrabold ${alumni ? 'text-amber-900' : 'text-jci-navy'} flex items-center gap-1">
                 <i data-lucide="users-round" class="w-3 h-3 ${alumni ? 'text-amber-600' : 'text-jci-gold'} shrink-0"></i>
-                <span class="truncate">${esc(year)} 당해년도 ${alumni ? '특우회 ' : '현역 '}임원진</span>
+                <span class="truncate">${esc(year)} ${alumni ? '특우회 ' : '현역 '}임원진</span>
               </div>
               <div class="text-[9.5px] text-slate-400 truncate">${subtitle}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              ${alumni ? '' : `<button onclick="openExecutiveHistory()" class="px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[9.5px] font-extrabold flex items-center gap-0.5 active:scale-95 transition whitespace-nowrap">
+              <button onclick="openExecutiveHistory()" class="px-1.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[9.5px] font-extrabold flex items-center gap-0.5 active:scale-95 transition whitespace-nowrap">
                 <i data-lucide="calendar-clock" class="w-3 h-3"></i> 이력
-              </button>`}
+              </button>
               <button onclick="openExecutivesEditor('${g}')" class="px-1.5 py-1 rounded-lg ${alumni ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-jci-light border border-jci-blue/25 text-jci-navy'} text-[9.5px] font-extrabold flex items-center gap-0.5 active:scale-95 transition whitespace-nowrap">
                 <i data-lucide="pencil" class="w-3 h-3"></i> 임원 편집
               </button>
             </div>
+          </div>
+
+          <!-- [현역] · [특우회] 버튼으로 카드 하나에서 전환해서 본다 -->
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
+            <button onclick="setHomeExecGroup('현역')" aria-pressed="${alumni ? 'false' : 'true'}" class="py-1.5 rounded-lg text-[11px] font-extrabold transition ${alumni ? 'text-slate-500' : 'bg-jci-navy text-white shadow-xs'}">현역</button>
+            <button onclick="setHomeExecGroup('특우회')" aria-pressed="${alumni ? 'true' : 'false'}" class="py-1.5 rounded-lg text-[11px] font-extrabold transition ${alumni ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500'}">특우회</button>
           </div>
 
           <div class="grid grid-cols-2 gap-1">
@@ -1915,9 +1939,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             </div>
           </div>
 
-          <!-- 당해년도 임원진 — 위: 현역 / 아래: 특우회 (한 화면에 함께) -->
-          ${renderExecutivesCard('현역')}
-          ${renderExecutivesCard('특우회')}
+          <!-- 임원진 — 카드 하나에 [현역] · [특우회] 버튼으로 전환 -->
+          ${renderExecutivesPanel()}
 
           <!-- 내 얼굴 사진 & 직업(사업장) 등록 유도 배너 -->
           <div onclick="openSelfProfileModal()" class="bg-white rounded-2xl p-3.5 border border-jci-blue/30 shadow-xs flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
