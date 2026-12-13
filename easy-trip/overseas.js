@@ -2242,8 +2242,8 @@
      · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
        각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
   var LFT = {
-    local: "./assets/leaflet/leaflet.js?v=112",
-    localCss: "./assets/leaflet/leaflet.css?v=112",
+    local: "./assets/leaflet/leaflet.js?v=113",
+    localCss: "./assets/leaflet/leaflet.css?v=113",
     alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
     altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     busy: false, q: [], waiting: false,
@@ -2937,6 +2937,21 @@
   function drawMap() {
     var box = document.getElementById("bkoMapCanv");
     if (!box) return;
+    /* v113 — 지도 창을 닫았다 다시 열면 칸 안이 '지도를 불러오는 중…'으로 비워져 있다.
+       예전 지도가 화면에서 떨어져 나갔으면 그대로 두면 빈 회색 판에 글자만 남아 영영 멈춘다.
+       지도 칸을 벗어난 지도는 버리고 그 자리에서 새로 만다. */
+    if (MAPS.map) {
+      var mc = MAPS.map.getContainer ? MAPS.map.getContainer() : null;
+      if (!mc || !box.contains(mc)) {
+        try { MAPS.map.remove(); } catch (e) {}
+        MAPS.map = null;
+        MAPS.layer = null;
+        MAPS.marks = [];
+        MAPS.tileAlt = false;
+        STAY_LAYER = null;
+        box.innerHTML = "";
+      }
+    }
     MAPS.pts = mapPoints(MAPS.day);
     MAPS.pts.forEach(function (p) {
       /* v111 — '차탄 숙소'처럼 뒤에 말이 붙은 곳은 '차탄'으로도 찾아본다 */
@@ -3047,14 +3062,21 @@
     sheet("bkoMap", true);
     renderMapShell();
     var box = document.getElementById("bkoMapCanv");
-    if (box) box.innerHTML = '<div class="bko-map-load">지도를 불러오는 중…</div>';
+    /* v113 — 지도가 이미 있는데 글자로 덮어버리면 지도가 사라지고 그대로 멈춘다 */
+    if (box && !MAPS.map) box.innerHTML = '<div class="bko-map-load">지도를 불러오는 중…</div>';
     loadLeaflet(function (ok) {
       if (!ok) {
         var b = document.getElementById("bkoMapCanv");
         if (b) b.innerHTML = '<div class="bko-map-fail">지도를 불러오지 못했어요(인터넷 확인).<br>아래 카드에서 장소 사진·할인권은 그대로 볼 수 있어요.</div>';
         return;
       }
-      drawMap();
+      try {
+        drawMap();
+      } catch (e) {
+        /* 무슨 일이 생겨도 '지도를 불러오는 중'에서 멈춰 있지 않게 */
+        var b2 = document.getElementById("bkoMapCanv");
+        if (b2) b2.innerHTML = '<div class="bko-map-fail">지도를 그리지 못했어요. 창을 닫고 다시 열어 주세요.<br>아래 카드에서 장소 사진·할인권은 그대로 볼 수 있어요.</div>';
+      }
     });
   }
   /* v98 — 4단계 '코스 동선 미리보기': 고른 코스의 1일차~마지막 날을 지도에 그린다 */
