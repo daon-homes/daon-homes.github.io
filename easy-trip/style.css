@@ -9602,6 +9602,96 @@ body[data-tab="plan"][data-wz="6"] .app-head {
   margin-top: 10px;
 }
 
+/* v114 — 유럽 숙박 종류(호텔·한인민박·에어비앤비) */
+.stay-kind {
+  margin: 0 0 12px;
+  padding: 11px 12px 12px;
+  border: 1.5px solid #d7ecfa;
+  border-radius: 15px;
+  background: linear-gradient(165deg, #f5fbff 0%, #ffffff 70%);
+}
+
+.stay-kind-t {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.stay-kind-t span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stay-kind-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stay-kind-a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 52px;
+  padding: 7px 3px;
+  border: 1.5px solid #cfe8fa;
+  border-radius: 13px;
+  background: #fff;
+  color: #1f6f9e;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.stay-kind-a b {
+  font-size: 13px;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.stay-kind-a small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8b9bad;
+}
+
+.stay-kind-a:active {
+  background: var(--sky-soft);
+}
+
+.stay-kind-note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #2c5877;
+  word-break: keep-all;
+}
+
+.stay-kind-note b {
+  color: #17685a;
+}
+
+.stay-kind-more {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #276b91;
+  text-decoration: none;
+}
+
+.stay-kind-more span {
+  font-size: 11px;
+}
+
 /* ---------- 4단계 코스 카드 ---------- */
 .cc-card {
   margin-top: 10px;

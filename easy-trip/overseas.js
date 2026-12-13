@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VER = "95";
+  var VER = "114";
   var KEY = "bkOv.v1";
   var FXKEY = "bkOv.fx.v1";
   var WXKEY = "bkOv.wx.v1";
@@ -167,6 +167,8 @@
   A("BCN", "바르셀로나 엘프라트", "바르셀로나", "ES", "Europe/Madrid", 41.30, 2.08, 800, "es", "EUR");
   A("MAD", "마드리드 바라하스", "마드리드", "ES", "Europe/Madrid", 40.47, -3.56, 830, "es", "EUR");
   A("PRG", "프라하 바츨라프", "프라하", "CZ", "Europe/Prague", 50.10, 14.26, 780, "en", "CZK");
+  A("BUD", "부다페스트 리스트 페렌츠", "부다페스트", "HU", "Europe/Budapest", 47.44, 19.26, 800, "en", "HUF");
+  A("VIE", "비엔나 슈베하트", "비엔나", "AT", "Europe/Vienna", 48.11, 16.57, 790, "en", "EUR");
   A("ZRH", "취리히 공항", "스위스", "CH", "Europe/Zurich", 47.46, 8.55, 830, "de", "CHF");
   A("IST", "이스탄불공항", "이스탄불", "TR", "Europe/Istanbul", 41.28, 28.75, 680, "en", "TRY");
   A("DXB", "두바이공항", "두바이", "AE", "Asia/Dubai", 25.25, 55.36, 580, "en", "AED");
@@ -197,6 +199,7 @@
     "시애틀": ["SEA"], "밴쿠버": ["YVR"],
     "파리": ["CDG"], "런던": ["LHR"], "로마": ["FCO"], "바르셀로나": ["BCN"],
     "스위스": ["ZRH"], "취리히": ["ZRH"], "마드리드": ["MAD"], "프라하": ["PRG"], "이스탄불": ["IST"], "두바이": ["DXB"],
+    "부다페스트": ["BUD"], "비엔나": ["VIE"], "빈": ["VIE"],
     "시드니": ["SYD"], "멜버른": ["MEL"], "브리즈번": ["BNE"], "오클랜드": ["AKL"],
     "울란바토르": ["UBN"], "몽골": ["UBN"],
   };
@@ -366,6 +369,22 @@
         { n: "카카오T", s: "no", d: "국내 전용이에요." },
       ],
       taxi: "환전은 공항보다 시내가 유리해요. 카드가 잘 돼요." },
+    HU: { name: "헝가리", cur: "HUF", police: "112", amb: "104", fire: "105",
+      ride: [
+        { n: "100E 공항버스", s: "ok", d: "공항에서 시내 중심까지 40분이에요. 공항 전용 표를 따로 사요." },
+        { n: "지하철·트램", s: "ok", d: "시내는 지하철과 트램으로 거의 다 갈 수 있어요. 표는 타기 전에 찍어요." },
+        { n: "Bolt", s: "ok", d: "택시보다 값이 미리 정해져 편해요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "공항 택시는 정식 승차장에서 타세요. 값이 미리 정해진 픽업이 편해요." },
+    AT: { name: "오스트리아", cur: "EUR", police: "112", amb: "144", fire: "122",
+      ride: [
+        { n: "S7 기차·공항버스", s: "ok", d: "비엔나 공항에서 시내까지 S7 기차로 30분이에요." },
+        { n: "U-Bahn·트램", s: "ok", d: "시내는 지하철·트램·버스가 한 표로 이어져요. 타기 전에 찍어요." },
+        { n: "우버·Bolt", s: "ok", d: "택시보다 값이 미리 나와요." },
+        { n: "카카오T", s: "no", d: "국내 전용이에요." },
+      ],
+      taxi: "공항 택시는 40유로 안팎이에요. 기차가 빠르고 싸요." },
     TR: { name: "튀르키예", cur: "TRY", police: "112", amb: "112", fire: "112",
       ride: [
         { n: "우버·BiTaksi", s: "ok", d: "이스탄불 공항에서 시내까지 40~60분이에요." },
@@ -617,7 +636,7 @@
     "Asia/Shanghai": 480, "Pacific/Guam": 600, "Pacific/Saipan": 600, "Pacific/Honolulu": -600,
     "America/New_York": -300, "America/Los_Angeles": -480, "America/Vancouver": -480,
     "Europe/Paris": 60, "Europe/London": 0, "Europe/Rome": 60, "Europe/Madrid": 60,
-    "Europe/Prague": 60, "Europe/Istanbul": 180, "Asia/Dubai": 240, "Australia/Sydney": 660,
+    "Europe/Prague": 60, "Europe/Budapest": 60, "Europe/Vienna": 60, "Europe/Istanbul": 180, "Asia/Dubai": 240, "Australia/Sydney": 660,
     "Australia/Melbourne": 660, "Australia/Brisbane": 600, "Pacific/Auckland": 780,
     "Asia/Ulaanbaatar": 480,
   };
@@ -869,6 +888,9 @@
     "괌": ["GPO 아울렛", "괌 프리미엄 아울렛", "호텔 실내 수영장"],
     "파리": ["루브르 박물관", "오르세 미술관", "갤러리 라파예트"],
     "런던": ["대영박물관", "내셔널 갤러리", "코벤트가든 쇼핑"],
+    "프라하": ["국립 박물관", "시민회관 카페", "팔라디움 쇼핑몰"],
+    "부다페스트": ["중앙시장", "뉴욕 카페", "뢰체이 광장 지하 상가"],
+    "비엔나": ["빈 미술사 박물관", "카페 첸트랄", "마리아힐퍼 거리"],
     "__": ["큰 쇼핑몰·마트", "현지 박물관·미술관", "호텔 근처 카페에서 쉬기"],
   };
   function safeDestDays(dest) {
@@ -897,7 +919,7 @@
   var FX_FALLBACK = {
     KRW: 1, USD: 1320, JPY: 8.6, VND: 0.0524, THB: 39.5, SGD: 980, MYR: 300,
     IDR: 0.084, PHP: 23.2, TWD: 42.4, HKD: 169, MOP: 164, CNY: 186,
-    EUR: 1530, GBP: 1770, CZK: 62, TRY: 46, AED: 359, AUD: 880, NZD: 810,
+    EUR: 1530, GBP: 1770, CZK: 62, HUF: 3.9, TRY: 46, AED: 359, AUD: 880, NZD: 810,
     CAD: 960, MNT: 0.39,
   };
   var FX_DATE = "2026-12-11";
@@ -959,10 +981,10 @@
     return won(r);
   }
   function money(v, cur) {
-    var d = { JPY: 0, VND: 0, IDR: 0, KRW: 0, THB: 0, PHP: 0, TWD: 0, MOP: 0, MNT: 0, CZK: 0 }[cur] == null ? 2 : 0;
+    var d = { JPY: 0, VND: 0, IDR: 0, KRW: 0, THB: 0, PHP: 0, TWD: 0, MOP: 0, MNT: 0, CZK: 0, HUF: 0 }[cur] == null ? 2 : 0;
     var n = Number(v) || 0;
     var s = d === 0 ? Math.round(n).toLocaleString("ko-KR") : n.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return s + " " + ({ KRW: "원", USD: "$", JPY: "엔", VND: "동", THB: "밧", SGD: "싱가포르달러", MYR: "링깃", IDR: "루피아", PHP: "페소", TWD: "타이완달러", HKD: "홍콩달러", MOP: "마카오파타카", CNY: "위안", EUR: "유로", GBP: "파운드", CZK: "코루나", TRY: "리라", AED: "디르함", AUD: "호주달러", NZD: "뉴질랜드달러", CAD: "캐나다달러", MNT: "투그릭" }[cur] || cur);
+    return s + " " + ({ KRW: "원", USD: "$", JPY: "엔", VND: "동", THB: "밧", SGD: "싱가포르달러", MYR: "링깃", IDR: "루피아", PHP: "페소", TWD: "타이완달러", HKD: "홍콩달러", MOP: "마카오파타카", CNY: "위안", EUR: "유로", GBP: "파운드", CZK: "코루나", HUF: "포린트", TRY: "리라", AED: "디르함", AUD: "호주달러", NZD: "뉴질랜드달러", CAD: "캐나다달러", MNT: "투그릭" }[cur] || cur);
   }
 
   /* --------------------------------------------------------------- 날씨 (실시간)
@@ -1671,6 +1693,7 @@
       (s.fromRoom
         ? '<div class="bko-card"><p class="bko-sub" style="margin:0">👥 이 여행은 <b>모임방 시간 계획표</b>를 기준으로 움직여요. 비행·시차가 궁금하면 모임방 시간표를 먼저 보세요.</p></div>'
         : itinHTML(s, r)) +
+      euTransitHTML(s, r) +
       transfersHTML(r) +
       phrasesHTML(s, r) +
       "</div>";
@@ -1743,6 +1766,8 @@
     "런던": ["London", "city/london-gb", "gb"],
     "바르셀로나": ["Barcelona", "city/barcelona-es", "es"],
     "프라하": ["Prague", "city/prague-cz", "cz"],
+    "부다페스트": ["Budapest", "city/budapest-hu", "hu"],
+    "비엔나": ["Vienna", "city/vienna-at", "at"],
     "이스탄불": ["Istanbul", "city/istanbul-tr", "tr"],
     "두바이": ["Dubai", "city/dubai-ae", "ae"],
     "하와이": ["Honolulu", "", "us"],
@@ -1816,6 +1841,159 @@
       mrt: gu("https://www.myrealtrip.com/search?q=", q),
       kkday: "https://www.kkday.com/ko/product/productlist/" + encodeURIComponent(q),
     };
+  }
+
+  /* ==========================================================================
+     v114 · 유럽 전용 — 주간·근교 교통패스와 도시 간 기차
+     · 체류 기간에 맞춰 주간권(나비고·트래블카드)이나 24~72시간권을 고르게 안내한다
+     · 편도 표를 현장에서 사면 비싸다는 점과 유레일 패스·Omio를 함께 보여 준다
+     · 링크는 실제로 열리는 주소만 쓴다 (값은 2026-12-13 확인 · 바뀔 수 있음)
+     ========================================================================== */
+  var EU_CITY = { "파리": 1, "로마": 1, "런던": 1, "바르셀로나": 1, "프라하": 1, "부다페스트": 1, "비엔나": 1, "스위스": 1 };
+  var EU_CC = { fr: 1, gb: 1, it: 1, es: 1, ch: 1, cz: 1, hu: 1, at: 1, de: 1, nl: 1, be: 1, pt: 1, gr: 1, pl: 1, dk: 1, se: 1, no: 1, fi: 1, ie: 1, hr: 1, si: 1, sk: 1, ro: 1, bg: 1, lu: 1, mt: 1, cy: 1, ee: 1, lv: 1, lt: 1 };
+  var EU_PASS = {
+    "파리": {
+      name: "나비고 주간권 (Navigo Semaine)",
+      line: "월 0시~일 24시 · 1~5존 전체 32.40유로",
+      detail: "지하철·버스·RER·트램을 일주일 내내 무제한으로 타요. 베르사유·디즈니랜드·공항 가는 RER까지 이 표 하나로 돼요.",
+      alt: "공항버스(루아시버스·오를리버스)와 오를리발은 안 돼요. 1~2일만 다니면 하루권(12유로, 공항 제외)이 나아요.",
+      price: "1주 32.40유로",
+      q: "파리 교통패스",
+      off: ["공식 안내 · 나비고 주간권", "https://www.iledefrance-mobilites.fr/en/titres-et-tarifs/detail/forfait-navigo-semaine"],
+    },
+    "런던": {
+      name: "트래블카드 7일 · 컨택리스 주간 상한",
+      line: "1~2존 7일 44.70파운드 (월~일)",
+      detail: "지하철·버스·DLR·엘리자베스 라인 무제한이에요. 컨택리스 카드로 타면 표를 안 사도 주간 상한까지만 나가요.",
+      alt: "하루 상한은 8.90파운드예요. 오이스터 카드는 보증금 10.50파운드가 따로 들어서 짧은 여행엔 컨택리스가 간단해요.",
+      price: "1주 44.70파운드",
+      q: "런던 트래블카드",
+      off: ["공식 안내 · 요금·상한", "https://tfl.gov.uk/fares/find-fares/caps-and-travelcard-prices"],
+    },
+    "프라하": {
+      name: "24·72시간권",
+      line: "24시간 150코루나 · 72시간 350코루나 (앱에서 사면 조금 더 싸요)",
+      detail: "지하철·트램·버스·페리를 무제한으로 타요. 공항 가는 119번 버스도 같은 표로 돼요.",
+      alt: "공항 전용 버스(AE)는 표가 따로예요. 표는 타기 전에 노란 기계에 꼭 찍어요.",
+      price: "24시간 150코루나",
+      q: "프라하 교통패스",
+      off: ["공식 안내 · 표·요금", "https://pid.cz/en/tickets-and-fare/"],
+    },
+    "비엔나": {
+      name: "24·48·72시간권",
+      line: "24시간 8유로 · 48시간 14.10 · 72시간 17.10",
+      detail: "지하철·트램·버스 무제한이에요. 표는 타기 전에 찍어요.",
+      alt: "일주일이면 7일권(약 19.70유로)이 더 싸요. 공항은 시내 구간이 아니라 S7 기차 표를 따로 사요.",
+      price: "24시간 8유로",
+      q: "비엔나 교통패스",
+      off: ["공식 안내 · 표 안내", "https://www.wienerlinien.at/tickets"],
+    },
+    "부다페스트": {
+      name: "24·72시간권",
+      line: "24시간 2,750포린트 · 72시간 5,750포린트",
+      detail: "지하철·트램·버스 무제한이에요. 표는 타기 전에 찍어요.",
+      alt: "공항 100E 버스는 공항 전용 표가 따로예요.",
+      price: "72시간 5,750포린트",
+      q: "부다페스트 교통패스",
+      off: ["공식 안내 · 요금", "https://bkk.hu/en/tickets-and-passes/prices"],
+    },
+    "로마": {
+      name: "48·72시간권",
+      line: "48시간 약 12.50유로 · 72시간 약 18유로",
+      detail: "지하철 2개 노선·버스·트램 무제한이에요. 바티칸·콜로세움은 걸어서도 다녀요.",
+      alt: "값은 바뀔 수 있어요. 역 자동판매기에서 사면 줄이 짧아요.",
+      price: "48시간 12.50유로",
+      q: "로마 교통패스",
+      off: ["공식 안내 · ATAC 티켓", "https://www.atac.roma.it/en/tickets-and-subscriptions"],
+    },
+    "바르셀로나": {
+      name: "Hola BCN 48·72시간",
+      line: "48시간 18.70유로 · 72시간 27.30유로",
+      detail: "지하철·버스·트램과 공항 지하철(L9)까지 무제한이에요.",
+      alt: "몬주익 케이블카와 야간버스는 안 돼요.",
+      price: "48시간 18.70유로",
+      q: "바르셀로나 교통패스",
+      off: ["공식 안내 · Hola BCN", "https://bcnshop.barcelonaturisme.com/"],
+    },
+    "스위스": {
+      name: "스위스 트래블 패스",
+      line: "3일 약 30만원 (4·6·8일권도 있어요)",
+      detail: "기차·버스·배를 무제한으로 타고 산악열차는 할인이 붙어요.",
+      alt: "한 도시만 머문다면 반값카드나 개별 표가 나을 수 있어요.",
+      price: "3일 약 30만원",
+      q: "스위스 트래블 패스",
+      off: ["공식 안내 · 트래블 패스", "https://www.swisstravelsystem.com/en/"],
+    },
+  };
+  /* 도시별로 자주 가는 도시간 기차 (예상 시간 · 2026-12-13 기준 시간표 통상값) */
+  var EU_TRAIN = {
+    "파리": [["파리 → 베르사유", "RER C 40분 · 나비고 주간권에 포함"], ["파리 → 런던", "유로스타 2시간 20분 · 미리 살수록 싸요"], ["파리 → 암스테르담", "유로스타 3시간 20분"]],
+    "런던": [["런던 → 파리", "유로스타 2시간 20분"], ["런던 → 에든버러", "4시간 20분 · 사전 예매가 훨씬 싸요"], ["런던 → 옥스퍼드", "1시간"]],
+    "프라하": [["프라하 → 비엔나", "4시간"], ["프라하 → 부다페스트", "6시간 30분"], ["프라하 → 체스키크룸로프", "기차 3시간 · 버스 3시간"]],
+    "비엔나": [["비엔나 → 부다페스트", "2시간 40분"], ["비엔나 → 프라하", "4시간"], ["비엔나 → 잘츠부르크", "2시간 20분"]],
+    "부다페스트": [["부다페스트 → 비엔나", "2시간 40분"], ["부다페스트 → 프라하", "6시간 30분"]],
+    "로마": [["로마 → 피렌체", "1시간 30분"], ["로마 → 나폴리", "1시간 10분"]],
+    "바르셀로나": [["바르셀로나 → 마드리드", "2시간 30분"], ["바르셀로나 → 발렌시아", "3시간"]],
+    "스위스": [["취리히 → 루체른", "45분"], ["취리히 → 인터라켄", "2시간"]],
+  };
+  function isEurope(s) {
+    if (!s || s.region !== "overseas" || !s.dest) return false;
+    if (EU_CITY[s.dest]) return true;
+    var meta = cityMeta(s.dest);
+    return !!EU_CC[meta.cc];
+  }
+  /* 5단계(현지 교통)에 넣는 한 장짜리 안내 — 앱(app.js)이 부른다 */
+  function passOption(dest) {
+    var p = EU_PASS[String(dest || "")];
+    if (!p) return null;
+    return {
+      nm: "주간·근교 교통패스",
+      d: p.name + " — " + p.line + " " + p.detail,
+      p: p.price,
+      link: gu("https://www.klook.com/ko/search/result/?query=", p.q),
+      off: p.off,
+    };
+  }
+  window.BKEU = { isEurope: isEurope, passOption: passOption };
+
+  function euTransitHTML(s, r) {
+    if (!isEurope(s)) return "";
+    var p = EU_PASS[s.dest] || null;
+    var rows = EU_TRAIN[s.dest] || [];
+    function btn(href, nm, sub) {
+      return '<a class="bko-deal-btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(nm) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</a>";
+    }
+    return '<div class="bko-card bko-eu">' +
+      '<div class="bko-h"><b>🎫 교통 패스 · 도시 간 기차</b><span class="bko-chip-time">유럽</span></div>' +
+      '<p class="bko-sub">일주일 머물면 <b>주간권</b>, 2~3일이면 <b>24~72시간권</b>이 이득이에요. 근교(베르사유·공항 같은 곳)도 같은 표로 다녀요.</p>' +
+      (p
+        ? '<p class="bko-lbl">🎫 이 도시 주간·근교 패스</p>' +
+          '<div class="bko-pass">' +
+            '<b>' + esc(p.name) + '</b>' +
+            '<span class="bko-pass-line">' + esc(p.line) + '</span>' +
+            '<span>' + esc(p.detail) + '</span>' +
+            '<span class="bko-pass-alt">' + esc(p.alt) + '</span>' +
+          '</div>' +
+          '<div class="bko-deal-row">' +
+            btn(gu("https://www.klook.com/ko/search/result/?query=", p.q), "클룩", "패스 찾기") +
+            btn(p.off[1], p.off[0].replace(/^공식 안내 · /, "공식"), "요금·규정") +
+          '</div>'
+        : '<p class="bko-note2">이 도시는 패스 정보를 아직 넣지 않았어요. 아래 기차 안내만 참고하세요.</p>') +
+      '<p class="bko-lbl">🚄 도시 간 기차</p>' +
+      '<p class="bko-warn">현장에서 편도 표를 바로 끊으면 1~2시간 거리도 20만 원 가까이 나올 수 있어요. 미리 사거나 패스를 쓰면 훨씬 싸요.</p>' +
+      (rows.length
+        ? '<ul class="bko-routes">' + rows.map(function (x) {
+            return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>';
+          }).join("") + '</ul>'
+        : '') +
+      '<div class="bko-deal-row">' +
+        btn(gu("https://www.klook.com/ko/search/result/?query=", "유레일 패스"), "유레일 패스", "클룩") +
+        btn("https://www.eurail.com/ko/rail-passes", "유레일 공식", "가격·노선") +
+        btn("https://www.omio.co.kr/trains/europe", "Omio", "기차 사전예매") +
+      '</div>' +
+      '<p class="bko-fine">유레일 패스도 고속열차·야간열차는 좌석 예약비가 따로 붙어요. 기차표는 보통 3~6개월 전에 열리고, 동유럽 노선은 60일 전에 열려요. 값은 2026-12-13에 확인한 값이라 바뀔 수 있어요.</p>' +
+      "</div>";
   }
 
   /* 3단계 예약·확정 맨 위 — 날짜·인원이 미리 채워진 원클릭 비교 버튼 */
@@ -1982,6 +2160,31 @@
       { n: "타워브리지", a: ["Tower Bridge"], t: "배가 지나가면 다리가 열리는 런던의 상징.", h: "오전 · 해질녘", f: "무료(다리)", tip: "다리 위를 걷는 것은 무료, 내부 전시관은 유료예요.", ll: [51.5055, -0.0754] },
       { n: "런던아이", a: ["London Eye"], t: "템스강변 대관람차. 한 바퀴에 30분 걸려요.", h: "해질녘", f: "유료", tip: "사전 예약이 현장보다 싸요. 낮보다 해질녘 표가 비싸니 비교해 보세요.", ll: [51.5033, -0.1196] },
       { n: "웨스트민스터 사원", a: ["Westminster Abbey", "빅벤"], t: "빅벤·국회의사당이 모인 구역. 사원 안에 왕실 무덤이 있어요.", h: "오전", f: "무료(밖)·유료(사원)", tip: "빅벤과 국회의사당은 밖에서 무료 구경. 사원 내부는 유료예요.", ll: [51.5007, -0.1246] },
+    ],
+    /* v114 · 동유럽 3도시 — 좌표·값은 2026-12-13 확인. 값은 바뀔 수 있어 '무료/유료'와 예약 방법 위주로 적었다. */
+    "프라하": [
+      { n: "프라하 성", a: ["Prague Castle", "Pražský hrad", "프라하성"], t: "천 년 역사의 성. 안에 성 비투스 대성당·황금소로가 있어요. 하루 반나절이면 충분해요.", h: "개장 직후 9시", f: "유료(구역권)", tip: "서킷권이 여러 종류예요. 대성당·구궁·황금소로가 들어간 기본권으로 충분해요. 보안검색 줄이 길어요.", ll: [50.0911, 14.4004] },
+      { n: "카를교", a: ["Charles Bridge", "Karlův most", "카를로비모스트"], t: "블타바 강을 건너는 돌다리. 조각상과 강변이 이어져요.", h: "새벽 6~8시 · 밤 9시 이후", f: "무료", tip: "사람이 없는 사진은 아침 일찍만 가능해요. 다리 위 노점 값은 비싸요.", ll: [50.0865, 14.4114] },
+      { n: "구시가 광장", a: ["Old Town Square", "Staroměstské náměstí", "천문시계", "구시가광장"], t: "천문시계가 있는 프라하 중심 광장. 정각마다 시계 인형이 움직여요.", h: "정각 5분 전 · 저녁", f: "무료", tip: "정각에는 사람이 아주 많아요. 광장 구석에서 보면 덜 붐버요. 전망대는 유료예요.", ll: [50.0875, 14.4213] },
+      { n: "성 비투스 대성당", a: ["St. Vitus Cathedral", "Katedrála sv. Víta"], t: "성 안에서 가장 큰 고딕 성당. 스테인드글라스가 아름다워요.", h: "오전", f: "유료(성 구역권에 포함)", tip: "성 입장권에 포함돼요. 예배 시간에는 일부 구역 출입이 막혀요.", ll: [50.0909, 14.4006] },
+      { n: "유대인 지구", a: ["Josefov", "Jewish Quarter", "요세포프"], t: "옛 유대인 거리와 공동묘지. 박물관 여러 곳을 한 표로 봐요.", h: "오전", f: "유료", tip: "안식일(금 저녁~토 저녁)에는 문을 닫는 곳이 많아요. 일정을 미리 확인하세요.", ll: [50.0900, 14.4180] },
+      { n: "페트린 전망대", a: ["Petřín", "Petrin Tower", "페트린"], t: "언덕 위 전망대. 걸어 올라가거나 케이블카를 타요.", h: "해질녘", f: "무료(전망대는 유료)", tip: "언덕·공원은 무료, 탑 입장만 유료예요. 올라가는 케이블카도 표가 따로 있어요.", ll: [50.0833, 14.3950] },
+    ],
+    "부다페스트": [
+      { n: "국회의사당", a: ["Hungarian Parliament", "Országház", "의사당"], t: "다뉴브 강변의 거대한 의사당. 안은 시간 지정 투어로만 들어가요.", h: "해질녘(밖) · 투어는 오전", f: "무료(밖)·유료(투어)", tip: "투어는 여권이 필요하고 미리 마감돼요. 밖에서 보는 야경은 무료예요.", ll: [47.5071, 19.0456] },
+      { n: "어부의 요새", a: ["Fisherman's Bastion", "Halászbástya", "어부의요새"], t: "부다 언덕 성벽에서 시내와 국회의사당을 내려다보는 곳.", h: "아침 8~9시 · 해질녘", f: "무료(윗 성벽은 유료)", tip: "대부분 무료예요. 맨 위 탑 전망대만 유료이고 오전이 한산해요.", ll: [47.5022, 19.0347] },
+      { n: "부다 성", a: ["Buda Castle", "Budavári Palota", "부다성"], t: "언덕 위 옛 왕궁. 국립미술관과 전망이 있어요.", h: "오후", f: "무료(마당)·유료(박물관)", tip: "궁전 마당과 전망은 무료예요. 케이블카(픽)는 따로 표를 사요.", ll: [47.4962, 19.0396] },
+      { n: "세체니 온천", a: ["Széchenyi Baths", "Széchenyi fürdő", "세체니"], t: "야외 온천 수영장. 겨울에도 문을 열어요.", h: "오전 10시 전", f: "유료", tip: "수영복·수영모가 필요해요. 캐빈(탈의실) 포함 표가 편해요.", ll: [47.5189, 19.0817] },
+      { n: "중앙시장", a: ["Central Market Hall", "Nagy Vásárcsarnok", "중앙시장"], t: "랑고시·파프리카·기념품을 파는 큰 시장.", h: "오전 10~12시", f: "무료(구경)", tip: "일요일은 쉬어요. 2층 먹거리 골목이 값이 무난해요.", ll: [47.4869, 19.0589] },
+      { n: "영웅광장", a: ["Heroes' Square", "Hősök tere", "영웅광장"], t: "기마상과 천사상이 서 있는 큰 광장. 도시공원과 이어져요.", h: "오전 · 해질녘", f: "무료", tip: "광장은 무료예요. 미술관 두 곳은 유료이고 화요일 이후 휴관일을 확인하세요.", ll: [47.5149, 19.0776] },
+    ],
+    "비엔나": [
+      { n: "쇤브룬 궁전", a: ["Schönbrunn Palace", "Schloss Schönbrunn", "쇤부른"], t: "합스부르크의 여름 궁전. 뒤 언덕 전망대까지 걸어 올라가요.", h: "개장 직후", f: "유료(정원은 무료)", tip: "궁전 안은 시간 지정권이 필수예요. 정원과 언덕 전망은 무료예요.", ll: [48.1845, 16.3122] },
+      { n: "벨베데레", a: ["Belvedere", "Österreichische Galerie"], t: "클림트의 '키스'가 있는 미술관. 정원도 예뻐요.", h: "오전", f: "유료", tip: "상궁·하궁 표가 달라요. '키스'는 상궁에 있어요.", ll: [48.1915, 16.3809] },
+      { n: "슈테판 대성당", a: ["St. Stephen's Cathedral", "Stephansdom", "슈테판"], t: "시내 한가운데의 고딕 성당. 지붕 타일 무늬가 유명해요.", h: "오전", f: "무료(본당)", tip: "본당은 무료예요. 유료인 탑 전망대와 지하 묘지는 시간이 정해져 있어요.", ll: [48.2085, 16.3731] },
+      { n: "호프부르크", a: ["Hofburg", "Kaiserappartements", "호프부르그"], t: "합스부르크 왕궁. 황제의 방과 국립도서관이 이어져요.", h: "오전", f: "유료(궁전 내부)", tip: "밖의 광장과 건물은 무료예요. 황제의 방·도서관은 표가 따로예요.", ll: [48.2065, 16.3657] },
+      { n: "빈 국립오페라", a: ["Vienna State Opera", "Wiener Staatsoper", "오페라"], t: "세계적인 오페라 극장. 막 뒤 스탠딩 티켓이 저렴해요.", h: "공연 80분 전", f: "유료(스탠딩 4~5유로)", tip: "스탠딩 표는 현장에서만 팔아요. 공연 80분 전부터 줄을 서요.", ll: [48.2029, 16.3690] },
+      { n: "프라터", a: ["Prater", "Wiener Riesenrad", "관람차"], t: "관람차와 산책로가 있는 큰 공원.", h: "해질녘", f: "무료(공원)·유료(놀이기구)", tip: "공원은 무료예요. 관람차·놀이기구는 따로 표를 사요.", ll: [48.2167, 16.3958] },
     ],
     "하와이": [
       { n: "와이키키 비치", a: ["Waikiki Beach"], t: "호놀룰루 대표 해변. 서핑과 일몰이 유명해요.", h: "오전 · 해질녘", f: "무료", tip: "해변은 무료. 서핑 강습·선베드는 유료라 시간당 값을 확인하세요.", ll: [21.2793, -157.8295] },
@@ -2242,8 +2445,8 @@
      · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
        각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
   var LFT = {
-    local: "./assets/leaflet/leaflet.js?v=113",
-    localCss: "./assets/leaflet/leaflet.css?v=113",
+    local: "./assets/leaflet/leaflet.js?v=114",
+    localCss: "./assets/leaflet/leaflet.css?v=114",
     alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
     altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     busy: false, q: [], waiting: false,

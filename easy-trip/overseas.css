@@ -222,6 +222,25 @@
 .bko-deal-row.four .bko-deal-btn { font-size: 12.5px; padding: 8px 2px; }
 .bko-deal-row.four .bko-deal-btn small { font-size: 10.5px; }
 
+/* ---- v114 · 유럽 교통 패스 · 도시 간 기차 카드 ---- */
+.bko-eu { border-color: #d9edda; background: linear-gradient(165deg, #f7fdf8 0%, #ffffff 60%); }
+.bko-pass {
+  display: flex; flex-direction: column; gap: 3px;
+  border: 1.5px solid #d9edda; border-radius: 13px; background: #fff;
+  padding: 10px 11px; margin-bottom: 8px;
+}
+.bko-pass > b { font-size: 14.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.bko-pass > span { font-size: 13px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.bko-pass .bko-pass-line { font-weight: 800; color: #17685a; }
+.bko-pass .bko-pass-alt { font-size: 12.5px; color: #8a5a10; }
+.bko-routes { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 5px; }
+.bko-routes li {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 7px 10px;
+}
+.bko-routes li b { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.bko-routes li span { font-size: 12.5px; color: var(--ink-2); word-break: keep-all; }
+
 /* 일정 줄의 [ℹ️ 장소·할인] */
 .bko-spotbtn {
   display: inline-block; vertical-align: middle; margin-left: 4px;
