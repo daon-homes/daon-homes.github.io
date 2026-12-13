@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<title>390px 확인용 (임시)</title></head><body>
-<p style="font-family:sans-serif;padding:20px">390px 확인용 임시 페이지 — 잠시 뒤 '내 여행'으로 넘어갑니다.</p>
+<title>390px 확인용 (임시)</title>
+<style>body{margin:0;background:#dfe7ee;font-family:sans-serif}iframe{width:390px;height:844px;border:0;background:#fff;display:block;margin:0 auto}</style>
+</head><body>
 <script>
 try {
   localStorage.setItem("bkRoom.cfg.v1", JSON.stringify({ off: true }));
@@ -11,6 +12,6 @@ try {
   localStorage.setItem("bkRoom.ui.v1", JSON.stringify({ day: 1, joinCode: "" }));
   localStorage.setItem("bkRoom.cur.v1", JSON.stringify({ code: "2707", nick: "마영철" }));
 } catch (e) {}
-location.replace("./index.html#room");
 </script>
+<iframe id="f" src="./index.html#room" title="390px 확인"></iframe>
 </body></html>
