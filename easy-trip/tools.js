@@ -6,7 +6,7 @@
 
      1. ✈️ 항공권·체크인 — 최저가 비교, 항공사 바로가기, 지연·결항 보상 기준, 가격 메모
      2. 🏨 숙소 최저가·체크인 — 최저가 비교·예약, 본 숙소 최저가 메모, 사전 체크인·예약 확인, 요청 번역(5개 언어)
-     3. 🗣️ 여행 회화 카드 — 식당·택시·길 묻기·긴급 큰 글씨 카드
+     3. 🌐 여행 번역기 — 도착 언어·문장을 고르고 파파고·구글·DeepL 로 바로 열기
      4. 📍 가볼 곳 지도 저장 — 여러 곳을 한 번에 카카오맵·구글맵으로
      5. 🚗 교통·주차·출발시간 — 버스·렌터카·공항 주차, 공항 출발 시각 계산
      6. 💰 경비·1/N 정산 — 총액과 1인당 자동 계산
@@ -44,7 +44,7 @@
     stayPick: 0,
     stayLang: "en",
     talkLang: "en",
-    talkCat: "food",
+    transText: "",
     place: "",
     depTime: "",
     depKind: "intl",
@@ -61,7 +61,7 @@
       if (o.stayPick != null) S.stayPick = Number(o.stayPick) || 0;
       if (o.stayLang) S.stayLang = String(o.stayLang);
       if (o.talkLang) S.talkLang = String(o.talkLang);
-      if (o.talkCat) S.talkCat = String(o.talkCat);
+      if (typeof o.transText === "string") S.transText = o.transText;
       if (typeof o.place === "string") S.place = o.place;
       if (typeof o.depTime === "string") S.depTime = o.depTime;
       if (o.depKind === "dom" || o.depKind === "intl") S.depKind = o.depKind;
@@ -170,40 +170,62 @@
   ];
 
   /* -------------------------------------------------------- 회화 카드 문장 */
-  var TALK = {
-    food: { ic: "🍽️", n: "식당", list: [
-      { ko: "두 명 자리 있나요?", en: "A table for two, please.", ja: "2人です。席はありますか？", zh: "两位，有座位吗？", vi: "Cho chúng tôi bàn cho hai người.", th: "ขอโต๊ะสำหรับ 2 คน" },
-      { ko: "메뉴 좀 보여 주세요.", en: "May I see the menu, please?", ja: "メニューをいただけますか？", zh: "请给我看一下菜单。", vi: "Cho tôi xem thực đơn.", th: "ขอเมนูหน่อย" },
-      { ko: "추천 메뉴가 뭐예요?", en: "What do you recommend?", ja: "おすすめは何ですか？", zh: "有什么推荐的菜吗？", vi: "Bạn gợi ý món nào?", th: "มีเมนูแนะนำอะไรบ้าง" },
-      { ko: "이거 알레르기가 있어요. 뺄 수 있나요?", en: "I am allergic to this. Can you leave it out?", ja: "これにアレルギーがあります。抜いてもらえますか？", zh: "我对这个过敏，可以不加吗？", vi: "Tôi bị dị ứng với món này. Có thể bỏ ra không?", th: "ฉันแพ้อันนี้ ไม่ใส่ได้ไหม" },
-      { ko: "물 좀 주세요.", en: "Water, please.", ja: "お水をください。", zh: "请给我水。", vi: "Cho tôi xin nước.", th: "ขอน้ำหน่อย" },
-      { ko: "이거 포장해 주세요.", en: "Could I have this to go, please?", ja: "これを持ち帰りにできますか？", zh: "这个可以打包吗？", vi: "Món này cho tôi mang về được không?", th: "อันนี้ขอห่อกลับบ้านได้ไหม" },
-      { ko: "계산해 주세요.", en: "Check, please.", ja: "お会計をお願いします。", zh: "请结账。", vi: "Cho tôi thanh toán.", th: "เก็บเงินด้วย" },
-      { ko: "카드로 계산할 수 있나요?", en: "Can I pay by card?", ja: "カードで払えますか？", zh: "可以刷卡吗？", vi: "Tôi có thể trả bằng thẻ không?", th: "จ่ายด้วยบัตรได้ไหม" }
-    ] },
-    taxi: { ic: "🚕", n: "택시", list: [
-      { ko: "여기로 가 주세요. (주소를 보여 주세요)", en: "Please take me to this address.", ja: "この住所までお願いします。", zh: "请带我去这个地址。", vi: "Xin đưa tôi đến địa chỉ này.", th: "พาไปที่อยู่นี้ครับ" },
-      { ko: "얼마나 걸려요?", en: "How long will it take?", ja: "どのくらいかかりますか？", zh: "大概要多久？", vi: "Mất khoảng bao lâu?", th: "ใช้เวลาประมาณเท่าไหร่" },
-      { ko: "요금이 얼마예요?", en: "How much is the fare?", ja: "料金はいくらですか？", zh: "车费多少钱？", vi: "Giá cước là bao nhiêu?", th: "ค่าโดยสารเท่าไหร่" },
-      { ko: "여기서 세워 주세요.", en: "Please stop here.", ja: "ここで止めてください。", zh: "请在这里停车。", vi: "Xin dừng ở đây.", th: "จอดตรงนี้ครับ" },
-      { ko: "카드로 낼 수 있나요?", en: "Can I pay by card?", ja: "カードで払えますか？", zh: "可以刷卡吗？", vi: "Tôi có thể trả bằng thẻ không?", th: "จ่ายด้วยบัตรได้ไหม" },
-      { ko: "영수증 주세요.", en: "A receipt, please.", ja: "領収書をください。", zh: "请给我收据。", vi: "Cho tôi hóa đơn.", th: "ขอใบเสร็จด้วย" }
-    ] },
-    way: { ic: "🧭", n: "길 묻기", list: [
-      { ko: "화장실이 어디예요?", en: "Where is the restroom?", ja: "トイレはどこですか？", zh: "洗手间在哪里？", vi: "Nhà vệ sinh ở đâu?", th: "ห้องน้ำอยู่ที่ไหน" },
-      { ko: "역이 어디예요?", en: "Where is the station?", ja: "駅はどこですか？", zh: "车站在哪里？", vi: "Ga ở đâu?", th: "สถานีอยู่ที่ไหน" },
-      { ko: "이 주소로 가려면 어떻게 가요?", en: "How do I get to this address?", ja: "この住所へはどう行けばいいですか？", zh: "这个地址怎么走？", vi: "Làm sao để đến địa chỉ này?", th: "ไปที่อยู่นี้ต้องไปยังไง" },
-      { ko: "호텔로 돌아가고 싶어요. 이 호텔로 가 주세요.", en: "I would like to go back to my hotel. Please take me to this hotel.", ja: "ホテルに戻りたいです。このホテルまでお願いします。", zh: "我想回酒店，请带我去这家酒店。", vi: "Tôi muốn về khách sạn. Xin đưa tôi đến khách sạn này.", th: "ฉันอยากกลับโรงแรม พาไปที่โรงแรมนี้" }
-    ] },
-    help: { ic: "🆘", n: "긴급", list: [
-      { ko: "도와주세요.", en: "Help me, please.", ja: "助けてください。", zh: "请帮帮我。", vi: "Xin hãy giúp tôi.", th: "ช่วยด้วย" },
-      { ko: "병원에 가고 싶어요.", en: "I need to go to a hospital.", ja: "病院に行きたいです。", zh: "我想去医院。", vi: "Tôi muốn đến bệnh viện.", th: "ฉันต้องการไปโรงพยาบาล" },
-      { ko: "약국이 어디예요?", en: "Where is a pharmacy?", ja: "薬局はどこですか？", zh: "药店在哪里？", vi: "Hiệu thuốc ở đâu?", th: "ร้านขายยาอยู่ที่ไหน" },
-      { ko: "경찰을 불러 주세요.", en: "Please call the police.", ja: "警察を呼んでください。", zh: "请叫警察。", vi: "Xin gọi cảnh sát.", th: "ช่วยเรียกตำรวจด้วย" },
-      { ko: "여권을 잃어버렸어요.", en: "I lost my passport.", ja: "パスポートをなくしました。", zh: "我的护照丢了。", vi: "Tôi bị mất hộ chiếu.", th: "พาสปอร์ตหาย" },
-      { ko: "이 약이 필요해요.", en: "I need this medicine.", ja: "この薬が必要です。", zh: "我需要这个药。", vi: "Tôi cần loại thuốc này.", th: "ฉันต้องการยานี้" }
-    ] }
-  };
+  /* v143 — 🗣️ 회화 카드 대신 🌐 여행 번역기.
+     문장을 적어 두고 번역기(파파고·구글·DeepL)를 골라 그 문장까지 채워서 연다.
+     앱은 번역을 대신 하지 않는다 — 공식 번역기 화면으로 넘겨 주기만 한다. */
+  var TRANS_PHRASES = [
+    "안녕하세요",
+    "감사합니다",
+    "이거 얼마예요?",
+    "화장실이 어디예요?",
+    "도와주세요"
+  ];
+  /* 번역기마다 언어 코드가 조금씩 다르다 (파파고·구글은 zh-CN, DeepL 은 ZH) */
+  var TRANS_SITES = [
+    {
+      k: "papago",
+      n: "네이버 파파고",
+      note: "아시아 언어·짧은 일상 회화에 강해요. 듣기로 바로 읽어 줘요.",
+      code: function (l) { return ({ en: "en", ja: "ja", zh: "zh-CN", vi: "vi", th: "th" })[l] || "en"; },
+      url: function (l, t) {
+        return "https://papago.naver.com/?sk=ko&tk=" + encodeURIComponent(this.code(l)) + "&st=" + encodeURIComponent(t || "");
+      }
+    },
+    {
+      k: "google",
+      n: "구글 번역",
+      note: "카메라로 메뉴판 읽기, 실시간 대화 통역까지 돼요.",
+      code: function (l) { return ({ en: "en", ja: "ja", zh: "zh-CN", vi: "vi", th: "th" })[l] || "en"; },
+      url: function (l, t) {
+        return "https://translate.google.com/?sl=ko&tl=" + encodeURIComponent(this.code(l)) + "&text=" +
+          encodeURIComponent(t || "") + "&op=translate";
+      }
+    },
+    {
+      k: "deepl",
+      n: "DeepL 번역",
+      note: "긴 문장·호텔 메일에 자연스러워요. (베트남어·태국어는 아직 지원하지 않아요)",
+      code: function (l) { return ({ en: "en-US", ja: "ja", zh: "zh" })[l] || ""; },
+      url: function (l, t) {
+        const c = this.code(l);
+        if (!c) return "";
+        return "https://www.deepl.com/translator#ko/" + c + "/" + encodeURIComponent(t || "");
+      }
+    }
+  ];
+  function transSite(k) {
+    for (var i = 0; i < TRANS_SITES.length; i++) if (TRANS_SITES[i].k === k) return TRANS_SITES[i];
+    return null;
+  }
+  function transText() {
+    return String(S.transText || "");
+  }
+  function transLang() {
+    return S.talkLang || "en";
+  }
+  function transHref(site, lang, text) {
+    try { return site.url(lang, text); } catch (e) { return ""; }
+  }
 
   /* ------------------------------------------------------------- 복사·읽기 */
   var COPYMAP = [];
@@ -259,7 +281,7 @@
   var TOOLS = [
     { k: "flight", ic: "✈️", n: "항공권·체크인", s: "최저가 비교 · 체크인 · 지연 보상" },
     { k: "stay", ic: "🏨", n: "숙소 최저가·체크인", s: "최저가 비교 · 사전 체크인 · 요청 번역" },
-    { k: "talk", ic: "🗣️", n: "여행 회화 카드", s: "식당 · 택시 · 긴급 큰 글씨" },
+    { k: "talk", ic: "🌐", n: "여행 번역기", s: "파파고 · 구글번역 · DeepL 선택" },
     { k: "place", ic: "📍", n: "가볼 곳 지도 저장", s: "인스타에서 본 곳을 지도로" },
     { k: "move", ic: "🚗", n: "교통·주차·출발시간", s: "버스 · 렌터카 · 공항 주차" },
     { k: "money", ic: "💰", n: "경비·1/N 정산", s: "총액과 1인당 자동 계산" },
@@ -468,35 +490,46 @@
   }
 
   /* ------------------------------------------------------- 3 · 회화 카드 */
+  /* 🌐 여행 번역기 — 언어를 고르고 문장을 적으면 그 문장까지 채워서 번역기를 연다 */
   function talkHTML() {
     COPYMAP.length = 0;
-    var cat = TALK[S.talkCat] ? S.talkCat : "food";
-    var lm = langMeta(S.talkLang);
-    var tabs = Object.keys(TALK).map(function (k) {
-      return '<button class="bkt-chip' + (k === cat ? " is-on" : "") + '" type="button" data-bkt="cat" data-k="' + k + '">' + TALK[k].ic + " " + TALK[k].n + "</button>";
-    }).join("");
+    var lk = transLang();
+    var lm = langMeta(lk);
+    var txt = transText();
     var langs = LANGS.map(function (l) {
-      return '<button class="bkt-chip' + (l.k === S.talkLang ? " is-on" : "") + '" type="button" data-bkt="lang" data-w="talk" data-k="' + l.k + '">' + l.n + ' <b class="nat">' + l.flag + "</b></button>";
+      return '<button class="bkt-chip' + (l.k === lk ? " is-on" : "") + '" type="button" data-bkt="lang" data-w="talk" data-k="' + l.k + '">' + l.n + ' <b class="nat">' + l.flag + "</b></button>";
     }).join("");
-    var cards = TALK[cat].list.map(function (p) {
-      var text = p[S.talkLang] || p.en;
-      var i = putCopy(text, lm.tts, lm.n);
-      return '<div class="bkt-card">' +
-        '<div class="ko">' + esc(p.ko) + "</div>" +
-        '<div class="tr" data-nol10n>' + esc(text) + "</div>" +
-        '<div class="acts">' +
-          '<button class="bkt-say" type="button" data-bkt="say" data-i="' + i + '">🔊 듣기</button>' +
-          '<button class="bkt-copy" type="button" data-bkt="copy" data-i="' + i + '">📋 복사</button>' +
-        "</div>" +
-      "</div>";
+    var quick = TRANS_PHRASES.map(function (p, i) {
+      return '<button class="bkt-chip" type="button" data-bkt="transphrase" data-i="' + i + '">' + esc(p) + "</button>";
+    }).join("");
+    var cards = TRANS_SITES.map(function (s) {
+      var href = transHref(s, lk, txt);
+      var off = !href;
+      return '<div class="bkt-card bkt-trans">' +
+        '<div class="ko">' + esc(s.n) + "</div>" +
+        '<div class="bkt-hint" style="margin:2px 0 8px">' + esc(s.note) + "</div>" +
+        (off
+          ? '<button class="bkt-copy is-off" type="button" disabled>이 언어는 아직 지원하지 않아요</button>'
+          : '<a class="bkt-link strong bkt-trans-go" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" data-trans-site="' + s.k + '"><span>이 번역기로 열기</span><i>↗</i></a>') +
+        "</div>";
     }).join("");
 
     return '' +
       '<section class="bkt-sec">' +
-        '<div class="bkt-chips">' + tabs + "</div>" +
+        '<h3>1️⃣ 어떤 말로 바꿀까요?</h3>' +
         '<div class="bkt-lang-row">' + langs + "</div>" +
+      "</section>" +
+      '<section class="bkt-sec">' +
+        '<h3>2️⃣ 번역할 문장 (안 적어도 돼요)</h3>' +
+        '<p class="bkt-hint">적어 두면 번역기를 열 때 그 문장이 그대로 들어가 있어요. 안 적으면 번역기 화면에서 바로 치면 돼요.</p>' +
+        '<textarea class="bkt-in" id="bktTransText" maxlength="300" placeholder="예: 체크인을 좀 일찍 할 수 있을까요?" data-nol10n>' + esc(txt) + "</textarea>" +
+        '<div class="bkt-chips" style="margin-top:8px">' + quick + "</div>" +
+      "</section>" +
+      '<section class="bkt-sec">' +
+        '<h3>3️⃣ 어느 번역기로 열까요?</h3>' +
+        '<p class="bkt-hint">' + esc(lm.n) + '로 번역할 거예요. 번역기마다 잘하는 게 달라요.</p>' +
         cards +
-        '<p class="bkt-note">폰을 상대에게 보여 주거나 [🔊 듣기]로 들려주세요. 인터넷이 없어도 글자는 보여요.</p>' +
+        '<p class="bkt-note">앱 안에서 번역하지 않고 공식 번역기 화면으로 넘겨 드려요(로그인·결제 없음). 적은 문장은 이 폰에만 저장돼요.</p>' +
       "</section>";
   }
 
@@ -806,8 +839,9 @@
       render();
       return;
     }
-    if (act === "cat") {
-      S.talkCat = el.getAttribute("data-k") || "food";
+    if (act === "transphrase") {
+      var pi = Number(el.getAttribute("data-i")) || 0;
+      S.transText = TRANS_PHRASES[pi] || "";
       saveNow();
       render();
       return;
@@ -880,6 +914,18 @@
     var el = e.target;
     if (!el || !el.id) return;
 
+    if (el.id === "bktTransText") {
+      S.transText = el.value;
+      var lk2 = transLang();
+      $$("#bktBody a[data-trans-site]").forEach(function (a) {
+        var st2 = transSite(a.getAttribute("data-trans-site"));
+        if (!st2) return;
+        var href2 = transHref(st2, lk2, S.transText);
+        if (href2) a.setAttribute("href", href2);
+      });
+      save();
+      return;
+    }
     if (el.id === "bktPlaceText") {
       S.place = el.value;
       save();

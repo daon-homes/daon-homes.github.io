@@ -401,3 +401,8 @@ textarea.bkt-in { min-height: 108px; resize: vertical; line-height: 1.5; }
   .bkt-grid { grid-template-columns: minmax(0, 1fr); }
   .bkt-links { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* v143 — 🌐 여행 번역기: 번역기 카드 안의 '이 번역기로 열기' 단추 */
+.bkt-card.bkt-trans { padding-bottom: 12px; }
+.bkt-card .bkt-trans-go { width: 100%; }
+.bkt-card .bkt-copy.is-off { opacity: .55; cursor: default; }
