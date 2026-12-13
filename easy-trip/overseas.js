@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VER = "121";
+  var VER = "122";
   var KEY = "bkOv.v1";
   var FXKEY = "bkOv.fx.v1";
   var WXKEY = "bkOv.wx.v1";
@@ -2132,7 +2132,7 @@
     }
     return '<div class="bko-gm-head"><b>' + esc(g.gm) + "</b>" +
         (now ? '<span class="bko-gm-now">지금 고른 여행지</span>' : "") +
-        '<span class="bko-gm-sub">' + esc(g.flag + " " + g.country + " · " + g.tip) + "</span></div>" +
+        '<span class="bko-gm-sub">' + esc(g.country + " · " + g.tip) + "</span></div>" +
       '<div class="bko-gm-links">' +
         '<a class="bko-gm-btn chat" href="' + esc(g.kakao) + '" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">💬</b> 카톡 상담<small>평일 상담</small></a>' +
         cafe +
@@ -2155,8 +2155,8 @@
       '<div class="bko-gm-chips" role="group" aria-label="가이드맨 지점 16곳">' +
         list.map(function (g) {
           var on = g.code === cur.code;
-          return '<button class="bko-gm-chip' + (on ? " is-on" : "") + '" type="button" data-bko="gm" data-c="' + esc(g.code) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-            '<span aria-hidden="true">' + esc(g.flag) + "</span> " + esc(g.ko) + "</button>";
+          return '<button class="bko-gm-chip' + (on ? " is-on" : "") + '" type="button" data-bko="gm" data-c="' + esc(g.code) +
+            '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(g.country + " " + g.gm) + '">' + esc(g.ko) + "</button>";
         }).join("") +
       "</div>" +
       '<p class="bko-gm-none" hidden>찾는 지역이 없어요. 위 목록에 없으면 대표전화 1644-0435로 물어보세요.</p>' +
@@ -2664,8 +2664,8 @@
      · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
        각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
   var LFT = {
-    local: "./assets/leaflet/leaflet.js?v=121",
-    localCss: "./assets/leaflet/leaflet.css?v=121",
+    local: "./assets/leaflet/leaflet.js?v=122",
+    localCss: "./assets/leaflet/leaflet.css?v=122",
     alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
     altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     busy: false, q: [], waiting: false,
