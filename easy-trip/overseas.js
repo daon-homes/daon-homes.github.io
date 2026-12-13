@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VER = "122";
+  var VER = "123";
   var KEY = "bkOv.v1";
   var FXKEY = "bkOv.fx.v1";
   var WXKEY = "bkOv.wx.v1";
@@ -2148,7 +2148,7 @@
     if (rec0) list = [rec0].concat(list.filter(function (x) { return x.code !== rec0.code; }));
     return '<p class="bko-sub">지역 이름을 검색하거나 아래에서 고르면, 그 지역 <b>가이드맨</b> 카톡·카페·전화로 바로 이어져요.</p>' +
       '<div class="bko-gm-search">' +
-        '<input class="bko-gm-q" type="search" inputmode="search" autocomplete="off" maxlength="20" ' +
+        '<input class="bko-gm-q" type="text" inputmode="search" autocomplete="off" maxlength="20" ' +
           'placeholder="예: 다낭, 푸꾸옥, 보홀, 코타키나발루" aria-label="가이드맨 지역 검색" />' +
         '<button class="bko-gm-x" type="button" data-bko="gmclear" aria-label="검색어 지우기"><span aria-hidden="true">✕</span></button>' +
       "</div>" +
@@ -2664,8 +2664,8 @@
      · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
        각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
   var LFT = {
-    local: "./assets/leaflet/leaflet.js?v=122",
-    localCss: "./assets/leaflet/leaflet.css?v=122",
+    local: "./assets/leaflet/leaflet.js?v=123",
+    localCss: "./assets/leaflet/leaflet.css?v=123",
     alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
     altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     busy: false, q: [], waiting: false,
