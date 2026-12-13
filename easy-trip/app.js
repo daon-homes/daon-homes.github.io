@@ -14069,7 +14069,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 117;
+  window.BK_APP_VER = 118;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
