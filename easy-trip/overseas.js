@@ -2250,11 +2250,13 @@
   ];
   var CN_CO = [
     { id: "panda", nm: "판다투어", tag: "중국 현지 여행사",
-      note: "노쇼핑·노옵션 단독 · 장가계부터 윈난·충칭까지",
+      note: "노쇼핑·노옵션 단독 · 카톡 ID pandatour",
       tel: "07076607363", telTx: "070-7660-7363",
       links: [
         { ic: "🏠", t: "홈페이지", s: "공식", u: "https://www.pandatour.co.kr/" },
-        { ic: "🗺️", t: "코스·견적", s: "지역별 코스", u: "https://www.pandatour.co.kr/theme/pandatour_v2/html/business/course.php" }
+        { ic: "🗺️", t: "코스·견적", s: "지역별 코스", u: "https://www.pandatour.co.kr/theme/pandatour_v2/html/business/course.php" },
+        /* v130 — 판다투어가 공식 예약문의 페이지에 걸어 둔 오픈카톡 (방 이름: 판다투어-중국현지 여행사) */
+        { ic: "💬", t: "카톡 상담", s: "오픈채팅", cls: "chat", u: "https://open.kakao.com/o/s6wdJuYi" }
       ],
       serves: ["jjg", "tai", "bai", "gui", "qin", "xia", "sha", "bei", "yun", "cdu", "dal"] },
     { id: "lotocha", nm: "로투차", tag: "장가계·하이난 특화",
