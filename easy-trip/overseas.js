@@ -1684,8 +1684,9 @@
         '<button class="wide" type="button" data-bko="itinjump"><span aria-hidden="true">✈️</span><b>비행·시차 일정 보기</b><small>출국·귀국·현지 시각</small><i aria-hidden="true">›</i></button>' +
       "</div>" +
 
-      /* v119 — 동남아·대만 16개 지점 가이드맨 검색·바로 이용 */
+      /* v119 — 동남아·대만 16개 지점 가이드맨 검색·바로 이용 (v124 — 중국은 🐼 카드) */
       gmCardHTML(s) +
+      cnCardHTML(s) +
 
       (s.fromRoom
         ? '<div class="bko-fl"><div>👥 이 여행은 <b>모임방 시간 계획표</b>의 항공편·일정을 그대로 써요.</div><small>비행기 시각과 탑승구는 모임방 시간표와 항공사 앱에서 확인하세요.</small></div>'
@@ -2169,6 +2170,7 @@
   }
   /* 접이식 카드 — 여행지에 맞는 지점이 있으면 펼쳐서 바로 보여 준다 */
   function gmCardHTML(s) {
+    if (!gmShow(s)) return "";
     var rec0 = gmFind(s && s.dest);
     var open = GM_OPEN == null ? !!rec0 : !!GM_OPEN;
     return '<details class="bko-fold bko-gm-fold"' + (open ? " open" : "") + ">" +
@@ -2213,6 +2215,218 @@
       }
     }
     gmPaint(box);
+  }
+  /* 가이드맨 카드는 동남아(권역)·대만 지점이 있는 도시에서만 — 중국은 아래 🐼 카드가 맡는다 */
+  function gmShow(s) {
+    if (!s || s.region !== "overseas") return false;
+    if (s.area === "china") return false;
+    if (cnFind(s.dest)) return false;
+    if (gmFind(s.dest)) return true;
+    return s.area === "sea";
+  }
+
+  /* ==========================================================================
+     v124 · 🐼 중국 단독 자유패키지 · 중국 여행 카페
+     --------------------------------------------------------------------------
+     · 중국 권역(또는 중국 도시)을 골랐을 때만 뜬다. 동남아·대만은 🧭 가이드맨 카드.
+     · 업체가 다루는 도시·공식 주소·전화·카톡은 2026-12-13에 각 업체 공식 화면에서
+       직접 확인했다. (판다투어 코스 목록 / 로투차 데이투어 / 세상에없는여행 지역 메뉴
+       / 우선투어 현지 사무소 안내)
+     · 이 앱은 업체·카페와 제휴하지 않았다. 견적·결제는 업체와 직접 한다.
+     ========================================================================== */
+  var CN_CITY = [
+    { code: "jjg", ko: "장가계", q: "장가계", tip: "천문산·삼림공원·부용진", alias: ["장가계시"] },
+    { code: "sha", ko: "상하이", q: "상하이", tip: "와이탄·예원·디즈니랜드", alias: ["상해", "상하이시"] },
+    { code: "bei", ko: "베이징", q: "베이징", tip: "자금성·만리장성", alias: ["북경"] },
+    { code: "qin", ko: "칭다오", q: "칭다오", tip: "구시가지·맥주박물관", alias: ["청도"] },
+    { code: "xia", ko: "시안", q: "시안", tip: "병마용·성벽·화청지", alias: ["서안"] },
+    { code: "hain", ko: "하이난", q: "싼야", tip: "싼야·삼아 바다·리조트", alias: ["싼야", "삼아", "하이난성", "싼야시"] },
+    { code: "gui", ko: "계림", q: "계림", tip: "리장강·양삭·용척계전", alias: ["구이린", "계림시"] },
+    { code: "bai", ko: "백두산", q: "백두산", tip: "천지·노천온천", alias: [] },
+    { code: "tai", ko: "태항산", q: "태항산", tip: "동양의 그랜드캐년", alias: [] },
+    { code: "yun", ko: "윈난", q: "윈난", tip: "리장·샹그릴라·호도협", alias: ["운남", "리장", "여강"] },
+    { code: "cdu", ko: "충칭·청두", q: "충칭", tip: "충칭 야경·청두 판다", alias: ["충칭", "청두", "중경"] },
+    { code: "dal", ko: "다롄", q: "다롄", tip: "해안·구시가지", alias: ["대련"] }
+  ];
+  var CN_CO = [
+    { id: "panda", nm: "판다투어", tag: "중국 현지 여행사",
+      note: "노쇼핑·노옵션 단독 · 장가계부터 윈난·충칭까지",
+      tel: "07076607363", telTx: "070-7660-7363",
+      links: [
+        { ic: "🏠", t: "홈페이지", s: "공식", u: "https://www.pandatour.co.kr/" },
+        { ic: "🗺️", t: "코스·견적", s: "지역별 코스", u: "https://www.pandatour.co.kr/theme/pandatour_v2/html/business/course.php" }
+      ],
+      serves: ["jjg", "tai", "bai", "gui", "qin", "xia", "sha", "bei", "yun", "cdu", "dal"] },
+    { id: "lotocha", nm: "로투차", tag: "장가계·하이난 특화",
+      note: "로컬투어차이나 · 카톡 ID Buta200",
+      tel: "01055722601", telTx: "010-5572-2601",
+      links: [
+        { ic: "🏠", t: "홈페이지", s: "공식", u: "https://localtourchina.com/" },
+        { ic: "🚐", t: "프라이빗 투어", s: "단독 일정", u: "https://localtourchina.com/private-tour.html" },
+        { ic: "📖", t: "네이버 카페", s: "후기·정보", u: "https://cafe.naver.com/lotocha" },
+        { ic: "💬", t: "카톡 상담", s: "로컬투어차이나", cls: "chat", u: "https://pf.kakao.com/_hvrmn/chat" }
+      ],
+      serves: ["jjg", "hain"] },
+    { id: "only", nm: "세상에없는여행", tag: "소규모 맞춤",
+      note: "2인부터 단독 진행 · 상하이·장가계·시안 등",
+      tel: "027373300", telTx: "02-737-3300",
+      links: [
+        { ic: "🏠", t: "홈페이지", s: "공식", u: "https://www.onlytour.co.kr/" },
+        { ic: "💬", t: "카톡 상담", s: "카카오채널", cls: "chat", u: "https://pf.kakao.com/_Vxijgj/chat" },
+        { ic: "📖", t: "네이버 카페", s: "여행 후기", u: "https://cafe.naver.com/powerrua" }
+      ],
+      serves: ["sha", "xia", "jjg", "qin", "cdu", "dal", "bai", "tai", "bei", "yun"] },
+    { id: "woosun", nm: "우선투어", tag: "현지 직영",
+      note: "베이징·상하이·장가계 사무소 직영 · 한 팀 최대 8명",
+      links: [
+        { ic: "🏠", t: "홈페이지", s: "현지 여행사", u: "https://www.junggukyeohaeng.net/travel-agency/" },
+        { ic: "💬", t: "WhatsApp", s: "상담", cls: "chat", u: "https://wa.me/8617709717171" }
+      ],
+      serves: ["bei", "sha", "jjg", "qin"] },
+    { id: "mrt", nm: "마이리얼트립", tag: "1일 투어",
+      note: "그 도시 차량+가이드 1일 투어를 바로 검색",
+      serves: [] }
+  ];
+  var CN_SEL = "";   // 손님이 눌러 고른 도시
+  var CN_FOR = "";   // 그때의 여행지·권역 (바뀌면 추천으로 되돌린다)
+  var CN_OPEN = null; // 접이식 열림 상태
+
+  function cnNorm(v) {
+    return String(v == null ? "" : v).replace(/\s+/g, "").toLowerCase();
+  }
+  function cnByCode(code) {
+    for (var i = 0; i < CN_CITY.length; i++) if (CN_CITY[i].code === code) return CN_CITY[i];
+    return null;
+  }
+  /* 지금 고른 여행지 → 중국 도시 (없으면 null) */
+  function cnFind(dest) {
+    var d = cnNorm(dest);
+    if (!d) return null;
+    for (var i = 0; i < CN_CITY.length; i++) {
+      var c = CN_CITY[i];
+      if (cnNorm(c.ko) === d || cnNorm(c.q) === d) return c;
+      for (var k = 0; k < (c.alias || []).length; k++) if (cnNorm(c.alias[k]) === d) return c;
+    }
+    return null;
+  }
+  /* 중국 여행 화면일 때만 (권역이 중국이거나, 고른 도시가 중국 도시) */
+  function cnShow(s) {
+    if (!s || s.region !== "overseas") return false;
+    if (s.area === "china") return true;
+    return !!cnFind(s.dest);
+  }
+  function cnKey(s) { return ((s && s.area) || "") + "|" + ((s && s.dest) || ""); }
+  function cnCur(s) {
+    var key = cnKey(s);
+    if (CN_SEL && CN_FOR === key) return cnByCode(CN_SEL) || cnFind(s && s.dest) || CN_CITY[0];
+    return cnFind(s && s.dest) || CN_CITY[0];
+  }
+  function cnMRT(c) {
+    return "https://www.myrealtrip.com/search?q=" + encodeURIComponent(c.q + " 단독 투어");
+  }
+  function cnBtn(ic, t, s, u, cls, tel) {
+    var tag = tel ? "tel:" : "";
+    return '<a class="bko-gm-btn' + (cls ? " " + cls : "") + '" href="' + esc(tag + u) + '"' +
+      (tel ? "" : ' target="_blank" rel="noopener noreferrer"') +
+      '><b aria-hidden="true">' + ic + "</b> " + esc(t) + "<small>" + esc(s) + "</small></a>";
+  }
+  /* 고른 도시를 다루는 업체만 추린다 (마이리얼트립은 어느 도시든 검색) */
+  function cnCos(c) {
+    return CN_CO.filter(function (co) {
+      if (co.id === "mrt") return true;
+      return (co.serves || []).indexOf(c.code) >= 0;
+    });
+  }
+  function cnCoHTML(co, c) {
+    var btns = "";
+    if (co.id === "mrt") {
+      btns = cnBtn("🔎", "1일투어 검색", "차량+가이드", cnMRT(c));
+    } else {
+      btns = (co.links || []).map(function (l) { return cnBtn(l.ic, l.t, l.s, l.u, l.cls); }).join("") +
+        (co.tel ? cnBtn("📞", co.telTx, "전화", co.tel, "tel", true) : "");
+    }
+    return '<div class="bko-cn-co"><div class="bko-cn-top"><b>' + esc(co.nm) + "</b>" +
+      (co.tag ? '<span class="bko-cn-tag">' + esc(co.tag) + "</span>" : "") + "</div>" +
+      '<div class="bko-cn-note">' + esc(co.note) + "</div>" +
+      '<div class="bko-gm-links">' + btns + "</div></div>";
+  }
+  function cnOneHTML(c) {
+    return '<div class="bko-cn-head"><b>' + esc(c.ko) + " 단독투어</b>" +
+        '<span class="bko-cn-now">' + esc(cnCos(c).length) + "곳</span>" +
+        '<span class="bko-cn-sub">' + esc(c.tip) + "</span></div>" +
+      cnCos(c).map(function (co) { return cnCoHTML(co, c); }).join("") +
+      '<div class="bko-cn-cafe"><div class="bko-cn-top"><b>🗣️ 중국 여행 카페</b>' +
+        '<span class="bko-cn-tag">후기·질문</span></div>' +
+        '<div class="bko-cn-note">가기 전에 물어보고, 다녀와서 후기를 남기는 곳이에요.</div>' +
+        '<div class="bko-gm-links">' +
+          cnBtn("📖", "중여커", "중국여행자커뮤니티", "https://cafe.naver.com/chinatripatoz") +
+          cnBtn("📖", "중정공", "중국 대표 카페", "https://cafe.naver.com/zhcafe") +
+        "</div></div>";
+  }
+  function cnBodyHTML(s) {
+    var cur = cnCur(s);
+    return '<p class="bko-sub">도시를 검색하거나 아래에서 고르면, 그 도시 <b>중국 단독투어</b>(가이드·차량) 업체와 <b>여행 카페</b>로 바로 이어져요.</p>' +
+      '<div class="bko-gm-search bko-cn-search">' +
+        '<input class="bko-cn-q" type="text" inputmode="search" autocomplete="off" maxlength="20" ' +
+          'placeholder="예: 장가계, 상하이, 칭다오, 하이난" aria-label="중국 도시 검색" />' +
+        '<button class="bko-gm-x bko-cn-x" type="button" data-bko="cnclear" aria-label="검색어 지우기"><span aria-hidden="true">✕</span></button>' +
+      "</div>" +
+      '<div class="bko-gm-chips bko-cn-chips" role="group" aria-label="중국 도시 12곳">' +
+        CN_CITY.map(function (c) {
+          var on = c.code === cur.code;
+          return '<button class="bko-gm-chip bko-cn-chip' + (on ? " is-on" : "") + '" type="button" data-bko="cn" data-c="' + esc(c.code) +
+            '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(c.ko + " · " + c.tip) + '">' + esc(c.ko) + "</button>";
+        }).join("") +
+      "</div>" +
+      '<p class="bko-gm-none bko-cn-none" hidden>찾는 도시가 없어요. 위 목록에 없으면 <b>마이리얼트립</b>에서 도시 이름으로 검색해 보세요.</p>' +
+      '<div class="bko-cn-one">' + cnOneHTML(cur) + "</div>" +
+      '<p class="bko-fine">이 앱은 업체·카페와 제휴하지 않았어요. 견적·예약·결제는 업체와 직접 하고, 카페는 네이버 카페 화면을 열어 줄 뿐이에요. ' +
+        "전화·카카오톡은 업체가 공개한 공식 연락처예요. 다루는 도시·값은 바뀔 수 있어요. (확인일 2026-12-13)</p>";
+  }
+  /* 접이식 카드 — 중국 여행 화면이면 펼쳐서 바로 보여 준다 */
+  function cnCardHTML(s) {
+    if (!cnShow(s)) return "";
+    var cur = cnCur(s);
+    var open = CN_OPEN == null ? true : !!CN_OPEN;
+    return '<details class="bko-fold bko-cn-fold"' + (open ? " open" : "") + ">" +
+      '<summary><span aria-hidden="true">🐼</span> 중국 단독 자유패키지 · 여행 카페 <small>' +
+        esc(cur.ko + " · " + CN_CITY.length + "개 도시 검색") + "</small></summary>" +
+      '<div class="bko-card bko-cn">' + cnBodyHTML(s) + "</div></details>";
+  }
+  function cnPaint(box) {
+    if (!box) return;
+    var s = S() || {};
+    var cur = cnCur(s);
+    $$(".bko-cn-chip", box).forEach(function (c) {
+      var on = c.getAttribute("data-c") === cur.code;
+      c.classList.toggle("is-on", on);
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var one = box.querySelector(".bko-cn-one");
+    if (one) one.innerHTML = cnOneHTML(cur);
+    var d = box.closest("details");
+    if (d && !d.open) d.open = true;
+  }
+  /* 검색어로 도시 칩을 거르고, 한 곳만 남으면 그 도시를 바로 연다 */
+  function cnFilter(box) {
+    if (!box) return;
+    var qEl = box.querySelector(".bko-cn-q");
+    var q = cnNorm(qEl ? qEl.value : "");
+    var seen = 0, only = null;
+    $$(".bko-cn-chip", box).forEach(function (c) {
+      var g = cnByCode(c.getAttribute("data-c"));
+      var hay = g ? cnNorm(g.ko + g.q + g.tip + (g.alias || []).join("")) : "";
+      var hit = !q || hay.indexOf(q) >= 0;
+      c.hidden = !hit;
+      if (hit) { seen++; only = g; }
+    });
+    var none = box.querySelector(".bko-cn-none");
+    if (none) none.hidden = !(q && !seen);
+    if (q && seen === 1 && only) {
+      CN_SEL = only.code;
+      CN_FOR = cnKey(S() || {});
+    }
+    cnPaint(box);
   }
 
   /* 3단계 예약·확정 맨 위 — 날짜·인원이 미리 채워진 원클릭 비교 버튼 */
@@ -3927,20 +4141,20 @@
     var H = hosts();
     var r = over ? rec({ create: true }) : null;
     var sig = over
-      ? [s.region, s.dest, s.nights, s.date, s.style, s.pax, s.fromRoom ? 1 : 0,
+      ? [s.region, s.area || "", s.dest, s.nights, s.date, s.style, s.pax, s.fromRoom ? 1 : 0,
          r && r.p.type, r && r.p.dep, r && r.p.arr, r && r.p.adults, r && r.p.infants,
          r && r.p.children, r && r.p.outTime, r && r.p.retTime, r && r.p.arriveBuffer,
          r && r.p.transferMin, r && r.p.elderly, r && r.p.walk, r && r.p.delayMin,
          r && (r.transfers || []).length, r && (r.expenses || []).length,
          r && (r.bookings || []).length, r && r.share ? 1 : 0].join("|")
-      : "off";
+      : (s ? s.region + "|" + (s.area || "") : "off");
     var need = force || sig !== SIG;
     SIG = sig;
 
     if (H.step1) {
-      var p1on = !!(s && s.region === "overseas");
+      var p1on = !!(s && s.region === "overseas" && (gmShow(s) || cnShow(s)));
       H.step1.hidden = !p1on;
-      if (p1on && (need || !H.step1.firstChild)) H.step1.innerHTML = gmCardHTML(s);
+      if (p1on && (need || !H.step1.firstChild)) H.step1.innerHTML = gmCardHTML(s) + cnCardHTML(s);
       if (!p1on) H.step1.innerHTML = "";
     }
     if (H.step2) {
@@ -4001,6 +4215,7 @@
       '<div class="bko-top"><div><b>🌏 해외여행 준비</b>' + savedLine(r) + '</div><span class="bko-only">이 여행에만</span></div>' +
       dealHTML(s, r) +
       gmCardHTML(s) +
+      cnCardHTML(s) +
       '<details class="bko-fold">' + "<summary>🚕 공항 픽업 · 차량 예약 <small>" + esc(pickupSummary(r)) + "</small></summary>" + transfersHTML(r) + "</details>" +
       '<details class="bko-fold">' + "<summary>🎫 예약 관리 <small>상태 · 취소 기한 · 공유용 화면</small></summary>" + bookingsHTML(r) + "</details>" +
       '<details class="bko-fold">' + "<summary>💰 경비 · 환율 · 정산 <small>" + (expenseTotals(r).all ? won(expenseTotals(r).all) : "기록 없음") + "</small></summary>" + moneyHTML(r) + "</details>" +
@@ -4067,6 +4282,20 @@
       var gmQ = gmBox && gmBox.querySelector(".bko-gm-q");
       if (gmQ) { gmQ.value = ""; try { gmQ.focus(); } catch (e1) {} }
       gmFilter(gmBox);
+      return;
+    }
+    /* v124 — 🐼 중국 도시 고르기 · 검색어 지우기 */
+    if (a === "cn") {
+      CN_SEL = el.getAttribute("data-c") || "";
+      CN_FOR = cnKey(s || {});
+      cnPaint(el.closest(".bko-cn"));
+      return;
+    }
+    if (a === "cnclear") {
+      var cnBox = el.closest(".bko-cn");
+      var cnQ = cnBox && cnBox.querySelector(".bko-cn-q");
+      if (cnQ) { cnQ.value = ""; try { cnQ.focus(); } catch (e2) {} }
+      cnFilter(cnBox);
       return;
     }
     if (a === "type") {
@@ -4463,6 +4692,7 @@
   document.addEventListener("toggle", function (e) {
     var d = e.target;
     if (d && d.classList && d.classList.contains("bko-gm-fold")) { GM_OPEN = !!d.open; }
+    if (d && d.classList && d.classList.contains("bko-cn-fold")) { CN_OPEN = !!d.open; }
     if (!d || !d.classList || !d.classList.contains("bko-more")) return;
     var r = rec({ create: true });
     if (!r) return;
@@ -4477,6 +4707,11 @@
     /* v119 — 🧭 가이드맨 지역 검색어로 16개 지점 칩을 거른다 */
     if (el.classList && el.classList.contains("bko-gm-q")) {
       gmFilter(el.closest(".bko-gm"));
+      return;
+    }
+    /* v124 — 🐼 중국 도시 검색어로 12칩을 거른다 */
+    if (el.classList && el.classList.contains("bko-cn-q")) {
+      cnFilter(el.closest(".bko-cn"));
       return;
     }
     var path = el.getAttribute("data-bkof");

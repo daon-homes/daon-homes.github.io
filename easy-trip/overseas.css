@@ -804,3 +804,43 @@ body.bko-lock { overflow: hidden; }
   .bko-gm-links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .bko-gm-btn { font-size: 12.5px; padding: 8px 2px; }
 }
+
+/* ---- v124 · 🐼 중국 단독 자유패키지 · 중국 여행 카페 ---- */
+.bko-cn-fold { border-color: #ffdcc8; background: linear-gradient(170deg, #fff8f3 0%, #ffffff 55%); }
+.bko-cn-fold > summary { color: #9a3d0c; }
+.bko-cn-fold[open] > summary { border-bottom-color: #ffe6d8; }
+.bko-cn { padding: 12px 13px 14px; }
+.bko-cn .bko-sub { margin: 0 0 9px; }
+.bko-cn-search { margin-bottom: 9px; }
+.bko-cn .bko-cn-q {
+  width: 100%; box-sizing: border-box;
+  border: 1.5px solid #ffd2b8; border-radius: 13px; background: #fff;
+  padding: 11px 40px 11px 13px; font-size: 16px; color: var(--ink); font-family: inherit;
+}
+.bko-cn-q::placeholder { color: #b3a294; font-size: 13.5px; }
+.bko-cn-q:focus { outline: none; border-color: #f08a5d; box-shadow: 0 0 0 3px #fff0e8; }
+.bko-cn .bko-cn-x { background: #fff0e8; color: #a05330; }
+.bko-cn .bko-cn-x:active { background: #ffdcc8; }
+.bko-cn-chip.is-on { border-color: #f08a5d; background: #ffeee4; color: #9a3d0c; }
+
+.bko-cn-one { margin-top: 11px; display: grid; gap: 8px; }
+.bko-cn-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.bko-cn-head > b { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+.bko-cn-now { font-size: 11.5px; font-weight: 800; color: #9a3d0c; background: #ffe6d8; border-radius: 999px; padding: 2px 8px; }
+.bko-cn-sub { flex-basis: 100%; font-size: 12.5px; color: #8b9bad; }
+
+.bko-cn-co {
+  border: 1px solid #f6e4d7; border-radius: 14px; background: #fffdfb; padding: 9px 10px 10px;
+}
+.bko-cn-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.bko-cn-top > b { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.bko-cn-tag { font-size: 11px; font-weight: 800; color: #9a3d0c; background: #ffe6d8; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.bko-cn-note { font-size: 12.5px; color: #8b9bad; margin: 2px 0 0; word-break: keep-all; }
+.bko-cn-co .bko-gm-links { margin-top: 7px; }
+.bko-cn-co .bko-gm-btn { border-color: #ffe3d2; color: #9a3d0c; }
+.bko-cn-co .bko-gm-btn small { color: #a08a74; }
+.bko-cn-co .bko-gm-btn.chat { border-color: #ffe08a; background: #fffdf0; color: #7a5a00; }
+.bko-cn-co .bko-gm-btn.tel { border-color: #cfe8fa; color: var(--sky-deep); }
+
+.bko-cn-cafe { margin-top: 11px; border-top: 1px dashed #f3ddc7; padding-top: 11px; display: grid; gap: 6px; }
+.bko-cn-cafe .bko-gm-links { margin-top: 0; }

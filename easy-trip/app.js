@@ -13687,7 +13687,7 @@
   window.BKTRIP = {
     state: function () {
       return {
-        region: S.region, dest: S.dest, nights: S.nights, date: S.date,
+        region: S.region, area: S.area || "", dest: S.dest, nights: S.nights, date: S.date,
         people: S.people, pax: S.pax, style: S.style, airport: S.airport,
         tripName: S.tripName, generated: S.generated, tab: S.tab,
         fromRoom: !!planFromRoom(),
