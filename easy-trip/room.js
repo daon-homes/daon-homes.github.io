@@ -1423,22 +1423,64 @@
     );
   }
 
-  /* 이 방의 시간 계획표 → 지도에 그릴 일차별 동선 (식사 줄은 지도에서 뺀다) */
+  /* 이 방의 시간 계획표 → 지도에 그릴 일차별 동선
+     v111 — 예전에는 이름이 '…저녁식사'로 끝나면(itemKind=eat) 통째로 빠졌다.
+     그래서 '아메리칸 빌리지 구경 및 저녁식사', '슈리성 이동 및 점심식사',
+     '국제거리 구경 및 저녁식사', '나하 점심식사'가 지도·동선에서 사라졌다.
+     이제는 **장소가 있는 줄은 절대 빼지 않고**, 장소 없는 순수 식사 줄만 뺀다. */
+  var PURE_MEAL = /^\s*(?:🌅|🍚|🌙|🍽️)?\s*(?:조식|중식|석식|아침|점심|저녁|야식|식사)\s*(?:식사)?\s*$/;
+  var MEMO_PLACE = /(예약|권장|필수|확인|좋아요|해요|주세요|정도|쯤|기준|가능|각자|선택|이동|구경|관람|감상|쇼핑|체험|출발|도착)/;
+  var NOISE_TOKEN = {
+    "및": 1, "그리고": 1, "이동": 1, "관람": 1, "구경": 1, "감상": 1, "산책": 1, "쇼핑": 1, "체험": 1, "투어": 1,
+    "출발": 1, "도착": 1, "체크인": 1, "체크아웃": 1, "점심식사": 1, "저녁식사": 1, "아침식사": 1,
+    "점심": 1, "저녁": 1, "아침": 1, "야식": 1, "식사": 1, "일정": 1, "관광": 1,
+    "비행기": 1, "항공권": 1, "렌터카": 1, "수령": 1, "반납": 1, "수속": 1, "면세점": 1,
+    "주유": 1, "장보기": 1, "자유시간": 1, "휴식": 1, "후": 1, "전": 1, "에서": 1, "으로": 1, "까지": 1, "부터": 1,
+  };
+  /* 일정 이름에서 장소 이름만 골라낸다 ('슈리성 이동 및 점심식사' → '슈리성')
+     낱말 하나씩 보고 일반 말만 뺀다 — 글자 단위로 지우면 '감천문화마을' 같은 진짜 이름이 망가진다 */
+  function titlePlace(title) {
+    var t = String(title || "").replace(/^[\s\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+/u, "");
+    t = t.split(/[:：]/)[0];
+    t = t.replace(/\([^)]*\)/g, " ").replace(/\[[^\]]*\]/g, " ");
+    var out = t.split(/\s+/).filter(function (w) {
+      w = w.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+/u, "").trim();
+      return !!w && !NOISE_TOKEN[w.replace(/[,.!?~]$/, "")];
+    });
+    var r = out.join(" ").replace(/\s+/g, " ").trim();
+    return r.length >= 2 ? r : "";
+  }
+  /* 이 줄을 지도에 찍을 때 쓸 장소 이름 (찍지 않을 줄이면 "") */
+  function roomStopPlace(it) {
+    var title = String((it && it.title) || "").trim();
+    var place = String((it && it.place) || "").trim();
+    var placeOk = !!place && !MEMO_PLACE.test(place);
+    if (PURE_MEAL.test(title)) {
+      /* '점심식사'만 적힌 줄 — 장소 칸에 '모토부' 같은 동네만 있어도 지도에는 안 찍는다 */
+      return "";
+    }
+    if (placeOk) {
+      /* '골목이 미로 같아요. 천천히'처럼 문장이 적힌 칸은 일정 이름의 장소를 쓴다 */
+      if (place.split(/\s+/).length >= 4 || /[.。!?]|요$|다$/.test(place)) {
+        var tp0 = titlePlace(title);
+        if (tp0) return tp0;
+      }
+      return place;
+    }
+    /* 장소 칸이 비었거나 메모('사전 예약 권장' 등)이면 일정 이름에서 장소를 찾는다 */
+    return titlePlace(title);
+  }
   function roomMapDays(R) {
     var n = Math.max(1, Math.min(10, Number(R.days) || 1));
     var out = [];
     for (var d = 1; d <= n; d++) {
       var items = ttItems(R, d)
-        .filter(function (it) {
-          if (itemKind(it) === "eat") return false;
-          var pl = String(it.place || "").trim();
-          if (!pl) return false;
-          /* '사전 예약 권장' 같은 메모는 지도에 찍지 않는다 */
-          if (/(예약|권장|필수|확인|좋아요|해요|주세요|정도|쯤|기준|가능)/.test(pl)) return false;
-          return true;
-        })
         .map(function (it) {
-          return { time: it.time || "", h: it.title || "", d: "", at: String(it.place || "").trim() };
+          return { it: it, place: roomStopPlace(it) };
+        })
+        .filter(function (x) { return !!x.place; })
+        .map(function (x) {
+          return { time: x.it.time || "", h: x.it.title || "", d: "", at: String(x.place).trim() };
         });
       out.push({ t: d + "일차", items: items });
     }

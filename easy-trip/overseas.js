@@ -2236,35 +2236,79 @@
      지도: Leaflet 1.9.4 + OpenStreetMap 타일 (이 창을 열 때만 CDN에서 받는다)
      좌표: 내장 좌표 → 없으면 Nominatim(무료) 검색, 결과는 이 폰에 저장
      ========================================================================== */
-  var LFT = { css: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", js: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", busy: false, q: [] };
+  /* v111 — 지도 프로그램(Leaflet)을 앱과 같은 곳에 넣어 둔다.
+     · 예전에는 unpkg(외국 CDN)에서만 받아서, 폰에서 그 주소가 느리거나 막히면
+       '지도를 불러오는 중…'에서 영영 멈췄다(같은 스크립트를 두 번째로 열면 콜백이 오지 않는 문제도 있었다).
+     · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
+       각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
+  var LFT = {
+    local: "./assets/leaflet/leaflet.js?v=111",
+    localCss: "./assets/leaflet/leaflet.css?v=111",
+    alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
+    altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+    busy: false, q: [], waiting: false,
+  };
+  function leafletOk() { return !!(window.L && window.L.map); }
+  function leafletCss(href) {
+    if (document.getElementById("bkoLftCss")) return;
+    var l = document.createElement("link");
+    l.id = "bkoLftCss"; l.rel = "stylesheet"; l.href = href;
+    l.onerror = function () {
+      if (l.getAttribute("data-alt")) return;
+      l.setAttribute("data-alt", "1");
+      l.href = LFT.altCss;
+    };
+    document.head.appendChild(l);
+  }
   function loadLeaflet(cb) {
-    if (window.L && window.L.map) { cb(true); return; }
+    if (leafletOk()) { try { cb(true); } catch (e) {} return; }
     LFT.q.push(cb);
     if (LFT.busy) return;
     LFT.busy = true;
-    var fire = function (ok) {
+    var srcs = [LFT.local].concat(LFT.alt);
+    var i = 0;
+    var finish = function (ok) {
       LFT.busy = false;
       var q = LFT.q;
       LFT.q = [];
       q.forEach(function (f) { try { f(ok); } catch (e) {} });
     };
-    if (!document.getElementById("bkoLftCss")) {
-      var l = document.createElement("link");
-      l.id = "bkoLftCss"; l.rel = "stylesheet"; l.href = LFT.css;
-      document.head.appendChild(l);
-    }
-    if (window.L && window.L.map) { fire(true); return; }
-    var sc = document.getElementById("bkoLftJs");
-    if (sc) {
-      sc.addEventListener("load", function () { fire(!!(window.L && window.L.map)); });
-      sc.addEventListener("error", function () { fire(false); });
-      return;
-    }
-    sc = document.createElement("script");
-    sc.id = "bkoLftJs"; sc.async = true; sc.src = LFT.js;
-    sc.onload = function () { fire(!!(window.L && window.L.map)); };
-    sc.onerror = function () { fire(false); };
-    document.head.appendChild(sc);
+    var next = function () {
+      if (leafletOk()) { if (!i) leafletCss(LFT.localCss); finish(true); return; }
+      if (i >= srcs.length) { finish(false); return; }
+      var src = srcs[i++];
+      var old = document.getElementById("bkoLftJs");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      if (i === 1) leafletCss(LFT.localCss);
+      var sc = document.createElement("script");
+      sc.id = "bkoLftJs";
+      sc.async = true;
+      sc.src = src;
+      var done = false;
+      var step = function (ok) {
+        if (done) return;
+        done = true;
+        clearTimeout(tm);
+        sc.onload = sc.onerror = null;
+        if (ok && leafletOk()) finish(true);
+        else next();
+      };
+      var tm = setTimeout(function () { step(false); }, 4500);
+      sc.onload = function () { step(true); };
+      sc.onerror = function () { step(false); };
+      document.head.appendChild(sc);
+    };
+    next();
+  }
+  /* 앱을 켠 뒤 한가할 때 미리 받아 둔다 — 지도 창을 누르면 바로 뜬다 */
+  function preloadMap() {
+    if (leafletOk() || LFT.busy) return;
+    try {
+      var c = navigator.connection || {};
+      if (c.saveData) return;
+      if (/2g/i.test(c.effectiveType || "")) return;
+    } catch (e) {}
+    loadLeaflet(function () {});
   }
 
   /* 이름 → 좌표 (내장) — 관광지 DB·공항·도시 중심 */
@@ -2316,6 +2360,13 @@
     return GEO;
   }
   var geoQueue = [], geoTimer = 0, geoLast = 0;
+  /* v111 — '차탄 숙소'·'나하 시내'처럼 뒤에 붙은 일반 말을 떼고 찾는다 (내장 좌표에 더 잘 걸린다) */
+  var GEO_NOISE = /(숙소|호텔|리조트|펜션|풀빌라|게스트하우스|민박|시내|근처|주변|이동|관람|구경|쇼핑|감상|산책|체험|투어|일정|에서|으로|까지|부터)/g;
+  function geoQueryName(place) {
+    var s = String(place || "").replace(/[\(（\[].*?[\)）\]]/g, " ");
+    var t = s.replace(GEO_NOISE, " ").replace(/\s+/g, " ").trim();
+    return t || s.trim();
+  }
   function geocode(place, cb) {
     var q = String(place || "").trim();
     if (!q) { cb(null); return; }
@@ -2336,7 +2387,7 @@
       var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ko&q=" + encodeURIComponent(job.q);
       var x = new XMLHttpRequest();
       x.open("GET", url, true);
-      x.timeout = 9000;
+      x.timeout = 6000;
       var finish = function (ll) {
         var store = geoStore();
         store[job.k] = { ll: ll, at: Date.now() };
@@ -2358,7 +2409,7 @@
   }
 
   /* 지도 상태 */
-  var MAPS = { map: null, layer: null, day: 0, pts: [], marks: [], geoLeft: 14, fitted: false, base: null, preview: null, addOpen: false, addMode: "spot", pick: null };
+  var MAPS = { map: null, layer: null, day: 0, pts: [], marks: [], geoLeft: 14, fitted: false, base: null, preview: null, addOpen: false, addMode: "spot", pick: null, tileAlt: false };
   function mapSourceDays() {
     var s = S();
     /* v98 — 4단계의 '동선 미리보기': 코스 일정을 그대로 지도에 그린다 (확정 전에도) */
@@ -2733,7 +2784,8 @@
     if (ttl) ttl.textContent = pv && pv.title ? "🗺️ " + pv.title : "🗺️ 이동 동선 지도";
     var foot = document.getElementById("bkoMapFoot");
     if (foot) {
-      foot.hidden = !pv;
+      /* v111 — '이 코스로 선택하기'는 코스 미리보기에서만. 방 지도·숙소/맛집 지도에서는 숨긴다 */
+      foot.hidden = !pv || !!pv.room || MAPS.addOpen || !(pv.days && pv.days.length);
       foot.innerHTML = pv
         ? '<button type="button" class="bko-pickbtn" data-act="coursemapok">✅ 이 코스로 선택하기</button>'
         : "";
@@ -2762,7 +2814,7 @@
     if (addBox) addBox.innerHTML = mapAddHTML();
     var legs = document.getElementById("bkoMapLegs");
     if (legs) {
-      var names = md.map(function (p) { return p.title || p.place; }).slice(0, 12);
+      var names = md.map(function (p) { return p.title || p.place; }).slice(0, 16);
       legs.innerHTML = names.length > 1
         ? '<span class="bko-leg-t">이동 동선</span>' + names.join(' <span class="bko-leg-a" aria-hidden="true">→</span> ')
         : "";
@@ -2885,11 +2937,16 @@
     var box = document.getElementById("bkoMapCanv");
     if (!box) return;
     MAPS.pts = mapPoints(MAPS.day);
-    MAPS.pts.forEach(function (p) { p.ll = coordBuilt(p.place); });
-    /* v100 — 여행지에서 너무 먼 핀(집·다른 나라)은 동선 지도를 엉망으로 만들므로 뺀다 */
+    MAPS.pts.forEach(function (p) {
+      /* v111 — '차탄 숙소'처럼 뒤에 말이 붙은 곳은 '차탄'으로도 찾아본다 */
+      p.ll = coordBuilt(p.place) || coordBuilt(geoQueryName(p.place));
+    });
+    /* v100 — 여행지에서 너무 먼 핀(집·다른 나라)은 동선 지도를 엉망으로 만들므로 뺀다
+       v111 — 모임방·코스 미리보기(preview)는 그 일정이 기준이다.
+       내 여행지(S().dest)로 거르면 2707처럼 방 여행지가 내 여행지와 다를 때 핀이 몽땅 빠졌다. */
     try {
-      var sD = S() || {};
-      if (sD.dest && sD.region === "overseas") {
+      var sD = MAPS.preview ? null : S() || {};
+      if (sD && sD.dest && sD.region === "overseas") {
         var ctr = window.BKTRIP && window.BKTRIP.coord ? window.BKTRIP.coord(sD.dest) : null;
         if (ctr) {
           MAPS.pts = MAPS.pts.filter(function (p) {
@@ -2902,7 +2959,7 @@
       }
     } catch (e) {}
     if (!MAPS.base) {
-      var s0 = S() || {};
+      var s0 = MAPS.preview ? {} : S() || {};
       if (!s0.dest) {
         /* 여행지를 모르는 방 지도 — 핀 자리만 보고 화면을 맞춘다 */
         MAPS.base = null;
@@ -2924,10 +2981,25 @@
     if (!MAPS.map) {
       box.innerHTML = "";
       MAPS.map = L.map(box, { zoomControl: true, attributionControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      /* v111 — 지도 그림(타일)이 한 곳에서 안 받아지면 다른 무료 지도로 한 번 바꾼다 */
+      var tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
       }).addTo(MAPS.map);
+      var tileErr = 0;
+      tiles.on("tileerror", function () {
+        tileErr++;
+        if (tileErr < 5 || MAPS.tileAlt) return;
+        MAPS.tileAlt = true;
+        try {
+          MAPS.map.removeLayer(tiles);
+          L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png", {
+            subdomains: "abcd",
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
+          }).addTo(MAPS.map);
+        } catch (e) {}
+      });
     } else {
       MAPS.map.invalidateSize();
     }
@@ -2943,12 +3015,12 @@
         MAPS.fitted = true;
       } catch (e) {}
     }, 260);
-    /* 내장에 없는 곳만 천천히 찾아서 하나씩 찍는다 (초당 1건) */
+    /* 내장에 없는 곳만 천천히 찾아서 하나씩 찍는다 (초당 1건 — 지도는 이미 떠 있다) */
     var need = [];
     MAPS.pts.forEach(function (p, i) { if (!p.ll) need.push(i); });
     need.slice(0, MAPS.geoLeft).forEach(function (i) {
       MAPS.geoLeft--;
-      geocode(MAPS.pts[i].place, function (ll) {
+      geocode(geoQueryName(MAPS.pts[i].place) || MAPS.pts[i].place, function (ll) {
         if (!ll || !MAPS.pts[i]) return;
         if (MAPS.base && distKm(MAPS.base, ll) > 400) return; // 엉뚱한 동네 결과는 버린다
         MAPS.pts[i].ll = ll;
@@ -3987,6 +4059,8 @@
     openRoomMap: openRoomMap,
     openMealMap: openMealMap,
     openStayMap: openStayMap,
+    /* v111 — 지도 프로그램 미리 받기 (앱이 한가할 때 molit 호출) */
+    preloadMap: preloadMap,
     isSpotRow: isSpotRow,
     /* v100 — 여행지 영문명·나라코드 (app.js가 지도 검색어를 만들 때 쓴다) */
     cityMeta: cityMeta,
@@ -4028,6 +4102,14 @@
     refresh(true);
     fetchFx(false);
     registerSW();
+    /* v111 — 지도를 곷 열기 전에 미리 받아 둔다 (모바일 데이터 절약 모드에서는 안 받음) */
+    try {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(function () { preloadMap(); }, { timeout: 6000 });
+      } else {
+        setTimeout(preloadMap, 3000);
+      }
+    } catch (e) {}
     try {
       if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
         window.speechSynthesis.onvoiceschanged = function () {};
