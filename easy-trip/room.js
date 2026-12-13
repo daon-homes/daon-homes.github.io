@@ -1335,21 +1335,7 @@
   }
 
   /* ------------------------------------------------------------- 그리기 */
-  function modeBadgeHTML(R) {
-    if (remoteOn()) {
-      return (
-        '<button class="rm-sync" type="button" data-act="rmRefresh" aria-label="지금 새로 고치기">' +
-        '<span class="rm-dot" aria-hidden="true"></span>' +
-        '<span id="rmSyncTxt">실시간 연결됨 · 5분마다 새로고침</span></button>'
-      );
-    }
-    return (
-      '<button class="rm-sync preview" type="button" data-act="rmSettings">' +
-      "<span>📱 이 폰에만 저장 중 · 함께 보기 연결하기</span></button>"
-    );
-  }
-
-  /* 참여자 이름 한 줄 (👑 마영철 · 이희만 · 유정) */
+  /* 참여자 이름 한 줄 (👑 마영철 · 이희만 · 유정) — 설정 안에서만 보여 준다 (v131) */
   function peopleLineHTML(R) {
     var list = memberList(R);
     if (!list.length) return "";
@@ -1390,36 +1376,41 @@
     } catch (e) {}
   }
 
+  /* 머리 요약줄에 넣는 작은 칩 두 개 — D-Day · 지금 날씨 (현지 시각은 빼서 한 줄에 들어가게) */
+  function miniGlanceHTML(R) {
+    var b = bridge();
+    if (!b) return "";
+    var t = roomTrip(R || room());
+    if (!t || !t.dest) return "";
+    try {
+      if (b.glanceMini) return b.glanceMini(t.dest, t.startDate || "", t.nights || 0) || "";
+      if (b.glance) return b.glance(t.dest, t.startDate || "", t.nights || 0, t.region) || "";
+    } catch (e) {}
+    return "";
+  }
+
+  /* v131 — 방 머리는 딱 세 줄만: 제목 + 요약(코드·인원·D-Day·날씨) + 버튼 셋
+     (내 이름 바꾸기·방 나가기·다른 방 보기는 오른쪽 ⚙️ 설정 안으로 옮겼다) */
   function headHTML(R) {
-    var nick = myNick(R);
     var n = memberList(R).length;
+    var g = miniGlanceHTML(R);
     return (
       '<div class="card rm-head">' +
       '<div class="rm-head-top">' +
-      '<div class="rm-title"><span class="rm-emoji" aria-hidden="true">👥</span>' +
-      "<div><h2>" + esc(R.name) + "</h2>" +
-      '<p><span class="rm-code" role="button" tabindex="0" data-act="rmCopyCode" title="방 코드 복사">코드 <b>' +
-      esc(R.code) + "</b></span> · " + n + "명 함께" + "</p></div></div>" +
+      '<div class="rm-title"><h2>' + esc(R.name) + "</h2></div>" +
       '<button class="rm-gear" type="button" data-act="rmSettings" aria-label="방 설정">⚙️</button>' +
       "</div>" +
-      peopleLineHTML(R) +
-      '<div class="rm-share">' +
-      '<button class="rm-btn mint" type="button" data-act="rmCopyLink">🔗 초대 링크 복사</button>' +
-      '<button class="rm-btn sky" type="button" data-act="rmCopyMsg">💬 카톡 공유</button>' +
-      "</div>" +
-      '<div class="rm-me">내 이름 <b>' + esc(nick || "이름 없음") + "</b>" +
-      '<button type="button" data-act="rmSettings">바꾸기</button></div>' +
-      // 여행안내 도우미는 방 머리 안 버튼 하나로만 둔다 (위의 방 이름·인원과 겹치는 ✈️ 여행 한 줄은 두지 않는다)
-      '<div class="rm-go-row">' +
-      '<button class="rm-btn sky" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행안내 도우미</button>' +
-      '<button class="rm-rooms-btn" type="button" data-act="rmRoomsOpen">다른 방 보기</button>' +
-      "</div>" +
-      /* v101 — 그 방 여행의 D-Day · 현지 시각 · 지금 날씨 (앱과 같은 값) */
-      glanceHTML(R) +
-      /* v99 — 이 방의 시간 계획표를 그대로 지도에 그리는 큰 버튼 (가장 잘 보이는 자리) */
-      '<button class="rm-mapbig" type="button" data-act="rmMap"><span aria-hidden="true">🗺️</span> 이동 동선 지도</button>' +
-      modeBadgeHTML(R) +
-      "</div>"
+      '<p class="rm-sum">' +
+      '<button class="rm-code" type="button" data-act="rmCopyCode" title="방 코드를 복사해요">코드 <b>' + esc(R.code) + "</b></button>" +
+      '<span class="rm-sep" aria-hidden="true">·</span>' +
+      '<button class="rm-pax" type="button" data-act="rmSettings" title="함께 있는 사람 보기">' + n + "명</button>" +
+      (g ? '<span class="rm-sep" aria-hidden="true">·</span>' + g : "") +
+      "</p>" +
+      '<div class="rm-quick">' +
+      '<button class="rm-qbtn" type="button" data-act="rmMap"><span aria-hidden="true">🗺️</span> 동선 지도</button>' +
+      '<button class="rm-qbtn" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행 도우미</button>' +
+      '<button class="rm-qbtn" type="button" data-act="rmCopyMsg"><span aria-hidden="true">🔗</span> 초대·공유</button>' +
+      "</div></div>"
     );
   }
 
@@ -2334,14 +2325,8 @@
       headHTML(R) +
       rmGlanceHTML(R) +
       rmTtToggleHTML(R) +
-      (UI.ttMore ? ttHTML(R) : "") +
-      '<div class="mt-danger">' +
-      '<button class="mt-leave-btn' + (leaveArm && now() - leaveArm < 5000 ? " is-armed" : "") + '" type="button" data-act="rmLeaveAsk">' +
-      '<span aria-hidden="true">🚪</span> ' + (leaveArm && now() - leaveArm < 5000 ? "정말 나갈까요?" : "이 모임방 나가기") + "</button>" +
-      '<button class="mt-danger-btn" type="button" data-act="rmDelAsk" data-code="' + esc(R.code) + '">' +
-      '<span aria-hidden="true">🗑️</span> 이 모임방 삭제</button>' +
-      "<p>나가면 내 목록에서 빠지고, 삭제하면 일정·체크리스트가 모두 사라져요.</p></div>" +
-      tailHTML()
+      (UI.ttMore ? ttHTML(R) : "")
+      /* v131 — 방 나가기·방 삭제는 화면 아래에서 걷어 내고 ⚙️ 설정 안으로 옮겼다 */
     );
   }
 
@@ -2800,7 +2785,16 @@
     var name = "";
     var warn = "";
     var go = "삭제하기";
-    if (c.kind === "room") {
+    var ico = "🗑️";
+    if (c.kind === "leave") {
+      var LR = ROOMS[normCode(c.code)] || room();
+      if (!LR) return;
+      title = "이 모임방에서 나갈까요?";
+      name = (LR.name || LR.code) + " (" + LR.code + ")";
+      warn = "내 목록에서 빠져요.<br>방의 일정·사진은 그대로 남아 있어요.";
+      go = "나가기";
+      ico = "🚪";
+    } else if (c.kind === "room") {
       var R = ROOMS[c.code];
       if (!R) return;
       title = "모임방을 삭제할까요?";
@@ -2817,7 +2811,7 @@
     cfm = c;
     body.innerHTML =
       '<div class="rm-conf">' +
-      '<div class="rm-conf-ico" aria-hidden="true">🗑️</div>' +
+      '<div class="rm-conf-ico" aria-hidden="true">' + ico + "</div>" +
       "<h3>" + esc(title) + "</h3>" +
       '<p class="rm-conf-name">' + esc(name) + "</p>" +
       '<p class="rm-conf-warn">' + warn + "</p>" +
@@ -2826,7 +2820,7 @@
       '<button class="rm-btn danger" type="button" data-act="rmCfmGo">' + esc(go) + "</button>" +
       "</div></div>";
     var ttl = $("#rmModalTitle");
-    if (ttl) ttl.textContent = c.kind === "room" ? "모임방 삭제" : "여행 삭제";
+    if (ttl) ttl.textContent = c.kind === "room" ? "모임방 삭제" : c.kind === "leave" ? "모임방 나가기" : "여행 삭제";
     $("#rmModal").hidden = false;
     document.body.style.overflow = "hidden";
     if (window.BKI18N) window.BKI18N.apply($("#rmModal"));
@@ -2842,6 +2836,12 @@
     if (!c) return;
     if (c.kind === "room") {
       doDeleteRoom(c.code);
+      return;
+    }
+    if (c.kind === "leave") {
+      cfm = null;
+      closeModalBox();
+      doLeave();
       return;
     }
     cfm = null;
@@ -3751,8 +3751,19 @@
       '<details class="rm-sql-box"><summary>스크립트 미리 보기</summary><pre>' + esc(SQL) + "</pre></details>" +
       "</details>" +
       '<div class="rm-set-sep"></div>' +
+      "<h3>함께 있는 사람</h3>" +
+      '<p class="rm-mem-stat">' + memberList(R).length + "명 · 방 코드 " + esc(R.code) + "</p>" +
+      peopleLineHTML(R) +
+      '<div class="rm-set-sep"></div>' +
       "<h3>내 방 목록</h3>" +
       roomListSetHTML(R) +
+      '<div class="rm-set-sep"></div>' +
+      "<h3>이 방</h3>" +
+      '<div class="rm-set-btns">' +
+      '<button class="rm-btn ghost" type="button" data-act="rmLeaveCfm">🚪 이 모임방 나가기</button>' +
+      '<button class="rm-danger" type="button" data-act="rmDelAsk" data-code="' + esc(R.code) + '">🗑 이 모임방 삭제</button>' +
+      "</div>" +
+      '<p class="rm-set-msg">나가면 내 목록에서 빠지고, 삭제하면 일정·준비물이 모두 사라져요. 여행이 끝나도 일정·사진은 그대로 남아 있어요.</p>' +
       '<div class="rm-set-sep"></div>' +
       '<button class="rm-danger" type="button" data-act="rmWipe">이 폰에 저장한 방 자료 지우기</button>';
     $("#rmModal").hidden = false;
@@ -4039,6 +4050,11 @@
           scrollTo("#rmSecTt");
         }, 30);
       }
+      return;
+    }
+    if (act === "rmLeaveCfm") {
+      if (!R) return;
+      openConfirm({ kind: "leave", code: R.code });
       return;
     }
     if (act === "rmLeaveAsk") {

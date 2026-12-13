@@ -6252,6 +6252,20 @@
   function glanceHTML() {
     return S.generated && S.dest ? glanceHTMLFor(S.dest, S.date, S.nights, S.region) : "";
   }
+  /* v131 — 모임방 머리 요약줄용: D-Day · 지금 날씨 두 칩만 (현지 시각은 빼서 한 줄에 들어가게) */
+  function glanceMiniHTML(dest, dateStr, nights) {
+    const name = String(dest || "");
+    if (!name) return "";
+    const dd = ddayTextOf(dateStr, nights);
+    let html = "";
+    if (dd)
+      html += '<span class="rm-chip day' + (/D-DAY|일차/.test(dd) ? " is-live" : "") + '">' + esc(dd) + "</span>";
+    html +=
+      '<span class="rm-chip wx gl-wx" data-dest="' + esc(name) + '">' +
+      glanceWxChip(glanceWxGet(name + "|" + new Date().toISOString().slice(0, 10))) +
+      "</span>";
+    return html;
+  }
 
   /* ---------- ④ 📋 일정표 카톡 복사 ---------- */
   function scheduleShareText() {
@@ -13599,6 +13613,14 @@
       try {
         glanceAfterRender(dest);
       } catch (e) {}
+    },
+    /* v131 — 모임방 머리 요약줄용 짧은 칩 (D-Day · 날씨) */
+    glanceMini: function (dest, date, nights) {
+      try {
+        return dest ? glanceMiniHTML(dest, date, nights) : "";
+      } catch (e) {
+        return "";
+      }
     },
     movePill: function (a, b) {
       try {
