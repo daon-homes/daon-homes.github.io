@@ -42,7 +42,19 @@
     S.tripName = ""; S.savedId = "";
     S.wz = wz; S.tab = tab;
     localStorage.setItem("easyTrip.v1", JSON.stringify(S));
-  } catch (e) {}
+    var dbg = document.createElement("pre");
+    dbg.id = "dbg";
+    dbg.style.cssText = "position:fixed;right:8px;top:8px;max-width:520px;background:#fff;font-size:11px;z-index:9;padding:6px;border:1px solid #999;white-space:pre-wrap";
+    dbg.textContent = "seed ok dest=" + S.dest + " wz=" + S.wz + " pax=" + S.pax +
+      " saved=" + String(localStorage.getItem("easyTrip.v1") || "").slice(0, 120);
+    document.body.appendChild(dbg);
+  } catch (e) {
+    var d2 = document.createElement("pre");
+    d2.id = "dbg";
+    d2.style.cssText = "position:fixed;right:8px;top:8px;max-width:520px;background:#fee;font-size:11px;z-index:9;padding:6px";
+    d2.textContent = "seed error: " + ((e && e.message) || e);
+    document.body.appendChild(d2);
+  }
   var f = document.createElement("iframe");
   f.id = "f";
   f.title = "390px 확인";
