@@ -3953,6 +3953,32 @@
     toast(msg);
     ppFlash("자동 저장됨 ✓");
   }
+  /* v141 — 사진을 고른 뒤 아무 안내 없이 끝나 버리지 않게, 화면 아래에 '지금 무엇을 하는지'를
+     계속 보여 주는 작은 띠. (여권 카드가 접혀 있어도, 다른 탭에 있어도 보인다) */
+  let ppBusyTimer = 0;
+  function ppBusyShow(msg) {
+    let el = $("#ppBusy");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "ppBusy";
+      el.className = "pp-busy";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.innerHTML = '<span class="pp-busy-ic" aria-hidden="true">📷</span><span class="pp-busy-tx">' +
+      esc(msg || "여권 사진을 준비하고 있어요") + '</span><i class="pp-busy-dot" aria-hidden="true"></i>';
+    el.classList.add("is-on");
+    clearTimeout(ppBusyTimer);
+    // 90초가 지나도 끝나지 않으면 저절로 감춘다 (멈춘 것처럼 보이지 않게)
+    ppBusyTimer = setTimeout(ppBusyHide, 90000);
+  }
+  function ppBusyHide() {
+    clearTimeout(ppBusyTimer);
+    const el = $("#ppBusy");
+    if (el) el.classList.remove("is-on");
+  }
+  window.BK_PP_BUSY = { show: ppBusyShow, hide: ppBusyHide };
   /* ===================================================== 사진 읽기 공용 도구
      여권 사진(이 파일)과 모임방·추억앨범 사진(room.js)이 같이 쓴다.
      폰마다 사진이 안 열리는 이유가 달라서 한 가지 방법만 쓰면 실패한다.
@@ -4336,6 +4362,7 @@
       .then(function (w) {
         ppOcrWorker = w;
         ppOcrStep = "글자를 읽고 있어요";
+        ppBusyShow("여권 글자를 읽고 있어요");
         return w
           .setParameters({
             tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",
@@ -5029,12 +5056,14 @@
     ppOcrErr = "";
     ppOcrStep = "여권 사진을 준비하고 있어요";
     ppRedraw();
-    toast("🔍 여권 글자를 자동으로 읽고 있어요...");
+    // v141 — 화면 아래 진행 띠가 같은 말을 계속 보여 준다 (신호를 두 번 띄우지 않는다)
+    ppBusyShow("여권 사진을 준비하고 있어요");
     clearTimeout(ppOcrTimer);
     const end = function (ok, res) {
       if (done || myRun !== ppOcrRun) return;
       done = true;
       clearTimeout(ppOcrTimer);
+      ppBusyHide();
       if (ok) {
         ppOcrStep = "";
         ppOcrApply(res, force);
@@ -5063,6 +5092,7 @@
       .then(function (full) {
         if (!full) throw new Error("ocr_img");
         ppOcrStep = "사진에서 여권 아래 두 줄을 찾고 있어요";
+        ppBusyShow("사진에서 여권 글자를 찾고 있어요");
         // 같은 사진을 여러 방법으로 바꿔 가며 읽는다 (위에서 잘 읽히면 일찍 끝난다)
         //  ※ ocrGray 는 넘긴 캔버스를 그 자리에서 바꾸므로, 변형마다 사진을 새로 잘라 쓴다
         const vars = [
@@ -5098,8 +5128,13 @@
   }
   function ppOcrNoteHTML() {
     const p = pp();
-    if (!p.photo) return "";
     const st = ppOcrState || p.ocr || "";
+    // v141 — 사진을 가져오는 중에는 사진이 아직 저장되기 전이라도 진행 안내를 보여 준다
+    if (st === "run" && !p.photo) {
+      const step = ppOcrStep ? esc(ppOcrStep) + "… " : "";
+      return '<p class="pp-ocr-note is-run" role="status">🔍 ' + step + "<small>사진을 가져오는 동안 이 창을 닫지 마세요</small></p>";
+    }
+    if (!p.photo) return "";
     if (st === "run") {
       const step = ppOcrStep ? esc(ppOcrStep) + "… " : "";
       return (
@@ -5137,9 +5172,11 @@
   };
 
   function readPhoto(file) {
-    if (!file) return;
+    if (!file) { ppBusyHide(); return; }
+    ppBusyShow("사진을 불러오고 있어요");
     if (BK_IMG.isPdf(file)) {
       readPdf(file);
+      ppBusyHide();
       return;
     }
     BK_IMG.looksImage(file)
@@ -5186,8 +5223,9 @@
         return { h: h, unsaved: true };
       })
       .then(function (ok) {
-        if (ok === null) return; // 위에서 이미 안내했다
+        if (ok === null) { ppBusyHide(); return; } // 위에서 이미 안내했다
         if (!ok) {
+          ppBusyHide();
           toast("사진을 저장하지 못했어요. 기본 카메라로 다시 찍어 주세요");
           return;
         }
@@ -5211,7 +5249,10 @@
           });
         }
       })
-      .catch(function () {
+      .catch(function (e) {
+        ppBusyHide();
+        ppOcrState = "fail";
+        ppOcrErr = String((e && e.message) || e || "read");
         toast(BK_IMG.hint(file));
       });
   }
@@ -13750,9 +13791,34 @@
     }
     // 여권 사진 고르기 (카메라·앨범)
     if (e.target && e.target.dataset && e.target.dataset.ppfile) {
-      const f = e.target.files && e.target.files[0];
-      if (f) readPhoto(f);
-      e.target.value = "";
+      const inp = e.target;
+      const f = inp.files && inp.files[0];
+      /* v141 — 사진을 고른 뒤 아무 반응 없이 끝나던 문제를 없앤다.
+         · 안드로이드 앱(WebView)이 고른 파일을 못 읽어 files 가 비어 오는 경우가 있다
+           → 그때도 화면에 바로 "가져오지 못했어요"를 보여 준다 (예전엔 아무 말 없이 끝났다)
+         · 고른 직후 "📷 사진을 가져오는 중" 띠를 바로 띄운다 (읽는 동안 멈춘 것처럼 보이지 않게)
+         · 어떤 에러가 나도 화면에 남긴다 */
+      ppPickAt = Date.now();
+      if (!f) {
+        ppOcrState = "fail";
+        ppOcrErr = "nofile";
+        ppBusyHide();
+        toast("사진을 가져오지 못했어요. 한 번 더 눌러 주세요");
+        try { inp.value = ""; } catch (e2) {}
+        return;
+      }
+      ppOcrState = "run";
+      ppOcrStep = "사진을 가져오는 중이에요";
+      ppBusyShow("사진을 가져오는 중이에요");
+      try {
+        readPhoto(f);
+      } catch (err) {
+        ppOcrState = "fail";
+        ppOcrErr = String((err && err.message) || err || "read");
+        ppBusyHide();
+        toast("사진을 읽지 못했어요. 기본 카메라로 다시 찍어 주세요");
+      }
+      try { inp.value = ""; } catch (e3) {}
       return;
     }
     // 만료일을 고치면 경고 표시가 바로 바뀌도록 다시 그린다
@@ -14360,18 +14426,21 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 140;
+  window.BK_APP_VER = 141;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.
-     (카메라에서 돌아오는 순간 새로고침되면 고른 사진이 통째로 사라져 "첨부해도 안 되는" 것처럼 보였다) */
+     (카메라에서 돌아오는 순간 새로고침되면 고른 사진이 통째로 사라져 "첨부해도 안 되는" 것처럼 보였다)
+     v141 — 사진 고르는 창을 열고 돌아온 지 5분까지로 늘리고, 화면이 꺼져 있는 동안에는
+            아예 새로고침하지 않는다 (갤러리·카메라에서 돌아오는 길에 화면이 새로 뜨는 일을 막는다) */
   function ppBusyNow() {
     if (ppOcrState === "run") return true;
-    return !!ppPickAt && Date.now() - ppPickAt < 90000;
+    return !!ppPickAt && Date.now() - ppPickAt < 300000;
   }
   function checkNewVersion() {
     if (ppBusyNow()) return;
     if (verBusy) return;
+    if (document.hidden) return; // 화면이 꺼져 있거나 다른 앱에 가 있을 때는 건너뛴다
     verBusy = true;
     const done = function () {
       verBusy = false;

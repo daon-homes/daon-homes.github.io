@@ -858,6 +858,6 @@
     open: openPanel,
     close: closePanel,
     menu: showMenu,
-    version: 140
+    version: 141
   };
 })();

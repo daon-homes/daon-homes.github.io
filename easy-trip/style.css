@@ -11208,3 +11208,50 @@ li.fx-hop::before {
     gap: 2px;
   }
 }
+
+/* ==========================================================================
+   v141 — 여권 사진을 고른 뒤 화면 아래에 뜨는 진행 띠
+   · 사진을 고르면 바로 보이고, 다 읽거나 실패하면 사라진다.
+   · 여권 카드가 접혀 있어도, 다른 탭에 있어도 보인다 (fixed).
+   ========================================================================== */
+.pp-busy {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + var(--safe-b) + 14px);
+  transform: translateX(-50%) translateY(10px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  background: rgba(15, 42, 66, 0.95);
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 16px 30px -18px rgba(10, 30, 50, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 360;
+}
+.pp-busy.is-on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.pp-busy-ic { font-size: 16px; }
+.pp-busy-tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-busy-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7fe3cf;
+  animation: pp-busy-pulse 1s ease-in-out infinite;
+}
+@keyframes pp-busy-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-busy-dot { animation: none; }
+}
