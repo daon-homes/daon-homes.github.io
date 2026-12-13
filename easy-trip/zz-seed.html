@@ -10,7 +10,6 @@
     var m = q.match(new RegExp("[?&]" + k + "=([^&]*)"));
     return m ? decodeURIComponent(m[1]) : d;
   }
-  var wz = Number(p("wz", "1")) || 1;
   var tab = p("tab", "plan");
   try {
     // 서버(모임방)는 끄고, 이 폰에만 시험용 방 자료를 넣는다 (실제 2707 자료는 건드리지 않는다)
@@ -28,22 +27,15 @@
     };
     var rooms = {}; rooms["9999"] = R;
     localStorage.setItem("bkRoom.rooms.v1", JSON.stringify(rooms));
-    localStorage.setItem("bkRoom.cur.v1", JSON.stringify({ code: "9999", nick: "마영철" }));
+    localStorage.setItem("bkRoom.cur.v1", JSON.stringify({ code: "", nick: "마영철" }));
     localStorage.setItem("bkRoom.ui.v1", JSON.stringify({ day: 1, joinCode: "" }));
-
-    // 앱 상태(easyTrip.v1) — 사용자 화면과 같은 '모임방 오키나와 · 4박5일 · 11명 · 맛집·관광'
-    var raw = localStorage.getItem("easyTrip.v1");
-    var S = {};
-    try { S = raw ? JSON.parse(raw) : {}; } catch (e) { S = {}; }
-    S.dest = "오키나와"; S.region = "overseas"; S.area = "japan";
-    S.nights = 4; S.pax = 11; S.style = "맛집·관광";
-    S.date = "2027-01-26";
-    S.generated = true; S.planFrom = "room:9999"; S.planSig = "";
-    S.tripName = ""; S.savedId = "";
-    S.wz = wz; S.tab = tab;
-    localStorage.setItem("easyTrip.v1", JSON.stringify(S));
+    // 저장된 개인 여행도 하나 넣어 둔다 (내 여행 목록 확인용 · 실제 자료 아님)
+    localStorage.setItem("bkTravel.savedTrips.v1", JSON.stringify([{
+      id: "오키나와|2027-01-26", name: "오키나와 가족여행", dest: "오키나와", region: "overseas",
+      date: "2027-01-26", nights: 4, pax: 11, style: "맛집·관광", confirmed: true, savedAt: Date.now()
+    }]));
   } catch (e) {}
-  location.replace("./index.html?t=" + Date.now());
+  location.replace("./index.html?t=" + Date.now() + (tab && tab !== "plan" ? "#" + tab : ""));
 })();
 </script>
 </body></html>
