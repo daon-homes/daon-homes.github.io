@@ -114,15 +114,21 @@
     },
   };
 
+  /* v114 — 유럽 통화(유로·파운드·코루나·포린트·프랑)를 더했다 */
   const CUR = {
     JPY: { name: "엔화", unit: "¥", sym: "엔", dec: 0 },
     USD: { name: "달러", unit: "$", sym: "달러", dec: 2 },
     VND: { name: "동", unit: "₫", sym: "동", dec: 0 },
     THB: { name: "바트", unit: "฿", sym: "바트", dec: 0 },
+    EUR: { name: "유로", unit: "€", sym: "유로", dec: 2 },
+    GBP: { name: "파운드", unit: "£", sym: "파운드", dec: 2 },
+    CZK: { name: "코루나", unit: "Kč", sym: "코루나", dec: 0 },
+    HUF: { name: "포린트", unit: "Ft", sym: "포린트", dec: 0 },
+    CHF: { name: "프랑", unit: "Fr", sym: "프랑", dec: 2 },
   };
 
   // 2026-12-10 환율 (1단위당 원). 화면에서 실시간 환율을 받아오면 이 값이 바뀐다.
-  const RATE0 = { JPY: 8.19, USD: 1319.26, VND: 0.0509, THB: 38.96 };
+  const RATE0 = { JPY: 8.19, USD: 1319.26, VND: 0.0509, THB: 38.96, EUR: 1530, GBP: 1770, CZK: 62, HUF: 3.9, CHF: 1720 };
   const RATE_DATE0 = "2026년 12월 10일";
 
   /* ------------------------------------------------------- 여행지 데이터 */
@@ -13979,7 +13985,7 @@
         .then((r) => r.json())
         .then((d) => {
           if (!d || d.result !== "success" || !d.rates) return;
-          ["JPY", "USD", "VND", "THB"].forEach((k) => {
+          ["JPY", "USD", "VND", "THB", "EUR", "GBP", "CZK", "HUF", "CHF"].forEach((k) => {
             if (d.rates[k]) RATE[k] = 1 / d.rates[k];
           });
           if (d.time_last_update_utc) {

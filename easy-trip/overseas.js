@@ -919,7 +919,7 @@
   var FX_FALLBACK = {
     KRW: 1, USD: 1320, JPY: 8.6, VND: 0.0524, THB: 39.5, SGD: 980, MYR: 300,
     IDR: 0.084, PHP: 23.2, TWD: 42.4, HKD: 169, MOP: 164, CNY: 186,
-    EUR: 1530, GBP: 1770, CZK: 62, HUF: 3.9, TRY: 46, AED: 359, AUD: 880, NZD: 810,
+    EUR: 1530, GBP: 1770, CHF: 1720, CZK: 62, HUF: 3.9, TRY: 46, AED: 359, AUD: 880, NZD: 810,
     CAD: 960, MNT: 0.39,
   };
   var FX_DATE = "2026-12-11";
@@ -1948,7 +1948,7 @@
     if (!p) return null;
     return {
       nm: "주간·근교 교통패스",
-      d: p.name + " — " + p.line + " " + p.detail,
+      d: p.name + " — " + p.line,
       p: p.price,
       link: gu("https://www.klook.com/ko/search/result/?query=", p.q),
       off: p.off,
@@ -1966,7 +1966,7 @@
     }
     return '<div class="bko-card bko-eu">' +
       '<div class="bko-h"><b>🎫 교통 패스 · 도시 간 기차</b><span class="bko-chip-time">유럽</span></div>' +
-      '<p class="bko-sub">일주일 머물면 <b>주간권</b>, 2~3일이면 <b>24~72시간권</b>이 이득이에요. 근교(베르사유·공항 같은 곳)도 같은 표로 다녀요.</p>' +
+      '<p class="bko-sub">일주일 머물면 <b>주간권</b>, 2~3일이면 <b>24~72시간권</b>이 이득이에요. 가까운 근교 도시나 공항도 같은 표로 다녀요.</p>' +
       (p
         ? '<p class="bko-lbl">🎫 이 도시 주간·근교 패스</p>' +
           '<div class="bko-pass">' +
@@ -1977,7 +1977,7 @@
           '</div>' +
           '<div class="bko-deal-row">' +
             btn(gu("https://www.klook.com/ko/search/result/?query=", p.q), "클룩", "패스 찾기") +
-            btn(p.off[1], p.off[0].replace(/^공식 안내 · /, "공식"), "요금·규정") +
+            btn(p.off[1], "공식 안내", "요금·규정") +
           '</div>'
         : '<p class="bko-note2">이 도시는 패스 정보를 아직 넣지 않았어요. 아래 기차 안내만 참고하세요.</p>') +
       '<p class="bko-lbl">🚄 도시 간 기차</p>' +
