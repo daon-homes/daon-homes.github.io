@@ -26,6 +26,9 @@
   --r-md: 16px;
   --r-sm: 12px;
   --tabbar-h: 66px;
+  /* 하단 시스템 바(내비게이션 바) 높이 — 앱(WebView)에서는 앱이 값을 넣어 준다.
+     인터넷 브라우저에서는 env() 그대로라 지금과 똑같이 보인다. */
+  --safe-b: env(safe-area-inset-bottom, 0px);
   --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Malgun Gothic", system-ui, "Noto Color Emoji",
     "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
@@ -57,7 +60,7 @@ body {
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 18px);
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 18px);
 }
 
 h1, h2, h3, h4, p, ul, ol, li, figure {
@@ -2399,7 +2402,7 @@ body[data-tab="room"] .app-head {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
-  padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px));
+  padding: 7px 5px calc(7px + var(--safe-b));
   background: rgba(255, 255, 255, 0.99);
   border-top: 1px solid #d5e4f1;
   box-shadow: 0 -12px 30px -22px rgba(16, 36, 62, 0.55);
@@ -4442,7 +4445,7 @@ body[data-tab="room"] .app-head {
   max-width: 560px;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  padding: 18px 16px calc(22px + var(--safe-b));
   background: #fff;
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -20px 40px -24px rgba(10, 40, 70, 0.6);
@@ -4665,7 +4668,7 @@ body[data-tab="room"] .app-head {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 16px);
+  bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px);
   transform: translate(-50%, 14px);
   z-index: 80;
   max-width: calc(100% - 44px);
@@ -6742,7 +6745,7 @@ body[data-tab="room"] .app-head {
   position: relative;
   width: 100%;
   max-width: 420px;
-  margin: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  margin: 0 10px calc(10px + var(--safe-b));
   padding: 18px 16px 14px;
   background: #fff;
   border-radius: 22px;
@@ -10255,7 +10258,7 @@ body[data-tab="plan"][data-wz="6"] .app-head {
    ========================================================================== */
 .ss-modal .rm-modal-card {
   max-height: 88vh;
-  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(16px + var(--safe-b));
 }
 .ss-n {
   margin-left: 6px;
