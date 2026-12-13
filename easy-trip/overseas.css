@@ -845,3 +845,12 @@ body.bko-lock { overflow: hidden; }
 
 .bko-cn-cafe { margin-top: 11px; border-top: 1px dashed #f3ddc7; padding-top: 11px; display: grid; gap: 6px; }
 .bko-cn-cafe .bko-gm-links { margin-top: 0; }
+
+/* ---- v129 · 하단 탭 6개 (🧭 가이드맨 · 🐼 중국투어) + 탭 창 ---- */
+.tabbar.tabbar-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tabbar .tab-tool { font-size: 10.5px; padding: 4px 1px; min-width: 0; letter-spacing: -0.05em; }
+.tabbar .tab-tool .ic { font-size: 18px; }
+.tabbar .tab-tool .lb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bko-tool { padding: 2px 0 6px; }
+.bko-tool .bko-gm, .bko-tool .bko-cn { padding: 10px 11px 12px; }
+.bko-tool .bko-gm-fold, .bko-tool .bko-cn-fold { display: none; }

@@ -3793,6 +3793,60 @@
   }
 
   /* ------------------------------------------------------------- 전체 화면 창 */
+  /* ==========================================================================
+     v129 · 하단 탭 — 🧭 가이드맨 · 🐼 중국투어 (내 여행 옆)
+     --------------------------------------------------------------------------
+     · 여행지 1단계 카드를 빼고, 하단 메뉴에서 바로 검색·이용 화면을 연다.
+     · 앱의 탭 상태(S.tab)는 건드리지 않고 전체 화면 창으로 덮는다.
+     ========================================================================== */
+  function ensureTabs() {
+    var bar = document.querySelector("nav.tabbar");
+    if (!bar) return;
+    if (!bar.querySelector('[data-bko="gmtab"]')) {
+      var room = bar.querySelector('[data-tab="room"]') || bar.lastElementChild;
+      var mk = function (act, em, label, aria) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab tab-tool";
+        b.setAttribute("data-bko", act);
+        b.setAttribute("aria-label", aria);
+        b.innerHTML = '<span class="ic" aria-hidden="true">' + em + '</span><span class="lb">' + label + "</span>";
+        return b;
+      };
+      var gmTab = mk("gmtab", "🧭", "가이드맨", "가이드맨 동남아·대만 자유패키지 검색");
+      var cnTab = mk("cntab", "🐼", "중국투어", "중국 단독투어·여행 카페 검색");
+      if (room && room.parentNode === bar) {
+        room.insertAdjacentElement("afterend", cnTab);
+        room.insertAdjacentElement("afterend", gmTab);
+      } else {
+        bar.insertBefore(gmTab, bar.firstChild);
+        bar.insertBefore(cnTab, gmTab.nextSibling);
+      }
+    }
+    bar.classList.add("tabbar-6");
+  }
+  function openTool(kind) {
+    ensureOverlays();
+    var s = S() || {};
+    if (kind === "gm") {
+      var g = document.getElementById("bkoGmIn");
+      if (g) {
+        g.innerHTML = '<div class="bko-sheet-head"><b>🧭 가이드맨 지역별 자유패키지</b>' +
+            '<button type="button" class="bko-x" data-bko="toolx" data-s="bkoGmSheet">닫기</button></div>' +
+          '<div class="bko-tool"><div class="bko-card bko-gm">' + gmBodyHTML(s) + "</div></div>";
+      }
+      sheet("bkoGmSheet", true);
+      return;
+    }
+    var c = document.getElementById("bkoCnIn");
+    if (c) {
+      c.innerHTML = '<div class="bko-sheet-head"><b>🐼 중국 단독투어 · 여행 카페</b>' +
+          '<button type="button" class="bko-x" data-bko="toolx" data-s="bkoCnSheet">닫기</button></div>' +
+        '<div class="bko-tool"><div class="bko-card bko-cn">' + cnBodyHTML(s) + "</div></div>";
+    }
+    sheet("bkoCnSheet", true);
+  }
+
   function ensureOverlays() {
     if (!document.getElementById("bkoGuide")) {
       document.body.insertAdjacentHTML("beforeend",
@@ -3816,7 +3870,10 @@
             "좌표를 못 찾은 장소는 아래 카드에서 구글 지도로 확인할 수 있어요.</p>" +
         "</div></div>" +
         '<div class="bko-sheet" id="bkoSpot" hidden role="dialog" aria-modal="true" aria-label="장소 정보와 할인"><div class="bko-sheet-in" id="bkoSpotIn"></div></div>' +
-        '<div class="bko-sheet" id="bkoInfo" hidden role="dialog" aria-modal="true" aria-label="숙소·맛집 자세히"><div class="bko-sheet-in" id="bkoInfoIn"></div></div>'
+        '<div class="bko-sheet" id="bkoInfo" hidden role="dialog" aria-modal="true" aria-label="숙소·맛집 자세히"><div class="bko-sheet-in" id="bkoInfoIn"></div></div>' +
+        /* v129 — 하단 탭에서 열리는 🧭 가이드맨 · 🐼 중국 단독투어 */
+        '<div class="bko-sheet" id="bkoGmSheet" hidden role="dialog" aria-modal="true" aria-label="가이드맨 지역별 자유패키지"><div class="bko-sheet-in" id="bkoGmIn"></div></div>' +
+        '<div class="bko-sheet" id="bkoCnSheet" hidden role="dialog" aria-modal="true" aria-label="중국 단독 자유패키지·여행 카페"><div class="bko-sheet-in" id="bkoCnIn"></div></div>'
       );
     }
   }
@@ -4140,6 +4197,7 @@
   }
   function refresh(force) {
     ensureOverlays();
+    ensureTabs();
     var s = S();
     var over = !!(s && s.region === "overseas" && s.dest);
     var H = hosts();
@@ -4156,10 +4214,9 @@
     SIG = sig;
 
     if (H.step1) {
-      var p1on = !!(s && s.region === "overseas" && (gmShow(s) || cnShow(s)));
-      H.step1.hidden = !p1on;
-      if (p1on && (need || !H.step1.firstChild)) H.step1.innerHTML = gmCardHTML(s) + cnCardHTML(s);
-      if (!p1on) H.step1.innerHTML = "";
+      /* v129 — 1단계(여행지) 위 카드를 뺐다. 하단 탭(🧭 가이드맨·🐼 중국투어)에서 연다. */
+      H.step1.hidden = true;
+      if (H.step1.innerHTML) H.step1.innerHTML = "";
     }
     if (H.step2) {
       H.step2.hidden = !(s && s.region === "overseas");
@@ -4302,6 +4359,10 @@
       cnFilter(cnBox);
       return;
     }
+    /* v129 — 하단 탭: 🧭 가이드맨 · 🐼 중국투어 창 열기·닫기 */
+    if (a === "gmtab") { openTool("gm"); return; }
+    if (a === "cntab") { openTool("cn"); return; }
+    if (a === "toolx") { sheet(el.getAttribute("data-s") || "bkoGmSheet", false); return; }
     if (a === "type") {
       storeField("p.type", el.getAttribute("data-v"));
       // 기내 1박이면 도착일이 하루 뒤로 밀린다 — 2단계의 도착일 칸도 같이 맞춘다
@@ -4804,6 +4865,7 @@
 
   function boot() {
     ensureOverlays();
+    ensureTabs();
     refresh(true);
     fetchFx(false);
     registerSW();
