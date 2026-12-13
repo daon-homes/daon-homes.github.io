@@ -3784,36 +3784,17 @@
 
   /* ------------------------------------------------------------- 전체 화면 창 */
   /* ==========================================================================
-     v129 · 하단 탭 — 🧭 가이드맨 · 🐼 중국투어 (내 여행 옆)
+     v145 · 하단 탭은 4개 그대로 — 🧭 가이드맨 · 🐼 중국투어 탭은 없앴다
      --------------------------------------------------------------------------
-     · 여행지 1단계 카드를 빼고, 하단 메뉴에서 바로 검색·이용 화면을 연다.
-     · 앱의 탭 상태(S.tab)는 건드리지 않고 전체 화면 창으로 덮는다.
+     · 두 화면은 여행짜기 1단계에서 🌴 동남아 / 🇨🇳 중국을 눌렀을 때 창(시트)으로 뜬다.
+       (openAreaTool · 창을 다시 열려면 도시 목록 위 [다시 보기] 단추)
+     · 예전 판에서 하단 탭에 붙어 있던 두 탭이 남아 있으면 지운다.
      ========================================================================== */
   function ensureTabs() {
+    Array.prototype.slice.call(document.querySelectorAll('[data-bko="gmtab"], [data-bko="cntab"]'))
+      .forEach(function (b) { if (b.parentNode) b.parentNode.removeChild(b); });
     var bar = document.querySelector("nav.tabbar");
-    if (!bar) return;
-    if (!bar.querySelector('[data-bko="gmtab"]')) {
-      var room = bar.querySelector('[data-tab="room"]') || bar.lastElementChild;
-      var mk = function (act, em, label, aria) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "tab tab-tool";
-        b.setAttribute("data-bko", act);
-        b.setAttribute("aria-label", aria);
-        b.innerHTML = '<span class="ic" aria-hidden="true">' + em + '</span><span class="lb">' + label + "</span>";
-        return b;
-      };
-      var gmTab = mk("gmtab", "🧭", "가이드맨", "가이드맨 동남아·대만 자유패키지 검색");
-      var cnTab = mk("cntab", "🐼", "중국투어", "중국 단독투어·여행 카페 검색");
-      if (room && room.parentNode === bar) {
-        room.insertAdjacentElement("afterend", cnTab);
-        room.insertAdjacentElement("afterend", gmTab);
-      } else {
-        bar.insertBefore(gmTab, bar.firstChild);
-        bar.insertBefore(cnTab, gmTab.nextSibling);
-      }
-    }
-    bar.classList.add("tabbar-6");
+    if (bar) bar.classList.remove("tabbar-6");
   }
   function openTool(kind) {
     ensureOverlays();
@@ -3836,7 +3817,15 @@
     }
     sheet("bkoCnSheet", true);
   }
+  /* v145 — 여행짜기 1단계에서 🌴 동남아 / 🇨🇳 중국을 "직접 누를 때" 그 권역 도우미 창을 띄운다.
+     · 화면을 다시 그릴 때(refresh·render)는 부르지 않는다 — 저절로 되풀이되는 팝업을 막는다. */
+  function openAreaTool(area) {
+    if (area === "sea") { openTool("gm"); return true; }
+    if (area === "china") { openTool("cn"); return true; }
+    return false;
+  }
 
+  var TOOL_BACK = false;
   function ensureOverlays() {
     if (!document.getElementById("bkoGuide")) {
       document.body.insertAdjacentHTML("beforeend",
@@ -3865,6 +3854,15 @@
         '<div class="bko-sheet" id="bkoGmSheet" hidden role="dialog" aria-modal="true" aria-label="가이드맨 지역별 자유패키지"><div class="bko-sheet-in" id="bkoGmIn"></div></div>' +
         '<div class="bko-sheet" id="bkoCnSheet" hidden role="dialog" aria-modal="true" aria-label="중국 단독 자유패키지·여행 카페"><div class="bko-sheet-in" id="bkoCnIn"></div></div>'
       );
+    }
+    /* v145 — 가이드맨·중국투어 창은 바깥(어두운 자리)을 눌러도 닫힌다 */
+    if (!TOOL_BACK) {
+      TOOL_BACK = true;
+      ["bkoGmSheet", "bkoCnSheet"].forEach(function (id) {
+        var box = document.getElementById(id);
+        if (!box) return;
+        box.addEventListener("click", function (e) { if (e.target === box) sheet(id, false); });
+      });
     }
   }
   function sheet(id, on, stack) {
@@ -4829,6 +4827,8 @@
       } catch (e) { return 0; }
     },
     close: closeSheets,
+    /* v145 — 여행짜기 1단계에서 🌴 동남아 / 🇨🇳 중국을 누르면 그 권역 도우미 창을 연다 (app.js가 부름) */
+    openAreaTool: openAreaTool,
     savedAt: function () { var r = rec(); return r ? r.savedAt : 0; },
     /* 3단계 '📅 확정된 여행 일정'(app.js)도 이 화면과 같은 비행·시차 반영 일정을 쓴다.
        app.js 일정 모양({time, h, d, at})으로 바꿔 돌려준다. */

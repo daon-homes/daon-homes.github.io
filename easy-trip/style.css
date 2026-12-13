@@ -475,6 +475,36 @@ body[data-tab="room"] .app-head {
   min-width: 0;
 }
 
+/* ---------- v145 · 권역 도우미(🧭 가이드맨 · 🐼 중국투어) 다시 보기 ---------- */
+
+.dest-tool {
+  display: flex;
+  margin: 0 0 10px;
+}
+
+.dest-tool[hidden] {
+  display: none;
+}
+
+.dest-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1.5px solid #cfe6f8;
+  background: #f4faff;
+  color: #1f76ad;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 2px 8px -6px rgba(31, 118, 173, 0.5);
+}
+
+.dest-tool-btn:active {
+  transform: scale(0.98);
+}
+
 .dest-card {
   position: relative;
   display: flex;
