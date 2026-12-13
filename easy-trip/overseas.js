@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VER = "119";
+  var VER = "120";
   var KEY = "bkOv.v1";
   var FXKEY = "bkOv.fx.v1";
   var WXKEY = "bkOv.wx.v1";
@@ -2664,8 +2664,8 @@
      · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
        각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
   var LFT = {
-    local: "./assets/leaflet/leaflet.js?v=119",
-    localCss: "./assets/leaflet/leaflet.css?v=119",
+    local: "./assets/leaflet/leaflet.js?v=120",
+    localCss: "./assets/leaflet/leaflet.css?v=120",
     alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
     altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     busy: false, q: [], waiting: false,
@@ -3877,6 +3877,9 @@
   }
   function hosts() {
     var out = {};
+    /* v119 — 1단계(여행지) 맨 아래: 해외여행일 때만 🧭 가이드맨 검색 카드를 붙인다 */
+    var page1 = $('.wz-page[data-wz="1"]');
+    if (page1) out.step1 = mkHost("bkOvStep1", page1, null);
     var page2 = $('.wz-page[data-wz="2"]');
     if (page2) {
       var card = page2.querySelector(".wz-card");
@@ -3934,6 +3937,12 @@
     var need = force || sig !== SIG;
     SIG = sig;
 
+    if (H.step1) {
+      var p1on = !!(s && s.region === "overseas");
+      H.step1.hidden = !p1on;
+      if (p1on && (need || !H.step1.firstChild)) H.step1.innerHTML = gmCardHTML(s);
+      if (!p1on) H.step1.innerHTML = "";
+    }
     if (H.step2) {
       H.step2.hidden = !(s && s.region === "overseas");
       if (!H.step2.hidden && (need || !H.step2.firstChild)) { H.step2.innerHTML = seg2(); }
