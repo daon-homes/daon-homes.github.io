@@ -11048,8 +11048,8 @@
   function openSpotSheet() {
     const box = $("#spotSheet");
     if (!box || !S.dest) return;
-    SHEET_SPOT = { dest: S.dest, day: 0 };
-    renderSpotSheet();
+    SHEET_SPOT = { dest: S.dest, day: 0, open: "" };
+    renderSpotSheet(0);
     box.hidden = false;
     if (window.BKI18N) window.BKI18N.apply(box);
   }
@@ -11057,69 +11057,223 @@
     const box = $("#spotSheet");
     if (box) box.hidden = true;
   }
-  function renderSpotSheet() {
+
+  /* ---------------------------------------------- v133 · 추천 명소 → 일정 넣기·빼기
+     초등학생도 한눈에 알아보게 글자 버튼으로 바꿨다.
+       · 일정에 없는 곳  → [＋ 일정 추가]  (누르면 1일차~마지막 날 단추가 그 줄 아래에 열린다)
+       · 일정에 있는 곳  → [✅ 2일차] [✕ 빼기]  (빼기를 누르면 그 일차에서 바로 빠진다)
+     모임방(내 여행)에서 연 도우미면 그 방 시간 계획표에 바로 넣고 뺀다. */
+
+  /* 일차 단추에 쓸 날 수 — 모임방이면 그 방 일정에 적힌 마지막 날까지 넣어 준다 */
+  function spotDayCount() {
+    let n = Math.max(1, Math.min(10, daysOfTrip()));
+    if (guideRoomCode()) {
+      const rs = roomSchedule();
+      if (rs && Array.isArray(rs.items)) {
+        rs.items.forEach(function (x) {
+          const d = Number(x && x.day) || 0;
+          if (d > n) n = d;
+        });
+      }
+    }
+    return Math.max(1, Math.min(10, n));
+  }
+  /* 방 일정에 적힌 이름과 추천 명소 이름이 같은 곳인지 — 한쪽이 다른 쪽을 품고 있으면 같은 곳으로 본다
+     (짧은 낱말이 우연히 들어가는 것을 막으려고 3글자 이상일 때만) */
+  function spotNameMatch(a, b) {
+    const x = String(a || "").trim();
+    const y = String(b || "").trim();
+    if (x.length < 3 || y.length < 3) return false;
+    return x.indexOf(y) >= 0 || y.indexOf(x) >= 0;
+  }
+  /* 이 장소가 지금 일정 몇 일차에 있는지 (없으면 0) — 모임방이면 그 방 시간 계획표 기준 */
+  function spotDayOf(name) {
+    const nm = String(name || "").trim();
+    if (!nm) return 0;
+    if (guideRoomCode()) {
+      const rs = roomSchedule();
+      if (!rs || !Array.isArray(rs.items)) return 0;
+      let hit = 0;
+      rs.items.forEach(function (x) {
+        if (!x || hit) return;
+        const pl = String(x.place || "").trim();
+        const ti = String(x.title || "").trim();
+        /* 이름에 다른 설명이 붙어 있어도(예: "마키시 시장에서 점심") 같은 곳으로 본다.
+           짧은 낱말("시장")이 다른 곳 이름에 우연히 들어가 엉뚱한 줄을 잇지 않게 3글자부터 */
+        if (pl === nm || ti === nm || spotNameMatch(pl, nm) || spotNameMatch(ti, nm)) {
+          hit = Number(x.day) || 0;
+        }
+      });
+      return hit;
+    }
+    return spotInTrip(nm);
+  }
+  function spotPhotoHref(nm) {
+    return imgSearch(nm + " " + (S.region === "overseas" ? "" : "여행") + " 사진");
+  }
+  /* 그 줄 아래에 열리는 '며칠에 넣을까요?' 단추 줄 */
+  function spotPickHTML(name, n) {
+    let out =
+      '<div class="ss-pick"><p class="ss-pick-q"><b>' +
+      esc(name) +
+      "</b> " +
+      esc(TL("— 며칠에 넣을까요?")) +
+      '</p><div class="ss-pick-days">';
+    for (let i = 1; i <= n; i++) {
+      out +=
+        '<button type="button" class="ss-pick-day" data-act="spotadd" data-n="' +
+        esc(name) +
+        '" data-d="' +
+        i +
+        '">' +
+        esc(TL("{n}일차", { n: i })) +
+        "</button>";
+    }
+    out += "</div></div>";
+    return out;
+  }
+  function renderSpotSheet(keepScroll) {
     const box = $("#spotBody");
     const head = $("#spotTitle");
     if (!box) return;
+    const card = box.closest ? box.closest(".rm-modal-card") : null;
+    const sy = card && keepScroll !== 0 ? card.scrollTop : 0;
     const dest = SHEET_SPOT.dest || S.dest || "";
     const list = spotSheetList(dest);
+    const n = spotDayCount();
     if (head) {
       head.innerHTML =
         "🏞️ " + esc(TL("{d} 추천 명소", { d: dest })) +
         (list.length ? ' <small class="ss-n">' + esc(TL("{n}곳", { n: list.length })) + "</small>" : "");
     }
-    const days = Math.max(1, daysOfTrip());
-    const cur = SHEET_SPOT.day;
-    let html = '<p class="ss-lead">' + esc(TL("명소를 누르면 지금 짜고 있는 일정에 바로 들어가고, 지도 동선에도 함께 보여요.")) + "</p>";
-    html += '<div class="ss-days" role="group" aria-label="' + esc(TL("넣을 일차")) + '">';
-    html += '<button class="ss-day' + (cur === 0 ? " is-on" : "") + '" type="button" data-act="spotday" data-d="0">' + esc(TL("자동")) + "</button>";
-    for (let i = 1; i <= days; i++) {
-      html +=
-        '<button class="ss-day' + (cur === i ? " is-on" : "") + '" type="button" data-act="spotday" data-d="' + i + '">' +
-        esc(TL("{n}일차", { n: i })) + "</button>";
-    }
-    html += "</div>";
-    html += '<p class="ss-hint">' + esc(cur ? TL("{n}일차에 넣어요", { n: cur }) : TL("자동 — 사람이 가장 적은 일차에 넣어요")) + "</p>";
+    let html =
+      '<p class="ss-lead">' +
+      esc(TL("가고 싶은 곳에서 [＋ 일정 추가]를 누르면 며칠에 넣을지 물어요. 넣은 곳은 [✕ 빼기]로 바로 뺄 수 있어요.")) +
+      "</p>";
     if (!list.length) {
       html += '<p class="ss-empty">' + esc(TL("이 여행지는 아직 추천 명소 목록이 없어요.")) + "</p>";
     } else {
       html += '<div class="ss-list">';
       list.forEach(function (sp) {
-        const at = spotInTrip(sp.nm);
+        const at = spotDayOf(sp.nm);
+        const open = !at && SHEET_SPOT.open === sp.nm;
+        const tip = tipPillHTML(sp.nm, true);
         html +=
-          '<div class="ss-row' + (at ? " is-in" : "") + '">' +
-          '<button class="ss-main" type="button" data-act="spotadd" data-n="' + esc(sp.nm) + '">' +
+          '<div class="ss-item' + (at ? " is-in" : "") + (open ? " is-open" : "") + '">' +
+          '<div class="ss-row">' +
           '<span class="ss-ic th-' + esc(sp.th) + '" aria-hidden="true">' + spotIcon(sp) + "</span>" +
           '<span class="ss-tx"><b>' + esc(sp.nm) + "</b>" +
-          '<small>' + esc(SPOT_THEME_NM[sp.th] || "") + (sp.desc ? " · " + esc(sp.desc) : "") + "</small>" +
-          (tipPillHTML(sp.nm, true) ? '<span class="ss-tip">' + tipPillHTML(sp.nm, true) + "</span>" : "") +
-          "</span>" +
-          '<span class="ss-plus">' + (at ? "✅ " + esc(TL("{n}일차", { n: at })) : "＋") + "</span>" +
-          "</button>" +
-          '<a class="ss-ph" href="' + esc(imgSearch(sp.nm + " " + (S.region === "overseas" ? "" : "여행") + " 사진")) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(sp.nm + " 사진 보기") + '">📷</a>' +
+          "<small>" + esc(SPOT_THEME_NM[sp.th] || "") + (sp.desc ? " · " + esc(sp.desc) : "") + "</small>" +
+          '<span class="ss-line">' + tip +
+          '<a class="ss-photo" href="' + esc(spotPhotoHref(sp.nm)) + '" target="_blank" rel="noopener noreferrer">📷 ' + esc(TL("사진")) + "</a>" +
+          "</span></span>" +
+          (at
+            ? '<span class="ss-act">' +
+              '<span class="ss-in">✅ ' + esc(TL("{n}일차", { n: at })) + "</span>" +
+              '<button type="button" class="ss-del" data-act="spotdel" data-n="' + esc(sp.nm) + '" data-d="' + at + '">✕ ' + esc(TL("빼기")) + "</button>" +
+              "</span>"
+            : '<button type="button" class="ss-add' + (open ? " is-open" : "") + '" data-act="' + (open ? "spotpickx" : "spotopen") + '" data-n="' + esc(sp.nm) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+              (open ? esc(TL("닫기")) : "＋ " + esc(TL("일정 추가"))) +
+              "</button>") +
+          "</div>" +
+          (open ? spotPickHTML(sp.nm, n) : "") +
           "</div>";
       });
       html += "</div>";
     }
-    html += '<p class="ss-note">' + esc(TL("넣은 곳은 일정 화면과 🗺️ 이동 동선 지도에 바로 나타나요. 빼고 싶으면 일정에서 지우면 돼요.")) + "</p>";
+    html += '<p class="ss-note">' + esc(TL("넣은 곳은 일정 화면과 🗺️ 이동 동선 지도에 바로 나타나요.")) + "</p>";
     box.innerHTML = html;
+    if (window.BKI18N) window.BKI18N.apply(box);
+    if (card && keepScroll !== 0) card.scrollTop = sy;
   }
-  /* 명소를 지금 일정에 넣는다 — 넣은 뒤 바로 토스트로 알려 준다 */
-  function spotSheetAdd(name) {
+
+  /* 추천 명소를 일정 한 일차에 넣는다 — 개인 여행은 이 폰 일정에, 모임방 여행은 그 방 시간 계획표에 */
+  function spotSheetAdd(name, dayNo) {
     const nm = String(name || "").trim();
     if (!nm) return false;
-    if (spotInTrip(nm)) {
+    const at = spotDayOf(nm);
+    if (at) {
       toast(nm + TL("은(는) 이미 일정에 있어요"));
       return true;
     }
-    const day = SHEET_SPOT.day || spotAutoDay();
+    const n = spotDayCount();
+    const day = Math.max(1, Math.min(n, Number(dayNo) || spotAutoDay()));
     /* 첫날은 도착하고 나서 넣도록 오후 시각으로 */
-    const ok = mapAddStop(day, nm, day === 1 && daysOfTrip() > 1 ? "spot:pm" : "spot", null);
+    const kind = day === 1 && n > 1 ? "spot:pm" : "spot";
+    let ok = false;
+    if (guideRoomCode()) {
+      /* 모임방 — 그 날 방 일정에 이미 쓰는 시각을 피해 빈 시간에 넣는다 */
+      const used = {};
+      const rs = roomSchedule();
+      if (rs && Array.isArray(rs.items)) {
+        rs.items.forEach(function (x) {
+          if (Number(x && x.day) === day && x.time) used[String(x.time).slice(0, 5)] = 1;
+        });
+      }
+      const time = freeTime(used, kind === "spot:pm" ? "15:00" : "11:00");
+      ok = window.BKROOM && window.BKROOM.ttAdd ? window.BKROOM.ttAdd(day, { time: time, title: nm, place: nm }) : false;
+      if (ok) {
+        if (window.BKROOM.render) window.BKROOM.render();
+        renderGo();
+      }
+    } else {
+      ok = mapAddStop(day, nm, kind, null);
+    }
     if (!ok) {
       toast(TL("일정에 넣지 못했어요. 잠시 뒤 다시 해 보세요"));
       return false;
     }
-    toast(josa(nm, "이", "가") + " " + TL("{n}일차 일정에 추가됐어요", { n: day }));
+    SHEET_SPOT.open = "";
+    toast(TL("{n}일차 일정에 넣었어요!", { n: day }));
+    renderSpotSheet();
+    return true;
+  }
+
+  /* 일정 한 일차에서 뺀다 — 누르면 바로 빠지고 다시 [＋ 일정 추가]로 돌아온다 */
+  function spotSheetDel(name, dayNo) {
+    const nm = String(name || "").trim();
+    if (!nm) return false;
+    const day = Number(dayNo) || spotDayOf(nm) || 1;
+    let ok = false;
+    if (guideRoomCode()) {
+      const rs = roomSchedule();
+      let id = "";
+      if (rs && Array.isArray(rs.items)) {
+        rs.items.forEach(function (x) {
+          if (!x || id) return;
+          if (Number(x.day) !== day) return;
+          const pl = String(x.place || "").trim();
+          const ti = String(x.title || "").trim();
+          if (pl === nm || ti === nm || spotNameMatch(pl, nm) || spotNameMatch(ti, nm)) id = x.id || "";
+        });
+      }
+      ok = id && window.BKROOM && window.BKROOM.ttDel ? window.BKROOM.ttDel(day, id) : false;
+      if (ok && window.BKROOM.render) window.BKROOM.render();
+      renderGo();
+    } else {
+      const e = schedEnsure();
+      const d = e.days[day - 1];
+      if (d && Array.isArray(d.items)) {
+        for (let i = 0; i < d.items.length; i++) {
+          const x = d.items[i];
+          const ta = String((x && x.at) || "").trim();
+          const th = String((x && x.h) || "").trim();
+          if (ta === nm || th === nm) {
+            d.items.splice(i, 1);
+            e.at = Date.now();
+            schedAfterChange();
+            ok = true;
+            break;
+          }
+        }
+      }
+    }
+    if (!ok) {
+      toast(TL("일정에서 빼지 못했어요. 잠시 뒤 다시 해 보세요"));
+      return false;
+    }
+    SHEET_SPOT.open = "";
+    toast(guideRoomCode() ? TL("모임방 일정에서 뺐어요 — 방 사람 모두에게서 사라져요") : TL("일정에서 뺐어요"));
     renderSpotSheet();
     return true;
   }
@@ -12216,11 +12370,27 @@
     }
     if (act === "spotday") {
       SHEET_SPOT.day = Number(el.dataset.d) || 0;
-      renderSpotSheet();
+      renderSpotSheet(1);
+      return;
+    }
+    /* v133 — [＋ 일정 추가] → 그 줄 아래에 1일차~마지막 날 단추가 열린다 */
+    if (act === "spotopen") {
+      SHEET_SPOT.open = el.dataset.n || "";
+      renderSpotSheet(1);
+      return;
+    }
+    if (act === "spotpickx") {
+      SHEET_SPOT.open = "";
+      renderSpotSheet(1);
       return;
     }
     if (act === "spotadd") {
-      spotSheetAdd(el.dataset.n);
+      spotSheetAdd(el.dataset.n, Number(el.dataset.d) || 0);
+      return;
+    }
+    /* v133 — [✕ 빼기] → 그 일차에서 바로 뺀다 */
+    if (act === "spotdel") {
+      spotSheetDel(el.dataset.n, Number(el.dataset.d) || 0);
       return;
     }
     if (act === "planback") {
