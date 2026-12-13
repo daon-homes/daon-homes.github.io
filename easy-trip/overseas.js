@@ -1425,15 +1425,16 @@
       return list.filter(function (t) { return t && t.seg === seg.id; });
     }
     function bookingRow(seg) {
-      var q = city + " 공항 픽업";
+      var isArr = seg.id === "arrival";
+      var q = city + (isArr ? " 공항 픽업" : " 공항 샌딩");
       var klook = gu("https://www.klook.com/ko/search/result/?query=", q);
       var mrt = gu("https://www.myrealtrip.com/search?q=", q);
       var mine = mineOf(seg);
-      var head = '<div class="bko-pick-head"><b>' + esc(seg.t) + '</b><span>' + esc(seg.hint) + "</span></div>";
+      var head = '<div class="bko-pick-head"><b>' + esc(isArr ? "해외 공항 → 숙소" : "숙소 → 귀국 공항") + '</b><span>' + esc(seg.hint) + "</span></div>";
       var books =
         '<div class="bko-book2">' +
-          '<a class="bko-bookbtn klook" href="' + esc(klook) + '" target="_blank" rel="noopener noreferrer">🛫 클룩<small>공항 픽업 예약</small></a>' +
-          '<a class="bko-bookbtn mrt" href="' + esc(mrt) + '" target="_blank" rel="noopener noreferrer">🛫 마이리얼트립<small>기사차량 예약</small></a>' +
+          '<a class="bko-bookbtn klook" href="' + esc(klook) + '" target="_blank" rel="noopener noreferrer">🛫 클룩<small>' + esc(isArr ? "공항 픽업 예약" : "공항 샌딩 예약") + "</small></a>" +
+          '<a class="bko-bookbtn mrt" href="' + esc(mrt) + '" target="_blank" rel="noopener noreferrer">🛫 마이리얼트립<small>' + esc(isArr ? "기사차량 예약" : "샌딩 차량 예약") + "</small></a>" +
         "</div>";
       var memo = mine.length
         ? mine.map(function (t) {
@@ -1657,7 +1658,7 @@
     var c = computeTrip(s, r);
     var city = c.arr.city;
     return '<div class="bko-gowrap">' +
-      '<div class="bko-top"><div><b>🌏 해외여행 길안내</b>' + savedLine(r) + '</div><span class="bko-only">해외여행 전용</span></div>' +
+      /* 머리줄은 앱의 '🧭 길안내' 제목과 겹쳐서 넣지 않는다 (중복 안내 삭제) */
 
       /* 한 줄 요약 — 긴 안내문 두 개를 이 한 줄로 줄였다 */
       '<div class="bko-fl bko-fl-1"><div><span aria-hidden="true">✈️</span> ' +
