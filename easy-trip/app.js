@@ -6888,41 +6888,16 @@
         '</div></div>'
       : '';
 
+    /* v137 — 길안내는 핵심만 (사용자 요청: 전체 심플화).
+       여행 요약 · 일차별 일정(구글지도·추천 명소 추가/빼기) · 환율 · 긴급 연락만 남긴다.
+       공항 픽업·샌딩과 핵심 팁은 해외 모듈(overseas.js)이 머리 바로 아래에 그린다. */
     return (
       goTop +
       goSec("여행 요약", function () {
         return summaryHTML(t);
       }) +
-      // ✅ 준비물은 하단 '준비물' 탭 한 곳에서만 본다 (도우미에서는 목록을 띄우지 않는다)
-      goSec("여행지 위치·명소·유튜브", function () {
-        return destInfoHTML(S.dest);
-      }) +
-      goSec("예상 경비 한 줄", function () {
-        return '<div class="card" style="padding:14px 16px;background:linear-gradient(120deg,#eef9ff,#f2fdfa);border-color:#d9f0fa">' +
-          '<p style="font-size:13px;line-height:1.6;color:#2c5877;word-break:keep-all"><b>' + esc(S.dest) + "</b> 여행은 " +
-          esc((t.budget && t.budget.total) || "") + "이면 다녀올 수 있어요. 아래 순서대로만 움직이면 돼요.</p></div>";
-      }) +
       (days ? goDayBarHTML(rmMode ? roomDayMax : 0, goDayOn) + '<div class="days">' + days + "</div>" : "") +
       '<p class="fine" style="text-align:center;margin:-2px 0 12px">이동 시간·거리는 차가 막히는 시간까지 넣은 어림값이에요.</p>' +
-      goSec("가는 길·오는 길", function () {
-        return renderRoute(t);
-      }) +
-      goSec("맛집", function () {
-        return renderFood(t);
-      }) +
-      goSec("입장권", function () {
-        return renderTickets(t);
-      }) +
-      goSec("현지 팁", function () {
-        return renderTips(t);
-      }) +
-      '<div class="tools">' +
-      '<div class="tool"><h4>🗺️ 길찾기</h4><p>구글지도로 바로 열려요</p><div class="row">' +
-      '<a class="mini sky" href="' + esc(U.gmap(t.mapQuery || S.dest)) + '" target="_blank" rel="noopener noreferrer">📱 구글지도 열기</a>' +
-      '</div></div>' +
-      tool2 +
-      '</div>' +
-      phraseCard +
       goSec("환율 계산기", function () {
         return renderConv(t);
       }) +
@@ -6932,7 +6907,6 @@
           '<div class="emg">' + emg +
           '<a href="tel:+82232100404"><span>영사콜센터 (24시간)</span><b>02-3210-0404</b></a></div></div>';
       }) +
-      '<p class="fine" style="text-align:center">일정과 비용은 어림값이에요. 문 여는 시간은 그날 확인해 주세요.</p>' +
       goErrLine()
     );
   }

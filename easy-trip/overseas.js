@@ -1414,67 +1414,49 @@
   }
 
   /* ------------------------------------------------------- 공항 픽업·차량 */
+  /* v137 — 공항 픽업·샌딩을 '직접 예약'으로: 클룩·마이리얼트립 예약 페이지를 바로 열고,
+     예약한 뒤에는 시간·업체만 간단히 적어 둔다. (다른 이동 구간·택시 팁 접기는 걷어냄) */
   function transfersHTML(r) {
     var s = S();
     var c = computeTrip(s, r);
     var city = c.arr.city;
-    var country = c.arr.cc;
     var list = r.transfers || [];
-    var CORE = ["arrival", "depart"]; // 가장 많이 쓰는 두 구간만 먼저 보여 준다
     function mineOf(seg) {
       return list.filter(function (t) { return t && t.seg === seg.id; });
     }
-    function segHTML(seg) {
+    function bookingRow(seg) {
+      var q = city + " 공항 픽업";
+      var klook = gu("https://www.klook.com/ko/search/result/?query=", q);
+      var mrt = gu("https://www.myrealtrip.com/search?q=", q);
       var mine = mineOf(seg);
-      var out = '<div class="bko-tseg"><div class="bko-tseg-head"><b>' + esc(seg.t) + "</b><span>" + esc(seg.hint) + "</span></div>";
-      if (mine.length) {
-        out += mine.map(function (t) {
-          return '<div class="bko-titem">' +
-            '<div class="bko-trow"><b>' + esc(t.company || "직접 기록") + "</b>" +
-            '<span class="bko-st st-' + statusKey(t.status) + '">' + esc(t.status || "미예약") + "</span></div>" +
-            '<div class="bko-tmeta">' + [t.date, t.time, t.flight, t.airport ? t.airport + (t.terminal ? " " + t.terminal : "") : "", t.car, t.meet ? "이름표 마중" : ""].filter(Boolean).map(esc).join(" · ") + "</div>" +
-            (t.price ? '<div class="bko-tmeta">요금 ' + esc(t.price) + (t.inc ? " · 포함: " + esc(t.inc) : "") + "</div>" : '<div class="bko-tmeta">요금: 확인 필요</div>') +
-            (t.note ? '<div class="bko-tmeta">' + esc(t.note) + "</div>" : "") +
-            '<div class="bko-tacts">' +
-              '<button type="button" class="bko-mini" data-bko="tstatus" data-id="' + esc(t.id) + '" data-v="' + esc(nextStatus(t.status)) + '">상태 → ' + esc(nextStatus(t.status)) + "</button>" +
-              (t.phone ? '<a class="bko-mini" href="tel:' + esc(String(t.phone).replace(/[^0-9+]/g, "")) + '">기사님께 전화</a>' : "") +
-              '<button type="button" class="bko-mini danger" data-bko="tdel" data-id="' + esc(t.id) + '">지우기</button>' +
-            "</div>" +
-            (seg.id === "arrival" && t.status !== "취소"
-              ? '<div class="bko-meet">📍 만나는 곳: ' + esc(t.meetAt || (c.arr.nm + " 도착장(Arrivals) 나가서")) + " · " + esc(t.date || c.arrYmd) + " " + esc(t.time || c.arrHm) + " (현지 시각)</div>"
-              : "") +
-            "</div>";
-        }).join("");
-      }
-      out += '<button type="button" class="bko-addbtn" data-bko="tform" data-seg="' + seg.id + '">＋ ' + esc(seg.t) + " 차량 예약·메모</button>" +
+      var head = '<div class="bko-pick-head"><b>' + esc(seg.t) + '</b><span>' + esc(seg.hint) + "</span></div>";
+      var books =
+        '<div class="bko-book2">' +
+          '<a class="bko-bookbtn klook" href="' + esc(klook) + '" target="_blank" rel="noopener noreferrer">🛫 클룩<small>공항 픽업 예약</small></a>' +
+          '<a class="bko-bookbtn mrt" href="' + esc(mrt) + '" target="_blank" rel="noopener noreferrer">🛫 마이리얼트립<small>기사차량 예약</small></a>' +
+        "</div>";
+      var memo = mine.length
+        ? mine.map(function (t) {
+            return '<div class="bko-titem"><div class="bko-trow"><b>' + esc(t.company || "직접 기록") + "</b>" +
+              '<span class="bko-st st-' + statusKey(t.status) + '">' + esc(t.status || "미예약") + "</span></div>" +
+              '<div class="bko-tmeta">' + [t.date, t.time, t.airport ? t.airport + (t.terminal ? " " + t.terminal : "") : "", t.car, t.meet ? "이름표 마중" : ""].filter(Boolean).map(esc).join(" · ") + "</div>" +
+              '<div class="bko-tacts">' +
+                '<button type="button" class="bko-mini" data-bko="tstatus" data-id="' + esc(t.id) + '" data-v="' + esc(nextStatus(t.status)) + '">상태 → ' + esc(nextStatus(t.status)) + "</button>" +
+                (t.phone ? '<a class="bko-mini" href="tel:' + esc(String(t.phone).replace(/[^0-9+]/g, "")) + '">기사님께 전화</a>' : "") +
+                '<button type="button" class="bko-mini danger" data-bko="tdel" data-id="' + esc(t.id) + '">지우기</button>' +
+              "</div></div>";
+          }).join("")
+        : "";
+      return '<div class="bko-tseg">' + head + books + memo +
+        '<button type="button" class="bko-memobtn" data-bko="tform" data-seg="' + seg.id + '">✏️ 예약한 시간·업체 적어 두기</button>' +
         '<div class="bko-form" id="bkoTForm-' + seg.id + '" hidden></div>' +
         "</div>";
-      return out;
     }
-
-    var core = TRANSFER_SEGS.filter(function (x) { return CORE.indexOf(x.id) >= 0; });
-    var extra = TRANSFER_SEGS.filter(function (x) { return CORE.indexOf(x.id) < 0; });
-    var extraSeen = extra.filter(function (x) { return mineOf(x).length; }); // 적어 둔 구간은 접지 않는다
-    var extraNew = extra.filter(function (x) { return !mineOf(x).length; });
-
-    var out = '<div class="bko-card"><div class="bko-h"><b>🚕 공항 픽업 · 샌딩</b><span class="bko-chip-time">' + esc(pickupSummary(r)) + "</span></div>" +
-      '<p class="bko-sub">예약은 <b>해외 공항 → 숙소</b>, <b>숙소 → 귀국 공항</b> 두 구간만 하면 돼요. 예약한 뒤 아래에 적어 두면 잊지 않아요.</p>';
-
-    out += core.map(segHTML).join("");
-    if (extraSeen.length) out += extraSeen.map(segHTML).join("");
-    if (extraNew.length) {
-      out += '<details class="bko-fold bko-mini-fold"><summary>＋ 다른 이동 구간 더 보기 <small>' + extraNew.length + "개 · 집↔공항 · 여행 중 이동</small></summary>" +
-        '<div class="bko-fold-in">' + extraNew.map(segHTML).join("") + "</div></details>";
-    }
-    out += '<details class="bko-fold bko-mini-fold"><summary>🚕 이 도시 이동수단 · 택시 팁 <small>그랩·우버·클룩 열기</small></summary>' +
-      '<div class="bko-fold-in"><div class="bko-ride">' + companyLinks(country, city).map(function (x) {
-        return '<div class="bko-ride-row"><div><b>' + esc(x.n) + "</b> " + sBadge(x.s) + "<small>" + esc(x.d) + "</small></div>" +
-          (x.link ? '<a class="bko-mini" href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">앱 열기</a>' : "") + "</div>";
-      }).join("") + "</div>" +
-      '<p class="bko-tip">💡 ' + esc(countryOf(country).taxi) + "</p>" +
-      '<p class="bko-fine">지원 여부는 2026-12-11 기준 공개 정보예요. 도시·시간대에 따라 달라질 수 있으니 앱에서 마지막으로 확인해 주세요. 카카오T는 국내 전용이라 해외 호출은 되지 않아요.</p></div></details>';
-    out += '<p class="bko-fine">자동 예약·항공편 지연 자동 반영은 그랩·우버·클룩 등과의 공식 제휴 API 권한이 없어 지원하지 않아요. 지연되면 위 상태를 직접 바꾸고 업체에 전화해 주세요. 출국편은 비행기 출발 3시간 전 공항 도착으로 계산했어요.</p></div>';
-    return out;
+    var segs = TRANSFER_SEGS.filter(function (x) { return x.id === "arrival" || x.id === "depart"; });
+    return '<div class="bko-card"><div class="bko-h"><b>🚕 공항 픽업 · 샌딩</b><span class="bko-chip-time">' + esc(pickupSummary(r)) + "</span></div>" +
+      '<p class="bko-sub">예약 사이트에서 바로 결제할 수 있어요. 예약한 뒤 시간·업체만 적어 두면 잊지 않아요.</p>' +
+      segs.map(bookingRow).join("") +
+      "</div>";
   }
   function countryOf(cc) { return country(cc); }
   function statusKey(s) {
@@ -1668,40 +1650,46 @@
   }
 
   /* ----------------------------------------------------------- Go 화면 묶음 */
+  /* v137 — '길안내'는 핵심만: (1) 구글지도 길찾기·추천 명소 (2) 공항 픽업·샌딩 직접 예약
+     (3) 핵심 팁·환율.  초보자 따라가기·중복 안내·현지어 카드는 걷어냈다(사용자 요청). */
   function goHTML(s, r) {
     if (r.guide) r.guide = r.guide || {};
     var c = computeTrip(s, r);
-    var retLine = dateKo(c.retArrYmd) + " " + c.retArrHm + " " + c.dep.nm + " 도착" + (c.retArrYmd !== addDaysStr(c.start, c.days - 1) ? " (+1일)" : "");
+    var city = c.arr.city;
     return '<div class="bko-gowrap">' +
       '<div class="bko-top"><div><b>🌏 해외여행 길안내</b>' + savedLine(r) + '</div><span class="bko-only">해외여행 전용</span></div>' +
 
-      '<button type="button" class="bko-hero" data-bko="guide"><span class="ic" aria-hidden="true">🚶</span>' +
-        '<span class="tx"><b>초보자 따라가기 모드</b><small>집에서 숙소 체크인까지 13단계 · 큰 글씨</small></span><span aria-hidden="true">›</span></button>' +
+      /* 한 줄 요약 — 긴 안내문 두 개를 이 한 줄로 줄였다 */
+      '<div class="bko-fl bko-fl-1"><div><span aria-hidden="true">✈️</span> ' +
+        esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.nm) + " → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(city) +
+        " · " + esc(String(s.days || (Number(s.nights) + 1))) + "일 · " + esc(String(s.pax || "")) + "명</div></div>" +
 
-      '<div class="bko-quick">' +
-        '<button type="button" data-bko="homemap"><span aria-hidden="true">🏠</span><b>숙소로 돌아가기</b><small>주소·지도·택시</small></button>' +
-        '<button type="button" data-bko="help"><span aria-hidden="true">🆘</span><b>도움이 필요해요</b><small>긴급 연락처</small></button>' +
-        '<button class="wide" type="button" data-bko="itinjump"><span aria-hidden="true">✈️</span><b>비행·시차 일정 보기</b><small>출국·귀국·현지 시각</small><i aria-hidden="true">›</i></button>' +
-      "</div>" +
+      /* 핵심 두 버튼 — 구글지도 길찾기 · 추천 명소(일정 추가·빼기) */
+      '<div class="bko-2btn">' +
+        '<a class="bko-bigbtn sky" href="' + esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(String(s.dest || city))) + '" target="_blank" rel="noopener noreferrer">📱 구글지도 길찾기</a>' +
+        '<button type="button" class="bko-bigbtn" data-act="spotsheet">🏞️ 추천 명소</button>' +
+      '</div>' +
 
-      /* v119 — 동남아·대만 16개 지점 가이드맨 검색·바로 이용 (v124 — 중국은 🐼 카드) */
-      gmCardHTML(s) +
-      cnCardHTML(s) +
-
-      (s.fromRoom
-        ? '<div class="bko-fl"><div>👥 이 여행은 <b>모임방 시간 계획표</b>의 항공편·일정을 그대로 써요.</div><small>비행기 시각과 탑승구는 모임방 시간표와 항공사 앱에서 확인하세요.</small></div>'
-        : '<div class="bko-fl"><div><span aria-hidden="true">✈️</span> ' + esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.nm) + " 출발 → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(c.arr.city) + " 도착</div>" +
-          "<div>" + esc(dateKo(c.retLocalYmd)) + " " + esc(c.retHm) + " " + esc(c.arr.city) + " 출발 → " + esc(retLine) + "</div>" +
-          '<small>비행 약 ' + esc(hmText(c.flight)) + " · " + esc(diffPhrase(c.diffMin)) + " · 현지 시각 기준</small></div>") +
-
-      (s.fromRoom
-        ? '<div class="bko-card"><p class="bko-sub" style="margin:0">👥 이 여행은 <b>모임방 시간 계획표</b>를 기준으로 움직여요. 비행·시차가 궁금하면 모임방 시간표를 먼저 보세요.</p></div>'
-        : itinHTML(s, r)) +
-      euTransitHTML(s, r) +
+      /* 모임방 여행은 앱의 일차별 일정(방 시간 계획표)이 아래에 따로 나온다 */
+      (s.fromRoom ? "" : itinHTML(s, r)) +
       transfersHTML(r) +
-      phrasesHTML(s, r) +
+      tipsHTML(s, r) +
       "</div>";
   }
+
+  /* 출입국·교통·결제 — 세 줄만 */
+  function tipsHTML(s, r) {
+    var c = computeTrip(s, r);
+    var cc = c.arr.cc;
+    var co = country(cc);
+    return '<div class="bko-card bko-tips"><div class="bko-h"><b>💡 이 정도만 알면 돼요</b></div>' +
+      '<ul class="bko-checks">' +
+        '<li><b>출입국</b> — 여권 만료 6개월 이상, 입국 요건(비자)은 <a href="https://www.0404.go.kr" target="_blank" rel="noopener noreferrer">외교부 해외안전여행</a>에서 확인</li>' +
+        '<li><b>교통</b> — ' + esc(co && co.taxi ? co.taxi : "공항에서 숙소까지 택시·공항버스 중 편한 쪽으로") + '</li>' +
+        '<li><b>결제</b> — 큰 가게는 카드, 시장·작은 집은 현금. 현금은 공항에서 조금만 바꾸세요</li>' +
+      '</ul></div>';
+  }
+
   function phrasesHTML(s, r) {
     var c = computeTrip(s, r);
     var lang = c.arr.lang;
