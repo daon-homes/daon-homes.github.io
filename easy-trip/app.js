@@ -7271,6 +7271,19 @@
       const t = p.dataset.panel;
       p.classList.toggle("is-on", t === S.tab || (t === "plan" && S.tab === "book"));
     });
+    // v144 — 탭이 화면보다 많아질 만큼 좁은 화면에서는 고른 탭이 가운데로 보이게 한다
+    const bar = $(".tabbar");
+    if (bar && bar.scrollWidth - bar.clientWidth > 4) {
+      const on = bar.querySelector(".tab.is-on");
+      if (on && bar.scrollTo) {
+        const left = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
+        try {
+          bar.scrollTo({ left: left, behavior: "smooth" });
+        } catch (e) {
+          bar.scrollLeft = left;
+        }
+      }
+    }
   }
 
   function renderPlanRoom() {
@@ -10411,6 +10424,165 @@
        noHash(주소에 #탭을 쓰지 않음)와 기록은 따로 본다 — 길안내처럼 noHash로 여는 화면도 기록은 남겨야
        폰 뒤로가기가 직전 화면(모임방)으로 돌아간다. 되돌리는 중(popstate)에는 noHistory로 막는다. */
     if (!(opts && opts.noHistory) && prevTab !== name) pushView("");
+  }
+
+  /* ======================================================================
+     v144 — 👆 화면을 좌우로 밀어 탭 넘기기
+     ----------------------------------------------------------------------
+     · 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭.
+       탭을 손으로 누른 것과 똑같이 움직인다(여행짜기 새 여행·내 여행 목록 포함).
+     · 세로로 스크롤하다 화면이 넘어가지 않게, 가로로 민 거리가 세로로 움직인
+       거리보다 충분히 클 때만 넘긴다 (|dx| > 55px 이고 |dx| > |dy| × 1.5).
+     · 아래에서는 넘기지 않는다
+       - 📍 지도 (손가락으로 지도를 옮기는 동작), 입력창(글자 고치기),
+         하단 탭 바(탭을 누르는 곳), 화면 맨 가장자리(폰의 뒤로 가기 밀기와 겹침)
+       - 열려 있는 창 (여행 만능도구·동선 지도·추천 명소·사진 크게 보기·언어 선택 …)
+       - 가로로 넘겨 보는 목록 (칩 줄·사진 줄) 안
+     ====================================================================== */
+  const SWIPE_MIN = 55;      // 넘기려면 이만큼(px)은 밀어야 한다
+  const SWIPE_RATIO = 1.5;   // 세로 이동의 1.5배보다 더 가로로 밀어야
+  const SWIPE_MAX_MS = 1200; // 손을 대고 있던 시간이 너무 길면 넘기지 않는다
+  const SWIPE_EDGE = 28;     // 화면 가장자리에서 시작한 밀기는 넘기지 않는다
+  let swipeFrom = null;
+  let swipeMuteClick = 0;
+  let swipeSelfClick = false;
+
+  /* 하단 탭 바에 실제로 보이는 탭을 화면 순서대로 (탭을 나중에 더해도 그대로 동작) */
+  function swipeTabOrder() {
+    return $$(".tabbar .tab")
+      .filter(function (b) {
+        return b.dataset && b.dataset.tab && b.getClientRects().length;
+      })
+      .map(function (b) {
+        return b.dataset.tab;
+      });
+  }
+
+  /* 열려 있는 창(모달·시트·사진 크게 보기)이 하나라도 있으면 true */
+  function swipeOverlayOpen() {
+    try {
+      if (document.body && document.body.style.overflow === "hidden") return true;
+      const list = document.querySelectorAll(
+        '[class*="sheet"], [class*="modal"], .rm-lb, [role="dialog"]'
+      );
+      for (let i = 0; i < list.length; i++) {
+        const el = list[i];
+        if (!el || el.hidden) continue;
+        if (el.getAttribute("aria-hidden") === "true") continue;
+        if (!el.getClientRects().length) continue; // 부모가 숨겨져 화면에 없음
+        let pos = "";
+        try {
+          pos = getComputedStyle(el).position;
+        } catch (e) {}
+        if (pos !== "fixed" && pos !== "absolute") continue;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* 이 자리에서 시작한 밀기로 탭을 넘기면 안 되는지 */
+  function swipeBlocked(t) {
+    if (!t || !t.closest) return true;
+    // 글자를 고치거나 고르는 중에는 넘기지 않는다
+    if (t.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']")) return true;
+    // 지도는 손가락으로 옮기는 곳 — 지도를 움직이려다 탭이 넘어가면 안 된다
+    if (t.closest("#map, .leaflet-container, .leaflet-pane, .gm-style, .rm-map, .stay-map")) return true;
+    // 하단 탭 바는 탭을 누르는 곳 (좌우 스크롤은 탭 바가 스스로 한다)
+    if (t.closest(".tabbar")) return true;
+    // 열려 있는 창 위에서는 넘기지 않는다
+    if (swipeOverlayOpen()) return true;
+    // 가로로 넘겨 보는 목록(칩 줄·사진 줄) 안에서는 그 목록이 먼저 움직인다
+    let el = t;
+    while (el && el !== document.body && el.nodeType === 1) {
+      if (el.scrollWidth - el.clientWidth > 12) {
+        let ox = "";
+        try {
+          ox = getComputedStyle(el).overflowX;
+        } catch (e) {}
+        if (ox === "auto" || ox === "scroll") return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function onSwipeStart(e) {
+    swipeFrom = null;
+    if (!e.touches || e.touches.length !== 1) return;
+    if (e.target && swipeBlocked(e.target)) return;
+    const t = e.touches[0];
+    if (t.clientX < SWIPE_EDGE) return; // 폰의 뒤로 가기 밀기와 겹치지 않게
+    swipeFrom = { x: t.clientX, y: t.clientY, at: Date.now() };
+  }
+
+  function onSwipeEnd(e) {
+    const from = swipeFrom;
+    swipeFrom = null;
+    if (!from) return;
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    if (Date.now() - from.at > SWIPE_MAX_MS) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - from.x;
+    const dy = t.clientY - from.y;
+    // 세로 스크롤과 헷갈리지 않게: 가로로 충분히 + 세로보다 훨씬 더
+    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) <= Math.abs(dy) * SWIPE_RATIO) return;
+    // 밀던 사이에 창이 열렸으면 그대로 둔다
+    if (swipeOverlayOpen()) return;
+    // 밀고 난 뒤 남는 '누르기'가 다음 화면의 버튼을 잘못 누르지 않게 한 번 막는다
+    swipeMuteClick = Date.now() + 600;
+
+    const order = swipeTabOrder();
+    if (order.length < 2) return;
+    let cur = S.tab || "plan";
+    if (cur === "book") cur = "plan"; // 예약 화면은 여행짜기 안에 있다
+    if (cur === "go")
+      cur = order.indexOf(goFromTab) >= 0 ? goFromTab : "plan"; // 여행 중 화면도 여행짜기에서 열린다
+    let i = order.indexOf(cur);
+    if (i < 0) i = 0;
+    const next = dx < 0 ? i + 1 : i - 1; // 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전
+    if (next < 0 || next >= order.length) return; // 첫·마지막 탭에서는 더 넘기지 않는다
+    const btn = document.querySelector('.tabbar .tab[data-tab="' + order[next] + '"]');
+    if (!btn) return;
+    // 탭을 누른 것과 똑같이 움직인다 (내가 보내는 이 누르기는 아래 '한 번 막기'에 걸리지 않게)
+    swipeSelfClick = true;
+    try {
+      btn.click();
+    } finally {
+      setTimeout(function () {
+        swipeSelfClick = false;
+      }, 0);
+    }
+  }
+
+  function setupTabSwipe() {
+    document.addEventListener("touchstart", onSwipeStart, { passive: true });
+    document.addEventListener("touchend", onSwipeEnd, { passive: true });
+    document.addEventListener(
+      "touchcancel",
+      function () {
+        swipeFrom = null;
+      },
+      { passive: true }
+    );
+    // 밀기가 끝난 직후의 '누르기' 한 번은 흘려보낸다 (탭이 넘어간 화면을 잘못 누르는 일 방지)
+    document.addEventListener(
+      "click",
+      function (e) {
+        if (swipeSelfClick) return; // 스와이프가 스스로 보낸 탭 누르기는 그대로 통과
+        if (!swipeMuteClick) return;
+        if (Date.now() > swipeMuteClick) {
+          swipeMuteClick = 0;
+          return;
+        }
+        swipeMuteClick = 0;
+        try {
+          e.stopPropagation();
+          e.preventDefault();
+        } catch (e2) {}
+      },
+      true
+    );
   }
 
   /* -------------------------------------------------------------- 토스트 */
@@ -14458,6 +14630,9 @@
       window.addEventListener("popstate", onPopState);
     } catch (e) {}
 
+    // v144 — 화면을 좌우로 밀어 탭 넘기기
+    setupTabSwipe();
+
     // 언어를 바꾸면 날짜·숫자 표기까지 그 언어로 다시 그린다
     if (window.BKI18N) {
       window.BKI18N.onChange = function () {
@@ -14554,7 +14729,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 143;
+  window.BK_APP_VER = 144;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.

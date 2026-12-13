@@ -2399,15 +2399,29 @@ body[data-tab="room"] .app-head {
   right: 0;
   bottom: 0;
   z-index: 50;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* v144 — 탭이 늘어나도 좁은 화면에서 좌우로 부드럽게 넘겨 볼 수 있게 */
+  display: flex;
+  align-items: stretch;
   gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
   padding: 7px 5px calc(7px + var(--safe-b));
   background: rgba(255, 255, 255, 0.99);
   border-top: 1px solid #d5e4f1;
   box-shadow: 0 -12px 30px -22px rgba(16, 36, 62, 0.55);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+
+/* 넘겨도 스크롤 막대는 보이지 않게 (아이폰·크롬) */
+.tabbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .tabbar::before {
@@ -2421,6 +2435,11 @@ body[data-tab="room"] .app-head {
 }
 
 .tab {
+  /* 탭이 몇 개든 화면 폭을 똑같이 나눠 쓰고, 이 폭 밑으로는 줄이지 않고
+     탭 바가 좌우로 넘어간다 */
+  flex: 1 1 0;
+  min-width: 54px;
+  box-sizing: border-box;
   position: relative;
   display: flex;
   flex-direction: column;

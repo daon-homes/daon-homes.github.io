@@ -847,8 +847,9 @@ body.bko-lock { overflow: hidden; }
 .bko-cn-cafe .bko-gm-links { margin-top: 0; }
 
 /* ---- v129 · 하단 탭 6개 (🧭 가이드맨 · 🐼 중국투어) + 탭 창 ---- */
+/* v144 — 탭 바를 flex 로 바꾸면서 이 규칙은 쓰지 않는다(칸 폭은 .tab 의 flex 가 나눈다) */
 .tabbar.tabbar-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.tabbar .tab-tool { font-size: 10.5px; padding: 4px 1px; min-width: 0; letter-spacing: -0.05em; }
+.tabbar .tab-tool { font-size: 10.5px; padding: 4px 0; min-width: 54px; letter-spacing: -0.05em; }
 .tabbar .tab-tool .ic { font-size: 18px; }
 .tabbar .tab-tool .lb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bko-tool { padding: 2px 0 6px; }
