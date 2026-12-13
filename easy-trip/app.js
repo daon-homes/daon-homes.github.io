@@ -171,7 +171,7 @@
           d: "제주는 버스가 드물어서 렌터카가 편해요. 운전이 부담되면 공항에서 바로 받는 렌터카를 잡고, 자신 없으면 버스와 택시로 다녀도 괜찮아요.",
           tip: "렌터카는 공항에서 받고 공항에서 반납하면 짐 옮기기가 제일 편해요.",
           cost: "1일 5~9만원 (보험 포함)",
-          links: [L("야놀자 렌터카에서 찾기", U.yanolja("제주 렌터카"), 1), L("네이버 지도로 렌터카 위치", U.nmap("제주공항 렌터카하우스"))],
+          links: [L("야놀자 렌터카에서 찾기", U.yanolja("제주 렌터카"), 1), L("구글지도로 렌터카 위치", U.gmap("제주공항 렌터카하우스"))],
         },
         {
           L: "관광지 · 티켓",
@@ -259,7 +259,7 @@
           d: "광양에서 순천역까지 30분이면 가요. 순천에서 부산역까지 KTX로 1시간 20분이면 도착해요. 차로 가면 2시간 30분쯤 걸려요.",
           tip: "KTX 표는 1주 전에 사면 앉아서 갈 확률이 높아요. 주말은 금방 매진돼요.",
           cost: "왕복 5~7만원 (1인)",
-          links: [L("코레일에서 기차표 사기", U.korail, 1), L("네이버 지도로 부산역 보기", U.nmap("부산역"))],
+          links: [L("코레일에서 기차표 사기", U.korail, 1), L("구글지도로 부산역 보기", U.gmap("부산역"))],
         },
         {
           L: "숙소",
@@ -278,7 +278,7 @@
           d: "부산은 지하철과 버스가 잘 되어 있어요. 교통카드는 편의점에서 사면 돼요. 차로 다니고 싶으면 렌터카도 있어요.",
           tip: "1일권보다 그냥 교통카드가 대부분 더 싸요.",
           cost: "1일 5천원 안쪽",
-          links: [L("야놀자 렌터카", U.yanolja("부산 렌터카"), 1), L("네이버 지도 길찾기", U.nmap("부산 지하철 노선도"))],
+          links: [L("야놀자 렌터카", U.yanolja("부산 렌터카"), 1), L("구글지도로 부산 지하철 노선도 보기", U.gmap("부산 지하철 노선도"))],
         },
         {
           L: "관광지 · 티켓",
@@ -365,7 +365,7 @@
           d: "차로 가면 4시간 30분이에요. 기차는 서울에서 한 번 갈아타야 해서 하루가 걸려요. 새벽에 출발하면 오전에 도착해요.",
           tip: "중간에 휴게소에서 한 번 쉬면 피곤이 덜해요. 커피는 강릉에서 마시는 게 좋아요.",
           cost: "기름값·톨비 왕복 12~16만원 (차 기준)",
-          links: [L("코레일에서 기차 시간 보기", U.korail, 1), L("네이버 지도로 길찾기", U.nmap("강릉역"))],
+          links: [L("코레일에서 기차 시간 보기", U.korail, 1), L("구글지도로 길찾기", U.gmap("강릉역"))],
         },
         {
           L: "숙소",
@@ -384,7 +384,7 @@
           d: "경포와 안목, 오죽헌이 서로 떨어져 있어요. 차가 없으면 택시를 자주 타야 해요. 기차로 오면 역 앞에서 렌터카를 빌리세요.",
           tip: "12월엔 눈이 와서 길이 미끄러울 수 있어요. 렌터카는 스노우타이어를 확인하세요.",
           cost: "1일 6~10만원",
-          links: [L("야놀자 렌터카", U.yanolja("강릉 렌터카"), 1), L("네이버 지도로 강릉역 보기", U.nmap("강릉역"))],
+          links: [L("야놀자 렌터카", U.yanolja("강릉 렌터카"), 1), L("구글지도로 강릉역 보기", U.gmap("강릉역"))],
         },
         {
           L: "관광지 · 티켓",
@@ -470,7 +470,7 @@
           d: "시외버스로 40분이면 여수에 도착해요. 기차는 여수엑스포역에 내려요. 차로 가도 한 시간이면 돼요.",
           tip: "낭만포차에 가려면 저녁 7시 전에 도착하는 게 좋아요. 자리가 금방 차요.",
           cost: "왕복 1만원 안쪽 (1인)",
-          links: [L("코레일에서 기차 시간", U.korail, 1), L("네이버 지도로 여수엑스포역", U.nmap("여수엑스포역"))],
+          links: [L("코레일에서 기차 시간", U.korail, 1), L("구글지도로 여수엑스포역", U.gmap("여수엑스포역"))],
         },
         {
           L: "숙소",
@@ -489,7 +489,7 @@
           d: "여수 시내는 버스로 다 다닐 수 있어요. 오동도와 낭만포차는 걸어서도 가까워요.",
           tip: "택시도 가까워서 5천원 안쪽이면 대부분 갑니다.",
           cost: "1일 3천원 안쪽",
-          links: [L("네이버 지도로 길찾기", U.nmap("여수 낭만포차"), 1), L("네이버 지도로 오동도", U.nmap("여수 오동도"))],
+          links: [L("구글지도로 길찾기", U.gmap("여수 낭만포차"), 1), L("구글지도로 오동도", U.gmap("여수 오동도"))],
         },
         {
           L: "관광지 · 티켓",
@@ -2091,7 +2091,7 @@
             : "비행기 표는 3개월 전이 제일 싸요. 환불되는 표인지도 꼭 보세요.",
           cost: dom ? "왕복 3~8만원 (1인)" : "왕복 30~70만원 (1인)",
           links: dom
-            ? [L("코레일에서 시간 보기", U.korail, 1), L("네이버 지도로 확인", U.nmap(name))]
+            ? [L("코레일에서 시간 보기", U.korail, 1), L("구글지도로 확인", U.gmap(name))]
             : [
                 L("스카이스캐너에서 항공권", () => U.skyFrom(depAP().i.toLowerCase(), paxCount()), 1),
                 L("네이버 항공권", U.nflight),
@@ -2117,7 +2117,7 @@
           tip: dom ? "교통카드를 하나 사면 버스도 지하철도 한 번에 돼요." : "공항에서 바로 타는 픽업을 미리 예약하면 제일 편해요.",
           cost: dom ? "1일 5천원 안쪽" : "1일 1~3만원",
           links: dom
-            ? [L("야놀자 렌터카", U.yanolja(name + " 렌터카"), 1), L("네이버 지도 길찾기", U.nmap(name))]
+            ? [L("야놀자 렌터카", U.yanolja(name + " 렌터카"), 1), L("구글지도로 길찾기", U.gmap(name))]
             : [L("클룩에서 픽업·패스", U.klook(name + " 공항 픽업"), 1), L("구글맵으로 보기", U.gmap(name))],
         },
         {
@@ -3723,7 +3723,7 @@
     return (
       '<button class="guide-bar" type="button" data-act="guideopen">' +
       '<span class="gb-ic" aria-hidden="true">' + (sp ? "🏞️" : "🧭") + '</span>' +
-      '<span class="gb-txt"><b>' + esc(TL(sp ? "명소 추천" : "여행안내 도우미")) + "</b><small>" +
+      '<span class="gb-txt"><b>' + esc(TL(sp ? "명소 추천" : "길안내")) + "</b><small>" +
       esc(TL(sp ? "여행지 명소·길찾기만 간단히" : "지도·맛집·일차별 일정을 한 번에")) + "</small></span>" +
       '<span class="gb-go" aria-hidden="true">›</span></button>'
     );
@@ -5946,31 +5946,19 @@
     );
   }
 
-  // 해외는 구글 지도 길안내 하나로, 국내는 네이버·카카오·티맵 중에 골라서
+  /* v134 — 길안내는 어디서든 '구글지도' 하나로만 (네이버·카카오·티맵 단추는 없앴다) */
   function navLinks(t, q, from, mode) {
     if (!q) return "";
-    if (t.region === "overseas") {
-      return (
-        '<a class="lnk" href="' + esc(U.gdir(q, from, mode)) +
-        '" target="_blank" rel="noopener noreferrer">구글 지도</a>'
-      );
-    }
     return (
-      '<a class="lnk" href="' + esc(U.nmap(q)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-      '<a class="lnk" href="' + esc(U.kakao(q)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-      '<a class="lnk" href="' + esc(U.tmap(q)) + '">티맵</a>'
+      '<a class="lnk" href="' + esc(U.gdir(q, from, mode)) +
+      '" target="_blank" rel="noopener noreferrer">구글지도</a>'
     );
   }
-
-  /* 🧭 도우미 일차별 일정 — 한 줄마다 지도 네 가지(구글·네이버·카카오·티맵)를 다 붙인다.
-     모임방 시간표는 여행지가 어디든 이 네 버튼을 그대로 보여 준다. */
+  /* 일차별 일정 한 줄의 길안내 — 구글지도 하나 */
   function navLinks4(q, from, mode) {
     if (!q) return "";
     return (
-      '<a class="lnk" href="' + esc(U.gdir(q, from, mode)) + '" target="_blank" rel="noopener noreferrer">구글</a>' +
-      '<a class="lnk" href="' + esc(U.nmap(q)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-      '<a class="lnk" href="' + esc(U.kakao(q)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-      '<a class="lnk" href="' + esc(U.tmap(q)) + '" target="_blank" rel="noopener noreferrer">티맵</a>'
+      '<a class="lnk" href="' + esc(U.gdir(q, from, mode)) + '" target="_blank" rel="noopener noreferrer">📱 구글지도</a>'
     );
   }
 
@@ -6489,7 +6477,7 @@
       '<div class="go-top">' +
       '<button class="go-back" type="button" data-act="goback"><span aria-hidden="true">←</span> ' + esc(TL(back)) + "</button>" +
       '<b class="go-top-t"><span aria-hidden="true">' + (sp ? "🏞️" : "🧭") + "</span> " +
-      esc(TL(sp ? "명소 추천" : "여행안내 도우미")) + "</b>" +
+      esc(TL(sp ? "명소 추천" : "길안내")) + "</b>" +
       "</div>" +
       mapBtnHTML
     );
@@ -6531,7 +6519,7 @@
       if (rows) {
         days =
           '<div class="days">' + rows +
-          '<button class="cf-cta" type="button" data-act="goagain">🧭 ' + esc(TL("여행안내 도우미 다시 그리기")) + "</button></div>";
+          '<button class="cf-cta" type="button" data-act="goagain">🧭 ' + esc(TL("길안내 다시 그리기")) + "</button></div>";
       }
     } catch (e) {
       days = "";
@@ -6747,7 +6735,7 @@
   }
 
   /* 🏞️ 국내여행 — 날씨·교통·숙소·예약 카드를 늘어놓지 않고 '추천 명소'만 간단히.
-     일차별로 가는 순서대로 명소와 특징, 네이버·카카오·티맵 길찾기만 보여 준다. */
+     일차별로 가는 순서대로 명소와 특징, 구글지도 길찾기만 보여 준다. */
   function goSpotHTML(t) {
     const list = tripDays(t) || [];
     const skip = /숙소|체크인|체크아웃|짐|출발|반납|도착|낮잠/;
@@ -6775,8 +6763,8 @@
             .join("") +
           "</ul>"
         : '<p class="spot-free">' + esc(TL("이날은 비워 두었어요. 가고 싶은 곳을 하나만 골라 보세요.")) +
-          ' <a class="lnk" href="' + esc(U.nmap(S.dest + " 명소")) + '" target="_blank" rel="noopener noreferrer">' +
-          esc(TL("지도에서 명소 보기")) + "</a></p>";
+          ' <a class="lnk" href="' + esc(U.gmap(S.dest + " 명소")) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(TL("구글지도에서 명소 보기")) + "</a></p>";
       days += '<div class="day-card">' + head + body + "</div>";
     });
     return (
@@ -6798,7 +6786,7 @@
         goSec("여행지 안내", function () {
           return S.dest ? destInfoHTML(S.dest) : "";
         }) +
-        emptyHTML("go", "🧭", "여행 중에 쓸 도우미예요", "일정·지도·회화·환율을 모아 드려요.") +
+        emptyHTML("go", "🧭", "여행 중에 쓸 길안내예요", "일정·지도·회화·환율을 모아 드려요.") +
         goErrLine()
       );
     }
@@ -6857,7 +6845,7 @@
             return summaryHTML(t);
           }) +
           '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("이 여행 일정은 모임방에 있어요")) + "</h3>" +
-          "<p>" + esc(TL("모임방을 열고 여행안내 도우미를 누르면 시간 계획표가 그대로 보여요.")) + "</p>" +
+          "<p>" + esc(TL("모임방을 열고 길안내를 누르면 시간 계획표가 그대로 보여요.")) + "</p>" +
           '<button class="cta" type="button" data-act="tab" data-val="room">' + esc(TL("👥 모임방 열기")) + "</button></div>" +
           goErrLine()
         );
@@ -6929,9 +6917,8 @@
         return renderTips(t);
       }) +
       '<div class="tools">' +
-      '<div class="tool"><h4>🗺️ 길찾기</h4><p>지도 앱이 바로 열려요</p><div class="row">' +
-      '<a class="mini sky" href="' + esc(U.nmap(t.mapQuery || S.dest)) + '" target="_blank" rel="noopener noreferrer">네이버 지도</a>' +
-      '<a class="mini" href="' + esc(U.gmap(t.mapQuery || S.dest)) + '" target="_blank" rel="noopener noreferrer">구글 지도</a>' +
+      '<div class="tool"><h4>🗺️ 길찾기</h4><p>구글지도로 바로 열려요</p><div class="row">' +
+      '<a class="mini sky" href="' + esc(U.gmap(t.mapQuery || S.dest)) + '" target="_blank" rel="noopener noreferrer">📱 구글지도 열기</a>' +
       '</div></div>' +
       tool2 +
       '</div>' +
@@ -6970,7 +6957,7 @@
       } catch (e2) {
         html =
           goTopHTML() +
-          '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("여행 중에 쓸 도우미예요")) + "</h3>" +
+          '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("여행 중에 쓸 길안내예요")) + "</h3>" +
           "<p>" + esc(TL("일정·지도·회화·환율을 모아 드려요.")) + "</p>" +
           '<button class="cta" type="button" data-act="tab" data-val="plan">' + esc(TL("✈️ 여행 만들러 가기")) + "</button></div>" +
           goErrLine();
@@ -7283,7 +7270,7 @@
         '<p class="cf-done-txt">🎉 ' + esc(TL("여행이 확정됐어요! 이제 준비물을 챙겨 보세요")) + "</p>" +
         '<div class="cf-acts">' +
         '<button class="cf-cta" type="button" data-act="cfpack">✅ ' + esc(TL("준비물 챙기기")) + "</button>" +
-        '<button class="cf-more" type="button" data-act="guideopen">' + (simpleGuide() ? "🏞️ " : "🧭 ") + esc(TL(simpleGuide() ? "명소 추천" : "여행안내 도우미")) + "</button>" +
+        '<button class="cf-more" type="button" data-act="guideopen">' + (simpleGuide() ? "🏞️ " : "🧭 ") + esc(TL(simpleGuide() ? "명소 추천" : "길안내")) + "</button>" +
         "</div>" +
         '<button class="cf-undo" type="button" data-act="cfundo">' + esc(TL("확정 취소")) + "</button></div>"      );
     }
@@ -8918,7 +8905,7 @@
         out.push({ key: "own", ic: "🚗", nm: TL("내 차로 이동"), d: TL("주차 되는 숙소로 잡으면 하루가 편해요. 관광지 주차장은 오전에 넣어 두면 넉넉해요."), p: TL("기름값·통행료 3~6만원"), link: "" });
         out.push({ key: "rent", ic: "🔑", nm: TL("현지에서 렌터카"), d: TL("차를 안 가져갔거나 한 대 더 필요할 때"), p: TL("1일 5~9만원"), link: U.yanolja(d + " 렌터카") });
       } else {
-        out.push({ key: "transit", ic: "🚇", nm: TL("지하철·버스"), d: TL("표 한 장이면 대부분 갈 수 있어요. 교통카드를 하나 사 두세요."), p: TL("1일 5천원 안쪽"), link: U.nmap(d + " 지하철") });
+        out.push({ key: "transit", ic: "🚇", nm: TL("지하철·버스"), d: TL("표 한 장이면 대부분 갈 수 있어요. 교통카드를 하나 사 두세요."), p: TL("1일 5천원 안쪽"), link: U.gmap(d + " 지하철") });
         out.push({ key: "rent", ic: "🔑", nm: TL("현지에서 렌터카"), d: TL("멀리까지 돌아다닐 때 편해요"), p: TL("1일 5~9만원"), link: U.yanolja(d + " 렌터카") });
       }
       out.push({ key: "taxi", ic: "🚕", nm: TL("택시·기사 차량"), d: TL("운전이 부담스러우면 하루 단위로 빌려요"), p: TL("1일 18~26만원"), link: U.klook(d + " 기사 차량") });
@@ -9691,11 +9678,8 @@
         "<h3>" + esc(TL("이 여행지는 아직 추천 코스가 없어요")) + "</h3>" +
         "<p>" + esc(TL("지도에서 명소를 찾아 기본 일정으로 채워 드릴게요. 지금까지 고른 내용은 그대로 저장돼요.")) + "</p>" +
         '<div class="stay-links">' +
-        '<a class="mini sky" href="' + esc(destMapHref(S.dest)) + '" target="_blank" rel="noopener noreferrer">📍 ' +
-        esc(S.region === "overseas" ? TL("구글 지도 명소") : TL("네이버 지도 명소")) + "</a>" +
-        (S.region === "overseas"
-          ? ""
-          : '<a class="mini" href="' + esc(U.gmap(S.dest + " 관광지")) + '" target="_blank" rel="noopener noreferrer">🗺️ ' + esc(TL("구글 지도 명소")) + "</a>") +
+        '<a class="mini sky" href="' + esc(U.gmap(mapQueryFor(S.dest) + " 관광지")) + '" target="_blank" rel="noopener noreferrer">📱 ' +
+        esc(TL("구글지도에서 명소 보기")) + "</a>" +
         "</div></div>";
       return;
     }
@@ -9868,7 +9852,7 @@
     const guideBtn = $("#wzGuideBtn");
     if (guideBtn) {
       const sp = !!(S.dest && S.generated && S.region === "domestic" && !planFromRoom());
-      const label = sp ? "명소 추천 보기" : "여행안내 도우미";
+      const label = sp ? "명소 추천 보기" : "길안내";
       const html = '<span aria-hidden="true">' + (sp ? "🏞️" : "🧭") + "</span> " + esc(TL(label));
       if (guideBtn.innerHTML !== html) guideBtn.innerHTML = html;
       guideBtn.hidden = !(S.dest && S.generated);
@@ -10066,7 +10050,12 @@
   }
   // 지금 화면을 기록으로 남긴다 (modal: 지금 열린 창)
   function viewState(modalId) {
-    return { v: 2, tab: S.tab || "plan", wz: wzNow(), modal: modalId == null ? openModalId() : modalId, ov: overlayIds() };
+    /* v134 — 모임방은 '목록'과 '방 안'을 따로 기록해, 뒤로가기 한 번에 목록으로 돌아온다 */
+    let rv = "";
+    try {
+      if (window.BKROOM && window.BKROOM.isList) rv = window.BKROOM.isList() ? "list" : "room";
+    } catch (e) {}
+    return { v: 2, tab: S.tab || "plan", wz: wzNow(), modal: modalId == null ? openModalId() : modalId, ov: overlayIds(), rv: rv };
   }
   function pushView(modalId) {
     if (!histReady || histLock) return;
@@ -10086,6 +10075,17 @@
     try {
       if (navDepth > 0 && history.state && history.state.modal) history.back();
     } catch (e) {}
+  }
+  // 방 안/목록처럼 '창'이 아닌 한 단계를 되돌릴 때 (기록 하나를 지운다)
+  function popViewIf(cond) {
+    if (!histReady || histLock) return;
+    if (!cond || navDepth <= 0) return;
+    try {
+      navPopping += 1;
+      history.back();
+    } catch (e) {
+      navPopping = Math.max(0, navPopping - 1);
+    }
   }
   // 창을 닫으면서 다른 화면으로 옮기는 흐름: 기록은 옮긴 화면 하나로 정리한다
   // (창을 닫을 때 history.back()과 새 화면 이동이 서로 엇갈리지 않게)
@@ -10181,6 +10181,12 @@
       }
       restoreOverlays(st.ov || []);
       if (st.tab !== S.tab) goTab(st.tab, { smooth: true });
+      /* 모임방: 방 안에서 뒤로가기 → 내 여행 목록으로 */
+      if (st.tab === "room" && window.BKROOM && window.BKROOM.isList) {
+        try {
+          if ((st.rv || "list") === "list" && !window.BKROOM.isList()) window.BKROOM.listView();
+        } catch (e) {}
+      }
       if (st.tab === "plan") {
         S.wz = typeof st.wz === "number" ? st.wz : 0;
         save();
@@ -10835,18 +10841,16 @@
     if (!en || en === nm) return nm;
     return cc && CC_NM[cc] ? en + ", " + CC_NM[cc] : en;
   }
-  /* 여행지 지도 링크 — 국내는 네이버, 해외는 구글(현지 도시·국가명) */
+  /* 여행지 지도 링크 — 어디든 구글지도 하나 (v134) */
   function destMapHref(name) {
     const nm = String(name || "");
     if (!nm) return U.gmap("");
-    const abroad = S.region === "overseas" || isAbroad(nm);
-    return abroad ? U.gmap(mapQueryFor(nm)) : U.nmap(nm + " 여행");
+    return U.gmap(mapQueryFor(nm) + " 여행");
   }
-  /* 장소 지도 링크 — 해외는 구글, 국내는 네이버 */
+  /* 장소 지도 링크 — 구글지도 하나 (v134) */
   function placeMapHref(name) {
     const nm = String(name || "");
-    const abroad = S.region === "overseas" || isAbroad(S.dest || "");
-    return abroad ? U.gmap(mapQueryFor(nm)) : U.nmap(nm);
+    return U.gmap(mapQueryFor(nm));
   }
   function destInfoHTML(name, compact) {
     if (!name) return "";
@@ -10859,20 +10863,18 @@
     const spot = (p && p.spot) || "";
     const why = (p && p.why) || "";
     const food = (p && p.food) || "";
-    const mapQ = abroad ? mapQueryFor(name) : name + " 여행";
-    const mapNaver = abroad ? U.gmap(mapQ) : U.nmap(mapQ);
-    const mapLabel = abroad ? TL("구글 지도") : TL("네이버 지도");
-    const mapGoogle = U.gmap(mapQueryFor(name));
+    const mapQ = mapQueryFor(name) + (abroad ? "" : " 여행");
+    const mapGoogle = U.gmap(mapQ);
     const photoSearch = imgSearch(name + (abroad ? "" : " 여행") + " 명소");
     const ytCards = [
       ["🎬", "여행 브이로그 코스", name + " 여행 브이로그 코스"],
       ["🍽️", "맛집 · 가볼만한 곳", name + " 맛집 가볼만한 곳"],
       ["🗓️", S.nights === 0 ? "당일치기 여행" : "2박 3일 여행", name + (S.nights === 0 ? " 당일치기 여행" : " 2박 3일 여행 코스")],
     ];
+    /* v134 — 지도는 구글지도 하나로만 */
     const btns =
       '<div class="di-btns">' +
-      '<a class="mini sky" href="' + esc(mapNaver) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(mapLabel) + "</a>" +
-      (abroad ? "" : '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도</a>') +
+      '<a class="mini sky" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">📍 ' + esc(TL("구글지도")) + "</a>" +
       "</div>";
 
     if (compact) {
@@ -10887,7 +10889,7 @@
         "</div>" +
         '<div class="di-btns">' +
         '<button class="mini sky" type="button" data-act="spotsheet">🏞️ 추천 명소</button>' +
-        '<a class="mini" href="' + esc(mapNaver) + '" target="_blank" rel="noopener noreferrer">📍 지도</a>' +
+        '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">📍 구글지도</a>' +
         '<a class="mini mint" href="' + esc(ytSearch(name + " 여행 브이로그")) + '" target="_blank" rel="noopener noreferrer">🎬 유튜브</a>' +
         "</div>" +
         '<p class="di-more">' +
@@ -11719,18 +11721,8 @@
     if (d) {
       const toXY = d.ln + "," + d.la + "," + S.dest;
       const fromXY = o.la ? o.ln + "," + o.la + "," + o.name : "";
-      if (fromXY) out.push(L("네이버 지도 길찾기", "https://map.naver.com/p/directions/" + fromXY + "/" + toXY + "/-/car", 1));
-      out.push(
-        L(
-          "티맵 길안내",
-          "tmap://route?startname=" + enc(o.name) + "&endname=" + enc(S.dest) +
-            (o.la ? "&startx=" + o.ln + "&starty=" + o.la : "") +
-            "&endx=" + d.ln + "&endy=" + d.la,
-          0
-        )
-      );
-      out.push(L("구글 지도 길찾기", U.gdir(S.dest, o.src === "gps" && o.la ? o.la + "," + o.ln : o.name, "driving"), 0));
-      out.push(L("카카오맵에서 보기", U.kakao(S.dest)));
+      /* v134 — 지도·내비는 구글지도 하나로만 */
+      out.push(L("📱 구글지도로 길찾기", U.gdir(S.dest, o.src === "gps" && o.la ? o.la + "," + o.ln : o.name, "driving"), 1));
     }
     return out;
   }
@@ -11835,7 +11827,7 @@
       [
         L("코레일에서 기차표 사기", "https://www.letskorail.com/", 1),
         L("SRT 예매", "https://etk.srail.kr/"),
-        st ? L(st.s.nm + " 위치 보기", U.nmap(st.s.nm)) : L("가까운 역 찾기", U.nmap(o.name + " 기차역")),
+        st ? L(st.s.nm + " 위치 보기", U.gmap(st.s.nm)) : L("가까운 역 찾기", U.gmap(o.name + " 기차역")),
       ]
         .map(linkHTML)
         .join("") +
@@ -11877,7 +11869,7 @@
     const portBtns = ports
       .map(function (pt) {
         return (
-          '<a class="btn-link" href="' + esc(U.nmap(pt.nm)) + '" target="_blank" rel="noopener noreferrer">' + esc(pt.nm) + ' 위치 <span class="out">↗</span></a>'
+          '<a class="btn-link" href="' + esc(U.gmap(pt.nm)) + '" target="_blank" rel="noopener noreferrer">' + esc(pt.nm) + ' 위치 <span class="out">↗</span></a>'
         );
       })
       .join("");
@@ -11930,7 +11922,7 @@
       '<div class="links links-air">' +
       ports
         .map(function (pt) {
-          return linkHTML(L(pt.nm.replace(" 여객터미널", "") + " 위치", U.nmap(pt.nm), 1));
+          return linkHTML(L(pt.nm.replace(" 여객터미널", "") + " 위치", U.gmap(pt.nm), 1));
         })
         .join("") +
       linkHTML(
@@ -11971,13 +11963,10 @@
   }
 
   /* ------------------------------------- 탭 4 · 가는 길 · 오는 길 */
+  /* v134 — 길안내는 구글지도 하나로만 */
   function placeNav(q) {
     if (!q) return "";
-    return (
-      '<a class="lnk" href="' + esc(U.nmap(q)) + '" target="_blank" rel="noopener noreferrer">네이버</a>' +
-      '<a class="lnk" href="' + esc(U.kakao(q)) + '" target="_blank" rel="noopener noreferrer">카카오</a>' +
-      '<a class="lnk" href="' + esc(U.tmap(q)) + '">티맵</a>'
-    );
+    return '<a class="lnk" href="' + esc(U.gmap(q)) + '" target="_blank" rel="noopener noreferrer">📱 구글지도</a>';
   }
   // 맛집 칸이 "상호 · 메뉴"면 상호로, "지역 대표 음식"이면 음식 이름으로 지도를 연다
   function foodQuery(st) {
@@ -12044,7 +12033,7 @@
       '<div class="links">' +
       [
         L(d.nm + " 가는 길 보기", U.gdir(d.nm, o.name, "driving")),
-        L(d.nm + " 주차장 찾기", U.nmap(d.nm + " 주차장")),
+        L(d.nm + " 주차장 찾기", U.gmap(d.nm + " 주차장")),
       ]
         .map(linkHTML)
         .join("") +
@@ -12053,7 +12042,7 @@
       '<h4 class="route-h">🛬 ' + esc(daName) + "에서 숙소까지</h4>" +
       '<p class="step-desc">' + esc(daName) + "에 내리면 숙소까지는 렌터카나 공항버스로 움직여요. 예약하기의 「🔑 현지 렌터카 빌리기」에서 바로 찾을 수 있어요.</p>" +
       '<div class="links">' +
-      [L(esc(daName) + "에서 숙소까지 길찾기", U.nmap(daName + " → " + S.dest))]
+      [L(esc(daName) + "에서 숙소까지 길찾기", U.gmap(daName + " → " + S.dest))]
         .map(linkHTML)
         .join("") +
       "</div>" +
@@ -12151,8 +12140,8 @@
         '<p class="step-desc">출발지와 목적지 사이에 들를 곳을 지도에서 바로 찾아 드려요. 중간 도시 이름을 넣고 맛집을 검색하면 돼요.</p>' +
         '<div class="links">' +
         [
-          L("가는 길 휴게소 찾기", U.nmap(o_().name + " " + S.dest + " 휴게소")),
-          L(S.dest + " 맛집 검색", U.nmap(S.dest + " 맛집")),
+          L("가는 길 휴게소 찾기", U.gmap(o_().name + " " + S.dest + " 휴게소")),
+          L(S.dest + " 맛집 검색", U.gmap(S.dest + " 맛집")),
           L("구글 지도 길찾기", U.gdir(S.dest, o_().name, "driving")),
         ]
           .map(linkHTML)
@@ -12435,17 +12424,16 @@
       return;
     }
     if (act === "goback") {
-      // 모임방에서 연 도우미면 그 방으로 바로 돌아간다
-      if (guideRoomCode() || goFromTab === "room") {
-        goTab("room", { smooth: true });
-        return;
-      }
-      // 앱 안에서 쌓아 둔 기록이 있으면 그 기록을 하나 되돌린다 (휴대폰 뒤로가기와 같은 동작)
+      /* v134 — ← 돌아가기도 폰 뒤로가기와 똑같이 '직전 화면'으로 (모임방에서 열었어도 그 방으로) */
       if (histReady && navDepth > 0) {
         try {
           history.back();
           return;
         } catch (e) {}
+      }
+      if (guideRoomCode() || goFromTab === "room") {
+        goTab("room", { smooth: true, noHistory: true });
+        return;
       }
       goTab(goFromTab || "plan", { smooth: true });
       return;
@@ -13865,6 +13853,12 @@
     },
     goTab: function (n) {
       goTab(n, { noHash: true });
+    },
+    /* v134 — 모임방이 목록 ↔ 방 안으로 넘어갈 때 뒤로가기 기록을 맞춘다 */
+    navView: function (v) {
+      if (histLock || !histReady) return;
+      if (v === "room") pushView("");
+      else popViewIf(!!(history.state && history.state.rv === "room"));
     },
     toast: toast,
     // room.js가 방 목록을 읽어 간 뒤 3단계 목록을 새로 그린다

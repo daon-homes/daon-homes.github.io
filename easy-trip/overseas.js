@@ -1673,7 +1673,7 @@
     var c = computeTrip(s, r);
     var retLine = dateKo(c.retArrYmd) + " " + c.retArrHm + " " + c.dep.nm + " 도착" + (c.retArrYmd !== addDaysStr(c.start, c.days - 1) ? " (+1일)" : "");
     return '<div class="bko-gowrap">' +
-      '<div class="bko-top"><div><b>🌏 해외여행 도우미</b>' + savedLine(r) + '</div><span class="bko-only">해외여행 전용</span></div>' +
+      '<div class="bko-top"><div><b>🌏 해외여행 길안내</b>' + savedLine(r) + '</div><span class="bko-only">해외여행 전용</span></div>' +
 
       '<button type="button" class="bko-hero" data-bko="guide"><span class="ic" aria-hidden="true">🚶</span>' +
         '<span class="tx"><b>초보자 따라가기 모드</b><small>집에서 숙소 체크인까지 13단계 · 큰 글씨</small></span><span aria-hidden="true">›</span></button>' +
@@ -3281,11 +3281,10 @@
       "</div>" +
       '<p class="bko-lbl">🍽️ 맛집 예약·정보 보기</p>' +
       '<div class="bko-deal-row">' +
-      '<a class="bko-deal-btn" href="' + esc(lk.naver) + '" target="_blank" rel="noopener noreferrer">네이버 플레이스<small>메뉴·후기</small></a>' +
+      '<a class="bko-deal-btn" href="' + esc(lk.google) + '" target="_blank" rel="noopener noreferrer">📱 구글지도<small>위치·메뉴·후기</small></a>' +
       '<a class="bko-deal-btn" href="' + esc(lk.catch) + '" target="_blank" rel="noopener noreferrer">캐치테이블<small>예약·대기</small></a>' +
       "</div>" +
       '<div class="bko-deal-row" style="margin-top:6px">' +
-      '<a class="bko-deal-btn ghost" href="' + esc(lk.google) + '" target="_blank" rel="noopener noreferrer">구글 지도<small>위치·사진</small></a>' +
       '<a class="bko-deal-btn ghost" href="' + esc(lk.place) + '" target="_blank" rel="noopener noreferrer">예약 검색<small>전화·예약</small></a>' +
       "</div>" +
       '<p class="bko-lbl">＋ 어느 날 식사로 담을까요?</p>' +

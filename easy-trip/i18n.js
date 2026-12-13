@@ -225,6 +225,13 @@
     ["여행 계획 · 예약", "Trip plan · Book", "旅行プラン・予約", "行程·预订", "Kế hoạch · Đặt chỗ", "Plan · Reservar"],
     ["여행 도우미", "Trip helper", "旅行アシスタント", "旅行助手", "Trợ lý du lịch", "Asistente de viaje"],
     ["여행안내 도우미", "Trip guide helper", "旅行ガイド", "旅行指南助手", "Trợ lý hướng dẫn", "Guía de viaje"],
+    /* v134 — '여행안내 도우미'는 '길안내'로 (사용자 요청), 지도는 구글지도 하나로 */
+    ["길안내", "Directions", "道案内", "路线指引", "Chỉ đường", "Cómo llegar"],
+    ["구글지도", "Google Maps", "Googleマップ", "谷歌地图", "Google Maps", "Google Maps"],
+    ["구글지도에서 명소 보기", "See places on Google Maps", "Googleマップで名所を見る", "在谷歌地图看景点", "Xem địa điểm trên Google Maps", "Ver lugares en Google Maps"],
+    ["여행 중에 쓸 길안내예요", "Your directions during the trip", "旅行中に使う道案内です", "旅途中的路线指引", "Chỉ đường khi đang đi", "Tu guía durante el viaje"],
+    ["길안내 다시 그리기", "Show directions again", "道案内をもう一度表示", "重新显示路线指引", "Hiện lại chỉ đường", "Volver a mostrar la guía"],
+    ["모임방을 열고 길안내를 누르면 시간 계획표가 그대로 보여요.", "Open the group room and tap Directions — the timetable shows as it is.", "グループを開いて道案内を押すと、時間割がそのまま見えます。", "打开群聊房并点路线指引，时间表会原样显示。", "Mở phòng nhóm và nhấn Chỉ đường, thời gian biểu hiện đúng như đã ghi.", "Abre la sala y pulsa Cómo llegar: el horario se ve tal cual."],
     ["명소 추천", "Places to see", "おすすめ名所", "推荐景点", "Địa điểm nên xem", "Lugares que ver"],
     ["명소 추천 보기", "See places to visit", "おすすめ名所を見る", "看推荐景点", "Xem địa điểm nên đến", "Ver lugares que visitar"],
     ["여행지 명소·길찾기만 간단히", "Just the best spots and directions", "名所と道案内だけ", "只推荐景点和路线", "Chỉ địa điểm và chỉ đường", "Solo lugares y cómo llegar"],

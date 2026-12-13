@@ -852,6 +852,15 @@
   // 📋 내 여행 탭의 화면: 'list'(개인 여행 + 단체 여행 목록) · 'room'(방 안) · 'new'(새 모임방 만들기)
   // 앱을 열면 언제나 목록부터 보여 준다 (방은 목록에서 눌러 들어간다)
   var rmView = "list";
+  /* v134 — 목록 ↔ 방 안을 옮길 때 뒤로가기 기록도 같이 맞춘다 (뒤로가기 = 직전 화면) */
+  function setRmView(v) {
+    if (rmView === v) return;
+    rmView = v;
+    try {
+      var b = bridge();
+      if (b && b.navView) b.navView(v);
+    } catch (e) {}
+  }
   var cfm = null; // 지금 떠 있는 확인 창 ({kind:'room', code} · {kind:'trip', i})
   var ttClearArm = 0; // '일정 전체 삭제'를 한 번 눌렀을 때의 시각
   function ttClearArmed() {
@@ -1408,7 +1417,7 @@
       "</p>" +
       '<div class="rm-quick">' +
       '<button class="rm-qbtn" type="button" data-act="rmMap"><span aria-hidden="true">🗺️</span> 동선 지도</button>' +
-      '<button class="rm-qbtn" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 여행 도우미</button>' +
+      '<button class="rm-qbtn" type="button" data-act="rmTripGuide"><span aria-hidden="true">🧭</span> 길안내</button>' +
       '<button class="rm-qbtn" type="button" data-act="rmCopyMsg"><span aria-hidden="true">🔗</span> 초대·공유</button>' +
       "</div></div>"
     );
@@ -1553,7 +1562,7 @@
       joinAsMember(R, nick, true);
       ROOMS[code] = R;
       CUR = { code: code, nick: nick };
-      rmView = "room";
+      setRmView("room");
       saveCur();
       UI.day = 1;
       UI.ttMore = false;
@@ -2306,7 +2315,7 @@
         : '<p class="mt-empty">아직 단체 여행(모임방)이 없어요</p>') +
       "</div>" +
       '<div class="mt-acts">' +
-      '<button class="rm-btn mint" type="button" data-act="newplan"><span aria-hidden="true">✈️</span> 새 여행 짜기</button>' +
+      /* v134 — '새 여행 짜기'는 아래 첫 탭(여행짜기)에 있어 여기서는 뺐다 (사용자 요청) */
       '<button class="rm-btn ghost" type="button" data-act="rmJoinNew"><span aria-hidden="true">🔑</span> 코드로 들어가기</button>' +
       "</div>" +
       '<p class="rm-note">' +
@@ -2449,7 +2458,7 @@
       joinAsMember(R, nick);
       ROOMS[code] = R;
       CUR = { code: code, nick: nick };
-      rmView = "room";
+      setRmView("room");
       saveCur();
       UI.day = 1;
       saveUI();
@@ -2487,7 +2496,7 @@
       joinAsMember(R, nick);
       ROOMS[code] = R;
       CUR = { code: code, nick: nick };
-      rmView = "room";
+      setRmView("room");
       saveCur();
       saveUI();
       persist();
@@ -2751,7 +2760,7 @@
       var m = R.members && R.members[clientId()];
       var nick = (m && m.nick) || savedNick() || "나";
       CUR = { code: R.code, nick: nick };
-      rmView = "room";
+      setRmView("room");
       saveCur();
       joinAsMember(R, nick, true);
       UI.day = 1;
@@ -2762,7 +2771,7 @@
       return;
     }
     CUR = null;
-    rmView = "list";
+    setRmView("list");
     saveCur();
     stopPoll();
     render();
@@ -2865,7 +2874,7 @@
       saveCur();
       stopPoll();
     }
-    rmView = "list";
+    setRmView("list");
     leaveArm = 0;
     UI.editId = "";
     UI.day = 1;
@@ -3509,9 +3518,7 @@
       out +=
         '<div class="rm-lb-map">' +
         '<a class="rm-btn sky" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' +
-        encodeURIComponent(xy ? coord : place) + '">🗺️ 구글 지도</a>' +
-        '<a class="rm-btn mint" target="_blank" rel="noopener noreferrer" href="https://map.naver.com/p/search/' +
-        encodeURIComponent(place || coord) + '">🗺️ 네이버 지도</a>' +
+        encodeURIComponent(xy ? coord : place) + '">📱 구글지도</a>' +
         "</div>";
     }
     out += xy
@@ -4080,7 +4087,7 @@
     }
     /* ---------- 📋 내 여행 (개인 여행 + 단체 여행) ---------- */
     if (act === "rmListBack") {
-      rmView = "list";
+      setRmView("list");
       render();
       window.scrollTo({ top: 0, behavior: "auto" });
       return;
@@ -4098,7 +4105,7 @@
     if (act === "rmRoomOpen") {
       var mcode = normCode(el.dataset.code);
       if (!mcode || !ROOMS[mcode]) return;
-      rmView = "room";
+      setRmView("room");
       doJoin(mcode, myNick() || savedNick() || "나");
       return;
     }
@@ -4153,7 +4160,7 @@
       }
       var swNick = myNick(R) || savedNick() || "나";
       CUR = { code: swCode, nick: swNick };
-      rmView = "room";
+      setRmView("room");
       saveCur();
       UI.day = 1;
       saveUI();
@@ -4424,7 +4431,7 @@
     render: render,
     // 📋 내 여행 탭 — 탭을 누르면 목록부터 보여 준다
     listView: function () {
-      rmView = "list";
+      setRmView("list");
       render();
     },
     // 지금 목록을 보고 있는지
