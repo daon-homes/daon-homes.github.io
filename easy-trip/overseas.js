@@ -2343,7 +2343,7 @@
       btns = cnBtn("🔎", "1일투어 검색", "차량+가이드", cnMRT(c));
     } else {
       btns = (co.links || []).map(function (l) { return cnBtn(l.ic, l.t, l.s, l.u, l.cls); }).join("") +
-        (co.tel ? cnBtn("📞", co.telTx, "전화", co.tel, "tel", true) : "");
+        (co.tel ? cnBtn("📞", "전화", co.telTx, co.tel, "tel", true) : "");
     }
     return '<div class="bko-cn-co"><div class="bko-cn-top"><b>' + esc(co.nm) + "</b>" +
       (co.tag ? '<span class="bko-cn-tag">' + esc(co.tag) + "</span>" : "") + "</div>" +
