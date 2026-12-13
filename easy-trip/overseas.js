@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VER = "120";
+  var VER = "121";
   var KEY = "bkOv.v1";
   var FXKEY = "bkOv.fx.v1";
   var WXKEY = "bkOv.wx.v1";
@@ -2134,7 +2134,7 @@
         (now ? '<span class="bko-gm-now">지금 고른 여행지</span>' : "") +
         '<span class="bko-gm-sub">' + esc(g.flag + " " + g.country + " · " + g.tip) + "</span></div>" +
       '<div class="bko-gm-links">' +
-        '<a class="bko-gm-btn chat" href="' + esc(g.kakao) + '" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">💬</b> 카톡 상담<small>평일 9~18시</small></a>' +
+        '<a class="bko-gm-btn chat" href="' + esc(g.kakao) + '" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">💬</b> 카톡 상담<small>평일 상담</small></a>' +
         cafe +
         '<a class="bko-gm-btn" href="' + esc(g.shop) + '" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🏷️</b> 지점·견적<small>상품 보기</small></a>' +
         '<a class="bko-gm-btn tel" href="tel:' + GM_PHONE + '"><b aria-hidden="true">📞</b> 1644-0435<small>대표전화</small></a>' +
@@ -2664,8 +2664,8 @@
      · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
        각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
   var LFT = {
-    local: "./assets/leaflet/leaflet.js?v=120",
-    localCss: "./assets/leaflet/leaflet.css?v=120",
+    local: "./assets/leaflet/leaflet.js?v=121",
+    localCss: "./assets/leaflet/leaflet.css?v=121",
     alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
     altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     busy: false, q: [], waiting: false,
