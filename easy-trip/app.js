@@ -13800,11 +13800,80 @@
 
   /* 여권 사진 고르기(카메라·앨범)를 누른 시각 — 새 버전 새로고침을 잠시 미루는 데 쓴다 */
   let ppPickAt = 0;
+
+  /* v143 — 앱(안드로이드 BK TRAVEL)에서만 쓰는 여권 사진 통로.
+     안드로이드 WebView 의 파일 선택 창(file:// · content://)이 고른 사진을 빈 파일로 넘겨
+     "사진을 가져오지 못했어요"만 되풀이되던 문제를 통째로 피해 간다.
+     · 앱은 이 통로(BkNativePhoto)로 'camera' / 'gallery' 를 받으면 사진을 직접 골라
+       data:image/jpeg;base64,... 를 window.__bkReceiveNativePhoto(...) 로 돌려준다.
+     · 이 통로가 없는 보통 크롬·웹에서는 예전처럼 <input type="file"> 이 그대로 동한다. */
+  function ppNativeAvailable() {
+    try {
+      return !!(window.BkNativePhoto && typeof window.BkNativePhoto.postMessage === "function");
+    } catch (e) {
+      return false;
+    }
+  }
+  function ppNativePick(kind) {
+    ppPickAt = Date.now();
+    ppOcrState = "run";
+    ppOcrStep = "사진을 가져오는 중이에요";
+    ppBusyShow("사진을 가져오는 중이에요");
+    try {
+      window.BkNativePhoto.postMessage(kind === "cam" || kind === "camera" ? "camera" : "gallery");
+    } catch (e) {
+      ppOcrState = "fail";
+      ppOcrErr = "native";
+      ppBusyHide();
+      toast("사진을 가져오지 못했어요. 한 번 더 눌러 주세요");
+    }
+  }
+  /* 앱이 사진을 돌려주는 곳 — data URL 을 File 로 바꿔 기존 저장·글자읽기 경로를 그대로 탄다 */
+  window.__bkReceiveNativePhoto = function (dataUrl, reason) {
+    try {
+      if (!dataUrl) {
+        ppOcrState = "fail";
+        ppOcrErr = String(reason || "native");
+        ppBusyHide();
+        toast(reason === "cancel" ? "사진 고르기를 취소했어요" : "사진을 가져오지 못했어요. 한 번 더 눌러 주세요");
+        return;
+      }
+      const s = String(dataUrl);
+      const comma = s.indexOf(",");
+      const head = comma > 0 ? s.slice(0, comma) : "";
+      const body = comma > 0 ? s.slice(comma + 1) : s;
+      const mime = (head.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+      const bin = atob(body);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const blob = new Blob([arr], { type: mime });
+      const f = new File([blob], "passport-" + Date.now() + ".jpg", { type: mime });
+      ppPickAt = Date.now();
+      ppOcrState = "run";
+      ppOcrStep = "사진을 가져오는 중이에요";
+      ppBusyShow("사진을 가져오는 중이에요");
+      readPhoto(f);
+    } catch (e) {
+      ppOcrState = "fail";
+      ppOcrErr = String((e && e.message) || e || "read");
+      ppBusyHide();
+      toast("사진을 읽지 못했어요. 기본 카메라로 다시 찍어 주세요");
+    }
+  };
+
   document.addEventListener(
     "click",
     function (e) {
       const t = e.target;
-      if (t && t.closest && t.closest(".pp-upload")) ppPickAt = Date.now();
+      const lab = t && t.closest ? t.closest(".pp-upload") : null;
+      if (!lab) return;
+      ppPickAt = Date.now();
+      if (!ppNativeAvailable()) return; // 보통 웹: 예전처럼 <input type="file"> 이 연다
+      const inp = lab.querySelector("input[data-ppfile]");
+      const kind = (inp && inp.getAttribute("data-ppfile")) || (lab.querySelector('input[type="file"][capture]') ? "cam" : "album");
+      e.preventDefault();
+      e.stopPropagation();
+      ppNativePick(kind);
     },
     true
   );
