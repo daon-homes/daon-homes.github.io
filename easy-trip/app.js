@@ -3340,6 +3340,7 @@
      v143 — 2026-12-14 '국제면허증'을 따로 두지 않고 '신분증'에 합쳤다
             (신분증·국제면허증 / 운전면허증·주민등록증·국제면허증).
             그래서 '운전·국제면허증·차 키'는 '차 키·렌터카'로 바꿔 겹치지 않게 했다.
+            같은 날 '우산·모자'와 '선글라스'도 '우산·모자·선글라스' 한 칸으로 합쳤다.
      ※ id 는 예전 그대로 둔다 — id 를 바꾸면 이 폰에 저장된 체크(✓)가 사라진다. */
   const PACK_FIXED = [
     { id: "passport", t: "여권", s: "6개월 이상 남아 있어야 해요" },
@@ -3355,19 +3356,43 @@
     { id: "skin", t: "기초화장·면도·썬크림", s: "일회용 스킨·로션·면도기·썬크림·보습제" },
     { id: "cloth", t: "입을 옷·겉옷·바람막이", s: "날씨 확인하고 가벼운 겉옷 더하기" },
     { id: "under", t: "속옷 · 양말", s: "하루치 + 여분 한 벌" },
-    { id: "umbrella", t: "우산 · 모자", s: "" },
-    { id: "sun", t: "선글라스", s: "" },
+    { id: "umbrella", t: "우산·모자·선글라스", s: "" },
     { id: "carpaper", t: "차 키·렌터카", s: "차 키·렌터카 예약 확인증" },
     { id: "doc", t: "예약 확인증·비짓재팬웹", s: "숙소·티켓·입국 QR 미리 캡처" },
     { id: "bag", t: "접이식 장바구니", s: "편의점·면세·기념품 쇼핑용" },
   ];
   window.BKPACK_FIXED = PACK_FIXED;
 
+  /* v143 — '선글라스'(id: sun)를 '우산·모자·선글라스'(id: umbrella) 한 칸으로 합쳤다.
+     둘 중 하나라도 체크·등록해 둔 폰은 합친 칸에 그대로 ✓ 가 남는다.
+     · 예전 'sun' 이름표(이 폰 저장 "__pack::sun", 예전 여행 이름표 "여행지::sun")를
+       'umbrella' 이름표로 옮긴다 — 그래야 따로 남지 않고 한 칸으로 보인다.
+     · 한 번만 한다 (S.packSunMerged) — 그 뒤에 '체크 모두 지우기'를 해도 다시 살아나지 않는다. */
+  function mergeSunIntoUmbrella() {
+    if (!S || S.packSunMerged) return;
+    S.packSunMerged = true;
+    ["packs", "packReg", "packAt"].forEach(function (slot) {
+      const obj = S[slot];
+      if (!obj || typeof obj !== "object") return;
+      Object.keys(obj).forEach(function (key) {
+        if (!/::sun$/.test(key)) return;
+        const to = key.replace(/::sun$/, "::umbrella");
+        if (slot === "packAt") {
+          if (!obj[to] || Number(obj[key]) > Number(obj[to])) obj[to] = obj[key];
+        } else if (obj[key] && !obj[to]) {
+          obj[to] = obj[key];
+        }
+        delete obj[key];
+      });
+    });
+  }
+
   /* 사용자가 '내가 추가한 것'에 직접 넣어 둔 이름 중, 위 기본 품목으로 옮겨 간 것들.
      · 저장된 목록(S.packCustom)은 지우지 않는다 — 화면에서만 겹치지 않게 감춘다
      · 이름은 띄어쓰기·점·가운뎃점을 무시하고 비교한다 ("썬크림.보습제" = "썬크림 보습제") */
   const PACK_MERGED_NAMES = [
     "국제면허증",
+    "선글라스",
     "비짓제펜웹",
     "비짓재팬웹",
     "바람막이",
@@ -5725,7 +5750,7 @@
     umbrella: { t: "접이식 우산", fix: "umbrella" },
     raincoat: { t: "우비 · 방수팩" },
     tshirt: { t: "반팔 · 얇은 겉옷" },
-    sunglasses: { t: "선글라스", fix: "sun" },
+    sunglasses: { t: "선글라스", fix: "umbrella" }, // v143 — '우산·모자·선글라스' 한 칸으로 합쳤다
     sunscreen: { t: "선크림" },
     hat: { t: "모자" },
     repellent: { t: "모기 기피제" },
@@ -14335,6 +14360,7 @@
       dOutInit.disabled = !S.date;
       if (S.date) dOutInit.value = tripEndYmd();
     }
+    mergeSunIntoUmbrella(); // '선글라스' 체크를 '우산·모자·선글라스' 한 칸으로 먼저 모은다
     migratePackStandalone(); // 예전 여행별 준비물 체크를 내 체크리스트로 한 번 옮긴다
     // 저장된 자료를 읽지 못했을 때는 바로 덮어쓰지 않는다 (원본은 KEY + '.bak' 에 백업됨)
     if (!S.__loadFail) save();
@@ -14459,7 +14485,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 142;
+  window.BK_APP_VER = 143;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.

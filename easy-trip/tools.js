@@ -5,7 +5,7 @@
    7가지 도구를 앱 안에서 바로 쓴다.
 
      1. ✈️ 항공권·체크인 — 최저가 비교, 항공사 바로가기, 지연·결항 보상 기준, 가격 메모
-     2. 🏨 숙소 요청 번역 — 상황을 고르면 5개 언어로 바꿔 복사·듣기
+     2. 🏨 숙소 최저가·체크인 — 최저가 비교·예약, 본 숙소 최저가 메모, 사전 체크인·예약 확인, 요청 번역(5개 언어)
      3. 🗣️ 여행 회화 카드 — 식당·택시·길 묻기·긴급 큰 글씨 카드
      4. 📍 가볼 곳 지도 저장 — 여러 곳을 한 번에 카카오맵·구글맵으로
      5. 🚗 교통·주차·출발시간 — 버스·렌터카·공항 주차, 공항 출발 시각 계산
@@ -50,7 +50,8 @@
     depKind: "intl",
     depMins: 90,
     money: { pax: 2, nights: 3, days: 4, air: 0, stay: 0, food: 0, traffic: 0, ticket: 0, etc: 0 },
-    memo: []
+    memo: [],
+    stayMemo: []
   };
   function load() {
     try {
@@ -71,6 +72,7 @@
         });
       }
       if (Array.isArray(o.memo)) S.memo = o.memo.slice(0, 8);
+      if (Array.isArray(o.stayMemo)) S.stayMemo = o.stayMemo.slice(0, 8);
     } catch (e) {}
   }
   var saveTimer = null;
@@ -256,7 +258,7 @@
   /* ---------------------------------------------------------------- 메뉴 */
   var TOOLS = [
     { k: "flight", ic: "✈️", n: "항공권·체크인", s: "최저가 비교 · 체크인 · 지연 보상" },
-    { k: "stay", ic: "🏨", n: "숙소 요청 번역", s: "호텔에 그대로 복사해 보내기" },
+    { k: "stay", ic: "🏨", n: "숙소 최저가·체크인", s: "최저가 비교 · 사전 체크인 · 요청 번역" },
     { k: "talk", ic: "🗣️", n: "여행 회화 카드", s: "식당 · 택시 · 긴급 큰 글씨" },
     { k: "place", ic: "📍", n: "가볼 곳 지도 저장", s: "인스타에서 본 곳을 지도로" },
     { k: "move", ic: "🚗", n: "교통·주차·출발시간", s: "버스 · 렌터카 · 공항 주차" },
@@ -358,9 +360,42 @@
       "</section>";
   }
 
-  /* ---------------------------------------------------- 2 · 숙소 요청 번역 */
+  /* ------------------------------------- 2 · 숙소 최저가·체크인 + 요청 번역 */
+  /* 최저가 비교·예약 (v143). 예약·결제는 하지 않고 공식 사이트로 넘겨 준다. */
+  var STAY_SITES = [
+    ["네이버 호텔", "https://hotels.naver.com/"],
+    ["아고다", "https://www.agoda.com/ko-kr/"],
+    ["부킹닷컴", "https://www.booking.com/index.ko.html"],
+    ["호텔스컴바인", "https://www.hotelscombined.co.kr/"],
+    ["에어비앤비", "https://www.airbnb.co.kr/"],
+    ["여기어때 (국내)", "https://www.goodchoice.kr/"]
+  ];
+  /* 사전 체크인·예약 확인 — 내 예약을 보는 곳 */
+  var STAY_MY = [
+    ["부킹닷컴 내 예약", "https://www.booking.com/mybookings.ko.html"],
+    ["아고다 내 예약", "https://www.agoda.com/ko-kr/mybookings"],
+    ["에어비앤비 여행", "https://www.airbnb.co.kr/trips/v1"],
+    ["네이버 예약", "https://booking.naver.com/"]
+  ];
+  function linkGrid(list) {
+    return '<div class="bkt-links">' + list.map(function (a) {
+      return '<a class="bkt-link" href="' + a[1] + '" target="_blank" rel="noopener noreferrer"><span>' + a[0] + "</span><i>↗</i></a>";
+    }).join("") + "</div>";
+  }
+  function stayMemoHTML() {
+    var list = S.stayMemo || [];
+    if (!list.length) return "";
+    var best = Math.min.apply(null, list.map(function (m) { return num(m.p); }));
+    return '<div class="bkt-memo">' + list.map(function (m, i) {
+      var p = num(m.p);
+      return '<div class="bkt-memo-row"><span>' + esc(m.n || "숙소") + (m.s ? " · " + esc(m.s) : "") + "</span>" +
+        "<b>" + won(p) + (list.length > 1 && p === best ? " 🔻최저" : "") + "</b>" +
+        '<button class="x" type="button" data-bkt="staymemodel" data-i="' + i + '" aria-label="지우기">✕</button></div>';
+    }).join("") + "</div>";
+  }
   function stayHTML() {
     COPYMAP.length = 0;
+    var memoHTML = stayMemoHTML();
     if (S.stayPick >= STAY.length) S.stayPick = 0;
     var it = STAY[S.stayPick];
     var lm = langMeta(S.stayLang);
@@ -380,11 +415,44 @@
 
     return '' +
       '<section class="bkt-sec">' +
-        '<h3>1️⃣ 무슨 요청인가요?</h3>' +
+        '<h3>1️⃣ 숙소 최저가 비교·예약</h3>' +
+        '<p class="bkt-hint">같은 숙소·같은 날짜로 두세 곳을 번갈아 보면 가격 차이를 알 수 있어요. 1박 가격으로 비교하세요.</p>' +
+        linkGrid(STAY_SITES) +
+        '<p class="bkt-note">여섯 곳 모두 같은 숙소를 팔아도 가격이 달라요. 예약 전에 <b>조식 포함·취소 조건·세금 포함가</b>를 꼭 확인하세요. 앱은 결제하지 않아요.</p>' +
+      "</section>" +
+
+      '<section class="bkt-sec">' +
+        '<h3>2️⃣ 본 숙소 최저가 적어 두기</h3>' +
+        '<p class="bkt-hint">사이트마다 본 1박 가격을 적어 두면, 어디가 제일 싼지 한눈에 보여요.</p>' +
+        '<div class="bkt-field"><label for="bktStayName">숙소명</label>' +
+          '<input class="bkt-in" id="bktStayName" type="text" maxlength="24" placeholder="예: 오키나와 란타나 호텔" />' +
+        "</div>" +
+        '<div class="bkt-field"><label for="bktStaySite">사이트</label>' +
+          '<input class="bkt-in" id="bktStaySite" type="text" maxlength="16" placeholder="예: 아고다" />' +
+        "</div>" +
+        '<div class="bkt-field"><label for="bktStayPrice">1박 가격</label>' +
+          '<input class="bkt-in" id="bktStayPrice" type="number" inputmode="numeric" min="0" step="1000" placeholder="예: 128000" />' +
+        "</div>" +
+        '<button class="bkt-mini-btn" type="button" data-bkt="staymemo">＋ 적어 두기</button>' +
+        memoHTML +
+        (memoHTML ? '<p class="bkt-note">🔻최저 = 지금까지 적은 것 중 가장 싼 1박 가격이에요. 세금·조식이 빠진 가격일 수 있으니 예약 화면의 <b>최종 결제 금액</b>으로 한 번 더 확인하세요.</p>' : "") +
+      "</section>" +
+
+      '<section class="bkt-sec">' +
+        '<h3>3️⃣ 숙소 사전 체크인·예약 확인</h3>' +
+        '<p class="bkt-hint">예약한 사이트에서 내 예약을 열면 <b>사전 체크인(온라인 체크인)</b> 단추가 있어요. 보통 체크인 하루 전부터 열리고, 되면 줄 서지 않고 바로 방을 받을 수 있어요.</p>' +
+        linkGrid(STAY_MY) +
+        '<p class="bkt-hint">사전 체크인할 때 준비할 것 — ① 예약번호 ② 여권(영문 이름 그대로) ③ 체크인 QR·바우처(예약 화면을 캡처해 두세요) ④ 도착 예정 시간</p>' +
+        '<p class="bkt-note">사전 체크인은 예약한 사이트나 숙소 안내 메일에서만 돼요. 숙소마다 되는 곳과 안 되는 곳이 있으니, 안 보이면 [호스트에게 메시지]로 미리 물어보세요.<br />비대면 체크인(도어락 비밀번호·QR·키박스)은 체크인 당일에 안내가 와요. 인터넷이 안 될 때를 위해 안내 메일·문자를 캡처해 두세요.</p>' +
+        '<p class="bkt-warn">예약번호·도어락 비밀번호는 남에게 보여 주지 마세요. 가짜 체크인 안내 메일(링크로 결제 요구)이 많으니, 결제는 예약한 사이트 안에서만 하세요.</p>' +
+      "</section>" +
+
+      '<section class="bkt-sec">' +
+        '<h3>4️⃣ 무슨 요청인가요?</h3>' +
         '<div class="bkt-stay-pick">' + picks + "</div>" +
       "</section>" +
       '<section class="bkt-sec">' +
-        '<h3>2️⃣ 어떤 말로 바꿀까요?</h3>' +
+        '<h3>5️⃣ 어떤 말로 바꿀까요?</h3>' +
         '<div class="bkt-lang-row">' + langs + "</div>" +
         '<div class="bkt-card">' +
           '<div class="ko">' + it.ic + " " + esc(it.ko) + "</div>" +
@@ -753,6 +821,28 @@
       if (box && placeList().length === 0) toast("장소를 한 줄에 하나씩 적어 주세요");
       return;
     }
+    if (act === "staymemo") {
+      var nEl = $("#bktStayName");
+      var sEl = $("#bktStaySite");
+      var pEl = $("#bktStayPrice");
+      var nm = String((nEl && nEl.value) || "").trim();
+      var st = String((sEl && sEl.value) || "").trim();
+      var pv2 = num(pEl && pEl.value);
+      if (!nm) { toast("숙소명을 적어 주세요"); return; }
+      if (!pv2) { toast("1박 가격을 숫자로 적어 주세요"); return; }
+      S.stayMemo = (S.stayMemo || []).concat([{ n: nm.slice(0, 24), s: st.slice(0, 16), p: pv2 }]).slice(-8);
+      saveNow();
+      render();
+      toast("숙소 가격을 적어 뒀어요");
+      return;
+    }
+    if (act === "staymemodel") {
+      var si = Number(el.getAttribute("data-i")) || 0;
+      S.stayMemo.splice(si, 1);
+      saveNow();
+      render();
+      return;
+    }
     if (act === "memo") {
       var pin = $("#bktPriceIn");
       var pv = num(pin && pin.value);
@@ -858,6 +948,6 @@
     open: openPanel,
     close: closePanel,
     menu: showMenu,
-    version: 141
+    version: 143
   };
 })();
