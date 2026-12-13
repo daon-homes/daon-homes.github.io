@@ -4236,20 +4236,33 @@
        · 라이브러리는 처음 한 번만 받아 온다 (CDN 세 곳을 차례로 시도)
        · 읽은 글자는 ICAO 9303 체크디짓으로 검사해 헷갈린 글자(O↔0 등)를 바로잡는다
      ================================================================ */
+  /* v139 — 읽기 라이브러리·엔진·글자 모델을 앱 안(assets/)에 함께 넣었다.
+     · 통신사·WebView 가 CDN 을 막거나 느려서 "사진을 넣어도 아무 일이 없던" 문제를 없앤다
+     · 우리 파일을 못 쓰는 경우에만 예전처럼 CDN 세 곳을 차례로 시도한다 */
   const OCR_LIB = [
+    "./assets/tesseract/tesseract.min.js?v=139",
     "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
     "https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js",
   ];
   // 영어 글자 모델 — 처음 한 번만 받는다 (가벼운 fast 판 2MB 부터, 안 되면 표준판)
   const OCR_LANGS = ["https://tessdata.projectnaptha.com/4.0.0_fast", "https://tessdata.projectnaptha.com/4.0.0", ""];
+  // 앱 안에 넣어 둔 파일 (일꾼 스크립트·엔진(wasm)·글자 모델)
+  const OCR_LOCAL = {
+    workerPath: "./assets/tesseract/worker.min.js?v=139",
+    corePath: "./assets/tesseract-core",
+    langPath: "./assets/tessdata",
+    workerBlobURL: false,
+  };
   let ppOcrLibP = null;
   let ppOcrWorkerP = null;
   let ppOcrWorker = null;
   let ppOcrRun = 0;
-  let ppOcrState = ""; // "" | "run" | "ok" | "fail"
+  let ppOcrState = ""; // "" | "run" | "ok" | "part" | "fail" | "nofunc"
+  let ppOcrErr = ""; // 마지막 실패 까닭 (lib · worker · read)
   let ppOcrLast = ""; // 마지막으로 읽은 글자 (확인용, 저장하지 않음)
   let ppOcrTimer = 0;
+  let ppOcrStep = ""; // 지금 무엇을 하는 중인지 (화면 안내 문구)
 
   function ocrLoadLib() {
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -4277,20 +4290,52 @@
     });
     return ppOcrLibP;
   }
+  /* 여권 사진 올릴 때 처음 한 번만 부르는 준비 단계.
+     ① 앱 안에 넣어 둔 일꾼·엔진·글자 모델로 먼저 만들어 보고
+     ② 그것이 막히면(옛 브라우저 등) CDN 글자 모델로, ③ 마지막은 기본값으로 시도한다. */
+  function ocrWorkerMake(T, cfg, tag) {
+    const opts = { logger: function () {}, errorHandler: function () {} };
+    Object.keys(cfg || {}).forEach(function (k) {
+      if (cfg[k] !== undefined && cfg[k] !== "") opts[k] = cfg[k];
+    });
+    let made;
+    try {
+      made = T.createWorker("eng", 1, opts);
+    } catch (e) {
+      made = Promise.reject(e);
+    }
+    return Promise.resolve(made).then(null, function (e) {
+      const err = new Error("ocr_worker_" + tag);
+      err.cause = e;
+      throw err;
+    });
+  }
   function ocrWorkerGet() {
     if (ppOcrWorker) return Promise.resolve(ppOcrWorker);
     if (ppOcrWorkerP) return ppOcrWorkerP;
-    const p = ocrLoadLib().then(function (T) {
-      const make = function (i) {
-        if (i >= OCR_LANGS.length) return Promise.reject(new Error("ocr_worker"));
-        const opts = { logger: function () {}, errorHandler: function () {} };
-        if (OCR_LANGS[i]) opts.langPath = OCR_LANGS[i];
-        return T.createWorker("eng", 1, opts).catch(function (e) {
-          return make(i + 1); // 모델 주소가 막혔으면 다음 곳에서 받아 온다
-        });
-      };
-      return make(0).then(function (w) {
+    const tries = [
+      { tag: "local", cfg: OCR_LOCAL },
+      { tag: "cdn_fast", cfg: { langPath: OCR_LANGS[0] } },
+      { tag: "cdn_full", cfg: { langPath: OCR_LANGS[1] } },
+      { tag: "cdn_auto", cfg: {} },
+    ];
+    const p = ocrLoadLib()
+      .then(function (T) {
+        ppOcrStep = "여권을 읽을 준비를 하고 있어요";
+        const make = function (i) {
+          if (i >= tries.length) {
+            ppOcrErr = "worker";
+            return Promise.reject(new Error("ocr_worker"));
+          }
+          return ocrWorkerMake(T, tries[i].cfg, tries[i].tag).catch(function () {
+            return make(i + 1);
+          });
+        };
+        return make(0);
+      })
+      .then(function (w) {
         ppOcrWorker = w;
+        ppOcrStep = "글자를 읽고 있어요";
         return w
           .setParameters({
             tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",
@@ -4304,9 +4349,9 @@
             return w;
           });
       });
-    });
     ppOcrWorkerP = p.catch(function (e) {
       ppOcrWorkerP = null;
+      if (!ppOcrErr) ppOcrErr = String((e && e.message) || e || "ocr_worker");
       throw e;
     });
     return ppOcrWorkerP;
@@ -4369,6 +4414,21 @@
     ctx.rotate(rad);
     ctx.translate(-out.width / 2, -out.height / 2);
     ctx.drawImage(cv, 0, 0);
+    return out;
+  }
+  /* 사진이 옆으로 누워 찍힌 경우(갤럭시 회전 저장·EXIF 무시) — 90·180·270도로 돌려 본다.
+     회전하면 가로·세로가 바뀌므로 캔버스 크기도 함께 바꾼다. */
+  function ocrTurn(cv, quarter) {
+    const q = ((Number(quarter) || 0) % 4 + 4) % 4;
+    if (!q) return cv;
+    const swap = q % 2 === 1;
+    const out = ocrCanvas(swap ? cv.height : cv.width, swap ? cv.width : cv.height);
+    const ctx = out.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.translate(out.width / 2, out.height / 2);
+    ctx.rotate((q * Math.PI) / 2);
+    ctx.drawImage(cv, -cv.width / 2, -cv.height / 2);
     return out;
   }
   function ocrOtsu(hist, total) {
@@ -4966,6 +5026,8 @@
     const myRun = ++ppOcrRun;
     let done = false;
     ppOcrState = "run";
+    ppOcrErr = "";
+    ppOcrStep = "여권 사진을 준비하고 있어요";
     ppRedraw();
     toast("🔍 여권 글자를 자동으로 읽고 있어요...");
     clearTimeout(ppOcrTimer);
@@ -4973,22 +5035,34 @@
       if (done || myRun !== ppOcrRun) return;
       done = true;
       clearTimeout(ppOcrTimer);
-      if (ok) ppOcrApply(res, force);
-      else {
+      if (ok) {
+        ppOcrStep = "";
+        ppOcrApply(res, force);
+      } else {
         const p = pp();
-        p.ocr = "fail";
+        // 읽기 기능 자체를 못 불러온 경우(망·옛 WebView)와 글자가 흐린 경우를 나눠 안내한다
+        const nofunc = !!(ppOcrErr && /lib|worker/.test(ppOcrErr));
+        p.ocr = nofunc ? "nofunc" : "fail";
         save();
-        ppOcrState = "fail";
-        afterPpSaved("여권 사진은 저장됐어요. 글자가 흐려 직접 한 번만 확인해 주세요");
+        ppOcrState = nofunc ? "nofunc" : "fail";
+        ppOcrStep = "";
+        afterPpSaved(
+          nofunc
+            ? "여권 사진은 저장됐어요. 글자 읽기 기능을 불러오지 못했어요"
+            : "여권 사진은 저장됐어요. 글자가 흐려 직접 한 번만 확인해 주세요"
+        );
       }
     };
+    // 폰이 느리거나 읽기 기능이 막혔을 때 화면이 멈춘 것처럼 보이지 않게 그만둔다
     ppOcrTimer = setTimeout(function () {
-      end(false, null); // 너무 오래 걸리면 그만 (폰이 느릴 때 화면이 멈춘 것처럼 보이지 않게)
+      if (!ppOcrWorker) ppOcrErr = ppOcrErr || "worker";
+      end(false, null);
     }, 75000);
     Promise.resolve()
       .then(getFull)
       .then(function (full) {
         if (!full) throw new Error("ocr_img");
+        ppOcrStep = "사진에서 여권 아래 두 줄을 찾고 있어요";
         // 같은 사진을 여러 방법으로 바꿔 가며 읽는다 (위에서 잘 읽히면 일찍 끝난다)
         //  ※ ocrGray 는 넘긴 캔버스를 그 자리에서 바꾸므로, 변형마다 사진을 새로 잘라 쓴다
         const vars = [
@@ -5003,14 +5077,22 @@
           ocrScale(ocrGray(ocrRotate(ocrCrop(full, 0.5, 1), -1.5), "bin"), 1700), // ⑦ 살짝 기운 사진
           ocrScale(ocrGray(ocrRotate(ocrCrop(full, 0.5, 1), 1.5), "bin"), 1700),
           ocrScale(ocrGray(ocrCrop(full, 0.5, 1), "bin", 0.85), 1700), // ⑨ 글자가 흐릴 때
+          // ⑩⑪⑫ 사진이 옆으로/거꾸로 누워 있을 때 (갤럭시 등에서 흔하다)
+          ocrScale(ocrGray(ocrCrop(ocrTurn(full, 1), 0.5, 1), "bin"), 1700),
+          ocrScale(ocrGray(ocrCrop(ocrTurn(full, 2), 0.5, 1), "bin"), 1700),
+          ocrScale(ocrGray(ocrCrop(ocrTurn(full, 3), 0.5, 1), "bin"), 1700),
         ];
         return ppOcrRead(vars);
       })
       .then(function (res) {
         if (res && res.any) end(true, res);
-        else end(false, null);
+        else {
+          if (!ppOcrErr) ppOcrErr = "read";
+          end(false, null);
+        }
       })
-      .catch(function () {
+      .catch(function (e) {
+        if (!ppOcrErr) ppOcrErr = String((e && e.message) || e || "read");
         end(false, null);
       });
   }
@@ -5019,7 +5101,11 @@
     if (!p.photo) return "";
     const st = ppOcrState || p.ocr || "";
     if (st === "run") {
-      return '<p class="pp-ocr-note is-run" role="status">🔍 여권 글자를 자동으로 읽고 있어요… <small>처음 한 번은 10초쯤 걸려요</small></p>';
+      const step = ppOcrStep ? esc(ppOcrStep) + "… " : "";
+      return (
+        '<p class="pp-ocr-note is-run" role="status">🔍 ' + step +
+        "<small>처음 한 번만 준비해요 (10초~30초). 두 번째부터는 5초 안에 읽어요</small></p>"
+      );
     }
     if (st === "ok") {
       return '<p class="pp-ocr-note is-ok">✅ 사진에서 글자를 읽어 칸을 채웠어요. 틀린 글자가 없는지 한 번만 확인해 주세요.</p>';
@@ -5027,6 +5113,12 @@
     if (st === "part") {
       // 여권번호·날짜는 읽었는데 성·이름 줄만 못 읽은 경우 — 다 채운 것처럼 보이지 않게
       return '<p class="pp-ocr-note is-fail">📝 여권번호·날짜는 읽었는데 성·이름 줄이 흐려요. 영문 성·이름만 직접 적어 주세요.</p>';
+    }
+    if (st === "nofunc") {
+      return (
+        '<p class="pp-ocr-note is-fail">📵 여권 사진은 저장됐어요. 다만 <b>글자 읽기 기능을 불러오지 못했어요</b>. ' +
+        "인터넷이 되는 곳에서 한 번 더 눌러 보시고, 안 되면 아래 칸에 한 번만 직접 적어 주세요.</p>"
+      );
     }
     if (st === "fail") {
       return '<p class="pp-ocr-note is-fail">여권 사진은 저장됐어요. 글자가 흐려 자동으로 못 읽었어요. 아래 칸에 직접 한 번만 넣어 주세요.</p>';
@@ -5079,19 +5171,19 @@
           }
         }
         if (ok) return h; // 글자 읽기(OCR)에 쓸 그림 핸들을 넘긴다 — 다 쓰면 그때 닫는다
-        h.release();
         // 캔버스가 안 되거나 저장 공간이 모자라면: 작은 사진은 원본 그대로 저장해 본다
         if (file.size && file.size <= BK_IMG.small) {
           return BK_IMG.dataUrl(file).then(function (d) {
-            if (!d) return false;
+            if (!d) return { h: h, unsaved: true };
             const prev = pp().photo;
             pp().photo = d;
             const saved = saveVerified();
             if (!saved) pp().photo = prev;
-            return saved;
+            return saved ? true : { h: h, unsaved: true };
           });
         }
-        return false;
+        // 사진을 저장하지 못해도(폰 저장 공간 부족 등) 글자 읽기는 해 볼 수 있게 핸들을 넘긴다
+        return { h: h, unsaved: true };
       })
       .then(function (ok) {
         if (ok === null) return; // 위에서 이미 안내했다
@@ -5099,14 +5191,25 @@
           toast("사진을 저장하지 못했어요. 기본 카메라로 다시 찍어 주세요");
           return;
         }
+        const unsaved = !!(ok && ok.unsaved);
         ppPdfSet(null); // 사진으로 바꾸면 예전 PDF 파일은 지운다
         ppOcrState = "";
-        afterPpSaved("✅ 여권 사진이 저장됐어요");
+        if (unsaved) {
+          toast("폰 저장 공간이 부족해 사진은 남기지 못했어요. 여권 글자만 읽어 볼게요");
+        } else {
+          afterPpSaved("✅ 여권 사진이 저장됐어요");
+        }
         // 사진을 저장한 그 자리에서 여권 아래 두 줄(글자)을 읽어 칸을 채운다
         if (ok === true) ppOcrStart(ocrFullFromPhoto);
-        else ppOcrStart(function () {
-          return ocrFullFromHandle(ok);
-        });
+        else if (unsaved) {
+          ppOcrStart(function () {
+            return ocrFullFromHandle(ok.h);
+          });
+        } else {
+          ppOcrStart(function () {
+            return ocrFullFromHandle(ok);
+          });
+        }
       })
       .catch(function () {
         toast(BK_IMG.hint(file));
@@ -5410,7 +5513,8 @@
       '<p class="fine">' + esc(TL("결제는 예약 사이트에서 해요. 금액은 어림값이에요.")) + "</p>";
 
     box.innerHTML =
-      summaryHTML(t) +
+      /* v139 — 예약 화면(여행짜기 안)에서도 저장된 여행 카드는 그리지 않는다.
+         여행 요약은 📋 내 여행 탭에서 보고, 예약 순서만 깔끔하게 보여 준다. */
       (S.confirmed ? "" : guideBarHTML()) +
       confirmedScheduleHTML() +
       (foldBook ? "" : details) +
@@ -6841,9 +6945,8 @@
       if (known) {
         return (
           goTop +
-          goSec("여행 요약", function () {
-            return summaryHTML(t);
-          }) +
+          /* v139 — 저장된 여행 카드(오키나와 · 4박 5일 / [일정 수정][삭제])는 길안내에서 뺐다.
+             여행 목록·일정은 📋 내 여행 탭에서 본다 (사용자 요청). */
           '<div class="card empty"><div class="big" aria-hidden="true">🧭</div><h3>' + esc(TL("이 여행 일정은 모임방에 있어요")) + "</h3>" +
           "<p>" + esc(TL("모임방을 열고 길안내를 누르면 시간 계획표가 그대로 보여요.")) + "</p>" +
           '<button class="cta" type="button" data-act="tab" data-val="room">' + esc(TL("👥 모임방 열기")) + "</button></div>" +
@@ -6893,9 +6996,8 @@
        공항 픽업·샌딩과 핵심 팁은 해외 모듈(overseas.js)이 머리 바로 아래에 그린다. */
     return (
       goTop +
-      goSec("여행 요약", function () {
-        return summaryHTML(t);
-      }) +
+      /* v139 — 길안내에서는 저장된 여행 카드를 그리지 않는다 (일차별 일정부터 바로 보여 준다).
+         저장된 여행 목록·삭제는 📋 내 여행 탭에서 한다. */
       (days ? goDayBarHTML(rmMode ? roomDayMax : 0, goDayOn) + '<div class="days">' + days + "</div>" : "") +
       '<p class="fine" style="text-align:center;margin:-2px 0 12px">이동 시간·거리는 차가 막히는 시간까지 넣은 어림값이에요.</p>' +
       goSec("환율 계산기", function () {
@@ -13597,6 +13699,17 @@
     if (e.target.closest("#makeBtn")) makeCourse();
   });
 
+  /* 여권 사진 고르기(카메라·앨범)를 누른 시각 — 새 버전 새로고침을 잠시 미루는 데 쓴다 */
+  let ppPickAt = 0;
+  document.addEventListener(
+    "click",
+    function (e) {
+      const t = e.target;
+      if (t && t.closest && t.closest(".pp-upload")) ppPickAt = Date.now();
+    },
+    true
+  );
+
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "dateIn") {
       // 반쯤 지운 날짜(예: 2027-03-1)를 그대로 받으면 엉뚱한 일정이 된다 — 온전한 날짜만 받는다
@@ -14247,10 +14360,17 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 118;
+  window.BK_APP_VER = 139;
   let verTimer = null;
   let verBusy = false;
+  /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.
+     (카메라에서 돌아오는 순간 새로고침되면 고른 사진이 통째로 사라져 "첨부해도 안 되는" 것처럼 보였다) */
+  function ppBusyNow() {
+    if (ppOcrState === "run") return true;
+    return !!ppPickAt && Date.now() - ppPickAt < 90000;
+  }
   function checkNewVersion() {
+    if (ppBusyNow()) return;
     if (verBusy) return;
     verBusy = true;
     const done = function () {
@@ -14285,6 +14405,7 @@
           el.classList.add("is-on");
         }
         setTimeout(function () {
+          if (ppBusyNow()) return; // 사진을 고르는 중이면 이번 새로고침은 건너뛴다 (다음 차례에)
           try {
             // 주소에 지금 시각(_t=…)을 붙여 새로 받는다 — 폰·브라우저가 예전 화면(10분 캐시)을
             // 들고 있어도 새 버전이 바로 뜨게 한다 (2026-12-13 "5분마다 자동 업데이트" 지시)
