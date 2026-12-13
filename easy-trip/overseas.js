@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var VER = "118";
+  var VER = "119";
   var KEY = "bkOv.v1";
   var FXKEY = "bkOv.fx.v1";
   var WXKEY = "bkOv.wx.v1";
@@ -1684,6 +1684,9 @@
         '<button class="wide" type="button" data-bko="itinjump"><span aria-hidden="true">✈️</span><b>비행·시차 일정 보기</b><small>출국·귀국·현지 시각</small><i aria-hidden="true">›</i></button>' +
       "</div>" +
 
+      /* v119 — 동남아·대만 16개 지점 가이드맨 검색·바로 이용 */
+      gmCardHTML(s) +
+
       (s.fromRoom
         ? '<div class="bko-fl"><div>👥 이 여행은 <b>모임방 시간 계획표</b>의 항공편·일정을 그대로 써요.</div><small>비행기 시각과 탑승구는 모임방 시간표와 항공사 앱에서 확인하세요.</small></div>'
         : '<div class="bko-fl"><div><span aria-hidden="true">✈️</span> ' + esc(dateKo(c.start)) + " " + esc(c.depHm) + " " + esc(c.dep.nm) + " 출발 → " + esc(mdKo(c.arrYmd) + " " + c.arrHm) + " " + esc(c.arr.city) + " 도착</div>" +
@@ -1994,6 +1997,222 @@
       '</div>' +
       '<p class="bko-fine">유레일 패스도 고속열차·야간열차는 좌석 예약비가 따로 붙어요. 기차표는 보통 3~6개월 전에 열리고, 동유럽 노선은 60일 전에 열려요. 값은 2026-12-13에 확인한 값이라 바뀔 수 있어요.</p>' +
       "</div>";
+  }
+
+  /* ==========================================================================
+     v119 · 🧭 가이드맨 — 동남아·대만 지역별 자유패키지 검색 · 바로 이용
+     --------------------------------------------------------------------------
+     · 16개 지점 이름·공식 지점 주소·지점별 카톡 채널은 2026-12-13
+       guideman.kr/shop/{지점}/main 의 지점 페이지에서 직접 확인했다.
+     · 네이버 카페 주소는 확인된 지점만 넣고, 확인하지 못한 지점은 주소를
+       추측하지 않고 '네이버 카페 검색'으로 연결한다.
+     · 이 앱은 가이드맨과 제휴하지 않았다. 견적·결제는 가이드맨에서 직접 한다.
+     ========================================================================== */
+  var GM_PHONE = "16440435";
+  var GM = [
+    { code: "dad", ko: "다낭", gm: "다낭가이드맨", country: "베트남", flag: "🇻🇳", en: "Da Nang",
+      alias: ["다낭시"], tip: "바나힐·호이안·온천",
+      shop: "https://guideman.kr/shop/dad/main",
+      kakao: "https://pf.kakao.com/_tmRxmj/chat",
+      cafe: "https://cafe.naver.com/guidemandanang" },
+    { code: "pqc", ko: "푸꾸옥", gm: "푸꾸옥가이드맨", country: "베트남", flag: "🇻🇳", en: "Phu Quoc",
+      alias: ["푸쿽", "푸꾸옥섬"], tip: "빈원더스·사파리·호핑",
+      shop: "https://guideman.kr/shop/pqc/main",
+      kakao: "https://pf.kakao.com/_xjyPBxb/chat",
+      cafe: "https://cafe.naver.com/phuquocguideman" },
+    { code: "nha", ko: "나트랑", gm: "나트랑가이드맨", country: "베트남", flag: "🇻🇳", en: "Nha Trang",
+      alias: ["나짱", "냐짱"], tip: "포나가르·빈펄·호핑",
+      shop: "https://guideman.kr/shop/nha/main",
+      kakao: "https://pf.kakao.com/_vTxhNT/chat",
+      cafe: "https://cafe.naver.com/nhatrangguideman" },
+    { code: "han", ko: "하노이", gm: "하노이가이드맨", country: "베트남", flag: "🇻🇳", en: "Hanoi",
+      alias: ["하노이시"], tip: "하롱베이·사파·닌빈",
+      shop: "https://guideman.kr/shop/han/main",
+      kakao: "https://pf.kakao.com/_suuJG/chat",
+      cafe: "" },
+    { code: "sgn", ko: "호치민", gm: "호치민가이드맨", country: "베트남", flag: "🇻🇳", en: "Ho Chi Minh",
+      alias: ["호찌민", "사이공"], tip: "무이네·메콩·시티",
+      shop: "https://guideman.kr/shop/sgn/main",
+      kakao: "https://pf.kakao.com/_dHvDxj/chat",
+      cafe: "" },
+    { code: "bkk", ko: "방콕", gm: "방콕가이드맨", country: "태국", flag: "🇹🇭", en: "Bangkok",
+      alias: ["방콕파타야"], tip: "방콕·파타야",
+      shop: "https://guideman.kr/shop/bkk/main",
+      kakao: "https://pf.kakao.com/_vvRxmj/chat",
+      cafe: "https://cafe.naver.com/bangkokguideman" },
+    { code: "chm", ko: "치앙마이", gm: "치앙마이가이드맨", country: "태국", flag: "🇹🇭", en: "Chiang Mai",
+      alias: ["치앙라이"], tip: "코끼리·도이수텝",
+      shop: "https://guideman.kr/shop/chm/main",
+      kakao: "https://pf.kakao.com/_bxbuJG/chat",
+      cafe: "https://cafe.naver.com/chiangmaiguideman" },
+    { code: "hkt", ko: "푸켓", gm: "푸켓가이드맨", country: "태국", flag: "🇹🇭", en: "Phuket",
+      alias: ["푸껫", "피피섬"], tip: "라차섬·피피·올드타운",
+      shop: "https://guideman.kr/shop/hkt/main",
+      kakao: "https://pf.kakao.com/_axcjzn/chat",
+      cafe: "" },
+    { code: "ceb", ko: "세부", gm: "세부가이드맨", country: "필리핀", flag: "🇵🇭", en: "Cebu",
+      alias: ["세부시"], tip: "오슬롭·호핑·시티",
+      shop: "https://guideman.kr/shop/ceb/main",
+      kakao: "https://pf.kakao.com/_xaMTaV/chat",
+      cafe: "https://cafe.naver.com/cebuguideman" },
+    { code: "tag", ko: "보홀", gm: "보홀가이드맨", country: "필리핀", flag: "🇵🇭", en: "Bohol",
+      alias: ["타그빌라란", "보홀섬"], tip: "초콜릿힐·나팔링",
+      shop: "https://guideman.kr/shop/tag/main",
+      kakao: "https://pf.kakao.com/_PxodWj/chat",
+      cafe: "https://cafe.naver.com/boholguideman" },
+    { code: "mph", ko: "보라카이", gm: "보라카이가이드맨", country: "필리핀", flag: "🇵🇭", en: "Boracay",
+      alias: ["보라카이섬", "칼리보"], tip: "화이트비치·호핑·선셋",
+      shop: "https://guideman.kr/shop/mph/main",
+      kakao: "https://pf.kakao.com/_xneAxmj/chat",
+      cafe: "https://cafe.naver.com/boraguideman" },
+    { code: "crk", ko: "클락", gm: "클락가이드맨", country: "필리핀", flag: "🇵🇭", en: "Clark",
+      alias: ["앙헬레스", "수빅"], tip: "클락·앙헬레스",
+      shop: "https://guideman.kr/shop/crk/main",
+      kakao: "https://pf.kakao.com/_rxcDFG/chat",
+      cafe: "" },
+    { code: "bki", ko: "코타키나발루", gm: "코타키나발루가이드맨", country: "말레이시아", flag: "🇲🇾", en: "Kota Kinabalu",
+      alias: ["코타", "사바"], tip: "선셋·반딧불·섬호핑",
+      shop: "https://guideman.kr/shop/bki/main",
+      kakao: "https://pf.kakao.com/_xfNRxmj/chat",
+      cafe: "https://cafe.naver.com/kotaguideman" },
+    { code: "dps", ko: "발리", gm: "발리가이드맨", country: "인도네시아", flag: "🇮🇩", en: "Bali",
+      alias: ["덴파사르", "우붓"], tip: "우붓·울루와투·스미냑",
+      shop: "https://guideman.kr/shop/dps/main",
+      kakao: "https://pf.kakao.com/_nwKun/chat",
+      cafe: "" },
+    { code: "tpe", ko: "타이베이", gm: "타이베이가이드맨", country: "대만", flag: "🇹🇼", en: "Taipei",
+      alias: ["타이페이", "대만"], tip: "101·지우펀·야시장",
+      shop: "https://guideman.kr/shop/tpe/main",
+      kakao: "https://pf.kakao.com/_xokRxmj/chat",
+      cafe: "" },
+    { code: "khh", ko: "가오슝", gm: "가오슝가이드맨", country: "대만", flag: "🇹🇼", en: "Kaohsiung",
+      alias: ["까오슝", "가오슝시"], tip: "치진·야시장·불광산",
+      shop: "https://guideman.kr/shop/khh/main",
+      kakao: "https://pf.kakao.com/_NsxdTX/chat",
+      cafe: "" }
+  ];
+  var GM_SEL = "";   // 손님이 눌러 고른 지점
+  var GM_FOR = "";   // 그때의 여행지 (여행지가 바뀌면 추천으로 되돌린다)
+  var GM_OPEN = null; // 접이식 열림 상태 (null이면 여행지에 맞는 지점이 있을 때 펼침)
+
+  function gmNorm(v) {
+    return String(v == null ? "" : v).replace(/\s+/g, "").replace(/가이드맨/g, "").toLowerCase();
+  }
+  function gmByCode(code) {
+    for (var i = 0; i < GM.length; i++) if (GM[i].code === code) return GM[i];
+    return null;
+  }
+  /* 지금 고른 여행지 → 가이드맨 지점 (없으면 null) */
+  function gmFind(dest) {
+    var d = gmNorm(dest);
+    if (!d) return null;
+    for (var i = 0; i < GM.length; i++) {
+      var g = GM[i];
+      if (gmNorm(g.ko) === d) return g;
+      for (var k = 0; k < (g.alias || []).length; k++) if (gmNorm(g.alias[k]) === d) return g;
+    }
+    return null;
+  }
+  function gmCur(s) {
+    var d = (s && s.dest) || "";
+    if (GM_SEL && GM_FOR === d) return gmByCode(GM_SEL) || gmFind(d) || GM[0];
+    return gmFind(d) || GM[0];
+  }
+  function gmSearchURL(g) {
+    return "https://search.naver.com/search.naver?ssc=tab.cafe.all&query=" + encodeURIComponent(g.ko + "가이드맨");
+  }
+  function gmOneHTML(g, rec0) {
+    var now = !!(rec0 && rec0.code === g.code);
+    var cafe = "";
+    if (g.cafe) {
+      cafe = '<a class="bko-gm-btn" href="' + esc(g.cafe) + '" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">📖</b> 네이버 카페<small>후기·이벤트</small></a>';
+    } else {
+      // 카페 주소를 확인하지 못한 지점 — 주소를 추측하지 않고 검색으로 보낸다
+      cafe = '<a class="bko-gm-btn" href="' + esc(gmSearchURL(g)) + '" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🔎</b> 카페 찾기<small>네이버 카페 검색</small></a>';
+    }
+    return '<div class="bko-gm-head"><b>' + esc(g.gm) + "</b>" +
+        (now ? '<span class="bko-gm-now">지금 고른 여행지</span>' : "") +
+        '<span class="bko-gm-sub">' + esc(g.flag + " " + g.country + " · " + g.tip) + "</span></div>" +
+      '<div class="bko-gm-links">' +
+        '<a class="bko-gm-btn chat" href="' + esc(g.kakao) + '" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">💬</b> 카톡 상담<small>평일 9~18시</small></a>' +
+        cafe +
+        '<a class="bko-gm-btn" href="' + esc(g.shop) + '" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">🏷️</b> 지점·견적<small>상품 보기</small></a>' +
+        '<a class="bko-gm-btn tel" href="tel:' + GM_PHONE + '"><b aria-hidden="true">📞</b> 1644-0435<small>대표전화</small></a>' +
+      "</div>";
+  }
+  function gmBodyHTML(s) {
+    var rec0 = gmFind(s && s.dest);
+    var cur = gmCur(s);
+    // 지금 여행지에 맞는 지점을 맨 앞으로
+    var list = GM.slice();
+    if (rec0) list = [rec0].concat(list.filter(function (x) { return x.code !== rec0.code; }));
+    return '<p class="bko-sub">지역 이름을 검색하거나 아래에서 고르면, 그 지역 <b>가이드맨</b> 카톡·카페·전화로 바로 이어져요.</p>' +
+      '<div class="bko-gm-search">' +
+        '<input class="bko-gm-q" type="search" inputmode="search" autocomplete="off" maxlength="20" ' +
+          'placeholder="예: 다낭, 푸꾸옥, 보홀, 코타키나발루" aria-label="가이드맨 지역 검색" />' +
+        '<button class="bko-gm-x" type="button" data-bko="gmclear" aria-label="검색어 지우기"><span aria-hidden="true">✕</span></button>' +
+      "</div>" +
+      '<div class="bko-gm-chips" role="group" aria-label="가이드맨 지점 16곳">' +
+        list.map(function (g) {
+          var on = g.code === cur.code;
+          return '<button class="bko-gm-chip' + (on ? " is-on" : "") + '" type="button" data-bko="gm" data-c="' + esc(g.code) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+            '<span aria-hidden="true">' + esc(g.flag) + "</span> " + esc(g.ko) + "</button>";
+        }).join("") +
+      "</div>" +
+      '<p class="bko-gm-none" hidden>찾는 지역이 없어요. 위 목록에 없으면 대표전화 1644-0435로 물어보세요.</p>' +
+      '<div class="bko-gm-one">' + gmOneHTML(cur, rec0) + "</div>" +
+      '<p class="bko-fine">노쇼핑·노옵션 · 현지 한국인 직원이 우리 일행만 데려가는 단독 자유패키지예요. ' +
+        "대표전화 <b>1644-0435</b> · 평일 09:00~18:00 (점심 13:00~14:00, 토·일·공휴일 쉼) · " +
+        '<a href="https://guideman.kr/consult" target="_blank" rel="noopener noreferrer">지점별 카톡 상담 한눈에 보기</a><br />' +
+        "이 앱은 가이드맨과 제휴하지 않았어요. 카페·카톡은 가이드맨이 운영하는 화면을 열어 줄 뿐이고, 견적·예약·결제는 가이드맨과 직접 해요. " +
+        "카페 주소를 확인하지 못한 지점은 <b>네이버 카페 검색</b>으로 이어져요. (확인일 2026-12-13)</p>";
+  }
+  /* 접이식 카드 — 여행지에 맞는 지점이 있으면 펼쳐서 바로 보여 준다 */
+  function gmCardHTML(s) {
+    var rec0 = gmFind(s && s.dest);
+    var open = GM_OPEN == null ? !!rec0 : !!GM_OPEN;
+    return '<details class="bko-fold bko-gm-fold"' + (open ? " open" : "") + ">" +
+      '<summary><span aria-hidden="true">🧭</span> 가이드맨 지역별 자유패키지 <small>' +
+        esc(rec0 ? rec0.gm + " · 16곳 검색" : "동남아·대만 16곳 · 검색") + "</small></summary>" +
+      '<div class="bko-card bko-gm">' + gmBodyHTML(s) + "</div></details>";
+  }
+  function gmPaint(box) {
+    if (!box) return;
+    var s = S() || {};
+    var rec0 = gmFind(s.dest);
+    var cur = gmCur(s);
+    $$(".bko-gm-chip", box).forEach(function (c) {
+      var on = c.getAttribute("data-c") === cur.code;
+      c.classList.toggle("is-on", on);
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var one = box.querySelector(".bko-gm-one");
+    if (one) one.innerHTML = gmOneHTML(cur, rec0);
+  }
+  /* 검색어로 칩을 거르고, 한 곳만 남으면 그 지점을 바로 펼친다 */
+  function gmFilter(box) {
+    if (!box) return;
+    var qEl = box.querySelector(".bko-gm-q");
+    var q = gmNorm(qEl ? qEl.value : "");
+    var seen = 0, only = null;
+    $$(".bko-gm-chip", box).forEach(function (c) {
+      var g = gmByCode(c.getAttribute("data-c"));
+      var hay = g ? gmNorm(g.ko + g.gm + g.en + g.country + g.code + (g.alias || []).join("")) : "";
+      var hit = !q || hay.indexOf(q) >= 0;
+      c.hidden = !hit;
+      if (hit) { seen++; only = g; }
+    });
+    var none = box.querySelector(".bko-gm-none");
+    if (none) none.hidden = !(q && !seen);
+    if (q && seen === 1 && only) {
+      GM_SEL = only.code;
+      GM_FOR = (S() || {}).dest || "";
+      if (!box.closest("details") || !box.closest("details").open) {
+        var d = box.closest("details");
+        if (d) d.open = true;
+      }
+    }
+    gmPaint(box);
   }
 
   /* 3단계 예약·확정 맨 위 — 날짜·인원이 미리 채워진 원클릭 비교 버튼 */
@@ -2445,8 +2664,8 @@
      · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
        각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
   var LFT = {
-    local: "./assets/leaflet/leaflet.js?v=118",
-    localCss: "./assets/leaflet/leaflet.css?v=118",
+    local: "./assets/leaflet/leaflet.js?v=119",
+    localCss: "./assets/leaflet/leaflet.css?v=119",
     alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
     altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     busy: false, q: [], waiting: false,
@@ -3772,6 +3991,7 @@
     return '<div class="bko-bookwrap">' +
       '<div class="bko-top"><div><b>🌏 해외여행 준비</b>' + savedLine(r) + '</div><span class="bko-only">이 여행에만</span></div>' +
       dealHTML(s, r) +
+      gmCardHTML(s) +
       '<details class="bko-fold">' + "<summary>🚕 공항 픽업 · 차량 예약 <small>" + esc(pickupSummary(r)) + "</small></summary>" + transfersHTML(r) + "</details>" +
       '<details class="bko-fold">' + "<summary>🎫 예약 관리 <small>상태 · 취소 기한 · 공유용 화면</small></summary>" + bookingsHTML(r) + "</details>" +
       '<details class="bko-fold">' + "<summary>💰 경비 · 환율 · 정산 <small>" + (expenseTotals(r).all ? won(expenseTotals(r).all) : "기록 없음") + "</small></summary>" + moneyHTML(r) + "</details>" +
@@ -3826,6 +4046,20 @@
     var a = el.getAttribute("data-bko");
     var r = rec({ create: true });
     var s = S();
+    /* v119 — 🧭 가이드맨: 지점 고르기 · 검색어 지우기 (화면 전체를 다시 그리지 않는다) */
+    if (a === "gm") {
+      GM_SEL = el.getAttribute("data-c") || "";
+      GM_FOR = (s && s.dest) || "";
+      gmPaint(el.closest(".bko-gm"));
+      return;
+    }
+    if (a === "gmclear") {
+      var gmBox = el.closest(".bko-gm");
+      var gmQ = gmBox && gmBox.querySelector(".bko-gm-q");
+      if (gmQ) { gmQ.value = ""; try { gmQ.focus(); } catch (e1) {} }
+      gmFilter(gmBox);
+      return;
+    }
     if (a === "type") {
       storeField("p.type", el.getAttribute("data-v"));
       // 기내 1박이면 도착일이 하루 뒤로 밀린다 — 2단계의 도착일 칸도 같이 맞춘다
@@ -4219,6 +4453,7 @@
   /* 자세히 보기(details)를 열어 둔 상태를 기억한다 — 다시 그려도 접히지 않게 */
   document.addEventListener("toggle", function (e) {
     var d = e.target;
+    if (d && d.classList && d.classList.contains("bko-gm-fold")) { GM_OPEN = !!d.open; }
     if (!d || !d.classList || !d.classList.contains("bko-more")) return;
     var r = rec({ create: true });
     if (!r) return;
@@ -4230,6 +4465,11 @@
   document.addEventListener("input", function (e) {
     var el = e.target;
     if (!el || !el.getAttribute) return;
+    /* v119 — 🧭 가이드맨 지역 검색어로 16개 지점 칩을 거른다 */
+    if (el.classList && el.classList.contains("bko-gm-q")) {
+      gmFilter(el.closest(".bko-gm"));
+      return;
+    }
     var path = el.getAttribute("data-bkof");
     if (!path) return;
     var r = storeField(path, fieldVal(el));

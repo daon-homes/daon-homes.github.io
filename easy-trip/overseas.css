@@ -743,3 +743,64 @@ body.bko-lock { overflow: hidden; }
   place-items: center;
   background: #f2f8fd;
 }
+
+/* ---- v119 · 🧭 가이드맨 지역별 자유패키지 검색·바로 이용 ---- */
+.bko-gm-fold { border-color: #ffe0c2; background: linear-gradient(170deg, #fffaf3 0%, #ffffff 55%); }
+.bko-gm-fold > summary { color: #8a4b12; }
+.bko-gm-fold[open] > summary { border-bottom-color: #ffe9d6; }
+.bko-gm { padding: 12px 13px 14px; }
+.bko-gm .bko-sub { margin: 0 0 9px; }
+
+.bko-gm-search { position: relative; margin-bottom: 9px; }
+.bko-gm-q {
+  width: 100%; box-sizing: border-box;
+  border: 1.5px solid #ffd6b0; border-radius: 13px; background: #fff;
+  padding: 11px 40px 11px 13px; font-size: 16px; color: var(--ink); font-family: inherit;
+}
+.bko-gm-q::placeholder { color: #b3a294; font-size: 13.5px; }
+.bko-gm-q:focus { outline: none; border-color: #f0a868; box-shadow: 0 0 0 3px #fff1e2; }
+.bko-gm-x {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; border: 0; border-radius: 999px;
+  background: #fff3e6; color: #a06a34; font-size: 13px; line-height: 1;
+}
+.bko-gm-x:active { background: #ffe6cc; }
+
+.bko-gm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.bko-gm-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  border: 1px solid #f2ddc8; background: #fff; border-radius: 999px;
+  padding: 6px 10px; font-size: 13.5px; font-weight: 700; color: #6b5b4b; line-height: 1.1;
+}
+.bko-gm-chip[hidden] { display: none; }
+.bko-gm-chip.is-on { border-color: #f0a868; background: #fff0df; color: #8a4b12; font-weight: 800; }
+
+.bko-gm-none {
+  font-size: 13px; line-height: 1.5; color: #8a5a10; background: #fff8e8;
+  border: 1px solid #ffe3a3; border-radius: 10px; padding: 8px 10px; margin: 9px 0 0; word-break: keep-all;
+}
+
+.bko-gm-one { border-top: 1px dashed #f3ddc7; margin-top: 11px; padding-top: 11px; }
+.bko-gm-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.bko-gm-head > b { font-size: 16px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.bko-gm-now { font-size: 11.5px; font-weight: 800; color: #8a4b12; background: #ffe6cc; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.bko-gm-sub { flex-basis: 100%; font-size: 12.5px; color: #8b9bad; }
+
+.bko-gm-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+.bko-gm-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 46px; padding: 8px 4px; text-align: center; text-decoration: none;
+  border: 1.5px solid #ffe0c2; border-radius: 13px; background: #fff;
+  font-size: 13px; font-weight: 800; color: #8a4b12; line-height: 1.25; word-break: keep-all;
+}
+.bko-gm-btn small { font-size: 11px; font-weight: 600; color: #a08a74; }
+.bko-gm-btn:active { background: #fff5ea; }
+.bko-gm-btn.chat { border-color: #ffe08a; background: #fffdf0; color: #7a5a00; }
+.bko-gm-btn.chat small { color: #9c8a4a; }
+.bko-gm-btn.tel { border-color: #cfe8fa; color: var(--sky-deep); }
+.bko-gm-btn.tel small { color: #8b9bad; }
+
+@media (min-width: 480px) {
+  .bko-gm-links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bko-gm-btn { font-size: 12.5px; padding: 8px 2px; }
+}
