@@ -2242,8 +2242,8 @@
      · 이제는 내 주소(assets/leaflet)에서 먼저 받고, 그게 안 되면 CDN 두 곳을 차례로,
        각각 4.5초 안에 안 오면 다음으로 넘어가고, 모두 실패하면 확실히 '못 불러왔다'고 알린다(멈춤 없음). */
   var LFT = {
-    local: "./assets/leaflet/leaflet.js?v=111",
-    localCss: "./assets/leaflet/leaflet.css?v=111",
+    local: "./assets/leaflet/leaflet.js?v=112",
+    localCss: "./assets/leaflet/leaflet.css?v=112",
     alt: ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"],
     altCss: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     busy: false, q: [], waiting: false,
@@ -2775,7 +2775,8 @@
   }
 
   function renderMapShell() {
-    var md = mapPoints(0);
+    /* v111 — 일차 칩을 고르면 아래 동선 요약·장소 수·타임라인도 그 날 기준으로 같이 바뀐다 */
+    var md = mapPoints(MAPS.day);
     var days = mapSourceDays();
     var sub = document.getElementById("bkoMapSub");
     var s = S() || {};
@@ -3755,17 +3756,8 @@
       MAPS.fitted = false;
       MAPS.geoLeft = 14;
       $$("#bkoMapDays .bko-chip").forEach(function (b) { b.classList.toggle("is-on", b === el); });
-      var cs = document.getElementById("bkoMapCards");
-      var mp = mapPoints(MAPS.day);
-      if (cs) {
-        cs.innerHTML = mp.length ? mp.map(function (pt, i) { return mapCardHTML(pt, i + 1); }).join("") : '<p class="bko-empty">이 날은 장소가 적힌 줄이 없어요.</p>';
-        MAPS.phLeft = 10;
-        mp.forEach(function (pt, i) {
-          if (MAPS.phLeft <= 0) return;
-          MAPS.phLeft--;
-          paintCardPhoto("bkoMcPh" + (i + 1), pt.place, s && s.dest);
-        });
-      }
+      /* v111 — 동선 요약·장소 수·타임라인을 그 날 기준으로 한 번에 다시 그린다 */
+      renderMapShell();
       if (MAPS.map) { drawMap(); drawStayPins(); }
       return;
     }
