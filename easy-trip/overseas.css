@@ -235,7 +235,7 @@
 .bko-pass .bko-pass-alt { font-size: 12.5px; color: #8a5a10; }
 .bko-routes { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 5px; }
 .bko-routes li {
-  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  display: grid; gap: 1px;
   border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 7px 10px;
 }
 .bko-routes li b { font-size: 13.5px; font-weight: 800; color: var(--ink); }
