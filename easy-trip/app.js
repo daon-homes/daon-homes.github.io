@@ -10180,7 +10180,7 @@
         return;
       }
       restoreOverlays(st.ov || []);
-      if (st.tab !== S.tab) goTab(st.tab, { smooth: true });
+      if (st.tab !== S.tab) goTab(st.tab, { smooth: true, noHistory: true });
       /* 모임방: 방 안에서 뒤로가기 → 내 여행 목록으로 */
       if (st.tab === "room" && window.BKROOM && window.BKROOM.isList) {
         try {
@@ -10232,8 +10232,10 @@
     renderGuides();
     if (window.BKI18N) window.BKI18N.apply(document);
     ovSync();
-    // 뒤로가기 기록을 하나 쌓아 둔다 (앱이 뜨기 전·되돌리는 중·같은 화면이면 쌓지 않는다)
-    if (!(opts && (opts.noHistory || opts.noHash)) && prevTab !== name) pushView("");
+    /* v134 — 뒤로가기 기록을 하나 쌓아 둔다.
+       noHash(주소에 #탭을 쓰지 않음)와 기록은 따로 본다 — 길안내처럼 noHash로 여는 화면도 기록은 남겨야
+       폰 뒤로가기가 직전 화면(모임방)으로 돌아간다. 되돌리는 중(popstate)에는 noHistory로 막는다. */
+    if (!(opts && opts.noHistory) && prevTab !== name) pushView("");
   }
 
   /* -------------------------------------------------------------- 토스트 */
