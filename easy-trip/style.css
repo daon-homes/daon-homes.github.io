@@ -10498,10 +10498,12 @@ body[data-tab="plan"][data-wz="6"] .app-head {
   filter: brightness(0.95);
 }
 .ss-add.is-open {
+  min-width: 64px;
   background: #eef6fd;
   border: 1px solid #bfe0f7;
   color: #1f7fd8;
   box-shadow: none;
+  font-size: 12.5px;
 }
 /* ＋ 일정 추가를 누르면 그 줄 아래에 열리는 일차 단추 */
 .ss-pick {

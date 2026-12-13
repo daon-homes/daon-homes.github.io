@@ -11078,15 +11078,29 @@
     }
     return Math.max(1, Math.min(10, n));
   }
-  /* 방 일정에 적힌 이름과 추천 명소 이름이 같은 곳인지 — 띄어쓰기만 맞춰 보고 글자가 같아야 같은 곳으로 본다.
-     ("국제거리"와 "국제거리 먹자골목"은 다른 곳이라, 한쪽이 다른 쪽을 품고 있어도 같은 곳으로 보지 않는다) */
+  /* 일정에 적힌 이름과 추천 명소 이름이 같은 곳인지 — 띄어쓰기와 앞의 그림말(🍽️ 등)만 맞춰 보고
+     글자가 같아야 같은 곳으로 본다. ("국제거리"와 "국제거리 먹자골목"은 다른 곳이다) */
+  function spotNameKey(v) {
+    return String(v || "")
+      .replace(/[\s\uFE0F\u200D]+/g, "")
+      .replace(/^[^0-9A-Za-z가-힣]+/, "");
+  }
   function spotNameMatch(a, b) {
-    const norm = function (v) {
-      return String(v || "").replace(/\s+/g, " ").trim();
-    };
-    const x = norm(a);
-    const y = norm(b);
+    const x = spotNameKey(a);
+    const y = spotNameKey(b);
     return !!x && x === y;
+  }
+  /* 개인 여행 일정에서 이 장소가 몇 일차에 있는지 (띄어쓰기 무시) */
+  function spotDayInMyPlan(name) {
+    const days = mapBaseDays() || [];
+    for (let i = 0; i < days.length; i++) {
+      const items = (days[i] && days[i].items) || [];
+      for (let j = 0; j < items.length; j++) {
+        const it = items[j] || {};
+        if (spotNameMatch(it.at, name) || spotNameMatch(it.h, name)) return i + 1;
+      }
+    }
+    return 0;
   }
   /* 이 장소가 지금 일정 몇 일차에 있는지 (없으면 0) — 모임방이면 그 방 시간 계획표 기준 */
   function spotDayOf(name) {
@@ -11108,7 +11122,7 @@
       });
       return hit;
     }
-    return spotInTrip(nm);
+    return spotDayInMyPlan(nm);
   }
   function spotPhotoHref(nm) {
     return imgSearch(nm + " " + (S.region === "overseas" ? "" : "여행") + " 사진");
@@ -11260,7 +11274,7 @@
           const x = d.items[i];
           const ta = String((x && x.at) || "").trim();
           const th = String((x && x.h) || "").trim();
-          if (ta === nm || th === nm) {
+          if (ta === nm || th === nm || spotNameMatch(ta, nm) || spotNameMatch(th, nm)) {
             d.items.splice(i, 1);
             e.at = Date.now();
             schedAfterChange();
