@@ -84,12 +84,13 @@
   load();
 
   /* ---------------------------------------------------------------- 언어 */
+  /* 언어 이름 뒤에 그 나라 글자를 같이 적는다 — 상대에게 폰을 보여 줄 때 알아보기 쉽다 */
   var LANGS = [
-    { k: "en", n: "영어", flag: "🇺🇸", tts: "en-US" },
-    { k: "ja", n: "일본어", flag: "🇯🇵", tts: "ja-JP" },
-    { k: "zh", n: "중국어", flag: "🇨🇳", tts: "zh-CN" },
-    { k: "vi", n: "베트남어", flag: "🇻🇳", tts: "vi-VN" },
-    { k: "th", n: "태국어", flag: "🇹🇭", tts: "th-TH" }
+    { k: "en", n: "영어", flag: "English", tts: "en-US" },
+    { k: "ja", n: "일본어", flag: "日本語", tts: "ja-JP" },
+    { k: "zh", n: "중국어", flag: "中文", tts: "zh-CN" },
+    { k: "vi", n: "베트남어", flag: "Tiếng Việt", tts: "vi-VN" },
+    { k: "th", n: "태국어", flag: "ไทย", tts: "th-TH" }
   ];
   function langMeta(k) {
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i].k === k) return LANGS[i];
@@ -371,7 +372,7 @@
       "숙소 요청"
     );
     var langs = LANGS.map(function (l) {
-      return '<button class="bkt-chip' + (l.k === S.stayLang ? " is-on" : "") + '" type="button" data-bkt="lang" data-w="stay" data-k="' + l.k + '">' + l.flag + " " + l.n + "</button>";
+      return '<button class="bkt-chip' + (l.k === S.stayLang ? " is-on" : "") + '" type="button" data-bkt="lang" data-w="stay" data-k="' + l.k + '">' + l.n + ' <b class="nat">' + l.flag + "</b></button>";
     }).join("");
     var picks = STAY.map(function (x, i) {
       return '<button class="bkt-chip' + (i === S.stayPick ? " is-on" : "") + '" type="button" data-bkt="stay" data-i="' + i + '">' + x.ic + " " + esc(x.ko) + "</button>";
@@ -407,7 +408,7 @@
       return '<button class="bkt-chip' + (k === cat ? " is-on" : "") + '" type="button" data-bkt="cat" data-k="' + k + '">' + TALK[k].ic + " " + TALK[k].n + "</button>";
     }).join("");
     var langs = LANGS.map(function (l) {
-      return '<button class="bkt-chip' + (l.k === S.talkLang ? " is-on" : "") + '" type="button" data-bkt="lang" data-w="talk" data-k="' + l.k + '">' + l.flag + " " + l.n + "</button>";
+      return '<button class="bkt-chip' + (l.k === S.talkLang ? " is-on" : "") + '" type="button" data-bkt="lang" data-w="talk" data-k="' + l.k + '">' + l.n + ' <b class="nat">' + l.flag + "</b></button>";
     }).join("");
     var cards = TALK[cat].list.map(function (p) {
       var text = p[S.talkLang] || p.en;

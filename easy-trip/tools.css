@@ -223,6 +223,8 @@ textarea.bkt-in { min-height: 108px; resize: vertical; line-height: 1.5; }
   white-space: nowrap;
 }
 .bkt-chip.is-on { background: var(--sky-soft); border-color: #a9d9f6; color: #12608f; }
+.bkt-chip .nat { font-weight: 700; color: #7b93a8; font-size: 12px; }
+.bkt-chip.is-on .nat { color: #3f86ab; }
 
 /* 큰 실행 단추 */
 .bkt-go {
