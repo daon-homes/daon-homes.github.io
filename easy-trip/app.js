@@ -13737,6 +13737,7 @@
      version.json 의 v 값이 지금 실행 중인 앱(BK_APP_VER)보다 높으면
      짧게 안내하고 화면을 저절로 새로 불러온다. (수정한 것이 바로 보이게)
      · 앱을 열 때 · 폰 화면으로 돌아올 때(visibilitychange/focus) · 90초마다
+     · 5분 안에는 어느 폰에서나 최신 화면·자료가 되도록 이보다 빠르게 확인한다
      · 한 번 새로고침한 버전은 sessionStorage에 적어 두어 되풀이하지 않는다
      ====================================================================== */
   /* ======================================================================
@@ -13763,7 +13764,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 108;
+  window.BK_APP_VER = 109;
   let verTimer = null;
   let verBusy = false;
   function checkNewVersion() {
@@ -13802,8 +13803,14 @@
         }
         setTimeout(function () {
           try {
-            window.location.reload();
-          } catch (e) {}
+            // 주소에 지금 시각(_t=…)을 붙여 새로 받는다 — 폰·브라우저가 예전 화면(10분 캐시)을
+            // 들고 있어도 새 버전이 바로 뜨게 한다 (2026-12-13 "5분마다 자동 업데이트" 지시)
+            const u = new URL(window.location.href);
+            u.searchParams.set("_t", String(Date.now()));
+            window.location.replace(u.toString());
+          } catch (e) {
+            try { window.location.reload(); } catch (e2) {}
+          }
         }, 800);
       })
       .catch(function () {
