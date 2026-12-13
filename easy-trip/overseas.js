@@ -2405,7 +2405,11 @@
     var one = box.querySelector(".bko-cn-one");
     if (one) one.innerHTML = cnOneHTML(cur);
     var d = box.closest("details");
-    if (d && !d.open) d.open = true;
+    if (d) {
+      var sm = d.querySelector("summary small");
+      if (sm) sm.textContent = cur.ko + " · " + CN_CITY.length + "개 도시 검색";
+      if (!d.open) d.open = true;
+    }
   }
   /* 검색어로 도시 칩을 거르고, 한 곳만 남으면 그 도시를 바로 연다 */
   function cnFilter(box) {
