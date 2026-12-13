@@ -11078,13 +11078,15 @@
     }
     return Math.max(1, Math.min(10, n));
   }
-  /* 방 일정에 적힌 이름과 추천 명소 이름이 같은 곳인지 — 한쪽이 다른 쪽을 품고 있으면 같은 곳으로 본다
-     (짧은 낱말이 우연히 들어가는 것을 막으려고 3글자 이상일 때만) */
+  /* 방 일정에 적힌 이름과 추천 명소 이름이 같은 곳인지 — 띄어쓰기만 맞춰 보고 글자가 같아야 같은 곳으로 본다.
+     ("국제거리"와 "국제거리 먹자골목"은 다른 곳이라, 한쪽이 다른 쪽을 품고 있어도 같은 곳으로 보지 않는다) */
   function spotNameMatch(a, b) {
-    const x = String(a || "").trim();
-    const y = String(b || "").trim();
-    if (x.length < 3 || y.length < 3) return false;
-    return x.indexOf(y) >= 0 || y.indexOf(x) >= 0;
+    const norm = function (v) {
+      return String(v || "").replace(/\s+/g, " ").trim();
+    };
+    const x = norm(a);
+    const y = norm(b);
+    return !!x && x === y;
   }
   /* 이 장소가 지금 일정 몇 일차에 있는지 (없으면 0) — 모임방이면 그 방 시간 계획표 기준 */
   function spotDayOf(name) {

@@ -10428,6 +10428,10 @@ body[data-tab="plan"][data-wz="6"] .app-head {
   line-height: 1.45;
   color: #6b869e;
   word-break: keep-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .ss-line {
   display: flex;
