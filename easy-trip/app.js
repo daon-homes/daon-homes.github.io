@@ -3636,10 +3636,8 @@
         sub: "지역별 자유패키지 · 카톡 상담" }
     ],
     china: [
-      { tool: "cn", img: "assets/brand/pandatour.png", alt: "판다투어 로고", nm: "판다투어",
-        sub: "장가계·상하이 등 단독투어" },
-      { tool: "cn", img: "assets/brand/lotocha.webp", alt: "로투차 로고", nm: "로투차",
-        sub: "장가계·하이난 특화" }
+      { tool: "cn", img: "assets/brand/pandatour.png", alt: "중국가이드맨 로고", nm: "중국 가이드맨",
+        sub: "판다투어·로투차 등 단독투어 한눈에" }
     ]
   };
   function renderAreaTool(ar) {
@@ -14781,7 +14779,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 148;
+  window.BK_APP_VER = 149;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.
