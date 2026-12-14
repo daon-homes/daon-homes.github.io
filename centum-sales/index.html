@@ -500,7 +500,7 @@
     mode = u ? 'edit' : 'add';
     editingId = u ? u.id : null;
     $('dlgTitle').textContent = u ? '세대 수정' : '세대 추가';
-    $('dlgDesc').textContent = u ? esc(u.dong) + '동 ' + esc(u.ho) + '호 내용을 고쳐요.' : '동·호수를 넣고 저장하세요.';
+    $('dlgDesc').textContent = u ? u.dong + '동 ' + u.ho + '호 내용을 고쳐요.' : '동·호수를 넣고 저장하세요.';
     $('fDongName').value = u ? u.dong : (filter.dong !== '전체' ? filter.dong : (dongs()[0] || '101'));
     $('fHo').value = u ? u.ho : '';
     $('fTypeSel').innerHTML = TYPES.concat(typesInUse().filter(function(t){ return TYPES.indexOf(t) < 0; }))

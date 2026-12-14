@@ -503,7 +503,7 @@
     mode = s ? 'edit' : 'add';
     editingId = s ? s.id : null;
     $('dlgTitle').textContent = s ? '호실 수정' : '호실 추가';
-    $('dlgDesc').textContent = s ? esc(s.no) + '호 내용을 고쳐요.' : '호실 번호와 상태를 넣고 저장하세요.';
+    $('dlgDesc').textContent = s ? s.no + '호 내용을 고쳐요.' : '호실 번호와 상태를 넣고 저장하세요.';
     $('fFloor').value = s ? s.floor : (filter.floor !== '전체' ? filter.floor : (floors()[0] || '1'));
     $('fNo').value = s ? s.no : '';
     fillStatusSelect($('fStatusSel'), s ? s.status : '공실');

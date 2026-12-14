@@ -549,7 +549,9 @@
 
   // ---------- 회비 ----------
   function feeYears(){
-    var set = [new Date().getFullYear(), feeYear];
+    var thisYear = new Date().getFullYear();
+    var set = [thisYear];
+    if(set.indexOf(feeYear) < 0) set.push(feeYear);
     state.fees.forEach(function(f){ if(set.indexOf(f.year) < 0) set.push(f.year); });
     set.sort(function(a,b){ return b - a; });
     return set;
