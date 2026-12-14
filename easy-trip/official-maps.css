@@ -283,6 +283,18 @@
   color: #7b8ea3;
   word-break: keep-all;
 }
+.omap-tr-tip {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f7f4ff;
+  border: 1px solid #e6ddff;
+  font-size: 11.8px;
+  line-height: 1.5;
+  color: #54468c;
+  word-break: keep-all;
+}
+.omap-tr-tip b { color: #5b3dbd; }
 
 /* 공식 지도가 없는 도시를 골랐을 때 */
 .omap-empty h3 { margin: 0 0 6px; font-size: 15.5px; font-weight: 900; color: #0f3350; }

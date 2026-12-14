@@ -678,6 +678,10 @@
       '<a class="omap-btn sub" href="' + esc(gmapURL(c.nm)) + '" target="_blank" rel="noopener noreferrer">📍 지도 앱에서 보기</a>' +
       "</div>" +
 
+      (ko
+        ? ""
+        : '<p class="omap-tr-tip">번역 화면이 안 열리면(지역에 따라 안 될 수 있어요) 원본을 연 뒤 <b>크롬 주소창 옆 🌐 번역 버튼</b>을 누르면 한국어로 바뀌어요.</p>') +
+
       '<p class="omap-foot">버튼을 누르면 공식 사이트가 새 창으로 열려요. 지도 파일(PDF)은 그 사이트에서 한 번 더 눌러 받아야 해요.</p>' +
       "</div>"
     );
