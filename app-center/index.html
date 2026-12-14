@@ -291,7 +291,7 @@
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
   var LOCK_KEY = 'app-center-lock-v1';
-  var MIGRATE_KEY = 'app-center-migrate-v1';
+  var MIGRATE_KEY = 'app-center-migrate-v2';
   var LOCK_SALT = 'daon-app-center';
   var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
   var HOUR24 = 24 * 60 * 60 * 1000;
@@ -302,7 +302,6 @@
     ['센텀유블레스 분양현황','분양·부동산','https://daon-homes.github.io/centum-sales/'],
     ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/'],
     ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/'],
-    ['동광양JC 앱 설치','동호회·단체','https://daon-homes.github.io/app/jc.html'],
     ['굿브라더스 골프','동호회·단체','https://daon-homes.github.io/good-brothers-golf/'],
     ['BK TRAVEL (쉬운 여행 앱)','여행·생활','https://daon-homes.github.io/easy-trip/'],
     ['다온홈즈 공식 홈페이지','사업·업무','https://daon-homes.github.io/'],
@@ -354,7 +353,15 @@
     }catch(e){ return cloneDefault(); }
   }
   function fillMissing(rows){
-    try{ if(localStorage.getItem(MIGRATE_KEY)) return rows; }catch(e){}
+    try{
+      // 2026-12-14: 동광양JC 앱 설치를 동광양청년회의소 (JC) 회원수첩 카드로 하나로 통합
+      var hasMerged = rows.some(function(r){ return r[0].indexOf('동광양JC 앱 설치') >= 0; });
+      if(hasMerged){
+        rows = rows.filter(function(r){ return r[0].indexOf('동광양JC 앱 설치') < 0; });
+        try{ localStorage.setItem(KEY, JSON.stringify(rows)); localStorage.setItem(MIGRATE_KEY, '2'); }catch(e){}
+      }
+      if(localStorage.getItem(MIGRATE_KEY) === '2') return rows;
+    }catch(e){}
     var out = rows.map(function(r){
       if(r[2]) return r;
       for(var i = 0; i < DEFAULT.length; i++){
@@ -362,7 +369,7 @@
       }
       return r;
     });
-    try{ localStorage.setItem(KEY, JSON.stringify(out)); localStorage.setItem(MIGRATE_KEY, '1'); }catch(e){}
+    try{ localStorage.setItem(KEY, JSON.stringify(out)); localStorage.setItem(MIGRATE_KEY, '2'); }catch(e){}
     return out;
   }
   function cleanRow(r){
@@ -390,17 +397,25 @@
   function card(a, i){
     var name = a[0], cat = a[1], url = a[2];
     var has = ok(url);
+    var isJc = name.indexOf('동광양청년회의소') >= 0 || name.indexOf('동광양JC') >= 0;
+    var jcInstallUrl = 'https://daon-homes.github.io/app/jc.html';
+
     var div = '<article class="card' + (has ? '' : ' empty') + '">'
       + (has ? '' : '<span class="flag">주소 없음</span>')
       + '<div class="card-top">'
       + '<span class="ico" style="--c:' + color(cat) + '" aria-hidden="true">' + esc(cat.slice(0,1)) + '</span>'
-      + '<div class="tt"><h3>' + esc(name) + '</h3><span class="cat">' + esc(cat) + '</span></div>'
+      + '<div class="tt"><h3>' + esc(name) + '</h3><span class="cat">' + esc(cat) + (isJc ? ' · 웹 + 앱 설치 통합' : '') + '</span></div>'
       + '</div>'
       + (has
           ? '<p class="url"><span class="dot"></span><span>' + esc(pretty(url)) + '</span></p>'
           : '<p class="url"><span class="dot off"></span><span>주소를 아직 넣지 않았어요</span></p>')
       + (has
-          ? '<a class="btn go" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">바로 접속</a>'
+          ? (isJc
+              ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;">'
+                + '<a class="btn go" style="margin-top:0;" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">웹 바로 접속</a>'
+                + '<a class="btn go" style="margin-top:0;background:#7c3aed;box-shadow:0 6px 14px rgba(124,58,237,.25);" href="' + jcInstallUrl + '" target="_blank" rel="noopener noreferrer">📲 앱 설치 안내</a>'
+                + '</div>'
+              : '<a class="btn go" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">바로 접속</a>')
           : '<button class="btn seturl" type="button" data-act="url" data-i="' + i + '">주소 등록하기</button>')
       + '<div class="acts">'
       + (has
