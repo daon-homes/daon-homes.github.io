@@ -657,7 +657,7 @@
       '<p class="omap-note">' + esc(c.note) + "</p>" +
 
       '<div class="omap-sec">' +
-      '<p class="omap-k"><b>①</b> 핵심 명소 — 지도에서 이 번호를 찾아보세요</p>' +
+      '<p class="omap-k"><b>①</b> 핵심 명소 — 가고 싶은 곳부터 골라 보세요</p>' +
       '<ol class="omap-spots">' +
       c.spots.map(function (s) {
         return '<li><b>' + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span></li>";
@@ -704,7 +704,7 @@
     var c = BY_NAME[state.city];
     if (c) state.area = c.area;
     body.innerHTML =
-      '<p class="omap-lead">도시 관광청이 만든 <b>공식 지도</b>만 모았어요. 지도에 나오는 명소와 교통편을 한국어로 함께 적어 두었어요.</p>' +
+      '<p class="omap-lead">도시 관광청이 만든 <b>공식 지도</b>만 모았어요. 각 도시의 핵심 명소와 교통편을 한국어로 함께 적어 두었어요.</p>' +
       areaRowHTML() +
       cityRowHTML() +
       (c ? cardHTML(c) : emptyHTML(state.city || areaInfo(state.area).nm));
