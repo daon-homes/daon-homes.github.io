@@ -166,6 +166,8 @@
     border:0; border-radius:0; background:var(--bg); color:var(--ink); overflow:hidden}
   @media (min-width:560px){ dialog.corp{height:auto; max-height:92dvh; border-radius:20px; margin:auto} }
   dialog.corp::backdrop{background:rgba(6,15,27,.55)}
+  body:has(dialog.corp[open]){overflow:hidden}
+  .corp-body{scrollbar-width:thin; scrollbar-color:#c2cddb transparent}
   .corp-top{position:relative; padding:44px 20px 22px; color:#fff;
     background:linear-gradient(168deg,#68806f 0%,#33503f 38%,#1b3d31 68%,#12332b 100%)}
   .corp-close{position:absolute; left:14px; top:14px; width:40px; height:40px; border:0; border-radius:50%;
