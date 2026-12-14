@@ -163,12 +163,13 @@
 
   /* 법인 임차인 필요서류 */
   dialog.corp{width:min(100%,480px); max-width:100%; height:100dvh; max-height:100dvh; margin:0 auto; padding:0;
-    border:0; border-radius:0; background:var(--bg); color:var(--ink); overflow:hidden}
+    border:0; border-radius:0; background:var(--bg); color:var(--ink); overflow:hidden;
+    display:flex; flex-direction:column}
   @media (min-width:560px){ dialog.corp{height:auto; max-height:92dvh; border-radius:20px; margin:auto} }
   dialog.corp::backdrop{background:rgba(6,15,27,.55)}
   body:has(dialog.corp[open]){overflow:hidden}
   .corp-body{scrollbar-width:thin; scrollbar-color:#c2cddb transparent}
-  .corp-top{position:relative; padding:44px 20px 22px; color:#fff;
+  .corp-top{position:relative; flex:0 0 auto; padding:44px 20px 20px; color:#fff;
     background:linear-gradient(168deg,#68806f 0%,#33503f 38%,#1b3d31 68%,#12332b 100%)}
   .corp-close{position:absolute; left:14px; top:14px; width:40px; height:40px; border:0; border-radius:50%;
     background:rgba(255,255,255,.92); color:#12332b; font-size:20px; font-weight:800; cursor:pointer;
@@ -176,9 +177,9 @@
   .corp-eyebrow{margin:0 0 4px; font-size:10.5px; letter-spacing:.2em; font-weight:700; color:#d6e6da; text-align:center}
   .corp-top h2{margin:0; font-size:clamp(22px,6vw,27px); line-height:1.25; letter-spacing:-.02em; text-align:center}
   .corp-sub{margin:12px 0 0; font-size:14px; color:#dbeae2; text-align:center; letter-spacing:-.01em}
-  .corp-body{padding:16px 16px calc(24px + env(safe-area-inset-bottom)); overflow:auto; height:calc(100dvh - 150px);
-    -webkit-overflow-scrolling:touch}
-  @media (min-width:560px){ .corp-body{height:auto; max-height:calc(92dvh - 150px)} }
+  .corp-body{flex:1 1 auto; min-height:0; padding:14px 16px calc(20px + env(safe-area-inset-bottom));
+    overflow:auto; -webkit-overflow-scrolling:touch}
+  @media (min-width:560px){ .corp-body{max-height:calc(92dvh - 158px)} }
   .corp-tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 2px 14px;
     background:#e5eaf1; border-radius:13px}
   @media (prefers-color-scheme: dark){ .corp-tabs{background:#1c2b3e} }
@@ -189,7 +190,7 @@
   .corp-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:2px 2px 10px}  .corp-head h3{margin:0; font-size:16.5px; font-weight:800; letter-spacing:-.02em}
   .corp-count{margin:0; font-size:15px; font-weight:800; color:#0f8a4d; letter-spacing:-.01em; white-space:nowrap}
   @media (prefers-color-scheme: dark){ .corp-count{color:#4ade80} }
-  .corp-bar{height:9px; border-radius:999px; background:#dde4ec; overflow:hidden; margin:0 2px 16px}
+  .corp-bar{height:9px; border-radius:999px; background:#dde4ec; overflow:hidden; margin:0 2px 14px}
   @media (prefers-color-scheme: dark){ .corp-bar{background:#24344a} }
   .corp-bar span{display:block; height:100%; width:0; border-radius:999px; background:#16a34a; transition:width .25s ease}
   .corp-list{display:flex; flex-direction:column; gap:10px}
@@ -206,7 +207,7 @@
   .doc[aria-checked="true"] .tick{background:#16a34a; border-color:#16a34a}
   .doc[aria-checked="true"] .tick svg{opacity:1}
   .doc[aria-checked="true"] .label{font-weight:700}
-  .corp-actions{display:flex; flex-direction:column; gap:10px; margin-top:18px}
+  .corp-actions{display:flex; flex-direction:column; gap:10px; margin-top:16px}
   .corp-copy{display:flex; align-items:center; justify-content:center; gap:9px; min-height:54px; border:0; border-radius:13px;
     background:#111214; color:#fff; font-size:16px; font-weight:800; letter-spacing:-.01em; cursor:pointer;
     box-shadow:0 6px 16px rgba(0,0,0,.22)}
@@ -216,7 +217,7 @@
     background:var(--card); color:var(--ink); border:1px solid var(--line); font-size:15.5px; font-weight:800;
     letter-spacing:-.01em; cursor:pointer}
   .corp-reset svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
-  .corp-tip{margin:14px 2px 0; font-size:12px; color:var(--muted); line-height:1.6}
+  .corp-tip{margin:12px 2px 0; font-size:12px; color:var(--muted); line-height:1.55}
   .corp-toast{position:sticky; bottom:0; margin:10px auto 0; width:fit-content; max-width:100%; background:#0f2237; color:#fff;
     padding:10px 15px; border-radius:999px; font-size:13px; text-align:center; opacity:0; pointer-events:none;
     transition:opacity .18s; box-shadow:0 10px 22px rgba(0,0,0,.25)}
