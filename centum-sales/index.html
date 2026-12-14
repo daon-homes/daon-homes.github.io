@@ -177,8 +177,14 @@
   .corp-body{padding:16px 16px calc(24px + env(safe-area-inset-bottom)); overflow:auto; height:calc(100dvh - 150px);
     -webkit-overflow-scrolling:touch}
   @media (min-width:560px){ .corp-body{height:auto; max-height:calc(92dvh - 150px)} }
-  .corp-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:2px 2px 10px}
-  .corp-head h3{margin:0; font-size:16.5px; font-weight:800; letter-spacing:-.02em}
+  .corp-tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 2px 14px;
+    background:#e5eaf1; border-radius:13px}
+  @media (prefers-color-scheme: dark){ .corp-tabs{background:#1c2b3e} }
+  .corp-tab{min-height:44px; border:0; border-radius:10px; background:transparent; color:#54657b;
+    font-size:14.5px; font-weight:800; letter-spacing:-.01em; cursor:pointer}
+  .corp-tab.on{background:#12332b; color:#fff; box-shadow:0 3px 10px rgba(18,51,43,.22)}
+  @media (prefers-color-scheme: dark){ .corp-tab{color:#a6b6ca} .corp-tab.on{background:#1d4034; color:#fff} }
+  .corp-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:2px 2px 10px}  .corp-head h3{margin:0; font-size:16.5px; font-weight:800; letter-spacing:-.02em}
   .corp-count{margin:0; font-size:15px; font-weight:800; color:#0f8a4d; letter-spacing:-.01em; white-space:nowrap}
   @media (prefers-color-scheme: dark){ .corp-count{color:#4ade80} }
   .corp-bar{height:9px; border-radius:999px; background:#dde4ec; overflow:hidden; margin:0 2px 16px}
@@ -243,7 +249,7 @@
     <a href="https://daon-homes.github.io/gwangyang-centum-ublesse/" target="_blank" rel="noopener noreferrer">공식 홈페이지 열기</a>
     <a class="corp" href="#corp" id="corpOpen" role="button">
       <span class="ico" aria-hidden="true">📄</span>
-      <span class="txt"><b>법인 서류</b><small>법인 임차인 필요서류 5가지</small></span>
+      <span class="txt"><b>계약 필요서류</b><small>법인 임차인 · 일반 계약자</small></span>
       <span class="go">열기 →</span>
     </a>
   </div>
@@ -373,9 +379,13 @@
     <button class="corp-close" type="button" id="corpClose" aria-label="닫기">←</button>
     <p class="corp-eyebrow">CENTUM UBLESS</p>
     <h2 id="corpTitle">법인 임차인 필요서류</h2>
-    <p class="corp-sub">센텀유블레스 법인 임대차 계약 안내</p>
+    <p class="corp-sub" id="corpSub">센텀유블레스 법인 임대차 계약 안내</p>
   </div>
   <div class="corp-body">
+    <div class="corp-tabs" role="tablist" aria-label="계약자 구분">
+      <button class="corp-tab on" type="button" role="tab" id="tabCorp" aria-selected="true" data-kind="corp">법인 임차인</button>
+      <button class="corp-tab" type="button" role="tab" id="tabGeneral" aria-selected="false" data-kind="general">일반 계약자</button>
+    </div>
     <div class="corp-head">
       <h3>서류 준비 현황</h3>
       <p class="corp-count" id="corpCount" aria-live="polite">0 / 5개 확인</p>
@@ -767,58 +777,91 @@
 </script>
 
 <script>
-/* 법인 임차인 필요서류 — 분양현황 데이터(centum-sales-v1)와 완전히 분리된 저장소를 씁니다. */
+/* 계약 필요서류(법인 임차인 · 일반 계약자) — 분양현황 데이터(centum-sales-v1)와 완전히 분리된 저장소를 씁니다. */
 (function(){
   "use strict";
-  var CKEY = 'centum-corp-docs-v1';
-  var DOCS = [
-    '1. 사업자등록증',
-    '2. 법인등기사항증명서',
-    '3. 계약담당자 재직증명서 및 위임장 (대리계약 시)',
-    '4. 사택 사용 목적 확인서',
-    '5. 실제 입주 직원 명단확인서'
-  ];
-  var INTRO = [
-    '[센텀유블레스 법인 임대차 계약 안내]',
-    '',
-    '법인 임차인 계약 시 아래 5가지 서류를 준비해 주세요.',
-    ''
-  ].join('\n');
-  var OUTRO = [
-    '',
-    '서류는 스캔이나 사진으로 보내 주셔도 됩니다.',
-    '문의: 1666-2553'
-  ].join('\n');
-  var GUIDE = INTRO + DOCS.join('\n') + OUTRO;
+  var KINDS = {
+    corp: {
+      key: 'centum-corp-docs-v1',
+      name: '법인 임차인',
+      title: '법인 임차인 필요서류',
+      sub: '센텀유블레스 법인 임대차 계약 안내',
+      head: '[센텀유블레스 법인 임대차 계약 안내]',
+      lead: '법인 임차인 계약 시 아래 서류를 준비해 주세요.',
+      docs: [
+        '1. 사업자등록증',
+        '2. 법인등기사항증명서',
+        '3. 계약담당자 재직증명서 및 위임장 (대리계약 시)',
+        '4. 사택 사용 목적 확인서',
+        '5. 실제 입주 직원 명단확인서'
+      ]
+    },
+    general: {
+      key: 'centum-general-docs-v1',
+      name: '일반 계약자',
+      title: '일반 계약자 필요서류',
+      sub: '센텀유블레스 일반 계약 안내',
+      head: '[센텀유블레스 계약 안내]',
+      lead: '계약 시 아래 서류를 준비해 주세요.',
+      docs: [
+        '1. 신분증',
+        '2. 인감도장',
+        '3. 인감증명서',
+        '4. 주민등록등본'
+      ]
+    }
+  };
+  var TIP_KEY = 'centum-docs-tab-v1';
+  var kind = 'corp';
+  var checks = { corp: [], general: [] };
 
-  var checks = DOCS.map(function(){ return false; });
   var dlg = document.getElementById('corpDlg');
   var list = document.getElementById('corpList');
   var countEl = document.getElementById('corpCount');
   var fill = document.getElementById('corpFill');
   var bar = document.getElementById('corpBar');
+  var titleEl = document.getElementById('corpTitle');
+  var subEl = document.getElementById('corpSub');
   var copyBtn = document.getElementById('corpCopy');
   var resetBtn = document.getElementById('corpReset');
   var closeBtn = document.getElementById('corpClose');
   var openBtn = document.getElementById('corpOpen');
+  var tabCorp = document.getElementById('tabCorp');
+  var tabGeneral = document.getElementById('tabGeneral');
   var toastEl = document.getElementById('corpToast');
   var toastTimer = null;
   if(!dlg || !list) return;
 
-  function load(){
+  function def(){ return KINDS[kind]; }
+  function docs(){ return def().docs; }
+
+  function loadAll(){
+    ['corp','general'].forEach(function(k){
+      var d = KINDS[k];
+      checks[k] = d.docs.map(function(){ return false; });
+      try{
+        var raw = localStorage.getItem(d.key);
+        if(!raw) return;
+        var arr = JSON.parse(raw);
+        if(Array.isArray(arr)){
+          checks[k] = d.docs.map(function(_, i){ return arr[i] === true; });
+        }
+      }catch(e){}
+    });
     try{
-      var raw = localStorage.getItem(CKEY);
-      if(!raw) return;
-      var d = JSON.parse(raw);
-      if(Array.isArray(d)) checks = DOCS.map(function(_, i){ return d[i] === true; });
+      var tab = localStorage.getItem(TIP_KEY);
+      if(tab === 'corp' || tab === 'general') kind = tab;
     }catch(e){}
   }
   function save(){
-    try{ localStorage.setItem(CKEY, JSON.stringify(checks)); }catch(e){}
+    try{ localStorage.setItem(def().key, JSON.stringify(checks[kind])); }catch(e){}
+  }
+  function saveTab(){
+    try{ localStorage.setItem(TIP_KEY, kind); }catch(e){}
   }
   function checkedCount(){
-    var n = 0;
-    for(var i = 0; i < checks.length; i++){ if(checks[i]) n++; }
+    var arr = checks[kind], n = 0;
+    for(var i = 0; i < arr.length; i++){ if(arr[i]) n++; }
     return n;
   }
   function toast(msg){
@@ -829,37 +872,67 @@
     toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2400);
   }
 
+  function guide(){
+    var d = def();
+    return d.head + '\n\n' + d.lead + '\n\n' + d.docs.join('\n')
+      + '\n\n서류는 스캔이나 사진으로 보내 주셔도 됩니다.\n문의: 1666-2553';
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
   function build(){
-    list.innerHTML = DOCS.map(function(t, i){
+    list.innerHTML = docs().map(function(t, i){
       return '<button class="doc" type="button" role="checkbox" aria-checked="false" data-i="' + i + '">'
         + '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"></path></svg></span>'
-        + '<span class="label">' + t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>'
+        + '<span class="label">' + esc(t) + '</span>'
         + '</button>';
     }).join('');
   }
 
   function paint(){
-    var n = checkedCount();
+    var d = def(), n = checkedCount(), total = d.docs.length;
     var rows = list.querySelectorAll('.doc');
     for(var i = 0; i < rows.length; i++){
-      rows[i].setAttribute('aria-checked', checks[i] ? 'true' : 'false');
+      rows[i].setAttribute('aria-checked', checks[kind][i] ? 'true' : 'false');
     }
-    countEl.textContent = n + ' / ' + DOCS.length + '개 확인';
-    fill.style.width = (DOCS.length ? Math.round(n / DOCS.length * 100) : 0) + '%';
+    titleEl.textContent = d.title;
+    subEl.textContent = d.sub;
+    countEl.textContent = n + ' / ' + total + '개 확인';
+    fill.style.width = (total ? Math.round(n / total * 100) : 0) + '%';
+    if(bar) bar.setAttribute('aria-valuemax', String(total));
     if(bar) bar.setAttribute('aria-valuenow', String(n));
-    fill.style.background = (n === DOCS.length) ? '#0f8a4d' : '#16a34a';
+    fill.style.background = (n === total && total > 0) ? '#0f8a4d' : '#16a34a';
+    tabCorp.classList.toggle('on', kind === 'corp');
+    tabGeneral.classList.toggle('on', kind === 'general');
+    tabCorp.setAttribute('aria-selected', String(kind === 'corp'));
+    tabGeneral.setAttribute('aria-selected', String(kind === 'general'));
+  }
+
+  function switchTo(k){
+    if(k !== 'corp' && k !== 'general') return;
+    if(k === kind) return;
+    kind = k;
+    saveTab();
+    build();
+    paint();
   }
 
   list.addEventListener('click', function(e){
     var b = e.target.closest('.doc');
     if(!b) return;
     var i = parseInt(b.getAttribute('data-i'), 10);
-    if(isNaN(i) || i < 0 || i >= checks.length) return;
-    checks[i] = !checks[i];
+    var arr = checks[kind];
+    if(isNaN(i) || i < 0 || i >= arr.length) return;
+    arr[i] = !arr[i];
     save();
     paint();
-    if(checkedCount() === DOCS.length) toast('5개 서류를 모두 확인했어요.');
+    if(checkedCount() === docs().length) toast(docs().length + '개 서류를 모두 확인했어요.');
   });
+
+  tabCorp.addEventListener('click', function(){ switchTo('corp'); });
+  tabGeneral.addEventListener('click', function(){ switchTo('general'); });
 
   function fallbackCopy(txt){
     var ta = document.createElement('textarea');
@@ -876,20 +949,21 @@
   }
 
   copyBtn.addEventListener('click', function(){
+    var text = guide();
     function done(ok){
-      if(ok){ toast('고객 안내문을 복사했어요. 카톡·문자에 붙여넣으세요.'); }
+      if(ok){ toast(def().name + ' 고객 안내문을 복사했어요. 카톡·문자에 붙여넣으세요.'); }
       else { toast('복사가 안 됐어요. 화면을 길게 눌러 복사해 주세요.'); }
     }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(GUIDE).then(function(){ done(true); }, function(){ done(fallbackCopy(GUIDE)); });
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(fallbackCopy(text)); });
     } else {
-      done(fallbackCopy(GUIDE));
+      done(fallbackCopy(text));
     }
   });
 
   resetBtn.addEventListener('click', function(){
-    if(checkedCount() === 0){ toast('이미 0 / 5개예요.'); return; }
-    checks = DOCS.map(function(){ return false; });
+    if(checkedCount() === 0){ toast('이미 0 / ' + docs().length + '개예요.'); return; }
+    checks[kind] = docs().map(function(){ return false; });
     save(); paint();
     toast('체크리스트를 초기화했어요.');
   });
@@ -897,6 +971,7 @@
   function open(){
     if(typeof dlg.showModal === 'function'){ if(!dlg.open) dlg.showModal(); }
     else { dlg.setAttribute('open', ''); }
+    if(dlg.querySelector('.corp-body')) dlg.querySelector('.corp-body').scrollTop = 0;
   }
   function close(){
     if(typeof dlg.close === 'function' && dlg.open){ dlg.close(); }
@@ -909,7 +984,7 @@
   closeBtn.addEventListener('click', close);
   dlg.addEventListener('click', function(e){ if(e.target === dlg) close(); });
 
-  load();
+  loadAll();
   build();
   paint();
 })();
