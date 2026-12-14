@@ -291,16 +291,16 @@
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
   var LOCK_KEY = 'app-center-lock-v1';
-  var MIGRATE_KEY = 'app-center-migrate-v3';
+  var MIGRATE_KEY = 'app-center-migrate-v4';
   var LOCK_SALT = 'daon-app-center';
   var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
   var HOUR24 = 24 * 60 * 60 * 1000;
   var DEFAULT = [
     // [앱이름, 카테고리, 대표주소, 부가설명, 보조링크/버튼목록]
+    ['센텀유블레스 분양현황 (본부장 전용)','분양·부동산','https://utop-unit-manager.springaura6.chatgpt.site/','동·호수 현황, 워킹·대표콜 순번, 1본부 계약자·방문예정자 관리',[['📄 계약 필요서류','https://daon-homes.github.io/centum-sales/']]],
     ['센텀유블레스 공식 홈페이지','분양·부동산','https://daon-homes.github.io/gwangyang-centum-ublesse/','구글·네이버 검색 노출용 공식 웹페이지 (1666-2553 · 관심고객 폼)'],
     ['광양 센텀유블레스 홍보 모바일웹','분양·부동산','https://gwangyang-centum-ublesse.springaura6.chatgpt.site/','모바일 전용 1분 타입 찾기 및 분양 상담 사이트'],
     ['e편한세상 여수 글렌츠','분양·부동산','https://daon-homes.github.io/yeosu-glentz/','여수 글렌츠 공식 안내 및 관심고객 사전접수'],
-    ['센텀유블레스 분양현황 & 계약서류','분양·부동산','https://daon-homes.github.io/centum-sales/','동·호수별 분양·계약 상태 관리 및 법인·일반 계약 필요서류 체크리스트'],
     ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/','호실별 공실·임대 현황, 보증금/월세 합계 집계, 평↔㎡ 자동 환산'],
     ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/','147명 회원명부, 월간 행사 달력, 회비 수납표, 광양 한 바퀴',[['📲 앱 설치 안내','https://daon-homes.github.io/app/jc.html']]],
     ['굿브라더스 골프동호회','동호회·단체','https://daon-homes.github.io/good-brothers-golf/','월례회 라운딩 일정, 1~8조 조 편성, 스코어 입력, 연회비 수납 관리'],
@@ -356,9 +356,9 @@
   }
   function fillMissing(rows){
     try{
-      if(localStorage.getItem(MIGRATE_KEY) !== '3'){
+      if(localStorage.getItem(MIGRATE_KEY) !== '4'){
         localStorage.setItem(KEY, JSON.stringify(cloneDefault()));
-        localStorage.setItem(MIGRATE_KEY, '3');
+        localStorage.setItem(MIGRATE_KEY, '4');
         return cloneDefault();
       }
     }catch(e){}
