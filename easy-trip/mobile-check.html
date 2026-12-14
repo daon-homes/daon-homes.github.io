@@ -6,10 +6,14 @@
 <title>390 확인용 (임시)</title>
 <style>
   html, body { margin: 0; padding: 0; background: #dfe9f2; }
-  iframe { display: block; width: 390px; height: 780px; border: 0; margin: 0 auto; background: #fff; }
+  iframe { display: block; width: 390px; height: 900px; border: 0; margin: 0 auto; background: #fff; }
 </style>
 </head>
 <body>
-<iframe id="f" src="./index.html" title="BK TRAVEL 390px 확인"></iframe>
+<iframe id="f" title="BK TRAVEL 390px 확인"></iframe>
+<script>
+  var t = new URLSearchParams(location.search).get("t") || Date.now();
+  document.getElementById("f").src = "./index.html?t=" + encodeURIComponent(t);
+</script>
 </body>
 </html>
