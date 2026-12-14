@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>마영철 통합 앱 관리센터</title>
 <meta name="description" content="마영철 전용 통합 앱 관리센터 — 분양·동호회·여행·사업·홍보 앱을 한곳에서 열고 관리합니다." />
@@ -291,7 +294,7 @@
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
   var LOCK_KEY = 'app-center-lock-v1';
-  var MIGRATE_KEY = 'app-center-migrate-v4';
+  var MIGRATE_KEY = 'app-center-migrate-v5';
   var LOCK_SALT = 'daon-app-center';
   var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
   var HOUR24 = 24 * 60 * 60 * 1000;
@@ -356,9 +359,9 @@
   }
   function fillMissing(rows){
     try{
-      if(localStorage.getItem(MIGRATE_KEY) !== '4'){
+      if(localStorage.getItem(MIGRATE_KEY) !== '5'){
         localStorage.setItem(KEY, JSON.stringify(cloneDefault()));
-        localStorage.setItem(MIGRATE_KEY, '4');
+        localStorage.setItem(MIGRATE_KEY, '5');
         return cloneDefault();
       }
     }catch(e){}
@@ -371,7 +374,11 @@
     var u = typeof r[2] === 'string' ? r[2].trim() : '';
     if(!n) return null;
     if(u){ u = normalize(u); if(!ok(u)) return null; }
-    return [n, c || CATS[0], u];
+    var out = [n, c || CATS[0], u];
+    if(typeof r[3] === 'string' && r[3].trim()) out.push(r[3].trim());
+    else if(Array.isArray(r[4]) && r[4].length) out.push('');
+    if(Array.isArray(r[4]) && r[4].length) out.push(r[4]);
+    return out;
   }
   function catsInUse(){
     var list = CATS.slice();
