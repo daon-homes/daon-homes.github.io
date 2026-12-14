@@ -580,31 +580,28 @@
     } catch (e) {}
   }
 
-  /* 창을 열 때 어느 도시부터 보여 줄까 — 지금 고른 여행지가 있으면 그 도시부터 */
+  /* 창을 열 때 어느 도시부터 보여 줄까
+     → ① 지금 고른 여행지  ② 지금 고른 권역  ③ 지난번에 보던 도시  순서로 고른다 */
   function openMap(areaId, cityName) {
     var box = $("#omapSheet");
     if (!box) return;
     var t = tripState();
     var wantCity = cityName || "";
     if (!wantCity && t.dest && BY_NAME[t.dest]) wantCity = t.dest;
-    if (!wantCity) {
-      loadSeen();
-      wantCity = state.city;
-    }
     if (wantCity && BY_NAME[wantCity]) {
       state = { area: BY_NAME[wantCity].area, city: wantCity };
-    } else if (areaId) {
-      var ar = areaInfo(areaId);
+    } else if (areaId || t.area) {
+      /* 여행지를 아직 안 골라도, 지금 고른 권역 탭을 먼저 열어 준다 */
+      var ar = areaInfo(areaId || t.area);
       var list = citiesOf(ar.id);
       state = { area: ar.id, city: list.length ? list[0].nm : "" };
+    } else {
+      loadSeen();
     }
     render();
     box.hidden = false;
     document.body.style.overflow = "hidden";
-    var card = $("#omapBody");
-    if (card && card.scrollIntoView) {
-      try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
-    }
+    try { box.querySelector(".rm-modal-card").scrollTop = 0; } catch (e) {}
   }
 
   function closeMap() {
@@ -621,8 +618,8 @@
         var on = a.id === state.area;
         return (
           '<button class="omap-area' + (on ? " is-on" : "") + '" type="button" data-omap="area" data-area="' +
-          a.id + '" aria-pressed="' + on + '"><span aria-hidden="true">' + a.em + "</span>" + esc(a.nm) +
-          '<b class="omap-area-n">' + n + "</b></button>"
+          a.id + '" aria-pressed="' + on + '">' + esc(a.nm) +
+          '<b class="omap-area-n">' + n + "곳</b></button>"
         );
       }).join("") +
       "</div>"
