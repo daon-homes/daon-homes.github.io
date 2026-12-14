@@ -165,7 +165,7 @@
   dialog.corp{width:min(100%,480px); max-width:100%; height:100dvh; max-height:100dvh; margin:0 auto; padding:0;
     border:0; border-radius:0; background:var(--bg); color:var(--ink); overflow:hidden;
     display:flex; flex-direction:column}
-  @media (min-width:560px){ dialog.corp{height:auto; max-height:92dvh; border-radius:20px; margin:auto} }
+  @media (min-width:560px){ dialog.corp{height:fit-content; max-height:92dvh; border-radius:20px; margin:auto} }
   dialog.corp::backdrop{background:rgba(6,15,27,.55)}
   body:has(dialog.corp[open]){overflow:hidden}
   .corp-body{scrollbar-width:thin; scrollbar-color:#c2cddb transparent}
