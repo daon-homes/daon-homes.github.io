@@ -52,6 +52,15 @@
     font-size:14px; font-weight:800; background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow)}
   .quick a.tel{background:#122a47; border-color:#122a47; color:#fff}
   @media (prefers-color-scheme: dark){ .quick a.tel{background:#1c3f6b; border-color:#1c3f6b} }
+  .quick a.corp{grid-column:1 / -1; justify-content:flex-start; gap:9px; padding:0 15px; min-height:50px;
+    background:linear-gradient(135deg,#1d4034 0%,#12352b 60%,#0f2a24 100%); border-color:#1d4034; color:#fff;
+    box-shadow:0 8px 20px rgba(18,53,43,.22)}
+  .quick a.corp:hover{filter:brightness(1.06)}
+  .quick a.corp .ico{font-size:18px; line-height:1}
+  .quick a.corp .txt{display:flex; flex-direction:column; align-items:flex-start; gap:1px}
+  .quick a.corp .txt b{font-size:15px; font-weight:800; letter-spacing:-.01em}
+  .quick a.corp .txt small{font-size:11.5px; font-weight:600; color:#bfe3d2; letter-spacing:-.01em}
+  .quick a.corp .go{margin-left:auto; font-size:12.5px; font-weight:800; color:#8fe0bd; white-space:nowrap}
 
   .bar{position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 93%,transparent); backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line); padding:11px 0 9px; margin-top:14px}
@@ -152,6 +161,59 @@
     font-size:15.5px; font-weight:800; cursor:pointer}
   .dlg-actions .save{background:var(--blue); border-color:var(--blue); color:#fff}
 
+  /* 법인 임차인 필요서류 */
+  dialog.corp{width:min(100%,480px); max-width:100%; height:100dvh; max-height:100dvh; margin:0 auto; padding:0;
+    border:0; border-radius:0; background:var(--bg); color:var(--ink); overflow:hidden}
+  @media (min-width:560px){ dialog.corp{height:auto; max-height:92dvh; border-radius:20px; margin:auto} }
+  dialog.corp::backdrop{background:rgba(6,15,27,.55)}
+  .corp-top{position:relative; padding:44px 20px 22px; color:#fff;
+    background:linear-gradient(168deg,#68806f 0%,#33503f 38%,#1b3d31 68%,#12332b 100%)}
+  .corp-close{position:absolute; left:14px; top:14px; width:40px; height:40px; border:0; border-radius:50%;
+    background:rgba(255,255,255,.92); color:#12332b; font-size:20px; font-weight:800; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .corp-eyebrow{margin:0 0 4px; font-size:10.5px; letter-spacing:.2em; font-weight:700; color:#d6e6da; text-align:center}
+  .corp-top h2{margin:0; font-size:clamp(22px,6vw,27px); line-height:1.25; letter-spacing:-.02em; text-align:center}
+  .corp-sub{margin:12px 0 0; font-size:14px; color:#dbeae2; text-align:center; letter-spacing:-.01em}
+  .corp-body{padding:16px 16px calc(24px + env(safe-area-inset-bottom)); overflow:auto; height:calc(100dvh - 150px);
+    -webkit-overflow-scrolling:touch}
+  @media (min-width:560px){ .corp-body{height:auto; max-height:calc(92dvh - 150px)} }
+  .corp-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:2px 2px 10px}
+  .corp-head h3{margin:0; font-size:16.5px; font-weight:800; letter-spacing:-.02em}
+  .corp-count{margin:0; font-size:15px; font-weight:800; color:#0f8a4d; letter-spacing:-.01em; white-space:nowrap}
+  @media (prefers-color-scheme: dark){ .corp-count{color:#4ade80} }
+  .corp-bar{height:9px; border-radius:999px; background:#dde4ec; overflow:hidden; margin:0 2px 16px}
+  @media (prefers-color-scheme: dark){ .corp-bar{background:#24344a} }
+  .corp-bar span{display:block; height:100%; width:0; border-radius:999px; background:#16a34a; transition:width .25s ease}
+  .corp-list{display:flex; flex-direction:column; gap:10px}
+  .doc{display:flex; align-items:center; gap:13px; width:100%; text-align:left; padding:15px 15px; min-height:60px;
+    background:var(--card); border:1px solid var(--line); border-radius:13px; color:var(--ink); cursor:pointer;
+    font-size:16px; font-weight:600; line-height:1.45; letter-spacing:-.01em; box-shadow:0 2px 6px rgba(18,42,71,.04)}
+  .doc .tick{flex:0 0 auto; width:24px; height:24px; border-radius:50%; border:1.6px solid #c9d3df; background:transparent;
+    display:flex; align-items:center; justify-content:center; transition:background .15s, border-color .15s}
+  @media (prefers-color-scheme: dark){ .doc .tick{border-color:#3b4d64} }
+  .doc .tick svg{width:14px; height:14px; stroke:#fff; fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;
+    opacity:0; transition:opacity .15s}
+  .doc .label{flex:1}
+  .doc[aria-checked="true"]{border-color:#16a34a; background:color-mix(in srgb,var(--card) 88%,#16a34a 12%)}
+  .doc[aria-checked="true"] .tick{background:#16a34a; border-color:#16a34a}
+  .doc[aria-checked="true"] .tick svg{opacity:1}
+  .doc[aria-checked="true"] .label{font-weight:700}
+  .corp-actions{display:flex; flex-direction:column; gap:10px; margin-top:18px}
+  .corp-copy{display:flex; align-items:center; justify-content:center; gap:9px; min-height:54px; border:0; border-radius:13px;
+    background:#111214; color:#fff; font-size:16px; font-weight:800; letter-spacing:-.01em; cursor:pointer;
+    box-shadow:0 6px 16px rgba(0,0,0,.22)}
+  .corp-copy svg{width:19px; height:19px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .corp-copy:active{transform:translateY(1px)}
+  .corp-reset{display:flex; align-items:center; justify-content:center; gap:9px; min-height:52px; border-radius:13px;
+    background:var(--card); color:var(--ink); border:1px solid var(--line); font-size:15.5px; font-weight:800;
+    letter-spacing:-.01em; cursor:pointer}
+  .corp-reset svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .corp-tip{margin:14px 2px 0; font-size:12px; color:var(--muted); line-height:1.6}
+  .corp-toast{position:sticky; bottom:0; margin:10px auto 0; width:fit-content; max-width:100%; background:#0f2237; color:#fff;
+    padding:10px 15px; border-radius:999px; font-size:13px; text-align:center; opacity:0; pointer-events:none;
+    transition:opacity .18s; box-shadow:0 10px 22px rgba(0,0,0,.25)}
+  .corp-toast.on{opacity:1}
+
   #toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,18px); max-width:88vw;
     background:#0f2237; color:#fff; padding:11px 16px; border-radius:999px; font-size:13.5px; text-align:center; opacity:0;
     pointer-events:none; transition:opacity .2s, transform .2s; z-index:70; box-shadow:0 12px 26px rgba(0,0,0,.28)}
@@ -179,6 +241,11 @@
   <div class="quick">
     <a class="tel" href="tel:1666-2553">☎ 대표번호 1666-2553</a>
     <a href="https://daon-homes.github.io/gwangyang-centum-ublesse/" target="_blank" rel="noopener noreferrer">공식 홈페이지 열기</a>
+    <a class="corp" href="#corp" id="corpOpen" role="button">
+      <span class="ico" aria-hidden="true">📄</span>
+      <span class="txt"><b>법인 서류</b><small>법인 임차인 필요서류 5가지</small></span>
+      <span class="go">열기 →</span>
+    </a>
   </div>
 </div>
 
@@ -300,6 +367,35 @@
 </dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="corpDlg" class="corp" aria-labelledby="corpTitle">
+  <div class="corp-top">
+    <button class="corp-close" type="button" id="corpClose" aria-label="닫기">←</button>
+    <p class="corp-eyebrow">CENTUM UBLESS</p>
+    <h2 id="corpTitle">법인 임차인 필요서류</h2>
+    <p class="corp-sub">센텀유블레스 법인 임대차 계약 안내</p>
+  </div>
+  <div class="corp-body">
+    <div class="corp-head">
+      <h3>서류 준비 현황</h3>
+      <p class="corp-count" id="corpCount" aria-live="polite">0 / 5개 확인</p>
+    </div>
+    <div class="corp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="서류 준비 진행" id="corpBar"><span id="corpFill"></span></div>
+    <div class="corp-list" id="corpList"></div>
+    <div class="corp-actions">
+      <button class="corp-copy" type="button" id="corpCopy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"></path></svg>
+        고객 안내문 복사
+      </button>
+      <button class="corp-reset" type="button" id="corpReset">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+        체크리스트 초기화
+      </button>
+    </div>
+    <p class="corp-tip">확인한 서류는 이 휴대폰에 저장돼요. 계약 상담 시 그대로 보여 주시면 됩니다.</p>
+    <div class="corp-toast" id="corpToast" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
 
 <script>
 (function(){
@@ -667,6 +763,155 @@
   state = load();
   paintSavedAt();
   render();
+})();
+</script>
+
+<script>
+/* 법인 임차인 필요서류 — 분양현황 데이터(centum-sales-v1)와 완전히 분리된 저장소를 씁니다. */
+(function(){
+  "use strict";
+  var CKEY = 'centum-corp-docs-v1';
+  var DOCS = [
+    '1. 사업자등록증',
+    '2. 법인등기사항증명서',
+    '3. 계약담당자 재직증명서 및 위임장 (대리계약 시)',
+    '4. 사택 사용 목적 확인서',
+    '5. 실제 입주 직원 명단확인서'
+  ];
+  var INTRO = [
+    '[센텀유블레스 법인 임대차 계약 안내]',
+    '',
+    '법인 임차인 계약 시 아래 5가지 서류를 준비해 주세요.',
+    ''
+  ].join('\n');
+  var OUTRO = [
+    '',
+    '서류는 스캔이나 사진으로 보내 주셔도 됩니다.',
+    '문의: 1666-2553'
+  ].join('\n');
+  var GUIDE = INTRO + DOCS.join('\n') + OUTRO;
+
+  var checks = DOCS.map(function(){ return false; });
+  var dlg = document.getElementById('corpDlg');
+  var list = document.getElementById('corpList');
+  var countEl = document.getElementById('corpCount');
+  var fill = document.getElementById('corpFill');
+  var bar = document.getElementById('corpBar');
+  var copyBtn = document.getElementById('corpCopy');
+  var resetBtn = document.getElementById('corpReset');
+  var closeBtn = document.getElementById('corpClose');
+  var openBtn = document.getElementById('corpOpen');
+  var toastEl = document.getElementById('corpToast');
+  var toastTimer = null;
+  if(!dlg || !list) return;
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(CKEY);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if(Array.isArray(d)) checks = DOCS.map(function(_, i){ return d[i] === true; });
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(CKEY, JSON.stringify(checks)); }catch(e){}
+  }
+  function checkedCount(){
+    var n = 0;
+    for(var i = 0; i < checks.length; i++){ if(checks[i]) n++; }
+    return n;
+  }
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2400);
+  }
+
+  function build(){
+    list.innerHTML = DOCS.map(function(t, i){
+      return '<button class="doc" type="button" role="checkbox" aria-checked="false" data-i="' + i + '">'
+        + '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"></path></svg></span>'
+        + '<span class="label">' + t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>'
+        + '</button>';
+    }).join('');
+  }
+
+  function paint(){
+    var n = checkedCount();
+    var rows = list.querySelectorAll('.doc');
+    for(var i = 0; i < rows.length; i++){
+      rows[i].setAttribute('aria-checked', checks[i] ? 'true' : 'false');
+    }
+    countEl.textContent = n + ' / ' + DOCS.length + '개 확인';
+    fill.style.width = (DOCS.length ? Math.round(n / DOCS.length * 100) : 0) + '%';
+    if(bar) bar.setAttribute('aria-valuenow', String(n));
+    fill.style.background = (n === DOCS.length) ? '#0f8a4d' : '#16a34a';
+  }
+
+  list.addEventListener('click', function(e){
+    var b = e.target.closest('.doc');
+    if(!b) return;
+    var i = parseInt(b.getAttribute('data-i'), 10);
+    if(isNaN(i) || i < 0 || i >= checks.length) return;
+    checks[i] = !checks[i];
+    save();
+    paint();
+    if(checkedCount() === DOCS.length) toast('5개 서류를 모두 확인했어요.');
+  });
+
+  function fallbackCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, txt.length);
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  copyBtn.addEventListener('click', function(){
+    function done(ok){
+      if(ok){ toast('고객 안내문을 복사했어요. 카톡·문자에 붙여넣으세요.'); }
+      else { toast('복사가 안 됐어요. 화면을 길게 눌러 복사해 주세요.'); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(GUIDE).then(function(){ done(true); }, function(){ done(fallbackCopy(GUIDE)); });
+    } else {
+      done(fallbackCopy(GUIDE));
+    }
+  });
+
+  resetBtn.addEventListener('click', function(){
+    if(checkedCount() === 0){ toast('이미 0 / 5개예요.'); return; }
+    checks = DOCS.map(function(){ return false; });
+    save(); paint();
+    toast('체크리스트를 초기화했어요.');
+  });
+
+  function open(){
+    if(typeof dlg.showModal === 'function'){ if(!dlg.open) dlg.showModal(); }
+    else { dlg.setAttribute('open', ''); }
+  }
+  function close(){
+    if(typeof dlg.close === 'function' && dlg.open){ dlg.close(); }
+    else { dlg.removeAttribute('open'); }
+  }
+
+  if(openBtn){
+    openBtn.addEventListener('click', function(e){ e.preventDefault(); open(); });
+  }
+  closeBtn.addEventListener('click', close);
+  dlg.addEventListener('click', function(e){ if(e.target === dlg) close(); });
+
+  load();
+  build();
+  paint();
 })();
 </script>
 </body>
