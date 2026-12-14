@@ -3627,22 +3627,47 @@
     renderAreaTool(ar);
     renderPlanInfo();
   }
-  /* v145 — 🌴 동남아·🇨🇳 중국 도시 목록 위에 그 권역 도우미를 다시 여는 작은 단추 */
+  /* v146 — 🌴 동남아·🇨🇳 중국 도시 목록 위에 그 권역 도우미(가이드맨·중국투어)를 여는 업체 로고 단추
+     · 권역을 골랐다고 저절로 창이 뜨지 않는다 — 이 단추를 "눌렀을 때만" 창이 열린다.
+     · 글자만 있던 [다시 보기] 대신 업체 로고 그림과 이름을 넣어 한눈에 알아보게 한다. */
+  const AREA_BRAND = {
+    sea: [
+      { tool: "gm", img: "assets/brand/guideman.png", alt: "가이드맨 로고", nm: "가이드맨",
+        sub: "지역별 자유패키지 · 카톡 상담" }
+    ],
+    china: [
+      { tool: "cn", img: "assets/brand/pandatour.png", alt: "판다투어 로고", nm: "판다투어",
+        sub: "장가계·상하이 등 단독투어" },
+      { tool: "cn", img: "assets/brand/lotocha.webp", alt: "로투차 로고", nm: "로투차",
+        sub: "장가계·하이난 특화" }
+    ]
+  };
   function renderAreaTool(ar) {
     const box = $("#destTool");
     if (!box) return;
-    const kind = ar && ar.id === "sea" ? "gm" : ar && ar.id === "china" ? "cn" : "";
+    const kind = ar && ar.id === "sea" ? "sea" : ar && ar.id === "china" ? "china" : "";
     box.hidden = !kind;
     if (!kind) {
       if (box.innerHTML) box.innerHTML = "";
       box.dataset.kind = "";
       return;
     }
-    const label = kind === "gm" ? "🧭 가이드맨 다시 보기" : "🐼 중국투어 다시 보기";
     if (box.dataset.kind === kind && box.firstChild) return;
     box.dataset.kind = kind;
+    const list = AREA_BRAND[kind] || [];
     box.innerHTML =
-      '<button class="dest-tool-btn" type="button" data-act="areatool" data-tool="' + kind + '">' + label + "</button>";
+      '<div class="dest-brand-grid' + (list.length > 1 ? " is-duo" : "") + '">' +
+      list
+        .map(
+          (b) =>
+            '<button class="dest-brand" type="button" data-act="areatool" data-tool="' + b.tool + '">' +
+            '<span class="dest-brand-logo"><img src="' + b.img + '" alt="' + esc(b.alt) + '" loading="lazy" /></span>' +
+            "<b>" + esc(b.nm) + "</b>" +
+            "<small>" + esc(b.sub) + "</small>" +
+            "</button>"
+        )
+        .join("") +
+      "</div>";
   }
   /* 권역 바꾸기 — 국내는 domestic, 나머지는 overseas로 예약·준비물 흐름이 갈린다 */
   function setArea(id) {
@@ -13060,17 +13085,13 @@
       return;
     }
     if (act === "area") {
-      // v145 — 🌴 동남아 · 🇨🇳 중국을 직접 누르면 그 권역 도우미(가이드맨·중국투어) 창을 바로 띄운다.
-      //   화면을 다시 그릴 때는 부르지 않는다(저절로 되풀이되는 팝업 방지).
-      const areaId = el.dataset.area || "";
-      setArea(areaId);
-      if (areaId === "sea" || areaId === "china") {
-        if (window.BKOV && window.BKOV.openAreaTool) window.BKOV.openAreaTool(areaId);
-      }
+      // v146 — 권역만 바꾼다. 🧭 가이드맨·🐼 중국투어 창은 아래 업체 로고 단추를 눌렀을 때만 연다.
+      //   (예전에는 동남아·중국을 누르면 창이 저절로 떠서 여행계획을 짜기 어려웠다)
+      setArea(el.dataset.area || "");
       return;
     }
     if (act === "areatool") {
-      // 도시 목록 위 작은 [다시 보기] 단추
+      // 도시 목록 위 업체 로고 단추 — 이것을 눌렀을 때만 권역 도우미 창이 열린다
       if (window.BKOV && window.BKOV.openAreaTool) {
         window.BKOV.openAreaTool(el.dataset.tool === "cn" ? "china" : "sea");
       }
@@ -14760,7 +14781,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 145;
+  window.BK_APP_VER = 146;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.

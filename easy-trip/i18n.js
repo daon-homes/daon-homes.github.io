@@ -641,7 +641,12 @@
     ["앨범 이름을 먼저 적어 주세요", "Please type the album name first", "先にアルバム名を書いてください", "请先写上相册名", "Hãy ghi tên album trước", "Escribe primero el nombre del álbum"],
     ["앨범을 지웠어요", "Album deleted", "アルバムを削除しました", "已删除相册", "Đã xoá album", "Álbum borrado"],
     ["앨범을 목록에서 지웠어요", "Album removed from the list", "アルバムを一覧から削除しました", "已从列表移除相册", "Đã xoá album khỏi danh sách", "Álbum quitado de la lista"],
-    ["앨범을 목록에서 지웠어요. 모임방 사진은 방에 그대로 있어요", "Album removed from the list. Group room photos stay in the room", "アルバムを一覧から削除しました。グループの写真は部屋に残ります", "已从列表移除相册，群聊房照片仍在房里", "Đã xoá album khỏi danh sách. Ảnh phòng nhóm vẫn ở trong phòng", "Álbum quitado de la lista. Las fotos del grupo siguen en la sala"]
+    ["앨범을 목록에서 지웠어요. 모임방 사진은 방에 그대로 있어요", "Album removed from the list. Group room photos stay in the room", "アルバムを一覧から削除しました。グループの写真は部屋に残ります", "已从列表移除相册，群聊房照片仍在房里", "Đã xoá album khỏi danh sách. Ảnh phòng nhóm vẫn ở trong phòng", "Álbum quitado de la lista. Las fotos del grupo siguen en la sala"],
+
+    /* ---------- v146 — 권역 도우미 로고 단추(가이드맨 · 판다투어 · 로투차) ---------- */
+    ["지역별 자유패키지 · 카톡 상담", "Regional packages · KakaoTalk", "地域別パッケージ・カカオ相談", "各地区自由行·Kakao咨询", "Gói theo vùng · Tư vấn Kakao", "Paquetes por región · Kakao"],
+    ["장가계·상하이 등 단독투어", "Private tours (Zhangjiajie, Shanghai…)", "張家界・上海などの専用ツアー", "张家界·上海等专属游", "Tour riêng (Trương Gia Giới, Thượng Hải…)", "Tours privados (Zhangjiajie, Shanghái…)"],
+    ["장가계·하이난 특화", "Zhangjiajie & Hainan specialist", "張家界・海南専門", "张家界·海南专门", "Chuyên Trương Gia Giới & Hải Nam", "Especialista en Zhangjiajie y Hainan"]
   ];
 
   /* ---------- 사전 만들기 ---------- */
