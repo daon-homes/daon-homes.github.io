@@ -3627,7 +3627,7 @@
     renderAreaTool(ar);
     renderPlanInfo();
   }
-  /* v146 — 🌴 동남아·🇨🇳 중국 도시 목록 위에 그 권역 도우미(가이드맨·중국투어)를 여는 업체 로고 단추
+  /* v146 — 🌴 동남아·🇨🇳 중국·🇪🇺 유럽 도시 목록 위에 그 권역 도우미(가이드맨·중국투어·유럽 단독투어)를 여는 업체 로고 단추
      · 권역을 골랐다고 저절로 창이 뜨지 않는다 — 이 단추를 "눌렀을 때만" 창이 열린다.
      · 글자만 있던 [다시 보기] 대신 업체 로고 그림과 이름을 넣어 한눈에 알아보게 한다. */
   const AREA_BRAND = {
@@ -3638,12 +3638,17 @@
     china: [
       { tool: "cn", img: "assets/brand/pandatour.png", alt: "중국가이드맨 로고", nm: "중국 가이드맨",
         sub: "판다투어·로투차 등 단독투어 한눈에" }
+    ],
+    /* v150 — 유럽도 같은 방식: 도시 목록 위 로고 단추를 눌렀을 때만 안내 창이 열린다 */
+    europe: [
+      { tool: "eu", img: "assets/brand/eu-badge.png", alt: "유럽 단독투어 배지", nm: "유럽 가이드맨",
+        sub: "전용차량·한국인 단독투어 한눈에" }
     ]
   };
   function renderAreaTool(ar) {
     const box = $("#destTool");
     if (!box) return;
-    const kind = ar && ar.id === "sea" ? "sea" : ar && ar.id === "china" ? "china" : "";
+    const kind = ar && AREA_BRAND[ar.id] ? ar.id : "";
     box.hidden = !kind;
     if (!kind) {
       if (box.innerHTML) box.innerHTML = "";
@@ -13091,7 +13096,8 @@
     if (act === "areatool") {
       // 도시 목록 위 업체 로고 단추 — 이것을 눌렀을 때만 권역 도우미 창이 열린다
       if (window.BKOV && window.BKOV.openAreaTool) {
-        window.BKOV.openAreaTool(el.dataset.tool === "cn" ? "china" : "sea");
+        const tool = el.dataset.tool || "";
+        window.BKOV.openAreaTool(tool === "cn" ? "china" : tool === "eu" ? "europe" : "sea");
       }
       return;
     }
@@ -14779,7 +14785,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 149;
+  window.BK_APP_VER = 150;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.

@@ -853,8 +853,25 @@ body.bko-lock { overflow: hidden; }
 .tabbar .tab-tool .ic { font-size: 18px; }
 .tabbar .tab-tool .lb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bko-tool { padding: 2px 0 6px; }
-.bko-tool .bko-gm, .bko-tool .bko-cn { padding: 10px 11px 12px; }
+.bko-tool .bko-gm, .bko-tool .bko-cn, .bko-tool .bko-eu { padding: 10px 11px 12px; }
 .bko-tool .bko-gm-fold, .bko-tool .bko-cn-fold { display: none; }
+
+/* ---- v150 · 🇪🇺 유럽 단독투어 · 현지 가이드 (남색·금색) ---- */
+.bko-eu { padding: 12px 13px 14px; }
+.bko-eu .bko-sub { margin: 0 0 10px; }
+.bko-eu-list { display: grid; gap: 8px; }
+.bko-eu-co {
+  border: 1px solid #dbe8f6; border-radius: 13px; padding: 10px 11px 11px;
+  background: linear-gradient(170deg, #f6fbff 0%, #ffffff 72%);
+}
+.bko-eu-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.bko-eu-top > b { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.bko-eu-tag { font-size: 11px; font-weight: 800; color: #0e3a63; background: #e7f0fa; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.bko-eu-note { font-size: 12.5px; color: #8b9bad; margin: 2px 0 0; word-break: keep-all; }
+.bko-eu-co .bko-gm-links { margin-top: 7px; }
+.bko-eu-co .bko-gm-btn { border-color: #d6e5f4; color: #0e3a63; font-size: 12.5px; padding: 7px 3px; }
+.bko-eu-co .bko-gm-btn small { font-size: 10px; line-height: 1.3; color: #8b9bad; word-break: break-all; }
+.bko-eu-co .bko-gm-btn.tel { border-color: #f0dfb0; background: #fffdf5; color: #8a6412; }
 
 /* ==========================================================================
    v137 · 🧭 길안내 간단 화면 — 핵심 두 버튼 · 공항 픽업 직접 예약 · 세 줄 팁

@@ -3797,6 +3797,53 @@
     var bar = document.querySelector("nav.tabbar");
     if (bar) bar.classList.remove("tabbar-6");
   }
+  /* =========================================================================
+     v150 · 🇪🇺 유럽 단독투어 · 현지 가이드
+     · 동남아(가이드맨)·중국(중국 가이드맨) 창과 같은 모양으로, 유럽 단독투어
+       업체 4곳의 공식 홈페이지·전화로만 이어 준다. 이 앱은 어느 업체와도
+       제휴하지 않았다(값·코스·예약은 업체와 직접).
+     ========================================================================= */
+  var EU_CO = [
+    { nm: "이메스유럽", tag: "30년 전통",
+      note: "30년 전통 · 7인 이하 소규모 전용차량 + 한국인 단독 가이드",
+      tel: "027762682", telTx: "02-776-2682", telSub: "대표전화",
+      links: [{ ic: "🏠", t: "공식 홈페이지", s: "프라이빗 투어", u: "https://imeseurope.com/44" }] },
+    { nm: "스토리유럽", tag: "단독 맞춤",
+      note: "전용차량 + 전담 한국인 가이드 · 우리 일행만 다니는 단독 맞춤여행",
+      tel: "18008482", telTx: "1800-8482", telSub: "대표전화",
+      links: [
+        { ic: "🏠", t: "공식 홈페이지", s: "스토리유럽", u: "https://storyeurope.co.kr/" },
+        { ic: "🚐", t: "단독 차량가이드", s: "상품 안내", u: "https://storyeurope.co.kr/travel-style/private-car/" }
+      ] },
+    { nm: "유로자전거나라", tag: "현지 지식가이드",
+      note: "로마·파리·바르셀로나 등 현지 지식가이드 · 프라이빗 투어",
+      tel: "027233403", telTx: "02-723-3403", telSub: "대표전화",
+      links: [
+        { ic: "🏠", t: "공식 홈페이지", s: "투어 보기", u: "https://www.eurobike.kr/" },
+        { ic: "🧭", t: "프라이빗 투어", s: "도시별 목록", u: "http://p.eurobike.kr/tour/tour_index.html" }
+      ] },
+    { nm: "마이리얼트립", tag: "하루 단독 가이드",
+      note: "파리·로마·프라하 등 도시별 하루 단독 가이드",
+      links: [
+        { ic: "🏠", t: "공식 홈페이지", s: "myrealtrip.com", u: "https://www.myrealtrip.com" },
+        { ic: "🔎", t: "단독 가이드 검색", s: "도시 이름으로", u: "https://www.myrealtrip.com/search?q=" + encodeURIComponent("유럽 단독 가이드") }
+      ] }
+  ];
+  function euCoHTML(co) {
+    var btns = (co.links || []).map(function (l) { return cnBtn(l.ic, l.t, l.s, l.u, l.cls); }).join("") +
+      (co.tel ? cnBtn("📞", co.telTx, co.telSub || "전화", co.tel, "tel", true) : "");
+    return '<div class="bko-eu-co"><div class="bko-eu-top"><b>' + esc(co.nm) + "</b>" +
+      (co.tag ? '<span class="bko-eu-tag">' + esc(co.tag) + "</span>" : "") + "</div>" +
+      '<div class="bko-eu-note">' + esc(co.note) + "</div>" +
+      '<div class="bko-gm-links">' + btns + "</div></div>";
+  }
+  function euBodyHTML() {
+    return '<p class="bko-sub">유럽 도시를 <b>전용차량 + 한국인 가이드</b>로 도는 단독투어 업체 4곳이에요. ' +
+        "공식 홈페이지나 전화로 바로 이어져요.</p>" +
+      '<div class="bko-eu-list">' + EU_CO.map(euCoHTML).join("") + "</div>" +
+      '<p class="bko-fine">이 앱은 위 업체와 제휴하지 않았으며, 공식 홈페이지·전화로 바로 연결해 드립니다. ' +
+        "값·코스·예약은 업체와 직접 하고, 연락처는 업체가 공개한 공식 번호예요. (확인일 2026-12-14)</p>";
+  }
   function openTool(kind) {
     ensureOverlays();
     var s = S() || {};
@@ -3808,6 +3855,16 @@
           '<div class="bko-tool"><div class="bko-card bko-gm">' + gmBodyHTML(s) + "</div></div>";
       }
       sheet("bkoGmSheet", true);
+      return;
+    }
+    if (kind === "eu") {
+      var e = document.getElementById("bkoEuIn");
+      if (e) {
+        e.innerHTML = '<div class="bko-sheet-head"><b>🇪🇺 유럽 단독투어 · 현지 가이드</b>' +
+            '<button type="button" class="bko-x" data-bko="toolx" data-s="bkoEuSheet">닫기</button></div>' +
+          '<div class="bko-tool"><div class="bko-card bko-eu">' + euBodyHTML() + "</div></div>";
+      }
+      sheet("bkoEuSheet", true);
       return;
     }
     var c = document.getElementById("bkoCnIn");
@@ -3823,6 +3880,7 @@
   function openAreaTool(area) {
     if (area === "sea") { openTool("gm"); return true; }
     if (area === "china") { openTool("cn"); return true; }
+    if (area === "europe" || area === "eu") { openTool("eu"); return true; }
     return false;
   }
 
@@ -3853,13 +3911,15 @@
         '<div class="bko-sheet" id="bkoInfo" hidden role="dialog" aria-modal="true" aria-label="숙소·맛집 자세히"><div class="bko-sheet-in" id="bkoInfoIn"></div></div>' +
         /* v129 — 하단 탭에서 열리는 🧭 가이드맨 · 🐼 중국 단독투어 */
         '<div class="bko-sheet" id="bkoGmSheet" hidden role="dialog" aria-modal="true" aria-label="가이드맨 지역별 자유패키지"><div class="bko-sheet-in" id="bkoGmIn"></div></div>' +
-        '<div class="bko-sheet" id="bkoCnSheet" hidden role="dialog" aria-modal="true" aria-label="중국 단독 자유패키지·여행 카페"><div class="bko-sheet-in" id="bkoCnIn"></div></div>'
+        '<div class="bko-sheet" id="bkoCnSheet" hidden role="dialog" aria-modal="true" aria-label="중국 단독 자유패키지·여행 카페"><div class="bko-sheet-in" id="bkoCnIn"></div></div>' +
+        /* v150 — 🇪🇺 유럽 단독투어 · 현지 가이드 */
+        '<div class="bko-sheet" id="bkoEuSheet" hidden role="dialog" aria-modal="true" aria-label="유럽 단독투어·현지 가이드"><div class="bko-sheet-in" id="bkoEuIn"></div></div>'
       );
     }
     /* v145 — 가이드맨·중국투어 창은 바깥(어두운 자리)을 눌러도 닫힌다 */
     if (!TOOL_BACK) {
       TOOL_BACK = true;
-      ["bkoGmSheet", "bkoCnSheet"].forEach(function (id) {
+      ["bkoGmSheet", "bkoCnSheet", "bkoEuSheet"].forEach(function (id) {
         var box = document.getElementById(id);
         if (!box) return;
         box.addEventListener("click", function (e) { if (e.target === box) sheet(id, false); });
