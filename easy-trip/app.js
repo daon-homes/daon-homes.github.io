@@ -3661,7 +3661,7 @@
         .map(
           (b) =>
             '<button class="dest-brand" type="button" data-act="areatool" data-tool="' + b.tool + '">' +
-            '<span class="dest-brand-logo"><img src="' + b.img + '" alt="' + esc(b.alt) + '" loading="lazy" /></span>' +
+            '<span class="dest-brand-logo"><img src="' + b.img + '" alt="' + esc(b.alt) + '" decoding="async" /></span>' +
             "<b>" + esc(b.nm) + "</b>" +
             "<small>" + esc(b.sub) + "</small>" +
             "</button>"
@@ -14781,7 +14781,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 146;
+  window.BK_APP_VER = 147;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.
