@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>마영철 통합 앱 관리센터</title>
+<meta name="description" content="마영철 전용 통합 앱 관리센터 — 분양·동호회·여행·사업·홍보 앱을 한곳에서 열고 관리합니다." />
+<meta name="theme-color" content="#122a47" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="앱 관리센터" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta property="og:title" content="마영철 통합 앱 관리센터" />
+<meta property="og:description" content="모든 업무 앱을 한곳에서 — 바로 접속하고, 주소를 등록하고, 백업까지." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://daon-homes.github.io/app-center/" />
+<meta property="og:image" content="https://daon-homes.github.io/app-center/icon-512.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#152238; --muted:#69798f; --line:#e3e9f1;
+    --navy:#122a47; --navy2:#1c3f6b; --blue:#2563eb; --amber:#b45309;
+    --shadow:0 6px 18px rgba(18,42,71,.06); --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1523; --card:#141f31; --ink:#eef3fa; --muted:#a0b0c6; --line:#24344a;
+      --navy:#0b1727; --navy2:#16284a; --blue:#60a5fa; --amber:#f59e0b;
+      --shadow:0 6px 18px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); line-height:1.5;
+    font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+  :focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+
+  /* header */
+  header{background:linear-gradient(160deg,#183454 0%,#122a47 45%,#0b1c30 100%);color:#fff;padding:26px 0 20px}
+  .eyebrow{margin:0;font-size:11px;letter-spacing:.2em;color:#9dc0e8;font-weight:700}
+  h1{margin:7px 0 5px;font-size:clamp(21px,5.4vw,28px);letter-spacing:-.02em;line-height:1.25}
+  .sub{margin:0;font-size:14px;color:#bccfe5}
+  .stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+  .stat{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 12px;font-size:12.5px;color:#dce9f8}
+  .stat b{font-size:15px;color:#fff}
+  .stat.warn{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.16);color:#ffe6b8}
+
+  /* controls */
+  .controls{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:11px 0 9px}
+  .search{position:relative}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2.1;pointer-events:none}
+  .search input{width:100%;padding:13px 44px 13px 40px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;box-shadow:var(--shadow)}
+  .search input::placeholder{color:var(--muted)}
+  .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:17px;cursor:pointer;display:none}
+  .clear.on{display:block}
+  .tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 0 1px;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .tab .cnt{font-size:11.5px;opacity:.8}
+  .tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){ .tab.on{background:var(--blue);border-color:var(--blue);color:#08131f} }
+
+  /* list */
+  main{padding:18px 0 8px}
+  .cat-block{margin:0 0 22px}
+  .cat-head{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .cat-head h2{margin:0;font-size:15px;letter-spacing:-.01em}
+  .cat-head .n{font-size:12px;color:var(--muted)}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(268px,1fr))}
+
+  .card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);transition:box-shadow .18s,transform .18s}
+  .card:hover{box-shadow:0 12px 28px rgba(18,42,71,.12)}
+  .card.empty{border:1.5px dashed #d8a34f;background:linear-gradient(180deg,rgba(245,158,11,.09),rgba(245,158,11,0) 70%)}
+  @media (prefers-color-scheme: dark){ .card.empty{background:linear-gradient(180deg,rgba(245,158,11,.13),transparent 70%)} }
+  .flag{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;color:#8a4a06;background:#fde9c4;border-radius:999px;padding:3px 9px}
+  @media (prefers-color-scheme: dark){ .flag{background:#5a3a09;color:#ffe0a8} }
+  .card-top{display:flex;gap:11px;align-items:flex-start;padding-right:60px}
+  .card:not(.empty) .card-top{padding-right:0}
+  .ico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--c,#2563eb);color:#fff;font-weight:800;font-size:16px}
+  .tt{min-width:0}
+  h3{margin:0;font-size:16px;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+  .cat{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+  .url{display:flex;gap:6px;align-items:flex-start;margin:10px 0 0;font-size:12px;color:var(--muted);word-break:break-all;min-height:18px}
+  .url .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#16a34a;margin-top:6px}
+  .url .dot.off{background:#d8a34f}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:#c3d0e0}
+  .btn.go,.btn.seturl{width:100%;min-height:46px;margin-top:12px;font-size:15px;font-weight:800;border:0;color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.25)}
+  .btn.go{background:#2563eb}
+  @media (prefers-color-scheme: dark){ .btn.go{background:#2f6fdc;color:#fff} }
+  .btn.seturl{background:#b45309;box-shadow:0 6px 14px rgba(180,83,9,.28)}
+  .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .card.empty .acts{grid-template-columns:repeat(2,1fr)}
+  .acts .btn{min-height:36px;font-size:12.5px;font-weight:600;color:var(--muted);padding:0 4px}
+  .acts .btn.del{color:#b91c1c}
+  @media (prefers-color-scheme: dark){ .acts .btn.del{color:#fca5a5} }
+
+  .blank{padding:34px 16px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted);font-size:14px}
+  .blank p{margin:0 0 14px}
+  .blank .btn{padding:0 16px;min-height:42px;color:var(--ink)}
+
+  /* tools */
+  .tools{margin:8px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+  .tools h2{margin:0 0 3px;font-size:15px}
+  .tools .lead{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+  .tool-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+  .tool{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:56px}
+  .tool b{font-size:13.5px}
+  .tool small{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .tool.danger b{color:#b91c1c}
+  @media (prefers-color-scheme: dark){ .tool.danger b{color:#fca5a5} }
+  .note{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+  .note b{color:var(--ink)}
+  footer{padding:18px 0 6px;text-align:center;font-size:11.5px;color:var(--muted)}
+
+  /* dialog */
+  dialog{width:min(92vw,430px);padding:0;border:0;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 26px 60px rgba(6,15,27,.35)}
+  dialog::backdrop{background:rgba(6,15,27,.55)}
+  form{padding:20px}
+  .dlg-head h2{margin:0;font-size:18px;letter-spacing:-.01em}
+  .dlg-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  label{display:block;margin:15px 0 6px;font-size:12.5px;font-weight:800;color:var(--muted)}
+  input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+  .help{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+  .dlg-actions{display:flex;gap:8px;margin-top:20px}
+  .dlg-actions .btn{flex:1;min-height:46px;font-size:15px;font-weight:700}
+  .dlg-actions .save{background:#2563eb;border-color:#2563eb;color:#fff}
+  .dlg-actions .del{background:#fff;color:#b91c1c;border-color:#f3d3d3}
+  @media (prefers-color-scheme: dark){ .dlg-actions .del{background:transparent;border-color:#6b2b2b;color:#fca5a5} }
+
+  #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);max-width:88vw;background:#0f2237;color:#fff;padding:11px 16px;border-radius:999px;font-size:13.5px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;box-shadow:0 12px 26px rgba(0,0,0,.28)}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:420px){
+    h3{font-size:15.5px}
+    .acts .btn{font-size:12px;letter-spacing:-.02em}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">마영철 전용</p>
+    <h1>통합 앱 관리센터</h1>
+    <p class="sub">내 앱을 한곳에서 열고, 주소를 등록하고, 백업해요.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="앱 이름으로 찾기 (예: 센텀, 여행)" aria-label="앱 이름 검색" />
+      <button class="clear" id="clear" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="카테고리"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="list"></div>
+
+  <section class="tools" aria-labelledby="toolsTitle">
+    <h2 id="toolsTitle">관리 도구</h2>
+    <p class="lead">새 앱을 넣거나, 목록을 파일로 보관하거나, 처음 상태로 되돌려요.</p>
+    <div class="tool-grid">
+      <button class="tool" type="button" id="addBtn"><b>＋ 앱 추가</b><small>새 앱을 목록에 넣어요</small></button>
+      <button class="tool" type="button" id="backupBtn"><b>백업 저장</b><small>JSON 파일로 보관해요</small></button>
+      <button class="tool" type="button" id="restoreBtn"><b>백업 복원</b><small>JSON 파일을 불러와요</small></button>
+      <button class="tool danger" type="button" id="resetBtn"><b>기본 목록으로</b><small>처음 목록으로 되돌려요</small></button>
+    </div>
+    <input type="file" id="file" accept="application/json,.json" hidden />
+    <p class="note"><b>휴대폰 홈 화면에 추가</b>하면 앱처럼 열 수 있어요. (크롬: 오른쪽 위 ⋮ → 홈 화면에 추가)<br />목록은 이 브라우저에만 저장돼요. 기기를 바꿀 땐 <b>백업 저장</b>으로 옮겨 주세요.</p>
+  </section>
+
+  <footer>daon-homes.github.io/app-center</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" method="dialog">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">앱 추가</h2>
+      <p id="dlgDesc">이름과 주소를 넣으면 바로 접속할 수 있어요.</p>
+    </div>
+    <label for="fName">앱 이름</label>
+    <input id="fName" type="text" autocomplete="off" placeholder="예: 센텀유블레스 분양현황" required />
+    <label for="fCat">카테고리</label>
+    <select id="fCat"></select>
+    <label for="fUrl">앱 주소 <span style="font-weight:600">(비워 두어도 돼요)</span></label>
+    <input id="fUrl" type="text" inputmode="url" autocomplete="off" placeholder="https://daon-homes.github.io/..." />
+    <p class="help">주소를 모르면 비워 두세요. 나중에 카드에서 <b>주소 등록하기</b>를 누르면 돼요.</p>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">저장</button>
+      <button class="btn" type="button" id="cancelBtn">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var CATS = ['분양·부동산','동호회·단체','여행·생활','사업·업무','홍보·수익 채널'];
+  var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
+  var KEY = 'my-app-center-v1';
+  var DEFAULT = [
+    ['센텀유블레스 공식 홈페이지','분양·부동산','https://daon-homes.github.io/gwangyang-centum-ublesse/'],
+    ['광양 센텀유블레스 홍보','분양·부동산','https://gwangyang-centum-ublesse.springaura6.chatgpt.site/'],
+    ['e편한세상 여수 글렌츠','분양·부동산','https://daon-homes.github.io/yeosu-glentz/'],
+    ['센텀유블레스 분양현황','분양·부동산',''],
+    ['상가 분양·임대 관리','분양·부동산',''],
+    ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/'],
+    ['동광양JC 앱 설치','동호회·단체','https://daon-homes.github.io/app/jc.html'],
+    ['굿브라더스 골프','동호회·단체',''],
+    ['BK TRAVEL (쉬운 여행 앱)','여행·생활','https://daon-homes.github.io/easy-trip/'],
+    ['다온홈즈 공식 홈페이지','사업·업무','https://daon-homes.github.io/'],
+    ['광양 센텀유블레스 유튜브','홍보·수익 채널','https://www.youtube.com/channel/UCyG8kPMNksX-58V_iwt0PCA'],
+    ['광양 센텀유블레스 인스타','홍보·수익 채널','https://www.instagram.com/gwangyang_centum/'],
+    ['처리07 쇼핑 인스타','홍보·수익 채널','https://www.instagram.com/cheori07_pick/']
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var apps = load();
+  var cur = '전체';
+  var mode = 'add';
+  var editing = -1;
+  var toastTimer = null;
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function cloneDefault(){ return DEFAULT.map(function(r){ return r.slice(); }); }
+  function ok(u){
+    if(!u) return false;
+    try{ var p = new URL(u).protocol; return p === 'https:' || p === 'http:'; }catch(e){ return false; }
+  }
+  function normalize(v){
+    var t = String(v || '').trim();
+    if(!t) return '';
+    if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(t)) t = 'https://' + t;
+    return t;
+  }
+  function color(c){ return COLOR[c] || '#334155'; }
+  function pretty(u){
+    return String(u).replace(/^https?:\/\//,'').replace(/\/$/,'');
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(apps)); }
+    catch(e){ toast('이 브라우저에는 저장할 수 없어요. 백업 저장을 이용해 주세요.'); }
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return cloneDefault();
+      var data = JSON.parse(raw);
+      if(data && !Array.isArray(data) && Array.isArray(data.apps)) data = data.apps;
+      if(!Array.isArray(data)) return cloneDefault();
+      var rows = data.map(cleanRow).filter(Boolean);
+      return rows.length ? rows : cloneDefault();
+    }catch(e){ return cloneDefault(); }
+  }
+  function cleanRow(r){
+    if(!Array.isArray(r) || r.length < 3) return null;
+    var n = typeof r[0] === 'string' ? r[0].trim() : '';
+    var c = typeof r[1] === 'string' ? r[1].trim() : '';
+    var u = typeof r[2] === 'string' ? r[2].trim() : '';
+    if(!n) return null;
+    if(u){ u = normalize(u); if(!ok(u)) return null; }
+    return [n, c || CATS[0], u];
+  }
+  function catsInUse(){
+    var list = CATS.slice();
+    apps.forEach(function(a){ if(list.indexOf(a[1]) < 0) list.push(a[1]); });
+    return list;
+  }
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+
+  function card(a, i){
+    var name = a[0], cat = a[1], url = a[2];
+    var has = ok(url);
+    var div = '<article class="card' + (has ? '' : ' empty') + '">'
+      + (has ? '' : '<span class="flag">주소 없음</span>')
+      + '<div class="card-top">'
+      + '<span class="ico" style="--c:' + color(cat) + '" aria-hidden="true">' + esc(cat.slice(0,1)) + '</span>'
+      + '<div class="tt"><h3>' + esc(name) + '</h3><span class="cat">' + esc(cat) + '</span></div>'
+      + '</div>'
+      + (has
+          ? '<p class="url"><span class="dot"></span><span>' + esc(pretty(url)) + '</span></p>'
+          : '<p class="url"><span class="dot off"></span><span>주소를 아직 넣지 않았어요</span></p>')
+      + (has
+          ? '<a class="btn go" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">바로 접속</a>'
+          : '<button class="btn seturl" type="button" data-act="url" data-i="' + i + '">주소 등록하기</button>')
+      + '<div class="acts">'
+      + (has
+          ? '<button class="btn" type="button" data-act="copy" data-i="' + i + '">주소 복사</button>'
+            + '<button class="btn" type="button" data-act="share" data-i="' + i + '">공유</button>'
+          : '')
+      + '<button class="btn" type="button" data-act="edit" data-i="' + i + '">수정</button>'
+      + '<button class="btn del" type="button" data-act="del" data-i="' + i + '">삭제</button>'
+      + '</div></article>';
+    return div;
+  }
+
+  function render(){
+    var qEl = $('q');
+    var q = (qEl.value || '').trim().toLowerCase();
+    $('clear').classList.toggle('on', !!q);
+
+    var linked = apps.filter(function(a){ return ok(a[2]); }).length;
+    var need = apps.length - linked;
+    var stat = '<span class="stat">전체 <b>' + apps.length + '</b>개</span>'
+      + '<span class="stat">연결됨 <b>' + linked + '</b>개</span>';
+    if(need > 0) stat += '<span class="stat warn">주소 필요 <b>' + need + '</b>개</span>';
+    $('stats').innerHTML = stat;
+
+    var list = catsInUse();
+    if(cur !== '전체' && list.indexOf(cur) < 0) cur = '전체';
+    var tabs = [{k:'전체', n:apps.length}].concat(list.map(function(c){
+      return {k:c, n:apps.filter(function(a){ return a[1] === c; }).length};
+    }));
+    $('tabs').innerHTML = tabs.map(function(t){
+      return '<button class="tab' + (cur === t.k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (cur === t.k) + '" data-tab="' + esc(t.k) + '">'
+        + esc(t.k) + ' <span class="cnt">' + t.n + '</span></button>';
+    }).join('');
+
+    var html = '';
+    var shown = 0;
+    list.forEach(function(c){
+      if(cur !== '전체' && cur !== c) return;
+      var items = [];
+      apps.forEach(function(a, i){
+        if(a[1] !== c) return;
+        if(q && (a[0] + ' ' + a[2] + ' ' + a[1]).toLowerCase().indexOf(q) < 0) return;
+        items.push({a:a, i:i});
+      });
+      if(!items.length) return;
+      shown += items.length;
+      html += '<section class="cat-block"><div class="cat-head"><h2>' + esc(c) + '</h2><span class="n">' + items.length + '개</span></div>'
+        + '<div class="grid">' + items.map(function(o){ return card(o.a, o.i); }).join('') + '</div></section>';
+    });
+
+    if(!shown){
+      html = '<div class="blank"><p>' + (q ? '“' + esc(qEl.value.trim()) + '”와 맞는 앱이 없어요.' : '이곳에 앱이 아직 없어요.')
+        + '</p>' + (q
+          ? '<button class="btn" type="button" data-act="clear">검색어 지우기</button>'
+          : '<button class="btn" type="button" data-act="add">앱 추가하기</button>') + '</div>';
+    }
+    $('list').innerHTML = html;
+  }
+
+  function copy(text){
+    var done = function(){ toast('주소를 복사했어요. 붙여넣기 하세요.'); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); });
+    }else{ fallbackCopy(text); }
+  }
+  function fallbackCopy(text){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var okc = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(okc) toast('주소를 복사했어요.'); else window.prompt('주소를 복사하세요', text);
+    }catch(e){ window.prompt('주소를 복사하세요', text); }
+  }
+  function share(name, url){
+    if(navigator.share){
+      navigator.share({title:name, text:name, url:url}).catch(function(e){ if(e && e.name !== 'AbortError') copy(url); });
+    }else{ copy(url); }
+  }
+
+  var sel = $('fCat');
+  CATS.forEach(function(c){ var o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+
+  function openDialog(kind, i){
+    mode = kind === 'add' ? 'add' : 'edit';
+    editing = i;
+    var a = apps[i] || ['', cur === '전체' ? CATS[0] : cur, ''];
+    $('dlgTitle').textContent = kind === 'add' ? '앱 추가' : (kind === 'url' ? '주소 등록' : '앱 수정');
+    $('dlgDesc').textContent = kind === 'url'
+      ? '이 앱의 주소를 넣으면 바로 접속할 수 있어요.'
+      : (kind === 'add' ? '이름과 주소를 넣으면 바로 접속할 수 있어요.' : '내용을 고치고 저장하세요.');
+    $('fName').value = a[0];
+    $('fCat').value = CATS.indexOf(a[1]) >= 0 ? a[1] : CATS[0];
+    $('fUrl').value = a[2];
+    if(typeof $('dlg').showModal === 'function'){ $('dlg').showModal(); }
+    else { $('dlg').setAttribute('open',''); }
+    setTimeout(function(){ (kind === 'url' ? $('fUrl') : (a[0] ? $('fUrl') : $('fName'))).focus(); }, 60);
+  }
+
+  $('list').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]');
+    if(!b) return;
+    var act = b.getAttribute('data-act');
+    var i = Number(b.getAttribute('data-i'));
+    if(act === 'clear'){ $('q').value = ''; render(); $('q').focus(); return; }
+    if(act === 'add'){ openDialog('add', -1); return; }
+    if(act === 'url'){ openDialog('url', i); return; }
+    if(act === 'edit'){ openDialog('edit', i); return; }
+    if(act === 'copy'){ copy(apps[i][2]); return; }
+    if(act === 'share'){ share(apps[i][0], apps[i][2]); return; }
+    if(act === 'del'){
+      if(confirm('“' + apps[i][0] + '” 앱을 목록에서 지울까요?')){
+        apps.splice(i, 1); save(); render(); toast('목록에서 지웠어요.');
+      }
+    }
+  });
+
+  $('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('[data-tab]');
+    if(!b) return;
+    cur = b.getAttribute('data-tab');
+    render();
+  });
+  $('q').addEventListener('input', render);
+  $('clear').addEventListener('click', function(){ $('q').value = ''; render(); $('q').focus(); });
+  $('addBtn').addEventListener('click', function(){ openDialog('add', -1); });
+  $('cancelBtn').addEventListener('click', function(){ $('dlg').close(); });
+
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('fName').value.trim();
+    var rawUrl = $('fUrl').value.trim();
+    var url = normalize(rawUrl);
+    if(!name){ toast('앱 이름을 적어 주세요.'); $('fName').focus(); return; }
+    if(url && !ok(url)){ toast('주소를 다시 확인해 주세요. (https:// 로 시작)'); $('fUrl').focus(); return; }
+    var row = [name, $('fCat').value, url];
+    if(mode === 'add'){ apps.push(row); } else { apps[editing] = row; }
+    save();
+    $('dlg').close();
+    render();
+    toast(mode === 'add' ? '앱을 추가했어요.' : '저장했어요.');
+  });
+
+  $('backupBtn').addEventListener('click', function(){
+    var d = new Date();
+    var stamp = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var blob = new Blob([JSON.stringify(apps, null, 2)], {type:'application/json'});
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u; a.download = 'app-center-backup-' + stamp + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 1500);
+    toast('백업 파일을 저장했어요.');
+  });
+
+  $('restoreBtn').addEventListener('click', function(){ $('file').click(); });
+
+  $('file').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if(!f) return;
+    f.text().then(function(txt){
+      var data;
+      try{ data = JSON.parse(txt); }catch(err){ toast('백업 파일을 읽을 수 없어요.'); return; }
+      if(data && !Array.isArray(data) && Array.isArray(data.apps)) data = data.apps;
+      if(!Array.isArray(data)){ toast('백업 파일 형식이 아니에요.'); return; }
+      var rows = data.map(cleanRow).filter(Boolean);
+      if(!rows.length){ toast('백업 파일에 앱이 없어요.'); return; }
+      if(!confirm('백업 파일의 앱 ' + rows.length + '개로 바꿀까요?\n지금 목록은 사라져요.')) return;
+      apps = rows; save(); cur = '전체'; render(); toast('백업을 복원했어요.');
+    }, function(){ toast('백업 파일을 읽을 수 없어요.'); });
+    e.target.value = '';
+  });
+
+  $('resetBtn').addEventListener('click', function(){
+    if(!confirm('기본 목록 13개로 되돌릴까요?\n직접 추가하거나 고친 내용은 사라져요.')) return;
+    apps = cloneDefault(); cur = '전체'; $('q').value = ''; save(); render(); toast('기본 목록으로 되돌렸어요.');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
