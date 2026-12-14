@@ -40,7 +40,11 @@
   :focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
 
   /* header */
-  header{background:linear-gradient(160deg,#183454 0%,#122a47 45%,#0b1c30 100%);color:#fff;padding:26px 0 20px}
+  header{background:linear-gradient(160deg,#183454 0%,#122a47 45%,#0b1c30 100%);color:#fff;padding:20px 0 20px}
+  .head-top{display:flex;align-items:center;gap:10px}
+  .locknow{margin-left:auto;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.08);color:#dce9f8;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  .locknow:hover{background:rgba(255,255,255,.16)}
   .eyebrow{margin:0;font-size:11px;letter-spacing:.2em;color:#9dc0e8;font-weight:700}
   h1{margin:7px 0 5px;font-size:clamp(21px,5.4vw,28px);letter-spacing:-.02em;line-height:1.25}
   .sub{margin:0;font-size:14px;color:#bccfe5}
@@ -136,18 +140,50 @@
   #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);max-width:88vw;background:#0f2237;color:#fff;padding:11px 16px;border-radius:999px;font-size:13.5px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;box-shadow:0 12px 26px rgba(0,0,0,.28)}
   #toast.on{opacity:1;transform:translate(-50%,0)}
 
+  /* 잠금 화면 (PIN) */
+  body.locked{overflow:hidden}
+  body.locked header,body.locked .controls,body.locked main{display:none}
+  .lock{position:fixed;inset:0;z-index:100;display:none;background:linear-gradient(170deg,#183454 0%,#122a47 50%,#0b1c30 100%);
+    color:#fff;padding:24px 18px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+  body.locked .lock{display:flex;align-items:center;justify-content:center}
+  .lock-box{width:100%;max-width:336px;margin:auto;text-align:center}
+  .lock-ico{font-size:30px;line-height:1}
+  .lock-box h2{margin:10px 0 5px;font-size:20px;letter-spacing:-.02em}
+  .lock-sub{margin:0;font-size:13px;color:#bccfe5}
+  .dots{display:flex;justify-content:center;gap:13px;margin:22px 0 4px}
+  .dots i{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.45);transition:transform .12s,background .12s}
+  .dots i.on{background:#fff;border-color:#fff;transform:scale(1.08)}
+  .lock-msg{min-height:20px;margin:8px 0;font-size:13px;color:#ffb4b4;font-weight:700}
+  .lock-msg.ok{color:#9ae6b4}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 16px}
+  .keys button{min-height:58px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.1);
+    color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:pointer}
+  .keys button:active{background:rgba(255,255,255,.24)}
+  .keys button.fn{font-size:15px;font-weight:700;color:#cfe3f8;background:rgba(255,255,255,.04)}
+  .remember{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#cfe3f8;cursor:pointer}
+  .remember input{width:20px;height:20px;accent-color:#60a5fa}
+  .lock-help{margin:16px 0 0;font-size:11.5px;color:#8aa6c4;line-height:1.65}
+  .lock-help button{background:none;border:0;color:#a9c7e8;font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:2px}
+  .lock-note{margin:8px 0 0;font-size:11.5px;color:#9fb8d2;line-height:1.6}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .lock-box.shake{animation:shake .28s}
+
   @media (max-width:420px){
     h3{font-size:15.5px}
     .acts .btn{font-size:12px;letter-spacing:-.02em}
+    .keys button{min-height:54px}
   }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
 </head>
-<body>
+<body class="locked">
 
 <header>
   <div class="wrap">
-    <p class="eyebrow">마영철 전용</p>
+    <div class="head-top">
+      <p class="eyebrow">마영철 전용</p>
+      <button class="locknow" type="button" id="lockNow" title="바로 잠그기">🔒 잠금</button>
+    </div>
     <h1>통합 앱 관리센터</h1>
     <p class="sub">내 앱을 한곳에서 열고, 주소를 등록하고, 백업해요.</p>
     <div class="stats" id="stats" aria-live="polite"></div>
@@ -175,10 +211,11 @@
       <button class="tool" type="button" id="addBtn"><b>＋ 앱 추가</b><small>새 앱을 목록에 넣어요</small></button>
       <button class="tool" type="button" id="backupBtn"><b>백업 저장</b><small>JSON 파일로 보관해요</small></button>
       <button class="tool" type="button" id="restoreBtn"><b>백업 복원</b><small>JSON 파일을 불러와요</small></button>
+      <button class="tool" type="button" id="pinBtn"><b>🔑 비밀번호 변경</b><small>잠금 번호를 바꿔요</small></button>
       <button class="tool danger" type="button" id="resetBtn"><b>기본 목록으로</b><small>처음 목록으로 되돌려요</small></button>
     </div>
     <input type="file" id="file" accept="application/json,.json" hidden />
-    <p class="note"><b>휴대폰 홈 화면에 추가</b>하면 앱처럼 열 수 있어요. (크롬: 오른쪽 위 ⋮ → 홈 화면에 추가)<br />목록은 이 브라우저에만 저장돼요. 기기를 바꿀 땐 <b>백업 저장</b>으로 옮겨 주세요.</p>
+    <p class="note"><b>휴대폰 홈 화면에 추가</b>하면 앱처럼 열 수 있어요. (크롬: 오른쪽 위 ⋮ → 홈 화면에 추가)<br />목록은 이 브라우저에만 저장돼요. 기기를 바꿀 땐 <b>백업 저장</b>으로 옮겨 주세요.<br />🔒 <b>잠금</b>은 이 화면을 잠깐 가리는 번호예요. 앱 주소 자체는 공개 주소라, 정말 숨겨야 하는 내용은 넣지 마세요.</p>
   </section>
 
   <footer>daon-homes.github.io/app-center</footer>
@@ -204,6 +241,47 @@
   </form>
 </dialog>
 
+<dialog id="pinDlg" aria-labelledby="pinTitle">
+  <form id="pinForm" method="dialog">
+    <div class="dlg-head">
+      <h2 id="pinTitle">비밀번호 변경</h2>
+      <p>숫자 4자리로 새 번호를 정해 주세요.</p>
+    </div>
+    <label for="pinCur">지금 비밀번호</label>
+    <input id="pinCur" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" required />
+    <label for="pinNew">새 비밀번호 (숫자 4자리)</label>
+    <input id="pinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" required />
+    <label for="pinNew2">새 비밀번호 한 번 더</label>
+    <input id="pinNew2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" required />
+    <p class="help">바꾼 번호는 이 기기에만 저장돼요.</p>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">바꾸기</button>
+      <button class="btn" type="button" id="pinCancel">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="lock" class="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-box" id="lockBox">
+    <div class="lock-ico" aria-hidden="true">🔒</div>
+    <h2 id="lockTitle">비밀번호를 눌러 주세요</h2>
+    <p class="lock-sub">앱 관리센터를 열려면 4자리 번호가 필요해요.</p>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="lock-msg" id="lockMsg" role="alert"></p>
+    <div class="keys" id="keys">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button class="fn" type="button" data-k="C">지우기</button>
+      <button type="button" data-k="0">0</button>
+      <button class="fn" type="button" data-k="B">⌫</button>
+    </div>
+    <label class="remember"><input type="checkbox" id="remember" checked /> 이 기기에서 24시간 기억하기</label>
+    <p class="lock-help">번호를 잊었다면 <button type="button" id="lockHelpBtn">도움말</button></p>
+    <p class="lock-note" id="lockNote" hidden>휴대폰 브라우저 설정에서 이 사이트의 데이터를 지우면 처음 번호로 돌아가요. (등록해 둔 앱 목록도 함께 지워지니 <b>백업 저장</b>을 먼저 해 두세요.)</p>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -212,15 +290,20 @@
   var CATS = ['분양·부동산','동호회·단체','여행·생활','사업·업무','홍보·수익 채널'];
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
+  var LOCK_KEY = 'app-center-lock-v1';
+  var MIGRATE_KEY = 'app-center-migrate-v1';
+  var LOCK_SALT = 'daon-app-center';
+  var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
+  var HOUR24 = 24 * 60 * 60 * 1000;
   var DEFAULT = [
     ['센텀유블레스 공식 홈페이지','분양·부동산','https://daon-homes.github.io/gwangyang-centum-ublesse/'],
     ['광양 센텀유블레스 홍보','분양·부동산','https://gwangyang-centum-ublesse.springaura6.chatgpt.site/'],
     ['e편한세상 여수 글렌츠','분양·부동산','https://daon-homes.github.io/yeosu-glentz/'],
-    ['센텀유블레스 분양현황','분양·부동산',''],
-    ['상가 분양·임대 관리','분양·부동산',''],
+    ['센텀유블레스 분양현황','분양·부동산','https://daon-homes.github.io/centum-sales/'],
+    ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/'],
     ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/'],
     ['동광양JC 앱 설치','동호회·단체','https://daon-homes.github.io/app/jc.html'],
-    ['굿브라더스 골프','동호회·단체',''],
+    ['굿브라더스 골프','동호회·단체','https://daon-homes.github.io/good-brothers-golf/'],
     ['BK TRAVEL (쉬운 여행 앱)','여행·생활','https://daon-homes.github.io/easy-trip/'],
     ['다온홈즈 공식 홈페이지','사업·업무','https://daon-homes.github.io/'],
     ['광양 센텀유블레스 유튜브','홍보·수익 채널','https://www.youtube.com/channel/UCyG8kPMNksX-58V_iwt0PCA'],
@@ -267,8 +350,20 @@
       if(data && !Array.isArray(data) && Array.isArray(data.apps)) data = data.apps;
       if(!Array.isArray(data)) return cloneDefault();
       var rows = data.map(cleanRow).filter(Boolean);
-      return rows.length ? rows : cloneDefault();
+      return fillMissing(rows.length ? rows : cloneDefault());
     }catch(e){ return cloneDefault(); }
+  }
+  function fillMissing(rows){
+    try{ if(localStorage.getItem(MIGRATE_KEY)) return rows; }catch(e){}
+    var out = rows.map(function(r){
+      if(r[2]) return r;
+      for(var i = 0; i < DEFAULT.length; i++){
+        if(DEFAULT[i][0] === r[0] && DEFAULT[i][2]) return [r[0], r[1], DEFAULT[i][2]];
+      }
+      return r;
+    });
+    try{ localStorage.setItem(KEY, JSON.stringify(out)); localStorage.setItem(MIGRATE_KEY, '1'); }catch(e){}
+    return out;
   }
   function cleanRow(r){
     if(!Array.isArray(r) || r.length < 3) return null;
@@ -485,7 +580,155 @@
     apps = cloneDefault(); cur = '전체'; $('q').value = ''; save(); render(); toast('기본 목록으로 되돌렸어요.');
   });
 
+  /* ---------------- 잠금(PIN) ---------------- */
+  function sha256(str){
+    function rotr(x, n){ return (x >>> n) | (x << (32 - n)); }
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes = [], i, c, c2, cp;
+    for(i = 0; i < str.length; i++){
+      c = str.charCodeAt(i);
+      if(c < 128){ bytes.push(c); }
+      else if(c < 2048){ bytes.push(192 | (c >> 6), 128 | (c & 63)); }
+      else if(c < 55296 || c >= 57344){ bytes.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
+      else {
+        c2 = str.charCodeAt(++i);
+        cp = 65536 + ((c - 55296) << 10) + (c2 - 56320);
+        bytes.push(240 | (cp >> 18), 128 | ((cp >> 12) & 63), 128 | ((cp >> 6) & 63), 128 | (cp & 63));
+      }
+    }
+    var bitLen = bytes.length * 8;
+    var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+    bytes.push(0x80);
+    while(bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+               (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+
+    var w = new Array(64);
+    for(var off = 0; off < bytes.length; off += 64){
+      for(i = 0; i < 16; i++){
+        w[i] = (bytes[off + i*4] << 24) | (bytes[off + i*4 + 1] << 16) | (bytes[off + i*4 + 2] << 8) | bytes[off + i*4 + 3];
+      }
+      for(i = 16; i < 64; i++){
+        var s0 = rotr(w[i-15], 7) ^ rotr(w[i-15], 18) ^ (w[i-15] >>> 3);
+        var s1 = rotr(w[i-2], 17) ^ rotr(w[i-2], 19) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], cc = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for(i = 0; i < 64; i++){
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & cc) ^ (b & cc);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function(x){ return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
+
+  var lockState = { hash: DEFAULT_HASH, until: 0 };
+  var entered = '';
+
+  function loadLock(){
+    try{
+      var raw = localStorage.getItem(LOCK_KEY);
+      if(raw){
+        var d = JSON.parse(raw);
+        if(d && d.hash) return { hash: String(d.hash), until: Number(d.until) || 0 };
+      }
+    }catch(e){}
+    return { hash: DEFAULT_HASH, until: 0 };
+  }
+  function saveLock(){ try{ localStorage.setItem(LOCK_KEY, JSON.stringify(lockState)); }catch(e){} }
+  function paintDots(){
+    var dots = $('dots').children;
+    for(var i = 0; i < dots.length; i++) dots[i].className = i < entered.length ? 'on' : '';
+  }
+  function showLock(){
+    entered = ''; paintDots();
+    $('lockMsg').textContent = ''; $('lockMsg').className = 'lock-msg';
+    document.body.classList.add('locked');
+  }
+  function hideLock(){ document.body.classList.remove('locked'); }
+  function shake(){ var b = $('lockBox'); b.classList.add('shake'); setTimeout(function(){ b.classList.remove('shake'); }, 320); }
+
+  function pressKey(k){
+    if(k === 'C'){ entered = ''; paintDots(); $('lockMsg').textContent = ''; $('lockMsg').className = 'lock-msg'; return; }
+    if(k === 'B'){ entered = entered.slice(0, -1); paintDots(); return; }
+    if(entered.length >= 4) return;
+    entered += k;
+    paintDots();
+    if(entered.length === 4) setTimeout(verifyPin, 90);
+  }
+  function verifyPin(){
+    if(entered.length !== 4) return;
+    if(sha256(LOCK_SALT + ':' + entered) === lockState.hash){
+      lockState.until = $('remember').checked ? Date.now() + HOUR24 : 0;
+      saveLock();
+      $('lockMsg').textContent = '열렸어요';
+      $('lockMsg').className = 'lock-msg ok';
+      setTimeout(function(){ hideLock(); render(); toast('잠금을 풀었어요.'); }, 220);
+    } else {
+      $('lockMsg').textContent = '비밀번호가 달라요. 다시 눌러 주세요.';
+      $('lockMsg').className = 'lock-msg';
+      shake();
+      entered = ''; paintDots();
+    }
+  }
+
+  $('keys').addEventListener('click', function(e){
+    var b = e.target.closest('[data-k]');
+    if(!b) return;
+    pressKey(b.getAttribute('data-k'));
+  });
+  document.addEventListener('keydown', function(e){
+    if(!document.body.classList.contains('locked')) return;
+    if(/^[0-9]$/.test(e.key)) pressKey(e.key);
+    else if(e.key === 'Backspace') pressKey('B');
+    else if(e.key === 'Escape') pressKey('C');
+  });
+  $('lockHelpBtn').addEventListener('click', function(){
+    var n = $('lockNote');
+    n.hidden = !n.hidden;
+  });
+  $('lockNow').addEventListener('click', function(){
+    lockState.until = 0; saveLock(); showLock();
+  });
+  $('pinBtn').addEventListener('click', function(){
+    $('pinCur').value = ''; $('pinNew').value = ''; $('pinNew2').value = '';
+    if(typeof $('pinDlg').showModal === 'function'){ $('pinDlg').showModal(); } else { $('pinDlg').setAttribute('open',''); }
+    setTimeout(function(){ $('pinCur').focus(); }, 60);
+  });
+  $('pinCancel').addEventListener('click', function(){ $('pinDlg').close(); });
+  $('pinForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var cur = ($('pinCur').value || '').trim();
+    var n1 = ($('pinNew').value || '').trim();
+    var n2 = ($('pinNew2').value || '').trim();
+    if(!/^[0-9]{4}$/.test(n1)){ toast('새 비밀번호는 숫자 4자리로 정해 주세요.'); $('pinNew').focus(); return; }
+    if(n1 !== n2){ toast('새 비밀번호 두 번이 서로 달라요.'); $('pinNew2').focus(); return; }
+    if(sha256(LOCK_SALT + ':' + cur) !== lockState.hash){ toast('지금 비밀번호가 달라요.'); $('pinCur').focus(); return; }
+    lockState.hash = sha256(LOCK_SALT + ':' + n1);
+    lockState.until = $('remember').checked ? Date.now() + HOUR24 : 0;
+    saveLock();
+    $('pinDlg').close();
+    toast('비밀번호를 바꿨어요.');
+  });
+
   render();
+  lockState = loadLock();
+  if(lockState.until > Date.now()){ hideLock(); } else { showLock(); }
 })();
 </script>
 </body>

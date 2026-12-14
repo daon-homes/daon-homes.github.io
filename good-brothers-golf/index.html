@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>굿브라더스 골프</title>
+<meta name="description" content="굿브라더스 골프동호회 — 라운딩 일정·조 편성·회원 명부·회비 납부·스코어·공지 관리." />
+<meta name="theme-color" content="#122a47" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="굿브라더스 골프" />
+<meta property="og:title" content="굿브라더스 골프" />
+<meta property="og:description" content="라운딩·조 편성·회원·회비·스코어를 한곳에서 관리하는 동호회 앱." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://daon-homes.github.io/good-brothers-golf/" />
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#152238; --muted:#69798f; --line:#e3e9f1;
+    --navy:#122a47; --blue:#2563eb; --green:#15803d; --amber:#b45309; --slate:#64748b;
+    --shadow:0 6px 18px rgba(18,42,71,.06); --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1523; --card:#141f31; --ink:#eef3fa; --muted:#a0b0c6; --line:#24344a;
+      --blue:#60a5fa; --green:#4ade80; --amber:#fbbf24; --slate:#94a3b8;
+      --shadow:0 6px 18px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); line-height:1.5;
+    font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; padding-bottom:calc(34px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1000px; margin:0 auto; padding:0 16px}
+  :focus-visible{outline:3px solid rgba(37,99,235,.45); outline-offset:2px}
+  button{font:inherit}
+
+  header{background:linear-gradient(160deg,#1b4a3d 0%,#123a33 48%,#0a241f 100%); color:#fff; padding:16px 0 20px}
+  .back{display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:0 12px; margin-bottom:12px;
+    border:1px solid rgba(255,255,255,.28); border-radius:999px; color:#dcf2e8; text-decoration:none; font-size:13px; font-weight:700}
+  .back:hover{background:rgba(255,255,255,.1)}
+  .eyebrow{margin:0; font-size:11px; letter-spacing:.18em; color:#a5d8c4; font-weight:700}
+  h1{margin:7px 0 5px; font-size:clamp(21px,5.4vw,28px); letter-spacing:-.02em; line-height:1.25}
+  .sub{margin:0; font-size:14px; color:#c2e2d6}
+  .stats{display:flex; flex-wrap:wrap; gap:7px; margin-top:15px}
+  .stat{display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16);
+    border-radius:999px; padding:7px 12px; font-size:12.5px; color:#dcf2e8}
+  .stat b{font-size:15px; color:#fff}
+  .stat.warn{border-color:rgba(245,158,11,.5); background:rgba(245,158,11,.18); color:#ffe6b8}
+
+  .tabs{position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 94%,transparent); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line); padding:9px 0 8px; margin-top:14px}
+  .tabs .row{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+  .tab{min-height:44px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--muted);
+    font-size:14px; font-weight:800; cursor:pointer}
+  .tab.on{background:var(--navy); border-color:var(--navy); color:#fff}
+  @media (prefers-color-scheme: dark){ .tab.on{background:var(--blue); border-color:var(--blue); color:#08131f} }
+
+  main{padding:16px 0 8px}
+  .sec-head{display:flex; align-items:center; gap:8px; margin:0 0 10px}
+  .sec-head h2{margin:0; font-size:16px; letter-spacing:-.01em}
+  .sec-head .n{font-size:12px; color:var(--muted)}
+  .sec-head .add{margin-left:auto; min-height:40px; padding:0 14px; border:0; border-radius:11px; background:var(--blue);
+    color:#fff; font-size:13.5px; font-weight:800; cursor:pointer}
+  .grid{display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px; box-shadow:var(--shadow)}
+  .card .top{display:flex; align-items:flex-start; gap:8px}
+  .date{font-size:17px; font-weight:800; letter-spacing:-.01em}
+  .date small{font-size:12px; font-weight:700; color:var(--muted); margin-left:4px}
+  .badge{margin-left:auto; font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px; background:#eef2f7; color:#475569; white-space:nowrap}
+  .badge.soon{background:#e2f6e8; color:#166534}
+  .badge.past{background:#eef2f7; color:#94a3b8}
+  .meta{margin:7px 0 0; font-size:13px; color:var(--muted); line-height:1.6}
+  .meta b{color:var(--ink); font-weight:700}
+  .ghost{width:100%; min-height:42px; margin-top:10px; border:1px solid var(--line); border-radius:11px; background:var(--bg);
+    color:var(--ink); font-size:13.5px; font-weight:800; cursor:pointer}
+  .del{min-height:36px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:#b91c1c;
+    font-size:12.5px; font-weight:700; cursor:pointer}
+  @media (prefers-color-scheme: dark){ .del{color:#fca5a5} }
+
+  .detail{margin-top:10px; border-top:1px dashed var(--line); padding-top:10px}
+  .group{margin:0 0 9px; background:var(--bg); border-radius:11px; padding:9px 10px}
+  .group h4{margin:0 0 5px; font-size:13px; color:var(--muted)}
+  .pl{display:grid; grid-template-columns:1fr 74px 62px 32px; gap:6px; align-items:center; margin-top:5px}
+  .pl .nm{font-size:14px; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .pl select,.pl input{width:100%; padding:7px 6px; border:1px solid var(--line); border-radius:8px; background:var(--card);
+    color:var(--ink); font:inherit; font-size:13px; min-height:36px}
+  .pl .rm{border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--muted); cursor:pointer; min-height:36px; font-size:14px}
+  .addpl{width:100%; min-height:40px; margin-top:4px; border:1px dashed #b9c8db; border-radius:10px; background:transparent;
+    color:var(--blue); font-size:13.5px; font-weight:800; cursor:pointer}
+
+  .mrow{display:flex; align-items:center; gap:9px; padding:11px 2px; border-bottom:1px solid var(--line)}
+  .mrow:last-child{border-bottom:0}
+  .avatar{flex:0 0 auto; width:38px; height:38px; border-radius:50%; background:#123a33; color:#fff; display:grid; place-items:center;
+    font-size:14px; font-weight:800}
+  .mrow .who{min-width:0; flex:1}
+  .mrow .who b{font-size:15px; letter-spacing:-.01em}
+  .mrow .who span{display:block; font-size:12px; color:var(--muted); margin-top:1px}
+  .mrow .acts{display:flex; gap:5px}
+  .mrow .acts button{min-height:36px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--card);
+    color:var(--ink); font-size:12.5px; font-weight:700; cursor:pointer}
+  .mrow .acts button.del{color:#b91c1c}
+
+  .fee-sum{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 12px}
+  .fee-sum div{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center}
+  .fee-sum b{display:block; font-size:18px; letter-spacing:-.01em}
+  .fee-sum span{font-size:11.5px; color:var(--muted)}
+  .feerow{display:flex; align-items:center; gap:9px; padding:10px 2px; border-bottom:1px solid var(--line)}
+  .feerow:last-child{border-bottom:0}
+  .feerow .who{flex:1; min-width:0}
+  .feerow .who b{font-size:14.5px}
+  .feerow .who span{display:block; font-size:12px; color:var(--muted)}
+  .pay{min-height:40px; padding:0 14px; border-radius:11px; border:1px solid var(--line); background:var(--card);
+    font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap}
+  .pay.ok{background:#e2f6e8; border-color:#bbefc9; color:#166534}
+  .pay.no{background:#fdf1dc; border-color:#f5ddb0; color:#8a4a06}
+  @media (prefers-color-scheme: dark){
+    .pay.ok{background:#12351f; border-color:#1f5a33; color:#86efac}
+    .pay.no{background:#4a3410; border-color:#6b4a14; color:#fcd34d}
+  }
+  .yearbar{display:flex; align-items:center; gap:8px; margin:0 0 12px}
+  .yearbar select{flex:1; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:700}
+
+  .notice{padding:12px 2px; border-bottom:1px solid var(--line)}
+  .notice:last-child{border-bottom:0}
+  .notice h3{margin:0 0 3px; font-size:15px}
+  .notice .d{font-size:11.5px; color:var(--muted)}
+  .notice p{margin:6px 0 0; font-size:13.5px; color:var(--ink); white-space:pre-wrap; word-break:break-word}
+  .notice .acts{display:flex; gap:6px; margin-top:8px}
+  .notice .acts button{min-height:34px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--card);
+    color:var(--muted); font-size:12px; font-weight:700; cursor:pointer}
+
+  .empty{padding:30px 16px; text-align:center; background:var(--card); border:1px dashed var(--line); border-radius:var(--radius); color:var(--muted); font-size:14px}
+  .empty h2{margin:0 0 6px; font-size:17px; color:var(--ink)}
+  .empty p{margin:0 0 8px}
+  .empty .big{width:100%; max-width:320px; margin:14px auto 0; min-height:50px; border:0; border-radius:12px; background:var(--blue);
+    color:#fff; font-size:16px; font-weight:800; cursor:pointer; display:block; box-shadow:0 6px 14px rgba(37,99,235,.25)}
+
+  .tools{margin:16px 0 0; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius)}
+  .tools h2{margin:0 0 3px; font-size:15px}
+  .tools .lead{margin:0 0 12px; font-size:12.5px; color:var(--muted)}
+  .tool-grid{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .tool{display:flex; flex-direction:column; align-items:flex-start; gap:1px; text-align:left; padding:11px 13px; border:1px solid var(--line);
+    border-radius:12px; background:var(--bg); color:var(--ink); cursor:pointer; min-height:56px}
+  .tool b{font-size:13.5px}
+  .tool small{font-size:11.5px; color:var(--muted); line-height:1.35}
+  .tool.danger b{color:#b91c1c}
+  @media (prefers-color-scheme: dark){ .tool.danger b{color:#fca5a5} }
+  .note{margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.65}
+  .note b{color:var(--ink)}
+  footer{padding:18px 0 6px; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.7}
+
+  dialog{width:min(94vw,440px); padding:0; border:0; border-radius:18px; background:var(--card); color:var(--ink); box-shadow:0 26px 60px rgba(6,15,27,.35)}
+  dialog::backdrop{background:rgba(6,15,27,.55)}
+  form{padding:20px}
+  .dlg-head h2{margin:0; font-size:18px; letter-spacing:-.01em}
+  .dlg-head p{margin:4px 0 0; font-size:12.5px; color:var(--muted)}
+  label{display:block; margin:14px 0 6px; font-size:12.5px; font-weight:800; color:var(--muted)}
+  input,select,textarea{width:100%; padding:12px; border:1px solid var(--line); border-radius:11px; background:var(--bg);
+    color:var(--ink); font:inherit; font-size:16px}
+  textarea{min-height:80px; resize:vertical}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .help{margin:6px 0 0; font-size:11.5px; color:var(--muted); line-height:1.5}
+  .dlg-actions{display:flex; gap:8px; margin-top:20px}
+  .dlg-actions .btn{flex:1; min-height:48px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink);
+    font-size:15.5px; font-weight:800; cursor:pointer}
+  .dlg-actions .save{background:var(--blue); border-color:var(--blue); color:#fff}
+
+  #toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,18px); max-width:88vw;
+    background:#0f2237; color:#fff; padding:11px 16px; border-radius:999px; font-size:13.5px; text-align:center; opacity:0;
+    pointer-events:none; transition:opacity .2s, transform .2s; z-index:70; box-shadow:0 12px 26px rgba(0,0,0,.28)}
+  #toast.on{opacity:1; transform:translate(-50%,0)}
+  @media (max-width:420px){
+    .tab{font-size:13.5px}
+    .pl{grid-template-columns:1fr 68px 56px 30px}
+    .fee-sum b{font-size:16px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="back" href="https://daon-homes.github.io/app-center/">← 통합 앱 관리센터</a>
+    <p class="eyebrow">GOOD BROTHERS GOLF CLUB</p>
+    <h1>굿브라더스 골프</h1>
+    <p class="sub">라운딩·조 편성·회원·회비·스코어를 한곳에서. 입력하면 바로 저장돼요.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="wrap">
+    <div class="row" role="tablist" aria-label="메뉴">
+      <button class="tab on" type="button" role="tab" data-tab="라운딩" aria-selected="true">라운딩</button>
+      <button class="tab" type="button" role="tab" data-tab="회원" aria-selected="false">회원</button>
+      <button class="tab" type="button" role="tab" data-tab="회비" aria-selected="false">회비</button>
+      <button class="tab" type="button" role="tab" data-tab="공지" aria-selected="false">공지</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="panel"></div>
+
+  <section class="tools" aria-labelledby="toolsTitle">
+    <h2 id="toolsTitle">기록 보관</h2>
+    <p class="lead">동호회 기록을 파일로 보관하고, 기기를 바꿀 때 옮겨요.</p>
+    <div class="tool-grid">
+      <button class="tool" type="button" id="backupBtn"><b>백업 저장</b><small>JSON 파일로 보관해요</small></button>
+      <button class="tool" type="button" id="restoreBtn"><b>백업 복원</b><small>JSON 파일을 불러와요</small></button>
+      <button class="tool danger" type="button" id="resetBtn"><b>전체 지우기</b><small>모든 기록을 지워요</small></button>
+    </div>
+    <input type="file" id="file" accept="application/json,.json" hidden />
+    <p class="note"><b>자동 저장</b> — 입력하면 이 브라우저에 바로 저장돼요.<br />
+    기기를 바꾸거나 기록을 꼭 지켜야 할 땐 <b>백업 저장</b>으로 파일을 받아 두세요.<br />
+    <span id="savedAt"></span></p>
+  </section>
+
+  <footer>ⓒ 마영철 (다온홈즈) · 굿브라더스 골프동호회<br />daon-homes.github.io/good-brothers-golf</footer>
+</main>
+
+<dialog id="roundDlg" aria-labelledby="roundTitle">
+  <form id="roundForm" method="dialog">
+    <div class="dlg-head"><h2 id="roundTitle">라운딩 추가</h2><p>날짜와 골프장을 넣어 주세요.</p></div>
+    <div class="duo">
+      <div><label for="rDate">날짜</label><input id="rDate" type="date" required /></div>
+      <div><label for="rTime">티오프</label><input id="rTime" type="time" /></div>
+    </div>
+    <label for="rCourse">골프장</label>
+    <input id="rCourse" type="text" autocomplete="off" placeholder="예: 승주CC" />
+    <label for="rFee">그린피 (원)</label>
+    <input id="rFee" type="number" inputmode="numeric" min="0" step="1000" placeholder="140000" />
+    <label for="rNote">메모</label>
+    <textarea id="rNote" placeholder="예: 4인 1조 3팀, 07:02 티오프, 카트 4대"></textarea>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">저장</button>
+      <button class="btn" type="button" data-close="roundDlg">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="playerDlg" aria-labelledby="playerTitle">
+  <form id="playerForm" method="dialog">
+    <div class="dlg-head"><h2 id="playerTitle">참석자 추가</h2><p>회원에서 고르거나 이름을 직접 적어 주세요.</p></div>
+    <label for="pMember">회원에서 고르기</label>
+    <select id="pMember"></select>
+    <label for="pName">이름 직접 입력 (게스트)</label>
+    <input id="pName" type="text" autocomplete="off" placeholder="예: 김선배 (게스트)" />
+    <label for="pGroup">조</label>
+    <select id="pGroup"></select>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">추가</button>
+      <button class="btn" type="button" data-close="playerDlg">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="memberDlg" aria-labelledby="memberTitle">
+  <form id="memberForm" method="dialog">
+    <div class="dlg-head"><h2 id="memberTitle">회원 추가</h2><p>이름은 꼭 넣고, 나머지는 아는 만큼만 적어도 돼요.</p></div>
+    <label for="mName">이름</label>
+    <input id="mName" type="text" autocomplete="off" placeholder="예: 홍길동" required />
+    <div class="duo">
+      <div><label for="mRole">직책</label><input id="mRole" type="text" autocomplete="off" placeholder="회장·총무 등" /></div>
+      <div><label for="mHcp">핸디캡</label><input id="mHcp" type="number" inputmode="decimal" min="0" step="0.1" placeholder="18" /></div>
+    </div>
+    <div class="duo">
+      <div><label for="mPhone">연락처</label><input id="mPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000" /></div>
+      <div><label for="mJoined">입회일</label><input id="mJoined" type="date" /></div>
+    </div>
+    <label for="mFee">연회비 (원)</label>
+    <input id="mFee" type="number" inputmode="numeric" min="0" step="10000" placeholder="300000" />
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">저장</button>
+      <button class="btn" type="button" data-close="memberDlg">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="feeDlg" aria-labelledby="feeTitle">
+  <form id="feeForm" method="dialog">
+    <div class="dlg-head"><h2 id="feeTitle">회비 수정</h2><p id="feeDesc">금액과 납부 여부를 고쳐요.</p></div>
+    <div class="duo">
+      <div><label for="fAmount">금액 (원)</label><input id="fAmount" type="number" inputmode="numeric" min="0" step="10000" /></div>
+      <div><label for="fYear">연도</label><input id="fYear" type="number" inputmode="numeric" min="2000" max="2100" /></div>
+    </div>
+    <label for="fPaid">납부 여부</label>
+    <select id="fPaid"><option value="no">미납</option><option value="yes">납부완료</option></select>
+    <label for="fMemo">메모</label>
+    <input id="fMemo" type="text" autocomplete="off" placeholder="예: 12/10 계좌이체" />
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">저장</button>
+      <button class="btn" type="button" data-close="feeDlg">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="noticeDlg" aria-labelledby="noticeTitle">
+  <form id="noticeForm" method="dialog">
+    <div class="dlg-head"><h2 id="noticeTitle">공지 쓰기</h2><p>총무 공지를 회원에게 남겨요.</p></div>
+    <label for="nTitle">제목</label>
+    <input id="nTitle" type="text" autocomplete="off" placeholder="예: 12월 라운딩 안내" required />
+    <label for="nBody">내용</label>
+    <textarea id="nBody" placeholder="예: 12/17(목) 승주CC 07:02 티오프. 참석 여부는 12/15까지 알려 주세요."></textarea>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">저장</button>
+      <button class="btn" type="button" data-close="noticeDlg">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  window.__errors = [];
+  window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e.error || 'error')); });
+
+  var KEY = 'good-brothers-golf-v1';
+  var TABS = ['라운딩','회원','회비','공지'];
+  var DAY = ['일','월','화','수','목','금','토'];
+
+  var state = { tab:'라운딩', members:[], rounds:[], fees:[], notices:[], savedAt:null };
+  var open = {};          // 열린 라운딩 id
+  var editing = { round:null, member:null, fee:null, notice:null, playerRound:null };
+  var feeYear = new Date().getFullYear();
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function uid(p){ return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function num(v){ var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+  function won(v){ return v ? Number(v).toLocaleString('ko-KR') + '원' : ''; }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function prettyDate(iso){
+    if(!iso) return '';
+    var p = String(iso).split('-');
+    if(p.length < 3) return iso;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if(isNaN(d.getTime())) return iso;
+    return Number(p[1]) + '월 ' + Number(p[2]) + '일';
+  }
+  function dayName(iso){
+    var p = String(iso || '').split('-');
+    if(p.length < 3) return '';
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return isNaN(d.getTime()) ? '' : DAY[d.getDay()] + '요일';
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return { tab:'라운딩', members:[], rounds:[], fees:[], notices:[], savedAt:null };
+      var d = JSON.parse(raw);
+      if(!d || typeof d !== 'object') throw 0;
+      return {
+        tab: TABS.indexOf(d.tab) >= 0 ? d.tab : '라운딩',
+        members: (d.members || []).map(cleanMember).filter(Boolean),
+        rounds: (d.rounds || []).map(cleanRound).filter(Boolean),
+        fees: (d.fees || []).map(cleanFee).filter(Boolean),
+        notices: (d.notices || []).map(cleanNotice).filter(Boolean),
+        savedAt: d.savedAt || null
+      };
+    }catch(e){ return { tab:'라운딩', members:[], rounds:[], fees:[], notices:[], savedAt:null }; }
+  }
+  function cleanMember(m){
+    if(!m || typeof m !== 'object') return null;
+    var name = String(m.name || '').trim();
+    if(!name) return null;
+    return { id: m.id || uid('m'), name: name, role: String(m.role || '').trim(), phone: String(m.phone || '').trim(),
+      hcp: m.hcp === '' || m.hcp == null ? null : num(m.hcp), joined: m.joined || '', fee: num(m.fee), memo: String(m.memo || '') };
+  }
+  function cleanRound(r){
+    if(!r || typeof r !== 'object' || !r.date) return null;
+    return { id: r.id || uid('r'), date: String(r.date), time: String(r.time || ''), course: String(r.course || '').trim(),
+      fee: num(r.fee), note: String(r.note || ''), players: (r.players || []).map(cleanPlayer).filter(Boolean) };
+  }
+  function cleanPlayer(p){
+    if(!p || typeof p !== 'object') return null;
+    var name = String(p.name || '').trim();
+    if(!name) return null;
+    return { id: p.id || uid('p'), memberId: p.memberId || null, name: name, group: num(p.group) || 1,
+      score: p.score === '' || p.score == null ? null : num(p.score) };
+  }
+  function cleanFee(f){
+    if(!f || typeof f !== 'object' || !f.memberId) return null;
+    return { id: f.id || uid('f'), memberId: String(f.memberId), year: num(f.year) || new Date().getFullYear(),
+      amount: num(f.amount), paid: !!f.paid, memo: String(f.memo || '') };
+  }
+  function cleanNotice(n){
+    if(!n || typeof n !== 'object' || !n.title) return null;
+    return { id: n.id || uid('n'), title: String(n.title), body: String(n.body || ''), date: n.date || todayISO() };
+  }
+  function save(){
+    state.savedAt = new Date().toISOString();
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ toast('이 브라우저에는 저장할 수 없어요. 백업 저장을 이용해 주세요.'); }
+    paintSavedAt();
+  }
+  function paintSavedAt(){
+    var el = $('savedAt'); if(!el) return;
+    if(!state.savedAt){ el.textContent = ''; return; }
+    var d = new Date(state.savedAt);
+    el.textContent = '마지막 저장: ' + d.toLocaleString('ko-KR', {month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+
+  function memberById(id){ var m = null; state.members.forEach(function(x){ if(x.id === id) m = x; }); return m; }
+  function roundsSorted(){
+    return state.rounds.slice().sort(function(a,b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  }
+  function upcoming(){ var t = todayISO(); return state.rounds.filter(function(r){ return r.date >= t; }); }
+  function feeFor(memberId, year){
+    var f = null;
+    state.fees.forEach(function(x){ if(x.memberId === memberId && x.year === year) f = x; });
+    return f;
+  }
+  function feeAmount(memberId, year){
+    var f = feeFor(memberId, year);
+    if(f && f.amount) return f.amount;
+    var m = memberById(memberId);
+    return m ? m.fee : 0;
+  }
+
+  function renderStats(){
+    var up = upcoming().length;
+    var unpaid = 0;
+    state.members.forEach(function(m){
+      var f = feeFor(m.id, feeYear);
+      if(!(f && f.paid)) unpaid++;
+    });
+    $('stats').innerHTML =
+      '<span class="stat">회원 <b>' + state.members.length + '</b>명</span>'
+      + '<span class="stat">예정 라운딩 <b>' + up + '</b>건</span>'
+      + '<span class="stat">라운딩 기록 <b>' + state.rounds.length + '</b>건</span>'
+      + (unpaid ? '<span class="stat warn">' + feeYear + '년 회비 미납 <b>' + unpaid + '</b>명</span>'
+                : '<span class="stat">' + feeYear + '년 회비 미납 <b>0</b>명</span>');
+  }
+
+  function renderTabs(){
+    var btns = document.querySelectorAll('.tab');
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute('data-tab') === state.tab;
+      btns[i].className = 'tab' + (on ? ' on' : '');
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+
+  // ---------- 라운딩 ----------
+  function roundCard(r){
+    var t = todayISO();
+    var badge = r.date > t ? '<span class="badge soon">예정</span>' : (r.date === t ? '<span class="badge soon">오늘</span>' : '<span class="badge past">지난 라운딩</span>');
+    var meta = [];
+    if(r.course) meta.push('<b>' + esc(r.course) + '</b>');
+    if(r.time) meta.push(r.time + ' 티오프');
+    if(r.fee) meta.push('그린피 ' + won(r.fee));
+    meta.push('참석 <b>' + r.players.length + '</b>명');
+    var isOpen = !!open[r.id];
+    var html = '<article class="card">'
+      + '<div class="top"><div><div class="date">' + prettyDate(r.date) + '<small>' + dayName(r.date) + '</small></div></div>' + badge + '</div>'
+      + '<p class="meta">' + meta.join(' · ') + '</p>'
+      + (r.note ? '<p class="meta">' + esc(r.note) + '</p>' : '')
+      + '<button class="ghost" type="button" data-act="toggle" data-id="' + r.id + '">' + (isOpen ? '조 편성·스코어 닫기' : '조 편성·스코어 열기') + '</button>';
+
+    if(isOpen){
+      html += '<div class="detail">';
+      var groups = {};
+      r.players.forEach(function(p){ (groups[p.group] = groups[p.group] || []).push(p); });
+      var gk = Object.keys(groups).map(Number).sort(function(a,b){ return a - b; });
+      if(!gk.length){
+        html += '<p class="meta">아직 참석자가 없어요. 아래 <b>참석자 추가</b>를 눌러 주세요.</p>';
+      }
+      gk.forEach(function(g){
+        html += '<div class="group"><h4>' + g + '조 · ' + groups[g].length + '명</h4>'
+          + groups[g].map(function(p){
+            return '<div class="pl">'
+              + '<span class="nm">' + esc(p.name) + '</span>'
+              + '<select data-act="pgroup" data-rid="' + r.id + '" data-pid="' + p.id + '" aria-label="조">'
+              + [1,2,3,4,5,6,7,8].map(function(n){ return '<option value="' + n + '"' + (p.group === n ? ' selected' : '') + '>' + n + '조</option>'; }).join('')
+              + '</select>'
+              + '<input data-act="pscore" data-rid="' + r.id + '" data-pid="' + p.id + '" type="number" inputmode="numeric" min="0" max="200" placeholder="타수" value="' + (p.score == null ? '' : p.score) + '" aria-label="스코어" />'
+              + '<button class="rm" type="button" data-act="pdel" data-rid="' + r.id + '" data-pid="' + p.id + '" aria-label="삭제">✕</button>'
+              + '</div>';
+          }).join('') + '</div>';
+      });
+      html += '<button class="addpl" type="button" data-act="padd" data-id="' + r.id + '">＋ 참석자 추가</button>'
+        + '<div class="acts" style="display:flex;gap:6px;margin-top:8px">'
+        + '<button type="button" style="flex:1;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer" data-act="redit" data-id="' + r.id + '">라운딩 수정</button>'
+        + '<button class="del" type="button" style="flex:1" data-act="rdel" data-id="' + r.id + '">라운딩 삭제</button>'
+        + '</div></div>';
+    }
+    return html + '</article>';
+  }
+
+  function renderRounds(){
+    var list = roundsSorted();
+    var html = '<div class="sec-head"><h2>라운딩 일정</h2><span class="n">' + list.length + '건</span>'
+      + '<button class="add" type="button" data-act="radd">＋ 라운딩 추가</button></div>';
+    if(!list.length){
+      html += '<div class="empty"><h2>아직 라운딩이 없어요</h2>'
+        + '<p>날짜와 골프장을 넣어 첫 라운딩을 등록해 보세요.</p>'
+        + '<p>참석자와 조 편성, 스코어까지 이어서 적을 수 있어요.</p>'
+        + '<button class="big" type="button" data-act="radd">＋ 첫 라운딩 추가</button></div>';
+      return html;
+    }
+    html += '<div class="grid">' + list.map(roundCard).join('') + '</div>';
+    return html;
+  }
+
+  // ---------- 회원 ----------
+  function renderMembers(){
+    var html = '<div class="sec-head"><h2>회원 명부</h2><span class="n">' + state.members.length + '명</span>'
+      + '<button class="add" type="button" data-act="madd">＋ 회원 추가</button></div>';
+    if(!state.members.length){
+      html += '<div class="empty"><h2>아직 회원이 없어요</h2>'
+        + '<p>동호회 회원을 한 명씩 등록해 주세요.</p>'
+        + '<p>회원을 넣으면 라운딩 참석자와 회비 관리에 바로 나옵니다.</p>'
+        + '<button class="big" type="button" data-act="madd">＋ 첫 회원 추가</button></div>';
+      return html;
+    }
+    html += '<div class="card">' + state.members.map(function(m){
+      var sub = [];
+      if(m.role) sub.push(m.role);
+      if(m.phone) sub.push(m.phone);
+      if(m.hcp != null) sub.push('핸디 ' + m.hcp);
+      return '<div class="mrow">'
+        + '<span class="avatar">' + esc(m.name.slice(0,1)) + '</span>'
+        + '<div class="who"><b>' + esc(m.name) + '</b><span>' + esc(sub.join(' · ') || '내용 없음') + '</span></div>'
+        + '<div class="acts"><button type="button" data-act="medit" data-id="' + m.id + '">수정</button>'
+        + '<button class="del" type="button" data-act="mdel" data-id="' + m.id + '">삭제</button></div>'
+        + '</div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
+  // ---------- 회비 ----------
+  function feeYears(){
+    var set = [new Date().getFullYear(), feeYear];
+    state.fees.forEach(function(f){ if(set.indexOf(f.year) < 0) set.push(f.year); });
+    set.sort(function(a,b){ return b - a; });
+    return set;
+  }
+  function renderFees(){
+    var paid = 0, unpaid = 0, sum = 0;
+    state.members.forEach(function(m){
+      var f = feeFor(m.id, feeYear);
+      if(f && f.paid){ paid++; sum += (f.amount || m.fee || 0); } else { unpaid++; }
+    });
+    var html = '<div class="sec-head"><h2>회비 납부 현황</h2><span class="n">' + feeYear + '년</span></div>'
+      + '<div class="yearbar"><select id="yearSel" aria-label="연도">'
+      + feeYears().map(function(y){ return '<option value="' + y + '"' + (y === feeYear ? ' selected' : '') + '>' + y + '년</option>'; }).join('')
+      + '</select></div>'
+      + '<div class="fee-sum"><div><b>' + paid + '</b><span>납부</span></div><div><b>' + unpaid + '</b><span>미납</span></div>'
+      + '<div><b>' + (won(sum) || '0원') + '</b><span>걷은 회비</span></div></div>';
+
+    if(!state.members.length){
+      html += '<div class="empty"><h2>회원을 먼저 등록해 주세요</h2><p>회원 명부에 회원을 넣으면 회비 현황이 자동으로 만들어져요.</p>'
+        + '<button class="big" type="button" data-act="madd">＋ 회원 추가</button></div>';
+      return html;
+    }
+    html += '<div class="card">' + state.members.map(function(m){
+      var f = feeFor(m.id, feeYear);
+      var isPaid = !!(f && f.paid);
+      var amt = feeAmount(m.id, feeYear);
+      return '<div class="feerow"><div class="who"><b>' + esc(m.name) + '</b>'
+        + '<span>' + (amt ? won(amt) : '금액 미정') + (f && f.memo ? ' · ' + esc(f.memo) : '') + '</span></div>'
+        + '<button class="pay ' + (isPaid ? 'ok' : 'no') + '" type="button" data-act="pay" data-id="' + m.id + '">' + (isPaid ? '납부완료' : '미납') + '</button>'
+        + '<button type="button" style="min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer" data-act="fedit" data-id="' + m.id + '">수정</button>'
+        + '</div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
+  // ---------- 공지 ----------
+  function renderNotices(){
+    var list = state.notices.slice().sort(function(a,b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var html = '<div class="sec-head"><h2>총무 공지</h2><span class="n">' + list.length + '건</span>'
+      + '<button class="add" type="button" data-act="nadd">＋ 공지 쓰기</button></div>';
+    if(!list.length){
+      html += '<div class="empty"><h2>아직 공지가 없어요</h2><p>라운딩 안내나 회비 공지를 남겨 보세요.</p>'
+        + '<button class="big" type="button" data-act="nadd">＋ 첫 공지 쓰기</button></div>';
+      return html;
+    }
+    html += '<div class="card">' + list.map(function(n){
+      return '<div class="notice"><h3>' + esc(n.title) + '</h3><div class="d">' + prettyDate(n.date) + '</div>'
+        + (n.body ? '<p>' + esc(n.body) + '</p>' : '')
+        + '<div class="acts"><button type="button" data-act="nedit" data-id="' + n.id + '">수정</button>'
+        + '<button class="del" type="button" data-act="ndel" data-id="' + n.id + '">삭제</button></div></div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
+  function render(){
+    renderTabs();
+    renderStats();
+    var html = state.tab === '라운딩' ? renderRounds()
+      : state.tab === '회원' ? renderMembers()
+      : state.tab === '회비' ? renderFees()
+      : renderNotices();
+    $('panel').innerHTML = html;
+    var ys = $('yearSel');
+    if(ys) ys.addEventListener('change', function(){ feeYear = Number(this.value) || feeYear; render(); });
+  }
+
+  function openDlg(id){
+    var d = $(id);
+    if(typeof d.showModal === 'function') d.showModal();
+    else d.setAttribute('open','');
+  }
+
+  // 라운딩 dialog
+  function openRound(id){
+    var r = null;
+    state.rounds.forEach(function(x){ if(x.id === id) r = x; });
+    editing.round = r ? r.id : null;
+    $('roundTitle').textContent = r ? '라운딩 수정' : '라운딩 추가';
+    $('rDate').value = r ? r.date : todayISO();
+    $('rTime').value = r ? r.time : '';
+    $('rCourse').value = r ? r.course : '';
+    $('rFee').value = r && r.fee ? r.fee : '';
+    $('rNote').value = r ? r.note : '';
+    openDlg('roundDlg');
+    setTimeout(function(){ $('rCourse').focus(); }, 60);
+  }
+  // 참석자 dialog
+  function openPlayer(roundId){
+    editing.playerRound = roundId;
+    var opts = '<option value="">— 직접 입력 —</option>' + state.members.map(function(m){
+      return '<option value="' + m.id + '">' + esc(m.name) + (m.role ? ' (' + esc(m.role) + ')' : '') + '</option>';
+    }).join('');
+    $('pMember').innerHTML = opts;
+    $('pName').value = '';
+    var r = null;
+    state.rounds.forEach(function(x){ if(x.id === roundId) r = x; });
+    var maxG = 1;
+    if(r) r.players.forEach(function(p){ if(p.group > maxG) maxG = p.group; });
+    $('pGroup').innerHTML = [1,2,3,4,5,6,7,8].map(function(n){
+      return '<option value="' + n + '"' + (n === maxG ? ' selected' : '') + '>' + n + '조</option>';
+    }).join('');
+    openDlg('playerDlg');
+  }
+  // 회원 dialog
+  function openMember(id){
+    var m = null;
+    state.members.forEach(function(x){ if(x.id === id) m = x; });
+    editing.member = m ? m.id : null;
+    $('memberTitle').textContent = m ? '회원 수정' : '회원 추가';
+    $('mName').value = m ? m.name : '';
+    $('mRole').value = m ? m.role : '';
+    $('mHcp').value = m && m.hcp != null ? m.hcp : '';
+    $('mPhone').value = m ? m.phone : '';
+    $('mJoined').value = m ? m.joined : '';
+    $('mFee').value = m && m.fee ? m.fee : '';
+    openDlg('memberDlg');
+    setTimeout(function(){ $('mName').focus(); }, 60);
+  }
+  // 회비 dialog
+  function openFee(memberId){
+    var m = memberById(memberId); if(!m) return;
+    var f = feeFor(memberId, feeYear);
+    editing.fee = memberId;
+    $('feeDesc').textContent = m.name + ' · ' + feeYear + '년';
+    $('fAmount').value = f && f.amount ? f.amount : (m.fee || '');
+    $('fYear').value = feeYear;
+    $('fPaid').value = f && f.paid ? 'yes' : 'no';
+    $('fMemo').value = f ? f.memo : '';
+    openDlg('feeDlg');
+  }
+  // 공지 dialog
+  function openNotice(id){
+    var n = null;
+    state.notices.forEach(function(x){ if(x.id === id) n = x; });
+    editing.notice = n ? n.id : null;
+    $('noticeTitle').textContent = n ? '공지 수정' : '공지 쓰기';
+    $('nTitle').value = n ? n.title : '';
+    $('nBody').value = n ? n.body : '';
+    openDlg('noticeDlg');
+    setTimeout(function(){ $('nTitle').focus(); }, 60);
+  }
+
+  $('panel').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]');
+    if(!b) return;
+    var act = b.getAttribute('data-act');
+    var id = b.getAttribute('data-id');
+
+    if(act === 'radd'){ openRound(null); return; }
+    if(act === 'redit'){ openRound(id); return; }
+    if(act === 'rdel'){
+      var r = null; state.rounds.forEach(function(x){ if(x.id === id) r = x; });
+      if(r && confirm(prettyDate(r.date) + ' 라운딩을 지울까요?\n참석자·스코어도 함께 지워져요.')){
+        state.rounds = state.rounds.filter(function(x){ return x.id !== id; });
+        save(); render(); toast('라운딩을 지웠어요.');
+      }
+      return;
+    }
+    if(act === 'toggle'){ open[id] = !open[id]; render(); return; }
+    if(act === 'padd'){ openPlayer(id); return; }
+    if(act === 'pdel'){
+      var rid = b.getAttribute('data-rid'), pid = b.getAttribute('data-pid');
+      state.rounds.forEach(function(x){
+        if(x.id === rid) x.players = x.players.filter(function(p){ return p.id !== pid; });
+      });
+      save(); render(); toast('참석자를 뺐어요.');
+      return;
+    }
+    if(act === 'madd'){ openMember(null); return; }
+    if(act === 'medit'){ openMember(id); return; }
+    if(act === 'mdel'){
+      var m = memberById(id);
+      if(m && confirm(m.name + ' 회원을 지울까요?')){
+        state.members = state.members.filter(function(x){ return x.id !== id; });
+        state.fees = state.fees.filter(function(x){ return x.memberId !== id; });
+        save(); render(); toast('회원을 지웠어요.');
+      }
+      return;
+    }
+    if(act === 'pay'){
+      var m2 = memberById(id); if(!m2) return;
+      var f = feeFor(id, feeYear);
+      if(!f){ f = { id: uid('f'), memberId: id, year: feeYear, amount: m2.fee || 0, paid: false, memo: '' }; state.fees.push(f); }
+      f.paid = !f.paid;
+      save(); render(); toast(m2.name + ' ' + feeYear + '년 회비 → ' + (f.paid ? '납부완료' : '미납'));
+      return;
+    }
+    if(act === 'fedit'){ openFee(id); return; }
+    if(act === 'nadd'){ openNotice(null); return; }
+    if(act === 'nedit'){ openNotice(id); return; }
+    if(act === 'ndel'){
+      if(confirm('공지를 지울까요?')){
+        state.notices = state.notices.filter(function(x){ return x.id !== id; });
+        save(); render(); toast('공지를 지웠어요.');
+      }
+      return;
+    }
+  });
+
+  $('panel').addEventListener('change', function(e){
+    var el = e.target;
+    var act = el.getAttribute('data-act');
+    if(act !== 'pgroup') return;
+    var rid = el.getAttribute('data-rid'), pid = el.getAttribute('data-pid');
+    state.rounds.forEach(function(x){
+      if(x.id !== rid) return;
+      x.players.forEach(function(p){ if(p.id === pid) p.group = num(el.value) || 1; });
+    });
+    save(); render();
+  });
+  $('panel').addEventListener('input', function(e){
+    var el = e.target;
+    if(el.getAttribute('data-act') !== 'pscore') return;
+    var rid = el.getAttribute('data-rid'), pid = el.getAttribute('data-pid');
+    state.rounds.forEach(function(x){
+      if(x.id !== rid) return;
+      x.players.forEach(function(p){ if(p.id === pid) p.score = el.value === '' ? null : num(el.value); });
+    });
+    save();
+  });
+
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      state.tab = t.getAttribute('data-tab');
+      save(); render();
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.addEventListener('click', function(){ $(b.getAttribute('data-close')).close(); });
+  });
+
+  $('roundForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var date = $('rDate').value;
+    if(!date){ toast('날짜를 골라 주세요.'); return; }
+    var row = {
+      id: editing.round || uid('r'),
+      date: date,
+      time: $('rTime').value,
+      course: $('rCourse').value.trim(),
+      fee: num($('rFee').value),
+      note: $('rNote').value.trim(),
+      players: []
+    };
+    if(editing.round){
+      state.rounds = state.rounds.map(function(x){
+        if(x.id !== editing.round) return x;
+        row.players = x.players; return row;
+      });
+    } else {
+      state.rounds.push(row);
+      open[row.id] = true;
+    }
+    save(); $('roundDlg').close(); render();
+    toast(editing.round ? '라운딩을 고쳤어요.' : '라운딩을 추가했어요. 참석자를 넣어 보세요.');
+  });
+
+  $('playerForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var rid = editing.playerRound;
+    var memberId = $('pMember').value;
+    var name = $('pName').value.trim();
+    var m = memberId ? memberById(memberId) : null;
+    if(m) name = m.name;
+    if(!name){ toast('이름을 고르거나 적어 주세요.'); return; }
+    var group = num($('pGroup').value) || 1;
+    state.rounds.forEach(function(x){
+      if(x.id !== rid) return;
+      x.players.push({ id: uid('p'), memberId: m ? m.id : null, name: name, group: group, score: null });
+    });
+    save(); $('playerDlg').close(); open[rid] = true; render();
+    toast(name + ' 참석자를 넣었어요.');
+  });
+
+  $('memberForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('mName').value.trim();
+    if(!name){ toast('이름을 적어 주세요.'); return; }
+    var row = {
+      id: editing.member || uid('m'),
+      name: name,
+      role: $('mRole').value.trim(),
+      hcp: $('mHcp').value === '' ? null : num($('mHcp').value),
+      phone: $('mPhone').value.trim(),
+      joined: $('mJoined').value,
+      fee: num($('mFee').value),
+      memo: ''
+    };
+    if(editing.member){
+      state.members = state.members.map(function(x){ return x.id === editing.member ? row : x; });
+      state.rounds.forEach(function(r){
+        r.players.forEach(function(p){ if(p.memberId === row.id) p.name = row.name; });
+      });
+    } else {
+      state.members.push(row);
+    }
+    save(); $('memberDlg').close(); render();
+    toast(editing.member ? '회원 정보를 고쳤어요.' : name + ' 회원을 추가했어요.');
+  });
+
+  $('feeForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var memberId = editing.fee; if(!memberId) return;
+    var year = num($('fYear').value) || feeYear;
+    var amount = num($('fAmount').value);
+    var paid = $('fPaid').value === 'yes';
+    var memo = $('fMemo').value.trim();
+    var f = feeFor(memberId, year);
+    if(f){ f.amount = amount; f.paid = paid; f.memo = memo; }
+    else { state.fees.push({ id: uid('f'), memberId: memberId, year: year, amount: amount, paid: paid, memo: memo }); }
+    feeYear = year;
+    save(); $('feeDlg').close(); render();
+    toast('회비를 저장했어요.');
+  });
+
+  $('noticeForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var title = $('nTitle').value.trim();
+    if(!title){ toast('제목을 적어 주세요.'); return; }
+    var row = { id: editing.notice || uid('n'), title: title, body: $('nBody').value.trim(), date: todayISO() };
+    if(editing.notice){
+      state.notices = state.notices.map(function(x){ return x.id === editing.notice ? row : x; });
+    } else {
+      state.notices.push(row);
+    }
+    save(); $('noticeDlg').close(); render();
+    toast('공지를 저장했어요.');
+  });
+
+  $('backupBtn').addEventListener('click', function(){
+    var d = new Date();
+    var stamp = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var out = { app:'good-brothers-golf', version:1, savedAt:new Date().toISOString(),
+      members: state.members, rounds: state.rounds, fees: state.fees, notices: state.notices };
+    var blob = new Blob([JSON.stringify(out, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'good-brothers-backup-' + stamp + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('백업 파일을 저장했어요.');
+  });
+  $('restoreBtn').addEventListener('click', function(){ $('file').click(); });
+  $('file').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    f.text().then(function(txt){
+      var d;
+      try{ d = JSON.parse(txt); }catch(err){ toast('백업 파일을 읽을 수 없어요.'); return; }
+      if(!d || typeof d !== 'object'){ toast('백업 파일 형식이 아니에요.'); return; }
+      var members = (d.members || []).map(cleanMember).filter(Boolean);
+      var rounds = (d.rounds || []).map(cleanRound).filter(Boolean);
+      var fees = (d.fees || []).map(cleanFee).filter(Boolean);
+      var notices = (d.notices || []).map(cleanNotice).filter(Boolean);
+      if(!members.length && !rounds.length && !notices.length){ toast('백업 파일에 내용이 없어요.'); return; }
+      if(!confirm('백업 파일로 바꿀까요?\n회원 ' + members.length + '명 · 라운딩 ' + rounds.length + '건\n지금 기록은 사라져요.')) return;
+      state.members = members; state.rounds = rounds; state.fees = fees; state.notices = notices;
+      save(); render(); toast('백업을 복원했어요.');
+    }, function(){ toast('백업 파일을 읽을 수 없어요.'); });
+    e.target.value = '';
+  });
+  $('resetBtn').addEventListener('click', function(){
+    if(!state.members.length && !state.rounds.length && !state.notices.length){ toast('지울 기록이 없어요.'); return; }
+    if(!confirm('회원·라운딩·회비·공지를 모두 지울까요?\n지운 내용은 되돌릴 수 없어요.')) return;
+    state.members = []; state.rounds = []; state.fees = []; state.notices = []; open = {};
+    save(); render(); toast('전체 지웠어요.');
+  });
+
+  state = load();
+  paintSavedAt();
+  render();
+})();
+</script>
+</body>
+</html>

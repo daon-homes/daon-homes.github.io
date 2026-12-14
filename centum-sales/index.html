@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>센텀유블레스 분양현황</title>
+<meta name="description" content="광양 중동 센텀유블레스 동·호수별 분양·계약 현황 관리 — 상태 변경, 계약금·입주지원비 메모, 백업." />
+<meta name="theme-color" content="#122a47" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="센텀 분양현황" />
+<meta property="og:title" content="센텀유블레스 분양현황" />
+<meta property="og:description" content="동·호수별 계약 상태를 눌러서 바로 관리하는 분양 현황 앱." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://daon-homes.github.io/centum-sales/" />
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#152238; --muted:#69798f; --line:#e3e9f1;
+    --navy:#122a47; --blue:#2563eb; --green:#15803d; --amber:#b45309; --slate:#64748b;
+    --shadow:0 6px 18px rgba(18,42,71,.06); --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1523; --card:#141f31; --ink:#eef3fa; --muted:#a0b0c6; --line:#24344a;
+      --blue:#60a5fa; --green:#4ade80; --amber:#fbbf24; --slate:#94a3b8;
+      --shadow:0 6px 18px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); line-height:1.5;
+    font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; padding-bottom:calc(34px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1000px; margin:0 auto; padding:0 16px}
+  :focus-visible{outline:3px solid rgba(37,99,235,.45); outline-offset:2px}
+  button{font:inherit}
+
+  header{background:linear-gradient(160deg,#183454 0%,#122a47 45%,#0b1c30 100%); color:#fff; padding:16px 0 20px}
+  .back{display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:0 12px; margin-bottom:12px;
+    border:1px solid rgba(255,255,255,.28); border-radius:999px; color:#dce9f8; text-decoration:none; font-size:13px; font-weight:700}
+  .back:hover{background:rgba(255,255,255,.1)}
+  .eyebrow{margin:0; font-size:11px; letter-spacing:.18em; color:#9dc0e8; font-weight:700}
+  h1{margin:7px 0 5px; font-size:clamp(21px,5.4vw,28px); letter-spacing:-.02em; line-height:1.25}
+  .sub{margin:0; font-size:14px; color:#bccfe5}
+  .stats{display:flex; flex-wrap:wrap; gap:7px; margin-top:15px}
+  .stat{display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16);
+    border-radius:999px; padding:7px 12px; font-size:12.5px; color:#dce9f8}
+  .stat b{font-size:15px; color:#fff}
+
+  .quick{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 0}
+  .quick a{display:flex; align-items:center; justify-content:center; min-height:46px; border-radius:12px; text-decoration:none;
+    font-size:14px; font-weight:800; background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow)}
+  .quick a.tel{background:#122a47; border-color:#122a47; color:#fff}
+  @media (prefers-color-scheme: dark){ .quick a.tel{background:#1c3f6b; border-color:#1c3f6b} }
+
+  .bar{position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 93%,transparent); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line); padding:11px 0 9px; margin-top:14px}
+  .search{position:relative}
+  .search svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:var(--muted); fill:none; stroke-width:2.1; pointer-events:none}
+  .search input{width:100%; padding:13px 44px 13px 40px; border:1px solid var(--line); border-radius:13px; background:var(--card);
+    color:var(--ink); font:inherit; font-size:16px; box-shadow:var(--shadow)}
+  .search input::placeholder{color:var(--muted)}
+  .clear{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:0; border-radius:50%;
+    background:transparent; color:var(--muted); font-size:17px; cursor:pointer; display:none}
+  .clear.on{display:block}
+  .chips{display:flex; gap:7px; overflow-x:auto; padding:10px 0 1px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; padding:8px 13px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap}
+  .chip .cnt{font-size:11.5px; opacity:.8}
+  .chip.on{background:var(--navy); border-color:var(--navy); color:#fff}
+  @media (prefers-color-scheme: dark){ .chip.on{background:var(--blue); border-color:var(--blue); color:#08131f} }
+  .selects{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px}
+  .selects select{width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:14px; font-weight:600}
+
+  main{padding:16px 0 8px}
+  .dong-block{margin:0 0 20px}
+  .dong-head{display:flex; align-items:baseline; gap:8px; margin:0 0 9px}
+  .dong-head h2{margin:0; font-size:15.5px; letter-spacing:-.01em}
+  .dong-head .n{font-size:12px; color:var(--muted)}
+  .grid{display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+
+  .card{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--slate); border-radius:14px;
+    padding:12px 13px; box-shadow:var(--shadow)}
+  .card[data-st="상담중"]{border-left-color:var(--amber)}
+  .card[data-st="가계약"]{border-left-color:var(--blue)}
+  .card[data-st="계약완료"]{border-left-color:var(--green)}
+  .row{display:flex; align-items:center; gap:8px}
+  .row .name{font-size:16px; font-weight:800; letter-spacing:-.01em}
+  .type{display:inline-block; font-size:11.5px; font-weight:800; color:var(--muted); background:var(--bg); border:1px solid var(--line);
+    border-radius:6px; padding:1px 6px; vertical-align:2px}
+  .pill{margin-left:auto; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap}
+  .pill[data-st="잔여세대"]{background:#eef2f7; color:#475569}
+  .pill[data-st="상담중"]{background:#fdf1dc; color:#8a4a06}
+  .pill[data-st="가계약"]{background:#e3edff; color:#1d4ed8}
+  .pill[data-st="계약완료"]{background:#e2f6e8; color:#166534}
+  @media (prefers-color-scheme: dark){
+    .pill[data-st="잔여세대"]{background:#243244; color:#cbd5e1}
+    .pill[data-st="상담중"]{background:#4a3410; color:#fcd34d}
+    .pill[data-st="가계약"]{background:#1e3a63; color:#93c5fd}
+    .pill[data-st="계약완료"]{background:#12351f; color:#86efac}
+  }
+  .money{margin:7px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5}
+  .money b{color:var(--ink); font-weight:700}
+  .memo{margin:5px 0 0; font-size:12.5px; color:var(--muted); background:var(--bg); border-radius:8px; padding:6px 8px; word-break:break-word}
+  .seg{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:10px}
+  .seg button{min-height:38px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--muted);
+    font-size:12.5px; font-weight:700; cursor:pointer; padding:0 2px}
+  .seg button.on[data-st="잔여세대"]{background:var(--slate); border-color:var(--slate); color:#fff}
+  .seg button.on[data-st="상담중"]{background:var(--amber); border-color:var(--amber); color:#fff}
+  .seg button.on[data-st="가계약"]{background:var(--blue); border-color:var(--blue); color:#fff}
+  .seg button.on[data-st="계약완료"]{background:var(--green); border-color:var(--green); color:#fff}
+  .acts{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px}
+  .acts button{min-height:36px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--muted);
+    font-size:12.5px; font-weight:700; cursor:pointer}
+  .acts button.del{color:#b91c1c}
+  @media (prefers-color-scheme: dark){ .acts button.del{color:#fca5a5} }
+
+  .empty{padding:30px 16px; text-align:center; background:var(--card); border:1px dashed var(--line); border-radius:var(--radius); color:var(--muted); font-size:14px}
+  .empty h2{margin:0 0 6px; font-size:17px; color:var(--ink)}
+  .empty p{margin:0 0 8px}
+  .empty .big{width:100%; max-width:340px; margin:14px auto 0; min-height:50px; border:0; border-radius:12px; background:var(--blue);
+    color:#fff; font-size:16px; font-weight:800; cursor:pointer; display:block; box-shadow:0 6px 14px rgba(37,99,235,.25)}
+
+  .tools{margin:10px 0 0; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius)}
+  .tools h2{margin:0 0 3px; font-size:15px}
+  .tools .lead{margin:0 0 12px; font-size:12.5px; color:var(--muted)}
+  .tool-grid{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .tool{display:flex; flex-direction:column; align-items:flex-start; gap:1px; text-align:left; padding:11px 13px; border:1px solid var(--line);
+    border-radius:12px; background:var(--bg); color:var(--ink); cursor:pointer; min-height:56px}
+  .tool b{font-size:13.5px}
+  .tool small{font-size:11.5px; color:var(--muted); line-height:1.35}
+  .tool.danger b{color:#b91c1c}
+  @media (prefers-color-scheme: dark){ .tool.danger b{color:#fca5a5} }
+  .note{margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.65}
+  .note b{color:var(--ink)}
+  footer{padding:18px 0 6px; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.7}
+
+  dialog{width:min(94vw,440px); padding:0; border:0; border-radius:18px; background:var(--card); color:var(--ink); box-shadow:0 26px 60px rgba(6,15,27,.35)}
+  dialog::backdrop{background:rgba(6,15,27,.55)}
+  form{padding:20px}
+  .dlg-head h2{margin:0; font-size:18px; letter-spacing:-.01em}
+  .dlg-head p{margin:4px 0 0; font-size:12.5px; color:var(--muted)}
+  label{display:block; margin:14px 0 6px; font-size:12.5px; font-weight:800; color:var(--muted)}
+  input,select,textarea{width:100%; padding:12px; border:1px solid var(--line); border-radius:11px; background:var(--bg);
+    color:var(--ink); font:inherit; font-size:16px}
+  textarea{min-height:76px; resize:vertical}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .help{margin:6px 0 0; font-size:11.5px; color:var(--muted); line-height:1.5}
+  .dlg-actions{display:flex; gap:8px; margin-top:20px}
+  .dlg-actions .btn{flex:1; min-height:48px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink);
+    font-size:15.5px; font-weight:800; cursor:pointer}
+  .dlg-actions .save{background:var(--blue); border-color:var(--blue); color:#fff}
+
+  #toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,18px); max-width:88vw;
+    background:#0f2237; color:#fff; padding:11px 16px; border-radius:999px; font-size:13.5px; text-align:center; opacity:0;
+    pointer-events:none; transition:opacity .2s, transform .2s; z-index:70; box-shadow:0 12px 26px rgba(0,0,0,.28)}
+  #toast.on{opacity:1; transform:translate(-50%,0)}
+  @media (max-width:420px){
+    .quick a{font-size:13.5px}
+    .seg button{font-size:12px; letter-spacing:-.02em}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="back" href="https://daon-homes.github.io/app-center/">← 통합 앱 관리센터</a>
+    <p class="eyebrow">광양 중동 · 10년 민간임대 376세대</p>
+    <h1>센텀유블레스 분양현황</h1>
+    <p class="sub">동·호수별 상태를 버튼 한 번으로 바꿔요. 입력한 내용은 이 휴대폰에 바로 저장됩니다.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="quick">
+    <a class="tel" href="tel:1666-2553">☎ 대표번호 1666-2553</a>
+    <a href="https://daon-homes.github.io/gwangyang-centum-ublesse/" target="_blank" rel="noopener noreferrer">공식 홈페이지 열기</a>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="호수·타입·메모로 찾기 (예: 3004, 84A)" aria-label="세대 검색" />
+      <button class="clear" id="clear" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="chips" id="chips" role="tablist" aria-label="상태 필터"></div>
+    <div class="selects">
+      <select id="fDong" aria-label="동 선택"></select>
+      <select id="fType" aria-label="타입(평형) 선택"></select>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="list"></div>
+
+  <section class="tools" aria-labelledby="toolsTitle">
+    <h2 id="toolsTitle">관리 도구</h2>
+    <p class="lead">세대를 만들고, 현황을 파일로 보관하고, 처음부터 다시 시작해요.</p>
+    <div class="tool-grid">
+      <button class="tool" type="button" id="addBtn"><b>＋ 세대 추가</b><small>한 세대씩 넣어요</small></button>
+      <button class="tool" type="button" id="bulkBtn"><b>세대 일괄 만들기</b><small>동·층 범위로 한 번에 만들어요</small></button>
+      <button class="tool" type="button" id="backupBtn"><b>백업 저장</b><small>JSON 파일로 보관해요</small></button>
+      <button class="tool" type="button" id="restoreBtn"><b>백업 복원</b><small>JSON 파일을 불러와요</small></button>
+      <button class="tool danger" type="button" id="resetBtn"><b>전체 지우기</b><small>모든 세대를 지워요</small></button>
+    </div>
+    <input type="file" id="file" accept="application/json,.json" hidden />
+    <p class="note"><b>자동 저장</b> — 상태를 바꾸거나 내용을 고치면 이 브라우저에 바로 저장돼요.<br />
+    기기를 바꾸거나 기록을 꼭 지켜야 할 땐 <b>백업 저장</b>으로 파일을 받아 두세요.<br />
+    <span id="savedAt"></span></p>
+  </section>
+
+  <footer>ⓒ 마영철 (다온홈즈) · 대표번호 1666-2553<br />daon-homes.github.io/centum-sales</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" method="dialog">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">세대 추가</h2>
+      <p id="dlgDesc">동·호수를 넣고 저장하세요.</p>
+    </div>
+    <div class="duo">
+      <div>
+        <label for="fDongName">동</label>
+        <input id="fDongName" type="text" inputmode="numeric" autocomplete="off" placeholder="101" required />
+      </div>
+      <div>
+        <label for="fHo">호수</label>
+        <input id="fHo" type="text" inputmode="numeric" autocomplete="off" placeholder="3004" required />
+      </div>
+    </div>
+    <div class="duo">
+      <div>
+        <label for="fTypeSel">타입(평형)</label>
+        <select id="fTypeSel"></select>
+      </div>
+      <div>
+        <label for="fStatusSel">상태</label>
+        <select id="fStatusSel"></select>
+      </div>
+    </div>
+    <div class="duo">
+      <div>
+        <label for="fDeposit">계약금 (만 원)</label>
+        <input id="fDeposit" type="number" inputmode="numeric" min="0" step="10" placeholder="2000" />
+      </div>
+      <div>
+        <label for="fSupport">입주지원비 (만 원)</label>
+        <input id="fSupport" type="number" inputmode="numeric" min="0" step="10" placeholder="200" />
+      </div>
+    </div>
+    <label for="fMemo">메모</label>
+    <textarea id="fMemo" placeholder="예: 큰따님과 재상담, 2억 5천 조건 / 서류 지참"></textarea>
+    <p class="help">금액은 <b>만 원</b> 단위로 적어 주세요. (2,000만 원 → 2000)</p>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">저장</button>
+      <button class="btn" type="button" id="cancelBtn">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="bulkDlg" aria-labelledby="bulkTitle">
+  <form id="bulkForm" method="dialog">
+    <div class="dlg-head">
+      <h2 id="bulkTitle">세대 일괄 만들기</h2>
+      <p>동 이름과 층 범위를 넣으면 세대가 자동으로 만들어져요.</p>
+    </div>
+    <label for="bDong">동 이름</label>
+    <input id="bDong" type="text" inputmode="numeric" autocomplete="off" placeholder="101" value="101" required />
+    <div class="duo">
+      <div>
+        <label for="bFrom">시작 층</label>
+        <input id="bFrom" type="number" inputmode="numeric" min="1" max="60" value="1" required />
+      </div>
+      <div>
+        <label for="bTo">끝 층</label>
+        <input id="bTo" type="number" inputmode="numeric" min="1" max="60" value="40" required />
+      </div>
+    </div>
+    <label for="bPer">층당 세대 수</label>
+    <select id="bPer">
+      <option value="1">1세대</option>
+      <option value="2">2세대</option>
+      <option value="3">3세대</option>
+      <option value="4" selected>4세대 (84A·B·C·D)</option>
+    </select>
+    <p class="help">호수는 자동으로 <b>층×100+번호</b>로 만들어져요. (3층 1호 → 301호, 30층 4호 → 3004호)<br />
+    이미 있는 동·호수는 건너뜁니다.</p>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">만들기</button>
+      <button class="btn" type="button" id="bulkCancel">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  window.__errors = [];
+  window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e.error || 'error')); });
+
+  var KEY = 'centum-sales-v1';
+  var STATUS = ['잔여세대','상담중','가계약','계약완료'];
+  var TYPES = ['84A','84B','84C','84D'];
+
+  var state = { units: [], savedAt: null };
+  var filter = { st: '전체', dong: '전체', type: '전체', q: '' };
+  var mode = 'add';
+  var editingId = null;
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function uid(){ return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function num(v){ var n = Number(v); return isFinite(n) && n > 0 ? Math.floor(n) : 0; }
+  function money(man){
+    if(!man) return '';
+    return Number(man).toLocaleString('ko-KR') + '만 원';
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return { units: [], savedAt: null };
+      var d = JSON.parse(raw);
+      if(Array.isArray(d)) d = { units: d };
+      if(!d || !Array.isArray(d.units)) return { units: [], savedAt: null };
+      return { units: d.units.map(clean).filter(Boolean), savedAt: d.savedAt || null };
+    }catch(e){ return { units: [], savedAt: null }; }
+  }
+  function clean(u){
+    if(!u || typeof u !== 'object') return null;
+    var dong = String(u.dong || '').trim();
+    var ho = String(u.ho || '').trim();
+    if(!dong || !ho) return null;
+    return {
+      id: u.id || uid(),
+      dong: dong,
+      ho: ho,
+      type: String(u.type || '84A').trim() || '84A',
+      status: STATUS.indexOf(u.status) >= 0 ? u.status : '잔여세대',
+      deposit: num(u.deposit),
+      support: num(u.support),
+      memo: String(u.memo || '').slice(0, 500),
+      updatedAt: u.updatedAt || null
+    };
+  }
+  function save(){
+    state.savedAt = new Date().toISOString();
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ toast('이 브라우저에는 저장할 수 없어요. 백업 저장을 이용해 주세요.'); }
+    paintSavedAt();
+  }
+  function paintSavedAt(){
+    var el = $('savedAt');
+    if(!el) return;
+    if(!state.savedAt){ el.textContent = ''; return; }
+    var d = new Date(state.savedAt);
+    el.textContent = '마지막 저장: ' + d.toLocaleString('ko-KR', {month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+
+  function counts(){
+    var c = { '전체': state.units.length, '잔여세대':0, '상담중':0, '가계약':0, '계약완료':0 };
+    state.units.forEach(function(u){ c[u.status] = (c[u.status] || 0) + 1; });
+    return c;
+  }
+  function dongs(){
+    var set = [];
+    state.units.forEach(function(u){ if(set.indexOf(u.dong) < 0) set.push(u.dong); });
+    set.sort(function(a,b){ return (Number(a)||0) - (Number(b)||0) || a.localeCompare(b); });
+    return set;
+  }
+  function typesInUse(){
+    var set = [];
+    state.units.forEach(function(u){ if(set.indexOf(u.type) < 0) set.push(u.type); });
+    set.sort();
+    return set;
+  }
+
+  function unitCard(u){
+    var m = [];
+    if(u.deposit) m.push('계약금 <b>' + money(u.deposit) + '</b>');
+    if(u.support) m.push('입주지원비 <b>' + money(u.support) + '</b>');
+    var seg = STATUS.map(function(s){
+      return '<button type="button" data-act="st" data-id="' + u.id + '" data-st="' + s + '"' + (u.status === s ? ' class="on"' : '')
+        + ' aria-pressed="' + (u.status === s) + '">' + s.replace('세대','') + '</button>';
+    }).join('');
+    return '<article class="card" data-st="' + u.status + '">'
+      + '<div class="row"><span class="name">' + esc(u.dong) + '동 ' + esc(u.ho) + '호</span>'
+      + '<span class="type">' + esc(u.type) + '</span>'
+      + '<span class="pill" data-st="' + u.status + '">' + u.status + '</span></div>'
+      + (m.length ? '<p class="money">' + m.join(' · ') + '</p>' : '')
+      + (u.memo ? '<p class="memo">' + esc(u.memo) + '</p>' : '')
+      + '<div class="seg" role="group" aria-label="상태 바꾸기">' + seg + '</div>'
+      + '<div class="acts">'
+      + '<button type="button" data-act="edit" data-id="' + u.id + '">내용 수정</button>'
+      + '<button type="button" class="del" data-act="del" data-id="' + u.id + '">삭제</button>'
+      + '</div></article>';
+  }
+
+  function renderChips(){
+    var c = counts();
+    $('chips').innerHTML = ['전체'].concat(STATUS).map(function(s){
+      return '<button class="chip' + (filter.st === s ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (filter.st === s) + '" data-st="' + s + '">'
+        + (s === '잔여세대' ? '잔여' : s) + ' <span class="cnt">' + (c[s] || 0) + '</span></button>';
+    }).join('');
+  }
+  function renderSelects(){
+    var ds = ['전체'].concat(dongs());
+    $('fDong').innerHTML = ds.map(function(d){
+      return '<option value="' + esc(d) + '"' + (filter.dong === d ? ' selected' : '') + '>' + (d === '전체' ? '동 전체' : esc(d) + '동') + '</option>';
+    }).join('');
+    var ts = ['전체'].concat(typesInUse());
+    $('fType').innerHTML = ts.map(function(t){
+      return '<option value="' + esc(t) + '"' + (filter.type === t ? ' selected' : '') + '>' + (t === '전체' ? '타입 전체' : esc(t)) + '</option>';
+    }).join('');
+  }
+
+  function render(){
+    var c = counts();
+    $('stats').innerHTML =
+      '<span class="stat">전체 <b>' + c['전체'] + '</b>세대</span>'
+      + '<span class="stat">계약완료 <b>' + c['계약완료'] + '</b></span>'
+      + '<span class="stat">가계약 <b>' + c['가계약'] + '</b></span>'
+      + '<span class="stat">상담중 <b>' + c['상담중'] + '</b></span>'
+      + '<span class="stat">잔여 <b>' + c['잔여세대'] + '</b></span>';
+
+    renderChips();
+    renderSelects();
+    $('clear').classList.toggle('on', !!filter.q);
+
+    if(!state.units.length){
+      $('list').innerHTML = '<div class="empty">'
+        + '<h2>아직 세대가 없어요</h2>'
+        + '<p>센텀유블레스 <b>101~103동 376세대</b>를 한 번에 만들 수 있어요.</p>'
+        + '<p class="hint">동·층 범위만 넣으면 세대가 자동으로 생겨요.</p>'
+        + '<button class="big" type="button" id="startBulk">세대 일괄 만들기 시작</button>'
+        + '</div>';
+      var sb = $('startBulk');
+      if(sb) sb.addEventListener('click', function(){ openBulk(); });
+      return;
+    }
+
+    var q = filter.q.trim().toLowerCase();
+    var groups = {};
+    state.units.forEach(function(u){
+      if(filter.st !== '전체' && u.status !== filter.st) return;
+      if(filter.dong !== '전체' && u.dong !== filter.dong) return;
+      if(filter.type !== '전체' && u.type !== filter.type) return;
+      if(q){
+        var hay = (u.dong + '동 ' + u.ho + '호 ' + u.type + ' ' + u.memo).toLowerCase();
+        if(hay.indexOf(q) < 0) return;
+      }
+      if(!groups[u.dong]) groups[u.dong] = [];
+      groups[u.dong].push(u);
+    });
+
+    var keys = Object.keys(groups).sort(function(a,b){ return (Number(a)||0) - (Number(b)||0) || a.localeCompare(b); });
+    if(!keys.length){
+      $('list').innerHTML = '<div class="empty"><h2>조건에 맞는 세대가 없어요</h2>'
+        + '<p>검색어나 필터를 바꿔 보세요.</p>'
+        + '<button class="big" type="button" id="clearAll">필터 모두 지우기</button></div>';
+      var ca = $('clearAll');
+      if(ca) ca.addEventListener('click', function(){
+        filter.st = '전체'; filter.dong = '전체'; filter.type = '전체'; filter.q = '';
+        $('q').value = ''; render();
+      });
+      return;
+    }
+
+    $('list').innerHTML = keys.map(function(k){
+      var items = groups[k].slice().sort(function(a,b){ return (Number(a.ho)||0) - (Number(b.ho)||0) || a.ho.localeCompare(b.ho); });
+      return '<section class="dong-block"><div class="dong-head"><h2>' + esc(k) + '동</h2><span class="n">' + items.length + '세대</span></div>'
+        + '<div class="grid">' + items.map(unitCard).join('') + '</div></section>';
+    }).join('');
+  }
+
+  function openDialog(id){
+    var u = null;
+    if(id){ state.units.forEach(function(x){ if(x.id === id) u = x; }); }
+    mode = u ? 'edit' : 'add';
+    editingId = u ? u.id : null;
+    $('dlgTitle').textContent = u ? '세대 수정' : '세대 추가';
+    $('dlgDesc').textContent = u ? esc(u.dong) + '동 ' + esc(u.ho) + '호 내용을 고쳐요.' : '동·호수를 넣고 저장하세요.';
+    $('fDongName').value = u ? u.dong : (filter.dong !== '전체' ? filter.dong : (dongs()[0] || '101'));
+    $('fHo').value = u ? u.ho : '';
+    $('fTypeSel').innerHTML = TYPES.concat(typesInUse().filter(function(t){ return TYPES.indexOf(t) < 0; }))
+      .map(function(t){ return '<option value="' + esc(t) + '"' + (u && u.type === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
+    $('fStatusSel').innerHTML = STATUS.map(function(s){
+      return '<option value="' + s + '"' + (u && u.status === s ? ' selected' : '') + '>' + s + '</option>';
+    }).join('');
+    if(!u) $('fTypeSel').value = TYPES[0];
+    if(!u) $('fStatusSel').value = '잔여세대';
+    $('fDeposit').value = u && u.deposit ? u.deposit : '';
+    $('fSupport').value = u && u.support ? u.support : '';
+    $('fMemo').value = u ? u.memo : '';
+    if(typeof $('dlg').showModal === 'function'){ $('dlg').showModal(); } else { $('dlg').setAttribute('open',''); }
+    setTimeout(function(){ $('fHo').focus(); }, 60);
+  }
+
+  function openBulk(){
+    var next = 101;
+    var ds = dongs().map(Number).filter(function(n){ return n; });
+    if(ds.length) next = Math.max.apply(null, ds) + 1;
+    $('bDong').value = String(next);
+    if(typeof $('bulkDlg').showModal === 'function'){ $('bulkDlg').showModal(); } else { $('bulkDlg').setAttribute('open',''); }
+    setTimeout(function(){ $('bDong').focus(); $('bDong').select(); }, 60);
+  }
+
+  $('list').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]');
+    if(!b) return;
+    var act = b.getAttribute('data-act');
+    var id = b.getAttribute('data-id');
+    var idx = -1;
+    state.units.forEach(function(x, i){ if(x.id === id) idx = i; });
+    if(idx < 0) return;
+    if(act === 'st'){
+      var s = b.getAttribute('data-st');
+      if(state.units[idx].status === s) return;
+      state.units[idx].status = s;
+      state.units[idx].updatedAt = new Date().toISOString();
+      save(); render();
+      toast(state.units[idx].dong + '동 ' + state.units[idx].ho + '호 → ' + s);
+      return;
+    }
+    if(act === 'edit'){ openDialog(id); return; }
+    if(act === 'del'){
+      var u = state.units[idx];
+      if(confirm('“' + u.dong + '동 ' + u.ho + '호”를 지울까요?')){
+        state.units.splice(idx, 1); save(); render(); toast('지웠어요.');
+      }
+    }
+  });
+
+  $('chips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-st]');
+    if(!b) return;
+    filter.st = b.getAttribute('data-st');
+    render();
+  });
+  $('fDong').addEventListener('change', function(){ filter.dong = this.value; render(); });
+  $('fType').addEventListener('change', function(){ filter.type = this.value; render(); });
+  $('q').addEventListener('input', function(){ filter.q = this.value; render(); });
+  $('clear').addEventListener('click', function(){ $('q').value = ''; filter.q = ''; render(); $('q').focus(); });
+
+  $('addBtn').addEventListener('click', function(){ openDialog(null); });
+  $('cancelBtn').addEventListener('click', function(){ $('dlg').close(); });
+  $('bulkBtn').addEventListener('click', openBulk);
+  $('bulkCancel').addEventListener('click', function(){ $('bulkDlg').close(); });
+
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var dong = $('fDongName').value.trim().replace(/동$/,'');
+    var ho = $('fHo').value.trim().replace(/호$/,'');
+    if(!dong || !ho){ toast('동과 호수를 적어 주세요.'); return; }
+    var dupe = null;
+    state.units.forEach(function(x){ if(x.dong === dong && x.ho === ho && x.id !== editingId) dupe = x; });
+    if(dupe){ toast('이미 ' + dong + '동 ' + ho + '호가 있어요.'); return; }
+    var row = {
+      id: editingId || uid(),
+      dong: dong,
+      ho: ho,
+      type: $('fTypeSel').value,
+      status: $('fStatusSel').value,
+      deposit: num($('fDeposit').value),
+      support: num($('fSupport').value),
+      memo: $('fMemo').value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    if(mode === 'edit'){
+      state.units = state.units.map(function(x){ return x.id === editingId ? row : x; });
+    } else {
+      state.units.push(row);
+    }
+    save(); $('dlg').close(); render();
+    toast(mode === 'edit' ? '저장했어요.' : (dong + '동 ' + ho + '호를 추가했어요.'));
+  });
+
+  $('bulkForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var dong = $('bDong').value.trim().replace(/동$/,'');
+    var from = parseInt($('bFrom').value, 10);
+    var to = parseInt($('bTo').value, 10);
+    var per = parseInt($('bPer').value, 10);
+    if(!dong){ toast('동 이름을 적어 주세요.'); return; }
+    if(!from || !to || from > to){ toast('층 범위를 확인해 주세요.'); return; }
+    if(to - from > 59){ toast('층 범위가 너무 넓어요.'); return; }
+    var made = 0, skipped = 0;
+    for(var f = from; f <= to; f++){
+      for(var i = 1; i <= per; i++){
+        var ho = String(f * 100 + i);
+        var exists = false;
+        state.units.forEach(function(x){ if(x.dong === dong && x.ho === ho) exists = true; });
+        if(exists){ skipped++; continue; }
+        state.units.push({
+          id: uid(), dong: dong, ho: ho,
+          type: TYPES[(i - 1) % TYPES.length],
+          status: '잔여세대', deposit: 0, support: 0, memo: '',
+          updatedAt: new Date().toISOString()
+        });
+        made++;
+      }
+    }
+    save(); $('bulkDlg').close(); render();
+    toast(made + '세대를 만들었어요' + (skipped ? ' (' + skipped + '세대는 이미 있어 건너뜀)' : ''));
+  });
+
+  $('backupBtn').addEventListener('click', function(){
+    var d = new Date();
+    var stamp = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var out = { app: 'centum-sales', version: 1, savedAt: new Date().toISOString(), units: state.units };
+    var blob = new Blob([JSON.stringify(out, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'centum-sales-backup-' + stamp + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('백업 파일을 저장했어요.');
+  });
+
+  $('restoreBtn').addEventListener('click', function(){ $('file').click(); });
+
+  $('file').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if(!f) return;
+    f.text().then(function(txt){
+      var data;
+      try{ data = JSON.parse(txt); }catch(err){ toast('백업 파일을 읽을 수 없어요.'); return; }
+      if(data && !Array.isArray(data) && Array.isArray(data.units)) data = data.units;
+      if(!Array.isArray(data)){ toast('백업 파일 형식이 아니에요.'); return; }
+      var rows = data.map(clean).filter(Boolean);
+      if(!rows.length){ toast('백업 파일에 세대가 없어요.'); return; }
+      if(!confirm('백업 파일의 세대 ' + rows.length + '개로 바꿀까요?\n지금 현황은 사라져요.')) return;
+      state.units = rows; save(); filter = { st:'전체', dong:'전체', type:'전체', q:'' }; $('q').value = ''; render();
+      toast('백업을 복원했어요.');
+    }, function(){ toast('백업 파일을 읽을 수 없어요.'); });
+    e.target.value = '';
+  });
+
+  $('resetBtn').addEventListener('click', function(){
+    if(!state.units.length){ toast('지울 세대가 없어요.'); return; }
+    if(!confirm('세대 ' + state.units.length + '개를 모두 지울까요?\n지운 내용은 되돌릴 수 없어요.')) return;
+    state.units = []; filter = { st:'전체', dong:'전체', type:'전체', q:'' }; $('q').value = ''; save(); render();
+    toast('전체 지웠어요.');
+  });
+
+  state = load();
+  paintSavedAt();
+  render();
+})();
+</script>
+</body>
+</html>

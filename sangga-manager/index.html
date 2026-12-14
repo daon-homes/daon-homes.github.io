@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>상가 분양·임대 관리</title>
+<meta name="description" content="상가 호실별 분양·임대·공실 현황 관리 — 층별 보기, 보증금·월세·분양가, 임차인, 백업." />
+<meta name="theme-color" content="#122a47" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="상가 관리" />
+<meta property="og:title" content="상가 분양·임대 관리" />
+<meta property="og:description" content="상가 호실별 분양·임대·공실 현황을 한눈에 관리하는 앱." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://daon-homes.github.io/sangga-manager/" />
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#152238; --muted:#69798f; --line:#e3e9f1;
+    --navy:#122a47; --blue:#2563eb; --green:#15803d; --amber:#b45309; --slate:#64748b;
+    --shadow:0 6px 18px rgba(18,42,71,.06); --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1523; --card:#141f31; --ink:#eef3fa; --muted:#a0b0c6; --line:#24344a;
+      --blue:#60a5fa; --green:#4ade80; --amber:#fbbf24; --slate:#94a3b8;
+      --shadow:0 6px 18px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); line-height:1.5;
+    font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; padding-bottom:calc(34px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1000px; margin:0 auto; padding:0 16px}
+  :focus-visible{outline:3px solid rgba(37,99,235,.45); outline-offset:2px}
+  button{font:inherit}
+
+  header{background:linear-gradient(160deg,#183454 0%,#122a47 45%,#0b1c30 100%); color:#fff; padding:16px 0 20px}
+  .back{display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:0 12px; margin-bottom:12px;
+    border:1px solid rgba(255,255,255,.28); border-radius:999px; color:#dce9f8; text-decoration:none; font-size:13px; font-weight:700}
+  .back:hover{background:rgba(255,255,255,.1)}
+  .eyebrow{margin:0; font-size:11px; letter-spacing:.18em; color:#9dc0e8; font-weight:700}
+  h1{margin:7px 0 5px; font-size:clamp(21px,5.4vw,28px); letter-spacing:-.02em; line-height:1.25}
+  .sub{margin:0; font-size:14px; color:#bccfe5}
+  .stats{display:flex; flex-wrap:wrap; gap:7px; margin-top:15px}
+  .stat{display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16);
+    border-radius:999px; padding:7px 12px; font-size:12.5px; color:#dce9f8}
+  .stat b{font-size:15px; color:#fff}
+  .stat.money-stat{border-color:rgba(96,165,250,.45); background:rgba(96,165,250,.16)}
+
+  .bar{position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 93%,transparent); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line); padding:11px 0 9px; margin-top:14px}
+  .search{position:relative}
+  .search svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:var(--muted); fill:none; stroke-width:2.1; pointer-events:none}
+  .search input{width:100%; padding:13px 44px 13px 40px; border:1px solid var(--line); border-radius:13px; background:var(--card);
+    color:var(--ink); font:inherit; font-size:16px; box-shadow:var(--shadow)}
+  .search input::placeholder{color:var(--muted)}
+  .clear{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:34px; height:34px; border:0; border-radius:50%;
+    background:transparent; color:var(--muted); font-size:17px; cursor:pointer; display:none}
+  .clear.on{display:block}
+  .chips{display:flex; gap:7px; overflow-x:auto; padding:10px 0 1px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; padding:8px 13px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap}
+  .chip .cnt{font-size:11.5px; opacity:.8}
+  .chip.on{background:var(--navy); border-color:var(--navy); color:#fff}
+  @media (prefers-color-scheme: dark){ .chip.on{background:var(--blue); border-color:var(--blue); color:#08131f} }
+
+  main{padding:16px 0 8px}
+  .floor-block{margin:0 0 20px}
+  .floor-head{display:flex; align-items:baseline; gap:8px; margin:0 0 9px}
+  .floor-head h2{margin:0; font-size:15.5px; letter-spacing:-.01em}
+  .floor-head .n{font-size:12px; color:var(--muted)}
+  .grid{display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+
+  .card{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--slate); border-radius:14px;
+    padding:12px 13px; box-shadow:var(--shadow)}
+  .card[data-st="협의중"]{border-left-color:var(--amber)}
+  .card[data-st="분양완료"]{border-left-color:var(--blue)}
+  .card[data-st="임대완료"]{border-left-color:var(--green)}
+  .row{display:flex; align-items:center; gap:8px}
+  .row .name{font-size:16px; font-weight:800; letter-spacing:-.01em}
+  .area{display:inline-block; font-size:11.5px; font-weight:700; color:var(--muted); background:var(--bg); border:1px solid var(--line);
+    border-radius:6px; padding:1px 6px; vertical-align:2px}
+  .pill{margin-left:auto; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap}
+  .pill[data-st="공실"]{background:#eef2f7; color:#475569}
+  .pill[data-st="협의중"]{background:#fdf1dc; color:#8a4a06}
+  .pill[data-st="분양완료"]{background:#e3edff; color:#1d4ed8}
+  .pill[data-st="임대완료"]{background:#e2f6e8; color:#166534}
+  @media (prefers-color-scheme: dark){
+    .pill[data-st="공실"]{background:#243244; color:#cbd5e1}
+    .pill[data-st="협의중"]{background:#4a3410; color:#fcd34d}
+    .pill[data-st="분양완료"]{background:#1e3a63; color:#93c5fd}
+    .pill[data-st="임대완료"]{background:#12351f; color:#86efac}
+  }
+  .money{margin:7px 0 0; font-size:12.5px; color:var(--muted); line-height:1.6}
+  .money b{color:var(--ink); font-weight:700}
+  .tenant{margin:5px 0 0; font-size:12.5px; color:var(--ink); background:var(--bg); border-radius:8px; padding:6px 8px; word-break:break-word}
+  .tenant span{color:var(--muted)}
+  .memo{margin:5px 0 0; font-size:12px; color:var(--muted); word-break:break-word}
+  .seg{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:10px}
+  .seg button{min-height:38px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--muted);
+    font-size:12.5px; font-weight:700; cursor:pointer; padding:0 2px}
+  .seg button.on[data-st="공실"]{background:var(--slate); border-color:var(--slate); color:#fff}
+  .seg button.on[data-st="협의중"]{background:var(--amber); border-color:var(--amber); color:#fff}
+  .seg button.on[data-st="분양완료"]{background:var(--blue); border-color:var(--blue); color:#fff}
+  .seg button.on[data-st="임대완료"]{background:var(--green); border-color:var(--green); color:#fff}
+  .acts{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px}
+  .acts button{min-height:36px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--muted);
+    font-size:12.5px; font-weight:700; cursor:pointer}
+  .acts button.del{color:#b91c1c}
+  @media (prefers-color-scheme: dark){ .acts button.del{color:#fca5a5} }
+
+  .empty{padding:30px 16px; text-align:center; background:var(--card); border:1px dashed var(--line); border-radius:var(--radius); color:var(--muted); font-size:14px}
+  .empty h2{margin:0 0 6px; font-size:17px; color:var(--ink)}
+  .empty p{margin:0 0 8px}
+  .empty .big{width:100%; max-width:340px; margin:14px auto 0; min-height:50px; border:0; border-radius:12px; background:var(--blue);
+    color:#fff; font-size:16px; font-weight:800; cursor:pointer; display:block; box-shadow:0 6px 14px rgba(37,99,235,.25)}
+
+  .tools{margin:10px 0 0; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius)}
+  .tools h2{margin:0 0 3px; font-size:15px}
+  .tools .lead{margin:0 0 12px; font-size:12.5px; color:var(--muted)}
+  .tool-grid{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .tool{display:flex; flex-direction:column; align-items:flex-start; gap:1px; text-align:left; padding:11px 13px; border:1px solid var(--line);
+    border-radius:12px; background:var(--bg); color:var(--ink); cursor:pointer; min-height:56px}
+  .tool b{font-size:13.5px}
+  .tool small{font-size:11.5px; color:var(--muted); line-height:1.35}
+  .tool.danger b{color:#b91c1c}
+  @media (prefers-color-scheme: dark){ .tool.danger b{color:#fca5a5} }
+  .note{margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.65}
+  .note b{color:var(--ink)}
+  footer{padding:18px 0 6px; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.7}
+
+  dialog{width:min(94vw,440px); padding:0; border:0; border-radius:18px; background:var(--card); color:var(--ink); box-shadow:0 26px 60px rgba(6,15,27,.35)}
+  dialog::backdrop{background:rgba(6,15,27,.55)}
+  form{padding:20px}
+  .dlg-head h2{margin:0; font-size:18px; letter-spacing:-.01em}
+  .dlg-head p{margin:4px 0 0; font-size:12.5px; color:var(--muted)}
+  label{display:block; margin:14px 0 6px; font-size:12.5px; font-weight:800; color:var(--muted)}
+  input,select,textarea{width:100%; padding:12px; border:1px solid var(--line); border-radius:11px; background:var(--bg);
+    color:var(--ink); font:inherit; font-size:16px}
+  textarea{min-height:70px; resize:vertical}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .help{margin:6px 0 0; font-size:11.5px; color:var(--muted); line-height:1.5}
+  .dlg-actions{display:flex; gap:8px; margin-top:20px}
+  .dlg-actions .btn{flex:1; min-height:48px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink);
+    font-size:15.5px; font-weight:800; cursor:pointer}
+  .dlg-actions .save{background:var(--blue); border-color:var(--blue); color:#fff}
+
+  #toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,18px); max-width:88vw;
+    background:#0f2237; color:#fff; padding:11px 16px; border-radius:999px; font-size:13.5px; text-align:center; opacity:0;
+    pointer-events:none; transition:opacity .2s, transform .2s; z-index:70; box-shadow:0 12px 26px rgba(0,0,0,.28)}
+  #toast.on{opacity:1; transform:translate(-50%,0)}
+  @media (max-width:420px){
+    .seg button{font-size:12px; letter-spacing:-.02em}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="back" href="https://daon-homes.github.io/app-center/">← 통합 앱 관리센터</a>
+    <p class="eyebrow">상가 호실 현황판</p>
+    <h1>상가 분양·임대 관리</h1>
+    <p class="sub">호실마다 상태를 눌러 바꾸고, 보증금·월세·분양가를 적어 두세요. 바로 저장돼요.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="호실·임차인·메모로 찾기 (예: 101, 커피)" aria-label="호실 검색" />
+      <button class="clear" id="clear" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="chips" id="floors" role="tablist" aria-label="층 필터"></div>
+    <div class="chips" id="chips" role="tablist" aria-label="상태 필터" style="padding-top:7px"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="list"></div>
+
+  <section class="tools" aria-labelledby="toolsTitle">
+    <h2 id="toolsTitle">관리 도구</h2>
+    <p class="lead">호실을 만들고, 현황을 파일로 보관하고, 처음부터 다시 시작해요.</p>
+    <div class="tool-grid">
+      <button class="tool" type="button" id="addBtn"><b>＋ 호실 추가</b><small>한 호실씩 넣어요</small></button>
+      <button class="tool" type="button" id="bulkBtn"><b>호실 일괄 만들기</b><small>층별로 한 번에 만들어요</small></button>
+      <button class="tool" type="button" id="backupBtn"><b>백업 저장</b><small>JSON 파일로 보관해요</small></button>
+      <button class="tool" type="button" id="restoreBtn"><b>백업 복원</b><small>JSON 파일을 불러와요</small></button>
+      <button class="tool danger" type="button" id="resetBtn"><b>전체 지우기</b><small>모든 호실을 지워요</small></button>
+    </div>
+    <input type="file" id="file" accept="application/json,.json" hidden />
+    <p class="note"><b>자동 저장</b> — 상태를 바꾸거나 내용을 고치면 이 브라우저에 바로 저장돼요.<br />
+    기기를 바꾸거나 기록을 꼭 지켜야 할 땐 <b>백업 저장</b>으로 파일을 받아 두세요.<br />
+    <span id="savedAt"></span></p>
+  </section>
+
+  <footer>ⓒ 마영철 (다온홈즈) · 대표번호 1666-2553<br />daon-homes.github.io/sangga-manager</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" method="dialog">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">호실 추가</h2>
+      <p id="dlgDesc">호실 번호와 상태를 넣고 저장하세요.</p>
+    </div>
+    <div class="duo">
+      <div>
+        <label for="fFloor">층</label>
+        <input id="fFloor" type="text" inputmode="numeric" autocomplete="off" placeholder="1" value="1" required />
+      </div>
+      <div>
+        <label for="fNo">호실</label>
+        <input id="fNo" type="text" autocomplete="off" placeholder="101" required />
+      </div>
+    </div>
+    <label for="fStatusSel">상태</label>
+    <select id="fStatusSel"></select>
+    <div class="duo">
+      <div>
+        <label for="fPyeong">면적 (평)</label>
+        <input id="fPyeong" type="number" inputmode="decimal" min="0" step="0.1" placeholder="12.5" />
+      </div>
+      <div>
+        <label for="fM2">면적 (㎡)</label>
+        <input id="fM2" type="number" inputmode="decimal" min="0" step="0.1" placeholder="41.3" />
+      </div>
+    </div>
+    <div class="duo">
+      <div>
+        <label for="fDeposit">보증금 (만 원)</label>
+        <input id="fDeposit" type="number" inputmode="numeric" min="0" step="100" placeholder="3000" />
+      </div>
+      <div>
+        <label for="fRent">월세 (만 원)</label>
+        <input id="fRent" type="number" inputmode="numeric" min="0" step="10" placeholder="150" />
+      </div>
+    </div>
+    <label for="fSale">분양가 (만 원)</label>
+    <input id="fSale" type="number" inputmode="numeric" min="0" step="100" placeholder="30000" />
+    <div class="duo">
+      <div>
+        <label for="fTenant">임차인 / 매수자</label>
+        <input id="fTenant" type="text" autocomplete="off" placeholder="예: 홍길동" />
+      </div>
+      <div>
+        <label for="fPhone">연락처</label>
+        <input id="fPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000" />
+      </div>
+    </div>
+    <label for="fMemo">메모</label>
+    <textarea id="fMemo" placeholder="예: 커피전문점 희망, 2년 계약, 렌트프리 3개월"></textarea>
+    <p class="help">금액은 <b>만 원</b> 단위로 적어 주세요. (3,000만 원 → 3000)<br />평과 ㎡는 한쪽만 적어도 자동으로 채워져요.</p>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">저장</button>
+      <button class="btn" type="button" id="cancelBtn">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="bulkDlg" aria-labelledby="bulkTitle">
+  <form id="bulkForm" method="dialog">
+    <div class="dlg-head">
+      <h2 id="bulkTitle">호실 일괄 만들기</h2>
+      <p>층과 호실 수를 넣으면 호실이 자동으로 만들어져요.</p>
+    </div>
+    <div class="duo">
+      <div>
+        <label for="bFloor">층</label>
+        <input id="bFloor" type="number" inputmode="numeric" min="1" max="20" value="1" required />
+      </div>
+      <div>
+        <label for="bCount">호실 수</label>
+        <input id="bCount" type="number" inputmode="numeric" min="1" max="40" value="10" required />
+      </div>
+    </div>
+    <label for="bStatus">처음 상태</label>
+    <select id="bStatus">
+      <option value="공실" selected>공실</option>
+      <option value="협의중">협의중</option>
+      <option value="분양완료">분양완료</option>
+      <option value="임대완료">임대완료</option>
+    </select>
+    <p class="help">호실 번호는 <b>층×100+번호</b>로 만들어져요. (1층 10개 → 101호 ~ 110호)<br />이미 있는 층·호실은 건너뜁니다.</p>
+    <div class="dlg-actions">
+      <button class="btn save" type="submit">만들기</button>
+      <button class="btn" type="button" id="bulkCancel">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  window.__errors = [];
+  window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e.error || 'error')); });
+
+  var KEY = 'sangga-manager-v1';
+  var STATUS = ['공실','협의중','분양완료','임대완료'];
+  var PYEONG = 3.305785;
+
+  var state = { shops: [], savedAt: null };
+  var filter = { st:'전체', floor:'전체', q:'' };
+  var mode = 'add';
+  var editingId = null;
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function uid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function num(v){ var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+  function man(v){ return v ? Number(v).toLocaleString('ko-KR') + '만' : ''; }
+  function one(v){ return Math.round(Number(v) * 10) / 10; }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return { shops: [], savedAt: null };
+      var d = JSON.parse(raw);
+      if(Array.isArray(d)) d = { shops: d };
+      if(!d || !Array.isArray(d.shops)) return { shops: [], savedAt: null };
+      return { shops: d.shops.map(clean).filter(Boolean), savedAt: d.savedAt || null };
+    }catch(e){ return { shops: [], savedAt: null }; }
+  }
+  function clean(s){
+    if(!s || typeof s !== 'object') return null;
+    var floor = String(s.floor == null ? '' : s.floor).trim().replace(/층$/,'');
+    var no = String(s.no == null ? '' : s.no).trim().replace(/호$/,'');
+    if(!floor || !no) return null;
+    return {
+      id: s.id || uid(),
+      floor: floor,
+      no: no,
+      status: STATUS.indexOf(s.status) >= 0 ? s.status : '공실',
+      pyeong: num(s.pyeong),
+      m2: num(s.m2),
+      deposit: num(s.deposit),
+      rent: num(s.rent),
+      sale: num(s.sale),
+      tenant: String(s.tenant || '').slice(0, 60),
+      phone: String(s.phone || '').slice(0, 40),
+      memo: String(s.memo || '').slice(0, 500),
+      updatedAt: s.updatedAt || null
+    };
+  }
+  function save(){
+    state.savedAt = new Date().toISOString();
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ toast('이 브라우저에는 저장할 수 없어요. 백업 저장을 이용해 주세요.'); }
+    paintSavedAt();
+  }
+  function paintSavedAt(){
+    var el = $('savedAt'); if(!el) return;
+    if(!state.savedAt){ el.textContent = ''; return; }
+    var d = new Date(state.savedAt);
+    el.textContent = '마지막 저장: ' + d.toLocaleString('ko-KR', {month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+
+  function counts(){
+    var c = { '전체': state.shops.length, '공실':0, '협의중':0, '분양완료':0, '임대완료':0 };
+    state.shops.forEach(function(s){ c[s.status] = (c[s.status] || 0) + 1; });
+    return c;
+  }
+  function floors(){
+    var set = [];
+    state.shops.forEach(function(s){ if(set.indexOf(s.floor) < 0) set.push(s.floor); });
+    set.sort(function(a,b){ return (Number(a)||0) - (Number(b)||0) || a.localeCompare(b); });
+    return set;
+  }
+  function areaText(s){
+    var p = s.pyeong || (s.m2 ? one(s.m2 / PYEONG) : 0);
+    var m = s.m2 || (s.pyeong ? one(s.pyeong * PYEONG) : 0);
+    if(!p && !m) return '';
+    return (p ? p + '평' : '') + (p && m ? ' · ' : '') + (m ? m + '㎡' : '');
+  }
+
+  function shopCard(s){
+    var m = [];
+    if(s.status === '분양완료' && s.sale) m.push('분양가 <b>' + man(s.sale) + ' 원</b>');
+    if(s.deposit) m.push('보증금 <b>' + man(s.deposit) + ' 원</b>');
+    if(s.rent) m.push('월세 <b>' + man(s.rent) + ' 원</b>');
+    if(s.status !== '분양완료' && s.sale) m.push('분양가 ' + man(s.sale) + ' 원');
+    var seg = STATUS.map(function(x){
+      return '<button type="button" data-act="st" data-id="' + s.id + '" data-st="' + x + '"' + (s.status === x ? ' class="on"' : '')
+        + ' aria-pressed="' + (s.status === x) + '">' + x.replace('완료','') + '</button>';
+    }).join('');
+    var at = areaText(s);
+    return '<article class="card" data-st="' + s.status + '">'
+      + '<div class="row"><span class="name">' + esc(s.no) + '호</span>'
+      + (at ? '<span class="area">' + at + '</span>' : '')
+      + '<span class="pill" data-st="' + s.status + '">' + s.status + '</span></div>'
+      + (m.length ? '<p class="money">' + m.join(' · ') + '</p>' : '')
+      + (s.tenant || s.phone ? '<p class="tenant">' + (s.tenant ? '<b>' + esc(s.tenant) + '</b>' : '') + (s.tenant && s.phone ? ' ' : '')
+          + (s.phone ? '<span>' + esc(s.phone) + '</span>' : '') + '</p>' : '')
+      + (s.memo ? '<p class="memo">' + esc(s.memo) + '</p>' : '')
+      + '<div class="seg" role="group" aria-label="상태 바꾸기">' + seg + '</div>'
+      + '<div class="acts">'
+      + '<button type="button" data-act="edit" data-id="' + s.id + '">내용 수정</button>'
+      + '<button type="button" class="del" data-act="del" data-id="' + s.id + '">삭제</button>'
+      + '</div></article>';
+  }
+
+  function renderFilters(){
+    var c = counts();
+    $('chips').innerHTML = ['전체'].concat(STATUS).map(function(s){
+      return '<button class="chip' + (filter.st === s ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (filter.st === s) + '" data-st="' + s + '">'
+        + (s === '분양완료' ? '분양' : s === '임대완료' ? '임대' : s) + ' <span class="cnt">' + (c[s] || 0) + '</span></button>';
+    }).join('');
+    var fs = ['전체'].concat(floors());
+    $('floors').innerHTML = fs.map(function(f){
+      return '<button class="chip' + (filter.floor === f ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (filter.floor === f) + '" data-floor="' + esc(f) + '">'
+        + (f === '전체' ? '층 전체' : esc(f) + '층') + '</button>';
+    }).join('');
+  }
+
+  function render(){
+    var c = counts();
+    var rentSum = 0, saleSum = 0;
+    state.shops.forEach(function(s){
+      if(s.status === '임대완료') rentSum += s.rent || 0;
+      if(s.status === '분양완료') saleSum += s.sale || 0;
+    });
+    $('stats').innerHTML =
+      '<span class="stat">전체 <b>' + c['전체'] + '</b>호실</span>'
+      + '<span class="stat">공실 <b>' + c['공실'] + '</b></span>'
+      + '<span class="stat">협의중 <b>' + c['협의중'] + '</b></span>'
+      + '<span class="stat">분양 <b>' + c['분양완료'] + '</b></span>'
+      + '<span class="stat">임대 <b>' + c['임대완료'] + '</b></span>'
+      + (rentSum ? '<span class="stat money-stat">월세 합계 <b>' + man(rentSum) + ' 원</b></span>' : '')
+      + (saleSum ? '<span class="stat money-stat">분양 합계 <b>' + man(saleSum) + ' 원</b></span>' : '');
+
+    renderFilters();
+    $('clear').classList.toggle('on', !!filter.q);
+
+    if(!state.shops.length){
+      $('list').innerHTML = '<div class="empty">'
+        + '<h2>아직 호실이 없어요</h2>'
+        + '<p>1층부터 3층까지 상가 호실을 한 번에 만들 수 있어요.</p>'
+        + '<p>층과 호실 수만 넣으면 자동으로 생겨요.</p>'
+        + '<button class="big" type="button" id="startBulk">호실 일괄 만들기 시작</button>'
+        + '</div>';
+      var sb = $('startBulk');
+      if(sb) sb.addEventListener('click', openBulk);
+      return;
+    }
+
+    var q = filter.q.trim().toLowerCase();
+    var groups = {};
+    state.shops.forEach(function(s){
+      if(filter.st !== '전체' && s.status !== filter.st) return;
+      if(filter.floor !== '전체' && s.floor !== filter.floor) return;
+      if(q){
+        var hay = (s.floor + '층 ' + s.no + '호 ' + s.tenant + ' ' + s.phone + ' ' + s.memo).toLowerCase();
+        if(hay.indexOf(q) < 0) return;
+      }
+      if(!groups[s.floor]) groups[s.floor] = [];
+      groups[s.floor].push(s);
+    });
+
+    var keys = Object.keys(groups).sort(function(a,b){ return (Number(a)||0) - (Number(b)||0) || a.localeCompare(b); });
+    if(!keys.length){
+      $('list').innerHTML = '<div class="empty"><h2>조건에 맞는 호실이 없어요</h2>'
+        + '<p>검색어나 필터를 바꿔 보세요.</p>'
+        + '<button class="big" type="button" id="clearAll">필터 모두 지우기</button></div>';
+      var ca = $('clearAll');
+      if(ca) ca.addEventListener('click', function(){
+        filter = { st:'전체', floor:'전체', q:'' }; $('q').value = ''; render();
+      });
+      return;
+    }
+
+    $('list').innerHTML = keys.map(function(k){
+      var items = groups[k].slice().sort(function(a,b){ return (Number(a.no)||0) - (Number(b.no)||0) || a.no.localeCompare(b.no); });
+      return '<section class="floor-block"><div class="floor-head"><h2>' + esc(k) + '층</h2><span class="n">' + items.length + '호실</span></div>'
+        + '<div class="grid">' + items.map(shopCard).join('') + '</div></section>';
+    }).join('');
+  }
+
+  function fillStatusSelect(sel, value){
+    sel.innerHTML = STATUS.map(function(s){
+      return '<option value="' + s + '"' + (value === s ? ' selected' : '') + '>' + s + '</option>';
+    }).join('');
+  }
+
+  function openDialog(id){
+    var s = null;
+    if(id){ state.shops.forEach(function(x){ if(x.id === id) s = x; }); }
+    mode = s ? 'edit' : 'add';
+    editingId = s ? s.id : null;
+    $('dlgTitle').textContent = s ? '호실 수정' : '호실 추가';
+    $('dlgDesc').textContent = s ? esc(s.no) + '호 내용을 고쳐요.' : '호실 번호와 상태를 넣고 저장하세요.';
+    $('fFloor').value = s ? s.floor : (filter.floor !== '전체' ? filter.floor : (floors()[0] || '1'));
+    $('fNo').value = s ? s.no : '';
+    fillStatusSelect($('fStatusSel'), s ? s.status : '공실');
+    $('fPyeong').value = s && s.pyeong ? s.pyeong : '';
+    $('fM2').value = s && s.m2 ? s.m2 : '';
+    $('fDeposit').value = s && s.deposit ? s.deposit : '';
+    $('fRent').value = s && s.rent ? s.rent : '';
+    $('fSale').value = s && s.sale ? s.sale : '';
+    $('fTenant').value = s ? s.tenant : '';
+    $('fPhone').value = s ? s.phone : '';
+    $('fMemo').value = s ? s.memo : '';
+    if(typeof $('dlg').showModal === 'function'){ $('dlg').showModal(); } else { $('dlg').setAttribute('open',''); }
+    setTimeout(function(){ $('fNo').focus(); }, 60);
+  }
+
+  function openBulk(){
+    var fs = floors().map(Number).filter(function(n){ return n; });
+    var next = fs.length ? Math.max.apply(null, fs) + 1 : 1;
+    $('bFloor').value = String(next);
+    if(typeof $('bulkDlg').showModal === 'function'){ $('bulkDlg').showModal(); } else { $('bulkDlg').setAttribute('open',''); }
+    setTimeout(function(){ $('bFloor').focus(); $('bFloor').select(); }, 60);
+  }
+
+  $('list').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if(!b) return;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), idx = -1;
+    state.shops.forEach(function(x, i){ if(x.id === id) idx = i; });
+    if(idx < 0) return;
+    if(act === 'st'){
+      var st = b.getAttribute('data-st');
+      if(state.shops[idx].status === st) return;
+      state.shops[idx].status = st;
+      state.shops[idx].updatedAt = new Date().toISOString();
+      save(); render(); toast(state.shops[idx].no + '호 → ' + st);
+      return;
+    }
+    if(act === 'edit'){ openDialog(id); return; }
+    if(act === 'del'){
+      var s = state.shops[idx];
+      if(confirm('“' + s.no + '호”를 지울까요?')){
+        state.shops.splice(idx, 1); save(); render(); toast('지웠어요.');
+      }
+    }
+  });
+
+  $('chips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-st]'); if(!b) return;
+    filter.st = b.getAttribute('data-st'); render();
+  });
+  $('floors').addEventListener('click', function(e){
+    var b = e.target.closest('[data-floor]'); if(!b) return;
+    filter.floor = b.getAttribute('data-floor'); render();
+  });
+  $('q').addEventListener('input', function(){ filter.q = this.value; render(); });
+  $('clear').addEventListener('click', function(){ $('q').value = ''; filter.q = ''; render(); $('q').focus(); });
+
+  $('fPyeong').addEventListener('input', function(){
+    var v = num(this.value);
+    $('fM2').value = v ? one(v * PYEONG) : '';
+  });
+  $('fM2').addEventListener('input', function(){
+    var v = num(this.value);
+    $('fPyeong').value = v ? one(v / PYEONG) : '';
+  });
+
+  $('addBtn').addEventListener('click', function(){ openDialog(null); });
+  $('cancelBtn').addEventListener('click', function(){ $('dlg').close(); });
+  $('bulkBtn').addEventListener('click', openBulk);
+  $('bulkCancel').addEventListener('click', function(){ $('bulkDlg').close(); });
+
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var floor = $('fFloor').value.trim().replace(/층$/,'');
+    var no = $('fNo').value.trim().replace(/호$/,'');
+    if(!floor || !no){ toast('층과 호실을 적어 주세요.'); return; }
+    var dupe = null;
+    state.shops.forEach(function(x){ if(x.floor === floor && x.no === no && x.id !== editingId) dupe = x; });
+    if(dupe){ toast('이미 ' + floor + '층 ' + no + '호가 있어요.'); return; }
+    var row = {
+      id: editingId || uid(),
+      floor: floor, no: no,
+      status: $('fStatusSel').value,
+      pyeong: num($('fPyeong').value),
+      m2: num($('fM2').value),
+      deposit: num($('fDeposit').value),
+      rent: num($('fRent').value),
+      sale: num($('fSale').value),
+      tenant: $('fTenant').value.trim(),
+      phone: $('fPhone').value.trim(),
+      memo: $('fMemo').value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    if(mode === 'edit'){ state.shops = state.shops.map(function(x){ return x.id === editingId ? row : x; }); }
+    else { state.shops.push(row); }
+    save(); $('dlg').close(); render();
+    toast(mode === 'edit' ? '저장했어요.' : (no + '호를 추가했어요.'));
+  });
+
+  $('bulkForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var floor = String(parseInt($('bFloor').value, 10));
+    var cnt = parseInt($('bCount').value, 10);
+    var st = $('bStatus').value;
+    if(!floor || floor === 'NaN'){ toast('층을 적어 주세요.'); return; }
+    if(!cnt || cnt < 1 || cnt > 40){ toast('호실 수를 확인해 주세요.'); return; }
+    var made = 0, skipped = 0, f = parseInt(floor, 10);
+    for(var i = 1; i <= cnt; i++){
+      var no = String(f * 100 + i);
+      var exists = false;
+      state.shops.forEach(function(x){ if(x.floor === floor && x.no === no) exists = true; });
+      if(exists){ skipped++; continue; }
+      state.shops.push({
+        id: uid(), floor: floor, no: no, status: st,
+        pyeong: 0, m2: 0, deposit: 0, rent: 0, sale: 0,
+        tenant: '', phone: '', memo: '', updatedAt: new Date().toISOString()
+      });
+      made++;
+    }
+    save(); $('bulkDlg').close(); render();
+    toast(made + '호실을 만들었어요' + (skipped ? ' (' + skipped + '호실은 이미 있어 건너뜀)' : ''));
+  });
+
+  $('backupBtn').addEventListener('click', function(){
+    var d = new Date();
+    var stamp = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var out = { app:'sangga-manager', version:1, savedAt:new Date().toISOString(), shops: state.shops };
+    var blob = new Blob([JSON.stringify(out, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'sangga-backup-' + stamp + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('백업 파일을 저장했어요.');
+  });
+
+  $('restoreBtn').addEventListener('click', function(){ $('file').click(); });
+
+  $('file').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    f.text().then(function(txt){
+      var data;
+      try{ data = JSON.parse(txt); }catch(err){ toast('백업 파일을 읽을 수 없어요.'); return; }
+      if(data && !Array.isArray(data) && Array.isArray(data.shops)) data = data.shops;
+      if(!Array.isArray(data)){ toast('백업 파일 형식이 아니에요.'); return; }
+      var rows = data.map(clean).filter(Boolean);
+      if(!rows.length){ toast('백업 파일에 호실이 없어요.'); return; }
+      if(!confirm('백업 파일의 호실 ' + rows.length + '개로 바꿀까요?\n지금 현황은 사라져요.')) return;
+      state.shops = rows; save(); filter = { st:'전체', floor:'전체', q:'' }; $('q').value = ''; render();
+      toast('백업을 복원했어요.');
+    }, function(){ toast('백업 파일을 읽을 수 없어요.'); });
+    e.target.value = '';
+  });
+
+  $('resetBtn').addEventListener('click', function(){
+    if(!state.shops.length){ toast('지울 호실이 없어요.'); return; }
+    if(!confirm('호실 ' + state.shops.length + '개를 모두 지울까요?\n지운 내용은 되돌릴 수 없어요.')) return;
+    state.shops = []; filter = { st:'전체', floor:'전체', q:'' }; $('q').value = ''; save(); render();
+    toast('전체 지웠어요.');
+  });
+
+  state = load();
+  paintSavedAt();
+  render();
+})();
+</script>
+</body>
+</html>
