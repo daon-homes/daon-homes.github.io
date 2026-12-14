@@ -169,18 +169,18 @@
   dialog.corp::backdrop{background:rgba(6,15,27,.55)}
   body:has(dialog.corp[open]){overflow:hidden}
   .corp-body{scrollbar-width:thin; scrollbar-color:#c2cddb transparent}
-  .corp-top{position:relative; flex:0 0 auto; padding:44px 20px 20px; color:#fff;
+  .corp-top{position:relative; flex:0 0 auto; padding:44px 20px 16px; color:#fff;
     background:linear-gradient(168deg,#68806f 0%,#33503f 38%,#1b3d31 68%,#12332b 100%)}
   .corp-close{position:absolute; left:14px; top:14px; width:40px; height:40px; border:0; border-radius:50%;
     background:rgba(255,255,255,.92); color:#12332b; font-size:20px; font-weight:800; cursor:pointer;
     display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,.18)}
   .corp-eyebrow{margin:0 0 4px; font-size:10.5px; letter-spacing:.2em; font-weight:700; color:#d6e6da; text-align:center}
   .corp-top h2{margin:0; font-size:clamp(22px,6vw,27px); line-height:1.25; letter-spacing:-.02em; text-align:center}
-  .corp-sub{margin:12px 0 0; font-size:14px; color:#dbeae2; text-align:center; letter-spacing:-.01em}
+  .corp-sub{margin:9px 0 0; font-size:14px; color:#dbeae2; text-align:center; letter-spacing:-.01em}
   .corp-body{flex:1 1 auto; min-height:0; padding:14px 16px calc(20px + env(safe-area-inset-bottom));
     overflow:auto; -webkit-overflow-scrolling:touch}
   @media (min-width:560px){ .corp-body{max-height:calc(92dvh - 158px)} }
-  .corp-tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 2px 14px;
+  .corp-tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 2px 12px;
     background:#e5eaf1; border-radius:13px}
   @media (prefers-color-scheme: dark){ .corp-tabs{background:#1c2b3e} }
   .corp-tab{min-height:44px; border:0; border-radius:10px; background:transparent; color:#54657b;
@@ -208,12 +208,12 @@
   .doc[aria-checked="true"] .tick svg{opacity:1}
   .doc[aria-checked="true"] .label{font-weight:700}
   .corp-actions{display:flex; flex-direction:column; gap:10px; margin-top:16px}
-  .corp-copy{display:flex; align-items:center; justify-content:center; gap:9px; min-height:54px; border:0; border-radius:13px;
+  .corp-copy{display:flex; align-items:center; justify-content:center; gap:9px; min-height:52px; border:0; border-radius:13px;
     background:#111214; color:#fff; font-size:16px; font-weight:800; letter-spacing:-.01em; cursor:pointer;
     box-shadow:0 6px 16px rgba(0,0,0,.22)}
   .corp-copy svg{width:19px; height:19px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
   .corp-copy:active{transform:translateY(1px)}
-  .corp-reset{display:flex; align-items:center; justify-content:center; gap:9px; min-height:52px; border-radius:13px;
+  .corp-reset{display:flex; align-items:center; justify-content:center; gap:9px; min-height:50px; border-radius:13px;
     background:var(--card); color:var(--ink); border:1px solid var(--line); font-size:15.5px; font-weight:800;
     letter-spacing:-.01em; cursor:pointer}
   .corp-reset svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
