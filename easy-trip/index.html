@@ -16,9 +16,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=150" />
-<link rel="stylesheet" href="overseas.css?v=150" />
-<link rel="stylesheet" href="tools.css?v=150" />
+<link rel="stylesheet" href="style.css?v=151" />
+<link rel="stylesheet" href="overseas.css?v=151" />
+<link rel="stylesheet" href="tools.css?v=151" />
+<link rel="stylesheet" href="official-maps.css?v=151" />
 </head>
 <body>
 
@@ -109,6 +110,13 @@
             <button class="seg-btn" type="button" data-act="area" data-area="china" aria-pressed="false"><span class="em" aria-hidden="true">🇨🇳</span>중국</button>
             <button class="seg-btn" type="button" data-act="area" data-area="europe" aria-pressed="false"><span class="em" aria-hidden="true">🇪🇺</span>유럽</button>
           </div>
+
+          <!-- v151 — 🗺️ 공식 관광지도 — 5개 권역 26개 도시의 관광청 공식 지도를 한 창에서 -->
+          <button class="omap-launch" type="button" data-omap="open" aria-label="공식 관광지도 열기">
+            <span class="omap-launch-ic" aria-hidden="true">🗺️</span>
+            <span class="omap-launch-tx"><b>공식 관광지도</b><small>국내·일본·동남아·중국·유럽 26개 도시 · 한국어 지도</small></span>
+            <span class="omap-launch-ar" aria-hidden="true">›</span>
+          </button>
 
           <!-- v146 — 🌴 동남아·🇨🇳 중국 도우미(가이드맨·중국투어)는 아래 업체 로고 단추를 눌렀을 때만 열린다 -->
           <div class="dest-tool" id="destTool" hidden></div>
@@ -398,6 +406,18 @@
 </div>
 <div class="bkt-toast" id="bktToast" role="status" aria-live="polite"></div>
 
+<!-- v151 · 🗺️ 공식 관광지도 — 도시 관광청 공식 지도 + 한국어 핵심 명소·교통 -->
+<div class="rm-modal ss-modal omap-modal" id="omapSheet" hidden>
+  <div class="rm-modal-bg" data-omap="close"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="omapTitle">
+    <div class="rm-modal-head">
+      <h2 id="omapTitle">🗺️ 공식 관광지도</h2>
+      <button class="rm-modal-x" type="button" data-omap="close" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body" id="omapBody"></div>
+  </div>
+</div>
+
 <!-- 여행 계획 취소 확인 창 -->
 <div class="cx-modal" id="resetModal" hidden>
   <div class="cx-bg" data-act="resetClose"></div>
@@ -507,11 +527,12 @@
   </div>
 </div>
 
-<script src="i18n.js?v=150"></script>
-<script src="courses-data.js?v=150"></script>
-<script src="app.js?v=150"></script>
-<script src="overseas.js?v=150"></script>
-<script src="room.js?v=150"></script>
-<script src="tools.js?v=150"></script>
+<script src="i18n.js?v=151"></script>
+<script src="courses-data.js?v=151"></script>
+<script src="app.js?v=151"></script>
+<script src="overseas.js?v=151"></script>
+<script src="room.js?v=151"></script>
+<script src="tools.js?v=151"></script>
+<script src="official-maps.js?v=151"></script>
 </body>
 </html>

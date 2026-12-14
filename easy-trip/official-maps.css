@@ -1,0 +1,296 @@
+/* ==========================================================================
+   BK TRAVEL · v151 — 🗺️ 공식 관광지도 (앱 안 지도 모음 창)
+   · 여행지 고르기 화면의 단추 + 그 단추로 열리는 창의 모양만 담는다.
+   · 기존 style.css / overseas.css / tools.css 는 건드리지 않는다.
+   ========================================================================== */
+
+/* ---------------------------------------------------------- 여는 단추 */
+.omap-launch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: linear-gradient(135deg, #eef7ff 0%, #eafaf4 100%);
+  border: 1px solid #cfe7f9;
+  border-radius: 18px;
+  padding: 11px 13px;
+  margin: 0 0 10px;
+  box-shadow: 0 10px 22px -20px rgba(19, 71, 116, 0.7);
+}
+.omap-launch:active { transform: scale(0.995); }
+.omap-launch-ic { font-size: 25px; line-height: 1; }
+.omap-launch-tx { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.omap-launch-tx b { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: #10405f; }
+.omap-launch-tx small { font-size: 12.5px; color: #55788f; line-height: 1.35; margin-top: 1px; }
+.omap-launch-ar { flex: 0 0 auto; font-size: 20px; font-weight: 800; color: #2e9be8; }
+
+/* 창이 떠 있을 때 본문은 스크롤하지 않는다 */
+.omap-modal .rm-modal-card {
+  max-height: 90vh;
+  padding-bottom: calc(16px + var(--safe-b));
+}
+.omap-modal .rm-modal-body { min-width: 0; }
+
+.omap-lead {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #53708c;
+  word-break: keep-all;
+}
+.omap-lead b { color: #1b7fc7; }
+
+/* ------------------------------------------------------------ 권역 탭 */
+.omap-areas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0 0 10px;
+  padding: 4px;
+  background: #f2f9ff;
+  border: 1px solid #e2eefa;
+  border-radius: 16px;
+}
+.omap-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 6px 2px 7px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #4a6b88;
+  letter-spacing: -0.03em;
+}
+.omap-area span { font-size: 15px; line-height: 1.1; }
+.omap-area.is-on {
+  background: #fff;
+  border-color: #bfe0f7;
+  color: #10639f;
+  box-shadow: 0 6px 12px -10px rgba(19, 71, 116, 0.8);
+}
+.omap-area-n {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #7fa4bf;
+  line-height: 1;
+}
+.omap-area.is-on .omap-area-n { color: #2e9be8; }
+
+/* ------------------------------------------------------------ 도시 목록 */
+.omap-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.omap-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #dbebfa;
+  background: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #35597a;
+  letter-spacing: -0.02em;
+}
+.omap-city i { font-style: normal; font-size: 11px; color: #ff8b3d; }
+.omap-city.is-mine { border-color: #ffd8b8; background: #fff8f1; }
+.omap-city.is-on {
+  background: #2e9be8;
+  border-color: #2e9be8;
+  color: #fff;
+}
+.omap-city.is-on i { color: #ffe6a8; }
+
+/* -------------------------------------------------------------- 도시 카드 */
+.omap-card {
+  border: 1px solid #dcebf9;
+  background: linear-gradient(180deg, #fbfdff 0%, #f6fbff 100%);
+  border-radius: 18px;
+  padding: 14px 13px;
+}
+.omap-card-top { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+.omap-card-top h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #0f3350;
+  word-break: keep-all;
+}
+.omap-mine {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fff1e6;
+  border: 1px solid #ffd8b8;
+  color: #c2570c;
+  font-size: 10.5px;
+  font-weight: 800;
+  vertical-align: 2px;
+}
+.omap-src { margin: 0; font-size: 11.5px; font-weight: 700; color: #6b8aa6; }
+.omap-kind {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.omap-kind.ko { background: #e8f5ff; color: #10639f; border: 1px solid #cde7f9; }
+.omap-kind.en { background: #f4f0ff; color: #5b3dbd; border: 1px solid #e2d9ff; }
+
+.omap-note {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #4a6b88;
+  word-break: keep-all;
+}
+
+.omap-sec { margin-bottom: 12px; }
+.omap-k {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #1b7fc7;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.omap-k b {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1b7fc7;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 핵심 명소 — 1,2,3 … 번호를 붙여 읽기 쉽게 */
+.omap-spots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: omapn;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.omap-spots li {
+  counter-increment: omapn;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #1f3f5c;
+  word-break: keep-all;
+}
+.omap-spots li::before {
+  content: counter(omapn);
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #e8f5ff;
+  color: #1b7fc7;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.omap-spots li b { font-weight: 800; color: #0f3350; }
+.omap-spots li span { color: #5b7a99; font-size: 12.5px; margin-left: 2px; }
+
+/* 교통 한눈에 보기 */
+.omap-move {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.omap-move li {
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: #38556f;
+  background: #fff;
+  border: 1px solid #e6f1fb;
+  border-radius: 12px;
+  padding: 7px 10px;
+  word-break: keep-all;
+}
+
+/* 단추 */
+.omap-btns { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+.omap-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  text-align: center;
+}
+.omap-btn.main {
+  background: #2e9be8;
+  color: #fff;
+  box-shadow: 0 12px 22px -16px rgba(46, 155, 232, 0.9);
+}
+.omap-btn.tr {
+  background: #eef6fd;
+  color: #1b7fc7;
+  border: 1px solid #cfe6fa;
+}
+.omap-btn.sub {
+  background: #f5fafe;
+  color: #3d5570;
+  border: 1px solid var(--line);
+}
+.omap-btn:active { transform: scale(0.995); }
+
+.omap-foot {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #7b8ea3;
+  word-break: keep-all;
+}
+
+/* 공식 지도가 없는 도시를 골랐을 때 */
+.omap-empty h3 { margin: 0 0 6px; font-size: 15.5px; font-weight: 900; color: #0f3350; }
+.omap-empty p { margin: 0 0 4px; font-size: 12.8px; line-height: 1.6; color: #4a6b88; word-break: keep-all; }
+
+/* 아주 좁은 화면(320px)에서도 넘치지 않게 */
+@media (max-width: 340px) {
+  .omap-area { font-size: 10.5px; }
+  .omap-area span { font-size: 14px; }
+  .omap-city { padding: 6px 10px; font-size: 13px; }
+  .omap-card { padding: 12px 11px; }
+}

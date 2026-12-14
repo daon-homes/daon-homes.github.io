@@ -11284,6 +11284,7 @@
         "</div>" +
         '<div class="di-btns">' +
         '<button class="mini sky" type="button" data-act="spotsheet">🏞️ 추천 명소</button>' +
+        '<button class="mini sky" type="button" data-omap="open">🗺️ 공식 지도</button>' +
         '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">📍 구글지도</a>' +
         '<a class="mini mint" href="' + esc(ytSearch(name + " 여행 브이로그")) + '" target="_blank" rel="noopener noreferrer">🎬 유튜브</a>' +
         "</div>" +
@@ -11324,6 +11325,7 @@
       (why ? '<p class="di-why">' + esc(why) + "</p>" : "") +
       '<div class="di-btns">' +
       '<button class="mini sky" type="button" data-act="spotsheet">🏞️ 추천 명소 보기</button>' +
+      '<button class="mini sky" type="button" data-omap="open">🗺️ 공식 관광지도</button>' +
       '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">📍 명소 위치</a>' +
       '<a class="mini" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 사진 더 보기</a>' +
       "</div>" +
