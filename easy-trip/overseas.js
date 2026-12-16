@@ -1234,6 +1234,9 @@
     var stdLabel = (nights || 0) + "박 " + (nights + 1) + "일";
     var reLabel = (nights || 0) + "박 " + (nights + 2) + "일 · 기내 1박";
     var arrDate = c.arrYmd;
+    var pp = { adults: adultsOf(s, p), children: num(p.children), infants: num(p.infants) };
+    var fl = flightURLs(c, pp);
+    var pax = pp.adults + pp.children;
     return (
       '<div class="bko-card bko-step2">' +
       '<div class="bko-h"><b>✈️ 해외여행 조건</b>' + savedLine(r) + "</div>" +
@@ -1257,6 +1260,16 @@
       '<div class="bko-2col">' +
         '<label class="bko-field"><span>출국편 출발 시각</span><input type="time" data-bkof="p.outTime" value="' + esc(p.outTime) + '"></label>' +
         '<label class="bko-field"><span>귀국편 출발 시각 (현지)</span><input type="time" data-bkof="p.retTime" value="' + esc(p.retTime) + '"></label>' +
+      "</div>" +
+
+      '<div class="bko-step2-deal">' +
+        '<div class="bko-h"><b>✈️ 항공권 최저가 예약하기</b><span class="bko-chip-time">날짜·인원 자동</span></div>' +
+        '<p class="bko-sub">' + esc(c.dep.code + " → " + c.arr.code) + " · " + esc(mdKo(c.start) + " ~ " + mdKo(c.retLocalYmd)) + " · " + esc(pax + "명") + " 조건이 바로 들어가요.</p>" +
+        '<div class="bko-deal-row">' +
+          '<a class="bko-deal-btn" href="' + esc(fl.skyscanner) + '" target="_blank" rel="noopener noreferrer">스카이스캐너<small>최저가 비교</small></a>' +
+          '<a class="bko-deal-btn" href="' + esc(fl.naver) + '" target="_blank" rel="noopener noreferrer">네이버 항공권<small>국내 결제</small></a>' +
+          '<a class="bko-deal-btn" href="' + esc(fl.google) + '" target="_blank" rel="noopener noreferrer">구글 항공권<small>가격 추이</small></a>' +
+        "</div>" +
       "</div>" +
 
       '<div class="bko-calcbox" id="bkoCalcBox">' + calcInner(c, p) + "</div>" +

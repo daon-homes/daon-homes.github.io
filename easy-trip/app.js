@@ -12003,6 +12003,56 @@
     }
     const note = $("#modeNote");
     if (note) note.innerHTML = modeNote();
+    renderModeBook();
+  }
+
+  function renderModeBook() {
+    const box = $("#modeBook");
+    if (!box) return;
+    if (S.region !== "domestic") {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    const m = S.mode || "car";
+    const t = S.dest ? getTrip(S.dest, "domestic") : null;
+    let btns = "";
+    let title = "";
+    if (m === "plane") {
+      title = "✈️ 항공권 최저가 예약하기";
+      const links = t ? flightLinks(t, flightPlan()) : [];
+      if (links.length) {
+        btns = links.map(function (l) {
+          return '<a class="bko-deal-btn" href="' + esc(fx(l.u, t)) + '" target="_blank" rel="noopener noreferrer">' + esc(l.t) + "<small>최저가 보기</small></a>";
+        }).join("");
+      } else {
+        btns =
+          '<a class="bko-deal-btn" href="' + esc(U.skyFrom(depAP().i.toLowerCase(), paxCount())) + '" target="_blank" rel="noopener noreferrer">스카이스캐너<small>최저가 비교</small></a>' +
+          '<a class="bko-deal-btn" href="' + esc(U.nflight) + '" target="_blank" rel="noopener noreferrer">네이버 항공권<small>국내 결제</small></a>';
+      }
+    } else if (m === "train" && S.dest !== "제주도") {
+      title = "🚆 기차표 예매하기";
+      btns =
+        '<a class="bko-deal-btn" href="https://www.korail.com/" target="_blank" rel="noopener noreferrer">코레일<small>KTX·ITX</small></a>' +
+        '<a class="bko-deal-btn" href="https://etk.srail.kr/" target="_blank" rel="noopener noreferrer">SRT<small>수서발 고속열차</small></a>';
+    } else if (m === "bus" && S.dest !== "제주도") {
+      title = "🚌 버스표 예매하기";
+      btns =
+        '<a class="bko-deal-btn" href="https://www.kobus.co.kr/" target="_blank" rel="noopener noreferrer">고속버스<small>티머니 예매</small></a>' +
+        '<a class="bko-deal-btn" href="https://txbus.t-money.co.kr/" target="_blank" rel="noopener noreferrer">시외버스<small>티머니 예매</small></a>';
+    } else if (m === "ferry" || (m === "car" && S.dest === "제주도")) {
+      title = "⛴️ 배편 예약하기";
+      btns = '<a class="bko-deal-btn" href="https://island.haewoon.co.kr/" target="_blank" rel="noopener noreferrer">가보고싶은섬<small>여객선 예매</small></a>';
+    }
+    if (!btns) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="bko-h"><b>' + esc(title) + '</b></div>' +
+      '<div class="bko-deal-row" style="margin-top:8px">' + btns + "</div>";
   }
 
   function modeNote() {
