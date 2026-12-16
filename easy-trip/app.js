@@ -2291,6 +2291,11 @@
       Object.keys(ca).forEach(function (k) {
         if (AREA_BY_ID[ca[k]]) areas[k] = ca[k];
       });
+      buckets.overseas.forEach(function (n) {
+        if (!areas[n] && !AREA_OF_DEST[n] && !isDomesticName(n)) {
+          areas[n] = AREA_BY_ID[o.area] && o.area !== "domestic" ? o.area : "sea";
+        }
+      });
       const merged = Object.assign({}, DEFAULT, o, {
         customDests: buckets,
         customArea: areas,
@@ -14014,6 +14019,8 @@
       return;
     }
     addCustomName(name, S.region);
+    if (!S.customArea || typeof S.customArea !== "object") S.customArea = {};
+    S.customArea[name] = curArea().id;
     setPickedDest(name, S.region);
     save();
     renderDests();
