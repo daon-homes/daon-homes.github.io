@@ -294,7 +294,7 @@
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
   var LOCK_KEY = 'app-center-lock-v1';
-  var MIGRATE_KEY = 'app-center-migrate-v6';
+  var MIGRATE_KEY = 'app-center-migrate-v7';
   var LOCK_SALT = 'daon-app-center';
   var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
   var HOUR24 = 24 * 60 * 60 * 1000;
@@ -306,7 +306,7 @@
     ['e편한세상 여수 글렌츠','분양·부동산','https://daon-homes.github.io/yeosu-glentz/','여수 글렌츠 공식 안내 및 관심고객 사전접수'],
     ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/','호실별 공실·임대 현황, 보증금/월세 합계 집계, 평↔㎡ 자동 환산'],
     ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/','147명 회원명부, 월간 행사 달력, 회비 수납표, 광양 한 바퀴',[['📲 앱 설치 안내','https://daon-homes.github.io/app/jc.html']]],
-    ['굿브라더스 골프동호회','동호회·단체','https://daon-homes.github.io/good-brothers-golf/','회원 27명 명부·연회비 납부 현황·수입지출 장부와 이월금·통장 2개 잔액(카카오뱅크·농협 정기예금)·라운딩 일정과 조편성·갤러리·골프장 28곳 잔여티 요금 비교 — 관리자 PIN 0707, 공용 DB로 모든 회원 폰에 실시간 공유'],
+    ['굿브라더스 골프동호회','동호회·단체','https://goodbrothers-club-shared.springaura6.chatgpt.site/club','회원 27명 명부·연회비 납부 현황·수입지출 장부·라운딩 일정과 조편성·갤러리·골프장 28곳 잔여티 요금 비교 (공용 서버 실시간 연동)'],
     ['BK TRAVEL (쉬운 여행 플래너)','여행·생활','https://daon-homes.github.io/easy-trip/','국내·해외 5권역, 여행짜기 6단계, 만능도구, 단독투어 가이드맨 연동',[['📲 앱 설치 안내','https://daon-homes.github.io/app/bktravel.html']]],
     ['다온홈즈 공식 홈페이지','사업·업무','https://daon-homes.github.io/','아파트 경매 매매 전문 다온홈즈 공식 포털'],
     ['광양 센텀유블레스 공식 유튜브','홍보·수익 채널','https://www.youtube.com/channel/UCyG8kPMNksX-58V_iwt0PCA','센텀유블레스 분양 쇼츠 전문 공식 채널'],
@@ -365,17 +365,19 @@
       var changed = false;
       def.forEach(function(d){
         var k = d[2].replace(/\/+$/,'');
-        if(!byUrl[k]){
-          rows.push(d);
+        var byName = rows.filter(function(r){ return r[0] === d[0]; })[0];
+        if(byName && (byName[2] !== d[2] || byName[3] !== d[3])){
+          byName[2] = d[2];
+          byName[3] = d[3];
           changed = true;
-        } else if(k.indexOf('good-brothers-golf') !== -1 && byUrl[k][3] !== d[3]){
-          byUrl[k][3] = d[3];
+        } else if(!byName && !byUrl[k]){
+          rows.push(d);
           changed = true;
         }
       });
-      if(localStorage.getItem(MIGRATE_KEY) !== '6' || changed){
+      if(localStorage.getItem(MIGRATE_KEY) !== '7' || changed){
         localStorage.setItem(KEY, JSON.stringify(rows));
-        localStorage.setItem(MIGRATE_KEY, '6');
+        localStorage.setItem(MIGRATE_KEY, '7');
       }
     }catch(e){}
     return rows;
