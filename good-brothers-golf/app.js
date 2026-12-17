@@ -71,7 +71,7 @@
   var ui = {
     tab: 'home', year: 2026, ledgerView: 'detail', search: '', start: '', end: '',
     galleryYear: '', galleryDate: '',
-    golfView: 'tee', golfRegion: '', golfCourse: '', golfDate: '', golfProvider: ''
+    golfView: 'tee', golfRegion: '', golfCourse: '', golfDate: '', golfDatePicked: false, golfProvider: ''
   };
   var receipts = null;         // { rcptId: dataURL }  — 필요할 때만 불러옴
   var golfLive = null;         // 잔여티 스냅샷 (별도 행)
@@ -249,7 +249,11 @@
     var n = 0;
     roundsOf(year).forEach(function (d) {
       (state.roundSchedule[d].groups || []).forEach(function (g) {
-        (g.players || []).forEach(function (p) { if (plainName(p) === name) n++; });
+        (g.players || []).forEach(function (p) {
+          // "허종선(설진안)" 처럼 게스트가 함께 앉은 자리는 회원 참석으로 세지 않습니다.
+          if (String(p).indexOf('(') >= 0) return;
+          if (plainName(p) === name) n++;
+        });
       });
     });
     return n;
@@ -258,7 +262,7 @@
     var out = [];
     roundsOf(year).forEach(function (d) {
       (state.roundSchedule[d].groups || []).forEach(function (g) {
-        if ((g.players || []).some(function (p) { return plainName(p) === name; })) {
+        if ((g.players || []).some(function (p) { return String(p).indexOf('(') < 0 && plainName(p) === name; })) {
           out.push({ date: d, venue: state.roundSchedule[d].venue || '', group: g.name || '', course: g.course || '', tee: g.tee || '' });
         }
       });
@@ -386,14 +390,16 @@
   }
   function receiptFor(id) {
     if (!id) return Promise.resolve('');
-    if (receipts && receipts[id]) return Promise.resolve(receipts[id]);
-    return fetch(CFG.url + '/rest/v1/bk_rooms?select=data&code=eq.' + encodeURIComponent('GOOD_BROTHERS_GOLF_RECEIPT_' + String(id).toUpperCase()), { headers: headers(), cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (rows) {
-        var url = (rows[0] && rows[0].data && rows[0].data.image) || '';
-        if (url) { receipts = receipts || {}; receipts[id] = url; }
-        return url;
-      }).catch(function () { return ''; });
+    return loadReceipts().then(function (map) {
+      if (map && map[id]) return map[id];
+      return fetch(CFG.url + '/rest/v1/bk_rooms?select=data&code=eq.' + encodeURIComponent('GOOD_BROTHERS_GOLF_RECEIPT_' + String(id).toUpperCase()), { headers: headers(), cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) {
+          var url = (rows[0] && rows[0].data && rows[0].data.image) || '';
+          if (url) { receipts = receipts || {}; receipts[id] = url; }
+          return url;
+        }).catch(function () { return ''; });
+    });
   }
   function saveNewReceipt(id, dataUrl) {
     return fetch(CFG.url + '/rest/v1/bk_rooms', {
@@ -843,7 +849,9 @@
         dates.push(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(n));
       }
     }
-    if (dates.indexOf(ui.golfDate) < 0) ui.golfDate = dates[0];
+    if (!ui.golfDatePicked || dates.indexOf(ui.golfDate) < 0) {
+      ui.golfDate = dates.indexOf(todayISO()) >= 0 ? todayISO() : dates[0];
+    }
     selD.innerHTML = dates.map(function (d) { return '<option value="' + d + '"' + (d === ui.golfDate ? ' selected' : '') + '>' + d.slice(5).replace('-', '/') + ' (' + dayName(d) + ')</option>'; }).join('');
     $('golfDateWrap').style.display = ui.golfView === 'fee' ? 'none' : '';
 
@@ -1361,7 +1369,7 @@
   $('galleryDate').addEventListener('change', function () { ui.galleryDate = this.value; renderGallery(); });
   $('golfRegion').addEventListener('change', function () { ui.golfRegion = this.value; ui.golfCourse = ''; renderGolf(); });
   $('golfCourse').addEventListener('change', function () { ui.golfCourse = this.value; renderGolf(); });
-  $('golfDate').addEventListener('change', function () { ui.golfDate = this.value; renderGolf(); });
+  $('golfDate').addEventListener('change', function () { ui.golfDate = this.value; ui.golfDatePicked = true; renderGolf(); });
   $('golfProvider').addEventListener('change', function () { ui.golfProvider = this.value; renderGolf(); });
   $('copyAccount').addEventListener('click', function () {
     copyText(state.meta.banks[0].account).then(function () { toast('계좌번호를 복사했어요.'); }, function () { toast('복사할 수 없어요. 길게 눌러 복사해 주세요.'); });
