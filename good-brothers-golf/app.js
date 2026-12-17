@@ -626,7 +626,7 @@
     $('memberCount').textContent = list.length + '명';
     $('memberBasis').textContent = '오늘까지 등록된 조편성 기준입니다. 횟수를 누르면 날짜와 골프장이 나옵니다.';
     $('memberAttendanceHead').textContent = y + '년 라운딩';
-    $('memberRows').innerHTML = list.map(function (m) {
+    $('memberRows').innerHTML = list.map(function (m, idx) {
       var n = attendance(m.name, y);
       var avatar = m.photo
         ? '<span class="avatar"><img src="' + esc(m.photo) + '" alt="" loading="lazy" onerror="this.remove()" /></span>'
@@ -639,8 +639,8 @@
         + '<a href="sms:' + phone + '" aria-label="' + esc(m.name) + ' 문자" title="문자">' + ICON_SMS + '</a></span>'
         : '<span class="muted">—</span>';
       return '<tr>'
-        + '<td>' + (num(m.no) || '') + '</td>'
-        + '<td><span class="role-tag' + roleCls + '">' + esc(m.role) + '</span></td>'
+        + '<td>' + (idx + 1) + '</td>'
+        + '<td><span class="role-tag' + roleCls + '">' + esc(m.role) + '</span></td>
         + '<td><span class="who">' + avatar + '<b>' + esc(m.name) + '</b></span></td>'
         + '<td>' + contact + '</td>'
         + '<td><button class="count-badge" type="button" data-attendance="' + esc(m.name) + '">' + n + '회</button></td>'
