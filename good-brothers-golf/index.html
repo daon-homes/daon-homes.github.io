@@ -177,6 +177,21 @@
     .fee-sum b{font-size:16px}
   }
   @keyframes gbXmasGlow{0%,100%{opacity:.75;filter:brightness(1)}50%{opacity:1;filter:brightness(1.25)}}
+  @keyframes gbSantaFly{
+    0%{transform:translate3d(110vw,18px,0) rotate(-3deg);opacity:0}
+    6%{opacity:1}
+    25%{transform:translate3d(72vw,6px,0) rotate(1deg)}
+    50%{transform:translate3d(38vw,20px,0) rotate(-2deg)}
+    75%{transform:translate3d(6vw,8px,0) rotate(1deg)}
+    94%{opacity:1}
+    100%{transform:translate3d(-260px,22px,0) rotate(-3deg);opacity:0}
+  }
+  .gb-santa-sleigh{
+    position:fixed;left:0;top:12px;z-index:46;pointer-events:none;
+    width:154px;height:52px;will-change:transform,opacity;
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.35));
+    animation:gbSantaFly 11s linear infinite;
+  }
   .gb-xmas-garland{height:3px;width:100%;margin-top:16px;background:repeating-linear-gradient(90deg,rgba(239,68,68,.92) 0 10px,rgba(250,204,21,.95) 10px 20px,rgba(34,197,94,.92) 20px 30px,rgba(255,255,255,.85) 30px 40px);animation:gbXmasGlow 2.4s ease-in-out infinite}
   .gb-xmas-pill{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#fef08a;background:linear-gradient(90deg,rgba(185,28,28,.55),rgba(21,128,61,.55));border:1px solid rgba(250,204,21,.45);vertical-align:middle;animation:gbXmasGlow 2.2s ease-in-out infinite}
   header{padding-bottom:0!important;position:relative;overflow:hidden}
@@ -185,6 +200,60 @@
 </head>
 <body>
 <canvas id="gb-snow-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;"></canvas>
+<!-- 산타 할아버지 & 루돌프 썰매 애니메이션 (왼쪽 방향으로 날아가는 일러스트) -->
+<div class="gb-santa-sleigh" aria-hidden="true">
+  <svg viewBox="0 0 220 74" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- 반짝이는 마법 별가루 궤적 -->
+    <circle cx="198" cy="48" r="2.2" fill="#fde047" opacity=".85"/>
+    <circle cx="210" cy="42" r="1.6" fill="#fef08a" opacity=".7"/>
+    <circle cx="186" cy="54" r="1.5" fill="#fff" opacity=".8"/>
+    <path d="M204 28l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="#fde047" opacity=".85"/>
+    <!-- 썰매 끄는 금빛 고삐 -->
+    <path d="M126 42 Q96 38 66 36" stroke="#fcd34d" stroke-width="1.5" stroke-dasharray="3 2" opacity=".9"/>
+    <!-- 루돌프 (앞장서서 왼쪽으로 달림) -->
+    <g>
+      <!-- 다리 -->
+      <path d="M40 48 L30 60 M46 48 L42 62 M58 47 L66 60 M62 46 L73 56" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- 몸통 -->
+      <ellipse cx="52" cy="43" rx="15" ry="8.5" fill="#92400e"/>
+      <!-- 꼬리 -->
+      <path d="M66 40 Q72 37 70 43" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
+      <!-- 목과 머리 -->
+      <path d="M39 40 L31 28" stroke="#92400e" stroke-width="6.5" stroke-linecap="round"/>
+      <ellipse cx="27" cy="27" rx="8" ry="6" fill="#a16207"/>
+      <!-- 뿔 -->
+      <path d="M30 22 L34 11 M32 16 L38 14 M26 21 L27 12" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
+      <!-- 빛나는 빨간 코 -->
+      <circle cx="18.5" cy="28" r="3.4" fill="#ef4444"/>
+      <circle cx="18.5" cy="28" r="6" fill="#ef4444" opacity=".28"/>
+      <!-- 목 스카프/방울 -->
+      <path d="M34 33 L41 37" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="35" cy="36" r="2.2" fill="#facc15"/>
+    </g>
+    <!-- 썰매 & 산타 할아버지 -->
+    <g>
+      <!-- 썰매 날 -->
+      <path d="M116 58 Q112 63 120 63 L174 63 Q182 63 184 56" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+      <path d="M132 54 L132 62 M162 54 L162 62" stroke="#facc15" stroke-width="2.5"/>
+      <!-- 썰매 몸체 -->
+      <path d="M122 40 Q120 55 134 55 L172 55 Q180 55 182 40 L166 40 Q162 46 150 46 L136 46 Z" fill="#b91c1c" stroke="#facc15" stroke-width="1.4"/>
+      <!-- 선물 보따리 -->
+      <circle cx="168" cy="36" r="9.5" fill="#15803d" stroke="#fde047" stroke-width="1.2"/>
+      <rect x="155" y="33" width="8" height="8" rx="1.5" fill="#f59e0b"/>
+      <!-- 산타 몸통 & 팔 -->
+      <path d="M133 43 Q133 29 144 29 Q154 29 154 43 Z" fill="#dc2626"/>
+      <path d="M136 35 L126 41" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="125" cy="41" r="2.5" fill="#fff"/>
+      <!-- 산타 얼굴 & 수염 -->
+      <circle cx="143" cy="24" r="6" fill="#fed7aa"/>
+      <path d="M137 25 Q143 34 149 25 Z" fill="#fff"/>
+      <!-- 산타 모자 -->
+      <path d="M137 20 Q144 10 153 16 L149 21 Z" fill="#dc2626"/>
+      <rect x="136.5" y="18.5" width="13" height="3.2" rx="1.6" fill="#fff"/>
+      <circle cx="154" cy="16.5" r="2.5" fill="#fff"/>
+    </g>
+  </svg>
+</div>
 
 <header>
   <div class="wrap">
