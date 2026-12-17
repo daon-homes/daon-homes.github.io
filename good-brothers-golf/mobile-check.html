@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>390px 확인</title>
-<style>body{margin:0;background:#222;padding:6px;display:flex;gap:10px}iframe{border:0;background:#fff}</style>
+<style>body{margin:0;background:#222;padding:0}iframe{border:0;background:#fff;display:block}</style>
 </head><body>
-<iframe src="./?tab=home&v=b" width="390" height="846"></iframe>
-<iframe src="./?tab=dues&v=b" width="390" height="846"></iframe>
+<script>
+  var tab = new URLSearchParams(location.search).get('tab') || 'home';
+  document.write('<iframe src="./?tab=' + encodeURIComponent(tab) + '&v=' + Date.now() + '" width="390" height="846"></iframe>');
+</script>
 </body></html>

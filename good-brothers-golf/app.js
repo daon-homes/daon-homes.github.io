@@ -639,11 +639,17 @@
 
   /* ---- 회비 ---- */
   function renderDues() {
-    var y = ui.year, rows = duesOf(y);
+    var y = ui.year;
+    var sorted = duesOf(y).map(function (r, i) { return { r: r, i: i }; });
+    sorted.sort(function (a, b) {
+      var ra = roleRank(a.r.role), rb = roleRank(b.r.role);
+      if (ra !== rb) return ra - rb;
+      return a.i - b.i;
+    });
     var annual = num(state.meta.duesAnnual);
     var paid = 0, unpaid = 0, exempt = 0, pause = 0;
-    rows.forEach(function (r) {
-      var st = duesStatus(r);
+    sorted.forEach(function (x) {
+      var st = duesStatus(x.r);
       if (st === 'paid') paid++;
       else if (st === 'exempt') exempt++;
       else if (st === 'pause') pause++;
@@ -659,17 +665,18 @@
       statHtml('면제 인원', exempt + '명') +
       statHtml('휴회 인원', pause + '명');
 
-    $('duesRows').innerHTML = rows.length ? rows.map(function (r, i) {
+    $('duesRows').innerHTML = sorted.length ? sorted.map(function (x, n) {
+      var r = x.r, idx = x.i;
       var st = duesStatus(r);
       var buddy = buddyTotal(r.name, y);
       var roleCls = EXEC_ROLES.indexOf(r.role) >= 0 ? ' exec' : (/회장|고문/.test(r.role) ? ' past' : '');
       return '<tr>'
-        + '<td>' + (i + 1) + '</td>'
+        + '<td>' + (n + 1) + '</td>'
         + '<td><span class="role-tag' + roleCls + '">' + esc(r.role || '회원') + '</span></td>'
         + '<td><b>' + esc(r.name) + '</b></td>'
-        + '<td><button class="state-btn ' + st + '" type="button" data-dues="' + i + '" aria-label="' + esc(r.name) + ' ' + STATUS_TEXT[st] + '">' + STATUS_TEXT[st] + '</button></td>'
-        + '<td><button class="count-badge" type="button" data-buddy="' + i + '">' + buddy + '개</button></td>'
-        + (admin ? '<td><button class="btn tiny" type="button" data-dues-edit="' + i + '">수정</button></td>' : '')
+        + '<td><button class="state-btn ' + st + '" type="button" data-dues="' + idx + '" aria-label="' + esc(r.name) + ' ' + STATUS_TEXT[st] + '">' + STATUS_TEXT[st] + '</button></td>'
+        + '<td><button class="count-badge" type="button" data-buddy="' + idx + '">' + buddy + '개</button></td>'
+        + (admin ? '<td><button class="btn tiny" type="button" data-dues-edit="' + idx + '">수정</button></td>' : '')
         + '</tr>';
     }).join('') : '<tr><td colspan="' + (admin ? 6 : 5) + '" class="muted">이 연도의 회비 명단이 없습니다. 관리자 로그인 후 추가할 수 있어요.</td></tr>';
   }
