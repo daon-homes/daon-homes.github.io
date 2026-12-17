@@ -5428,8 +5428,8 @@
     );
   }
   // 사진 고르기 허용 범위 — 갤럭시 고효율(HEIC/HEIF) 사진도 목록에 보이게
-  const PP_ACCEPT_CAM = "image/*,.heic,.heif";
-  const PP_ACCEPT_FILE = "image/*,.pdf,application/pdf,.heic,.heif";
+  const PP_ACCEPT_CAM = "image/*";
+  const PP_ACCEPT_FILE = "image/*,application/pdf";
   function ppPhotoHTML() {
     const p = pp();
     const pdf = ppPdf();
@@ -14206,33 +14206,37 @@
     // 여권 사진 고르기 (카메라·앨범)
     if (e.target && e.target.dataset && e.target.dataset.ppfile) {
       const inp = e.target;
-      const f = inp.files && inp.files[0];
-      /* v141 — 사진을 고른 뒤 아무 반응 없이 끝나던 문제를 없앤다.
-         · 안드로이드 앱(WebView)이 고른 파일을 못 읽어 files 가 비어 오는 경우가 있다
-           → 그때도 화면에 바로 "가져오지 못했어요"를 보여 준다 (예전엔 아무 말 없이 끝났다)
-         · 고른 직후 "📷 사진을 가져오는 중" 띠를 바로 띄운다 (읽는 동안 멈춘 것처럼 보이지 않게)
-         · 어떤 에러가 나도 화면에 남긴다 */
-      ppPickAt = Date.now();
-      if (!f) {
-        ppOcrState = "fail";
-        ppOcrErr = "nofile";
-        ppBusyHide();
-        toast("사진을 가져오지 못했어요. 한 번 더 눌러 주세요");
-        try { inp.value = ""; } catch (e2) {}
-        return;
+      const runWithFile = function (f) {
+        ppPickAt = Date.now();
+        if (!f || (typeof f.size === "number" && f.size === 0)) {
+          ppOcrState = "fail";
+          ppOcrErr = "nofile";
+          ppBusyHide();
+          toast("사진을 가져오지 못했어요. 한 번 더 눌러 주세요");
+          try { inp.value = ""; } catch (e2) {}
+          return;
+        }
+        ppOcrState = "run";
+        ppOcrStep = "사진을 가져오는 중이에요";
+        ppBusyShow("사진을 가져오는 중이에요");
+        try {
+          readPhoto(f);
+        } catch (err) {
+          ppOcrState = "fail";
+          ppOcrErr = String((err && err.message) || err || "read");
+          ppBusyHide();
+          toast("사진을 읽지 못했어요. 기본 카메라로 다시 찍어 주세요");
+        }
+        try { inp.value = ""; } catch (e3) {}
+      };
+      const f0 = inp.files && inp.files[0];
+      if (f0) {
+        runWithFile(f0);
+      } else {
+        setTimeout(function () {
+          runWithFile(inp.files && inp.files[0]);
+        }, 180);
       }
-      ppOcrState = "run";
-      ppOcrStep = "사진을 가져오는 중이에요";
-      ppBusyShow("사진을 가져오는 중이에요");
-      try {
-        readPhoto(f);
-      } catch (err) {
-        ppOcrState = "fail";
-        ppOcrErr = String((err && err.message) || err || "read");
-        ppBusyHide();
-        toast("사진을 읽지 못했어요. 기본 카메라로 다시 찍어 주세요");
-      }
-      try { inp.value = ""; } catch (e3) {}
       return;
     }
     // 만료일을 고치면 경고 표시가 바로 바뀌도록 다시 그린다
