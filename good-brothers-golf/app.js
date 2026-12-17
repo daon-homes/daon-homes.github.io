@@ -410,7 +410,7 @@
   function loadGolfLive() {
     if (golfLive) return Promise.resolve(golfLive);
     if (golfLoadPromise) return golfLoadPromise;
-    golfLoadPromise = fetch(CFG.url + '/rest/v1/bk_rooms?select=data,updated_at&code=eq.' + encodeURIComponent(CFG.teeCode), { headers: headers(), cache: 'no-store' })
+    golfLoadPromise = fetch(CFG.url + '/rest/v1/bk_rooms?select=data,updated_at&code=eq.' + encodeURIComponent(CFG.teeCode + '_SUMMARY'), { headers: headers(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
         var row = rows && rows[0];
@@ -418,8 +418,19 @@
         if (golfLive && !golfLive.checkedAt && row.updated_at) golfLive.checkedAt = row.updated_at;
         return golfLive;
       })
-      .catch(function () { golfLive = null; return null; });
+      .catch(function () { golfLive = null; return null; }).then(function (v) { golfLoadPromise = null; return v; });
     return golfLoadPromise;
+  }
+  var courseCache = {};
+  function loadCourseDetail(id) {
+    if (courseCache[id]) return Promise.resolve(courseCache[id]);
+    return fetch(CFG.url + '/rest/v1/bk_rooms?select=data&code=eq.' + encodeURIComponent(CFG.teeCode + '_' + id), { headers: headers(), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var d = (rows[0] && rows[0].data) || null;
+        if (d) courseCache[id] = d;
+        return d;
+      }).catch(function () { return null; });
   }
 
   /* ---------------------------------------------------------------- 공용 UI */
@@ -881,12 +892,10 @@
     var shown = listCourses.filter(function (c) { return ui.golfCourse === '' || c.id === Number(ui.golfCourse); });
     var scored = shown.map(function (c) {
       var d = golfLive && golfLive.courses ? golfLive.courses[String(c.id)] : null;
-      var slots = d && d.teeTimes ? (d.teeTimes[ui.golfDate] || []) : [];
-      var offers = [];
-      slots.forEach(function (s) { (s.offers || []).forEach(function (o) { if (!ui.golfProvider || o.provider === ui.golfProvider) offers.push(o); }); });
-      var min = offers.length ? Math.min.apply(null, offers.map(function (o) { return num(o.green); })) : 0;
-      var row = d && d.rows ? (d.rows.filter(function (r) { return r.date === ui.golfDate; })[0] || null) : null;
-      return { c: c, d: d, count: slots.length, min: min, row: row };
+      var count = d && d.counts ? num(d.counts[ui.golfDate]) : 0;
+      var min = d && d.mins ? num(d.mins[ui.golfDate]) : 0;
+      var row = d && d.rows ? (d.rows[ui.golfDate] || null) : null;
+      return { c: c, d: d, count: count, min: min, row: row };
     }).filter(function (x) {
       if (!ui.golfProvider) return true;
       return x.count > 0;
@@ -898,12 +907,13 @@
     host.innerHTML = scored.map(function (x) {
       var sub = '잔여 정보 없음';
       var big = '확인 불가';
+      var cur = x.row || {};
       if (x.count) {
         sub = x.count + '개 시간 · ' + (x.d.source || '비교자료');
         big = x.min ? won(x.min) + '~' : '요금 확인';
-      } else if (x.row) {
-        sub = (x.row.teams != null ? '잔여 ' + x.row.teams + '팀' : '공식 달력') + ' · 예약처 확인';
-        big = x.row.green ? won(x.row.green) + '~' : '전화 문의';
+      } else if (cur.green || cur.teams != null) {
+        sub = (cur.teams != null ? '잔여 ' + cur.teams + '팀' : '공식 달력') + ' · 예약처 확인';
+        big = cur.green ? won(cur.green) + '~' : '전화 문의';
       } else if (x.d && x.d.status === 'unavailable') {
         sub = '비교자료 없음 · 홈페이지 확인';
       }
@@ -922,8 +932,17 @@
   function openGolfCourse(id) {
     var c = COURSES[id];
     if (!c) return;
-    var d = golfLive && golfLive.courses ? golfLive.courses[String(id)] : null;
     $('golfDlgTitle').textContent = c.name + (NINE_HOLE.indexOf(id) >= 0 ? ' · 9홀 골프장' : '');
+    $('golfDlgBody').innerHTML = '<p class="lead">이 골프장의 잔여티·요금을 불러오는 중입니다…</p>';
+    var dlg = $('golfDlg');
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+    loadCourseDetail(id).then(function (d) {
+      $('golfDlgBody').innerHTML = golfCourseHtml(c, d);
+    });
+  }
+
+  function golfCourseHtml(c, d) {
+    var id = c.id;
     var html = '';
     if (Number.isFinite(c.weekday)) {
       html += '<p class="lead">주중 1인 ' + wonFromThousand(c.weekday + (num(c.cart) + num(c.caddie)) / 4) + ' / 주말 1인 '
@@ -932,8 +951,10 @@
     if (!d) {
       html += '<p class="lead">잔여티 자료를 불러오지 못했습니다. 아래 예약처에서 확인해 주세요.</p>';
     } else {
-      var dates = (golfLive.dates || []).filter(function (dt) { return d.teeTimes && d.teeTimes[dt]; });
-      if (!dates.length) dates = golfLive.dates || [];
+      var dates = (golfLive && golfLive.dates) ? golfLive.dates.slice() : Object.keys(d.teeTimes || {});
+      var have = dates.filter(function (dt) { return (d.teeTimes && d.teeTimes[dt] && d.teeTimes[dt].length) || (d.rows || []).some(function (r) { return r.date === dt; }); });
+      if (have.length) dates = have;
+      if (dates.indexOf(ui.golfDate) < 0 && dates.length) ui.golfDate = dates[0];
       html += '<div class="dates-row">' + dates.map(function (dt) {
         return '<button type="button" class="' + (dt === ui.golfDate ? 'on' : '') + '" data-golf-date="' + dt + '">' + dt.slice(5).replace('-', '/') + ' (' + dayName(dt) + ')</button>';
       }).join('') + '</div>';
@@ -948,7 +969,7 @@
           if (!os.length) return;
           os.sort(function (a, b) { return (b.provider === '카카오골프') - (a.provider === '카카오골프') || num(a.green) - num(b.green); });
           var links = os.map(function (o) {
-            return '<a class="provider-link' + (o.provider === '카카오골프' ? ' kakao' : '') + '" href="' + esc(o.url) + '" target="_blank" rel="noreferrer" data-no-swipe>'
+            return '<a class="provider-link' + (o.provider === '카카오골프' ? ' kakao' : '') + '" href="' + esc(o.url) + '" target="_blank" rel="noreferrer">'
               + esc(o.provider === '카카오골프' ? '카카오골프예약' : o.provider) + ' ' + won(o.green) + '</a>';
           }).join('');
           html += '<tr><td><b>' + esc(s.time) + '</b></td><td>' + esc(s.layout || '') + '</td><td class="num">' + won(os[0].green) + '</td><td>' + links + '</td></tr>';
@@ -956,25 +977,23 @@
         html += '</tbody></table></div>';
       } else if (d.rows && d.rows.length) {
         html += '<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>날짜</th><th class="num">잔여</th><th class="num">그린피</th></tr></thead><tbody>';
-        d.rows.slice(0, 12).forEach(function (r) {
+        d.rows.slice(0, 14).forEach(function (r) {
           html += '<tr><td>' + esc(r.date) + ' (' + dayName(r.date) + ')</td><td class="num">' + (r.teams != null ? r.teams + '팀' : '—') + '</td>'
             + '<td class="num">' + (r.green ? won(r.green) + '~' : '예약처 확인') + '</td></tr>';
         });
         html += '</tbody></table></div>';
         html += '<p class="lead" style="margin-top:6px">' + esc(d.basis || '공개 비교자료 기준') + ' · ' + esc(d.source || '') + '</p>';
       } else {
-        html += '<p class="lead">이 골프장은 비교자료가 없습니다. 공식 홈페이지나 예약실로 확인해 주세요.</p>';
+        html += '<p class="lead">이 날짜는 직접 연결 가능한 시간이 없습니다. 다른 날짜를 고르거나 예약실로 전화하세요.</p>';
       }
-      if (golfLive.checkedAt) html += '<p class="lead">확인 시각 ' + stampText(golfLive.checkedAt) + '</p>';
+      if (d.checkedAt || (golfLive && golfLive.checkedAt)) html += '<p class="lead">확인 시각 ' + stampText(d.checkedAt || golfLive.checkedAt) + '</p>';
     }
     html += '<div class="actions" style="margin-top:10px">'
       + (d && (d.bookingUrl || d.sourceUrl) ? '<a class="btn secondary" href="' + esc(d.bookingUrl || d.sourceUrl) + '" target="_blank" rel="noreferrer">다른 예약정보 보기</a>' : '')
       + '<a class="btn secondary" href="' + esc(c.href) + '" target="_blank" rel="noreferrer">공식 홈페이지</a>'
       + (c.phone ? '<a class="btn secondary" href="tel:' + c.phone + '">예약실 전화</a>' : '')
       + '</div>';
-    $('golfDlgBody').innerHTML = html;
-    var dlg = $('golfDlg');
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    return html;
   }
 
   /* ---------------------------------------------------------------- 관리자 동작 */
