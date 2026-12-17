@@ -294,7 +294,7 @@
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
   var LOCK_KEY = 'app-center-lock-v1';
-  var MIGRATE_KEY = 'app-center-migrate-v5';
+  var MIGRATE_KEY = 'app-center-migrate-v6';
   var LOCK_SALT = 'daon-app-center';
   var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
   var HOUR24 = 24 * 60 * 60 * 1000;
@@ -359,10 +359,23 @@
   }
   function fillMissing(rows){
     try{
-      if(localStorage.getItem(MIGRATE_KEY) !== '5'){
-        localStorage.setItem(KEY, JSON.stringify(cloneDefault()));
-        localStorage.setItem(MIGRATE_KEY, '5');
-        return cloneDefault();
+      var def = cloneDefault();
+      var byUrl = {};
+      rows.forEach(function(r){ if(r[2]) byUrl[r[2].replace(/\/+$/,'')] = r; });
+      var changed = false;
+      def.forEach(function(d){
+        var k = d[2].replace(/\/+$/,'');
+        if(!byUrl[k]){
+          rows.push(d);
+          changed = true;
+        } else if(k.indexOf('good-brothers-golf') !== -1 && byUrl[k][3] !== d[3]){
+          byUrl[k][3] = d[3];
+          changed = true;
+        }
+      });
+      if(localStorage.getItem(MIGRATE_KEY) !== '6' || changed){
+        localStorage.setItem(KEY, JSON.stringify(rows));
+        localStorage.setItem(MIGRATE_KEY, '6');
       }
     }catch(e){}
     return rows;

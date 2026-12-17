@@ -797,11 +797,34 @@
           + '<div class="course">' + esc(g.course || '') + (g.tee ? ' · 티업 ' + esc(g.tee) : '') + '</div>'
           + '<ul class="players">' + players + '</ul></div>';
       }).join('');
+      var mealHtml = '';
+      if (r.mealFee) {
+        var mf = r.mealFee;
+        var per = Number(mf.perGroup || 100000);
+        var confirmed = Array.isArray(mf.confirmedGroups) ? mf.confirmedGroups : [];
+        var totalGroups = groups.length || 3;
+        var doneCnt = confirmed.length;
+        var mealItems = groups.map(function (g) {
+          var isDone = confirmed.indexOf(g.name) !== -1;
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;margin-top:6px;">'
+            + '<div style="font-size:12.5px"><strong>' + esc(g.name || '') + '</strong> <span style="color:#64748b">· ' + esc(g.course || '') + ' ' + esc(g.tee || '') + '</span></div>'
+            + '<div style="display:flex;align-items:center;gap:6px">'
+            + '<span style="font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;' + (isDone ? 'background:#dcfce7;color:#15803d' : 'background:#fef3c7;color:#b45309') + '">' + (isDone ? '장부 기록 완료' : '미확인') + '</span>'
+            + (admin ? '<button class="btn tiny" type="button" data-meal-toggle="' + d + '|' + esc(g.name || '') + '">' + (isDone ? '확인 취소' : '납부 확인') + '</button>' : '')
+            + '</div></div>';
+        }).join('');
+        mealHtml = '<div class="memo" style="background:#f8fafc;border-color:#cbd5e1;margin-top:10px">'
+          + '<b>' + esc(mf.title || '조별 식대 납부 현황') + '</b>'
+          + (mf.note ? '<div style="font-size:12px;color:#475569;margin:4px 0 6px">' + esc(mf.note) + '</div>' : '')
+          + '<div style="font-size:12.5px;font-weight:700;color:#0f5132">확인 ' + doneCnt + '/' + totalGroups + '조 · ' + won(doneCnt * per) + ' / ' + won(totalGroups * per) + '</div>'
+          + mealItems + '</div>';
+      }
       return '<article class="round-card" id="round-' + d + '">'
         + '<h4><time datetime="' + d + '">' + esc(d) + ' (' + dayName(d) + ')</time><span class="venue">' + esc(r.venue || '') + '</span></h4>'
         + '<small>' + groups.length + '개 조 · ' + people + '명' + (r.tee ? ' · ' + esc(r.tee) : '') + '</small>'
         + (groups.length ? '<div class="group-grid">' + cards + '</div>' : '<p class="lead">조편성이 아직 없습니다.</p>')
         + (r.groupMemo ? '<div class="memo"><b>공지사항</b>' + esc(r.groupMemo) + '</div>' : '')
+        + mealHtml
         + (admin ? '<div class="actions" style="margin-top:10px"><button class="btn tiny" type="button" data-round-edit="' + d + '">일정·조편성 수정</button>'
           + '<button class="btn tiny danger" type="button" data-round-del="' + d + '">일정 삭제</button></div>' : '')
         + '</article>';
@@ -1291,7 +1314,7 @@
 
   /* ---------------------------------------------------------------- 이벤트 */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-tab],[data-view],[data-entry],[data-entry-edit],[data-member-edit],[data-attendance],[data-dues],[data-dues-edit],[data-buddy],[data-round-edit],[data-round-del],[data-transfer-del],[data-photo],[data-photo-del],[data-goto-gallery],[data-golf-course],[data-golf-date],[data-golfview],[data-close],[data-attendance]') : null;
+    var t = e.target.closest ? e.target.closest('[data-tab],[data-view],[data-entry],[data-entry-edit],[data-member-edit],[data-attendance],[data-dues],[data-dues-edit],[data-buddy],[data-round-edit],[data-round-del],[data-meal-toggle],[data-transfer-del],[data-photo],[data-photo-del],[data-goto-gallery],[data-golf-course],[data-golf-date],[data-golfview],[data-close]') : null;
     if (!t) return;
 
     if (t.hasAttribute('data-close')) { $('modal').close(); return; }
@@ -1337,6 +1360,20 @@
       if (confirm(d + ' 라운딩 일정을 지울까요? 조편성도 함께 지워집니다.')) {
         delete state.roundSchedule[d];
         commit('라운딩 일정을 지웠어요.');
+      }
+      return;
+    }
+    if (t.hasAttribute('data-meal-toggle')) {
+      var parts = t.getAttribute('data-meal-toggle').split('|');
+      var md = parts[0], mg = parts[1];
+      var mr = state.roundSchedule[md];
+      if (mr && mr.mealFee) {
+        var arr = Array.isArray(mr.mealFee.confirmedGroups) ? mr.mealFee.confirmedGroups : [];
+        var idx = arr.indexOf(mg);
+        if (idx === -1) arr.push(mg);
+        else arr.splice(idx, 1);
+        mr.mealFee.confirmedGroups = arr;
+        commit(mg + ' 식대 납부 상태를 바꿨어요.');
       }
       return;
     }
