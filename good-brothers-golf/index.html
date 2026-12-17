@@ -3,267 +3,57 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>굿브라더스 골프</title>
-<meta name="description" content="굿브라더스 골프동호회 — 라운딩 일정·조 편성·회원 명부·회비 납부·스코어·공지 관리." />
-<meta name="theme-color" content="#122a47" />
+<title>굿브라더스 골프클럽 · 굿브라더스 골프동호회</title>
+<meta name="description" content="굿브라더스 골프동호회 공용 앱 — 회원 명부·회비 납부·수입지출 장부·통장 잔액·라운딩 일정·조 편성·갤러리·골프장 잔여티 요금 비교를 한곳에서 봅니다." />
+<meta name="theme-color" content="#123b2a" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="굿브라더스 골프" />
-<meta property="og:title" content="굿브라더스 골프" />
-<meta property="og:description" content="라운딩·조 편성·회원·회비·스코어를 한곳에서 관리하는 동호회 앱." />
+<link rel="icon" href="assets/logo.png" />
+<link rel="apple-touch-icon" href="assets/logo.png" />
+<meta property="og:title" content="굿브라더스 골프클럽" />
+<meta property="og:description" content="회원·회비·장부·라운딩 조편성·갤러리·골프장 잔여티 비교 — 회원 모두가 같은 자료를 봅니다." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://daon-homes.github.io/good-brothers-golf/" />
-<style>
-  :root{
-    --bg:#f4f6fa; --card:#ffffff; --ink:#152238; --muted:#69798f; --line:#e3e9f1;
-    --navy:#122a47; --blue:#2563eb; --green:#15803d; --amber:#b45309; --slate:#64748b;
-    --shadow:0 6px 18px rgba(18,42,71,.06); --radius:16px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#0d1523; --card:#141f31; --ink:#eef3fa; --muted:#a0b0c6; --line:#24344a;
-      --blue:#60a5fa; --green:#4ade80; --amber:#fbbf24; --slate:#94a3b8;
-      --shadow:0 6px 18px rgba(0,0,0,.35); }
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0; background:var(--bg); color:var(--ink); line-height:1.5;
-    font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased; padding-bottom:calc(34px + env(safe-area-inset-bottom));
-  }
-  .wrap{max-width:1000px; margin:0 auto; padding:0 16px}
-  :focus-visible{outline:3px solid rgba(37,99,235,.45); outline-offset:2px}
-  button{font:inherit}
-
-  header{background:linear-gradient(160deg,#1b4a3d 0%,#123a33 48%,#0a241f 100%); color:#fff; padding:16px 0 20px}
-  .back{display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:0 12px; margin-bottom:12px;
-    border:1px solid rgba(255,255,255,.28); border-radius:999px; color:#dcf2e8; text-decoration:none; font-size:13px; font-weight:700}
-  .back:hover{background:rgba(255,255,255,.1)}
-  .eyebrow{margin:0; font-size:11px; letter-spacing:.18em; color:#a5d8c4; font-weight:700}
-  h1{margin:7px 0 5px; font-size:clamp(21px,5.4vw,28px); letter-spacing:-.02em; line-height:1.25}
-  .sub{margin:0; font-size:14px; color:#c2e2d6}
-  .stats{display:flex; flex-wrap:wrap; gap:7px; margin-top:15px}
-  .stat{display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16);
-    border-radius:999px; padding:7px 12px; font-size:12.5px; color:#dcf2e8}
-  .stat b{font-size:15px; color:#fff}
-  .stat.warn{border-color:rgba(245,158,11,.5); background:rgba(245,158,11,.18); color:#ffe6b8}
-
-  .tabs{position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 94%,transparent); backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line); padding:9px 0 8px; margin-top:14px}
-  .tabs .row{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
-  .tab{min-height:44px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--muted);
-    font-size:14px; font-weight:800; cursor:pointer}
-  .tab.on{background:var(--navy); border-color:var(--navy); color:#fff}
-  @media (prefers-color-scheme: dark){ .tab.on{background:var(--blue); border-color:var(--blue); color:#08131f} }
-
-  main{padding:16px 0 8px}
-  .sec-head{display:flex; align-items:center; gap:8px; margin:0 0 10px}
-  .sec-head h2{margin:0; font-size:16px; letter-spacing:-.01em}
-  .sec-head .n{font-size:12px; color:var(--muted)}
-  .sec-head .add{margin-left:auto; min-height:40px; padding:0 14px; border:0; border-radius:11px; background:var(--blue);
-    color:#fff; font-size:13.5px; font-weight:800; cursor:pointer}
-  .grid{display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-
-  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px; box-shadow:var(--shadow)}
-  .card .top{display:flex; align-items:flex-start; gap:8px}
-  .date{font-size:17px; font-weight:800; letter-spacing:-.01em}
-  .date small{font-size:12px; font-weight:700; color:var(--muted); margin-left:4px}
-  .badge{margin-left:auto; font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px; background:#eef2f7; color:#475569; white-space:nowrap}
-  .badge.soon{background:#e2f6e8; color:#166534}
-  .badge.past{background:#eef2f7; color:#94a3b8}
-  .meta{margin:7px 0 0; font-size:13px; color:var(--muted); line-height:1.6}
-  .meta b{color:var(--ink); font-weight:700}
-  .ghost{width:100%; min-height:42px; margin-top:10px; border:1px solid var(--line); border-radius:11px; background:var(--bg);
-    color:var(--ink); font-size:13.5px; font-weight:800; cursor:pointer}
-  .del{min-height:36px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:#b91c1c;
-    font-size:12.5px; font-weight:700; cursor:pointer}
-  @media (prefers-color-scheme: dark){ .del{color:#fca5a5} }
-
-  .detail{margin-top:10px; border-top:1px dashed var(--line); padding-top:10px}
-  .group{margin:0 0 9px; background:var(--bg); border-radius:11px; padding:9px 10px}
-  .group h4{margin:0 0 5px; font-size:13px; color:var(--muted)}
-  .pl{display:grid; grid-template-columns:1fr 74px 62px 32px; gap:6px; align-items:center; margin-top:5px}
-  .pl .nm{font-size:14px; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .pl select,.pl input{width:100%; padding:7px 6px; border:1px solid var(--line); border-radius:8px; background:var(--card);
-    color:var(--ink); font:inherit; font-size:13px; min-height:36px}
-  .pl .rm{border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--muted); cursor:pointer; min-height:36px; font-size:14px}
-  .addpl{width:100%; min-height:40px; margin-top:4px; border:1px dashed #b9c8db; border-radius:10px; background:transparent;
-    color:var(--blue); font-size:13.5px; font-weight:800; cursor:pointer}
-
-  .mrow{display:flex; align-items:center; gap:9px; padding:11px 2px; border-bottom:1px solid var(--line)}
-  .mrow:last-child{border-bottom:0}
-  .avatar{flex:0 0 auto; width:38px; height:38px; border-radius:50%; background:#123a33; color:#fff; display:grid; place-items:center;
-    font-size:14px; font-weight:800}
-  .mrow .who{min-width:0; flex:1}
-  .mrow .who b{font-size:15px; letter-spacing:-.01em}
-  .mrow .who span{display:block; font-size:12px; color:var(--muted); margin-top:1px}
-  .mrow .acts{display:flex; gap:5px}
-  .mrow .acts button{min-height:36px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--card);
-    color:var(--ink); font-size:12.5px; font-weight:700; cursor:pointer}
-  .mrow .acts button.del{color:#b91c1c}
-
-  .fee-sum{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 12px}
-  .fee-sum div{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center}
-  .fee-sum b{display:block; font-size:18px; letter-spacing:-.01em}
-  .fee-sum span{font-size:11.5px; color:var(--muted)}
-  .feerow{display:flex; align-items:center; gap:9px; padding:10px 2px; border-bottom:1px solid var(--line)}
-  .feerow:last-child{border-bottom:0}
-  .feerow .who{flex:1; min-width:0}
-  .feerow .who b{font-size:14.5px}
-  .feerow .who span{display:block; font-size:12px; color:var(--muted)}
-  .pay{min-height:40px; padding:0 14px; border-radius:11px; border:1px solid var(--line); background:var(--card);
-    font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap}
-  .pay.ok{background:#e2f6e8; border-color:#bbefc9; color:#166534}
-  .pay.no{background:#fdf1dc; border-color:#f5ddb0; color:#8a4a06}
-  @media (prefers-color-scheme: dark){
-    .pay.ok{background:#12351f; border-color:#1f5a33; color:#86efac}
-    .pay.no{background:#4a3410; border-color:#6b4a14; color:#fcd34d}
-  }
-  .yearbar{display:flex; align-items:center; gap:8px; margin:0 0 12px}
-  .yearbar select{flex:1; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; font-size:15px; font-weight:700}
-
-  .notice{padding:12px 2px; border-bottom:1px solid var(--line)}
-  .notice:last-child{border-bottom:0}
-  .notice h3{margin:0 0 3px; font-size:15px}
-  .notice .d{font-size:11.5px; color:var(--muted)}
-  .notice p{margin:6px 0 0; font-size:13.5px; color:var(--ink); white-space:pre-wrap; word-break:break-word}
-  .notice .acts{display:flex; gap:6px; margin-top:8px}
-  .notice .acts button{min-height:34px; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--card);
-    color:var(--muted); font-size:12px; font-weight:700; cursor:pointer}
-
-  .empty{padding:30px 16px; text-align:center; background:var(--card); border:1px dashed var(--line); border-radius:var(--radius); color:var(--muted); font-size:14px}
-  .empty h2{margin:0 0 6px; font-size:17px; color:var(--ink)}
-  .empty p{margin:0 0 8px}
-  .empty .big{width:100%; max-width:320px; margin:14px auto 0; min-height:50px; border:0; border-radius:12px; background:var(--blue);
-    color:#fff; font-size:16px; font-weight:800; cursor:pointer; display:block; box-shadow:0 6px 14px rgba(37,99,235,.25)}
-
-  .tools{margin:16px 0 0; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius)}
-  .tools h2{margin:0 0 3px; font-size:15px}
-  .tools .lead{margin:0 0 12px; font-size:12.5px; color:var(--muted)}
-  .tool-grid{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-  .tool{display:flex; flex-direction:column; align-items:flex-start; gap:1px; text-align:left; padding:11px 13px; border:1px solid var(--line);
-    border-radius:12px; background:var(--bg); color:var(--ink); cursor:pointer; min-height:56px}
-  .tool b{font-size:13.5px}
-  .tool small{font-size:11.5px; color:var(--muted); line-height:1.35}
-  .tool.danger b{color:#b91c1c}
-  @media (prefers-color-scheme: dark){ .tool.danger b{color:#fca5a5} }
-  .note{margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.65}
-  .note b{color:var(--ink)}
-  footer{padding:18px 0 6px; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.7}
-
-  dialog{width:min(94vw,440px); padding:0; border:0; border-radius:18px; background:var(--card); color:var(--ink); box-shadow:0 26px 60px rgba(6,15,27,.35)}
-  dialog::backdrop{background:rgba(6,15,27,.55)}
-  form{padding:20px}
-  .dlg-head h2{margin:0; font-size:18px; letter-spacing:-.01em}
-  .dlg-head p{margin:4px 0 0; font-size:12.5px; color:var(--muted)}
-  label{display:block; margin:14px 0 6px; font-size:12.5px; font-weight:800; color:var(--muted)}
-  input,select,textarea{width:100%; padding:12px; border:1px solid var(--line); border-radius:11px; background:var(--bg);
-    color:var(--ink); font:inherit; font-size:16px}
-  textarea{min-height:80px; resize:vertical}
-  .duo{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-  .help{margin:6px 0 0; font-size:11.5px; color:var(--muted); line-height:1.5}
-  .dlg-actions{display:flex; gap:8px; margin-top:20px}
-  .dlg-actions .btn{flex:1; min-height:48px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink);
-    font-size:15.5px; font-weight:800; cursor:pointer}
-  .dlg-actions .save{background:var(--blue); border-color:var(--blue); color:#fff}
-
-  #toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,18px); max-width:88vw;
-    background:#0f2237; color:#fff; padding:11px 16px; border-radius:999px; font-size:13.5px; text-align:center; opacity:0;
-    pointer-events:none; transition:opacity .2s, transform .2s; z-index:70; box-shadow:0 12px 26px rgba(0,0,0,.28)}
-  #toast.on{opacity:1; transform:translate(-50%,0)}
-  @media (max-width:420px){
-    .tab{font-size:13.5px}
-    .pl{grid-template-columns:1fr 68px 56px 30px}
-    .fee-sum b{font-size:16px}
-  }
-  @keyframes gbXmasGlow{0%,100%{opacity:.75;filter:brightness(1)}50%{opacity:1;filter:brightness(1.25)}}
-  @keyframes gbSantaFly{
-    0%{transform:translate3d(110vw,18px,0) rotate(-3deg);opacity:0}
-    6%{opacity:1}
-    25%{transform:translate3d(72vw,6px,0) rotate(1deg)}
-    50%{transform:translate3d(38vw,20px,0) rotate(-2deg)}
-    75%{transform:translate3d(6vw,8px,0) rotate(1deg)}
-    94%{opacity:1}
-    100%{transform:translate3d(-380px,22px,0) rotate(-3deg);opacity:0}
-  }
-  .gb-santa-sleigh{
-    position:fixed;left:0;top:12px;z-index:46;pointer-events:none;
-    width:276px;height:52px;will-change:transform,opacity;
-    filter:drop-shadow(0 3px 8px rgba(0,0,0,.35));
-    animation:gbSantaFly 11s linear infinite;
-  }
-  @keyframes gbBannerFlutter{
-    0%,100%{transform:skewY(-1.8deg) scaleX(1) translateY(0px)}
-    25%{transform:skewY(2.2deg) scaleX(.97) translateY(-1.4px)}
-    50%{transform:skewY(-1.2deg) scaleX(1.02) translateY(1.2px)}
-    75%{transform:skewY(2.6deg) scaleX(.98) translateY(-.8px)}
-  }
-  .gb-banner-wave{
-    transform-box:fill-box;transform-origin:left center;
-    animation:gbBannerFlutter .85s ease-in-out infinite;
-  }
-  .gb-xmas-garland{height:3px;width:100%;margin-top:16px;background:repeating-linear-gradient(90deg,rgba(239,68,68,.92) 0 10px,rgba(250,204,21,.95) 10px 20px,rgba(34,197,94,.92) 20px 30px,rgba(255,255,255,.85) 30px 40px);animation:gbXmasGlow 2.4s ease-in-out infinite}
-  .gb-xmas-pill{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#fef08a;background:linear-gradient(90deg,rgba(185,28,28,.55),rgba(21,128,61,.55));border:1px solid rgba(250,204,21,.45);vertical-align:middle;animation:gbXmasGlow 2.2s ease-in-out infinite}
-  header{padding-bottom:0!important;position:relative;overflow:hidden}
-  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
-</style>
+<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<canvas id="gb-snow-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;"></canvas>
-<!-- 산타 할아버지 & 루돌프 썰매 애니메이션 (왼쪽 방향으로 날아가는 일러스트) -->
+
+<canvas id="gb-snow-canvas" aria-hidden="true"></canvas>
 <div class="gb-santa-sleigh" aria-hidden="true">
   <svg viewBox="0 0 390 74" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- 썰매 뒤로 이어진 현수막 끈 -->
     <path d="M180 42 Q194 40 206 39" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
-    <!-- "크리스마스는 가족과 함께" 현수막 배너 -->
     <g class="gb-banner-wave">
       <path d="M206 23 L382 23 L374 38 L382 53 L206 53 Z" fill="#b91c1c" stroke="#fde047" stroke-width="1.8" stroke-linejoin="round"/>
       <text x="292" y="42.5" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800" font-family="'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif" letter-spacing="-0.3">🎄 크리스마스는 가족과 함께</text>
     </g>
-    <!-- 반짝이는 마법 별가루 궤적 -->
     <circle cx="198" cy="20" r="2" fill="#fde047" opacity=".85"/>
     <circle cx="386" cy="28" r="1.8" fill="#fef08a" opacity=".85"/>
     <path d="M204 12l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="#fde047" opacity=".85"/>
-    <!-- 썰매 끄는 금빛 고삐 -->
     <path d="M126 42 Q96 38 66 36" stroke="#fcd34d" stroke-width="1.5" stroke-dasharray="3 2" opacity=".9"/>
-    <!-- 루돌프 (앞장서서 왼쪽으로 달림) -->
     <g>
-      <!-- 다리 -->
       <path d="M40 48 L30 60 M46 48 L42 62 M58 47 L66 60 M62 46 L73 56" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>
-      <!-- 몸통 -->
       <ellipse cx="52" cy="43" rx="15" ry="8.5" fill="#92400e"/>
-      <!-- 꼬리 -->
       <path d="M66 40 Q72 37 70 43" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
-      <!-- 목과 머리 -->
       <path d="M39 40 L31 28" stroke="#92400e" stroke-width="6.5" stroke-linecap="round"/>
       <ellipse cx="27" cy="27" rx="8" ry="6" fill="#a16207"/>
-      <!-- 뿔 -->
       <path d="M30 22 L34 11 M32 16 L38 14 M26 21 L27 12" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
-      <!-- 빛나는 빨간 코 -->
       <circle cx="18.5" cy="28" r="3.4" fill="#ef4444"/>
       <circle cx="18.5" cy="28" r="6" fill="#ef4444" opacity=".28"/>
-      <!-- 목 스카프/방울 -->
       <path d="M34 33 L41 37" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
       <circle cx="35" cy="36" r="2.2" fill="#facc15"/>
     </g>
-    <!-- 썰매 & 산타 할아버지 -->
     <g>
-      <!-- 썰매 날 -->
       <path d="M116 58 Q112 63 120 63 L174 63 Q182 63 184 56" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
       <path d="M132 54 L132 62 M162 54 L162 62" stroke="#facc15" stroke-width="2.5"/>
-      <!-- 썰매 몸체 -->
       <path d="M122 40 Q120 55 134 55 L172 55 Q180 55 182 40 L166 40 Q162 46 150 46 L136 46 Z" fill="#b91c1c" stroke="#facc15" stroke-width="1.4"/>
-      <!-- 선물 보따리 -->
       <circle cx="168" cy="36" r="9.5" fill="#15803d" stroke="#fde047" stroke-width="1.2"/>
       <rect x="155" y="33" width="8" height="8" rx="1.5" fill="#f59e0b"/>
-      <!-- 산타 몸통 & 팔 -->
       <path d="M133 43 Q133 29 144 29 Q154 29 154 43 Z" fill="#dc2626"/>
       <path d="M136 35 L126 41" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
       <circle cx="125" cy="41" r="2.5" fill="#fff"/>
-      <!-- 산타 얼굴 & 수염 -->
       <circle cx="143" cy="24" r="6" fill="#fed7aa"/>
       <path d="M137 25 Q143 34 149 25 Z" fill="#fff"/>
-      <!-- 산타 모자 -->
       <path d="M137 20 Q144 10 153 16 L149 21 Z" fill="#dc2626"/>
       <rect x="136.5" y="18.5" width="13" height="3.2" rx="1.6" fill="#fff"/>
       <circle cx="154" cy="16.5" r="2.5" fill="#fff"/>
@@ -271,872 +61,337 @@
   </svg>
 </div>
 
-<header>
-  <div class="wrap">
-    <a class="back" href="https://daon-homes.github.io/app-center/">← 통합 앱 관리센터</a>
-    <p class="eyebrow">GOOD BROTHERS GOLF CLUB <span class="gb-xmas-pill">🎄 Merry Christmas</span> <span id="gb-sync-badge" class="gb-xmas-pill" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#dcf2e8;animation:none">🔄 DB 연결 중</span></p>
-    <h1>굿브라더스 골프 🎄</h1>
-    <p class="sub">라운딩·조 편성·회원·회비·스코어를 한곳에서. 입력하면 회원 모두와 실시간 공유돼요.</p>
-    <div class="stats" id="stats" aria-live="polite"></div>
+<header class="gb-head">
+  <div class="gb-wrap">
+    <a class="gb-back" href="https://daon-homes.github.io/app-center/">← 통합 앱 관리센터</a>
+    <div class="brand">
+      <div class="mark"><img src="assets/logo.png" alt="굿브라더스 공식 골프 동호회 로고" /></div>
+      <div>
+        <h1>GOOD BROTHERS</h1>
+        <div class="sub">GOLF CLUB · 굿브라더스 골프동호회</div>
+      </div>
+    </div>
+    <div class="head-row">
+      <span class="chip" id="syncChip" role="status" aria-live="polite">🔄 DB 연결 중</span>
+      <a class="chip" id="adminChip" href="#" role="button">🔒 관리자 로그인</a>
+      <span class="gb-xmas-pill">🎄 Merry Christmas</span>
+    </div>
   </div>
   <div class="gb-xmas-garland"></div>
 </header>
 
-<div class="tabs">
-  <div class="wrap">
-    <div class="row" role="tablist" aria-label="메뉴">
-      <button class="tab on" type="button" role="tab" data-tab="라운딩" aria-selected="true">라운딩</button>
-      <button class="tab" type="button" role="tab" data-tab="회원" aria-selected="false">회원</button>
-      <button class="tab" type="button" role="tab" data-tab="회비" aria-selected="false">회비</button>
-      <button class="tab" type="button" role="tab" data-tab="공지" aria-selected="false">공지</button>
+<div class="gb-nav">
+  <div class="inner">
+    <button class="tab on" type="button" data-tab="home">대시보드</button>
+    <button class="tab" type="button" data-tab="members">회원</button>
+    <button class="tab" type="button" data-tab="dues">회비</button>
+    <button class="tab" type="button" data-tab="ledger">수입·지출</button>
+    <button class="tab" type="button" data-tab="rounds">라운딩 일정</button>
+    <button class="tab" type="button" data-tab="gallery">갤러리</button>
+    <button class="tab" type="button" data-tab="golf">골프장 잔여티·요금 비교</button>
+    <div class="yearbox">
+      <select id="yearSel" aria-label="조회 · 관리 연도"></select>
     </div>
   </div>
 </div>
 
-<main class="wrap">
-  <div id="panel"></div>
-
-  <section class="tools" aria-labelledby="toolsTitle">
-    <h2 id="toolsTitle">기록 보관</h2>
-    <p class="lead">동호회 기록을 파일로 보관하고, 기기를 바꿀 때 옮겨요.</p>
-    <div class="tool-grid">
-      <button class="tool" type="button" id="backupBtn"><b>백업 저장</b><small>JSON 파일로 보관해요</small></button>
-      <button class="tool" type="button" id="restoreBtn"><b>백업 복원</b><small>JSON 파일을 불러와요</small></button>
-      <button class="tool danger" type="button" id="resetBtn"><b>전체 지우기</b><small>모든 기록을 지워요</small></button>
+<main>
+  <!-- ============ 대시보드 ============ -->
+  <section class="page on" id="page-home">
+    <div class="welcome">
+      <div>
+        <h2>굿브라더스 운영 현황 <span id="dashYear">2026년</span></h2>
+        <p>회원과 회계를 한눈에 관리하세요.</p>
+      </div>
+      <span class="pill">공용 열람 앱</span>
     </div>
-    <input type="file" id="file" accept="application/json,.json" hidden />
-    <p class="note"><b>자동 저장</b> — 입력하면 이 브라우저에 바로 저장돼요.<br />
-    기기를 바꾸거나 기록을 꼭 지켜야 할 땐 <b>백업 저장</b>으로 파일을 받아 두세요.<br />
-    <span id="savedAt"></span></p>
+
+    <div class="grid" id="dashGrid">
+      <div class="dash-ledger">
+        <div class="dash-flow">
+          <div class="stat"><small>총수입 <span class="muted">(이월금 포함)</span></small><strong id="statIncome">—</strong></div>
+          <div class="stat"><small>총지출</small><strong id="statExpense">—</strong></div>
+        </div>
+        <article class="bank-card summary">
+          <div class="bc-top"><span class="bc-pill" id="summaryYear">2026년 회계 현황</span></div>
+          <div>
+            <div class="bc-caption" id="summaryCaption">2026년 장부 잔액 (이월금 포함)</div>
+            <div class="bc-amount" id="ledgerBalance">—</div>
+          </div>
+        </article>
+      </div>
+      <div class="bank-grid" id="bankCards"></div>
+    </div>
+
+    <div class="panel">
+      <h3>통장 간 이체</h3>
+      <p class="lead">선택 연도의 이체 내역입니다. 통장 간 이체는 수입·지출 합계에 포함되지 않습니다.</p>
+      <div class="actions" id="transferActions">
+        <button class="btn primary" type="button" data-admin-only hidden id="transferAdd">＋ 이체 등록</button>
+      </div>
+      <div class="tablewrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>날짜</th><th>방향</th><th>내용</th><th class="num">금액</th><th data-admin-only hidden>관리</th></tr></thead>
+          <tbody id="transferRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="actions">
+        <strong>조회 전용 · 수정은 집행부 전용</strong>
+        <span class="muted" style="font-size:12px">수정·삭제·복원은 관리자 PIN 인증 후 가능합니다.</span>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn secondary" type="button" data-admin-only hidden id="backupBtn">전체 데이터 백업(JSON)</button>
+        <button class="btn secondary" type="button" data-admin-only hidden id="restoreBtn">백업 데이터 복원</button>
+        <input id="restoreFile" type="file" accept=".json,application/json" hidden />
+      </div>
+      <p class="lead" style="margin-top:10px; margin-bottom:0">
+        회비·장부·통장·라운딩·버디기금은 조회 연도를 함께 따릅니다. 회원 명부는 매년 공통으로 사용합니다.<br />
+        <span id="savedAt"></span>
+      </p>
+    </div>
+    <footer>ⓒ 마영철 (다온홈즈) · 굿브라더스 골프동호회<br />daon-homes.github.io/good-brothers-golf</footer>
   </section>
 
-  <footer>ⓒ 마영철 (다온홈즈) · 굿브라더스 골프동호회<br />daon-homes.github.io/good-brothers-golf</footer>
+  <!-- ============ 회원 ============ -->
+  <section class="page" id="page-members">
+    <div class="welcome">
+      <div>
+        <h2>회원 명부</h2>
+        <p>회원 연락처와 연도별 라운딩 참여 기록</p>
+      </div>
+      <button class="btn primary" type="button" data-admin-only hidden id="memberAdd">＋ 회원 추가</button>
+    </div>
+
+    <section class="executive" aria-label="굿브라더스 집행부">
+      <div class="mark">✦ &nbsp; GOOD BROTHERS GOLF CLUB &nbsp; ✦</div>
+      <h3 id="execYear">2026년 집행부</h3>
+      <div class="exec-table">
+        <div class="exec-head"><span>직책</span><span>성명</span></div>
+        <div id="execRows"></div>
+      </div>
+      <p class="lead" style="text-align:center; margin:12px 4px 0">회원 관리에서 직책을 바꾸면 집행부 명단도 자동 반영됩니다.</p>
+    </section>
+
+    <div class="panel">
+      <div class="searchrow">
+        <input id="memberSearch" type="search" placeholder="이름·직책 검색" aria-label="이름·직책 검색" />
+        <span class="pill" id="memberCount">0명</span>
+      </div>
+      <p class="lead" id="memberBasis">오늘까지 등록된 조편성 기준입니다.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>번호</th><th>직책</th><th>성명</th><th>연락처</th><th id="memberAttendanceHead">2026년 라운딩</th><th data-admin-only hidden>관리</th></tr></thead>
+          <tbody id="memberRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 회비 ============ -->
+  <section class="page" id="page-dues">
+    <div class="welcome">
+      <div>
+        <h2>회비 관리</h2>
+        <p>연회비는 240,000원 고정입니다. 납부 상태를 바꾸면 이 화면과 합계에 바로 반영됩니다.</p>
+      </div>
+    </div>
+
+    <aside class="dues-account" aria-labelledby="duesAccountTitle">
+      <h3 id="duesAccountTitle">회비납부계좌</h3>
+      <div class="row">
+        <div>
+          <div class="bank">카카오뱅크 · <strong>마영철</strong></div>
+          <div class="num" id="duesAccountNumber">3333-38-8774421</div>
+        </div>
+        <button type="button" id="copyAccount">계좌 복사</button>
+      </div>
+    </aside>
+
+    <div class="panel">
+      <div class="actions" style="margin-bottom:8px">
+        <span class="pill" id="duesYearPill">2026년</span>
+        <span class="muted" style="font-size:12px">회비 입력은 수입·지출 장부에 자동 중복 등록되지 않습니다.</span>
+      </div>
+      <div class="grid" id="duesSummary" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <p class="lead" style="margin:12px 0 8px">‘납부’ 상태를 누르면 납부 이력과 금액을 볼 수 있고, 버디 개수는 골프장·연도별 기록을 보여줍니다.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>번호</th><th>직책</th><th>성명</th><th>납부상태</th><th id="duesBuddyHead">버디 개수</th><th data-admin-only hidden>관리</th></tr></thead>
+          <tbody id="duesRows"></tbody>
+        </table>
+      </div>
+      <p class="lead" style="margin:10px 0 0">버디 1개당 20,000원입니다. 회원을 알 수 없는 기존 일괄 입금은 개수에 포함하지 않습니다.</p>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn secondary" type="button" data-admin-only hidden id="buddyAdd">＋ 버디 기록 등록</button>
+        <button class="btn secondary" type="button" data-admin-only hidden id="duesAdd">＋ 회비 명단 추가</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 수입·지출 ============ -->
+  <section class="page" id="page-ledger">
+    <div class="welcome">
+      <div>
+        <h2>수입·지출 관리</h2>
+        <p>등록·수정·삭제가 대시보드·통장 합계와 함께 반영됩니다.</p>
+      </div>
+      <button class="btn primary" type="button" data-admin-only hidden id="entryAdd">＋ 거래 등록</button>
+    </div>
+
+    <div class="panel">
+      <div class="searchrow">
+        <span class="pill" id="ledgerYearPill">2026년</span>
+        <input id="ledgerSearch" type="search" placeholder="내용 검색" aria-label="장부 내용 검색" />
+      </div>
+      <div class="period">
+        <label>시작일<input type="date" id="ledgerStart" /></label>
+        <label>종료일<input type="date" id="ledgerEnd" /></label>
+        <div class="btns">
+          <button class="btn primary" type="button" id="periodApply">기간 조회</button>
+          <button class="btn secondary" type="button" id="periodClear">기간 초기화</button>
+        </div>
+      </div>
+      <div class="grid" id="ledgerSummary" style="margin:8px 0 4px"></div>
+      <div class="grid" id="periodSummary" style="margin:8px 0"></div>
+      <div class="ledger-view">
+        <button class="btn on" type="button" data-view="detail">거래별 보기</button>
+        <button class="btn" type="button" data-view="daily">일자별 합산</button>
+      </div>
+      <p class="lead" id="ledgerHelp">거래 내용을 누르면 전체 문구와 증빙 사진을 볼 수 있습니다. 기간 조회와 일자별 합산은 이월금을 제외합니다.</p>
+      <div class="tablewrap">
+        <table id="ledgerTable">
+          <thead id="ledgerHead"></thead>
+          <tbody id="ledgerRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 라운딩 일정 ============ -->
+  <section class="page" id="page-rounds">
+    <div class="welcome">
+      <div>
+        <h2>라운딩 일정</h2>
+        <p>조원·코스·티업시간은 누구나 확인할 수 있어요.</p>
+      </div>
+      <button class="btn primary" type="button" data-admin-only hidden id="roundAdd">＋ 일정 추가</button>
+    </div>
+
+    <div class="panel">
+      <div id="roundNotice"></div>
+      <h3 style="margin-top:14px">🏌 라운딩 조편성</h3>
+      <p class="lead">일정과 조편성의 추가·수정·삭제는 관리자 PIN 인증 후 가능합니다.</p>
+      <div id="roundGroups"></div>
+      <details style="margin-top:16px">
+        <summary style="cursor:pointer; font-weight:800; padding:6px 0">연간 라운딩 일정 <span class="pill" id="annualCount">2026년 · 총 0회</span></summary>
+        <div class="tablewrap" style="margin-top:8px">
+          <table>
+            <thead><tr><th>라운딩 날짜</th><th>골프장</th><th>티업시간</th><th>공지 상태</th><th>사진</th><th data-admin-only hidden>관리</th></tr></thead>
+            <tbody id="annualRows"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ 갤러리 ============ -->
+  <section class="page" id="page-gallery">
+    <div class="welcome">
+      <div>
+        <h2>라운딩 갤러리</h2>
+        <p>라운딩 사진을 날짜별로 모았습니다.</p>
+      </div>
+      <button class="btn secondary" type="button" data-admin-only hidden id="photoAdd">＋ 사진 주소 등록</button>
+    </div>
+    <div class="panel">
+      <div class="gal-filters">
+        <label>연도<select id="galleryYear"></select></label>
+        <label>라운딩 날짜<select id="galleryDate"></select></label>
+      </div>
+      <div class="gal-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ 골프장 비교 ============ -->
+  <section class="page" id="page-golf">
+    <div class="panel">
+      <div class="golf-head">
+        <div class="mark" aria-hidden="true">⛳</div>
+        <div>
+          <span class="eyebrow">GOOD BROTHERS · GOLF BOOKING</span>
+          <h2>골프장 잔여티·요금 비교</h2>
+          <p id="golfMeta">28개 골프장 · 공개 예약정보 한눈에</p>
+        </div>
+      </div>
+      <div class="golf-tabs">
+        <button type="button" class="on" data-golfview="tee">잔여티·요금</button>
+        <button type="button" data-golfview="fee">골프장 요금표</button>
+      </div>
+      <p class="lead" id="golfStatus">자료를 불러오는 중입니다.</p>
+      <div class="golf-filters">
+        <label>지역<select id="golfRegion"></select></label>
+        <label>골프장<select id="golfCourse"></select></label>
+        <label id="golfDateWrap">날짜<select id="golfDate"></select></label>
+        <label>예약처<select id="golfProvider">
+          <option value="">전체 예약처</option>
+          <option value="티스캐너">티스캐너</option>
+          <option value="카카오골프">카카오골프예약</option>
+        </select></label>
+      </div>
+      <p class="lead">골프장 이름을 누르면 날짜별 잔여티와 요금이 열립니다. 금액은 1인 그린피이며 최종 조건은 예약처에서 확인해 주세요.</p>
+      <div class="golf-list" id="golfList"></div>
+      <p class="lead" style="margin-top:12px">※ 잔여티는 공개 비교자료를 마지막으로 확인한 값입니다. 실제 잔여·요금은 예약처에서 달라질 수 있습니다.</p>
+    </div>
+  </section>
 </main>
 
-<dialog id="roundDlg" aria-labelledby="roundTitle">
-  <form id="roundForm" method="dialog">
-    <div class="dlg-head"><h2 id="roundTitle">라운딩 추가</h2><p>날짜와 골프장을 넣어 주세요.</p></div>
-    <div class="duo">
-      <div><label for="rDate">날짜</label><input id="rDate" type="date" required /></div>
-      <div><label for="rTime">티오프</label><input id="rTime" type="time" /></div>
+<!-- 골프장 상세 -->
+<dialog id="golfDlg" aria-labelledby="golfDlgTitle">
+  <form method="dialog" style="padding:16px">
+    <div style="display:flex; align-items:center; gap:8px">
+      <h2 id="golfDlgTitle" style="flex:1">골프장</h2>
+      <button class="btn tiny" value="close" type="submit">닫기</button>
     </div>
-    <label for="rCourse">골프장</label>
-    <input id="rCourse" type="text" autocomplete="off" placeholder="예: 승주CC" />
-    <label for="rFee">그린피 (원)</label>
-    <input id="rFee" type="number" inputmode="numeric" min="0" step="1000" placeholder="140000" />
-    <label for="rNote">메모</label>
-    <textarea id="rNote" placeholder="예: 4인 1조 3팀, 07:02 티오프, 카트 4대"></textarea>
+    <div id="golfDlgBody" style="margin-top:8px"></div>
+  </form>
+</dialog>
+
+<!-- 공용 입력 창 -->
+<dialog id="modal" aria-labelledby="modalTitle">
+  <form id="modalForm" method="dialog">
+    <div class="dlg-head">
+      <h2 id="modalTitle">입력</h2>
+      <p class="desc" id="modalDesc"></p>
+    </div>
+    <div id="modalFields"></div>
+    <p id="modalError" role="alert" style="color:#a53c2e; font-size:12.5px; margin:8px 0 0"></p>
     <div class="dlg-actions">
-      <button class="btn save" type="submit">저장</button>
-      <button class="btn" type="button" data-close="roundDlg">취소</button>
+      <button class="btn primary" type="submit" id="modalSubmit">저장</button>
+      <button class="btn" type="button" data-close>취소</button>
     </div>
   </form>
 </dialog>
 
-<dialog id="playerDlg" aria-labelledby="playerTitle">
-  <form id="playerForm" method="dialog">
-    <div class="dlg-head"><h2 id="playerTitle">참석자 추가</h2><p>회원에서 고르거나 이름을 직접 적어 주세요.</p></div>
-    <label for="pMember">회원에서 고르기</label>
-    <select id="pMember"></select>
-    <label for="pName">이름 직접 입력 (게스트)</label>
-    <input id="pName" type="text" autocomplete="off" placeholder="예: 김선배 (게스트)" />
-    <label for="pGroup">조</label>
-    <select id="pGroup"></select>
-    <div class="dlg-actions">
-      <button class="btn save" type="submit">추가</button>
-      <button class="btn" type="button" data-close="playerDlg">취소</button>
-    </div>
+<!-- 확인/안내 창 -->
+<dialog id="info" aria-labelledby="infoTitle">
+  <form method="dialog" style="padding:18px">
+    <h2 id="infoTitle">안내</h2>
+    <div id="infoBody" style="margin-top:8px; font-size:13.5px"></div>
+    <div class="dlg-actions"><button class="btn primary" value="ok" type="submit">확인</button></div>
   </form>
 </dialog>
 
-<dialog id="memberDlg" aria-labelledby="memberTitle">
-  <form id="memberForm" method="dialog">
-    <div class="dlg-head"><h2 id="memberTitle">회원 추가</h2><p>이름은 꼭 넣고, 나머지는 아는 만큼만 적어도 돼요.</p></div>
-    <label for="mName">이름</label>
-    <input id="mName" type="text" autocomplete="off" placeholder="예: 홍길동" required />
-    <div class="duo">
-      <div><label for="mRole">직책</label><input id="mRole" type="text" autocomplete="off" placeholder="회장·총무 등" /></div>
-      <div><label for="mHcp">핸디캡</label><input id="mHcp" type="number" inputmode="decimal" min="0" step="0.1" placeholder="18" /></div>
-    </div>
-    <div class="duo">
-      <div><label for="mPhone">연락처</label><input id="mPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000" /></div>
-      <div><label for="mJoined">입회일</label><input id="mJoined" type="date" /></div>
-    </div>
-    <label for="mFee">연회비 (원)</label>
-    <input id="mFee" type="number" inputmode="numeric" min="0" step="10000" placeholder="300000" />
-    <div class="dlg-actions">
-      <button class="btn save" type="submit">저장</button>
-      <button class="btn" type="button" data-close="memberDlg">취소</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="feeDlg" aria-labelledby="feeTitle">
-  <form id="feeForm" method="dialog">
-    <div class="dlg-head"><h2 id="feeTitle">회비 수정</h2><p id="feeDesc">금액과 납부 여부를 고쳐요.</p></div>
-    <div class="duo">
-      <div><label for="fAmount">금액 (원)</label><input id="fAmount" type="number" inputmode="numeric" min="0" step="10000" /></div>
-      <div><label for="fYear">연도</label><input id="fYear" type="number" inputmode="numeric" min="2000" max="2100" /></div>
-    </div>
-    <label for="fPaid">납부 여부</label>
-    <select id="fPaid"><option value="no">미납</option><option value="yes">납부완료</option></select>
-    <label for="fMemo">메모</label>
-    <input id="fMemo" type="text" autocomplete="off" placeholder="예: 12/10 계좌이체" />
-    <div class="dlg-actions">
-      <button class="btn save" type="submit">저장</button>
-      <button class="btn" type="button" data-close="feeDlg">취소</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="noticeDlg" aria-labelledby="noticeTitle">
-  <form id="noticeForm" method="dialog">
-    <div class="dlg-head"><h2 id="noticeTitle">공지 쓰기</h2><p>총무 공지를 회원에게 남겨요.</p></div>
-    <label for="nTitle">제목</label>
-    <input id="nTitle" type="text" autocomplete="off" placeholder="예: 12월 라운딩 안내" required />
-    <label for="nBody">내용</label>
-    <textarea id="nBody" placeholder="예: 12/17(목) 승주CC 07:02 티오프. 참석 여부는 12/15까지 알려 주세요."></textarea>
-    <div class="dlg-actions">
-      <button class="btn save" type="submit">저장</button>
-      <button class="btn" type="button" data-close="noticeDlg">취소</button>
-    </div>
-  </form>
-</dialog>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="close" type="button" id="lightboxClose">닫기</button>
+  <img id="lightboxImg" alt="" />
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(function(){
-  "use strict";
-  window.__errors = [];
-  window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e.error || 'error')); });
-
-  var KEY = 'good-brothers-golf-v1';
-  var TABS = ['라운딩','회원','회비','공지'];
-  var DAY = ['일','월','화','수','목','금','토'];
-
-  var state = { tab:'라운딩', members:[], rounds:[], fees:[], notices:[], savedAt:null };
-  var open = {};          // 열린 라운딩 id
-  var editing = { round:null, member:null, fee:null, notice:null, playerRound:null };
-  var feeYear = new Date().getFullYear();
-  var toastTimer = null;
-
-  function $(id){ return document.getElementById(id); }
-  function esc(s){
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-    });
-  }
-  function uid(p){ return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
-  function num(v){ var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
-  function won(v){ return v ? Number(v).toLocaleString('ko-KR') + '원' : ''; }
-  function todayISO(){
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-  }
-  function prettyDate(iso){
-    if(!iso) return '';
-    var p = String(iso).split('-');
-    if(p.length < 3) return iso;
-    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-    if(isNaN(d.getTime())) return iso;
-    return Number(p[1]) + '월 ' + Number(p[2]) + '일';
-  }
-  function dayName(iso){
-    var p = String(iso || '').split('-');
-    if(p.length < 3) return '';
-    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-    return isNaN(d.getTime()) ? '' : DAY[d.getDay()] + '요일';
-  }
-
-  function load(){
-    try{
-      var raw = localStorage.getItem(KEY);
-      if(!raw) return { tab:'라운딩', members:[], rounds:[], fees:[], notices:[], savedAt:null };
-      var d = JSON.parse(raw);
-      if(!d || typeof d !== 'object') throw 0;
-      return {
-        tab: TABS.indexOf(d.tab) >= 0 ? d.tab : '라운딩',
-        members: (d.members || []).map(cleanMember).filter(Boolean),
-        rounds: (d.rounds || []).map(cleanRound).filter(Boolean),
-        fees: (d.fees || []).map(cleanFee).filter(Boolean),
-        notices: (d.notices || []).map(cleanNotice).filter(Boolean),
-        savedAt: d.savedAt || null
-      };
-    }catch(e){ return { tab:'라운딩', members:[], rounds:[], fees:[], notices:[], savedAt:null }; }
-  }
-  function cleanMember(m){
-    if(!m || typeof m !== 'object') return null;
-    var name = String(m.name || '').trim();
-    if(!name) return null;
-    return { id: m.id || uid('m'), name: name, role: String(m.role || '').trim(), phone: String(m.phone || '').trim(),
-      hcp: m.hcp === '' || m.hcp == null ? null : num(m.hcp), joined: m.joined || '', fee: num(m.fee), memo: String(m.memo || '') };
-  }
-  function cleanRound(r){
-    if(!r || typeof r !== 'object' || !r.date) return null;
-    return { id: r.id || uid('r'), date: String(r.date), time: String(r.time || ''), course: String(r.course || '').trim(),
-      fee: num(r.fee), note: String(r.note || ''), players: (r.players || []).map(cleanPlayer).filter(Boolean) };
-  }
-  function cleanPlayer(p){
-    if(!p || typeof p !== 'object') return null;
-    var name = String(p.name || '').trim();
-    if(!name) return null;
-    return { id: p.id || uid('p'), memberId: p.memberId || null, name: name, group: num(p.group) || 1,
-      score: p.score === '' || p.score == null ? null : num(p.score) };
-  }
-  function cleanFee(f){
-    if(!f || typeof f !== 'object' || !f.memberId) return null;
-    return { id: f.id || uid('f'), memberId: String(f.memberId), year: num(f.year) || new Date().getFullYear(),
-      amount: num(f.amount), paid: !!f.paid, memo: String(f.memo || '') };
-  }
-  function cleanNotice(n){
-    if(!n || typeof n !== 'object' || !n.title) return null;
-    return { id: n.id || uid('n'), title: String(n.title), body: String(n.body || ''), date: n.date || todayISO() };
-  }
-  var GB_CLOUD = {
-    url: 'https://oqzutbnktgqsfunapanu.supabase.co',
-    key: 'sb_publishable_Y96Wvi8Wom6BHNKGd4idnQ_rDImlVyK',
-    code: 'GOOD_BROTHERS_GOLF_STATE'
-  };
-  var gbCloudLastAt = '';
-  function setGbSyncBadge(text, ok){
-    var b = $('gb-sync-badge'); if(!b) return;
-    b.textContent = text;
-    b.style.color = ok ? '#bbf7d0' : '#fde68a';
-    b.style.borderColor = ok ? 'rgba(74,222,128,.45)' : 'rgba(250,204,21,.45)';
-  }
-  function gbHasData(s){
-    return !!(s && ((s.members && s.members.length) || (s.rounds && s.rounds.length) || (s.fees && s.fees.length) || (s.notices && s.notices.length)));
-  }
-  function pushToCloud(){
-    var payload = {
-      members: state.members || [],
-      rounds: state.rounds || [],
-      fees: state.fees || [],
-      notices: state.notices || [],
-      savedAt: state.savedAt || new Date().toISOString()
-    };
-    setGbSyncBadge('⏳ DB 저장 중...', true);
-    fetch(GB_CLOUD.url + '/rest/v1/bk_rooms?code=eq.' + encodeURIComponent(GB_CLOUD.code), {
-      method: 'PATCH',
-      headers: {
-        'apikey': GB_CLOUD.key,
-        'Authorization': 'Bearer ' + GB_CLOUD.key,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation'
-      },
-      body: JSON.stringify({ data: payload })
-    }).then(function(r){
-      if(!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function(rows){
-      if(rows && rows[0] && rows[0].updated_at) gbCloudLastAt = rows[0].updated_at;
-      setGbSyncBadge('🟢 실시간 DB 연동', true);
-    }).catch(function(){
-      setGbSyncBadge('⚠️ 오프라인 저장', false);
-    });
-  }
-  function pullFromCloud(silent){
-    fetch(GB_CLOUD.url + '/rest/v1/bk_rooms?select=data,updated_at&code=eq.' + encodeURIComponent(GB_CLOUD.code), {
-      headers: { 'apikey': GB_CLOUD.key, 'Authorization': 'Bearer ' + GB_CLOUD.key },
-      cache: 'no-store'
-    }).then(function(r){
-      if(!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function(rows){
-      var row = rows && rows[0];
-      if(!row || !row.data){ setGbSyncBadge('🟢 실시간 DB 연동', true); return; }
-      var remote = row.data;
-      var remoteHas = gbHasData(remote);
-      var localHas = gbHasData(state);
-      if(!remoteHas && localHas){
-        // 내 폰에만 있던 기존 기록을 공용 DB로 첫 동기화
-        pushToCloud();
-        return;
-      }
-      if(remoteHas && (!gbCloudLastAt || (row.updated_at && row.updated_at > gbCloudLastAt))){
-        var rSaved = remote.savedAt || row.updated_at || '';
-        var lSaved = state.savedAt || '';
-        if(!localHas || !lSaved || rSaved > lSaved || gbCloudLastAt){
-          state.members = (remote.members || []).map(cleanMember).filter(Boolean);
-          state.rounds = (remote.rounds || []).map(cleanRound).filter(Boolean);
-          state.fees = (remote.fees || []).map(cleanFee).filter(Boolean);
-          state.notices = (remote.notices || []).map(cleanNotice).filter(Boolean);
-          state.savedAt = rSaved || new Date().toISOString();
-          try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-          paintSavedAt();
-          render();
-          if(!silent && gbCloudLastAt) toast('새 기록을 DB에서 불러왔어요.');
-        }
-      }
-      if(row.updated_at) gbCloudLastAt = row.updated_at;
-      setGbSyncBadge('🟢 실시간 DB 연동', true);
-    }).catch(function(){
-      setGbSyncBadge('⚠️ 오프라인 모드', false);
-    });
-  }
-  function save(localOnly){
-    state.savedAt = new Date().toISOString();
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch(e){ toast('이 브라우저에는 저장할 수 없어요. 백업 저장을 이용해 주세요.'); }
-    paintSavedAt();
-    if(!localOnly) pushToCloud();
-  }
-  function paintSavedAt(){
-    var el = $('savedAt'); if(!el) return;
-    if(!state.savedAt){ el.textContent = ''; return; }
-    var d = new Date(state.savedAt);
-    el.textContent = '마지막 저장: ' + d.toLocaleString('ko-KR', {month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'});
-  }
-  function toast(msg){
-    var t = $('toast'); t.textContent = msg; t.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2200);
-  }
-
-  function memberById(id){ var m = null; state.members.forEach(function(x){ if(x.id === id) m = x; }); return m; }
-  function roundsSorted(){
-    return state.rounds.slice().sort(function(a,b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-  }
-  function upcoming(){ var t = todayISO(); return state.rounds.filter(function(r){ return r.date >= t; }); }
-  function feeFor(memberId, year){
-    var f = null;
-    state.fees.forEach(function(x){ if(x.memberId === memberId && x.year === year) f = x; });
-    return f;
-  }
-  function feeAmount(memberId, year){
-    var f = feeFor(memberId, year);
-    if(f && f.amount) return f.amount;
-    var m = memberById(memberId);
-    return m ? m.fee : 0;
-  }
-
-  function renderStats(){
-    var up = upcoming().length;
-    var unpaid = 0;
-    state.members.forEach(function(m){
-      var f = feeFor(m.id, feeYear);
-      if(!(f && f.paid)) unpaid++;
-    });
-    $('stats').innerHTML =
-      '<span class="stat">회원 <b>' + state.members.length + '</b>명</span>'
-      + '<span class="stat">예정 라운딩 <b>' + up + '</b>건</span>'
-      + '<span class="stat">라운딩 기록 <b>' + state.rounds.length + '</b>건</span>'
-      + (unpaid ? '<span class="stat warn">' + feeYear + '년 회비 미납 <b>' + unpaid + '</b>명</span>'
-                : '<span class="stat">' + feeYear + '년 회비 미납 <b>0</b>명</span>');
-  }
-
-  function renderTabs(){
-    var btns = document.querySelectorAll('.tab');
-    for(var i = 0; i < btns.length; i++){
-      var on = btns[i].getAttribute('data-tab') === state.tab;
-      btns[i].className = 'tab' + (on ? ' on' : '');
-      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
-    }
-  }
-
-  // ---------- 라운딩 ----------
-  function roundCard(r){
-    var t = todayISO();
-    var badge = r.date > t ? '<span class="badge soon">예정</span>' : (r.date === t ? '<span class="badge soon">오늘</span>' : '<span class="badge past">지난 라운딩</span>');
-    var meta = [];
-    if(r.course) meta.push('<b>' + esc(r.course) + '</b>');
-    if(r.time) meta.push(r.time + ' 티오프');
-    if(r.fee) meta.push('그린피 ' + won(r.fee));
-    meta.push('참석 <b>' + r.players.length + '</b>명');
-    var isOpen = !!open[r.id];
-    var html = '<article class="card">'
-      + '<div class="top"><div><div class="date">' + prettyDate(r.date) + '<small>' + dayName(r.date) + '</small></div></div>' + badge + '</div>'
-      + '<p class="meta">' + meta.join(' · ') + '</p>'
-      + (r.note ? '<p class="meta">' + esc(r.note) + '</p>' : '')
-      + '<button class="ghost" type="button" data-act="toggle" data-id="' + r.id + '">' + (isOpen ? '조 편성·스코어 닫기' : '조 편성·스코어 열기') + '</button>';
-
-    if(isOpen){
-      html += '<div class="detail">';
-      var groups = {};
-      r.players.forEach(function(p){ (groups[p.group] = groups[p.group] || []).push(p); });
-      var gk = Object.keys(groups).map(Number).sort(function(a,b){ return a - b; });
-      if(!gk.length){
-        html += '<p class="meta">아직 참석자가 없어요. 아래 <b>참석자 추가</b>를 눌러 주세요.</p>';
-      }
-      gk.forEach(function(g){
-        html += '<div class="group"><h4>' + g + '조 · ' + groups[g].length + '명</h4>'
-          + groups[g].map(function(p){
-            return '<div class="pl">'
-              + '<span class="nm">' + esc(p.name) + '</span>'
-              + '<select data-act="pgroup" data-rid="' + r.id + '" data-pid="' + p.id + '" aria-label="조">'
-              + [1,2,3,4,5,6,7,8].map(function(n){ return '<option value="' + n + '"' + (p.group === n ? ' selected' : '') + '>' + n + '조</option>'; }).join('')
-              + '</select>'
-              + '<input data-act="pscore" data-rid="' + r.id + '" data-pid="' + p.id + '" type="number" inputmode="numeric" min="0" max="200" placeholder="타수" value="' + (p.score == null ? '' : p.score) + '" aria-label="스코어" />'
-              + '<button class="rm" type="button" data-act="pdel" data-rid="' + r.id + '" data-pid="' + p.id + '" aria-label="삭제">✕</button>'
-              + '</div>';
-          }).join('') + '</div>';
-      });
-      html += '<button class="addpl" type="button" data-act="padd" data-id="' + r.id + '">＋ 참석자 추가</button>'
-        + '<div class="acts" style="display:flex;gap:6px;margin-top:8px">'
-        + '<button type="button" style="flex:1;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer" data-act="redit" data-id="' + r.id + '">라운딩 수정</button>'
-        + '<button class="del" type="button" style="flex:1" data-act="rdel" data-id="' + r.id + '">라운딩 삭제</button>'
-        + '</div></div>';
-    }
-    return html + '</article>';
-  }
-
-  function renderRounds(){
-    var list = roundsSorted();
-    var html = '<div class="sec-head"><h2>라운딩 일정</h2><span class="n">' + list.length + '건</span>'
-      + '<button class="add" type="button" data-act="radd">＋ 라운딩 추가</button></div>';
-    if(!list.length){
-      html += '<div class="empty"><h2>아직 라운딩이 없어요</h2>'
-        + '<p>날짜와 골프장을 넣어 첫 라운딩을 등록해 보세요.</p>'
-        + '<p>참석자와 조 편성, 스코어까지 이어서 적을 수 있어요.</p>'
-        + '<button class="big" type="button" data-act="radd">＋ 첫 라운딩 추가</button></div>';
-      return html;
-    }
-    html += '<div class="grid">' + list.map(roundCard).join('') + '</div>';
-    return html;
-  }
-
-  // ---------- 회원 ----------
-  function renderMembers(){
-    var html = '<div class="sec-head"><h2>회원 명부</h2><span class="n">' + state.members.length + '명</span>'
-      + '<button class="add" type="button" data-act="madd">＋ 회원 추가</button></div>';
-    if(!state.members.length){
-      html += '<div class="empty"><h2>아직 회원이 없어요</h2>'
-        + '<p>동호회 회원을 한 명씩 등록해 주세요.</p>'
-        + '<p>회원을 넣으면 라운딩 참석자와 회비 관리에 바로 나옵니다.</p>'
-        + '<button class="big" type="button" data-act="madd">＋ 첫 회원 추가</button></div>';
-      return html;
-    }
-    html += '<div class="card">' + state.members.map(function(m){
-      var sub = [];
-      if(m.role) sub.push(m.role);
-      if(m.phone) sub.push(m.phone);
-      if(m.hcp != null) sub.push('핸디 ' + m.hcp);
-      return '<div class="mrow">'
-        + '<span class="avatar">' + esc(m.name.slice(0,1)) + '</span>'
-        + '<div class="who"><b>' + esc(m.name) + '</b><span>' + esc(sub.join(' · ') || '내용 없음') + '</span></div>'
-        + '<div class="acts"><button type="button" data-act="medit" data-id="' + m.id + '">수정</button>'
-        + '<button class="del" type="button" data-act="mdel" data-id="' + m.id + '">삭제</button></div>'
-        + '</div>';
-    }).join('') + '</div>';
-    return html;
-  }
-
-  // ---------- 회비 ----------
-  function feeYears(){
-    var thisYear = new Date().getFullYear();
-    var set = [thisYear];
-    if(set.indexOf(feeYear) < 0) set.push(feeYear);
-    state.fees.forEach(function(f){ if(set.indexOf(f.year) < 0) set.push(f.year); });
-    set.sort(function(a,b){ return b - a; });
-    return set;
-  }
-  function renderFees(){
-    var paid = 0, unpaid = 0, sum = 0;
-    state.members.forEach(function(m){
-      var f = feeFor(m.id, feeYear);
-      if(f && f.paid){ paid++; sum += (f.amount || m.fee || 0); } else { unpaid++; }
-    });
-    var html = '<div class="sec-head"><h2>회비 납부 현황</h2><span class="n">' + feeYear + '년</span></div>'
-      + '<div class="yearbar"><select id="yearSel" aria-label="연도">'
-      + feeYears().map(function(y){ return '<option value="' + y + '"' + (y === feeYear ? ' selected' : '') + '>' + y + '년</option>'; }).join('')
-      + '</select></div>'
-      + '<div class="fee-sum"><div><b>' + paid + '</b><span>납부</span></div><div><b>' + unpaid + '</b><span>미납</span></div>'
-      + '<div><b>' + (won(sum) || '0원') + '</b><span>걷은 회비</span></div></div>';
-
-    if(!state.members.length){
-      html += '<div class="empty"><h2>회원을 먼저 등록해 주세요</h2><p>회원 명부에 회원을 넣으면 회비 현황이 자동으로 만들어져요.</p>'
-        + '<button class="big" type="button" data-act="madd">＋ 회원 추가</button></div>';
-      return html;
-    }
-    html += '<div class="card">' + state.members.map(function(m){
-      var f = feeFor(m.id, feeYear);
-      var isPaid = !!(f && f.paid);
-      var amt = feeAmount(m.id, feeYear);
-      return '<div class="feerow"><div class="who"><b>' + esc(m.name) + '</b>'
-        + '<span>' + (amt ? won(amt) : '금액 미정') + (f && f.memo ? ' · ' + esc(f.memo) : '') + '</span></div>'
-        + '<button class="pay ' + (isPaid ? 'ok' : 'no') + '" type="button" data-act="pay" data-id="' + m.id + '">' + (isPaid ? '납부완료' : '미납') + '</button>'
-        + '<button type="button" style="min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer" data-act="fedit" data-id="' + m.id + '">수정</button>'
-        + '</div>';
-    }).join('') + '</div>';
-    return html;
-  }
-
-  // ---------- 공지 ----------
-  function renderNotices(){
-    var list = state.notices.slice().sort(function(a,b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-    var html = '<div class="sec-head"><h2>총무 공지</h2><span class="n">' + list.length + '건</span>'
-      + '<button class="add" type="button" data-act="nadd">＋ 공지 쓰기</button></div>';
-    if(!list.length){
-      html += '<div class="empty"><h2>아직 공지가 없어요</h2><p>라운딩 안내나 회비 공지를 남겨 보세요.</p>'
-        + '<button class="big" type="button" data-act="nadd">＋ 첫 공지 쓰기</button></div>';
-      return html;
-    }
-    html += '<div class="card">' + list.map(function(n){
-      return '<div class="notice"><h3>' + esc(n.title) + '</h3><div class="d">' + prettyDate(n.date) + '</div>'
-        + (n.body ? '<p>' + esc(n.body) + '</p>' : '')
-        + '<div class="acts"><button type="button" data-act="nedit" data-id="' + n.id + '">수정</button>'
-        + '<button class="del" type="button" data-act="ndel" data-id="' + n.id + '">삭제</button></div></div>';
-    }).join('') + '</div>';
-    return html;
-  }
-
-  function render(){
-    renderTabs();
-    renderStats();
-    var html = state.tab === '라운딩' ? renderRounds()
-      : state.tab === '회원' ? renderMembers()
-      : state.tab === '회비' ? renderFees()
-      : renderNotices();
-    $('panel').innerHTML = html;
-    var ys = $('yearSel');
-    if(ys) ys.addEventListener('change', function(){ feeYear = Number(this.value) || feeYear; render(); });
-  }
-
-  function openDlg(id){
-    var d = $(id);
-    if(typeof d.showModal === 'function') d.showModal();
-    else d.setAttribute('open','');
-  }
-
-  // 라운딩 dialog
-  function openRound(id){
-    var r = null;
-    state.rounds.forEach(function(x){ if(x.id === id) r = x; });
-    editing.round = r ? r.id : null;
-    $('roundTitle').textContent = r ? '라운딩 수정' : '라운딩 추가';
-    $('rDate').value = r ? r.date : todayISO();
-    $('rTime').value = r ? r.time : '';
-    $('rCourse').value = r ? r.course : '';
-    $('rFee').value = r && r.fee ? r.fee : '';
-    $('rNote').value = r ? r.note : '';
-    openDlg('roundDlg');
-    setTimeout(function(){ $('rCourse').focus(); }, 60);
-  }
-  // 참석자 dialog
-  function openPlayer(roundId){
-    editing.playerRound = roundId;
-    var opts = '<option value="">— 직접 입력 —</option>' + state.members.map(function(m){
-      return '<option value="' + m.id + '">' + esc(m.name) + (m.role ? ' (' + esc(m.role) + ')' : '') + '</option>';
-    }).join('');
-    $('pMember').innerHTML = opts;
-    $('pName').value = '';
-    var r = null;
-    state.rounds.forEach(function(x){ if(x.id === roundId) r = x; });
-    var maxG = 1;
-    if(r) r.players.forEach(function(p){ if(p.group > maxG) maxG = p.group; });
-    $('pGroup').innerHTML = [1,2,3,4,5,6,7,8].map(function(n){
-      return '<option value="' + n + '"' + (n === maxG ? ' selected' : '') + '>' + n + '조</option>';
-    }).join('');
-    openDlg('playerDlg');
-  }
-  // 회원 dialog
-  function openMember(id){
-    var m = null;
-    state.members.forEach(function(x){ if(x.id === id) m = x; });
-    editing.member = m ? m.id : null;
-    $('memberTitle').textContent = m ? '회원 수정' : '회원 추가';
-    $('mName').value = m ? m.name : '';
-    $('mRole').value = m ? m.role : '';
-    $('mHcp').value = m && m.hcp != null ? m.hcp : '';
-    $('mPhone').value = m ? m.phone : '';
-    $('mJoined').value = m ? m.joined : '';
-    $('mFee').value = m && m.fee ? m.fee : '';
-    openDlg('memberDlg');
-    setTimeout(function(){ $('mName').focus(); }, 60);
-  }
-  // 회비 dialog
-  function openFee(memberId){
-    var m = memberById(memberId); if(!m) return;
-    var f = feeFor(memberId, feeYear);
-    editing.fee = memberId;
-    $('feeDesc').textContent = m.name + ' · ' + feeYear + '년';
-    $('fAmount').value = f && f.amount ? f.amount : (m.fee || '');
-    $('fYear').value = feeYear;
-    $('fPaid').value = f && f.paid ? 'yes' : 'no';
-    $('fMemo').value = f ? f.memo : '';
-    openDlg('feeDlg');
-  }
-  // 공지 dialog
-  function openNotice(id){
-    var n = null;
-    state.notices.forEach(function(x){ if(x.id === id) n = x; });
-    editing.notice = n ? n.id : null;
-    $('noticeTitle').textContent = n ? '공지 수정' : '공지 쓰기';
-    $('nTitle').value = n ? n.title : '';
-    $('nBody').value = n ? n.body : '';
-    openDlg('noticeDlg');
-    setTimeout(function(){ $('nTitle').focus(); }, 60);
-  }
-
-  $('panel').addEventListener('click', function(e){
-    var b = e.target.closest('[data-act]');
-    if(!b) return;
-    var act = b.getAttribute('data-act');
-    var id = b.getAttribute('data-id');
-
-    if(act === 'radd'){ openRound(null); return; }
-    if(act === 'redit'){ openRound(id); return; }
-    if(act === 'rdel'){
-      var r = null; state.rounds.forEach(function(x){ if(x.id === id) r = x; });
-      if(r && confirm(prettyDate(r.date) + ' 라운딩을 지울까요?\n참석자·스코어도 함께 지워져요.')){
-        state.rounds = state.rounds.filter(function(x){ return x.id !== id; });
-        save(); render(); toast('라운딩을 지웠어요.');
-      }
-      return;
-    }
-    if(act === 'toggle'){ open[id] = !open[id]; render(); return; }
-    if(act === 'padd'){ openPlayer(id); return; }
-    if(act === 'pdel'){
-      var rid = b.getAttribute('data-rid'), pid = b.getAttribute('data-pid');
-      state.rounds.forEach(function(x){
-        if(x.id === rid) x.players = x.players.filter(function(p){ return p.id !== pid; });
-      });
-      save(); render(); toast('참석자를 뺐어요.');
-      return;
-    }
-    if(act === 'madd'){ openMember(null); return; }
-    if(act === 'medit'){ openMember(id); return; }
-    if(act === 'mdel'){
-      var m = memberById(id);
-      if(m && confirm(m.name + ' 회원을 지울까요?')){
-        state.members = state.members.filter(function(x){ return x.id !== id; });
-        state.fees = state.fees.filter(function(x){ return x.memberId !== id; });
-        save(); render(); toast('회원을 지웠어요.');
-      }
-      return;
-    }
-    if(act === 'pay'){
-      var m2 = memberById(id); if(!m2) return;
-      var f = feeFor(id, feeYear);
-      if(!f){ f = { id: uid('f'), memberId: id, year: feeYear, amount: m2.fee || 0, paid: false, memo: '' }; state.fees.push(f); }
-      f.paid = !f.paid;
-      save(); render(); toast(m2.name + ' ' + feeYear + '년 회비 → ' + (f.paid ? '납부완료' : '미납'));
-      return;
-    }
-    if(act === 'fedit'){ openFee(id); return; }
-    if(act === 'nadd'){ openNotice(null); return; }
-    if(act === 'nedit'){ openNotice(id); return; }
-    if(act === 'ndel'){
-      if(confirm('공지를 지울까요?')){
-        state.notices = state.notices.filter(function(x){ return x.id !== id; });
-        save(); render(); toast('공지를 지웠어요.');
-      }
-      return;
-    }
-  });
-
-  $('panel').addEventListener('change', function(e){
-    var el = e.target;
-    var act = el.getAttribute('data-act');
-    if(act !== 'pgroup') return;
-    var rid = el.getAttribute('data-rid'), pid = el.getAttribute('data-pid');
-    state.rounds.forEach(function(x){
-      if(x.id !== rid) return;
-      x.players.forEach(function(p){ if(p.id === pid) p.group = num(el.value) || 1; });
-    });
-    save(); render();
-  });
-  $('panel').addEventListener('input', function(e){
-    var el = e.target;
-    if(el.getAttribute('data-act') !== 'pscore') return;
-    var rid = el.getAttribute('data-rid'), pid = el.getAttribute('data-pid');
-    state.rounds.forEach(function(x){
-      if(x.id !== rid) return;
-      x.players.forEach(function(p){ if(p.id === pid) p.score = el.value === '' ? null : num(el.value); });
-    });
-    save();
-  });
-
-  document.querySelectorAll('.tab').forEach(function(t){
-    t.addEventListener('click', function(){
-      state.tab = t.getAttribute('data-tab');
-      save(true); render();
-    });
-  });
-  document.querySelectorAll('[data-close]').forEach(function(b){
-    b.addEventListener('click', function(){ $(b.getAttribute('data-close')).close(); });
-  });
-
-  $('roundForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var date = $('rDate').value;
-    if(!date){ toast('날짜를 골라 주세요.'); return; }
-    var row = {
-      id: editing.round || uid('r'),
-      date: date,
-      time: $('rTime').value,
-      course: $('rCourse').value.trim(),
-      fee: num($('rFee').value),
-      note: $('rNote').value.trim(),
-      players: []
-    };
-    if(editing.round){
-      state.rounds = state.rounds.map(function(x){
-        if(x.id !== editing.round) return x;
-        row.players = x.players; return row;
-      });
-    } else {
-      state.rounds.push(row);
-      open[row.id] = true;
-    }
-    save(); $('roundDlg').close(); render();
-    toast(editing.round ? '라운딩을 고쳤어요.' : '라운딩을 추가했어요. 참석자를 넣어 보세요.');
-  });
-
-  $('playerForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var rid = editing.playerRound;
-    var memberId = $('pMember').value;
-    var name = $('pName').value.trim();
-    var m = memberId ? memberById(memberId) : null;
-    if(m) name = m.name;
-    if(!name){ toast('이름을 고르거나 적어 주세요.'); return; }
-    var group = num($('pGroup').value) || 1;
-    state.rounds.forEach(function(x){
-      if(x.id !== rid) return;
-      x.players.push({ id: uid('p'), memberId: m ? m.id : null, name: name, group: group, score: null });
-    });
-    save(); $('playerDlg').close(); open[rid] = true; render();
-    toast(name + ' 참석자를 넣었어요.');
-  });
-
-  $('memberForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var name = $('mName').value.trim();
-    if(!name){ toast('이름을 적어 주세요.'); return; }
-    var row = {
-      id: editing.member || uid('m'),
-      name: name,
-      role: $('mRole').value.trim(),
-      hcp: $('mHcp').value === '' ? null : num($('mHcp').value),
-      phone: $('mPhone').value.trim(),
-      joined: $('mJoined').value,
-      fee: num($('mFee').value),
-      memo: ''
-    };
-    if(editing.member){
-      state.members = state.members.map(function(x){ return x.id === editing.member ? row : x; });
-      state.rounds.forEach(function(r){
-        r.players.forEach(function(p){ if(p.memberId === row.id) p.name = row.name; });
-      });
-    } else {
-      state.members.push(row);
-    }
-    save(); $('memberDlg').close(); render();
-    toast(editing.member ? '회원 정보를 고쳤어요.' : name + ' 회원을 추가했어요.');
-  });
-
-  $('feeForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var memberId = editing.fee; if(!memberId) return;
-    var year = num($('fYear').value) || feeYear;
-    var amount = num($('fAmount').value);
-    var paid = $('fPaid').value === 'yes';
-    var memo = $('fMemo').value.trim();
-    var f = feeFor(memberId, year);
-    if(f){ f.amount = amount; f.paid = paid; f.memo = memo; }
-    else { state.fees.push({ id: uid('f'), memberId: memberId, year: year, amount: amount, paid: paid, memo: memo }); }
-    feeYear = year;
-    save(); $('feeDlg').close(); render();
-    toast('회비를 저장했어요.');
-  });
-
-  $('noticeForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var title = $('nTitle').value.trim();
-    if(!title){ toast('제목을 적어 주세요.'); return; }
-    var row = { id: editing.notice || uid('n'), title: title, body: $('nBody').value.trim(), date: todayISO() };
-    if(editing.notice){
-      state.notices = state.notices.map(function(x){ return x.id === editing.notice ? row : x; });
-    } else {
-      state.notices.push(row);
-    }
-    save(); $('noticeDlg').close(); render();
-    toast('공지를 저장했어요.');
-  });
-
-  $('backupBtn').addEventListener('click', function(){
-    var d = new Date();
-    var stamp = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    var out = { app:'good-brothers-golf', version:1, savedAt:new Date().toISOString(),
-      members: state.members, rounds: state.rounds, fees: state.fees, notices: state.notices };
-    var blob = new Blob([JSON.stringify(out, null, 2)], {type:'application/json'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'good-brothers-backup-' + stamp + '.json';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
-    toast('백업 파일을 저장했어요.');
-  });
-  $('restoreBtn').addEventListener('click', function(){ $('file').click(); });
-  $('file').addEventListener('change', function(e){
-    var f = e.target.files && e.target.files[0]; if(!f) return;
-    f.text().then(function(txt){
-      var d;
-      try{ d = JSON.parse(txt); }catch(err){ toast('백업 파일을 읽을 수 없어요.'); return; }
-      if(!d || typeof d !== 'object'){ toast('백업 파일 형식이 아니에요.'); return; }
-      var members = (d.members || []).map(cleanMember).filter(Boolean);
-      var rounds = (d.rounds || []).map(cleanRound).filter(Boolean);
-      var fees = (d.fees || []).map(cleanFee).filter(Boolean);
-      var notices = (d.notices || []).map(cleanNotice).filter(Boolean);
-      if(!members.length && !rounds.length && !notices.length){ toast('백업 파일에 내용이 없어요.'); return; }
-      if(!confirm('백업 파일로 바꿀까요?\n회원 ' + members.length + '명 · 라운딩 ' + rounds.length + '건\n지금 기록은 사라져요.')) return;
-      state.members = members; state.rounds = rounds; state.fees = fees; state.notices = notices;
-      save(); render(); toast('백업을 복원했어요.');
-    }, function(){ toast('백업 파일을 읽을 수 없어요.'); });
-    e.target.value = '';
-  });
-  $('resetBtn').addEventListener('click', function(){
-    if(!state.members.length && !state.rounds.length && !state.notices.length){ toast('지울 기록이 없어요.'); return; }
-    if(!confirm('회원·라운딩·회비·공지를 모두 지울까요?\n지운 내용은 되돌릴 수 없어요.')) return;
-    state.members = []; state.rounds = []; state.fees = []; state.notices = []; open = {};
-    save(); render(); toast('전체 지웠어요.');
-  });
-
-  state = load();
-  paintSavedAt();
-  render();
-  pullFromCloud(true);
-  setInterval(function(){ if(!document.hidden) pullFromCloud(true); }, 60000);
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden) pullFromCloud(true); });
-  (function initGbSnowfall(){
-    const c = document.getElementById('gb-snow-canvas');
-    if(!c) return;
-    const ctx = c.getContext('2d');
-    if(!ctx) return;
-    let w=0, h=0;
-    const resize=()=>{
-      const dpr = Math.min(window.devicePixelRatio||1, 2);
-      w = window.innerWidth; h = window.innerHeight;
-      c.width = w*dpr; c.height = h*dpr;
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-    };
-    resize();
-    window.addEventListener('resize', resize, {passive:true});
-    const flakes = Array.from({length:26}, (_,i)=>({
-      x:Math.random()*(w||400), y:Math.random()*(h||800),
-      r:1.5+Math.random()*2.5, vy:0.45+Math.random()*0.85,
-      vx:-0.25+Math.random()*0.5, a:0.35+Math.random()*0.5, gold:i%7===0
-    }));
-    const tick=()=>{
-      if(!document.hidden){
-        ctx.clearRect(0,0,w,h);
-        for(const f of flakes){
-          f.y+=f.vy; f.x+=f.vx+Math.sin(f.y*0.015)*0.25;
-          if(f.y>h+6){f.y=-6; f.x=Math.random()*w;}
-          if(f.x>w+6) f.x=-6; else if(f.x<-6) f.x=w+6;
-          ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
-          ctx.fillStyle = f.gold ? `rgba(253,224,71,${f.a*0.75})` : `rgba(255,255,255,${f.a})`;
-          ctx.shadowColor = f.gold ? 'rgba(250,204,21,0.55)' : 'rgba(186,230,253,0.65)';
-          ctx.shadowBlur = 4; ctx.fill();
-        }
-        ctx.shadowBlur = 0;
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  })();
-})();
-</script>
+<script src="seed.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
