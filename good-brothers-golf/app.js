@@ -560,7 +560,10 @@
     renderLedger();
     renderRounds();
     renderGallery();
-    if (ui.tab === 'golf') renderGolf();
+    if (ui.tab === 'golf') {
+      renderGolf();
+      if (!golfLive) loadGolfLive().then(function () { if (ui.tab === 'golf') renderGolf(); });
+    }
     paintSavedAt();
   }
   function renderNav() {
