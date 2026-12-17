@@ -189,9 +189,9 @@
 <header>
   <div class="wrap">
     <a class="back" href="https://daon-homes.github.io/app-center/">← 통합 앱 관리센터</a>
-    <p class="eyebrow">GOOD BROTHERS GOLF CLUB <span class="gb-xmas-pill">🎄 Merry Christmas</span></p>
+    <p class="eyebrow">GOOD BROTHERS GOLF CLUB <span class="gb-xmas-pill">🎄 Merry Christmas</span> <span id="gb-sync-badge" class="gb-xmas-pill" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#dcf2e8;animation:none">🔄 DB 연결 중</span></p>
     <h1>굿브라더스 골프 🎄</h1>
-    <p class="sub">라운딩·조 편성·회원·회비·스코어를 한곳에서. 입력하면 바로 저장돼요.</p>
+    <p class="sub">라운딩·조 편성·회원·회비·스코어를 한곳에서. 입력하면 회원 모두와 실시간 공유돼요.</p>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <div class="gb-xmas-garland"></div>
@@ -408,11 +408,94 @@
     if(!n || typeof n !== 'object' || !n.title) return null;
     return { id: n.id || uid('n'), title: String(n.title), body: String(n.body || ''), date: n.date || todayISO() };
   }
-  function save(){
+  var GB_CLOUD = {
+    url: 'https://oqzutbnktgqsfunapanu.supabase.co',
+    key: 'sb_publishable_Y96Wvi8Wom6BHNKGd4idnQ_rDImlVyK',
+    code: 'GOOD_BROTHERS_GOLF_STATE'
+  };
+  var gbCloudLastAt = '';
+  function setGbSyncBadge(text, ok){
+    var b = $('gb-sync-badge'); if(!b) return;
+    b.textContent = text;
+    b.style.color = ok ? '#bbf7d0' : '#fde68a';
+    b.style.borderColor = ok ? 'rgba(74,222,128,.45)' : 'rgba(250,204,21,.45)';
+  }
+  function gbHasData(s){
+    return !!(s && ((s.members && s.members.length) || (s.rounds && s.rounds.length) || (s.fees && s.fees.length) || (s.notices && s.notices.length)));
+  }
+  function pushToCloud(){
+    var payload = {
+      members: state.members || [],
+      rounds: state.rounds || [],
+      fees: state.fees || [],
+      notices: state.notices || [],
+      savedAt: state.savedAt || new Date().toISOString()
+    };
+    setGbSyncBadge('⏳ DB 저장 중...', true);
+    fetch(GB_CLOUD.url + '/rest/v1/bk_rooms?code=eq.' + encodeURIComponent(GB_CLOUD.code), {
+      method: 'PATCH',
+      headers: {
+        'apikey': GB_CLOUD.key,
+        'Authorization': 'Bearer ' + GB_CLOUD.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify({ data: payload })
+    }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(rows){
+      if(rows && rows[0] && rows[0].updated_at) gbCloudLastAt = rows[0].updated_at;
+      setGbSyncBadge('🟢 실시간 DB 연동', true);
+    }).catch(function(){
+      setGbSyncBadge('⚠️ 오프라인 저장', false);
+    });
+  }
+  function pullFromCloud(silent){
+    fetch(GB_CLOUD.url + '/rest/v1/bk_rooms?select=data,updated_at&code=eq.' + encodeURIComponent(GB_CLOUD.code), {
+      headers: { 'apikey': GB_CLOUD.key, 'Authorization': 'Bearer ' + GB_CLOUD.key },
+      cache: 'no-store'
+    }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(rows){
+      var row = rows && rows[0];
+      if(!row || !row.data){ setGbSyncBadge('🟢 실시간 DB 연동', true); return; }
+      var remote = row.data;
+      var remoteHas = gbHasData(remote);
+      var localHas = gbHasData(state);
+      if(!remoteHas && localHas){
+        // 내 폰에만 있던 기존 기록을 공용 DB로 첫 동기화
+        pushToCloud();
+        return;
+      }
+      if(remoteHas && (!gbCloudLastAt || (row.updated_at && row.updated_at > gbCloudLastAt))){
+        var rSaved = remote.savedAt || row.updated_at || '';
+        var lSaved = state.savedAt || '';
+        if(!localHas || !lSaved || rSaved > lSaved || gbCloudLastAt){
+          state.members = (remote.members || []).map(cleanMember).filter(Boolean);
+          state.rounds = (remote.rounds || []).map(cleanRound).filter(Boolean);
+          state.fees = (remote.fees || []).map(cleanFee).filter(Boolean);
+          state.notices = (remote.notices || []).map(cleanNotice).filter(Boolean);
+          state.savedAt = rSaved || new Date().toISOString();
+          try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+          paintSavedAt();
+          render();
+          if(!silent && gbCloudLastAt) toast('새 기록을 DB에서 불러왔어요.');
+        }
+      }
+      if(row.updated_at) gbCloudLastAt = row.updated_at;
+      setGbSyncBadge('🟢 실시간 DB 연동', true);
+    }).catch(function(){
+      setGbSyncBadge('⚠️ 오프라인 모드', false);
+    });
+  }
+  function save(localOnly){
     state.savedAt = new Date().toISOString();
     try{ localStorage.setItem(KEY, JSON.stringify(state)); }
     catch(e){ toast('이 브라우저에는 저장할 수 없어요. 백업 저장을 이용해 주세요.'); }
     paintSavedAt();
+    if(!localOnly) pushToCloud();
   }
   function paintSavedAt(){
     var el = $('savedAt'); if(!el) return;
@@ -782,7 +865,7 @@
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click', function(){
       state.tab = t.getAttribute('data-tab');
-      save(); render();
+      save(true); render();
     });
   });
   document.querySelectorAll('[data-close]').forEach(function(b){
@@ -928,6 +1011,9 @@
   state = load();
   paintSavedAt();
   render();
+  pullFromCloud(true);
+  setInterval(function(){ if(!document.hidden) pullFromCloud(true); }, 60000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) pullFromCloud(true); });
   (function initGbSnowfall(){
     const c = document.getElementById('gb-snow-canvas');
     if(!c) return;
