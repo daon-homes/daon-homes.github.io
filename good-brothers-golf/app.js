@@ -390,16 +390,15 @@
   }
   function receiptFor(id) {
     if (!id) return Promise.resolve('');
-    return loadReceipts().then(function (map) {
-      if (map && map[id]) return map[id];
-      return fetch(CFG.url + '/rest/v1/bk_rooms?select=data&code=eq.' + encodeURIComponent('GOOD_BROTHERS_GOLF_RECEIPT_' + String(id).toUpperCase()), { headers: headers(), cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : []; })
-        .then(function (rows) {
-          var url = (rows[0] && rows[0].data && rows[0].data.image) || '';
-          if (url) { receipts = receipts || {}; receipts[id] = url; }
-          return url;
-        }).catch(function () { return ''; });
-    });
+    if (receipts && receipts[id]) return Promise.resolve(receipts[id]);
+    return fetch(CFG.url + '/rest/v1/bk_rooms?select=data&code=eq.' + encodeURIComponent('GOOD_BROTHERS_GOLF_RECEIPT_' + String(id).toUpperCase()), { headers: headers(), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var url = (rows[0] && rows[0].data && rows[0].data.image) || '';
+        if (url) { receipts = receipts || {}; receipts[id] = url; return url; }
+        // 각 건별 행이 없을 때만 모음 행(초기 이식 자료)을 찾습니다.
+        return loadReceipts().then(function (map) { return (map && map[id]) || ''; });
+      }).catch(function () { return ''; });
   }
   function saveNewReceipt(id, dataUrl) {
     return fetch(CFG.url + '/rest/v1/bk_rooms', {
@@ -1166,6 +1165,7 @@
       + '<div id="entryReceipt" style="margin-top:10px"></div>';
     openInfo('거래 상세', html);
     if (r.receiptId) {
+      $('entryReceipt').innerHTML = '<p class="lead" style="margin:0">증빙 사진을 불러오는 중…</p>';
       receiptFor(r.receiptId).then(function (url) {
         var host = $('entryReceipt');
         if (!host) return;
