@@ -1451,6 +1451,13 @@
   /* ---------------------------------------------------------------- 시작 */
   function boot() {
     try { admin = (sessionStorage.getItem(ADMIN_KEY) === '1') || (localStorage.getItem(ADMIN_KEY) === '1'); } catch (e) { admin = false; }
+    try {
+      var params = new URLSearchParams(location.search);
+      var tab = params.get('tab'), year = Number(params.get('year'));
+      var tabs = ['home', 'members', 'dues', 'ledger', 'rounds', 'gallery', 'golf'];
+      if (tab && tabs.indexOf(tab) >= 0) ui.tab = tab;
+      if (year) ui.year = year;
+    } catch (e) { }
     var cached = loadLocal();
     if (cached) state = cached;
     applyAdmin();
