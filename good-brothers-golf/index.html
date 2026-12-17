@@ -176,19 +176,25 @@
     .pl{grid-template-columns:1fr 68px 56px 30px}
     .fee-sum b{font-size:16px}
   }
+  @keyframes gbXmasGlow{0%,100%{opacity:.75;filter:brightness(1)}50%{opacity:1;filter:brightness(1.25)}}
+  .gb-xmas-garland{height:3px;width:100%;margin-top:16px;background:repeating-linear-gradient(90deg,rgba(239,68,68,.92) 0 10px,rgba(250,204,21,.95) 10px 20px,rgba(34,197,94,.92) 20px 30px,rgba(255,255,255,.85) 30px 40px);animation:gbXmasGlow 2.4s ease-in-out infinite}
+  .gb-xmas-pill{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#fef08a;background:linear-gradient(90deg,rgba(185,28,28,.55),rgba(21,128,61,.55));border:1px solid rgba(250,204,21,.45);vertical-align:middle;animation:gbXmasGlow 2.2s ease-in-out infinite}
+  header{padding-bottom:0!important;position:relative;overflow:hidden}
   @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
 </head>
 <body>
+<canvas id="gb-snow-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;"></canvas>
 
 <header>
   <div class="wrap">
     <a class="back" href="https://daon-homes.github.io/app-center/">← 통합 앱 관리센터</a>
-    <p class="eyebrow">GOOD BROTHERS GOLF CLUB</p>
-    <h1>굿브라더스 골프</h1>
+    <p class="eyebrow">GOOD BROTHERS GOLF CLUB <span class="gb-xmas-pill">🎄 Merry Christmas</span></p>
+    <h1>굿브라더스 골프 🎄</h1>
     <p class="sub">라운딩·조 편성·회원·회비·스코어를 한곳에서. 입력하면 바로 저장돼요.</p>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
+  <div class="gb-xmas-garland"></div>
 </header>
 
 <div class="tabs">
@@ -922,6 +928,43 @@
   state = load();
   paintSavedAt();
   render();
+  (function initGbSnowfall(){
+    const c = document.getElementById('gb-snow-canvas');
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    if(!ctx) return;
+    let w=0, h=0;
+    const resize=()=>{
+      const dpr = Math.min(window.devicePixelRatio||1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      c.width = w*dpr; c.height = h*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    };
+    resize();
+    window.addEventListener('resize', resize, {passive:true});
+    const flakes = Array.from({length:26}, (_,i)=>({
+      x:Math.random()*(w||400), y:Math.random()*(h||800),
+      r:1.5+Math.random()*2.5, vy:0.45+Math.random()*0.85,
+      vx:-0.25+Math.random()*0.5, a:0.35+Math.random()*0.5, gold:i%7===0
+    }));
+    const tick=()=>{
+      if(!document.hidden){
+        ctx.clearRect(0,0,w,h);
+        for(const f of flakes){
+          f.y+=f.vy; f.x+=f.vx+Math.sin(f.y*0.015)*0.25;
+          if(f.y>h+6){f.y=-6; f.x=Math.random()*w;}
+          if(f.x>w+6) f.x=-6; else if(f.x<-6) f.x=w+6;
+          ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+          ctx.fillStyle = f.gold ? `rgba(253,224,71,${f.a*0.75})` : `rgba(255,255,255,${f.a})`;
+          ctx.shadowColor = f.gold ? 'rgba(250,204,21,0.55)' : 'rgba(186,230,253,0.65)';
+          ctx.shadowBlur = 4; ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
 })();
 </script>
 </body>
