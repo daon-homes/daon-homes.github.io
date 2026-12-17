@@ -640,7 +640,7 @@
         : '<span class="muted">—</span>';
       return '<tr>'
         + '<td>' + (idx + 1) + '</td>'
-        + '<td><span class="role-tag' + roleCls + '">' + esc(m.role) + '</span></td>
+        + '<td><span class="role-tag' + roleCls + '">' + esc(m.role) + '</span></td>'
         + '<td><span class="who">' + avatar + '<b>' + esc(m.name) + '</b></span></td>'
         + '<td>' + contact + '</td>'
         + '<td><button class="count-badge" type="button" data-attendance="' + esc(m.name) + '">' + n + '회</button></td>'
