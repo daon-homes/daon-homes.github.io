@@ -1,0 +1,325 @@
+/* ==========================================================================
+   BK TRAVEL · v155 — 🚕 공항 도착 카드
+   --------------------------------------------------------------------------
+   · 여는 단추(내 여행 맨 위) + 그 단추로 열리는 창 + 기사님께 보여 줄 큰 글씨 화면.
+   · 기존 style.css / overseas.css / tools.css / official-maps.css 는 건드리지 않는다.
+   ========================================================================== */
+
+/* ------------------------------------------------------------- 여는 단추 */
+.apt-host[hidden] { display: none; }
+
+.apt-launch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: linear-gradient(135deg, #fff6e6 0%, #eafafa 100%);
+  border: 1px solid #ffdda8;
+  border-radius: 18px;
+  padding: 12px 13px;
+  margin: 0 0 10px;
+  box-shadow: 0 10px 22px -20px rgba(19, 71, 116, 0.7);
+}
+.apt-launch:active { transform: scale(0.995); }
+.apt-launch-ic { font-size: 26px; line-height: 1; }
+.apt-launch-tx { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.apt-launch-tx b { font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; color: #7a4a00; }
+.apt-launch-tx small { font-size: 12.5px; color: #6b6250; line-height: 1.35; margin-top: 1px; }
+.apt-launch-ar { flex: 0 0 auto; font-size: 20px; font-weight: 800; color: #e08a00; }
+
+/* ------------------------------------------------------------------ 창 */
+.apt-modal .rm-modal-card {
+  max-height: 90vh;
+  padding-bottom: calc(16px + var(--safe-b));
+}
+.apt-modal .rm-modal-body { min-width: 0; }
+
+.apt-trip {
+  margin: -4px 0 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1b7fc7;
+  background: #eef7ff;
+  border: 1px solid #d8ecfc;
+  border-radius: 12px;
+  padding: 8px 11px;
+  word-break: keep-all;
+}
+.apt-trip span { font-weight: 700; color: #55788f; }
+
+.apt-sec {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  padding: 13px 13px 14px;
+  margin-bottom: 11px;
+  box-shadow: 0 12px 24px -24px rgba(19, 71, 116, 0.8);
+}
+.apt-sec h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #10405f;
+}
+.apt-lead {
+  margin: 0 0 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #53708c;
+  word-break: keep-all;
+}
+
+/* 1) 입국신고 · QR */
+.apt-official {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: #2e9be8;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.apt-official small { display: block; font-size: 11.5px; font-weight: 700; opacity: 0.9; }
+.apt-official-tx { flex: 1 1 auto; min-width: 0; }
+.apt-official-go { flex: 0 0 auto; font-size: 17px; }
+.apt-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #55788f;
+  word-break: keep-all;
+}
+.apt-none {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #1b7fc7;
+  background: #f1f9ff;
+  border-radius: 12px;
+  padding: 10px 11px;
+  word-break: keep-all;
+}
+
+.apt-qr { margin-top: 11px; }
+.apt-qr-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 62px;
+  border: 1.5px dashed #bfd8ec;
+  border-radius: 14px;
+  background: #f7fbff;
+  color: #1b7fc7;
+  font-size: 14.5px;
+  font-weight: 900;
+}
+.apt-qr-box {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 8px;
+}
+.apt-qr-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 46vh;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+}
+.apt-qr-btns { display: flex; gap: 7px; margin-top: 8px; }
+.apt-mini {
+  flex: 1 1 auto;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: #f2f8fd;
+  color: #33536f;
+  font-size: 13px;
+  font-weight: 800;
+}
+.apt-mini.warn { color: #c2410c; background: #fff4ec; }
+.apt-qr-at { margin: 6px 0 0; font-size: 11.5px; color: #7b8fa3; text-align: center; }
+
+/* 2) 호텔 큰 글씨 */
+.apt-field { display: block; margin-bottom: 9px; }
+.apt-field span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #33536f;
+}
+.apt-field input {
+  width: 100%;
+  padding: 12px 12px;
+  border: 1px solid #d6e7f5;
+  border-radius: 12px;
+  background: #fbfdff;
+  font-family: var(--font);
+  font-size: 15px;
+  color: var(--ink);
+}
+.apt-field input:focus { outline: 2px solid #9ed3f7; outline-offset: 1px; }
+.apt-show {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 15px 12px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #ffb43c 0%, #ff8a3d 100%);
+  color: #fff;
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  box-shadow: 0 12px 22px -16px rgba(220, 120, 0, 0.9);
+}
+.apt-show:active { transform: scale(0.995); }
+.apt-phrase {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #55788f;
+  word-break: keep-all;
+}
+.apt-phrase b { color: #10405f; }
+
+/* 3) 도착 3단계 */
+.apt-steps { margin: 6px 0 0; padding: 0; list-style: none; }
+.apt-steps li {
+  position: relative;
+  padding: 10px 10px 10px 42px;
+  margin-bottom: 7px;
+  border-radius: 13px;
+  background: #f7fbff;
+  border: 1px solid #e8f2fb;
+}
+.apt-steps li:last-child { margin-bottom: 0; }
+.apt-steps i {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  width: 25px;
+  height: 25px;
+  border-radius: 999px;
+  background: #2e9be8;
+  color: #fff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.apt-steps b { display: block; font-size: 14.5px; font-weight: 900; color: #10405f; }
+.apt-steps span { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.45; color: #55788f; word-break: keep-all; }
+
+.apt-fine {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #7b8fa3;
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* ------------------------------------------------- 기사님께 보여 줄 큰 글씨 */
+.apt-big {
+  z-index: 130;
+  align-items: stretch;
+  background: #fff;
+}
+.apt-big .rm-modal-bg { background: #fff; }
+.apt-big-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(18px + var(--safe-b));
+  background: #fff;
+  text-align: center;
+}
+.apt-big-phrase {
+  margin: 0;
+  font-size: clamp(26px, 7.4vw, 46px);
+  line-height: 1.32;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #0b1f33;
+  word-break: keep-all;
+}
+.apt-big-rule {
+  width: 62px;
+  height: 4px;
+  border-radius: 999px;
+  background: #ffb43c;
+  margin: 2px 0;
+}
+.apt-big-name {
+  margin: 0;
+  font-size: clamp(29px, 9.4vw, 62px);
+  line-height: 1.22;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #06213a;
+  overflow-wrap: anywhere;
+}
+.apt-big-addr {
+  margin: 0;
+  font-size: clamp(16px, 4.6vw, 27px);
+  line-height: 1.4;
+  font-weight: 700;
+  color: #35536e;
+  overflow-wrap: anywhere;
+}
+.apt-big-ko {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #7b8fa3;
+  word-break: keep-all;
+}
+.apt-big-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  width: 100%;
+  max-width: 420px;
+}
+.apt-big-acts button {
+  flex: 1 1 auto;
+  padding: 14px 10px;
+  border-radius: 14px;
+  background: #f2f8fd;
+  color: #33536f;
+  font-size: 15px;
+  font-weight: 900;
+}
+.apt-big-acts button.primary { background: #2e9be8; color: #fff; }
+
+@media (min-width: 720px) {
+  .apt-modal .rm-modal-card { max-width: 560px; border-radius: 22px 22px 0 0; }
+}

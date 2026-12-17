@@ -14466,6 +14466,8 @@
         people: S.people, pax: S.pax, style: S.style, airport: S.airport,
         tripName: S.tripName, generated: S.generated, tab: S.tab,
         fromRoom: !!planFromRoom(),
+        /* v155 — 🚕 공항 도착 카드가 숙소 이름을 미리 채우는 데 쓴다 (읽기만 한다) */
+        stay: S.stay && S.stay.nm ? { nm: S.stay.nm, q: S.stay.q || "" } : null,
       };
     },
     setAirport: function (code) {

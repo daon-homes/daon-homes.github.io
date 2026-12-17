@@ -16,10 +16,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=153" />
-<link rel="stylesheet" href="overseas.css?v=153" />
-<link rel="stylesheet" href="tools.css?v=153" />
-<link rel="stylesheet" href="official-maps.css?v=153" />
+<link rel="stylesheet" href="style.css?v=155" />
+<link rel="stylesheet" href="overseas.css?v=155" />
+<link rel="stylesheet" href="tools.css?v=155" />
+<link rel="stylesheet" href="official-maps.css?v=155" />
+<link rel="stylesheet" href="airport.css?v=155" />
 </head>
 <body>
 
@@ -349,6 +350,8 @@
   <section class="panel" data-panel="room" aria-label="내 여행">
     <div class="wrap">
       <!-- v131 — '개인 여행과 단체 여행을 한 곳에서 봐요' 안내 한 줄은 걷어 냈다 (화면을 심플하게) -->
+      <!-- v155 · 🚕 공항 도착 카드 — 해외여행일 때만 이 자리에 단추 하나가 나온다 -->
+      <div class="apt-host" id="aptHost" hidden data-nol10n></div>
       <div id="roomBody"></div>
     </div>
   </section>
@@ -406,6 +409,24 @@
   </div>
 </div>
 <div class="bkt-toast" id="bktToast" role="status" aria-live="polite"></div>
+
+<!-- v155 · 🚕 공항 도착 카드 — 입국신고 QR + 기사님께 보여 줄 호텔 큰 글씨 -->
+<div class="rm-modal apt-modal" id="aptSheet" hidden data-nol10n>
+  <div class="rm-modal-bg" data-apt="close"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="aptTitle">
+    <div class="rm-modal-head">
+      <h2 id="aptTitle">🚕 공항 도착 카드</h2>
+      <button class="rm-modal-x" type="button" data-apt="close" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body" id="aptBody"></div>
+  </div>
+</div>
+
+<!-- v155 · 기사님께 보여 줄 숙소 큰 글씨 (화면 가득) -->
+<div class="rm-modal apt-big" id="aptBig" hidden data-nol10n>
+  <div class="rm-modal-bg" data-apt="bigclose"></div>
+  <div class="apt-big-card" id="aptBigCard" role="dialog" aria-modal="true" aria-label="택시 기사님께 보여 줄 숙소 큰 글씨"></div>
+</div>
 
 <!-- v151 · 🗺️ 공식 관광지도 — 도시 관광청 공식 지도 + 한국어 핵심 명소·교통 -->
 <div class="rm-modal ss-modal omap-modal" id="omapSheet" hidden>
@@ -528,12 +549,13 @@
   </div>
 </div>
 
-<script src="i18n.js?v=153"></script>
-<script src="courses-data.js?v=153"></script>
-<script src="app.js?v=154"></script>
-<script src="overseas.js?v=153"></script>
-<script src="room.js?v=153"></script>
-<script src="tools.js?v=153"></script>
-<script src="official-maps.js?v=153"></script>
+<script src="i18n.js?v=155"></script>
+<script src="courses-data.js?v=155"></script>
+<script src="app.js?v=155"></script>
+<script src="overseas.js?v=155"></script>
+<script src="room.js?v=155"></script>
+<script src="tools.js?v=155"></script>
+<script src="official-maps.js?v=155"></script>
+<script src="airport.js?v=155"></script>
 </body>
 </html>
