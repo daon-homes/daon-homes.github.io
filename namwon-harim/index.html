@@ -19,9 +19,9 @@
 <meta property="og:url" content="https://daon-homes.github.io/namwon-harim/" />
 <meta property="og:image" content="https://daon-homes.github.io/namwon-harim/assets/store.jpg" />
 <link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=1.0.9" />
-<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=1.0.9" />
-<link rel="apple-touch-icon" href="assets/icon-192.png?v=1.0.9" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=1.0.10" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=1.0.10" />
+<link rel="apple-touch-icon" href="assets/icon-192.png?v=1.0.10" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
@@ -261,11 +261,11 @@
   .cs-total{ font-size:16px; font-weight:900; color:#fff; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   .cs-total.has-quote{ font-size:13px; color:#fde68a; }
   .cart-actions{ display:flex; gap:6px; flex:0 0 auto; }
-  .cart-actions a{
+  .cart-actions a,.cart-actions button{
     display:flex; align-items:center; justify-content:center; height:44px; padding:0 10px; border-radius:12px;
     text-decoration:none; font-size:13px; font-weight:900; white-space:nowrap;
   }
-  .btn-call{ background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%); color:#fff; box-shadow:inset 0 0 0 1px rgba(212,175,55,.4); }
+  .btn-order{ background:linear-gradient(135deg,#1f5132 0%,#133f26 100%); color:#fff; box-shadow:inset 0 0 0 1px rgba(212,175,55,.45); }
   .btn-sms{ background:var(--gold); color:#78350f; }
   body.in-admin .cart-bar{ display:none; }
   main{ padding-bottom:104px; }
@@ -402,7 +402,7 @@
   .gift-foot-note{ font-size:11.5px; color:var(--muted); font-weight:700; }
 
   /* ───── 관리자 탭 · 도매유통 관리장 ───── */
-  .admin-tabs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px; margin:2px 0 12px; box-shadow:var(--shadow); }
+  .admin-tabs{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px; margin:2px 0 12px; box-shadow:var(--shadow); }
   .atab{ height:42px; border-radius:11px; font-size:11.5px; font-weight:900; color:#78716c; padding:0 3px; line-height:1.2; word-break:keep-all; }
   .atab.on{ background:var(--charcoal); color:#fff; box-shadow:0 4px 10px rgba(15,23,42,.25); }
   .wl-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px; }
@@ -546,12 +546,18 @@
   .ci-step{ display:flex; align-items:center; gap:0; border:1.5px solid var(--green); border-radius:10px; overflow:hidden; flex:0 0 auto; }
   .ci-step button{ width:32px; height:34px; font-size:17px; font-weight:900; color:var(--green); display:flex; align-items:center; justify-content:center; }
   .ci-step span{ min-width:24px; text-align:center; font-size:13.5px; font-weight:900; }
+  .ci-top{ display:flex; align-items:flex-start; gap:6px; }
+  .ci-top .ci-name{ flex:1; min-width:0; }
+  .ci-del{ flex:0 0 auto; width:26px; height:26px; border-radius:8px; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center; line-height:1; }
+  .ci-del:active{ background:#fee2e2; transform:scale(.94); }
   .cart-total-row{ display:flex; align-items:center; justify-content:space-between; padding:12px 16px 0; font-size:14px; font-weight:800; }
   .cart-total-row b{ font-size:20px; font-weight:900; color:var(--red); letter-spacing:-.02em; }
   .cart-total-row b.has-quote{ font-size:16px; }
   .cart-hint{ margin:6px 16px 0; font-size:11.5px; color:var(--muted); }
   .cart-sheet-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 16px 0; }
-  .cart-sheet-btns a{ display:flex; align-items:center; justify-content:center; height:48px; border-radius:13px; text-decoration:none; font-size:14.5px; font-weight:900; }
+  .cart-sheet-btns a,.cart-sheet-btns button{ display:flex; align-items:center; justify-content:center; gap:4px; height:48px; border-radius:13px; text-decoration:none; font-size:14.5px; font-weight:900; }
+  .cart-sheet-btns .cart-order-btn{ background:linear-gradient(135deg,#1f5132 0%,#133f26 60%,#0f2a1c 100%); color:#fff; box-shadow:0 6px 14px rgba(19,63,38,.3), inset 0 0 0 1px rgba(212,175,55,.5); }
+  .cart-sheet-btns .cart-order-btn:active{ transform:scale(.97); }
   .cart-clear{ display:block; margin:8px auto 16px; font-size:12px; color:#a8a29e; text-decoration:underline; padding:6px 10px; }
 
   /* ───── 관리자 ───── */
@@ -726,6 +732,129 @@
   }
   #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
+  /* ───── 앱 주문 접수 (고객 시트) ───── */
+  .os-sec{ padding:2px 0 10px; border-bottom:1px solid #faf0e6; }
+  .os-sec:first-child{ padding-top:0; }
+  .os-sec:last-of-type{ border-bottom:0; }
+  .os-lbl{ font-size:12.5px; font-weight:900; color:#57534e; margin:2px 0 6px; }
+  .os-summary{ display:flex; flex-direction:column; gap:6px; }
+  .os-line{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; background:#fffaf5; border:1px solid #fde8d5; border-radius:11px; padding:8px 10px; }
+  .os-line.gift{ background:#fffbeb; border-color:#fde68a; }
+  .os-line .os-lt{ min-width:0; flex:1; }
+  .os-line .os-ln{ font-size:13px; font-weight:800; line-height:1.3; word-break:keep-all; }
+  .os-line .os-ls{ font-size:11px; color:var(--muted); font-weight:600; margin-top:2px; line-height:1.45; }
+  .os-line .os-lp{ flex:0 0 auto; font-size:12.5px; font-weight:900; color:var(--red); white-space:nowrap; }
+  .os-line .os-lp.quote{ color:#92400e; }
+  .os-total-row{ display:flex; align-items:center; justify-content:space-between; margin-top:8px; font-size:13.5px; font-weight:800; }
+  .os-total-row b{ font-size:19px; font-weight:900; color:var(--red); letter-spacing:-.02em; }
+  .os-total-row b.has-quote{ font-size:15px; }
+  .os-chips{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .os-fixed-rec{ display:flex; align-items:center; height:44px; padding:0 12px; border-radius:12px; background:var(--green-soft); border:1.5px solid #b7d6c3; color:var(--green-dark); font-size:13.5px; font-weight:900; }
+  .os-chip{ height:46px; border-radius:12px; border:1.5px solid var(--line); background:#fffaf5; color:#57534e; font-size:12.5px; font-weight:900; line-height:1.2; padding:0 4px; }
+  .os-chip.on{ background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 4px 10px rgba(19,63,38,.25); }
+  .os-err{ margin:8px 0 0; font-size:12px; font-weight:800; color:var(--red); }
+  .os-note{ margin:8px 0 0; font-size:11px; color:var(--muted); line-height:1.5; text-align:center; }
+  .os-foot{ padding:10px 16px 16px; border-top:1px solid var(--line); flex:0 0 auto; }
+  .os-submit{ width:100%; height:52px; border-radius:14px; font-size:16px; font-weight:900; color:#fff; background:linear-gradient(135deg,#1f5132 0%,#133f26 60%,#0f2a1c 100%); box-shadow:0 7px 16px rgba(19,63,38,.32), inset 0 0 0 1px rgba(212,175,55,.5); }
+  .os-submit:active{ transform:scale(.985); }
+  .os-submit:disabled{ opacity:.6; }
+  .os-done{ padding:26px 20px 22px; text-align:center; overflow-y:auto; }
+  .osd-ico{ font-size:52px; line-height:1; }
+  .os-done h3{ margin:10px 0 4px; font-size:20px; font-weight:900; letter-spacing:-.02em; color:var(--green-dark); }
+  .os-done p{ margin:0; font-size:13.5px; font-weight:700; color:#57534e; }
+  .osd-no{ display:inline-block; margin-top:10px; background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; border-radius:999px; padding:5px 12px; font-size:12.5px; font-weight:900; }
+  .osd-no:empty{ display:none; }
+  .osd-sms{ display:flex; align-items:center; justify-content:center; gap:5px; height:48px; margin-top:16px; border-radius:13px; background:var(--gold); color:#78350f; text-decoration:none; font-size:14.5px; font-weight:900; box-shadow:0 4px 12px rgba(251,191,36,.32); }
+  .osd-close{ width:100%; height:46px; margin-top:8px; border-radius:13px; background:var(--charcoal); color:#fff; font-size:14.5px; font-weight:900; }
+
+  /* ───── 관리자 주문 알림 (🔔 배지 · 배너 · 주문 접수 탭) ───── */
+  .adm-badge{
+    position:absolute; top:-6px; right:-6px; min-width:19px; height:19px; padding:0 5px; border-radius:999px;
+    background:#dc2626; color:#fff; font-size:11px; font-weight:900; line-height:19px; text-align:center;
+    box-shadow:0 0 0 2px #172033; animation:admBlink 1s ease-in-out infinite; pointer-events:none;
+  }
+  @keyframes admBlink{
+    0%,100%{ transform:scale(1); box-shadow:0 0 0 2px #172033, 0 0 0 0 rgba(220,38,38,.75); }
+    50%{ transform:scale(1.14); box-shadow:0 0 0 2px #172033, 0 0 0 6px rgba(220,38,38,0); }
+  }
+  .new-order-banner{
+    position:fixed; left:50%; top:64px; transform:translateX(-50%); z-index:95; width:calc(100% - 20px); max-width:620px;
+    display:flex; align-items:center; gap:8px; padding:10px 10px 10px 12px; border-radius:15px;
+    background:linear-gradient(120deg,#b91c1c 0%,#991b1b 60%,#7f1d1d 100%); color:#fff;
+    border:1px solid rgba(251,191,36,.65); box-shadow:0 10px 26px rgba(127,29,29,.45);
+    animation:sheetDown .25s ease-out;
+  }
+  @keyframes sheetDown{ from{ transform:translate(-50%,-14px); opacity:.5; } to{ transform:translate(-50%,0); opacity:1; } }
+  .nob-ico{ font-size:22px; line-height:1; flex:0 0 auto; animation:bellRing 1.1s ease-in-out infinite; }
+  @keyframes bellRing{ 0%,60%,100%{ transform:rotate(0); } 10%,30%{ transform:rotate(-14deg); } 20%,40%{ transform:rotate(14deg); } }
+  .nob-t{ flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25; }
+  .nob-t b{ font-size:13.5px; font-weight:900; }
+  .nob-t small{ font-size:11px; color:#fde68a; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nob-go{ flex:0 0 auto; height:34px; padding:0 11px; border-radius:10px; background:#fff; color:#991b1b; font-size:12px; font-weight:900; white-space:nowrap; }
+  .nob-x{ flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:13px; }
+  .atab-badge{
+    display:inline-block; min-width:17px; height:17px; padding:0 4px; margin-left:3px; border-radius:999px;
+    background:#dc2626; color:#fff; font-size:10.5px; font-weight:900; line-height:17px; text-align:center; vertical-align:1px;
+    animation:admBlink 1s ease-in-out infinite;
+  }
+  .atab.on .atab-badge{ box-shadow:0 0 0 1.5px #0f172a; }
+  .ord-filter{ display:flex; gap:5px; overflow-x:auto; padding:2px 1px 9px; margin:0 -1px; }
+  .ord-fchip{ flex:1 0 auto; white-space:nowrap; border:1.5px solid var(--line); background:#fff; color:#57534e; border-radius:999px; padding:8px 12px; font-size:12.5px; font-weight:900; }
+  .ord-fchip.on{ background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 3px 8px rgba(19,63,38,.25); }
+  .ord-card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 13px; margin-bottom:10px; box-shadow:var(--shadow); }
+  .ord-card.st-new{ border-color:#fca5a5; box-shadow:0 6px 18px rgba(220,38,38,.12); }
+  .ord-top{ display:flex; align-items:center; gap:6px; }
+  .ord-no{ font-size:13px; font-weight:900; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ord-badge{ flex:0 0 auto; font-size:10.5px; font-weight:900; border-radius:999px; padding:3px 9px; }
+  .ord-badge.st-new{ background:#fee2e2; color:#b91c1c; }
+  .ord-badge.st-preparing{ background:#fef3c7; color:#92400e; }
+  .ord-badge.st-done{ background:#dcfce7; color:#166534; }
+  .ord-time{ margin-top:3px; font-size:11px; font-weight:700; color:var(--muted); }
+  .ord-cust{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .ord-call{ display:inline-flex; align-items:center; gap:4px; font-size:13.5px; font-weight:900; color:var(--charcoal-dark); text-decoration:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px 9px; }
+  .ord-rec{ font-size:10.5px; font-weight:900; border-radius:999px; padding:3px 9px; }
+  .ord-rec.pickup{ background:var(--green-soft); color:var(--green-dark); }
+  .ord-rec.delivery{ background:#dbeafe; color:#1e40af; }
+  .ord-addr{ margin-top:6px; font-size:12px; font-weight:700; color:#57534e; background:#fffaf5; border:1px solid var(--line); border-radius:10px; padding:7px 9px; line-height:1.45; word-break:break-word; }
+  .ord-items{ list-style:none; margin:8px 0 0; padding:0; }
+  .ord-items li{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:5px 0; border-top:1px dashed #f1e4d8; font-size:12.5px; font-weight:700; }
+  .ord-items li:first-child{ border-top:0; }
+  .ord-items li span{ min-width:0; flex:1; line-height:1.45; word-break:break-word; }
+  .ord-items li b{ flex:0 0 auto; font-weight:900; color:#1c1917; white-space:nowrap; }
+  .ord-items li.gift b{ color:#92400e; }
+  .ord-total{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:6px; padding-top:8px; border-top:1.5px solid var(--line); font-size:12.5px; font-weight:800; color:#57534e; }
+  .ord-total b{ font-size:17px; font-weight:900; color:var(--red); letter-spacing:-.02em; }
+  .ord-btns{ display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; }
+  .ord-btns button{ flex:1 1 auto; height:40px; border-radius:11px; font-size:12.5px; font-weight:900; border:1px solid var(--line); background:#fff; white-space:nowrap; padding:0 10px; }
+  .ord-btns .ord-go-prep{ background:linear-gradient(135deg,#1f5132 0%,#133f26 100%); border-color:#133f26; color:#fff; box-shadow:0 3px 9px rgba(19,63,38,.25); }
+  .ord-btns .ord-go-done{ background:var(--charcoal); border-color:var(--charcoal); color:#fff; }
+  .ord-btns .ord-del{ flex:0 0 auto; color:#78716c; }
+  .ord-btns .ord-go-pay{ background:#1d4ed8; border-color:#1d4ed8; color:#fff; box-shadow:0 3px 9px rgba(29,78,216,.25); }
+  .ord-payrow{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .ord-pay{ font-size:10.5px; font-weight:900; border-radius:999px; padding:3px 9px; }
+  .ord-pay.onsite{ background:#f1f5f9; color:#334155; }
+  .ord-pay.wait{ background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+  .ord-pay.paid{ background:#dcfce7; color:#166534; border:1px solid #86efac; }
+  .ord-depositor{ font-size:11px; font-weight:800; color:#57534e; }
+
+  /* ───── 계좌입금 안내 (고객 주문 시트 · 완료 화면) ───── */
+  .os-chip small{ display:block; font-size:10px; font-weight:700; opacity:.82; margin-top:2px; line-height:1.25; }
+  .os-bank{ margin-top:8px; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:13px; padding:11px 12px; }
+  .os-bank-lbl{ font-size:11px; font-weight:800; color:#0369a1; }
+  .os-bank-amt{ margin-top:2px; font-size:20px; font-weight:900; color:#0c4a6e; letter-spacing:-.02em; }
+  .os-bank-info{ margin-top:6px; font-size:13px; font-weight:900; color:#075985; line-height:1.45; word-break:break-all; }
+  .os-bank-info.empty{ font-size:12px; font-weight:700; color:#b45309; }
+  .os-bank-copy{ display:flex; align-items:center; justify-content:center; gap:4px; width:100%; height:40px; margin-top:8px; border-radius:11px; background:#0c4a6e; color:#fff; font-size:13px; font-weight:900; }
+  .os-bank-copy:active{ transform:scale(.98); }
+  .os-bank-copy[hidden]{ display:none !important; }
+  .osd-bank{ margin-top:14px; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:14px; padding:12px; text-align:left; }
+  .osd-bank-t{ font-size:12px; font-weight:900; color:#0369a1; }
+  .osd-bank-amt{ margin-top:3px; font-size:20px; font-weight:900; color:#0c4a6e; letter-spacing:-.02em; }
+  .osd-bank-info{ margin-top:5px; font-size:13.5px; font-weight:900; color:#075985; line-height:1.45; word-break:break-all; }
+  .osd-bank-info.empty{ font-size:12px; font-weight:700; color:#b45309; }
+  .osd-bank-copy{ display:flex; align-items:center; justify-content:center; gap:4px; width:100%; height:42px; margin-top:8px; border-radius:11px; background:#0c4a6e; color:#fff; font-size:13.5px; font-weight:900; }
+  .osd-bank-copy[hidden]{ display:none !important; }
+
   @media (min-width:560px){
     .grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
     .hero{ height:270px; }
@@ -739,7 +868,7 @@
   <header class="topbar">
     <div class="topbar-in">
       <a class="brand" href="#" id="brandHome" aria-label="남원 하림 축산물 홈">
-        <img src="assets/icon-192.png?v=1.0.9" alt="" />
+        <img src="assets/icon-192.png?v=1.0.10" alt="" />
         <span class="brand-t">
           <b>남원 하림 축산물</b>
           <small>도·소매 전문 · 063-626-9292</small>
@@ -748,7 +877,7 @@
       <div class="topbar-btns">
         <button type="button" class="icon-btn cart-top-btn" id="cartBtnTop" aria-label="장바구니 보기" title="장바구니 보기"><span class="ctb-ico">🛒</span><span class="ctb-label">장바구니</span><span class="ctb-badge" id="cartBadgeTop" hidden>0</span></button>
         <button type="button" class="icon-btn" id="shareBtnTop" aria-label="앱 링크 공유" title="앱 링크 공유">📤</button>
-        <button type="button" class="icon-btn" id="adminBtnTop" aria-label="사장님 관리자" title="사장님 관리자">🔐</button>
+        <button type="button" class="icon-btn" id="adminBtnTop" aria-label="사장님 관리자" title="사장님 관리자"><span id="adminBtnIco">🔐</span><span class="adm-badge" id="adminOrderBadge" hidden>0</span></button>
       </div>
     </div>
   </header>
@@ -835,6 +964,15 @@
 
   <!-- ══════════ 사장님 관리자 ══════════ -->
   <section id="adminView" hidden>
+    <div class="new-order-banner" id="newOrderBanner" role="alert" hidden>
+      <span class="nob-ico">🔔</span>
+      <div class="nob-t">
+        <b>새 주문이 도착했어요!</b>
+        <small id="newOrderBannerSub"></small>
+      </div>
+      <button type="button" class="nob-go" id="newOrderGoBtn">주문 보기</button>
+      <button type="button" class="nob-x" id="newOrderCloseBtn" aria-label="알림 닫기">✕</button>
+    </div>
     <div class="gate" id="adminGate">
       <div class="lock">🔐</div>
       <h2>사장님 관리자</h2>
@@ -857,10 +995,27 @@
       <div class="sync-badge" id="adminSync">☁️ 저장됨 — 모든 기기에 자동 반영</div>
 
       <div class="admin-tabs" role="tablist" aria-label="관리자 탭">
+        <button type="button" class="atab" id="atabOrders" data-atab="orders" role="tab" aria-selected="false">🔔 주문 접수<span class="atab-badge" id="atabOrderBadge" hidden>0</span></button>
         <button type="button" class="atab on" id="atabShop" data-atab="shop" role="tab" aria-selected="true">🏪 매장·품목 관리</button>
         <button type="button" class="atab" id="atabWhole" data-atab="wholesale" role="tab" aria-selected="false">📒 도매유통 관리장</button>
         <button type="button" class="atab" id="atabConsent" data-atab="consent" role="tab" aria-selected="false">📋 고객 동의 내역</button>
       </div>
+
+      <div id="adminOrdersPane" hidden>
+        <div class="wl-sum">
+          <div class="wl-sum-card"><span>새 주문(미확인)</span><b id="ordNewCount" class="due">0건</b></div>
+          <div class="wl-sum-card"><span>준비 중</span><b id="ordPrepCount">0건</b></div>
+          <div class="wl-sum-card"><span>완료</span><b id="ordDoneCount" class="paid">0건</b></div>
+        </div>
+        <div class="ord-filter" id="ordFilterBar" role="tablist" aria-label="주문 상태 필터">
+          <button type="button" class="ord-fchip on" data-ord-filter="all" role="tab" aria-selected="true">전체</button>
+          <button type="button" class="ord-fchip" data-ord-filter="new" role="tab" aria-selected="false">🔴 새 주문</button>
+          <button type="button" class="ord-fchip" data-ord-filter="preparing" role="tab" aria-selected="false">🍳 준비 중</button>
+          <button type="button" class="ord-fchip" data-ord-filter="done" role="tab" aria-selected="false">✓ 완료</button>
+        </div>
+        <div id="adminOrders"></div>
+        <p class="hint">고객이 앱에서 ‘주문 접수하기’를 누르면 이곳에 실시간으로 들어와요. 새 주문은 10초마다 자동으로 확인하고, 알림음과 상단 🔔 배지로 알려 드려요.</p>
+      </div><!-- /adminOrdersPane -->
 
       <div id="adminShopPane">
       <button type="button" class="big-add-btn" id="addItemBtn">＋ 새 품목 추가</button>
@@ -898,6 +1053,20 @@
           <input type="text" id="aHours" maxlength="60" placeholder="예) 매일 08:00 ~ 20:00 (둘째·넷째 일요일 휴무)" />
         </label>
         <p class="hint">입력하면 자동으로 저장돼요.</p>
+      </div>
+
+      <div class="acard">
+        <h3>🏦 입금 계좌 <span class="cs-head-sub">계좌입금 주문 고객에게 표시</span></h3>
+        <label class="fld">은행명
+          <input type="text" id="aBankName" maxlength="30" placeholder="예) 농협" />
+        </label>
+        <label class="fld">계좌번호
+          <input type="text" id="aBankAccount" maxlength="40" inputmode="numeric" placeholder="예) 123-456-7890-12" />
+        </label>
+        <label class="fld">예금주
+          <input type="text" id="aBankHolder" maxlength="30" placeholder="예) 남원 하림 축산물" />
+        </label>
+        <p class="hint">입력하면 고객 ‘주문하기’ 시트의 🏦 계좌입금 안내와 주문 완료 화면에 바로 반영돼요. 비워 두면 “계좌 정보는 매장(063-626-9292)으로 문의 또는 관리자에서 등록” 안내가 보여요.</p>
       </div>
       </div><!-- /adminShopPane -->
 
@@ -981,7 +1150,7 @@
     <span class="cs-total" id="cartTotal">0원</span>
   </button>
   <div class="cart-actions">
-    <a class="btn-call" id="cartCallBtn" href="tel:0636269292">📞 전화 주문</a>
+    <button type="button" class="btn-order" id="cartOrderBtn">📝 주문하기</button>
     <a class="btn-sms" id="cartSmsBtn" href="sms:01046339292">💬 문자 주문</a>
   </div>
 </div>
@@ -1004,14 +1173,14 @@
       <div class="cp-item">
         <label class="cp-row">
           <input type="checkbox" id="csPrivacy" />
-          <span><b>[필수] 개인정보 수집·이용 동의</b><small>주문·예약 상담 및 배달·픽업 연락을 위해 성함·휴대폰 번호를 이용해요.</small></span>
+          <span><b>[필수] 개인정보 수집·이용 동의</b><small>주문·예약 상담 및 매장 수령(픽업) 연락을 위해 성함·휴대폰 번호를 이용해요.</small></span>
         </label>
         <button type="button" class="cp-more" id="csPrivacyMore">전문 보기 ▾</button>
         <div class="cp-detail" id="csPrivacyDetail" hidden>
           <b>개인정보 수집·이용 안내</b>
           <ul>
             <li>수집 항목: 성함(선택), 휴대폰 번호(선택)</li>
-            <li>이용 목적: 주문·예약 상담, 배달·픽업 연락, 문의 응대</li>
+            <li>이용 목적: 주문·예약 상담, 매장 수령(픽업) 연락, 문의 응대</li>
             <li>보관 기간: 목적 달성 시까지 (고객 요청 시 즉시 삭제)</li>
             <li>동의를 거부해도 매장 품목 구경과 전화·문자 주문은 언제든 가능해요.</li>
           </ul>
@@ -1159,12 +1328,79 @@
     <div class="sheet-head"><h3>🛒 내 장바구니</h3><button type="button" id="cartCloseBtn" aria-label="닫기">✕</button></div>
     <div class="sheet-body" id="cartSheetList"></div>
     <div class="cart-total-row"><span>합계</span><b id="cartSheetTotal">0원</b></div>
-    <p class="cart-hint" id="cartHint">💬 문자 주문을 누르면 고른 품목·수량·합계가 문자에 자동으로 적혀요.</p>
+    <p class="cart-hint" id="cartHint">📝 주문하기를 누르면 앱으로 바로 접수돼요. 💬 문자 주문을 누르면 고른 품목·수량·합계가 문자에 자동으로 적혀요.</p>
     <div class="cart-sheet-btns">
-      <a class="pp-call" id="cartSheetCall" href="tel:0636269292">📞 전화 주문</a>
+      <button type="button" class="cart-order-btn" id="cartOrderMainBtn">📝 주문하기</button>
       <a class="pp-sms" id="cartSheetSms" href="sms:01046339292">💬 문자 주문</a>
     </div>
     <button type="button" class="cart-clear" id="cartClearBtn">장바구니 비우기</button>
+  </div>
+</div>
+
+<!-- ══════════ 앱으로 주문 접수 시트 ══════════ -->
+<div class="overlay sheet-overlay" id="orderSubmitModal" hidden>
+  <div class="sheet order-sheet">
+    <div class="sheet-head"><h3>📝 주문하기</h3><button type="button" id="osCloseBtn" aria-label="닫기">✕</button></div>
+    <div class="sheet-body" id="osFormBody">
+      <div class="os-sec">
+        <div class="os-lbl">🛒 주문 내역</div>
+        <div class="os-summary" id="osSummary"></div>
+        <div class="os-total-row"><span>합계</span><b id="osTotal">0원</b></div>
+      </div>
+      <div class="os-sec">
+        <div class="os-lbl">👤 주문하시는 분</div>
+        <label class="fld">성함 <small style="font-weight:600;color:#a8a29e">(필수)</small>
+          <input type="text" id="osName" maxlength="20" placeholder="예) 홍길동" autocomplete="name" />
+        </label>
+        <label class="fld">연락처 <small style="font-weight:600;color:#a8a29e">(필수)</small>
+          <input type="tel" id="osPhone" maxlength="13" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" />
+        </label>
+        <p class="os-err" id="osErr" hidden></p>
+      </div>
+      <div class="os-sec">
+        <div class="os-lbl">📦 수령 방법</div>
+        <div class="os-fixed-rec">🏪 매장 방문 수령 (픽업)</div>
+        <label class="fld">방문 예정 시간 · 요청사항 <small style="font-weight:600;color:#a8a29e">(선택)</small>
+          <textarea id="osAddr" rows="2" maxlength="200" placeholder="예) 오후 5시쯤 방문할게요 / 손질·포장 요청"></textarea>
+        </label>
+      </div>
+      <div class="os-sec">
+        <div class="os-lbl">💳 결제 방법</div>
+        <div class="os-chips" id="osPayChips">
+          <button type="button" class="os-chip on" data-pay="onsite">🏪 매장 방문 시 결제<small>카드·현금</small></button>
+          <button type="button" class="os-chip" data-pay="bank">🏦 계좌입금</button>
+        </div>
+        <div id="osBankBox" hidden>
+          <div class="os-bank">
+            <div class="os-bank-lbl">입금할 금액</div>
+            <div class="os-bank-amt" id="osBankAmt">0원</div>
+            <div class="os-bank-info" id="osBankInfo"></div>
+            <button type="button" class="os-bank-copy" id="osBankCopyBtn">📋 계좌번호 복사</button>
+          </div>
+          <label class="fld">입금자명 <small style="font-weight:600;color:#a8a29e">(성함과 다를 경우 입력 · 비우면 주문자 성함)</small>
+            <input type="text" id="osDepositor" maxlength="20" placeholder="예) 홍길동" />
+          </label>
+        </div>
+      </div>
+      <p class="os-note">주문 내용은 사장님 앱으로 바로 전달돼요. 접수 후 사장님이 확인하고 연락드릴게요.</p>
+    </div>
+    <div class="os-foot" id="osFormFoot">
+      <button type="button" class="os-submit" id="osSubmitBtn">✅ 주문 접수하기</button>
+    </div>
+    <div class="os-done" id="osDone" hidden>
+      <div class="osd-ico">✅</div>
+      <h3>주문이 접수되었어요!</h3>
+      <p>사장님 확인 후 연락드릴게요.</p>
+      <div class="osd-no" id="osDoneNo"></div>
+      <div class="osd-bank" id="osDoneBank" hidden>
+        <div class="osd-bank-t">🏦 계좌입금 안내 — 아래 계좌로 입금해 주세요</div>
+        <div class="osd-bank-amt" id="osDoneBankAmt"></div>
+        <div class="osd-bank-info" id="osDoneBankInfo"></div>
+        <button type="button" class="osd-bank-copy" id="osDoneBankCopyBtn">📋 계좌번호 복사</button>
+      </div>
+      <a class="osd-sms" id="osDoneSms" href="#">💬 문자로도 한 번 더 알리기</a>
+      <button type="button" class="osd-close" id="osDoneCloseBtn">확인</button>
+    </div>
   </div>
 </div>
 
@@ -1345,7 +1581,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="./assets/qrcode.min.js?v=1.0.9"></script>
+<script src="./assets/qrcode.min.js?v=1.0.10"></script>
 <script>
 (function(){
   'use strict';
@@ -1365,11 +1601,14 @@
   var LS_HIDE = 'harim_popup_hide_v1';
   var LS_UNLOCK = 'harim_admin_unlock_v1';
   var LS_CONSENT = 'harim_consent_v1';
-  var APP_VERSION = '1.0.9';
+  var LS_ORD_SEEN = 'harim_order_seen_v1';   // 새 주문 알림을 이미 띄운 주문 id 목록
+  var LS_ADMIN_DEV = 'harim_admin_device_v1'; // 이 기기에서 사장님 PIN(0707)을 한 번이라도 입력했는지
+  var APP_VERSION = '1.0.10';
   var CONSENT_MAX = 500;
+  var ORDER_MAX = 300;   // 최근 주문 300건까지 보관
   var PIN_SALT = 'harim';
   var PIN_HASH = '38c9d88e9a10a3d925ab6cd9e1f9f8d1169aee360ea28c718c4aaa2c14485dfe'; // sha256('harim:0707')
-  var POLL_MS = 20000;
+  var POLL_MS = 10000;
   // QR 전용 단골 등록 주소 (?qr=1 · ?join=1)
   var QR_URL = 'https://daon-homes.github.io/namwon-harim/?qr=1';
   var QR_MODE = (function(){
@@ -1639,11 +1878,13 @@
       popup: { enabled: true, title: '오늘의 특가 할인', subtitle: '오늘 하루만 이 가격으로 드려요!' },
       hours: '사장님 문의 · 관리자에서 설정',
       notice: '',
+      store: { bankName: '', bankAccount: '', bankHolder: '' },
       cats: clone(DEFAULT_CATS),
       items: clone(DEFAULT_ITEMS),
       wholesaleLedgers: [],
       wholesaleClients: [],
       customerConsents: [],
+      orders: [],
       updatedAt: ''
     };
   }
@@ -1668,6 +1909,12 @@
     }
     if(typeof d.hours === 'string') out.hours = d.hours;
     if(typeof d.notice === 'string') out.notice = d.notice;
+    out.store = { bankName: '', bankAccount: '', bankHolder: '' };
+    if(d.store && typeof d.store === 'object'){
+      out.store.bankName = typeof d.store.bankName === 'string' ? d.store.bankName : '';
+      out.store.bankAccount = typeof d.store.bankAccount === 'string' ? d.store.bankAccount : '';
+      out.store.bankHolder = typeof d.store.bankHolder === 'string' ? d.store.bankHolder : '';
+    }
 
     // 카테고리: 저장된 목록이 있으면 그대로 쓰고, 없으면(예전 버전 데이터) 기본 7종으로 옮긴다
     var hasSavedCats = Array.isArray(d.cats) && d.cats.length > 0;
@@ -1792,6 +2039,53 @@
         };
       }).slice(-CONSENT_MAX);
     }
+    // 앱으로 접수된 주문 (고객 → 사장님 · 최근 300건)
+    out.orders = [];
+    if(Array.isArray(d.orders)){
+      out.orders = d.orders.filter(function(o){ return o && o.id; }).map(function(o){
+        var its = [];
+        if(Array.isArray(o.items)){
+          o.items.forEach(function(it){
+            if(!it || typeof it !== 'object') return;
+            var kind = it.kind === 'gift' ? 'gift' : 'item';
+            var row = {
+              kind: kind,
+              id: typeof it.id === 'string' ? it.id : '',
+              name: typeof it.name === 'string' ? it.name : '',
+              spec: typeof it.spec === 'string' ? it.spec : '',
+              prep: typeof it.prep === 'string' ? it.prep : '',
+              qty: Math.max(0, parseInt(it.qty, 10) || 0),
+              unitPrice: Math.max(0, parseInt(it.unitPrice, 10) || 0),
+              lineTotal: Math.max(0, parseInt(it.lineTotal, 10) || 0)
+            };
+            if(kind === 'gift'){
+              row.comps = Array.isArray(it.comps) ? it.comps.map(function(x){ return String(x || ''); }).filter(Boolean) : [];
+              row.budget = typeof it.budget === 'string' ? it.budget : '';
+              row.memo = typeof it.memo === 'string' ? it.memo : '';
+            }
+            its.push(row);
+          });
+        }
+        var st = (o.status === 'preparing' || o.status === 'done') ? o.status : 'new';
+        return {
+          id: String(o.id),
+          orderNo: typeof o.orderNo === 'string' ? o.orderNo : '',
+          customerName: typeof o.customerName === 'string' ? o.customerName : '',
+          customerPhone: typeof o.customerPhone === 'string' ? o.customerPhone : '',
+          receiveType: o.receiveType === 'delivery' ? 'delivery' : 'pickup',
+          addressNote: typeof o.addressNote === 'string' ? o.addressNote : '',
+          items: its,
+          totalAmount: Math.max(0, parseInt(o.totalAmount, 10) || 0),
+          hasGiftSet: !!o.hasGiftSet,
+          paymentMethod: o.paymentMethod === 'bank' ? 'bank' : 'onsite',
+          depositorName: typeof o.depositorName === 'string' ? o.depositorName : '',
+          paymentConfirmed: !!o.paymentConfirmed,
+          status: st,
+          createdAt: typeof o.createdAt === 'string' ? o.createdAt : '',
+          updatedAt: typeof o.updatedAt === 'string' ? o.updatedAt : ''
+        };
+      }).slice(-ORDER_MAX);
+    }
     out.updatedAt = typeof d.updatedAt === 'string' ? d.updatedAt : '';
     return out;
   }
@@ -1841,6 +2135,10 @@
     wlQuickDue: false,
     wlQuickUnshipped: false,
     consentQr: false,
+    ordFilter: 'all',
+    orderReceive: 'pickup',
+    orderPay: 'onsite',
+    lastOrder: null,
     popupOpen: false,
     popupAuto: false,
     editingId: null,
@@ -2202,7 +2500,6 @@
     var tt = $('cartTotal');
     tt.textContent = cartTotalText();
     tt.classList.toggle('has-quote', cartQuoteQty() > 0);
-    $('cartCallBtn').href = 'tel:' + TEL_MAIN;
     $('cartSmsBtn').href = smsHref(buildSms('cart'));
   }
 
@@ -2251,7 +2548,7 @@
     document.body.classList.add('modal-open');
   }
   function anyModalOpen(){
-    return !$('popupModal').hidden || !$('cartModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden || !$('clientModal').hidden || !$('detailModal').hidden || !$('consentModal').hidden || !$('consentSetModal').hidden;
+    return !$('popupModal').hidden || !$('cartModal').hidden || !$('orderSubmitModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden || !$('clientModal').hidden || !$('detailModal').hidden || !$('consentModal').hidden || !$('consentSetModal').hidden;
   }
   function hidePopup(){
     ui.popupOpen = false;
@@ -2786,7 +3083,8 @@
         return '<div class="ci-row ci-gift">' +
           '<div class="ci-thumb ci-gift-thumb"><span class="emoji">🎁</span></div>' +
           '<div class="ci-info">' +
-            '<div class="ci-name">명절 선물세트 주문제작</div>' +
+            '<div class="ci-top"><div class="ci-name">명절 선물세트 주문제작</div>' +
+            '<button type="button" class="ci-del" data-cart-act="del" data-key="' + esc(x.key) + '" aria-label="이 품목 삭제" title="삭제">✕</button></div>' +
             '<div class="ci-sub">구성: ' + esc(compTxt) + '<br />예산: ' + esc(budgetTxt) + (x.memo ? '<br />요청: ' + esc(x.memo) : '') + '</div>' +
             '<div class="ci-line quote">상담 후 견적</div>' +
           '</div>' +
@@ -2801,7 +3099,8 @@
       return '<div class="ci-row">' +
         '<div class="ci-thumb cat-' + esc(it.cat) + '">' + thumbHtml(it) + '</div>' +
         '<div class="ci-info">' +
-          '<div class="ci-name">' + esc(it.name) + '</div>' +
+          '<div class="ci-top"><div class="ci-name">' + esc(it.name) + '</div>' +
+          '<button type="button" class="ci-del" data-cart-act="del" data-key="' + esc(x.key) + '" aria-label="이 품목 삭제" title="삭제">✕</button></div>' +
           '<div class="ci-sub">' + esc(x.specLabel || '') + (x.prep ? ' · 손질: ' + esc(x.prep) : '') + ' · ' + fmt(x.unit) + '원' + (x.qtyUnit ? '/' + x.qtyUnit : '') + '</div>' +
           '<div class="ci-line">' + fmt(x.lineTotal) + '원</div>' +
         '</div>' +
@@ -2816,10 +3115,448 @@
     $('cartSheetTotal').classList.toggle('has-quote', cartQuoteQty() > 0);
     var hintEl = $('cartHint');
     if(hintEl) hintEl.textContent = cartQuoteQty() > 0
-      ? '💬 선물세트는 상담 후 견적을 안내해 드려요. 문자 주문을 누르면 고른 품목·수량·합계가 문자에 자동으로 적혀요.'
-      : '💬 문자 주문을 누르면 고른 품목·수량·합계가 문자에 자동으로 적혀요.';
-    $('cartSheetCall').href = 'tel:' + TEL_MAIN;
+      ? '🎁 선물세트는 상담 후 견적을 안내해 드려요. 📝 주문하기로 앱에서 바로 접수하거나, 💬 문자 주문을 누르면 문자에 자동으로 적혀요.'
+      : '📝 주문하기를 누르면 앱으로 바로 접수돼요. 💬 문자 주문을 누르면 고른 품목·수량·합계가 문자에 자동으로 적혀요.';
     $('cartSheetSms').href = smsHref(buildSms('cart'));
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     앱으로 주문 접수 (고객) · 사장님 실시간 주문 알림
+     ══════════════════════════════════════════════════════════ */
+  function allOrders(){ return Array.isArray(state.orders) ? state.orders : []; }
+  function newOrdersCount(){ return allOrders().filter(function(o){ return o.status === 'new'; }).length; }
+  function orderById(id){ var a = allOrders(); for(var i = 0; i < a.length; i++){ if(a[i].id === id) return a[i]; } return null; }
+  function nextOrderNo(){
+    var p = seoulParts();
+    var ymd = p.year + p.month + p.day;
+    var max = 0;
+    allOrders().forEach(function(o){
+      var m = String(o.orderNo || '').match(/^(\d{8})-(\d+)$/);
+      if(m && m[1] === ymd) max = Math.max(max, parseInt(m[2], 10) || 0);
+    });
+    return ymd + '-' + ('00' + (max + 1)).slice(-3);
+  }
+  function formatPhoneInput(v){
+    var d = String(v || '').replace(/[^0-9]/g, '').slice(0, 11);
+    if(!d) return '';
+    if(d.length <= 3) return d;
+    if(d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+  function orderReceiveLabel(t){ return t === 'delivery' ? '🚚 배달 요청' : '🏪 매장 방문 픽업'; }
+  function bankInfo(){
+    var s = state.store || {};
+    return {
+      bankName: String(s.bankName || '').trim(),
+      bankAccount: String(s.bankAccount || '').trim(),
+      bankHolder: String(s.bankHolder || '').trim()
+    };
+  }
+  function bankRegistered(){ var b = bankInfo(); return !!(b.bankName || b.bankAccount); }
+  function bankLineText(){
+    var b = bankInfo();
+    if(!(b.bankName || b.bankAccount)) return '계좌 정보는 매장(063-626-9292)으로 문의 또는 관리자에서 등록';
+    var parts = [];
+    if(b.bankName) parts.push(b.bankName);
+    if(b.bankAccount) parts.push(b.bankAccount);
+    if(b.bankHolder) parts.push('예금주: ' + b.bankHolder);
+    return parts.join(' ');
+  }
+  function copyBankAccount(){
+    var b = bankInfo();
+    if(!b.bankAccount){ toast('계좌번호가 아직 등록되지 않았어요. 매장(063-626-9292)으로 문의해 주세요.'); return; }
+    copyText(b.bankAccount).then(function(){ toast('📋 계좌번호를 복사했어요: ' + b.bankAccount); }, function(){ toast('계좌번호: ' + b.bankAccount); });
+  }
+
+  function loadSeenOrders(){
+    try{
+      var a = JSON.parse(localStorage.getItem(LS_ORD_SEEN) || '[]');
+      if(Array.isArray(a)) return a.filter(function(x){ return typeof x === 'string'; });
+    }catch(e){}
+    return [];
+  }
+  var seenOrderIds = loadSeenOrders();
+  function seenOrderHas(id){ return seenOrderIds.indexOf(id) >= 0; }
+  function markOrdersSeen(ids){
+    var changed = false;
+    (ids || []).forEach(function(id){
+      if(id && seenOrderIds.indexOf(id) < 0){ seenOrderIds.push(id); changed = true; }
+    });
+    if(seenOrderIds.length > 500) seenOrderIds = seenOrderIds.slice(-500);
+    if(changed){ try{ localStorage.setItem(LS_ORD_SEEN, JSON.stringify(seenOrderIds)); }catch(e){} }
+  }
+  // 앱을 처음 열었을 때 이미 들어와 있는 새 주문은 다시 ‘새 알림’으로 울리지 않도록 기준만 잡아 둔다.
+  function baselineOrdersSeen(){
+    markOrdersSeen(allOrders().filter(function(o){ return o.status === 'new'; }).map(function(o){ return o.id; }));
+  }
+
+  // 이 기기가 사장님 기기인지 (PIN 0707 을 한 번이라도 넣은 적이 있거나 지금 잠금 해제됨)
+  function isAdminDevice(){
+    if(isUnlocked()) return true;
+    try{ return localStorage.getItem(LS_ADMIN_DEV) === '1'; }catch(e){ return false; }
+  }
+  function markAdminDevice(){
+    try{ localStorage.setItem(LS_ADMIN_DEV, '1'); }catch(e){}
+  }
+
+  // Web Audio 딩동 알림음 — 브라우저가 소리를 막으면 조용히 넘어간다
+  var audioCtx = null;
+  function ensureAudio(){
+    try{
+      if(!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) audioCtx = new AC();
+      }
+      if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+    }catch(e){}
+  }
+  function playDingDong(){
+    try{
+      ensureAudio();
+      if(!audioCtx) return;
+      var t0 = audioCtx.currentTime + 0.03;
+      var notes = [[880, 0, 0.22], [659.25, 0.24, 0.34], [880, 0.62, 0.22], [659.25, 0.86, 0.42]];
+      notes.forEach(function(n){
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t0 + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.28, t0 + n[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + n[2]);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + 0.03);
+      });
+    }catch(e){}
+  }
+
+  var newOrderBannerOrders = [];
+  function showNewOrderBanner(list){
+    if(!list || !list.length) return;
+    newOrderBannerOrders = list;
+    var sub = $('newOrderBannerSub');
+    if(sub){
+      var first = list[0];
+      sub.textContent = list.length > 1
+        ? (first.customerName || '고객') + '님 외 ' + (list.length - 1) + '건 · ' + fmt(first.totalAmount) + '원'
+        : (first.customerName || '고객') + '님 · ' + fmt(first.totalAmount) + '원 · ' + orderReceiveLabel(first.receiveType);
+    }
+    var b = $('newOrderBanner');
+    if(b && ui.view === 'admin') b.hidden = false;
+  }
+  function hideNewOrderBanner(){
+    var b = $('newOrderBanner');
+    if(b) b.hidden = true;
+    newOrderBannerOrders = [];
+  }
+
+  function updateAdminOrderBadge(){
+    var n = newOrdersCount();
+    var showTop = n > 0 && isAdminDevice();
+    var badge = $('adminOrderBadge');
+    if(badge){
+      if(showTop){ badge.textContent = n > 99 ? '99+' : String(n); badge.hidden = false; }
+      else badge.hidden = true;
+    }
+    var tb = $('atabOrderBadge');
+    if(tb){
+      if(n > 0){ tb.textContent = n > 99 ? '99+' : String(n); tb.hidden = false; }
+      else tb.hidden = true;
+    }
+  }
+
+  // 새 주문 감지 — 이 기기가 사장님 기기(PIN 0707 을 한 번이라도 입력)일 때만 소리·배너로 알린다.
+  function detectNewOrders(orders){
+    var unseen = (orders || []).filter(function(o){ return o && o.status === 'new' && o.id && !seenOrderHas(o.id); });
+    if(!unseen.length) return false;
+    markOrdersSeen(unseen.map(function(o){ return o.id; }));
+    if(!isAdminDevice()) return false;
+    playDingDong();
+    if(ui.view === 'admin'){
+      showNewOrderBanner(unseen);
+    }else{
+      toast('🔔 새 주문이 도착했어요! (' + unseen.length + '건)');
+    }
+    return true;
+  }
+
+  /* ───── 고객 주문 접수 시트 ───── */
+  function openOrderSubmit(){
+    var list = cartList();
+    if(!list.length){ toast('장바구니가 비어 있어요. 품목의 ＋ 담기나 선물세트의 🛒 담기를 눌러 주세요.'); return; }
+    var c = loadConsent();
+    $('osName').value = (c && c.name) ? c.name : '';
+    $('osPhone').value = (c && c.phone) ? formatPhoneInput(c.phone) : '';
+    $('osAddr').value = '';
+    $('osDepositor').value = '';
+    $('osErr').hidden = true;
+    $('osDone').hidden = true;
+    $('osFormBody').hidden = false;
+    $('osFormFoot').hidden = false;
+    renderOrderSubmitSummary();
+    ui.orderReceive = 'pickup';
+    setOrderPay('onsite');
+    closeCart();
+    $('orderSubmitModal').hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeOrderSubmit(){
+    $('orderSubmitModal').hidden = true;
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
+  }
+  function renderOrderSubmitSummary(){
+    var list = cartList();
+    $('osSummary').innerHTML = list.map(function(x){
+      if(x.kind === 'gift'){
+        var compTxt = x.comps.length ? x.comps.join(', ') : '미정 (상담 후 결정)';
+        var budgetTxt = x.budget || '미정 (상담 후 결정)';
+        return '<div class="os-line gift">' +
+          '<div class="os-lt"><div class="os-ln">🎁 명절 선물세트 주문제작 × ' + x.qty + '세트</div>' +
+          '<div class="os-ls">구성: ' + esc(compTxt) + ' · 예산: ' + esc(budgetTxt) + (x.memo ? ' · 요청: ' + esc(x.memo) : '') + '</div></div>' +
+          '<div class="os-lp quote">상담 후 견적</div></div>';
+      }
+      var it = x.item;
+      var sub = [];
+      if(x.specLabel) sub.push(x.specLabel);
+      if(x.prep) sub.push('손질: ' + x.prep);
+      sub.push(fmt(x.unit) + '원' + (x.qtyUnit ? '/' + x.qtyUnit : '') + ' × ' + x.qty + (x.qtyUnit || (x.unitType === 'count' ? '개' : '')));
+      return '<div class="os-line">' +
+        '<div class="os-lt"><div class="os-ln">' + esc(it.name) + '</div>' +
+        '<div class="os-ls">' + esc(sub.join(' · ')) + '</div></div>' +
+        '<div class="os-lp">' + (x.lineTotal > 0 ? fmt(x.lineTotal) + '원' : '가격 문의') + '</div></div>';
+    }).join('');
+    var tt = $('osTotal');
+    tt.textContent = cartTotalText();
+    tt.classList.toggle('has-quote', cartQuoteQty() > 0);
+    var amt = $('osBankAmt');
+    if(amt) amt.textContent = cartTotalText();
+  }
+  function updateOrderBankBox(){
+    if(!$('osBankInfo')) return;
+    var reg = bankRegistered();
+    var info = $('osBankInfo');
+    info.textContent = reg ? bankLineText() : '🏦 ' + bankLineText();
+    info.classList.toggle('empty', !reg);
+    var cp = $('osBankCopyBtn');
+    if(cp) cp.hidden = !bankInfo().bankAccount;
+    var amt = $('osBankAmt');
+    if(amt) amt.textContent = cartTotalText();
+  }
+  function setOrderPay(v){
+    ui.orderPay = v === 'bank' ? 'bank' : 'onsite';
+    Array.prototype.forEach.call(document.querySelectorAll('#osPayChips [data-pay]'), function(b){
+      var on = b.getAttribute('data-pay') === ui.orderPay;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('osBankBox').hidden = ui.orderPay !== 'bank';
+    if(ui.orderPay === 'bank') updateOrderBankBox();
+  }
+  function setOrderReceive(v){
+    ui.orderReceive = v === 'delivery' ? 'delivery' : 'pickup';
+    var chips = $('osReceiveChips');
+    if(!chips) return;
+    Array.prototype.forEach.call(chips.querySelectorAll('[data-receive]'), function(b){
+      var on = b.getAttribute('data-receive') === ui.orderReceive;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if($('osAddrWrap')) $('osAddrWrap').hidden = ui.orderReceive !== 'delivery';
+  }
+  function buildOrderSms(o){
+    var lines = ['[남원 하림 축산물 앱 주문 ' + (o.orderNo || '') + ']'];
+    (o.items || []).forEach(function(it){
+      if(it.kind === 'gift'){
+        lines.push('· 🎁 명절 선물세트 주문제작 (구성: ' + ((it.comps || []).join(', ') || '미정') + ' / 예산: ' + (it.budget || '미정') + (it.memo ? ' / 요청: ' + it.memo : '') + ') × ' + it.qty + '세트 = 상담 후 견적');
+        return;
+      }
+      var spec = it.spec ? ' / ' + it.spec : '';
+      var prep = it.prep ? ' [손질: ' + it.prep + ']' : '';
+      lines.push('· ' + it.name + spec + prep + ' × ' + it.qty + ' = ' + fmt(it.lineTotal) + '원');
+    });
+    lines.push('합계: ' + fmt(o.totalAmount) + '원' + (o.hasGiftSet ? ' (선물세트는 상담 후 견적)' : ''));
+    lines.push('성함: ' + (o.customerName || ''));
+    lines.push('연락처: ' + (o.customerPhone || ''));
+    lines.push('수령 방법: 🏪 매장 방문 수령 (픽업)');
+    if(o.addressNote) lines.push('방문 예정/요청사항: ' + o.addressNote);
+    if(o.paymentMethod === 'bank') lines.push('결제 방법: 🏦 계좌입금 (입금대기' + (o.depositorName ? ' · 입금자명: ' + o.depositorName : '') + ')' + (bankRegistered() ? ' / ' + bankLineText() : ''));
+    else lines.push('결제 방법: 🏪 매장 방문 시 결제 (카드·현금)');
+    return lines.join('\n');
+  }
+  function submitOrder(){
+    var list = cartList();
+    if(!list.length){ toast('장바구니가 비어 있어요.'); return; }
+    var name = String($('osName').value || '').trim();
+    var phone = formatPhoneInput($('osPhone').value);
+    var digits = phone.replace(/[^0-9]/g, '');
+    var errEl = $('osErr');
+    function fail(msg, focusEl){
+      errEl.textContent = msg;
+      errEl.hidden = false;
+      if(focusEl){ try{ focusEl.focus(); }catch(e){} }
+    }
+    if(!name){ fail('주문하시는 분 성함을 적어 주세요.', $('osName')); return; }
+    if(digits.length < 9){ fail('연락처를 확인해 주세요. (예: 010-1234-5678)', $('osPhone')); return; }
+    errEl.hidden = true;
+    var items = list.map(function(x){
+      if(x.kind === 'gift'){
+        return { kind:'gift', name:'명절 선물세트 주문제작', comps:(x.comps || []).slice(), budget:x.budget || '', memo:x.memo || '', qty:x.qty, unitPrice:0, lineTotal:0 };
+      }
+      return {
+        kind:'item', id:x.item.id, name:x.item.name, spec:x.specLabel || '', prep:x.prep || '',
+        qty:x.qty, unitPrice:x.unit || 0, lineTotal:x.lineTotal || 0
+      };
+    });
+    var now = nowIso();
+    var order = {
+      id: 'ord-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      orderNo: nextOrderNo(),
+      customerName: name,
+      customerPhone: phone,
+      receiveType: 'pickup',
+      addressNote: String($('osAddr').value || '').trim(),
+      items: items,
+      totalAmount: cartTotal(),
+      hasGiftSet: items.some(function(it){ return it.kind === 'gift'; }),
+      paymentMethod: ui.orderPay === 'bank' ? 'bank' : 'onsite',
+      depositorName: ui.orderPay === 'bank' ? (String($('osDepositor').value || '').trim() || name) : '',
+      paymentConfirmed: false,
+      status: 'new',
+      createdAt: now,
+      updatedAt: now
+    };
+    var btn = $('osSubmitBtn');
+    if(btn) btn.disabled = true;
+    var add = function(){
+      state.orders = allOrders().slice();
+      state.orders.push(order);
+      if(state.orders.length > ORDER_MAX) state.orders = state.orders.slice(-ORDER_MAX);
+      markOrdersSeen([order.id]);   // 이 기기에서 접수한 주문은 바로 확인 기준으로 잡음
+      touch(40);                    // Supabase NAMWON_HARIM_STATE 에 즉시 저장
+      updateAdminOrderBadge();
+      if(ui.view === 'admin' && !adminBusy()) renderOrders();
+      cart = [];
+      saveCart();
+      renderCartBar();
+      renderGrid();
+      if(btn) btn.disabled = false;
+      $('osFormBody').hidden = true;
+      $('osFormFoot').hidden = true;
+      $('osDoneNo').textContent = '주문번호 ' + order.orderNo;
+      if(order.paymentMethod === 'bank'){
+        var reg = bankRegistered();
+        var bi = $('osDoneBankInfo');
+        bi.textContent = reg ? bankLineText() : '계좌 정보는 매장(063-626-9292)으로 문의 또는 관리자에서 등록';
+        bi.classList.toggle('empty', !reg);
+        $('osDoneBankAmt').textContent = '입금할 금액 ' + fmt(order.totalAmount) + '원' + (order.hasGiftSet ? ' (+ 선물세트 상담 후 견적)' : '');
+        $('osDoneBankCopyBtn').hidden = !bankInfo().bankAccount;
+        $('osDoneBank').hidden = false;
+      }else{
+        $('osDoneBank').hidden = true;
+      }
+      $('osDoneSms').href = smsHref(buildOrderSms(order));
+      $('osDone').hidden = false;
+      ui.lastOrder = order;
+      toast('✅ 주문이 접수되었어요!');
+    };
+    if(dataInited) add(); else firstSync.then(add, add);
+  }
+
+  /* ───── 사장님: 주문 접수 탭 ───── */
+  function renderOrders(){
+    if(!$('adminOrders')) return;
+    var all = allOrders().slice().sort(function(a, b){ return ts(b.createdAt) - ts(a.createdAt); });
+    var nNew = 0, nPrep = 0, nDone = 0;
+    all.forEach(function(o){ if(o.status === 'new') nNew++; else if(o.status === 'preparing') nPrep++; else nDone++; });
+    if($('ordNewCount')) $('ordNewCount').textContent = nNew + '건';
+    if($('ordPrepCount')) $('ordPrepCount').textContent = nPrep + '건';
+    if($('ordDoneCount')) $('ordDoneCount').textContent = nDone + '건';
+    var f = ui.ordFilter || 'all';
+    Array.prototype.forEach.call(document.querySelectorAll('#ordFilterBar [data-ord-filter]'), function(b){
+      var on = b.getAttribute('data-ord-filter') === f;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var list = all.filter(function(o){ return f === 'all' || o.status === f; });
+    if(!list.length){
+      $('adminOrders').innerHTML = '<div class="empty">' + (all.length
+        ? '이 상태의 주문이 없어요.'
+        : '아직 앱으로 접수된 주문이 없어요.<br>고객이 장바구니에서 ‘📝 주문하기’로 주문하면 이곳에 실시간으로 들어와요.') + '</div>';
+    }else{
+      $('adminOrders').innerHTML = list.map(orderCardHtml).join('');
+    }
+    updateAdminOrderBadge();
+  }
+  function orderCardHtml(o){
+    var st = o.status;
+    var rec = o.receiveType === 'delivery' ? 'delivery' : 'pickup';
+    var itemsHtml = (o.items || []).map(function(it){
+      if(it.kind === 'gift'){
+        var meta = [];
+        meta.push('구성: ' + ((it.comps || []).join(', ') || '미정'));
+        meta.push('예산: ' + (it.budget || '미정'));
+        if(it.memo) meta.push('요청: ' + it.memo);
+        return '<li class="gift"><span>🎁 명절 선물세트 주문제작 × ' + it.qty + '세트<br /><small style="color:#92400e;font-weight:700">' + esc(meta.join(' · ')) + '</small></span><b>상담 후 견적</b></li>';
+      }
+      var parts = [];
+      if(it.spec) parts.push(it.spec);
+      if(it.prep) parts.push('손질: ' + it.prep);
+      return '<li><span>' + esc(it.name) + (parts.length ? ' · ' + esc(parts.join(' · ')) : '') + ' × ' + it.qty + '</span><b>' + (it.lineTotal > 0 ? fmt(it.lineTotal) + '원' : '가격 문의') + '</b></li>';
+    }).join('');
+    var phoneDigits = String(o.customerPhone || '').replace(/[^0-9]/g, '');
+    var pm = o.paymentMethod === 'bank' ? 'bank' : 'onsite';
+    var payBadge = pm === 'bank'
+      ? (o.paymentConfirmed ? '<span class="ord-pay paid">✓ 입금확인 완료</span>' : '<span class="ord-pay wait">🏦 계좌입금 · 입금대기</span>')
+      : '<span class="ord-pay onsite">🏪 현장결제</span>';
+    var payRow = '<div class="ord-payrow">' + payBadge +
+      (pm === 'bank' && o.depositorName ? '<span class="ord-depositor">입금자명: ' + esc(o.depositorName) + '</span>' : '') + '</div>';
+    var btns = '';
+    if(pm === 'bank' && !o.paymentConfirmed) btns += '<button type="button" class="ord-go-pay" data-ord-pay="1" data-ord-id="' + esc(o.id) + '">✓ 입금확인</button>';
+    if(st === 'new') btns += '<button type="button" class="ord-go-prep" data-ord-status="preparing" data-ord-id="' + esc(o.id) + '">확인 · 준비 중</button>';
+    else if(st === 'preparing') btns += '<button type="button" class="ord-go-done" data-ord-status="done" data-ord-id="' + esc(o.id) + '">✓ 완료</button>';
+    btns += '<button type="button" class="ord-del" data-ord-del="' + esc(o.id) + '">삭제</button>';
+    return '<div class="ord-card st-' + esc(st) + '" data-ord-card="' + esc(o.id) + '">' +
+      '<div class="ord-top"><b class="ord-no">주문번호 ' + esc(o.orderNo || o.id) + '</b><span class="ord-badge st-' + esc(st) + '">' + (st === 'new' ? '🔴 새 주문' : st === 'preparing' ? '🍳 준비 중' : '✓ 완료') + '</span></div>' +
+      '<div class="ord-time">🕒 ' + esc(fmtDateTime(o.createdAt)) + '</div>' +
+      '<div class="ord-cust">' +
+        '<a class="ord-call" href="tel:' + esc(phoneDigits) + '">👤 ' + esc(o.customerName || '성함 없음') + ' · 📱 ' + esc(o.customerPhone || '연락처 없음') + '</a>' +
+        '<span class="ord-rec ' + rec + '">' + (rec === 'delivery' ? '🚚 배달 요청' : '🏪 매장 방문 픽업') + '</span>' +
+      '</div>' +
+      payRow +
+      (o.addressNote ? '<div class="ord-addr">📝 ' + esc(o.addressNote) + '</div>' : '') +
+      '<ul class="ord-items">' + itemsHtml + '</ul>' +
+      '<div class="ord-total"><span>합계' + (o.hasGiftSet ? ' (선물세트 상담 후 견적)' : '') + '</span><b>' + fmt(o.totalAmount) + '원</b></div>' +
+      '<div class="ord-btns">' + btns + '</div>' +
+    '</div>';
+  }
+  function setOrderPayment(id){
+    var o = orderById(id);
+    if(!o) return;
+    if(o.paymentConfirmed) return;
+    o.paymentConfirmed = true;
+    o.updatedAt = nowIso();
+    touch(250);
+    renderOrders();
+    toast('🏦 ' + (o.customerName || '고객') + '님 입금확인 완료로 바꿨어요.');
+  }
+  function setOrderStatus(id, status){
+    var o = orderById(id);
+    if(!o) return;
+    if(status !== 'new' && status !== 'preparing' && status !== 'done') return;
+    if(o.status === status) return;
+    o.status = status;
+    o.updatedAt = nowIso();
+    markOrdersSeen([o.id]);
+    touch(250);
+    renderOrders();
+    toast(status === 'preparing' ? ('주문 ' + (o.orderNo || '') + ' 확인 · 준비 중으로 바꿨어요.') : ('주문 ' + (o.orderNo || '') + ' 완료 처리했어요.'));
+  }
+  function deleteOrder(id){
+    var o = orderById(id);
+    if(!o) return;
+    if(!confirm('주문번호 ' + (o.orderNo || '') + ' (' + (o.customerName || '고객') + '님) 주문을 삭제할까요?')) return;
+    state.orders = allOrders().filter(function(x){ return x.id !== id; });
+    touch(250);
+    renderOrders();
+    toast('주문을 삭제했어요.');
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -2870,6 +3607,7 @@
      Supabase 동기화 (bk_rooms · NAMWON_HARIM_STATE)
      ══════════════════════════════════════════════════════════ */
   var dataInited = false, pushTimer = null, pushInFlight = false, pushAgain = false, lastSyncOk = true;
+  var pendingRemote = null;   // 관리자 입력 중이라 바로 반영 못 한 새 주문이 담긴 서버 최신본
   var firstSync = Promise.resolve();   // 첫 서버 불러오기 완료를 기다리는 용도(동의 기록 저장 순서 보장)
   var versionNotified = false;
   var lastPullMigrated = false;   // 방금 받은 서버 데이터가 예전 카테고리 체계여서 이 기기에서 새 체계로 옮겼는지
@@ -2961,6 +3699,7 @@
     renderCartBar();
     if(ui.popupOpen && ui.popupAuto) renderPopup();
     if(ui.view === 'admin' && !adminBusy()) renderAdmin();
+    updateAdminOrderBadge();
   }
 
   function pullInBackground(){
@@ -2969,9 +3708,15 @@
       lastSyncOk = true;
       updateSyncBadge();
       if(!remote) return;
-      if(ts(remote.updatedAt) > ts(state.updatedAt) && !adminBusy()){
-        adoptRemote(remote);
-        if(lastPullMigrated) touch(350);   // 예전 카테고리 데이터를 새 체계로 옮겼으면 서버에도 저장
+      var hadNew = detectNewOrders(remote.orders);   // 새 주문이 들어왔는지 먼저 확인(알림 배너·딩동)
+      if(ts(remote.updatedAt) > ts(state.updatedAt)){
+        if(!adminBusy()){
+          pendingRemote = null;
+          adoptRemote(remote);
+          if(lastPullMigrated) touch(350);   // 예전 카테고리 데이터를 새 체계로 옮겼으면 서버에도 저장
+        }else if(hadNew){
+          pendingRemote = remote;   // 입력 중이면 ‘주문 보기’를 눌렀을 때 바로 반영
+        }
       }
       if(ui.popupOpen && ui.popupAuto && !state.popup.enabled && !remote.popup.enabled){
         hidePopup();
@@ -3007,7 +3752,9 @@
     sha256Hex(PIN_SALT + ':' + pin).then(function(h){
       if(h === PIN_HASH){
         try{ sessionStorage.setItem(LS_UNLOCK, '1'); }catch(e){}
+        markAdminDevice();
         $('pinInput').value = '';
+        if(newOrdersCount() > 0) ui.adminTab = 'orders';
         renderAdmin();
       }else{
         showPinErr('번호가 달라요. 다시 입력해 주세요. (처음 번호는 0707)');
@@ -3023,6 +3770,7 @@
     var unlocked = isUnlocked();
     $('adminGate').hidden = unlocked;
     $('adminPanel').hidden = !unlocked;
+    updateAdminOrderBadge();
     if(!unlocked){
       setTimeout(function(){ try{ $('pinInput').focus(); }catch(e){} }, 60);
       return;
@@ -3031,24 +3779,32 @@
     if(document.activeElement !== $('apSubtitle')) $('apSubtitle').value = state.popup.subtitle || '';
     if(document.activeElement !== $('aNotice')) $('aNotice').value = state.notice || '';
     if(document.activeElement !== $('aHours')) $('aHours').value = state.hours || '';
+    var st = state.store || {};
+    if($('aBankName') && document.activeElement !== $('aBankName')) $('aBankName').value = st.bankName || '';
+    if($('aBankAccount') && document.activeElement !== $('aBankAccount')) $('aBankAccount').value = st.bankAccount || '';
+    if($('aBankHolder') && document.activeElement !== $('aBankHolder')) $('aBankHolder').value = st.bankHolder || '';
     $('apEnabled').checked = !!state.popup.enabled;
     renderAdminCats();
     renderAdminItems();
     applyAdminTab();
     renderWholesale();
     renderConsents();
+    renderOrders();
+    updateAdminOrderBadge();
     updateSyncBadge();
   }
 
   function applyAdminTab(){
-    var tab = (ui.adminTab === 'wholesale' || ui.adminTab === 'consent') ? ui.adminTab : 'shop';
+    var tab = (ui.adminTab === 'wholesale' || ui.adminTab === 'consent' || ui.adminTab === 'orders') ? ui.adminTab : 'shop';
     $('adminShopPane').hidden = tab !== 'shop';
     $('adminWholePane').hidden = tab !== 'wholesale';
     if($('adminConsentPane')) $('adminConsentPane').hidden = tab !== 'consent';
-    var sb = $('atabShop'), wb = $('atabWhole'), cb = $('atabConsent');
-    if(sb){ sb.classList.toggle('on', tab === 'shop'); sb.setAttribute('aria-selected', tab === 'shop' ? 'true' : 'false'); }
-    if(wb){ wb.classList.toggle('on', tab === 'wholesale'); wb.setAttribute('aria-selected', tab === 'wholesale' ? 'true' : 'false'); }
-    if(cb){ cb.classList.toggle('on', tab === 'consent'); cb.setAttribute('aria-selected', tab === 'consent' ? 'true' : 'false'); }
+    if($('adminOrdersPane')) $('adminOrdersPane').hidden = tab !== 'orders';
+    var tabMap = { orders: 'atabOrders', shop: 'atabShop', wholesale: 'atabWhole', consent: 'atabConsent' };
+    Object.keys(tabMap).forEach(function(k){
+      var b = $(tabMap[k]);
+      if(b){ b.classList.toggle('on', tab === k); b.setAttribute('aria-selected', tab === k ? 'true' : 'false'); }
+    });
   }
 
   function renderAdminCats(){
@@ -3907,15 +4663,19 @@
     $('homeView').hidden = (v !== 'home');
     $('adminView').hidden = (v !== 'admin');
     document.body.classList.toggle('in-admin', v === 'admin');
-    $('adminBtnTop').textContent = v === 'admin' ? '🏠' : '🔐';
+    var ico = $('adminBtnIco');
+    if(ico) ico.textContent = v === 'admin' ? '🏠' : '🔐';
     $('adminBtnTop').setAttribute('title', v === 'admin' ? '손님 화면으로' : '사장님 관리자');
     $('adminBtnTop').setAttribute('aria-label', v === 'admin' ? '손님 화면으로' : '사장님 관리자');
     if(v === 'home'){
       renderHome();
       renderCartBar();
     }else{
+      if(isUnlocked() && newOrdersCount() > 0) ui.adminTab = 'orders';
       renderAdmin();
+      if(newOrderBannerOrders.length && $('newOrderBanner')) $('newOrderBanner').hidden = false;
     }
+    updateAdminOrderBadge();
     try{ window.scrollTo(0, 0); }catch(e){}
   }
 
@@ -3986,6 +4746,10 @@
       if(!cur) return;
       if(act === 'plus') setLineQty(key, cur.qty + 1);
       else if(act === 'minus') setLineQty(key, cur.qty - 1);
+      else if(act === 'del'){
+        setLineQty(key, 0);
+        toast('장바구니에서 삭제했어요.');
+      }
     });
     $('cartClearBtn').addEventListener('click', function(){
       cart = [];
@@ -3995,6 +4759,49 @@
       renderGrid();
       toast('장바구니를 비웠어요.');
     });
+
+    // 앱으로 주문 접수 (고객) — 장바구니 시트·하단 바의 ‘📝 주문하기’
+    $('cartOrderMainBtn').addEventListener('click', openOrderSubmit);
+    $('cartOrderBtn').addEventListener('click', openOrderSubmit);
+    $('osCloseBtn').addEventListener('click', function(){ closeOrderSubmit(); openCart(); });
+    $('osDoneCloseBtn').addEventListener('click', closeOrderSubmit);
+    $('orderSubmitModal').addEventListener('click', function(e){ if(e.target === $('orderSubmitModal')) closeOrderSubmit(); });
+    $('osPhone').addEventListener('input', function(){ this.value = formatPhoneInput(this.value); });
+    $('osPayChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-pay]');
+      if(!b) return;
+      setOrderPay(b.getAttribute('data-pay'));
+    });
+    $('osBankCopyBtn').addEventListener('click', copyBankAccount);
+    $('osDoneBankCopyBtn').addEventListener('click', copyBankAccount);
+    $('osSubmitBtn').addEventListener('click', submitOrder);
+
+    // 사장님: 주문 접수 탭 · 새 주문 알림 배너
+    $('adminOrders').addEventListener('click', function(e){
+      var pb = e.target.closest('[data-ord-pay]');
+      if(pb){ setOrderPayment(pb.getAttribute('data-ord-id')); return; }
+      var sb = e.target.closest('[data-ord-status]');
+      if(sb){ setOrderStatus(sb.getAttribute('data-ord-id'), sb.getAttribute('data-ord-status')); return; }
+      var db = e.target.closest('[data-ord-del]');
+      if(db){ deleteOrder(db.getAttribute('data-ord-del')); }
+    });
+    $('ordFilterBar').addEventListener('click', function(e){
+      var b = e.target.closest('[data-ord-filter]');
+      if(!b) return;
+      ui.ordFilter = b.getAttribute('data-ord-filter');
+      renderOrders();
+    });
+    $('newOrderGoBtn').addEventListener('click', function(){
+      if(!isUnlocked()){ try{ $('pinInput').focus(); }catch(e){} return; }
+      hideNewOrderBanner();
+      ui.adminTab = 'orders';
+      if(pendingRemote && !adminBusy()){ var pr = pendingRemote; pendingRemote = null; adoptRemote(pr); }
+      applyAdminTab();
+      renderOrders();
+      try{ window.scrollTo(0, 0); }catch(e){}
+    });
+    $('newOrderCloseBtn').addEventListener('click', hideNewOrderBanner);
+    document.addEventListener('pointerdown', ensureAudio);
 
     // 팝업
     $('openPopupBtn').addEventListener('click', function(){ showPopup(false); });
@@ -4118,6 +4925,9 @@
     $('apSubtitle').addEventListener('input', function(){ state.popup.subtitle = this.value; touch(800); });
     $('aNotice').addEventListener('input', function(){ state.notice = this.value; touch(800); });
     $('aHours').addEventListener('input', function(){ state.hours = this.value; touch(800); });
+    if($('aBankName')) $('aBankName').addEventListener('input', function(){ state.store = state.store || {}; state.store.bankName = this.value; touch(800); });
+    if($('aBankAccount')) $('aBankAccount').addEventListener('input', function(){ state.store = state.store || {}; state.store.bankAccount = this.value; touch(800); });
+    if($('aBankHolder')) $('aBankHolder').addEventListener('input', function(){ state.store = state.store || {}; state.store.bankHolder = this.value; touch(800); });
 
     // 관리자 품목 목록
     // 품목 추가 버튼(상단 · 품목 관리 헤더)
@@ -4144,16 +4954,18 @@
     $('catModal').addEventListener('click', function(e){ if(e.target === $('catModal')) closeCatModal(); });
     $('cmName').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); saveCat(); } });
 
-    // 관리자 탭 전환 (매장·품목 관리 ↔ 도매유통 관리장)
+    // 관리자 탭 전환 (주문 접수 ↔ 매장·품목 관리 ↔ 도매유통 관리장 ↔ 고객 동의 내역)
     var atabs = document.querySelector('.admin-tabs');
     if(atabs) atabs.addEventListener('click', function(e){
       var b = e.target.closest('[data-atab]');
       if(!b) return;
       var t = b.getAttribute('data-atab');
-      ui.adminTab = (t === 'wholesale' || t === 'consent') ? t : 'shop';
+      ui.adminTab = (t === 'wholesale' || t === 'consent' || t === 'orders') ? t : 'shop';
+      if(ui.adminTab === 'orders' && pendingRemote && !adminBusy()){ var pr2 = pendingRemote; pendingRemote = null; adoptRemote(pr2); }
       applyAdminTab();
       renderWholesale();
       renderConsents();
+      renderOrders();
     });
 
     // 고객 동의 내역 (관리자) · 매장용 QR코드
@@ -4329,9 +5141,11 @@
   function init(){
     initStaticLinks();
     bindEvents();
+    baselineOrdersSeen();
     renderHome();
     renderCartBar();
     renderAdmin();
+    updateAdminOrderBadge();
 
     // 첫 진입 : 아직 동의하지 않은 기기 → 이용 동의 모달을 먼저 띄우고,
     // 동의를 마치면 오늘의 특가 팝업으로 자연스럽게 이어진다.
@@ -4357,8 +5171,10 @@
       if(!localNewer){
         state = remote;
         saveLocal();
+        baselineOrdersSeen();
         renderHome();
         renderCartBar();
+        updateAdminOrderBadge();
         if(ui.popupOpen && ui.popupAuto){
           if(!state.popup.enabled){ hidePopup(); }
           else renderPopup();
