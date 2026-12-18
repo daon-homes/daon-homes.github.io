@@ -45,7 +45,7 @@
     /* ---------- 탭 위 한 줄 안내 ---------- */
     ["예약은 위에서부터 순서대로 하면 돼요", "Book from the top, one step at a time.", "上から順番に予約すればOK。", "从上往下按顺序预订就好。", "Đặt chỗ lần lượt từ trên xuống nhé.", "Reserva desde arriba, paso a paso."],
     ["먼저 '여행짜기'에서 여행을 골라 주세요", "First pick a trip in \"Plan trip\".", "まず「旅行プラン」で旅行を選んでください。", "请先在“制定行程”里选一个旅行。", "Trước tiên hãy chọn chuyến đi ở \"Lên kế hoạch\".", "Primero elige un viaje en \"Planear\"."],
-    ["체크만 하면 돼요. 다 챙기면 끝!", "Just tick the boxes. When it's all packed, you're done!", "チェックするだけ。全部そろえば完了！", "只要打勾就好，全部收好就完成！", "Chỉ cần đánh dấu. Đủ hết là xong!", "Solo marca. ¡Cuando esté todo, listo!"],
+    ["챙긴 것만 체크하세요", "Tick what you have packed", "持って行くものだけチェック", "打包好的就打勾", "Đánh dấu món đã chuẩn bị", "Marca lo que ya tienes"],
     ["여행을 고르면 챙길 것을 알려드려요", "Pick a trip and I'll list what to pack.", "旅行を選ぶと持ち物を教えます。", "选好旅行，我会告诉你带什么。", "Chọn chuyến đi, tôi sẽ gợi ý đồ cần mang.", "Elige un viaje y te diré qué llevar."],
     ["일행과 일정·사진을 같이 봐요", "Share plans and photos with your group.", "仲間と予定・写真を共有。", "和同伴一起看行程和照片。", "Cùng nhóm xem lịch và ảnh.", "Comparte plan y fotos con el grupo."],
     ["여행 중에 여기만 보면 돼요", "Everything you need during the trip is here.", "旅行中はここを見るだけ。", "旅途中只看这里就好。", "Trong chuyến đi chỉ cần xem ở đây.", "Durante el viaje, mira solo aquí."],
@@ -181,7 +181,7 @@
     ["지난 여행 추억 앨범", "Past trip albums", "過去の旅行アルバム", "以往旅行相册", "Album chuyến trước", "Álbumes de viajes pasados"],
     ["여행별로 모아 둔 사진이에요", "Photos gathered trip by trip", "旅行ごとに集めた写真です", "按旅行整理的照片", "Ảnh gom theo từng chuyến đi", "Fotos reunidas viaje a viaje"],
     ["여행별로 모아 둔 사진을 다시 볼 수 있어요", "Look back at photos from each trip", "旅行ごとに集めた写真をまた見られます", "可以再看每次旅行的照片", "Xem lại ảnh của từng chuyến đi", "Vuelve a ver las fotos de cada viaje"],
-    ["앨범 이름을 정해 사진을 모아 둘 수 있어요", "Name an album and keep your photos together", "アルバム名を決めて写真をまとめられます", "给相册起名，把照片收在一起", "Đặt tên album và gom ảnh lại", "Ponle nombre al álbum y guarda tus fotos juntas"],
+    ["여행 사진을 앨범으로 모아 두세요", "Keep your travel photos in albums", "旅行写真をアルバムにまとめましょう", "把旅行照片收进相册吧", "Gom ảnh du lịch vào album nhé", "Guarda tus fotos de viaje en álbumes"],
     ["모임방 단체 앨범에 사진을 올리면 여기에 저절로 모여요", "Photos you add to the group album gather here by themselves", "グループのアルバムに写真を上げるとここに自動で集まります", "在群相册上传照片，就会自动汇总到这里", "Ảnh đăng vào album nhóm sẽ tự gom về đây", "Las fotos del álbum del grupo se reúnen aquí solas"],
     ["사진을 누르면 장소·지도로 다시 볼 수 있어요.", "Tap a photo to see its place and map again", "写真をタップすると場所・地図でもう一度見られます", "点照片可以再看地点和地图", "Chạm ảnh để xem lại nơi chụp và bản đồ", "Toca una foto para ver el lugar y el mapa"],
     ["아직 모인 사진이 없어요", "No photos gathered yet", "まだ写真が集まっていません", "还没有汇总的照片", "Chưa có ảnh nào được gom", "Aún no hay fotos reunidas"],

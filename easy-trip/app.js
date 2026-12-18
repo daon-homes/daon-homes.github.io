@@ -10189,14 +10189,14 @@
     const conf = g && !!S.confirmed && !planFromRoom();
     const txt = {
       book: planFromRoom() && g ? "개인 여행을 만들면 예약할 수 있어요" : g ? "예약은 위에서부터 순서대로 하면 돼요" : "먼저 '여행짜기'에서 여행을 골라 주세요",
-      pack: "체크만 하면 돼요. 다 챙기면 끝!",
+      pack: "챙긴 것만 체크하세요",
       room: "개인 여행과 단체 여행을 한 곳에서 봐요",
       go: g
         ? simpleGuide()
           ? "여행지 명소와 길찾기만 모았어요"
           : "여행 중에 여기만 보면 돼요"
         : "여행을 고르면 일정·지도·회화를 모아 드려요",
-      album: "앨범 이름을 정해 사진을 모아 둘 수 있어요",
+      album: "여행 사진을 앨범으로 모아 두세요",
     };
     $$("[data-guide]").forEach((el) => {
       const k = el.dataset.guide;

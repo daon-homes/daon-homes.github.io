@@ -558,14 +558,13 @@
     });
     var head =
       '<div class="card rm-mem">' +
-      '<div class="block-head"><span class="step-no">📸</span><div><h2>여행 추억 앨범</h2>' +
-      "<p>앨범 이름을 적고 사진을 고르면 바로 만들어져요</p></div></div>" +
+      '<div class="block-head"><span class="step-no">📸</span><div><h2>여행 추억 앨범</h2></div></div>' +
       '<div class="rm-mem-new">' +
       '<input class="rm-in rm-memo-in" id="rmMemNewName" maxlength="30" placeholder="앨범 제목 (예: 2027 오키나와 가족여행)" aria-label="새 앨범 제목" />' +
       '<label class="rm-btn sky rm-file">📷 사진 고르기 (여러 장)' +
       '<input type="file" id="rmMemNewFile" accept="image/*,.heic,.heif" multiple />' +
       "</label>" +
-      '<p class="rm-hint">제목을 비워 두면 오늘 날짜로 이름을 지어 드려요. 찍은 시간·위치는 저절로 남아요.</p>' +
+      '<p class="rm-hint">제목을 비우면 오늘 날짜로 저장돼요.</p>' +
       "</div>";
     if (!l.length) {
       return (
@@ -589,7 +588,6 @@
     return (
       head +
       '<div class="rm-mem-list">' + rows + "</div>" +
-      '<p class="rm-mem-note">앨범을 누르면 사진을 더 넣고, 이름을 고치고, 지울 수 있어요.</p>' +
       "</div>"
     );
   }
