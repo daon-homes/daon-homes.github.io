@@ -1395,7 +1395,7 @@
       if (g.countIn > 0) meta += '<span class="gm-pill gm-in">입금 ' + fmtWon(g.sumIn) + '</span>';
       if (g.countOut > 0) meta += '<span class="gm-pill gm-out">출금 ' + fmtWon(g.sumOut) + '</span>';
       var tools = '<div class="group-tools">'
-        + '<button type="button" class="gt-btn gt-add" data-add-event="' + esc(g.key) + '">+ 추가</button>'
+        + (g.countIn > 0 ? '<button type="button" class="gt-btn gt-add" data-add-event="' + esc(g.key) + '">+ 추가</button>' : '')
         + '<button type="button" class="gt-btn gt-csv" data-csv-event="' + esc(g.key) + '">CSV</button>'
         + '</div>';
       var cards = g.items.map(function(it){ return itemCardHTML(it, { showEvent: !!ui.search }); }).join('');
