@@ -14850,7 +14850,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 155;
+  window.BK_APP_VER = 156;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.

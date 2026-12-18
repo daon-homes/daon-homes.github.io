@@ -232,6 +232,13 @@
   };
   /* 유럽은 도시마다 그 나라 말로 (없으면 영어) */
   var EU_PHRASE = { "파리": "fr", "로마": "it", "바르셀로나": "es", "프라하": "cs", "부다페스트": "hu", "비엔나": "de", "스위스": "de" };
+  function phraseKeyOf(t) {
+    var cc = ccOf(t);
+    var dest = String((t && t.dest) || "");
+    var k = cc === "eu" ? (EU_PHRASE[dest] || "en") : cc;
+    if (k === "sg" || k === "gb") return "en";
+    return PHRASE[k] ? k : "en";
+  }
   function phraseOf(t) {
     var cc = ccOf(t);
     var dest = String((t && t.dest) || "");
@@ -505,10 +512,8 @@
       document.body.style.overflow = $("#aptSheet") && !$("#aptSheet").hidden ? "hidden" : "";
     } catch (e) {}
   }
-  function speak() {
-    var t = overTrip();
-    if (!t) return;
-    var ph = phraseOf(t);
+  var curAudio = null;
+  function speakFallback(ph) {
     try {
       if (!window.speechSynthesis) { toast("이 폰에서는 소리로 읽어 주지 못해요 — 글자만 보여 주세요"); return; }
       window.speechSynthesis.cancel();
@@ -518,6 +523,23 @@
       window.speechSynthesis.speak(u);
     } catch (e) {
       toast("소리로 읽어 주지 못했어요 — 글자만 보여 주세요");
+    }
+  }
+  function speak() {
+    var t = overTrip();
+    if (!t) return;
+    var ph = phraseOf(t);
+    var key = phraseKeyOf(t);
+    try {
+      if (curAudio) { try { curAudio.pause(); curAudio.currentTime = 0; } catch (e) {} curAudio = null; }
+      var a = new Audio("./audio/apt_" + key + ".mp3?v=156");
+      curAudio = a;
+      var p = a.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () { speakFallback(ph); });
+      }
+    } catch (e) {
+      speakFallback(ph);
     }
   }
 
