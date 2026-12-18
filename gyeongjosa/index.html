@@ -111,15 +111,47 @@
     .group { margin-top: 14px; }
     .group-head {
       width: 100%; display: flex; align-items: center; gap: 8px;
-      background: #8d95a6; color: #fff; border-radius: 14px; padding: 13px 16px;
+      background: #8d95a6; color: #fff; border-radius: 14px; padding: 11px 16px;
       font-weight: 800; font-size: 15px; text-align: left;
       box-shadow: 0 2px 8px rgba(90,100,120,.18);
     }
     .group-head:active { filter: brightness(.96); }
-    .group-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .group-meta { font-size: 12px; font-weight: 700; opacity: .92; white-space: nowrap; }
+    .group-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .group-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .group-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12px; font-weight: 800; }
+    .gm-pill { border-radius: 999px; padding: 2px 8px; background: rgba(255,255,255,.2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .gm-pill.gm-in { background: rgba(34,197,94,.32); color: #eafff0; }
+    .gm-pill.gm-out { background: rgba(255,90,54,.38); color: #fff3f0; }
     .group-chev { font-size: 13px; opacity: .95; }
     .group-body { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .group-actions { display: flex; gap: 6px; }
+    .ga-add {
+      flex: 1 1 auto; min-width: 0; background: #ff5a36; color: #fff; border-radius: 12px;
+      padding: 11px 10px; font-size: 14px; font-weight: 900; letter-spacing: -0.2px;
+      box-shadow: 0 4px 10px rgba(255,90,54,.25); white-space: nowrap;
+    }
+    .ga-add:active { transform: scale(.98); }
+    .ga-csv {
+      flex: 0 0 auto; background: #fff; border: 1px solid #e6e7ec; border-radius: 12px;
+      padding: 11px 10px; font-size: 12.5px; font-weight: 800; color: #555b66; white-space: nowrap;
+    }
+    .ga-search {
+      flex: 0 0 auto; width: 42px; background: #fff; border: 1px solid #e6e7ec; border-radius: 12px;
+      font-size: 14px; display: grid; place-items: center;
+    }
+    @media (max-width: 360px) { .ga-add { font-size: 13px; padding: 11px 8px; } .ga-csv { font-size: 12px; padding: 11px 8px; } }
+    .event-banner { background: #fff4f1; border: 1px solid #ffd6cb; color: #c2410c; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 800; margin-top: 4px; line-height: 1.5; }
+    .event-banner .eb-date, .event-banner .eb-event { color: #7c2d12; }
+    .event-banner .eb-type.in { color: #15803d; }
+    .event-banner .eb-type.out { color: #d9431f; }
+    .ev-chip small { font-weight: 700; opacity: .7; font-size: 11.5px; }
+    .extra-toggle {
+      width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+      background: #f6f7f9; border: 1px dashed #d3d7de; font-size: 13.5px; font-weight: 800; color: #555b66; text-align: center;
+    }
+    .extra-toggle:active { background: #eef0f3; }
+    #editModal.quick #fieldName { margin-top: 14px; }
+    #editModal.quick #fieldName .inp, #editModal.quick #fieldAmount .inp { padding: 14px 14px; font-size: 17px; font-weight: 800; }
 
     /* ---------- 내역 카드 ---------- */
     .item-card {
@@ -412,19 +444,23 @@
         <button type="button" class="sheet-close" data-close="editModal" aria-label="닫기">✕</button>
       </div>
       <div class="sheet-body">
-        <div class="type-toggle" role="group" aria-label="입금·출금 선택">
+        <div id="eventBanner" class="event-banner" hidden></div>
+        <div class="type-toggle" id="typeToggle" role="group" aria-label="입금·출금 선택">
           <button type="button" class="type-btn in" id="typeIn" data-type="in">🟢 입금(받음)</button>
           <button type="button" class="type-btn out" id="typeOut" data-type="out">🔴 출금(보냄)</button>
         </div>
 
-        <div class="field">
+        <div class="field" id="fieldDate">
           <label class="flabel" for="fDate">날짜</label>
           <input class="inp" type="date" id="fDate" />
         </div>
 
-        <div class="field">
+        <div class="field" id="fieldEvent">
           <label class="flabel" for="fEvent">경조사명</label>
           <input class="inp" type="text" id="fEvent" placeholder="예) 황수환선배 둘째아들 결혼식" autocomplete="off" />
+          <div class="chip-sub" id="recentEventsLabel" hidden>최근 행사 · 누르면 같은 행사로 이어서 입력해요</div>
+          <div class="chips" id="recentEventChips" hidden></div>
+          <div class="chip-sub">행사 종류</div>
           <div class="chips" id="eventChips">
             <button type="button" class="chip" data-event="결혼식">결혼식</button>
             <button type="button" class="chip" data-event="장례식">장례식</button>
@@ -434,32 +470,13 @@
           </div>
         </div>
 
-        <div class="field">
-          <label class="flabel" for="fName">이름</label>
+        <div class="field" id="fieldName">
+          <label class="flabel" for="fName" id="fNameLabel">이름</label>
           <input class="inp" type="text" id="fName" placeholder="예) 홍길동" autocomplete="off" />
         </div>
 
-        <div class="field">
-          <label class="flabel" for="fPhone">전화번호 <small>(선택)</small></label>
-          <input class="inp" type="tel" inputmode="tel" id="fPhone" placeholder="예) 010-1234-5678" autocomplete="off" />
-        </div>
-
-        <div class="field">
-          <label class="flabel" for="fRelation">관계</label>
-          <input class="inp" type="text" id="fRelation" placeholder="직접 입력" autocomplete="off" />
-          <div class="chips" id="relationChips">
-            <button type="button" class="chip" data-rel="선배">선배</button>
-            <button type="button" class="chip" data-rel="후배">후배</button>
-            <button type="button" class="chip" data-rel="친구">친구</button>
-            <button type="button" class="chip" data-rel="직장">직장</button>
-            <button type="button" class="chip" data-rel="친척">친척</button>
-            <button type="button" class="chip" data-rel="JC">JC</button>
-            <button type="button" class="chip" data-rel="지인">지인</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="flabel" for="fAmount">금액</label>
+        <div class="field" id="fieldAmount">
+          <label class="flabel" for="fAmount" id="fAmountLabel">금액</label>
           <div class="amt-wrap">
             <input class="inp" type="text" inputmode="numeric" id="fAmount" placeholder="직접 입력" autocomplete="off" />
           </div>
@@ -481,38 +498,60 @@
           </div>
         </div>
 
-        <div class="field">
-          <span class="flabel">전달 방식 <small>(선택)</small></span>
-          <div class="chips" id="methodChips">
-            <button type="button" class="chip" data-method="envelope">✉️ 봉투</button>
-            <button type="button" class="chip" data-method="account">🏦 계좌이체</button>
+        <button type="button" class="extra-toggle" id="extraToggle" aria-expanded="false" hidden>추가 정보 입력 (선택) ▾</button>
+        <div id="extraFields">
+          <div class="field">
+            <label class="flabel" for="fRelation">관계</label>
+            <input class="inp" type="text" id="fRelation" placeholder="직접 입력" autocomplete="off" />
+            <div class="chips" id="relationChips">
+              <button type="button" class="chip" data-rel="선배">선배</button>
+              <button type="button" class="chip" data-rel="후배">후배</button>
+              <button type="button" class="chip" data-rel="친구">친구</button>
+              <button type="button" class="chip" data-rel="직장">직장</button>
+              <button type="button" class="chip" data-rel="친척">친척</button>
+              <button type="button" class="chip" data-rel="JC">JC</button>
+              <button type="button" class="chip" data-rel="지인">지인</button>
+            </div>
           </div>
-        </div>
 
-        <div class="field">
-          <span class="flabel">참석 여부 <small>(선택)</small></span>
-          <div class="chips" id="attendChips">
-            <button type="button" class="chip" data-attend="attend">🙋 직접 참석</button>
-            <button type="button" class="chip" data-attend="absent">🙅 불참</button>
+          <div class="field">
+            <label class="flabel" for="fPhone">전화번호 <small>(선택)</small></label>
+            <input class="inp" type="tel" inputmode="tel" id="fPhone" placeholder="예) 010-1234-5678" autocomplete="off" />
           </div>
-        </div>
 
-        <div class="field">
-          <span class="flabel">📷 초대장·사진 <small>(최대 3장)</small></span>
-          <label class="photo-add" for="fPhotos">📷 사진 추가
-            <input type="file" id="fPhotos" class="file-hidden" accept="image/*" multiple />
-          </label>
-          <div class="photo-grid" id="photoEditGrid"></div>
-          <div class="photo-count" id="photoCount">0 / 3장</div>
-        </div>
+          <div class="field">
+            <span class="flabel">전달 방식 <small>(선택)</small></span>
+            <div class="chips" id="methodChips">
+              <button type="button" class="chip" data-method="envelope">✉️ 봉투</button>
+              <button type="button" class="chip" data-method="account">🏦 계좌이체</button>
+            </div>
+          </div>
 
-        <div class="field">
-          <label class="reply reply-row"><input type="checkbox" id="fReply" /> <span>답례 완료</span></label>
-        </div>
+          <div class="field">
+            <span class="flabel">참석 여부 <small>(선택)</small></span>
+            <div class="chips" id="attendChips">
+              <button type="button" class="chip" data-attend="attend">🙋 직접 참석</button>
+              <button type="button" class="chip" data-attend="absent">🙅 불참</button>
+            </div>
+          </div>
 
-        <div class="field">
-          <label class="flabel" for="fMemo">메모</label>
-          <textarea class="inp" id="fMemo" rows="2" placeholder="한 줄 메모 (선택)"></textarea>
+          <div class="field">
+            <span class="flabel">📷 초대장·사진 <small>(최대 3장)</small></span>
+            <label class="photo-add" for="fPhotos">📷 사진 추가
+              <input type="file" id="fPhotos" class="file-hidden" accept="image/*" multiple />
+            </label>
+            <div class="photo-grid" id="photoEditGrid"></div>
+            <div class="photo-count" id="photoCount">0 / 3장</div>
+          </div>
+
+          <div class="field">
+            <label class="reply reply-row"><input type="checkbox" id="fReply" /> <span>답례 완료</span></label>
+          </div>
+
+          <div class="field">
+            <label class="flabel" for="fMemo">메모</label>
+            <textarea class="inp" id="fMemo" rows="2" placeholder="한 줄 메모 (선택)"></textarea>
+          </div>
         </div>
 
         <div class="form-actions">
@@ -731,6 +770,10 @@
   var editPhotos = [];
   var origPhotos = [];
   var pendingPhotos = [];
+  var quickMode = false;        // 행사 그룹의 '＋ 이 행사에 추가' → 이름·금액만 찍는 초간단 모드
+  var quickExtraOpen = false;   // 초간단 모드에서 '추가 정보 입력' 펼침 여부
+  var editEventKey = '';
+  var editMethodTouched = false;
 
   var menuItemId = '';
   var menuScrollY = 0;
@@ -1187,6 +1230,60 @@
   }
   function photoUrl(p){ return typeof p === 'string' ? p : (p && (p.url || p.dataUrl)) || ''; }
 
+  // 경조사명별로 묶고 인원(N명) · 입금/출금 합계 · 대표 날짜/구분을 계산한다
+  function eventGroupsFrom(items){
+    var groups = [];
+    var map = {};
+    items.forEach(function(it){
+      var key = it.event || '(경조사명 없음)';
+      if (!map[key]){
+        map[key] = { key: key, items: [], sumIn: 0, sumOut: 0, countIn: 0, countOut: 0, repDate: '', repType: 'out' };
+        groups.push(map[key]);
+      }
+      var g = map[key];
+      g.items.push(it);
+      var amt = Number(it.amount) || 0;
+      if (it.type === 'in'){ g.sumIn += amt; g.countIn++; } else { g.sumOut += amt; g.countOut++; }
+      if (String(it.date || '') > g.repDate) g.repDate = String(it.date || '');
+    });
+    groups.forEach(function(g){
+      // items는 최신순 → 대표 구분은 수가 많은 쪽, 같으면 가장 최근 것
+      g.repType = g.items[0] && g.items[0].type === 'in' ? 'in' : 'out';
+      if (g.countIn > g.countOut) g.repType = 'in';
+      else if (g.countOut > g.countIn) g.repType = 'out';
+      if (!g.repDate) g.repDate = todayStr();
+      g.count = g.items.length;
+    });
+    return groups;
+  }
+
+  // 기존/최근 행사 목록 (새 내역 입력 모달의 행사 칩 · 이 행사에 추가 기본값)
+  function recentEvents(limit){
+    var map = {};
+    var list = [];
+    state.items.forEach(function(it){
+      var ev = String(it.event || '').trim();
+      if (!ev) return;
+      var t = Math.max(ts(it.updatedAt), ts(it.createdAt), ts(it.date));
+      if (!map[ev]){ map[ev] = { name: ev, t: t, items: [] }; list.push(map[ev]); }
+      map[ev].items.push(it);
+      if (t > map[ev].t) map[ev].t = t;
+    });
+    list.sort(function(a, b){ return b.t - a.t || a.name.localeCompare(b.name); });
+    return list.slice(0, limit || 8).map(function(g){
+      var sorted = g.items.slice().sort(function(a, b){
+        return String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      });
+      var cin = g.items.filter(function(x){ return x.type === 'in'; }).length;
+      var cout = g.items.length - cin;
+      var type = sorted[0] && sorted[0].type === 'in' ? 'in' : 'out';
+      if (cin > cout) type = 'in'; else if (cout > cin) type = 'out';
+      return { name: g.name, date: (sorted[0] && sorted[0].date) || todayStr(), type: type, count: g.items.length };
+    });
+  }
+
+  function defaultMethodFor(type){ return type === 'out' ? 'envelope' : ''; }
+
   /* ══════════════════════════════════════════════════════════
      화면 그리기
      ══════════════════════════════════════════════════════════ */
@@ -1278,23 +1375,27 @@
       listEl.innerHTML = '<div class="empty">' + msg + '</div>';
       return;
     }
-    var groups = [];
-    var map = {};
-    items.forEach(function(it){
-      var key = it.event || '(경조사명 없음)';
-      if (!map[key]){ map[key] = { key: key, items: [], total: 0 }; groups.push(map[key]); }
-      map[key].items.push(it);
-      map[key].total += Number(it.amount) || 0;
-    });
+    var groups = eventGroupsFrom(items);
     listEl.innerHTML = groups.map(function(g){
       var collapsed = !!ui.collapsed[g.key];
+      var meta = '<span class="gm-pill gm-count">' + g.count + '명</span>';
+      if (g.countIn > 0) meta += '<span class="gm-pill gm-in">입금 ' + fmtWon(g.sumIn) + '</span>';
+      if (g.countOut > 0) meta += '<span class="gm-pill gm-out">출금 ' + fmtWon(g.sumOut) + '</span>';
+      var hasEvent = g.key !== '(경조사명 없음)';
+      var actions = '<div class="group-actions">'
+        + '<button type="button" class="ga-add" data-add-event="' + esc(g.key) + '">＋ 이 행사에 추가</button>'
+        + '<button type="button" class="ga-csv" data-csv-event="' + esc(g.key) + '">📥 이 행사 CSV</button>'
+        + (hasEvent ? '<button type="button" class="ga-search" data-search-event="' + esc(g.key) + '" aria-label="이 행사만 검색" title="이 행사만 보기">🔍</button>' : '')
+        + '</div>';
       return '<section class="group">'
         + '<button type="button" class="group-head" data-toggle="' + esc(g.key) + '" aria-expanded="' + (!collapsed) + '">'
-        +   '<span class="group-name">' + esc(g.key) + '</span>'
-        +   '<span class="group-meta">' + g.items.length + '건 · ' + fmtWon(g.total) + '</span>'
+        +   '<span class="group-info">'
+        +     '<span class="group-name">' + esc(g.key) + '</span>'
+        +     '<span class="group-meta">' + meta + '</span>'
+        +   '</span>'
         +   '<span class="group-chev" aria-hidden="true">' + (collapsed ? '▾' : '▴') + '</span>'
         + '</button>'
-        + (collapsed ? '' : '<div class="group-body">' + g.items.map(itemCardHTML).join('') + '</div>')
+        + (collapsed ? '' : '<div class="group-body">' + actions + g.items.map(itemCardHTML).join('') + '</div>')
         + '</section>';
     }).join('');
   }
@@ -1324,6 +1425,44 @@
     Array.prototype.forEach.call(document.querySelectorAll('#attendChips .chip'), function(b){
       b.className = 'chip' + (editAttend === b.getAttribute('data-attend') ? ' on' : '');
     });
+    // 최근/기존 행사 칩 — 누르면 같은 행사로 이어서 입력
+    var recents = recentEvents(8);
+    $('recentEventsLabel').hidden = !recents.length;
+    $('recentEventChips').hidden = !recents.length;
+    $('recentEventChips').innerHTML = recents.map(function(r){
+      return '<button type="button" class="chip ev-chip' + (evVal === r.name ? ' on' : '') + '" data-recent-event="' + esc(r.name) + '">' + esc(r.name) + ' <small>' + r.count + '명</small></button>';
+    }).join('');
+    syncQuickUI();
+  }
+
+  // '＋ 이 행사에 추가' 초간단 모드 ↔ 일반 입력 모드 화면 전환
+  function syncQuickUI(){
+    var modal = $('editModal');
+    modal.classList.toggle('quick', quickMode);
+    $('typeToggle').hidden = quickMode;
+    $('fieldDate').hidden = quickMode;
+    $('fieldEvent').hidden = quickMode;
+    $('extraToggle').hidden = !quickMode;
+    $('extraFields').hidden = quickMode && !quickExtraOpen;
+    $('extraToggle').textContent = quickExtraOpen ? '추가 정보 입력 (선택) ▴ 접기' : '추가 정보 입력 (선택) ▾';
+    $('extraToggle').setAttribute('aria-expanded', quickExtraOpen ? 'true' : 'false');
+    $('fNameLabel').textContent = quickMode ? (editType === 'in' ? '보내준 사람 이름' : '받는 분 이름') : '이름';
+    $('fAmountLabel').textContent = quickMode ? (editType === 'in' ? '입금 금액' : '출금 금액') : '금액';
+    var banner = $('eventBanner');
+    if (quickMode){
+      var ev = $('fEvent').value.trim();
+      var d = $('fDate').value || todayStr();
+      banner.innerHTML = '<span class="eb-date">' + esc(dotDate(d)) + '</span> · <span class="eb-event">' + esc(ev) + '</span> · <span class="eb-type ' + (editType === 'in' ? 'in' : 'out') + '">' + (editType === 'in' ? '🟢 입금(받은 것)' : '🔴 출금(보낸 것)') + '</span>';
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+      banner.innerHTML = '';
+    }
+    if (!editingId){
+      $('editTitle').textContent = quickMode ? '이 행사에 추가' : '새 내역 입력';
+    } else {
+      $('editTitle').textContent = '내역 수정';
+    }
   }
 
   function renderPhotoEditor(){
@@ -1340,18 +1479,22 @@
     $('photoCount').textContent = total + ' / ' + MAX_PHOTOS + '장';
   }
 
-  function openEdit(id){
+  function openEdit(id, opts){
+    opts = opts || {};
     var it = id ? findItem(id) : null;
     editingId = it ? it.id : null;
-    editType = it ? it.type : 'out';
-    editMethod = it ? (it.method || '') : 'envelope';
+    editType = it ? it.type : (opts.type === 'in' ? 'in' : 'out');
+    editMethodTouched = false;
+    editMethod = it ? (it.method || '') : defaultMethodFor(editType);
     editAttend = it ? (it.attend || '') : '';
+    editEventKey = it ? '' : (opts.event || '');
+    quickMode = !it && !!opts.quick && !!String(opts.event || '').trim(); // 행사 그룹에서 열면 초간단 모드
+    quickExtraOpen = false;
     editPhotos = it && Array.isArray(it.photos) ? it.photos.slice() : [];
     origPhotos = editPhotos.slice();
     pendingPhotos = [];
-    $('editTitle').textContent = it ? '내역 수정' : '새 내역 입력';
-    $('fDate').value = it ? (it.date || todayStr()) : todayStr();
-    $('fEvent').value = it ? (it.event || '') : '';
+    $('fDate').value = it ? (it.date || todayStr()) : (opts.date || todayStr());
+    $('fEvent').value = it ? (it.event || '') : (opts.event || '');
     $('fName').value = it ? (it.name || '') : '';
     $('fRelation').value = it ? (it.relation || '') : '';
     $('fPhone').value = it ? (it.phone || '') : '';
@@ -1363,7 +1506,7 @@
     // 연속 입력 토글은 새 내역을 입력할 때만 보인다
     $('contWrap').hidden = !!it;
     $('contInfoBtn').hidden = !!it;
-    $('fContinuous').checked = !it && loadContPref();
+    $('fContinuous').checked = !it && (opts.continuous != null ? !!opts.continuous : loadContPref());
     paintEditChips();
     renderPhotoEditor();
     openOverlay($('editModal'), 'edit');
@@ -1371,6 +1514,21 @@
 
   function closeEditModal(){
     if (overlayStack.some(function(o){ return o.el === $('editModal'); })) closeOverlay($('editModal'));
+  }
+
+  // 행사 그룹의 '＋ 이 행사에 추가' → 같은 행사(경조사명·대표 날짜·구분)로 초간단 연속 입력
+  function startAddForEvent(key){
+    var items = state.items.filter(function(it){ return (it.event || '(경조사명 없음)') === key; });
+    if (!items.length) return;
+    var sorted = items.slice().sort(function(a, b){
+      return String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+    var cin = items.filter(function(x){ return x.type === 'in'; }).length;
+    var cout = items.length - cin;
+    var type = sorted[0].type === 'in' ? 'in' : 'out';
+    if (cin > cout) type = 'in'; else if (cout > cin) type = 'out';
+    var ev = key === '(경조사명 없음)' ? '' : key;
+    openEdit(null, { event: ev, date: sorted[0].date || todayStr(), type: type, continuous: true, quick: true });
   }
   function loadContPref(){
     try { return localStorage.getItem('gyeongjosa_cont_v1') === '1'; } catch (e) { return false; }
@@ -1543,10 +1701,10 @@
       render();
       queuePush(60);
       if (continuous){
-        // 연속 입력: 경조사명·날짜는 그대로 두고 이름·금액만 비워 바로 다음 건을 받는다
+        // 연속 입력: 경조사명·날짜·구분은 그대로 두고 이름·금액만 비워 바로 다음 건을 받는다
         editingId = null;
+        quickExtraOpen = false;
         editPhotos = []; origPhotos = []; pendingPhotos = [];
-        $('editTitle').textContent = '새 내역 입력';
         $('fName').value = '';
         $('fPhone').value = '';
         $('fRelation').value = '';
@@ -1555,7 +1713,7 @@
         $('fMemo').value = '';
         paintEditChips();
         renderPhotoEditor();
-        toast('저장했어요 — 다음 건을 입력하세요');
+        toast(quickMode ? '저장했어요 — 다음 사람을 이어서 입력하세요' : '저장했어요 — 다음 건을 입력하세요');
         try { $('fName').focus(); } catch (e) {}
       } else {
         closeEditModal();
@@ -1734,8 +1892,8 @@
     }, 1500);
   }
 
-  function buildCsv(){
-    var items = filteredBase().slice().sort(function(a, b){
+  function buildCsv(itemsArg){
+    var items = (itemsArg || filteredBase()).slice().sort(function(a, b){
       return String(a.date || '').localeCompare(String(b.date || '')) || String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
     });
     var rows = [['날짜', '구분', '경조사명', '이름', '관계', '전화번호', '금액', '전달방식', '참석여부', '답례', '메모', '사진']];
@@ -1771,6 +1929,17 @@
     var name = '경조사기록장_' + todayStr().replace(/-/g, '') + '.csv';
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name);
     toast('엑셀(CSV) 파일을 내려받았어요');
+  }
+
+  // 행사 그룹 하나의 명단만 CSV로 바로 내보내기
+  function exportGroupCsv(key){
+    var items = state.items.filter(function(it){ return (it.event || '(경조사명 없음)') === key; });
+    if (!items.length){ toast('내보낼 기록이 없어요'); return; }
+    var csv = buildCsv(items);
+    var safe = String(key).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').slice(0, 30) || '행사';
+    var name = '경조사_' + safe + '_' + todayStr().replace(/-/g, '') + '.csv';
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name);
+    toast('“' + key + '” 명단 ' + items.length + '건을 CSV로 내려받았어요');
   }
 
   function exportBackup(){
@@ -1858,6 +2027,21 @@
         ui.collapsed[key] = !ui.collapsed[key];
         saveCollapsed();
         renderList();
+        return;
+      }
+      var addEv = t.closest('[data-add-event]');
+      if (addEv){ e.stopPropagation(); startAddForEvent(addEv.getAttribute('data-add-event')); return; }
+      var csvEv = t.closest('[data-csv-event]');
+      if (csvEv){ e.stopPropagation(); exportGroupCsv(csvEv.getAttribute('data-csv-event')); return; }
+      var searchEv = t.closest('[data-search-event]');
+      if (searchEv){
+        e.stopPropagation();
+        var q = searchEv.getAttribute('data-search-event');
+        $('search').value = q;
+        ui.search = q;
+        render();
+        try { window.scrollTo(0, 0); } catch (err2) {}
+        toast('“' + q + '” 기록만 보고 있어요');
         return;
       }
       var more = t.closest('[data-more]');
@@ -1951,8 +2135,40 @@
     });
 
     // 새 내역 / 수정 모달
-    $('typeIn').addEventListener('click', function(){ editType = 'in'; paintEditChips(); });
-    $('typeOut').addEventListener('click', function(){ editType = 'out'; paintEditChips(); });
+    $('typeIn').addEventListener('click', function(){
+      editType = 'in';
+      if (!editingId && !editMethodTouched) editMethod = defaultMethodFor('in');
+      paintEditChips();
+    });
+    $('typeOut').addEventListener('click', function(){
+      editType = 'out';
+      if (!editingId && !editMethodTouched) editMethod = defaultMethodFor('out');
+      paintEditChips();
+    });
+    // 최근/기존 행사 칩 — 누르면 같은 행사로 이어서 입력
+    $('recentEventChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-recent-event]');
+      if (!b) return;
+      var name = b.getAttribute('data-recent-event');
+      $('fEvent').value = name;
+      if (!editingId){
+        var r = recentEvents(50).filter(function(x){ return x.name === name; })[0];
+        if (r){
+          editType = r.type;
+          if (!editMethodTouched) editMethod = defaultMethodFor(editType);
+          if (r.date) $('fDate').value = r.date;
+          $('fContinuous').checked = true;
+          saveContPref(true);
+        }
+        toast('“' + name + '” 행사에 이어서 입력해요');
+      }
+      paintEditChips();
+    });
+    // 초간단 모드: 추가 정보 입력 펼치기/접기
+    $('extraToggle').addEventListener('click', function(){
+      quickExtraOpen = !quickExtraOpen;
+      syncQuickUI();
+    });
     $('eventChips').addEventListener('click', function(e){
       var b = e.target.closest('[data-event]');
       if (!b) return;
@@ -1997,6 +2213,7 @@
       var b = e.target.closest('[data-method]');
       if (!b) return;
       var v = b.getAttribute('data-method');
+      editMethodTouched = true;
       editMethod = editMethod === v ? '' : v;
       paintEditChips();
     });
@@ -2115,7 +2332,8 @@
     getState: function(){ return state; },
     getUi: function(){ return ui; },
     buildCsv: buildCsv,
-    version: '1.0.0'
+    recentEvents: recentEvents,
+    version: '1.1.0'
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
