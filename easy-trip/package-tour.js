@@ -661,6 +661,31 @@
   function myrealtripURL(p, s) {
     return "https://www.myrealtrip.com/search?q=" + encodeURIComponent(searchQ(p, s));
   }
+
+  /* ------------------------------------------------ v162 — 여행사 검색 결과 주소
+     2026-12-18 원격 브라우저로 각 여행사 검색창에 직접 넣고 결과 주소를 확인했다.
+     · 하나투어 all-search?keyword=…&tab=package  → 검색어 그대로 결과가 나온다 (오키나와… 55곳)
+     · 마이리얼트립 search?q=…                    → 검색어 그대로 결과가 나온다
+     · 노랑풍선 searchPdt.yb?query=…              → 상품 제목에 '모든 낱말'이 들어간 것만 찾는다.
+         '패키지 + 조건 여러 개'를 넣으면 0곳이 되어, 여행지 + 대표 조건 1개(노쇼핑→노옵션→노팁)만 넣는다.
+     · 참좋은여행 SearchList?…&Keyword=…           → 제목 낱말 검색이라 조건어를 넣으면 0곳. 여행지만 넣는다.
+     · 모두투어는 검색 결과 주소에 여행지 내부코드(tn)가 꼭 필요해서 주소만으로 만들 수 없다 → 넣지 않는다. */
+  var YB_COND = ["noShopping", "noOption", "noTip"];
+  function shortDest(p) {
+    var q = String(p.q || p.dest || "").replace(/\s*패키지.*$/, "").trim();
+    return q || String(p.dest || "").trim();
+  }
+  function ybtourURL(p, s) {
+    var parts = [shortDest(p)];
+    for (var i = 0; i < YB_COND.length; i++) {
+      if (s.musts.indexOf(YB_COND[i]) >= 0) { parts.push(MUST_MAP[YB_COND[i]].kw); break; }
+    }
+    return "https://pkg.ybtour.co.kr/search/searchPdt.yb?query=" + encodeURIComponent(parts.join(" "));
+  }
+  function verygoodURL(p) {
+    return "https://www.verygoodtour.com/Search/SearchList?OrderBy=4&BaseOrderBy=4&MenuCode=&SearchTitle=&depdate=&Keyword=" + encodeURIComponent(shortDest(p));
+  }
+
   function bookLinks(p, s) {
     if (p.area === "domestic") {
       return [
@@ -670,10 +695,9 @@
     }
     return [
       { nm: "🔎 하나투어에서 찾기", url: hanatourURL(p, s), main: true },
-      { nm: "모두투어", url: "https://www.modetour.com/package/overseas" },
-      { nm: "노랑풍선", url: "https://www.ybtour.co.kr/submain/pkg/AA00000" },
-      { nm: "참좋은여행", url: "https://www.verygoodtour.com/Home/PackageMain" },
-      { nm: "마이리얼트립", url: myrealtripURL(p, s) },
+      { nm: "🔎 노랑풍선에서 찾기", url: ybtourURL(p, s) },
+      { nm: "🔎 참좋은여행에서 찾기", url: verygoodURL(p) },
+      { nm: "🔎 마이리얼트립에서 찾기", url: myrealtripURL(p, s) },
     ];
   }
 
@@ -938,7 +962,7 @@
     if (s.style && STYLE_KW[s.style]) kwBits.push(STYLE_NM[s.style]);
     s.musts.forEach(function (k) { if (MUST_MAP[k]) kwBits.push(MUST_MAP[k].nm); });
     var kwNote = kwBits.length
-      ? '<p class="pkg-note pkg-kwnote">🔎 여행사 검색어에 고른 조건(' + esc(kwBits.join("·")) + ")도 함께 붙어요.</p>"
+      ? '<p class="pkg-note pkg-kwnote">🔎 여행사 검색어에 고른 조건(' + esc(kwBits.join("·")) + ")도 함께 넣어 찾아요. (노랑풍선은 대표 조건 1개, 참좋은여행은 여행지만으로 찾아요)</p>"
       : "";
 
     return (
@@ -1099,7 +1123,7 @@
         sel: cloneSel(SEL),
         count: list.length,
         top: list.map(function (p) { return p.title; }),
-        links: list.slice(0, 1).map(function (p) { return { hanatour: hanatourURL(p, SEL), myrealtrip: myrealtripURL(p, SEL) }; })[0] || null,
+        links: list.slice(0, 1).map(function (p) { return { hanatour: hanatourURL(p, SEL), myrealtrip: myrealtripURL(p, SEL), ybtour: ybtourURL(p, SEL), verygood: verygoodURL(p) }; })[0] || null,
       };
     },
   };

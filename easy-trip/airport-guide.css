@@ -1,0 +1,309 @@
+/* ==========================================================================
+   BK TRAVEL · v162 — ✈️ 공항 입·출국 가이드 (airport-guide.js 전용)
+   --------------------------------------------------------------------------
+   · 공항 도착 카드(airport.js)의 두 번째 탭 · 위쪽 2탭(.apt-tabs)은 스크롤해도 위에 붙어 있다.
+   · 칩(공항 고르기) → 공항 정보 → 🛬 입국 / 🛫 출국 토글 → 번호 카드 + 꿀팁 박스
+   ========================================================================== */
+
+/* --------------------------------------------------- 시트 위쪽 2탭 (카드 / 가이드) */
+.apt-tabs {
+  position: sticky;
+  top: -18px;
+  z-index: 6;
+  display: flex;
+  gap: 6px;
+  margin: -18px -16px 12px;
+  padding: 14px 16px 9px;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid #e8f1f8;
+}
+.apt-tab {
+  flex: 1 1 0;
+  min-height: 42px;
+  padding: 8px 6px;
+  border-radius: 13px;
+  background: #f2f8fd;
+  color: #55788f;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.apt-tab.is-on {
+  background: #2e9be8;
+  color: #fff;
+  box-shadow: 0 10px 18px -14px rgba(46, 155, 232, 0.95);
+}
+.apt-tab:active { transform: scale(0.99); }
+
+/* --------------------------------------------------- 가이드 위쪽 (고정 영역) */
+.aptg-top { padding-top: 2px; }
+
+/* 공항 고르기 칩 (가로 스크롤) */
+.aptg-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 9px;
+  margin: 0 -2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.aptg-chips::-webkit-scrollbar { display: none; }
+.aptg-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #d8e9f6;
+  background: #f7fbff;
+  color: #33536f;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.aptg-chip .aptg-em { font-size: 14px; line-height: 1; }
+.aptg-chip.is-on {
+  background: #10405f;
+  border-color: #10405f;
+  color: #fff;
+}
+.aptg-auto-b {
+  margin-left: 2px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #ffb43c;
+  color: #5b3400;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.aptg-chip.is-on .aptg-auto-b { background: #ffe0a3; color: #5b3400; }
+
+/* 공항 이름 + 기본 정보 */
+.aptg-head {
+  border: 1px solid #d8ecfc;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f3fbff 0%, #eef7ff 100%);
+  padding: 12px 12px 10px;
+}
+.aptg-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #0b3552;
+  word-break: keep-all;
+}
+.aptg-code {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: #2e9be8;
+  color: #fff;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+.aptg-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-top: 9px;
+}
+.aptg-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.aptg-fact span {
+  flex: 0 0 auto;
+  min-width: 52px;
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #dcedf9;
+  color: #55788f;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+.aptg-fact b { font-weight: 800; color: #10405f; }
+
+/* 자동 선택 안내 */
+.aptg-auto-line {
+  margin: 9px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff8ea;
+  border: 1px solid #ffe3b3;
+  color: #7a4a00;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.aptg-auto-line.is-pick { background: #f5f9fd; border-color: #dcebf7; color: #4c6a83; }
+.aptg-auto-line b { font-weight: 900; color: #10405f; }
+.aptg-auto-line.is-pick b { color: #1b7fc7; }
+
+/* 🛬 입국 / 🛫 출국 토글 */
+.aptg-dir {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #eef4f9;
+}
+.aptg-dir-b {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 50px;
+  padding: 7px 6px;
+  border-radius: 12px;
+  background: transparent;
+  color: #52708a;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.aptg-dir-b small {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.8;
+  letter-spacing: -0.01em;
+}
+.aptg-dir-b.is-on {
+  background: #fff;
+  color: #10405f;
+  box-shadow: 0 8px 16px -12px rgba(19, 71, 116, 0.75);
+}
+.aptg-dir-b.is-on small { color: #1b7fc7; opacity: 1; }
+
+.aptg-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 13px 2px 7px;
+}
+.aptg-sub b {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #10405f;
+}
+.aptg-sub span { font-size: 11.5px; font-weight: 700; color: #7b8fa3; white-space: nowrap; }
+
+/* --------------------------------------------------- 단계 카드 */
+.aptg-list { margin: 0; padding: 0; list-style: none; }
+.aptg-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 9px;
+}
+.aptg-step:last-child { margin-bottom: 0; }
+.aptg-num {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2e9be8 0%, #1b7fc7 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 14px -10px rgba(27, 127, 199, 0.95);
+}
+.aptg-card {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid #d9e9f6;
+  border-radius: 16px;
+  background: #fff;
+  padding: 11px 12px 12px;
+  box-shadow: 0 12px 22px -24px rgba(19, 71, 116, 0.85);
+}
+.aptg-card h4 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #0b3552;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.aptg-card p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #3d5870;
+  word-break: keep-all;
+}
+.aptg-card p:last-of-type { margin-bottom: 0; }
+.aptg-card p::before {
+  content: "· ";
+  color: #7fb6e3;
+  font-weight: 900;
+}
+.aptg-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: #fff8e6;
+  border: 1px solid #ffe3a8;
+}
+.aptg-tip > span { flex: 0 0 auto; font-size: 14px; line-height: 1.35; }
+.aptg-tip p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #6d4a08;
+  word-break: keep-all;
+}
+.aptg-tip p::before { content: none; }
+.aptg-tip b {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #ffb43c;
+  color: #5b3400;
+  font-size: 10.5px;
+  font-weight: 900;
+  vertical-align: 1px;
+}
+
+/* 좁은 화면 */
+@media (max-width: 340px) {
+  .aptg-card { padding: 10px 10px 11px; }
+  .aptg-card h4 { font-size: 14px; }
+  .aptg-card p { font-size: 12.5px; }
+  .aptg-tip p { font-size: 12px; }
+  .apt-tab { font-size: 12.5px; }
+}

@@ -16,6 +16,10 @@
   var DB = load();
   var lastSig = "";
   var lastDest = "";
+  /* v162 — 시트 위쪽 2탭(도착·기사님 카드 / 입·출국 가이드)과 가이드 상태 */
+  var sheetView = "card"; // "card" | "guide"
+  var gdir = "in";        // "in" 입국 | "out" 출국
+  var gcode = "";         // "" = 내 여행지에 맞춰 자동, 아니면 직접 고른 공항 코드
 
   /* --------------------------------------------------------------- 도우미 */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -181,12 +185,14 @@
       note: "비행기에서 받는 세관신고서 대신 인터넷으로 미리 내요. 입국심사에서는 여권만 보여 주면 돼요.",
     },
     vn: {
-      nm: "", em: "🇻🇳", url: "",
-      note: "베트남은 입국신고 QR이 없어요 — 여권만 보여 주면 돼요.",
+      nm: "베트남 사전입국신고 (PAI)", em: "🇻🇳",
+      url: "https://prearrival.immigration.gov.vn/",
+      note: "출발 72시간 안에 무료로 등록해요. 나오는 QR을 사진으로 저장해 두면 입국심사 때 여권과 함께 보여 줄 수 있어요.",
     },
     tw: {
-      nm: "", em: "🇹🇼", url: "",
-      note: "대만은 입국신고 QR이 없어요 — 여권만 보여 주면 돼요.",
+      nm: "대만 온라인 입국신고 (TWAC)", em: "🇹🇼",
+      url: "https://twac.immigration.gov.tw/",
+      note: "도착 7일 전부터 무료로 등록해요. 종이 입국신고서는 없어졌어요. 확인 메일을 휴대폰에 저장해 두세요.",
     },
     hk: {
       nm: "", em: "🇭🇰", url: "",
@@ -273,11 +279,11 @@
     if (sig === lastSig && host.firstChild) return;
     lastSig = sig;
     var r = recOf(t);
-    var sub = t.dest + " · " + (r.qr ? "입국 QR 저장됨" : "입국 QR · 기사님께 보여줄 호텔 큰 글씨");
+    var sub = t.dest + " · 입국 QR · 기사님 큰 글씨 · 입·출국 가이드";
     host.innerHTML =
-      '<button class="apt-launch" type="button" data-apt="open" aria-label="공항 도착 카드 열기">' +
-      '<span class="apt-launch-ic" aria-hidden="true">🚕</span>' +
-      '<span class="apt-launch-tx"><b>공항 도착 카드</b><small>' + esc(sub) + "</small></span>" +
+      '<button class="apt-launch" type="button" data-apt="open" aria-label="공항 입출국·도착 카드 열기">' +
+      '<span class="apt-launch-ic" aria-hidden="true">✈️</span>' +
+      '<span class="apt-launch-tx"><b>공항 입출국 · 도착 카드</b><small>' + esc(sub) + "</small></span>" +
       '<span class="apt-launch-ar" aria-hidden="true">›</span></button>';
   }
 
@@ -386,8 +392,47 @@
     var box = $("#aptBody");
     if (!t || !box) return;
     lastDest = destKey(t);
-    box.innerHTML = bodyHTML(t);
+    if (sheetView === "guide" && window.BKAIRG) {
+      box.innerHTML = sheetTabsHTML() + window.BKAIRG.render(t, { code: gcode, dir: gdir });
+      centerGuideChip();
+      return;
+    }
+    sheetView = "card";
+    box.innerHTML = sheetTabsHTML() + bodyHTML(t);
     bindInputs(t);
+  }
+
+  /* v162 — 시트 위쪽의 심플한 2탭 */
+  function sheetTabsHTML() {
+    var c = sheetView === "card";
+    return (
+      '<div class="apt-tabs" role="tablist" aria-label="공항 카드 종류">' +
+      '<button class="apt-tab' + (c ? " is-on" : "") + '" type="button" role="tab" aria-selected="' + (c ? "true" : "false") + '" data-apt="view" data-v="card">🚕 도착·기사님 카드</button>' +
+      '<button class="apt-tab' + (!c ? " is-on" : "") + '" type="button" role="tab" aria-selected="' + (!c ? "true" : "false") + '" data-apt="view" data-v="guide">✈️ 입·출국 가이드</button>' +
+      "</div>"
+    );
+  }
+  /* 고른 공항 칩이 가로 스크롤 가운데쯤에 오게 */
+  function centerGuideChip() {
+    try {
+      var wrap = $("#aptgChips");
+      var on = wrap && wrap.querySelector(".aptg-chip.is-on");
+      if (!wrap || !on) return;
+      wrap.scrollLeft = Math.max(0, on.offsetLeft - wrap.clientWidth / 2 + on.offsetWidth / 2);
+    } catch (e) {}
+  }
+  /* 가이드 위쪽(칩·공항 정보·입출국 토글)이 보이도록 스크롤 */
+  function scrollGuideTop() {
+    try {
+      var c = $("#aptSheet .rm-modal-card");
+      var anchor = $("#aptgTop");
+      if (!c || !anchor) return;
+      var bar = $("#aptSheet .apt-tabs");
+      var off = bar ? bar.getBoundingClientRect().height + 6 : 6;
+      var r = anchor.getBoundingClientRect();
+      var cr = c.getBoundingClientRect();
+      c.scrollTop = Math.max(0, c.scrollTop + (r.top - cr.top) - off);
+    } catch (e) {}
   }
 
   /* 창 안의 입력칸에 지금 적혀 있는 값을 저장칸에 옮긴다 (화면을 다시 그리기 전에) */
@@ -554,6 +599,9 @@
     }
     var box = $("#aptSheet");
     if (!box) return;
+    sheetView = "card";
+    gdir = "in";
+    gcode = "";
     renderSheet();
     box.hidden = false;
     try { document.body.style.overflow = "hidden"; } catch (e) {}
@@ -623,6 +671,43 @@
       }
       return;
     }
+    /* v162 — 위쪽 2탭 전환 */
+    if (act === "view") {
+      e.preventDefault();
+      var v = el.getAttribute("data-v");
+      if (v !== "card" && v !== "guide") return;
+      if (sheetView === "card" && v === "guide") {
+        var tv = overTrip();
+        if (tv) grabInputs(tv);
+      }
+      sheetView = v;
+      renderSheet();
+      try {
+        var card = $("#aptSheet .rm-modal-card");
+        if (card) card.scrollTop = 0;
+      } catch (e1) {}
+      return;
+    }
+    /* v162 — 🛬 입국 / 🛫 출국 순서 */
+    if (act === "go") {
+      e.preventDefault();
+      var gv = el.getAttribute("data-v");
+      if (gv !== "in" && gv !== "out") return;
+      gdir = gv;
+      renderSheet();
+      scrollGuideTop();
+      return;
+    }
+    /* v162 — 다른 공항 칩 고르기 */
+    if (act === "gc") {
+      e.preventDefault();
+      var gc = el.getAttribute("data-v");
+      if (!gc || gc === gcode) return;
+      gcode = gc;
+      renderSheet();
+      scrollGuideTop();
+      return;
+    }
   });
 
   /* Esc 로도 닫힌다 (폰 뒤로가기는 앱의 창 규칙이 그대로 처리해요) */
@@ -647,7 +732,7 @@
       if (box && !box.hidden) {
         var t = overTrip();
         if (!t) { closeSheet(); return; }
-        if (destKey(t) !== lastDest) renderSheet();
+        if (destKey(t) !== lastDest) { gcode = ""; renderSheet(); }
       }
     } catch (e) {}
   }
@@ -672,5 +757,7 @@
     open: openSheet,
     close: closeSheet,
     isOverseas: function () { return !!overTrip(); },
+    /* v162 — 입·출국 가이드가 지금 여행지의 나라를 알아볼 때 쓴다 */
+    cc: ccOf,
   };
 })();
