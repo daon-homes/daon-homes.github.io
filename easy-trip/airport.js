@@ -157,7 +157,7 @@
     jp: {
       nm: "Visit Japan Web (입국·세관 QR)", em: "🇯🇵",
       url: "https://vjw-lp.digital.go.jp/ko/",
-      note: "출발 2주 전부터 등록할 수 있어요. 등록을 마치면 나오는 QR을 사진으로 저장해 두면 공항에서 바로 보여 줄 수 있어요.",
+      note: "출발 2주 전부터 등록할 수 있어요. QR은 사진으로 저장해 두세요.",
     },
     ph: {
       nm: "필리핀 eTravel", em: "🇵🇭",
@@ -182,7 +182,7 @@
     id: {
       nm: "인도네시아 세관신고 (e-CD)", em: "🇮🇩",
       url: "https://ecd.beacukai.go.id/",
-      note: "비행기에서 받는 세관신고서 대신 인터넷으로 미리 내요. 입국심사에서는 여권만 보여 주면 돼요.",
+      note: "비행기에서 받는 세관신고서 대신 미리 온라인으로 내요. 입국심사에서는 여권만 보여 주면 돼요.",
     },
     vn: {
       nm: "베트남 사전입국신고 (PAI)", em: "🇻🇳",
@@ -206,7 +206,7 @@
     eu: {
       nm: "유럽 입국 안내 (ETIAS)", em: "🇪🇺",
       url: "https://travel-europe.europa.eu/en/etias",
-      note: "유럽은 입국신고 QR이 없어요 — 여권만 보여 주면 돼요. ETIAS(전자허가)는 아직 시행 전이고 2027년 예정이에요. 출발 전에 공식 사이트에서 한 번만 확인하세요.",
+      note: "유럽은 입국신고 QR이 없어요 — 여권만 보여 주면 돼요. ETIAS(전자허가)는 2027년 시행 예정이에요.",
     },
     gb: {
       nm: "영국 ETA (전자여행허가)", em: "🇬🇧",
@@ -279,7 +279,7 @@
     if (sig === lastSig && host.firstChild) return;
     lastSig = sig;
     var r = recOf(t);
-    var sub = t.dest + " · 입국 QR · 기사님 큰 글씨 · 입·출국 가이드";
+    var sub = t.dest + " · 입국 QR · 호텔 카드 · 입출국 가이드";
     host.innerHTML =
       '<button class="apt-launch" type="button" data-apt="open" aria-label="공항 입출국·도착 카드 열기">' +
       '<span class="apt-launch-ic" aria-hidden="true">✈️</span>' +
@@ -310,14 +310,14 @@
         '<button class="apt-mini" type="button" data-apt="qrpick">사진 바꾸기</button>' +
         '<button class="apt-mini warn" type="button" data-apt="qrdel">지우기</button>' +
         "</div>" +
-        (r.qrAt ? '<p class="apt-qr-at">' + esc(stamp(r.qrAt)) + "에 저장했어요 · 이 폰에만 저장됩니다</p>" : '<p class="apt-qr-at">이 폰에만 저장돼요</p>') +
+        (r.qrAt ? '<p class="apt-qr-at">' + esc(stamp(r.qrAt)) + " 저장 · 이 기기에만</p>" : '<p class="apt-qr-at">이 기기에만 저장</p>') +
         "</div>"
       );
     }
     return (
       '<div class="apt-qr">' +
       '<button class="apt-qr-add" type="button" data-apt="qrpick"><span aria-hidden="true">📷</span> 입국 QR 사진 넣기</button>' +
-      '<p class="apt-note">입국신고를 마치면 나오는 <b>QR 화면을 갈무리(스크린샷)</b>해서 넣어 두세요. 인터넷이 없어도 여기서 바로 보여 줄 수 있어요.</p>' +
+      '<p class="apt-note">입국신고 후 받은 <b>QR 화면을 저장</b>해 두면 인터넷 없이도 보여 줄 수 있어요.</p>' +
       "</div>"
     );
   }
@@ -358,14 +358,14 @@
       tripLine(t) +
       '<section class="apt-sec">' +
       '<h3><span aria-hidden="true">1️⃣</span> 입국신고 · QR</h3>' +
-      '<p class="apt-lead">공항에 내려 심사대에 서기 전에 QR을 화면에 띄워 두면 빨라요.</p>' +
+      '<p class="apt-lead">심사대에 서기 전에 QR을 미리 띄워 두세요.</p>' +
       entry +
       qrHTML(t, r) +
       "</section>" +
 
       '<section class="apt-sec">' +
       '<h3><span aria-hidden="true">2️⃣</span> 기사님께 보여 줄 호텔 큰 글씨</h3>' +
-      '<p class="apt-lead">숙소 이름과 주소를 적고 <b>큰 글씨로 보여주기</b>를 누르면 화면 가득 커져요.</p>' +
+      '<p class="apt-lead">숙소 이름과 주소를 적어 주세요.</p>' +
       '<label class="apt-field"><span>숙소 이름</span>' +
       '<input id="aptHotel" type="text" maxlength="60" autocomplete="off" placeholder="숙소 이름을 그대로 적어 주세요" value="' + esc(stayNm) + '" /></label>' +
       '<label class="apt-field"><span>주소 (현지어로 적으면 더 좋아요)</span>' +
@@ -377,11 +377,11 @@
       '<section class="apt-sec">' +
       '<h3><span aria-hidden="true">3️⃣</span> 도착하면 이 순서로</h3>' +
       '<ol class="apt-steps">' +
-      "<li><i>1</i><b>유심·eSIM 켜기</b><span>비행기 모드를 끄고 데이터를 켜요. 안 되면 공항 와이파이를 잡아요</span></li>" +
-      "<li><i>2</i><b>입국 QR 보여주기</b><span>위 QR을 화면에 띄워요. 사진을 저장해 두면 인터넷 없어도 보여요</span></li>" +
-      "<li><i>3</i><b>택시·픽업 타기</b><span>기사님께 호텔 큰 글씨를 보여 주고, 요금은 타기 전에 확인해요</span></li>" +
+      "<li><i>1</i><b>유심·eSIM 켜기</b><span>비행기 모드를 끄고 데이터를 켜세요</span></li>" +
+      "<li><i>2</i><b>입국 QR 보여주기</b><span>위 QR을 화면에 띄워요</span></li>" +
+      "<li><i>3</i><b>택시·픽업 타기</b><span>기사님께 호텔 큰 글씨를 보여 주고 요금을 확인하세요</span></li>" +
       "</ol>" +
-      '<p class="apt-fine">입국 요건·신고 방식은 나라마다, 때마다 바뀌어요. 출발 전에 공식 사이트에서 한 번 더 확인해 주세요.</p>' +
+      '<p class="apt-fine">입국 요건·신고 방식은 출발 전에 공식 사이트에서 확인하세요.</p>' +
       "</section>" +
       '<input type="file" accept="image/*" id="aptQrFile" hidden />'
     );

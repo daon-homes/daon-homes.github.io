@@ -296,9 +296,8 @@
         "<small>" + esc(t.s) + "</small>" +
         "</button>";
     }).join("");
-    return '<p class="bkt-lead">필요한 것만 골라 누르세요. 여행 준비부터 돌아올 때까지 한 곳에 모았어요.</p>' +
-      '<div class="bkt-grid">' + tiles + "</div>" +
-      '<p class="bkt-menu-note">예약·결제는 하지 않아요. 공식 사이트로 넘겨 드리고, 계산·번역은 이 앱 안에서 바로 돼요.<br />넣은 값은 이 폰에만 저장돼요.</p>';
+    return '<div class="bkt-grid">' + tiles + "</div>" +
+      '<p class="bkt-menu-note">예약·결제는 공식 사이트에서 · 입력한 값은 이 폰에만 저장</p>';
   }
 
   /* ------------------------------------------------------ 1 · 항공권·체크인 */

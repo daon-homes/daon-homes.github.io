@@ -11532,3 +11532,452 @@ button.brand:active {
   line-height: 1.45;
   color: #5a7186;
 }
+
+
+/* ==========================================================================
+   BK TRAVEL · v163 — 전체 문구·디자인 심플화
+   --------------------------------------------------------------------------
+   · 그라데이션·점선·반짝임·색칠한 동그라미 장식을 걷어 내고
+     흰 바탕 · 얇은 회색 선 · 한 가지 포인트 색(짙은 파랑)으로 정리한다.
+   · 기능과 동작은 그대로 두고 겉모양만 차분하고 고급스럽게 다듬는다.
+   ========================================================================== */
+
+:root {
+  --ink: #14202e;
+  --ink-2: #37485c;
+  --muted: #5c6b7c;
+  --muted-2: #8391a2;
+  --sky: #1e7ac2;
+  --sky-deep: #145b96;
+  --sky-soft: #edf3f9;
+  --mint: #1f9884;
+  --mint-soft: #eaf5f2;
+  --coral: #d9654c;
+  --coral-soft: #fbf1ee;
+  --sun: #dfa944;
+  --bg: #f5f6f8;
+  --line: #e3e7ec;
+  --line-2: #eff2f5;
+  --shadow: 0 1px 2px rgba(18, 32, 46, 0.04), 0 10px 26px -22px rgba(18, 32, 46, 0.25);
+  --shadow-lg: 0 14px 34px -22px rgba(18, 32, 46, 0.32);
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+}
+
+body {
+  font-size: 16px;
+  background: var(--bg);
+}
+
+/* ---------- 머리말 ---------- */
+
+.app-head {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0 0;
+}
+
+.app-head::after { display: none; }
+
+.brand-mark,
+img.brand-mark {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.brand-name { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+.brand-sub { color: var(--muted-2); font-weight: 700; letter-spacing: 0.16em; font-size: 10.5px; }
+
+.lang-btn,
+.head-refresh,
+.saved-head {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.lang-btn i { color: var(--muted-2); }
+.lang-btn b { font-weight: 700; }
+
+.saved-n {
+  background: var(--sky);
+  font-weight: 800;
+}
+
+.trip-chip {
+  background: var(--line-2);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+/* ---------- 히어로 ---------- */
+
+.hero { padding: 18px 0 20px; }
+.hero-greet { display: none; }
+.hero h1 {
+  font-size: clamp(23px, 7.1vw, 29px);
+  line-height: 1.26;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.hero h1 .hl {
+  background: none;
+  color: var(--sky-deep);
+  padding-right: 0;
+}
+.hero-sub {
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  max-width: none;
+}
+.hero-art {
+  width: 70px;
+  height: 70px;
+  right: 4px;
+  bottom: 8px;
+  background: none;
+}
+.hero-art .plane {
+  font-size: 26px;
+  filter: none;
+}
+.hero-art .plane-trail,
+.hero-art .hero-spark,
+.hero-art .orbit { display: none; }
+
+/* ---------- 패널·카드 ---------- */
+
+.panel { padding-top: 14px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  padding: 18px 16px;
+}
+
+.wz-card .wz-q { font-size: 19px; letter-spacing: -0.03em; }
+.wz-lead { margin: 4px 0 14px; font-size: 13.5px; color: var(--muted); }
+
+.tab-guide {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- 6단계 표시 ---------- */
+
+.wz-bar { gap: 4px; }
+.wz-bar.six .wz-tab,
+.wz-tab {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+.wz-tab b {
+  background: var(--line-2);
+  color: var(--muted);
+  font-weight: 800;
+}
+.wz-bar.six .wz-tab.is-on,
+.wz-tab.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+.wz-tab.is-on b {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+}
+
+/* ---------- 권역 · 칩 ---------- */
+
+.seg {
+  background: var(--line-2);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg-btn {
+  border-radius: 9px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.seg-btn.is-on {
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(18, 32, 46, 0.12);
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.chip.is-on {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+  font-weight: 700;
+}
+.chip.is-on small { color: var(--sky-deep); }
+
+/* ---------- 여행지 카드 ---------- */
+
+.dest-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: none;
+  padding: 13px 12px 12px;
+}
+.dest-card::before { display: none; }
+.dest-card .emo { font-size: 22px; margin-bottom: 5px; }
+.dest-card .nm { font-size: 16px; letter-spacing: -0.02em; }
+.dest-card .tg { font-size: 12.5px; color: var(--muted); }
+.dest-card.is-on {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  box-shadow: none;
+}
+.dest-card.is-on::after {
+  top: 8px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  background: var(--sky);
+}
+.dest-card.is-mine .nm::after { content: ""; }
+
+.dest-brand { border: 1px solid var(--line); box-shadow: none; }
+.dest-brand-logo { border-color: var(--line-2); background: #fafbfc; }
+
+/* ---------- 입력칸 (점선 테두리 → 실선) ---------- */
+
+.custom-row input,
+.name-row input,
+.date-row input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 500;
+}
+.custom-row input:focus,
+.name-row input:focus,
+.date-row input:focus {
+  border-color: var(--sky);
+  outline: 2px solid rgba(30, 122, 194, 0.16);
+  outline-offset: 0;
+}
+.name-row,
+.date-row {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px 12px;
+}
+.name-row { padding: 0; border: 0; background: transparent; }
+.name-row input { height: 44px; padding: 0 12px; font-weight: 600; }
+.date-row { margin-top: 10px; }
+.date-row-out { margin-top: 8px; }
+.date-row label { color: var(--muted); font-weight: 700; font-size: 13.5px; }
+
+.btn-ghost {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.btn-ghost:active { background: var(--line-2); }
+
+.sub-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0;
+  margin: 16px 0 8px;
+}
+.sub-label .opt { color: var(--muted-2); font-weight: 600; }
+
+.pax-row { justify-content: flex-start; }
+.pax-stepper { border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+.pax-btn {
+  background: var(--line-2);
+  color: var(--ink-2);
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+/* ---------- 단추 ---------- */
+
+.wz-next,
+.wz-go {
+  background: var(--sky);
+  box-shadow: none;
+  border-radius: 14px;
+  font-weight: 800;
+}
+.wz-next:active,
+.wz-go:active { background: var(--sky-deep); }
+
+.wz-back {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink-2);
+  background: #fff;
+  font-weight: 700;
+}
+
+.wz-roombtn {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  border-radius: 14px;
+  font-weight: 700;
+}
+.wz-roombtn:active { background: var(--line-2); }
+
+.wz-more {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.wz-more > summary { color: var(--ink-2); font-weight: 700; }
+.wz-more > summary i { color: var(--muted-2); }
+
+.wz-done-sum {
+  background: var(--line-2);
+  border-color: var(--line);
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.cta {
+  background: var(--sky);
+  box-shadow: none;
+  border-radius: 14px;
+  font-weight: 800;
+}
+.cta::after { display: none; }
+.cta:active { background: var(--sky-deep); }
+
+.block-head h2 { font-weight: 800; letter-spacing: -0.02em; }
+.block-head p { color: var(--muted); font-size: 13.5px; }
+
+.step-no {
+  background: var(--ink);
+  box-shadow: none;
+  border-radius: 8px;
+}
+
+.step-card {
+  border: 1px solid var(--line);
+  box-shadow: none;
+  border-radius: 16px;
+}
+.step-card.is-done { border-color: #cfe3d8; background: #fff; }
+.step-title h3 { letter-spacing: -0.02em; }
+.step-desc { color: var(--ink-2); }
+
+.tip {
+  background: #faf7f0;
+  border: 1px solid #ece3cf;
+  color: #6b5a2c;
+  border-radius: 12px;
+}
+.tip b { color: #5a4a1c; }
+
+.cond-note { color: var(--muted); }
+.fine { color: var(--muted-2); }
+.flight-note { color: var(--muted); }
+
+.summary {
+  background: #fff;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+}
+.summary .flag { background: var(--line-2); border-radius: 12px; }
+
+.progress-card { box-shadow: var(--shadow); }
+
+/* ---------- 하단 탭 ---------- */
+
+.tabbar {
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.tabbar::before { display: none; }
+.tab {
+  color: var(--muted);
+  font-weight: 600;
+  border-radius: 10px;
+}
+.tab .ic { font-size: 19px; }
+.tab.is-on {
+  color: var(--sky-deep);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 800;
+}
+.tab.is-on .ic { transform: none; }
+
+/* ---------- 그 밖의 그라데이션·그림자 정리 ---------- */
+
+.rm-hero,
+.saved-done,
+.cheer {
+  background: #fff;
+  border-color: var(--line);
+}
+.stay-card { border: 1px solid var(--line); }
+.stay-card.is-on { border-color: var(--sky); background: var(--sky-soft); box-shadow: none; }
+.mode-btn.is-on { border-color: var(--sky); background: var(--sky-soft); }
+.mode-btn.is-on .m2 { color: var(--sky-deep); }
+.idp-note {
+  background: #faf7f0;
+  border-color: #ece3cf;
+  color: #6b5a2c;
+  border-radius: 12px;
+}
+
+/* 앱 공유 창 */
+.bks-btn.share { background: var(--sky); box-shadow: none; }
+.bks-btn.copy { border: 1px solid var(--line); color: var(--ink-2); }
+.bks-btn.all { background: var(--line-2); border: 1px solid var(--line); color: var(--ink-2); }
+.bks-card { border: 1px solid var(--line); border-radius: 14px; }
+.bks-url { background: var(--line-2); border: 1px solid var(--line); border-radius: 10px; }
+
+/* 모달 기본 */
+.rm-modal-head { border-bottom: 1px solid var(--line); }
+.rm-modal-head h2 { letter-spacing: -0.02em; }
+.rm-modal-x { background: var(--line-2); border-radius: 999px; }
+
+/* 좁은 화면 보완 */
+@media (max-width: 359px) {
+  .hero-art { display: none; }
+}

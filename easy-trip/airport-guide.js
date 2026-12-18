@@ -1587,11 +1587,11 @@
 
     var autoLine;
     if (auto && auto === code) {
-      autoLine = '<p class="aptg-auto-line">🪄 내 여행지 <b>' + esc(dest) + "</b>에 맞춰 <b>" + esc(a.chip) + "</b> 공항을 골랐어요. 위 칩에서 다른 공항도 눌러 볼 수 있어요.</p>";
+      autoLine = '<p class="aptg-auto-line">내 여행지 <b>' + esc(dest) + "</b> 기준 · <b>" + esc(a.chip) + "</b> 공항</p>";
     } else if (auto && auto !== code) {
-      autoLine = '<p class="aptg-auto-line is-pick">✋ 직접 고른 공항이에요. 내 여행지 <b>' + esc(dest) + "</b>에 맞는 공항은 <b>" + esc(BY[auto].chip) + "</b>예요.</p>";
+      autoLine = '<p class="aptg-auto-line is-pick">내 여행지 <b>' + esc(dest) + "</b> 기준 공항은 <b>" + esc(BY[auto].chip) + "</b></p>";
     } else {
-      autoLine = '<p class="aptg-auto-line is-pick">아래 칩에서 가고 싶은 공항을 골라 보세요.</p>';
+      autoLine = "";
     }
 
     var list = "";
@@ -1625,7 +1625,7 @@
       '<div class="aptg-sub"><b>' + esc(a.chip) + " " + dirTitle + "</b><span>" + dirSub + " · " + steps.length + "단계</span></div>" +
       "</div>" +
       '<ol class="aptg-list">' + list + "</ol>" +
-      '<p class="apt-fine">공항 시설·운영시간·요금은 현지 사정에 따라 바뀔 수 있어요. 출발 전에 항공사·공항 공식 안내를 한 번 더 확인해 주세요. (확인일 2026-12-18)</p>'
+      '<p class="apt-fine">공항 시설·운영시간·요금은 현지 사정에 따라 바뀔 수 있어요. 출발 전에 공항 공식 안내를 확인하세요.</p>'
     );
   }
 

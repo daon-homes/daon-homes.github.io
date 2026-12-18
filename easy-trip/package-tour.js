@@ -722,8 +722,7 @@
   function mustsHTML() {
     return (
       '<div class="pkg-group pkg-musts-wrap">' +
-      '<p class="pkg-label"><span aria-hidden="true">✅</span> 패키지 필수 조건 ' +
-      '<small class="pkg-label-sub">여러 개 고를 수 있어요 · 다시 누르면 풀려요</small></p>' +
+      '<p class="pkg-label"><span aria-hidden="true">✅</span> 패키지 필수 조건</p>' +
       '<div class="pkg-musts" role="group" aria-label="패키지 필수 조건 (복수 선택)">' +
       MUSTS.map(function (m) {
         var on = SEL.musts.indexOf(m.key) >= 0;
@@ -758,8 +757,7 @@
   function monthHTML() {
     return (
       '<div class="pkg-group">' +
-      '<p class="pkg-label"><span aria-hidden="true">🗓️</span> 출발 시기 (월) ' +
-      '<small class="pkg-label-sub">고르면 그 시기 날씨·옷차림도 함께 알려드려요</small></p>' +
+      '<p class="pkg-label"><span aria-hidden="true">🗓️</span> 출발 시기 (월)</p>' +
       '<select class="pkg-month" data-pkg="month" aria-label="출발 시기 (월)">' +
       MONTH_OPTS.map(function (o) {
         return '<option value="' + o.v + '"' + (String(SEL.month) === String(o.v) ? " selected" : "") + ">" + esc(o.nm) + "</option>";
@@ -771,17 +769,16 @@
   function optionsHTML() {
     var n = countMatches(SEL, null);
     var hint = n > 0
-      ? '지금 조건에 딱 맞는 패키지 <b>' + n + "곳</b>이 있어요."
-      : '지금 조건에 딱 맞는 패키지가 없어요. 눌러서 조건을 조금 풀어 볼 수 있어요.';
+      ? '조건에 맞는 패키지 <b>' + n + "곳</b>"
+      : "조건에 맞는 패키지가 없어요";
     return (
-      '<p class="pkg-lead">원하는 조건을 <b>모두 골라</b> 주세요. 고른 조건에 <b>딱 맞는 패키지</b>만 골라 드려요.</p>' +
       GROUPS.map(groupHTML).join("") +
       mustsHTML() +
       budgetHTML() +
       monthHTML() +
       '<div class="pkg-submit-wrap">' +
       '<p class="pkg-count' + (n > 0 ? "" : " is-zero") + '" id="pkgCount">' + hint + "</p>" +
-      '<button class="pkg-submit" type="button" data-pkg="submit">🎯 설정 완료 · 딱 맞는 패키지 보기</button>' +
+      '<button class="pkg-submit" type="button" data-pkg="submit">맞춤 패키지 보기</button>' +
       "</div>"
     );
   }
@@ -832,8 +829,8 @@
     var subs = links.filter(function (l) { return !l.main; });
     var hits = fitHits(p, s);
     var whyHead = hits.length
-      ? '<b class="pkg-hit">' + esc(hits.join(" · ")) + "</b>에 딱 맞아요 — "
-      : "선택한 조건에 딱 맞아요 — ";
+      ? '<b class="pkg-hit">' + esc(hits.join(" · ")) + "</b>에 맞아요 — "
+      : "선택한 조건에 맞아요 — ";
     var kw = searchQ(p, s);
     var wearHTML = "";
     if (window.BKWEAR) {
@@ -843,8 +840,8 @@
         var mLabel = wm ? wm + "월 출발" : "이번 달(" + nowM + "월)";
         wearHTML =
           '<details class="pkg-wear-det">' +
-          '<summary>👔 ' + esc(p.dest) + " 날씨·옷차림 보기 <small>(" + esc(mLabel) + " · " +
-          esc(window.BKWEAR.briefText(p.dest, p.area, wm || nowM)) + ")</small></summary>" +
+          '<summary>👔 날씨·옷차림 보기 <small>' + esc(mLabel) + " · " +
+          esc(window.BKWEAR.briefText(p.dest, p.area, wm || nowM)) + "</small></summary>" +
           window.BKWEAR.cardHTML({
             dest: p.dest, area: p.area, month: wm,
             title: "👔 출발 시기 날씨 · 옷차림 추천", showAdd: true, extraClass: "in-pkg",
@@ -856,7 +853,7 @@
     return (
       '<article class="pkg-card">' +
       '<div class="pkg-card-top">' +
-      '<span class="pkg-rank">딱 맞는 추천 ' + (i + 1) + "</span>" +
+      '<span class="pkg-rank">추천 ' + (i + 1) + "</span>" +
       '<span class="pkg-area-badge">' + (AREA_EM[p.area] || "") + " " + esc(AREA_NM[p.area]) + "</span>" +
       "</div>" +
       '<h3 class="pkg-title">' + esc(p.title) + "</h3>" +
@@ -867,7 +864,7 @@
       p.checks.map(function (c) { return '<span class="pkg-check">' + esc(c) + "</span>"; }).join("") +
       "</div>" +
       wearHTML +
-      '<p class="pkg-kw">🔎 여행사 검색어: <b>' + esc(kw) + "</b></p>" +
+      '<p class="pkg-kw">🔎 검색어: <b>' + esc(kw) + "</b></p>" +
       '<div class="pkg-acts">' +
       (main
         ? '<a class="pkg-btn main" href="' + esc(main.url) + '" target="_blank" rel="noopener noreferrer">' + esc(main.nm) + "</a>"
@@ -913,7 +910,7 @@
   function emptyHTML(s) {
     var opts = relaxOptions(s);
     var relaxBtns = opts.length
-      ? '<p class="pkg-empty-sub">조건을 <b>하나만</b> 빼면 아래 패키지를 딱 맞게 볼 수 있어요.</p>' +
+      ? '<p class="pkg-empty-sub">조건을 <b>하나만</b> 빼면 아래 패키지를 볼 수 있어요.</p>' +
         '<div class="pkg-relax-list">' +
         opts.map(function (o) {
           return (
@@ -928,12 +925,12 @@
     return (
       '<div class="pkg-empty">' +
       '<div class="pkg-empty-ic" aria-hidden="true">🔍</div>' +
-      '<b class="pkg-empty-title">선택하신 조건에 딱 맞는 패키지가 없어요</b>' +
-      '<p class="pkg-empty-txt">억지로 다른 곳을 보여드리지 않아요. 조건을 조금 풀거나 다시 골라 주세요.</p>' +
+      '<b class="pkg-empty-title">조건에 맞는 패키지가 없어요</b>' +
+      '<p class="pkg-empty-txt">조건을 하나 빼거나 다시 골라 보세요.</p>' +
       relaxBtns +
       '<div class="pkg-empty-acts">' +
-      '<button class="pkg-btn repick" type="button" data-pkg="repick">⚙️ 조건 다시 고르기</button>' +
-      '<button class="pkg-btn reset" type="button" data-pkg="reset">🔄 조건 모두 지우고 처음부터</button>' +
+      '<button class="pkg-btn repick" type="button" data-pkg="repick">조건 다시 고르기</button>' +
+      '<button class="pkg-btn reset" type="button" data-pkg="reset">조건 모두 지우기</button>' +
       "</div></div>"
     );
   }
@@ -948,10 +945,8 @@
     } else {
       body =
         '<div class="pkg-result-head">' +
-        '<b>🎯 딱 맞는 패키지 ' + list.length + "곳</b>" +
-        "<span>" + (list.length <= 3
-          ? "고르신 조건을 모두 만족하는 " + list.length + "곳만 보여드려요."
-          : "고르신 조건을 모두 만족하는 패키지예요.") + "</span>" +
+        '<b>맞춤 패키지 ' + list.length + "곳</b>" +
+        "<span>고른 조건을 모두 만족해요</span>" +
         "</div>" +
         '<div class="pkg-list">' +
         list.map(function (p, i) { return cardHTML(p, i, s); }).join("") +
@@ -962,20 +957,20 @@
     if (s.style && STYLE_KW[s.style]) kwBits.push(STYLE_NM[s.style]);
     s.musts.forEach(function (k) { if (MUST_MAP[k]) kwBits.push(MUST_MAP[k].nm); });
     var kwNote = kwBits.length
-      ? '<p class="pkg-note pkg-kwnote">🔎 여행사 검색어에 고른 조건(' + esc(kwBits.join("·")) + ")도 함께 넣어 찾아요. (노랑풍선은 대표 조건 1개, 참좋은여행은 여행지만으로 찾아요)</p>"
+      ? '<p class="pkg-note pkg-kwnote">🔎 여행사 검색에 고른 조건(' + esc(kwBits.join("·")) + ")도 함께 넣어 찾아요.</p>" 
       : "";
 
     return (
       '<div class="pkg-summary">' +
       '<div class="pkg-summary-top">' +
-      '<b>🎯 고른 조건</b>' +
-      '<button class="pkg-repick" type="button" data-pkg="repick">⚙️ 조건 다시 고르기</button>' +
+      '<b>고른 조건</b>' +
+      '<button class="pkg-repick" type="button" data-pkg="repick">조건 다시 고르기</button>' +
       "</div>" +
       '<div class="pkg-sel-chips">' + summaryChips(s) + "</div>" +
       "</div>" +
       kwNote +
       body +
-      '<p class="pkg-foot">가격은 <b>약 OO만 원대~ · 출발일별 상이</b>인 참고 가격대예요. 실제 가격·일정·포함 내역은 여행사 페이지에서 꼭 확인하세요. 앱에서는 결제하지 않아요.</p>'
+      '<p class="pkg-foot">가격은 <b>참고 가격대(출발일별 상이)</b>예요. 실제 금액·일정은 여행사 페이지에서 확인하세요.</p>'
     );
   }
 

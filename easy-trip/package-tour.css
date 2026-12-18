@@ -673,3 +673,213 @@
   .wear-k { flex-basis: 56px; font-size: 11px; }
   .wear-v { font-size: 12px; }
 }
+
+
+/* ==========================================================================
+   BK TRAVEL · v163 — 패키지 창 심플·고급 정리 (주황 그라데이션 → 차분한 흰 카드 + 파랑 포인트)
+   ========================================================================== */
+
+.pkg-modal .rm-modal-card { background: #fff; }
+.pkg-group { margin-bottom: 12px; }
+.pkg-label {
+  color: var(--ink-2, #37485c);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.pkg-chips { gap: 6px; }
+.pkg-chip {
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #e3e7ec);
+  background: #fff;
+  color: var(--ink-2, #37485c);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.pkg-chip.is-on {
+  background: var(--sky-soft, #edf3f9);
+  border-color: var(--sky, #1e7ac2);
+  color: var(--sky-deep, #145b96);
+  box-shadow: none;
+  font-weight: 800;
+}
+.pkg-must {
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 12px;
+  background: #fff;
+}
+.pkg-must-main { font-size: 13px; font-weight: 700; color: var(--ink, #14202e); }
+.pkg-must-sub { color: var(--muted-2, #8391a2); font-weight: 600; }
+.pkg-must.is-on {
+  background: var(--sky-soft, #edf3f9);
+  border-color: var(--sky, #1e7ac2);
+  box-shadow: none;
+}
+.pkg-must.is-on .pkg-must-main { color: var(--sky-deep, #145b96); }
+.pkg-must.is-on .pkg-must-sub { color: var(--muted, #5c6b7c); }
+.pkg-must.is-on .pkg-must-main::after { color: var(--sky, #1e7ac2); }
+.pkg-month {
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 600;
+  color: var(--ink, #14202e);
+  letter-spacing: 0;
+}
+.pkg-submit-wrap { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #fff 36%); }
+.pkg-count { color: var(--muted, #5c6b7c); font-weight: 600; font-size: 12.5px; }
+.pkg-count b { color: var(--ink, #14202e); font-weight: 800; }
+.pkg-submit {
+  background: var(--sky, #1e7ac2);
+  border-radius: 14px;
+  box-shadow: none;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.pkg-submit:active { background: var(--sky-deep, #145b96); }
+.pkg-summary {
+  background: #fff;
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 14px;
+}
+.pkg-summary-top b { color: var(--ink, #14202e); }
+.pkg-repick {
+  border: 1px solid var(--line, #e3e7ec);
+  background: #fff;
+  color: var(--ink-2, #37485c);
+  font-weight: 700;
+}
+.pkg-sel-chip {
+  background: var(--line-2, #eff2f5);
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--ink-2, #37485c);
+  font-weight: 600;
+  border-radius: 8px;
+}
+.pkg-note {
+  background: #faf7f0;
+  border: 1px solid #ece3cf;
+  color: #6b5a2c;
+  border-radius: 12px;
+}
+.pkg-result-head {
+  border-top: 1px solid var(--line, #e3e7ec);
+}
+.pkg-result-head b { color: var(--ink, #14202e); font-size: 15px; }
+.pkg-result-head span { color: var(--muted, #5c6b7c); }
+.pkg-card {
+  background: #fff;
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 16px;
+  padding: 14px 13px;
+}
+.pkg-rank {
+  background: var(--line-2, #eff2f5);
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--ink-2, #37485c);
+  font-weight: 700;
+  border-radius: 6px;
+}
+.pkg-area-badge {
+  background: #fff;
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--muted, #5c6b7c);
+  font-weight: 600;
+  border-radius: 6px;
+}
+.pkg-title { color: var(--ink, #14202e); font-size: 15.5px; letter-spacing: -0.02em; }
+.pkg-price { color: var(--ink, #14202e); font-weight: 800; }
+.pkg-price small { color: var(--muted-2, #8391a2); font-weight: 500; }
+.pkg-why { color: var(--ink-2, #37485c); }
+.pkg-why .pkg-hit { color: var(--sky-deep, #145b96); font-weight: 700; }
+.pkg-checks { gap: 4px; }
+.pkg-check {
+  background: var(--line-2, #eff2f5);
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--ink-2, #37485c);
+  font-weight: 600;
+  border-radius: 6px;
+}
+.pkg-fit {
+  background: #eef6f2;
+  border: 1px solid #d2e6dc;
+  color: #1c6c50;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.pkg-kw { color: var(--muted-2, #8391a2); }
+.pkg-kw b { color: var(--ink-2, #37485c); font-weight: 600; }
+.pkg-wear-det { border-color: var(--line, #e3e7ec); border-radius: 10px; }
+.pkg-wear-det > summary { color: var(--sky-deep, #145b96); font-weight: 700; }
+.pkg-btn.main { background: var(--sky, #1e7ac2); box-shadow: none; font-weight: 800; border-radius: 12px; }
+.pkg-btn.sub {
+  background: #fff;
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--ink-2, #37485c);
+  font-weight: 600;
+  border-radius: 12px;
+}
+.pkg-btn.trip {
+  background: var(--sky-soft, #edf3f9);
+  border: 1px solid #d6e3f0;
+  color: var(--sky-deep, #145b96);
+  font-weight: 700;
+  border-radius: 12px;
+}
+.pkg-btn.repick { background: var(--sky, #1e7ac2); }
+.pkg-btn.reset {
+  background: #fff;
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--ink-2, #37485c);
+  font-weight: 600;
+}
+.pkg-foot { color: var(--muted-2, #8391a2); }
+.pkg-empty {
+  border: 1px solid var(--line, #e3e7ec);
+  background: #fff;
+  border-radius: 16px;
+}
+.pkg-empty-title { color: var(--ink, #14202e); }
+.pkg-empty-txt { color: var(--muted, #5c6b7c); }
+.pkg-empty-sub { color: var(--ink-2, #37485c); }
+.pkg-empty-sub b { color: var(--sky-deep, #145b96); }
+.pkg-relax-btn {
+  border: 1px solid var(--sky, #1e7ac2);
+  color: var(--sky-deep, #145b96);
+  border-radius: 12px;
+  font-weight: 700;
+}
+.pkg-relax-n { background: var(--sky-soft, #edf3f9); color: var(--sky-deep, #145b96); }
+
+/* 날씨·옷차림 카드 */
+.wear-card {
+  border: 1px solid var(--line, #e3e7ec);
+  background: #fff;
+  border-radius: 14px;
+}
+.wear-card.in-pkg { background: #fff; }
+.wear-top b { color: var(--ink, #14202e); }
+.wear-basis {
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--ink-2, #37485c);
+  font-weight: 600;
+  border-radius: 6px;
+}
+.wear-weather { color: var(--ink-2, #37485c); font-weight: 600; }
+.wear-weather b { color: var(--ink, #14202e); }
+.wear-rows li { background: #fff; border: 1px solid var(--line, #e3e7ec); border-radius: 8px; }
+.wear-k { color: var(--muted, #5c6b7c); font-weight: 700; }
+.wear-v { color: var(--ink, #14202e); font-weight: 600; }
+.wear-add {
+  border: 1px solid var(--line, #e3e7ec);
+  background: #fff;
+  color: var(--sky-deep, #145b96);
+  font-weight: 700;
+  border-radius: 10px;
+}
+.wear-add.is-on { background: #eef6f2; border-color: #d2e6dc; color: #1c6c50; }
+.wear-tip,
+.wear-note { color: var(--muted, #5c6b7c); }

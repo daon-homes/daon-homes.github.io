@@ -3157,7 +3157,7 @@
       '<div class="cost-row"><span>예상 비용</span><b>' + esc(fx(s.cost, t)) + "</b></div>" +
       '<div class="links links-air">' + flightLinks(t, p).map(linkHTML).join("") + "</div>" +
       (t.region === "overseas" && !depAP().intl ? warnHTML() : "") +
-      '<p class="flight-note">버튼을 누르면 <b>날짜·인원이 입력된 실시간 최저가 화면</b>이 바로 열려요. 값은 그날그날 달라져요.</p>'
+      '<p class="flight-note">날짜·인원이 채워진 최저가 화면이 열려요.</p>'
     );
   }
   function driverLinks() {
@@ -3188,7 +3188,7 @@
       return (
         seg +
         cond +
-        '<p class="step-desc">운전 걱정 없이 현지 기사님이 공항 픽업부터 관광지까지 편하게 모셔다드려요. 가족·단체·해외여행에 특히 좋아요.</p>' +
+        '<p class="step-desc">현지 기사님이 공항 픽업부터 관광지까지 모셔다드려요. 가족·단체 여행에 편해요.</p>' +
         '<div class="tip">💡 <b>팁</b> · ' +
         esc(s.dtip || "예약할 때 인원과 시간을 먼저 정하면 값이 확 정해져요. 기사님이 한국말을 하는지도 확인하세요.") +
         "</div>" +
@@ -3196,7 +3196,7 @@
         '<div class="links links-air">' + driverLinks().map(linkHTML).join("") + "</div>" +
         '<p class="flight-note">인원과 날짜를 넣고 찾으면 그 조건의 차량만 보여요.' +
         (t.region === "overseas" ? " 공항 픽업만 필요하면 마지막 버튼을 누르세요." : "") + "</p>" +
-        '<p class="cond-note">이 사이트들은 날짜·인원을 사이트 안에서 한 번 더 고르게 돼 있어요. 위에 보이는 조건 그대로 넣으면 돼요.</p>'
+        '<p class="cond-note">사이트에서 날짜·인원만 확인하고 찾으면 돼요.</p>'
       );
     }
     return (
@@ -3207,7 +3207,7 @@
       '<div class="cost-row"><span>예상 비용</span><b>' + esc(fx(s.cost, t)) + "</b></div>" +
       '<div class="links">' + carLinks.map(linkHTML).join("") + "</div>" +
       (t.region === "overseas"
-        ? '<div class="idp-note">🪪 해외에서 운전하려면 <b>국제운전면허증</b>이 꼭 필요해요. 운전면허시험장에서 8,500원에 바로 만들어 줘요. 여권과 사진을 챙겨 가세요.</div>'
+        ? '<div class="idp-note">🪪 해외 운전은 <b>국제운전면허증</b>이 필요해요. 운전면허시험장에서 8,500원에 바로 만들어 줘요.</div>'
         : "")
     );
   }
@@ -3259,7 +3259,7 @@
           ? '<p class="cond-note">당일치기라 잠은 안 자도 돼요. 그래도 보려면 1박(체크아웃 다음 날)으로 열어 드려요.</p>'
           : "") +
         (needNote(s, links)
-          ? '<p class="cond-note">이 사이트는 날짜·인원을 사이트 안에서 한 번 더 고르게 돼 있어요. 위 조건 그대로 넣으면 돼요.</p>'
+          ? '<p class="cond-note">사이트에서 날짜·인원만 확인하고 찾으면 돼요.</p>'
           : "") +
         (s.airAlt ? airAltHTML(t) : "");
     }
@@ -3818,9 +3818,7 @@
     const out = $("#dateOut");
     const txt = dateRangeText();
     if (out) {
-      out.textContent = txt
-        ? txt + " · " + periodLabel(S.nights)
-        : "날짜를 고르면 며칠인지 알려드려요";
+      out.textContent = txt ? txt + " · " + periodLabel(S.nights) : "";
       out.classList.toggle("is-empty", !txt);
     }
     renderOrigin();
@@ -7986,7 +7984,6 @@
       (cfAdd
         ? cfsAddFormHTML(list)
         : '<button class="cfs-add" type="button" data-act="cfAddOpen">＋ ' + esc(TL("일정 추가")) + "</button>") +
-      '<p class="cfs-hint">' + esc(TL("✏️로 고치고 ×로 지울 수 있어요")) + "</p>" +
       '<button class="cf-cta cfs-go" type="button" data-act="guideopen">' +
         (simpleGuide() ? "🏞️ " + esc(TL("명소 추천 보기")) : "🧭 " + esc(TL("지도·맛집·길찾기 자세히 보기"))) + "</button>" +
       "</div>"
@@ -9866,7 +9863,6 @@
     html += cfGlanceHTML(days);
     html += cfToggleHTML();
     html += '<div class="cfs-detail"' + (cfDetailOpen ? "" : " hidden") + '>';
-    html += '<p class="fx-hint">' + esc(TL("↑↓ 로 일정 순서를 바꾸면 이동시간도 다시 계산해요")) + "</p>";
     html += '<div class="days final-days">';
     days.forEach(function (d, di) {
       const no = di + 1;
@@ -9927,8 +9923,8 @@
       if (lead) {
         const txt =
           S.region === "overseas"
-            ? TL("비행기로 가요. 공항과 시각을 정하면 일정이 저절로 맞춰져요")
-            : TL("차·기차·배·버스·비행기 중에 하나만 고르시면 돼요");
+            ? TL("비행기로 가요. 공항과 시간을 고르세요")
+            : TL("이동수단을 하나 고르세요");
         if (lead.textContent !== txt) lead.textContent = txt;
       }
     }
@@ -11687,7 +11683,6 @@
       });
       html += "</div>";
     }
-    html += '<p class="ss-note">' + esc(TL("넣은 곳은 일정 화면과 🗺️ 이동 동선 지도에 바로 나타나요.")) + "</p>";
     box.innerHTML = html;
     if (window.BKI18N) window.BKI18N.apply(box);
     if (card && keepScroll !== 0) card.scrollTop = sy;
@@ -12290,7 +12285,7 @@
     return (
       head +
       '<div class="links links-air">' + driveLinks(p).map(linkHTML).join("") + "</div>" +
-      '<p class="cond-note">버튼을 누르면 출발지와 목적지가 미리 들어간 길찾기가 열려요. 시간·값은 어림값이라 출발 직전에 지도에서 한 번 더 봐 주세요.</p>' +
+      '<p class="cond-note">출발지·목적지가 채워진 길찾기가 열려요. 시간·값은 출발 직전에 한 번 더 확인하세요.</p>' +
       (S.region === "domestic" && S.generated
         ? '<button class="route-jump" type="button" data-act="tab" data-val="go">🛣️ 가는 길에 들를 곳 보기</button>'
         : "")
@@ -12392,7 +12387,7 @@
       ". 비행기 3시간 전에 출발하면 들러도 여유로워요.</div>" +
       '<div class="cost-row"><span>예상 비용</span><b>그날그날 달라요 (아래 버튼에서 확인)</b></div>' +
       '<div class="links links-air">' + flightLinks(t, p).map(linkHTML).join("") + "</div>" +
-      '<p class="flight-note">버튼을 누르면 <b>날짜·인원이 입력된 최저가 화면</b>이 열려요.</p>'
+      '<p class="flight-note">날짜·인원이 채워진 최저가 화면이 열려요.</p>'
     );
   }
   function p_o() {
@@ -15038,7 +15033,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 162;
+  window.BK_APP_VER = 163;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.

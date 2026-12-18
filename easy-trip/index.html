@@ -16,13 +16,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=162" />
-<link rel="stylesheet" href="overseas.css?v=162" />
-<link rel="stylesheet" href="tools.css?v=162" />
-<link rel="stylesheet" href="official-maps.css?v=162" />
-<link rel="stylesheet" href="airport.css?v=162" />
-<link rel="stylesheet" href="airport-guide.css?v=162" />
-<link rel="stylesheet" href="package-tour.css?v=162" />
+<link rel="stylesheet" href="style.css?v=163" />
+<link rel="stylesheet" href="overseas.css?v=163" />
+<link rel="stylesheet" href="tools.css?v=163" />
+<link rel="stylesheet" href="official-maps.css?v=163" />
+<link rel="stylesheet" href="airport.css?v=163" />
+<link rel="stylesheet" href="airport-guide.css?v=163" />
+<link rel="stylesheet" href="package-tour.css?v=163" />
 </head>
 <body>
 
@@ -32,7 +32,7 @@
       <img class="brand-mark" src="assets/bk-logo.png" width="34" height="34" alt="" aria-hidden="true" />
       <span>
         <span class="brand-name">BK TRAVEL</span>
-        <span class="brand-sub">Bonggang · Easy Trip</span>
+        <span class="brand-sub">Easy Trip</span>
       </span>
     </button>
     <div class="head-right">
@@ -45,17 +45,11 @@
 
   <div class="wrap" id="heroWrap">
     <div class="hero">
-      <span class="hero-greet"><span aria-hidden="true">✈️</span> 여행이 처음이어도 괜찮아요</span>
       <h1>가고 싶은 곳만<br /><span class="hl">골라 주세요</span></h1>
-      <p class="hero-sub">예약 순서부터 챙길 것까지, 하나씩 알려 드릴게요.</p>
-      <!-- v162 — 첫 화면의 🔗 앱 링크 복사 버튼은 걷어 냈다 (상단 로고를 누르면 공유·설치 창이 열린다) -->
+      <p class="hero-sub">예약부터 준비물까지 한 번에</p>
+      <!-- v163 — 점선·반짝임을 걷어 내고 비행기만 조용히 띄운다 -->
       <div class="hero-art" aria-hidden="true">
-        <span class="orbit"></span>
-        <span class="plane-trail"></span>
         <span class="plane">✈️</span>
-        <span class="hero-spark s1"></span>
-        <span class="hero-spark s2"></span>
-        <span class="hero-spark s3"></span>
       </div>
     </div>
   </div>
@@ -93,12 +87,11 @@
         <!-- v140 · 🧰 여행 만능도구 — 여행 준비 도구 7가지를 한 곳에 -->
         <button class="bkt-launch" type="button" data-bkt="open" aria-label="여행 만능도구 열기">
           <span class="bkt-launch-ic" aria-hidden="true">🧰</span>
-          <span class="bkt-launch-tx"><b>여행 만능도구</b><small>항공권·숙소·번역기·주차·정산까지 한 곳에</small></span>
+          <span class="bkt-launch-tx"><b>여행 만능도구</b><small>항공권·숙소·번역·주차·정산</small></span>
           <span class="bkt-launch-ar" aria-hidden="true">›</span>
         </button>
         <div class="card wz-card">
           <h2 class="wz-q">어디로 가시나요?</h2>
-          <p class="wz-lead">권역을 고르고 여행지를 콕 누르면 돼요</p>
 
           <!-- v97 — 여행지 고르기: 국내 · 일본 · 동남아 · 중국 · 유럽 (5개 권역) -->
           <div class="seg seg-area" id="areaSeg" role="group" aria-label="어느 지역으로 갈까요">
@@ -112,7 +105,7 @@
           <!-- v151 — 🗺️ 공식 관광지도 — 5개 권역 26개 도시의 관광청 공식 지도를 한 창에서 -->
           <button class="omap-launch" type="button" data-omap="open" aria-label="공식 관광지도 열기">
             <span class="omap-launch-ic" aria-hidden="true">🗺️</span>
-            <span class="omap-launch-tx"><b>공식 관광지도</b><small>26개 도시 공식 지도 · 한국어로 봐요</small></span>
+            <span class="omap-launch-tx"><b>공식 관광지도</b><small>26개 도시 공식 지도 · 한국어</small></span>
             <span class="omap-launch-ar" aria-hidden="true">›</span>
           </button>
 
@@ -122,7 +115,7 @@
           <div class="dest-grid" id="destGrid"></div>
 
           <div class="custom-row">
-            <input id="customDest" type="text" placeholder="목록에 없으면 도시 이름을 직접 적어도 돼요 (예: 오사카, 파리)" maxlength="20" autocomplete="off" />
+            <input id="customDest" type="text" placeholder="다른 도시 직접 입력 (예: 오사카, 파리)" maxlength="20" autocomplete="off" />
             <button class="btn-ghost" type="button" id="customAdd">넣기</button>
           </div>
         </div>
@@ -130,7 +123,6 @@
         <!-- 1단계 아래: 언제·몇 명 -->
         <div class="card wz-card wz-when">
           <h2 class="wz-q">언제, 몇 명이 가나요?</h2>
-          <p class="wz-lead">날짜를 몰라도 괜찮아요. 나중에 정해도 돼요</p>
 
           <div class="date-row">
             <label for="dateIn">출발일</label>
@@ -140,8 +132,7 @@
             <label for="dateOutIn">도착일</label>
             <input id="dateOutIn" type="date" />
           </div>
-          <p class="date-out is-empty" id="dateOut">날짜를 고르면 며칠인지 알려드려요</p>
-          <p class="date-hint">도착일을 고르면 며칠인지 저절로 맞춰져요. 며칠을 먼저 골라도 도착일이 같이 바뀌어요.</p>
+          <p class="date-out is-empty" id="dateOut"></p>
 
           <p class="sub-label">며칠</p>
           <div class="chip-row" id="nightsRow" role="group" aria-label="여행 기간">
@@ -159,19 +150,14 @@
             <span class="nights-now" id="nightsNow">1박 2일</span>
             <button class="pax-btn" type="button" data-act="nightsstep" data-delta="1" aria-label="하루 늘리기">+</button>
           </div>
-          <p class="nights-hint">더 길게 가면 − + 버튼으로 30박 31일까지 늘릴 수 있어요</p>
-
           <p class="sub-label">인원</p>
           <div class="pax-row">
-            <span class="pax-label">함께 가는 사람</span>
             <div class="pax-stepper" role="group" aria-label="인원수">
               <button class="pax-btn" type="button" data-act="pax" data-delta="-1" aria-label="한 명 줄이기">−</button>
               <span class="pax-num"><b id="paxNum">2</b><span id="paxUnit">명</span></span>
               <button class="pax-btn" type="button" data-act="pax" data-delta="1" aria-label="한 명 늘리기">+</button>
             </div>
           </div>
-          <p class="pax-hint" id="paxHint">지금 2명 기준으로 찾아드려요</p>
-
           <p class="sub-label">여행 스타일</p>
           <div class="chip-row" id="styleRow" role="group" aria-label="여행 스타일">
             <button class="chip is-on" type="button" data-act="style" data-val="휴양·힐링"><span class="em" aria-hidden="true">🌿</span>휴양·힐링</button>
@@ -179,17 +165,15 @@
             <button class="chip" type="button" data-act="style" data-val="액티비티"><span class="em" aria-hidden="true">🏄</span>액티비티</button>
           </div>
 
-          <p class="sub-label">여행 이름 <span class="opt">안 적어도 돼요</span></p>
+          <p class="sub-label">여행 이름 <span class="opt">선택</span></p>
           <div class="name-row">
             <input id="tripName" type="text" maxlength="30" placeholder="예: 우리 가족 제주 여행" autocomplete="off" aria-label="여행 이름 (예: 우리 가족 제주 여행)" />
           </div>
-          <p class="name-hint" id="tripNameHint"></p>
 
-          <button class="wz-next" type="button" data-act="wznext">다음으로 <span aria-hidden="true">👉</span></button>
+          <button class="wz-next" type="button" data-act="wznext">다음으로 <span aria-hidden="true">→</span></button>
 
           <!-- v105 · 고른 여행지·날짜·인원 그대로 단체 여행방(모임방)을 바로 만든다 -->
           <button class="wz-roombtn" type="button" data-act="makeroom"><span aria-hidden="true">👥</span> 단체 여행방으로 만들기</button>
-          <p class="wz-roomhint">가족·친구와 일정을 같이 보고 고칠 수 있어요</p>
         </div>
 
         <div id="destInfoPlan"></div>
@@ -199,7 +183,7 @@
       <div class="wz-page" data-wz="2" hidden>
         <div class="card wz-card">
           <h2 class="wz-q">어떻게 이동하시나요?</h2>
-          <p class="wz-lead" id="modeLead">차·기차·배·버스·비행기 중에 하나만 고르시면 돼요</p>
+          <p class="wz-lead" id="modeLead">이동수단을 하나 고르세요</p>
 
           <!-- 국내: 어떻게 가는지 네 가지 중 하나를 여기서 바로 정한다 -->
           <div class="mode-block" id="modeBox">
@@ -249,7 +233,7 @@
       <div class="wz-page" data-wz="3" hidden>
         <div class="card wz-card">
           <h2 class="wz-q">어디에 묵으실까요?</h2>
-          <p class="wz-lead">마음에 드는 곳을 누르시면 예약 화면으로 이어져요</p>
+          <p class="wz-lead">마음에 드는 숙소를 고르세요</p>
           <div id="stayBody"></div>
           <button class="wz-mapfood" type="button" data-act="staymap"><span aria-hidden="true">🗺️</span> 지도에서 숙소 보기</button>
           <div class="wz-nav">
@@ -263,7 +247,7 @@
       <div class="wz-page" data-wz="4" hidden>
         <div class="card wz-card">
           <h2 class="wz-q">어떤 코스로 다니실까요?</h2>
-          <p class="wz-lead" id="courseLead">테마 코스 5가지를 골라 드려요. 지도로 미리 보실 수 있어요</p>
+          <p class="wz-lead" id="courseLead">테마 코스 중에서 고르세요</p>
           <div id="courseBody"></div>
           <div class="wz-nav">
             <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
@@ -276,7 +260,6 @@
       <div class="wz-page" data-wz="5" hidden>
         <div class="card wz-card">
           <h2 class="wz-q">현지에서는 어떻게 이동하시나요?</h2>
-          <p class="wz-lead">하나만 고르시면 돼요</p>
           <div id="localBody"></div>
           <div class="wz-nav">
             <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
@@ -289,7 +272,7 @@
       <div class="wz-page" data-wz="6" hidden>
         <div class="card wz-card" id="mealCard">
           <h2 class="wz-q">조·중·석식 맛집을 골라요</h2>
-          <p class="wz-lead">그날 일정에 맞는 맛집을 추천해 드려요</p>
+          <p class="wz-lead">일정에 맞춘 맛집 추천</p>
           <div id="mealBody"></div>
           <button class="wz-mapfood" type="button" data-act="mealmap"><span aria-hidden="true">🗺️</span> 주변 맛집 지도 보기</button>
           <button class="wz-oneshot" type="button" data-act="mealall"><span aria-hidden="true">🍽️</span> 추천대로 한 번에 고르기</button>
@@ -324,7 +307,7 @@
         <span class="dot">·</span>
         <span>v1.1</span>
         <br />
-        <span>이 앱은 여행 정보를 알려 주는 안내 앱이에요. 결제는 예약 사이트에서 해요.</span>
+        <span>여행 정보 안내 앱 · 결제는 예약 사이트에서</span>
       </footer>
     </div>
   </section>
@@ -336,7 +319,7 @@
       <!-- v140 · 준비하면서 바로 쓰는 🧰 여행 만능도구 -->
       <button class="bkt-launch" type="button" data-bkt="open" aria-label="여행 만능도구 열기">
         <span class="bkt-launch-ic" aria-hidden="true">🧰</span>
-        <span class="bkt-launch-tx"><b>여행 만능도구</b><small>체크인·주차·번역·정산을 여기서 해요</small></span>
+        <span class="bkt-launch-tx"><b>여행 만능도구</b><small>체크인·주차·번역·정산</small></span>
         <span class="bkt-launch-ar" aria-hidden="true">›</span>
       </button>
       <div id="packBody"></div>
@@ -360,7 +343,7 @@
       <!-- v140 · 여행 중에도 🧰 여행 만능도구 -->
       <button class="bkt-launch" type="button" data-bkt="open" aria-label="여행 만능도구 열기">
         <span class="bkt-launch-ic" aria-hidden="true">🧰</span>
-        <span class="bkt-launch-tx"><b>여행 만능도구</b><small>회화·번역·지도·비상 연락을 바로</small></span>
+        <span class="bkt-launch-tx"><b>여행 만능도구</b><small>회화·번역·지도·비상 연락</small></span>
         <span class="bkt-launch-ar" aria-hidden="true">›</span>
       </button>
       <div id="goBody"></div>
@@ -457,33 +440,29 @@
   <div class="rm-modal-bg" data-act="shareclose"></div>
   <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="bkShareTitle">
     <div class="rm-modal-head">
-      <h2 id="bkShareTitle">🔗 BK TRAVEL 앱 공유 · 설치</h2>
+      <h2 id="bkShareTitle">앱 공유 · 설치</h2>
       <button class="rm-modal-x" type="button" data-act="shareclose" aria-label="닫기">✕</button>
     </div>
     <div class="rm-modal-body bks-body">
-      <p class="bks-lead">가족·친구에게 BK TRAVEL을 소개해 주세요. 아래 링크를 복사하거나 카카오톡·문자로 바로 보낼 수 있어요.</p>
-
       <section class="bks-card">
-        <h3>📲 안드로이드 앱 설치 링크</h3>
+        <h3>안드로이드 앱 설치</h3>
         <p class="bks-url" id="bkUrlApk">https://daon-homes.github.io/app/bktravel.html</p>
         <div class="bks-btns">
           <button class="bks-btn copy" type="button" data-act="sharecopy" data-target="bkUrlApk" data-label="설치 링크">📋 복사</button>
           <button class="bks-btn share" type="button" data-act="sharesend" data-kind="apk">📤 카톡·문자 공유</button>
         </div>
-        <p class="bks-note">안드로이드 폰에서 링크를 열면 APK 설치 안내가 나와요.</p>
       </section>
 
       <section class="bks-card">
-        <h3>🌐 아이폰·웹 바로 열기 링크</h3>
+        <h3>아이폰 · 웹 바로 열기</h3>
         <p class="bks-url" id="bkUrlWeb">https://daon-homes.github.io/easy-trip/</p>
         <div class="bks-btns">
           <button class="bks-btn copy" type="button" data-act="sharecopy" data-target="bkUrlWeb" data-label="웹 링크">📋 복사</button>
           <button class="bks-btn share" type="button" data-act="sharesend" data-kind="web">📤 공유</button>
         </div>
-        <p class="bks-note">아이폰·PC에서는 링크를 누르면 브라우저에서 바로 열려요.</p>
       </section>
 
-      <button class="bks-btn all" type="button" data-act="sharecopyall">💬 안내 문구째 한 번에 복사</button>
+      <button class="bks-btn all" type="button" data-act="sharecopyall">💬 공유 문구 한 번에 복사</button>
     </div>
   </div>
 </div>
@@ -597,16 +576,16 @@
   </div>
 </div>
 
-<script src="i18n.js?v=162"></script>
-<script src="courses-data.js?v=162"></script>
-<script src="weather-wear.js?v=162"></script>
-<script src="app.js?v=162"></script>
-<script src="overseas.js?v=162"></script>
-<script src="room.js?v=162"></script>
-<script src="tools.js?v=162"></script>
-<script src="official-maps.js?v=162"></script>
-<script src="airport-guide.js?v=162"></script>
-<script src="airport.js?v=162"></script>
-<script src="package-tour.js?v=162"></script>
+<script src="i18n.js?v=163"></script>
+<script src="courses-data.js?v=163"></script>
+<script src="weather-wear.js?v=163"></script>
+<script src="app.js?v=163"></script>
+<script src="overseas.js?v=163"></script>
+<script src="room.js?v=163"></script>
+<script src="tools.js?v=163"></script>
+<script src="official-maps.js?v=163"></script>
+<script src="airport-guide.js?v=163"></script>
+<script src="airport.js?v=163"></script>
+<script src="package-tour.js?v=163"></script>
 </body>
 </html>

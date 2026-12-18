@@ -682,7 +682,7 @@
         ? ""
         : '<p class="omap-tr-tip">번역 화면이 안 열리면(지역에 따라 안 될 수 있어요) 원본을 연 뒤 <b>크롬 주소창 옆 🌐 번역 버튼</b>을 누르면 한국어로 바뀌어요.</p>') +
 
-      '<p class="omap-foot">버튼을 누르면 공식 사이트가 새 창으로 열려요. 지도 파일(PDF)은 그 사이트에서 한 번 더 눌러 받아야 해요.</p>' +
+      '<p class="omap-foot">공식 사이트가 새 창으로 열려요. PDF 지도는 사이트에서 내려받으세요.</p>' +
       "</div>"
     );
   }
@@ -704,7 +704,7 @@
     var c = BY_NAME[state.city];
     if (c) state.area = c.area;
     body.innerHTML =
-      '<p class="omap-lead">도시 관광청이 만든 <b>공식 지도</b>만 모았어요. 각 도시의 핵심 명소와 교통편을 한국어로 함께 적어 두었어요.</p>' +
+      '<p class="omap-lead">도시 관광청 <b>공식 지도</b> · 한국어 명소·교통 안내</p>' +
       areaRowHTML() +
       cityRowHTML() +
       (c ? cardHTML(c) : emptyHTML(state.city || areaInfo(state.area).nm));

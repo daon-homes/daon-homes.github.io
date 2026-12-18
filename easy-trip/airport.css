@@ -323,3 +323,65 @@
 @media (min-width: 720px) {
   .apt-modal .rm-modal-card { max-width: 560px; border-radius: 22px 22px 0 0; }
 }
+
+
+/* ==========================================================================
+   BK TRAVEL · v163 — 공항 도착 카드 심플·고급 정리
+   ========================================================================== */
+
+.apt-launch {
+  background: #fff;
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 16px;
+  box-shadow: var(--shadow, 0 1px 2px rgba(18, 32, 46, 0.04), 0 10px 26px -22px rgba(18, 32, 46, 0.25));
+}
+.apt-launch-tx b { color: var(--ink, #14202e); }
+.apt-launch-tx small { color: var(--muted, #5c6b7c); }
+.apt-launch-ar { color: var(--muted-2, #8391a2); }
+
+.apt-trip {
+  background: var(--line-2, #eff2f5);
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--ink-2, #37485c);
+  font-weight: 700;
+}
+.apt-trip span { color: var(--muted, #5c6b7c); }
+
+.apt-sec {
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.apt-sec h3 { color: var(--ink, #14202e); }
+.apt-lead { color: var(--muted, #5c6b7c); }
+.apt-note { color: var(--muted, #5c6b7c); }
+
+.apt-official { background: var(--sky, #1e7ac2); }
+.apt-qr-add {
+  border: 1px solid var(--line, #e3e7ec);
+  background: #fff;
+  color: var(--sky-deep, #145b96);
+  border-radius: 12px;
+  font-weight: 700;
+}
+.apt-qr-box { border-radius: 12px; }
+.apt-mini { background: var(--line-2, #eff2f5); color: var(--ink-2, #37485c); border-radius: 10px; font-weight: 700; }
+.apt-mini.warn { background: #fbf1ee; color: #b24a30; }
+.apt-field span { color: var(--muted, #5c6b7c); }
+.apt-field input { border: 1px solid var(--line, #e3e7ec); border-radius: 10px; background: #fff; }
+.apt-show {
+  background: var(--sky, #1e7ac2);
+  box-shadow: none;
+  border-radius: 14px;
+  font-weight: 800;
+}
+.apt-phrase { color: var(--muted, #5c6b7c); }
+.apt-phrase b { color: var(--ink, #14202e); }
+.apt-steps li { background: #fff; border: 1px solid var(--line, #e3e7ec); border-radius: 12px; }
+.apt-steps i { background: var(--ink, #14202e); }
+.apt-steps b { color: var(--ink, #14202e); }
+.apt-steps span { color: var(--muted, #5c6b7c); }
+.apt-fine { color: var(--muted-2, #8391a2); }
+.apt-big-rule { background: var(--sky, #1e7ac2); }
+.apt-big-acts button { background: var(--line-2, #eff2f5); color: var(--ink-2, #37485c); }
+.apt-big-acts button.primary { background: var(--sky, #1e7ac2); }

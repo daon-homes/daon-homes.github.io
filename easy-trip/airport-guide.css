@@ -307,3 +307,67 @@
   .aptg-tip p { font-size: 12px; }
   .apt-tab { font-size: 12.5px; }
 }
+
+
+/* ==========================================================================
+   BK TRAVEL · v163 — 공항 가이드 심플·고급 정리
+   ========================================================================== */
+
+.apt-tabs { background: rgba(255, 255, 255, 0.98); border-bottom: 1px solid var(--line, #e3e7ec); }
+.apt-tab { background: var(--line-2, #eff2f5); color: var(--muted, #5c6b7c); font-weight: 700; }
+.apt-tab.is-on { background: var(--ink, #14202e); color: #fff; box-shadow: none; }
+
+.aptg-chip {
+  border: 1px solid var(--line, #e3e7ec);
+  background: #fff;
+  color: var(--ink-2, #37485c);
+  font-weight: 600;
+}
+.aptg-chip.is-on { background: var(--ink, #14202e); border-color: var(--ink, #14202e); color: #fff; }
+.aptg-auto-b { background: var(--line-2, #eff2f5); color: var(--muted, #5c6b7c); font-weight: 700; }
+.aptg-chip.is-on .aptg-auto-b { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+.aptg-head {
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 14px;
+  background: #fff;
+}
+.aptg-name { color: var(--ink, #14202e); }
+.aptg-code { background: var(--line-2, #eff2f5); color: var(--ink-2, #37485c); }
+.aptg-fact span {
+  background: var(--line-2, #eff2f5);
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--muted, #5c6b7c);
+  font-weight: 700;
+}
+.aptg-fact b { color: var(--ink, #14202e); }
+
+.aptg-auto-line {
+  background: #fff;
+  border: 1px solid var(--line, #e3e7ec);
+  color: var(--muted, #5c6b7c);
+  font-weight: 600;
+}
+.aptg-auto-line b { color: var(--ink, #14202e); }
+.aptg-auto-line.is-pick { background: #fff; border-color: var(--line, #e3e7ec); color: var(--muted, #5c6b7c); }
+.aptg-auto-line.is-pick b { color: var(--ink, #14202e); }
+
+.aptg-dir { background: var(--line-2, #eff2f5); border-radius: 12px; }
+.aptg-dir-b { color: var(--muted, #5c6b7c); font-weight: 700; }
+.aptg-dir-b.is-on { background: #fff; color: var(--ink, #14202e); box-shadow: 0 1px 3px rgba(18, 32, 46, 0.12); }
+.aptg-dir-b.is-on small { color: var(--sky-deep, #145b96); }
+.aptg-sub b { color: var(--ink, #14202e); }
+.aptg-sub span { color: var(--muted-2, #8391a2); }
+
+.aptg-num { background: var(--ink, #14202e); box-shadow: none; }
+.aptg-card {
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 14px;
+  box-shadow: none;
+}
+.aptg-card h4 { color: var(--ink, #14202e); }
+.aptg-card p { color: var(--ink-2, #37485c); }
+.aptg-card p::before { color: var(--muted-2, #8391a2); }
+.aptg-tip { background: #faf7f0; border: 1px solid #ece3cf; }
+.aptg-tip p { color: #6b5a2c; }
+.aptg-tip b { background: #e8c574; color: #4a3a10; }
