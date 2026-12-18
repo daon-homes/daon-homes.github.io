@@ -1431,7 +1431,8 @@
         'Authorization': 'Bearer ' + SUPA_KEY,
         'Content-Type': 'image/jpeg',
         'x-upsert': 'true',
-        'cache-control': '31536000'
+        // 짧게 잡아야 사진을 지웠을 때 저장소의 빈 파일로 곧바로 바뀐다
+        'cache-control': '300'
       },
       body: blob
     }).then(function(res){
@@ -1456,7 +1457,7 @@
     try {
       fetch(SUPA_URL + '/storage/v1/object/' + BUCKET + '/' + PHOTO_DIR + '/' + path, {
         method: 'POST',
-        headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'image/jpeg', 'x-upsert': 'true', 'cache-control': '3600' },
+        headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'image/jpeg', 'x-upsert': 'true', 'cache-control': '300' },
         body: dataUrlToBlob(BLANK_JPG_DATA)
       }).catch(function(){});
     } catch (e) {}
