@@ -325,9 +325,9 @@
       '<h3><span aria-hidden="true">2️⃣</span> 기사님께 보여 줄 호텔 큰 글씨</h3>' +
       '<p class="apt-lead">숙소 이름과 주소를 적고 <b>큰 글씨로 보여주기</b>를 누르면 화면 가득 커져요.</p>' +
       '<label class="apt-field"><span>숙소 이름</span>' +
-      '<input id="aptHotel" type="text" maxlength="60" autocomplete="off" placeholder="예: 하얏트 리젠시 나하" value="' + esc(stayNm) + '" /></label>' +
+      '<input id="aptHotel" type="text" maxlength="60" autocomplete="off" placeholder="숙소 이름을 그대로 적어 주세요" value="' + esc(stayNm) + '" /></label>' +
       '<label class="apt-field"><span>주소 (현지어로 적으면 더 좋아요)</span>' +
-      '<input id="aptAddr" type="text" maxlength="90" autocomplete="off" placeholder="예: 沖縄県那覇市..." value="' + esc(r.addr || "") + '" /></label>' +
+      '<input id="aptAddr" type="text" maxlength="90" autocomplete="off" placeholder="예약 확인서에 있는 숙소 주소" value="' + esc(r.addr || "") + '" /></label>' +
       '<button class="apt-show" type="button" data-apt="big"><span aria-hidden="true">🚕</span> 큰 글씨로 보여주기</button>' +
       '<p class="apt-phrase">기사님께 보여 줄 말: <b>' + esc(ph.t) + "</b> (" + esc(ph.ko) + ")</p>" +
       "</section>" +
