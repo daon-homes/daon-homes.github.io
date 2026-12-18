@@ -18,7 +18,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://daon-homes.github.io/namwon-harim/" />
 <meta property="og:image" content="https://daon-homes.github.io/namwon-harim/assets/store.jpg" />
-<link rel="manifest" href="manifest.json" />
+<link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png" />
 <link rel="apple-touch-icon" href="assets/icon-192.png" />
@@ -1650,6 +1650,16 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+</script>
+<script>
+/* 홈 화면에 앱 로고로만 설치되는 정식 앱(PWA)을 위한 서비스 워커 등록 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function (err) {
+      console.warn('서비스 워커 등록 실패', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

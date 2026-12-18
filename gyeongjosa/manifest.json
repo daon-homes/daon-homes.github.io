@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "나만의 경조사 기록장",
   "short_name": "경조사기록장",
   "description": "받은 마음, 보낸 마음을 간편하게 기록하는 나만의 경조사 기록장",
@@ -8,7 +9,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4f4f6",
-  "theme_color": "#f4f4f6",
+  "theme_color": "#1e293b",
   "icons": [
     {
       "src": "./assets/icon-192.png",
