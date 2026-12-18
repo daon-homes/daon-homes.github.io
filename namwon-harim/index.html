@@ -133,10 +133,10 @@
   .tab.on .tcnt{ opacity:.85; }
 
   /* ───── 품목 그리드 ───── */
-  .grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:8px; }
+  .grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:8px; align-items:stretch; }
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden;
-    box-shadow:var(--shadow); display:flex; flex-direction:column;
+    box-shadow:var(--shadow); display:flex; flex-direction:column; height:100%; align-self:stretch; min-width:0;
   }
   .thumb{ position:relative; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; overflow:hidden; }
   .thumb img{ width:100%; height:100%; object-fit:cover; }
@@ -154,10 +154,10 @@
   .b-special{ background:var(--red); color:#fff; box-shadow:0 2px 5px rgba(185,28,28,.35); }
   .b-sold{ background:#1c1917; color:#fff; }
   .card.is-sold .thumb img,.card.is-sold .thumb .emoji{ filter:grayscale(1); opacity:.5; }
-  .cbody{ padding:9px 10px 10px; display:flex; flex-direction:column; flex:1; }
-  .cname{ margin:0; font-size:13.5px; font-weight:800; letter-spacing:-.01em; line-height:1.32; word-break:keep-all; }
-  .cspec{ margin:3px 0 0; font-size:11.5px; color:var(--muted); line-height:1.35; word-break:keep-all; }
-  .cprices{ margin-top:7px; }
+  .cbody{ padding:9px 10px 10px; display:flex; flex-direction:column; flex:1; height:100%; min-height:0; }
+  .cname{ margin:0; font-size:13.5px; font-weight:800; letter-spacing:-.01em; line-height:1.32; word-break:keep-all; flex:0 0 auto; min-height:calc(1.32em * 2); }
+  .cspec{ margin:3px 0 0; font-size:11.5px; color:var(--muted); line-height:1.35; word-break:keep-all; flex:0 0 auto; min-height:calc(1.35em); }
+  .cprices{ margin-top:auto; padding-top:7px; flex:0 0 auto; }
   .corig{ display:flex; align-items:center; gap:5px; font-size:11.5px; color:#a8a29e; line-height:1.2; }
   .corig s{ text-decoration-thickness:1px; }
   .cpct{ color:var(--red); font-weight:900; font-size:11px; }
@@ -166,11 +166,11 @@
   .cnow .ask{ font-size:14px; color:var(--muted); }
   .add-btn{
     margin-top:9px; width:100%; height:38px; border-radius:11px; background:var(--red); color:#fff;
-    font-size:13.5px; font-weight:900; box-shadow:0 3px 8px rgba(200,30,30,.25);
+    font-size:13.5px; font-weight:900; box-shadow:0 3px 8px rgba(200,30,30,.25); flex:0 0 auto;
   }
   .add-btn:active{ transform:scale(.97); background:var(--red-dark); }
   .add-btn.sold{ background:#e7e5e4; color:#78716c; box-shadow:none; font-size:12px; }
-  .stepper{ margin-top:9px; height:38px; display:flex; align-items:center; justify-content:space-between; border:1.5px solid var(--red); border-radius:11px; background:#fff; overflow:hidden; }
+  .stepper{ margin-top:9px; height:38px; display:flex; align-items:center; justify-content:space-between; border:1.5px solid var(--red); border-radius:11px; background:#fff; overflow:hidden; flex:0 0 auto; }
   .stepper button{ width:40px; height:100%; font-size:19px; font-weight:900; color:var(--red); display:flex; align-items:center; justify-content:center; }
   .stepper button:active{ background:var(--red-soft); }
   .stepper span{ font-size:14.5px; font-weight:900; color:var(--ink); }
