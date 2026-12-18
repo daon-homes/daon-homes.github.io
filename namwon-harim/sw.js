@@ -10,7 +10,7 @@
      받아 성공했을 때만 캐시에 저장하고, 오프라인일 때만 그 캐시를 대신 보여 준다.
    · 다른 사이트(Supabase · Google Fonts 등) 요청은 서비스 워커가 가로채지 않는다.
    ========================================================================== */
-var CACHE = 'namwon-harim-static-v1.0.12';
+var CACHE = 'namwon-harim-static-v1.0.13';
 var CACHE_PREFIX = 'namwon-harim-static-';
 var APP_PATH = '/namwon-harim/';
 var OFFLINE_HTML =
@@ -24,6 +24,11 @@ var OFFLINE_HTML =
 
 self.addEventListener('install', function () {
   self.skipWaiting();
+});
+
+// 새 버전 배너를 누를 때 페이지가 보내는 ‘바로 활성화’ 요청
+self.addEventListener('message', function (e) {
+  if (e && e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', function (e) {
