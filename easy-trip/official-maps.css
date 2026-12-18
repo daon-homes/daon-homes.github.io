@@ -306,3 +306,16 @@
   .omap-city { padding: 6px 10px; font-size: 13px; }
   .omap-card { padding: 12px 11px; }
 }
+
+/* ==========================================================================
+   BK TRAVEL · v163 — 공식 관광지도 여는 단추도 흰 카드로 통일
+   ========================================================================== */
+.omap-launch {
+  background: #fff;
+  border: 1px solid var(--line, #e3e7ec);
+  border-radius: 16px;
+  box-shadow: var(--shadow, 0 1px 2px rgba(18, 32, 46, 0.04), 0 10px 26px -22px rgba(18, 32, 46, 0.25));
+}
+.omap-launch-tx b { color: var(--ink, #14202e); }
+.omap-launch-tx small { color: var(--muted, #5c6b7c); }
+.omap-launch-ar { color: var(--muted-2, #8391a2); font-size: 18px; }
