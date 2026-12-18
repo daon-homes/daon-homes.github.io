@@ -117,7 +117,7 @@
 
   /* ───── 오늘의 특가 배너 ───── */
   .today-banner{
-    width:100%; display:flex; align-items:center; gap:10px; text-align:left; color:#fff;
+    width:100%; margin-top:12px; display:flex; align-items:center; gap:10px; text-align:left; color:#fff;
     background:linear-gradient(120deg,#1f5132 0%,#173d27 55%,#0f2a1c 100%);
     border-radius:16px; padding:13px 14px; border:1px solid rgba(212,175,55,.55); box-shadow:0 8px 20px rgba(15,42,28,.30);
     position:relative; overflow:hidden;
@@ -767,13 +767,6 @@
 
     <div class="wrap">
       <!-- 빠른 실행 -->
-      <div class="quick">
-        <a id="qCall" href="tel:0636269292"><span class="qi">📞</span><span>전화 주문</span></a>
-        <a id="qSms" href="sms:01046339292"><span class="qi">💬</span><span>문자 주문</span></a>
-        <a id="qMap" href="https://maps.google.com/?cid=7936597375099989445" target="_blank" rel="noopener"><span class="qi">📍</span><span>길찾기</span></a>
-        <button type="button" id="qShare"><span class="qi">📤</span><span>앱 공유</span></button>
-      </div>
-
       <!-- 오늘의 특가 팝업 열기 배너 -->
       <button type="button" class="today-banner" id="openPopupBtn" aria-label="오늘의 특가 팝업 보기">
         <span class="tb-fire">🔥</span>
@@ -782,16 +775,6 @@
           <small id="todayBannerSub">오늘만 이 가격! 특가 품목 확인하기</small>
         </span>
         <span class="tb-arrow" aria-hidden="true">›</span>
-      </button>
-
-      <!-- 명절 선물세트 주문제작 배너 -->
-      <button type="button" class="gift-banner" id="openGiftBtn" aria-label="명절 선물세트 주문제작">
-        <span class="gb-ico">🎁</span>
-        <span class="gb-t">
-          <b>명절 선물세트 주문제작</b>
-          <small>예산·구성 맞춤 상담 — 한우·호주산 LA갈비·한돈·흑돼지</small>
-        </span>
-        <span class="gb-arrow" aria-hidden="true">›</span>
       </button>
 
       <!-- 매장 공지 (관리자에서 입력 시 표시) -->
@@ -803,6 +786,14 @@
       <!-- 품목 -->
       <div id="grid"></div>
       <p class="price-note">※ 품목·가격은 매장 사정에 따라 달라질 수 있어요. 정확한 가격은 매장(063-626-9292)으로 확인해 주세요.</p>
+
+      <!-- 빠른 실행 (품목 진열 아래로 이동) -->
+      <div class="quick">
+        <a id="qCall" href="tel:0636269292"><span class="qi">📞</span><span>전화 주문</span></a>
+        <a id="qSms" href="sms:01046339292"><span class="qi">💬</span><span>문자 주문</span></a>
+        <a id="qMap" href="https://maps.google.com/?cid=7936597375099989445" target="_blank" rel="noopener"><span class="qi">📍</span><span>길찾기</span></a>
+        <button type="button" id="qShare"><span class="qi">📤</span><span>앱 공유</span></button>
+      </div>
 
       <!-- 매장 안내 -->
       <h2 class="sec-title" id="store">🏪 매장 안내</h2>
@@ -2135,25 +2126,43 @@
     '</article>';
   }
 
+  function giftBannerHtml(){
+    return '<button type="button" class="gift-banner" id="openGiftBtn" aria-label="명절 선물세트 주문제작">' +
+        '<span class="gb-ico">🎁</span>' +
+        '<span class="gb-t">' +
+          '<b>명절 선물세트 주문제작</b>' +
+          '<small>예산·구성 맞춤 상담 — 한우·호주산 LA갈비·한돈·흑돼지</small>' +
+        '</span>' +
+        '<span class="gb-arrow" aria-hidden="true">›</span>' +
+      '</button>';
+  }
+  function isGiftCat(c){
+    return !!c && (c.id === 'camp' || /선물/.test(String(c.name || '')));
+  }
+
   function renderGrid(){
     var el = $('grid');
     if(ui.cat === 'all'){
-      var html = '';
+      var html = '', giftPlaced = false;
       (state.cats || []).forEach(function(c){
         var items = state.items.filter(function(it){ return it.cat === c.id; });
-        if(!items.length) return;
-        html += '<div class="shelf-head"><h3>' + esc(c.name) + '</h3><span class="shelf-cnt">' + items.length + '가지</span></div>' +
-                '<div class="grid">' + items.map(cardHtml).join('') + '</div>';
+        var isGift = isGiftCat(c);
+        if(!items.length && !isGift) return;
+        html += '<div class="shelf-head"><h3>' + esc(c.name) + '</h3>' + (items.length ? '<span class="shelf-cnt">' + items.length + '가지</span>' : '') + '</div>';
+        if(isGift){ html += giftBannerHtml(); giftPlaced = true; }
+        if(items.length) html += '<div class="grid">' + items.map(cardHtml).join('') + '</div>';
       });
+      if(!giftPlaced) html += giftBannerHtml();
       el.innerHTML = html || '<div class="empty">등록된 품목이 없어요.</div>';
       return;
     }
     var items = visibleItems();
-    if(!items.length){
+    var giftHere = isGiftCat(catById(ui.cat));
+    if(!items.length && !giftHere){
       el.innerHTML = '<div class="empty">' + (ui.cat === 'special' ? '오늘의 특가 품목이 아직 없어요. 사장님이 곧 올려 드릴게요!' : '등록된 품목이 없어요.') + '</div>';
       return;
     }
-    el.innerHTML = '<div class="grid">' + items.map(cardHtml).join('') + '</div>';
+    el.innerHTML = (giftHere ? giftBannerHtml() : '') + (items.length ? '<div class="grid">' + items.map(cardHtml).join('') + '</div>' : '');
   }
 
   function renderHome(){
@@ -3993,8 +4002,10 @@
     $('popupCloseBtn').addEventListener('click', closePopup);
     $('popupModal').addEventListener('click', function(e){ if(e.target === $('popupModal')) closePopup(); });
 
-    // 명절 선물세트 주문제작
-    $('openGiftBtn').addEventListener('click', openGift);
+    // 명절 선물세트 주문제작 (배너는 선물세트 섹션 안에 렌더되므로 문서 위임)
+    document.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('#openGiftBtn')) openGift();
+    });
     $('giftCartBtn').addEventListener('click', addGiftToCart);
     $('giftX').addEventListener('click', closeGift);
     $('giftCloseBtn').addEventListener('click', closeGift);
