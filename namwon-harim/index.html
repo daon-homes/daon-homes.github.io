@@ -860,13 +860,13 @@
       lines.push('[남원 하림 축산물 오늘의 특가 주문]');
       specialItems().forEach(function(it){
         var p = effPrice(it); total += p; count++;
-        lines.push('· ' + it.name + (it.spec ? ' (' + it.spec + ')' : '') + ' × 1 = ' + fmt(p) + '원');
+        lines.push('· ' + it.name + (it.spec ? ' / ' + it.spec : '') + ' × 1 = ' + fmt(p) + '원');
       });
     }else{
       lines.push('[남원 하림 축산물 주문]');
       cartList().forEach(function(x){
         var line = x.unit * x.qty; total += line; count += x.qty;
-        lines.push('· ' + x.item.name + (x.item.spec ? ' (' + x.item.spec + ')' : '') + ' × ' + x.qty + ' = ' + fmt(line) + '원');
+        lines.push('· ' + x.item.name + (x.item.spec ? ' / ' + x.item.spec : '') + ' × ' + x.qty + ' = ' + fmt(line) + '원');
       });
     }
     if(count) lines.push('합계: ' + fmt(total) + '원');
@@ -1290,7 +1290,7 @@
 
   function renderAdminItems(){
     var order = { chicken:0, pork:1, beef:2, camp:3 };
-    var items = state.items.slice().sort(function(a, b){ return (order[a.cat] || 9) - (order[b.cat] || 9); });
+    var items = state.items.slice().sort(function(a, b){ return (order[a.cat] != null ? order[a.cat] : 9) - (order[b.cat] != null ? order[b.cat] : 9); });
     if(!items.length){
       $('adminItems').innerHTML = '<div class="empty">등록된 품목이 없어요. ‘＋ 새 품목’을 눌러 추가하세요.</div>';
       return;
