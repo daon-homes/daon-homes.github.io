@@ -293,3 +293,20 @@ footer{text-align:center; color:#5b6b60; font-size:11px; margin-top:20px; line-h
 body.no-xmas .gb-santa-sleigh,body.no-xmas .gb-xmas-garland,body.no-xmas .gb-xmas-pill,body.no-xmas #gb-snow-canvas{display:none!important}
 
 @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+
+/* ---------- 상단 로고 공유 버튼 + 앱 공유 · 링크 복사 창 ---------- */
+button.brand{appearance:none; border:0; background:transparent; color:inherit; font:inherit; padding:4px 6px 4px 4px; margin:-4px 0 -4px -4px;
+  border-radius:12px; cursor:pointer; text-align:left; transition:background .12s ease, transform .12s ease}
+button.brand:hover{background:rgba(255,255,255,.08)}
+button.brand:active{transform:scale(.97)}
+#shareDlg{width:min(94vw,460px)}
+.share-body{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+.share-card{padding:11px; border:1px solid #d6e7db; border-radius:14px; background:#f4faf6; display:flex; flex-direction:column; gap:7px}
+.share-title{font-size:13.5px; font-weight:800; color:#1c4a34; letter-spacing:-.02em}
+.share-url{margin:0; padding:9px 10px; border-radius:10px; background:#fff; border:1px solid #cfe2d5; font-size:12px; line-height:1.4;
+  color:#13231c; word-break:break-all; user-select:all; -webkit-user-select:all}
+.share-btns{display:flex; gap:8px}
+.share-btns .btn{flex:1 1 0; min-height:44px; justify-content:center}
+.share-btns .btn.primary{flex:1.4 1 0}
+.share-all{width:100%; min-height:46px; justify-content:center; margin-top:2px}
+.share-note{margin:0; font-size:11px; line-height:1.45; color:#587063}

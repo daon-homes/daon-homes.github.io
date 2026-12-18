@@ -15,7 +15,7 @@
 <meta property="og:description" content="회원·회비·장부·라운딩 조편성·갤러리·골프장 잔여티 비교 — 회원 모두가 같은 자료를 봅니다." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://daon-homes.github.io/good-brothers-golf/" />
-<link rel="stylesheet" href="styles.css?v=20261218f" />
+<link rel="stylesheet" href="styles.css?v=20261218h" />
 </head>
 <body>
 
@@ -64,13 +64,13 @@
 <header class="gb-head">
   <div class="gb-wrap">
     <a class="gb-back" href="https://daon-homes.github.io/app-center/">← 통합 앱 관리센터</a>
-    <div class="brand">
+    <button class="brand" id="brandShareBtn" type="button" aria-label="굿브라더스 앱 공유 · 설치 링크" title="앱 공유 · 링크 복사">
       <div class="mark"><img src="assets/logo.png" alt="굿브라더스 공식 골프 동호회 로고" /></div>
       <div>
         <h1>GOOD BROTHERS</h1>
         <div class="sub">GOLF CLUB · 굿브라더스 골프동호회</div>
       </div>
-    </div>
+    </button>
     <div class="head-row">
       <span class="chip" id="syncChip" role="status" aria-live="polite">🔄 DB 연결 중</span>
       <a class="chip" id="adminChip" href="#" role="button">🔒 관리자 로그인</a>
@@ -375,6 +375,36 @@
   </form>
 </dialog>
 
+<!-- 앱 공유 · 링크 복사 (상단 로고를 누르면 연다) -->
+<dialog id="shareDlg" aria-labelledby="shareDlgTitle">
+  <form method="dialog" style="padding:18px">
+    <h2 id="shareDlgTitle">🔗 앱 공유 · 링크 복사</h2>
+    <p class="desc">동호회 회원분께 굿브라더스 앱을 소개해 주세요. 아래 주소를 복사하거나 카카오톡·문자로 바로 보낼 수 있어요.</p>
+    <div class="share-body">
+      <div class="share-card">
+        <div class="share-title">🌐 새 앱 (웹 바로 열기) 링크</div>
+        <p class="share-url" id="gbShareUrlNew">https://daon-homes.github.io/good-brothers-golf/</p>
+        <div class="share-btns">
+          <button class="btn" type="button" data-share-copy="new">📋 복사</button>
+          <button class="btn primary" type="button" data-share-send="new">📤 카톡·문자 공유</button>
+        </div>
+        <p class="share-note">새로 만든 굿브라더스 골프 앱 주소입니다. 휴대폰·PC 브라우저에서 바로 열립니다.</p>
+      </div>
+      <div class="share-card">
+        <div class="share-title">⛳ 기존 운영 앱 링크</div>
+        <p class="share-url" id="gbShareUrlOld">https://goodbrothers-club-shared.springaura6.chatgpt.site/club</p>
+        <div class="share-btns">
+          <button class="btn" type="button" data-share-copy="old">📋 복사</button>
+          <button class="btn primary" type="button" data-share-send="old">📤 공유</button>
+        </div>
+        <p class="share-note">지금 회원들이 함께 쓰고 있는 기존 운영 앱 주소입니다.</p>
+      </div>
+      <button class="btn primary share-all" type="button" id="shareCopyAll">💬 안내 문구째 한 번에 복사</button>
+    </div>
+    <div class="dlg-actions"><button class="btn" value="close" type="submit">닫기</button></div>
+  </form>
+</dialog>
+
 <!-- 확인/안내 창 -->
 <dialog id="info" aria-labelledby="infoTitle">
   <form method="dialog" style="padding:18px">
@@ -391,7 +421,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="seed.js?v=20261218g"></script>
-<script src="app.js?v=20261218g"></script>
+<script src="seed.js?v=20261218h"></script>
+<script src="app.js?v=20261218h"></script>
 </body>
 </html>

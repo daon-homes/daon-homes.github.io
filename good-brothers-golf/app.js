@@ -1312,6 +1312,34 @@
     });
   }
 
+  /* ---------------------------------------------------------------- 앱 공유 · 링크 복사
+     상단 로고를 누르면 여는 창 — 새 앱 웹 주소와 기존 운영 앱 주소를
+     복사하거나 카카오톡·문자(시스템 공유창)로 바로 보낸다. */
+  var SHARE_URLS = {
+    new: 'https://daon-homes.github.io/good-brothers-golf/',
+    old: 'https://goodbrothers-club-shared.springaura6.chatgpt.site/club'
+  };
+  function gbShareText(kind) {
+    var head = '[굿브라더스 골프동호회]\n회원·회비·장부·라운딩 조 편성·갤러리·골프장 잔여티 비교를 한곳에서 보는 동호회 공용 앱이에요.\n\n';
+    if (kind === 'old') {
+      return head + '⛳ 기존 운영 앱: ' + SHARE_URLS.old + '\n🌐 새 앱(웹 바로 열기): ' + SHARE_URLS.new;
+    }
+    return head + '🌐 새 앱(웹 바로 열기): ' + SHARE_URLS.new + '\n⛳ 기존 운영 앱: ' + SHARE_URLS.old;
+  }
+  function shareCopyFallback(text) {
+    return copyText(text).catch(function () {
+      try {
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+        ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta);
+        if (!ok) throw new Error('copy failed');
+      } catch (e) { throw e; }
+    });
+  }
+  function openShareDlg() {
+    var dlg = $('shareDlg'); if (!dlg) return;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
   /* ---------------------------------------------------------------- 이벤트 */
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-tab],[data-view],[data-entry],[data-entry-edit],[data-member-edit],[data-attendance],[data-dues],[data-dues-edit],[data-buddy],[data-round-edit],[data-round-del],[data-meal-toggle],[data-transfer-del],[data-photo],[data-photo-del],[data-goto-gallery],[data-golf-course],[data-golf-date],[data-golfview],[data-close]') : null;
@@ -1425,6 +1453,34 @@
   $('lightboxClose').addEventListener('click', function () { $('lightbox').classList.remove('on'); });
   $('lightbox').addEventListener('click', function (e) { if (e.target === $('lightbox')) $('lightbox').classList.remove('on'); });
 
+  $('brandShareBtn').addEventListener('click', openShareDlg);
+  var shareDlgEl = $('shareDlg');
+  if (shareDlgEl) {
+    shareDlgEl.addEventListener('click', function (e) {
+      var c = e.target.closest ? e.target.closest('[data-share-copy],[data-share-send]') : null;
+      if (!c) return;
+      var kind = c.getAttribute('data-share-copy') || c.getAttribute('data-share-send');
+      var url = SHARE_URLS[kind] || SHARE_URLS.new;
+      var label = kind === 'old' ? '기존 운영 앱' : '새 앱';
+      if (c.hasAttribute('data-share-copy')) {
+        shareCopyFallback(url).then(function () { toast(label + ' 링크를 복사했어요. 카톡에 붙여넣기 하세요.'); },
+          function () { toast('복사할 수 없어요. 주소를 길게 눌러 복사해 주세요.'); });
+        return;
+      }
+      var txt = gbShareText(kind);
+      shareCopyFallback(txt).catch(function () {});
+      if (navigator.share) {
+        navigator.share({ title: '굿브라더스 골프동호회 앱', text: txt, url: url }).then(function () { toast('공유 창을 열었어요.'); },
+          function (err) { if (!err || err.name !== 'AbortError') toast('공유 문구를 복사했어요! 카톡·문자에 붙여넣어 보세요.'); });
+      } else {
+        toast('공유 문구를 복사했어요! 카톡·문자에 붙여넣어 보세요.');
+      }
+    });
+  }
+  $('shareCopyAll').addEventListener('click', function () {
+    shareCopyFallback(gbShareText('new')).then(function () { toast('안내 문구를 한 번에 복사했어요! 카톡방에 붙여넣기 하세요.'); },
+      function () { toast('복사할 수 없어요. 주소를 길게 눌러 복사해 주세요.'); });
+  });
   $('adminChip').addEventListener('click', function (e) { e.preventDefault(); askPin(); });
   $('yearSel').addEventListener('change', function () { ui.year = Number(this.value); renderAll(); });
   $('memberSearch').addEventListener('input', function () { ui.search = this.value; renderMembers(); });
