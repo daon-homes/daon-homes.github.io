@@ -1589,7 +1589,7 @@
     if (auto && auto === code) {
       autoLine = '<p class="aptg-auto-line">🪄 내 여행지 <b>' + esc(dest) + "</b>에 맞춰 <b>" + esc(a.chip) + "</b> 공항을 골랐어요. 위 칩에서 다른 공항도 눌러 볼 수 있어요.</p>";
     } else if (auto && auto !== code) {
-      autoLine = '<p class="aptg-auto-line is-pick">✋ 직접 고른 공항이에요. 내 여행지 <b>' + esc(dest) + "</b>에는 <b>" + esc(BY[auto].chip) + "</b>이(가) 맞아요.</p>";
+      autoLine = '<p class="aptg-auto-line is-pick">✋ 직접 고른 공항이에요. 내 여행지 <b>' + esc(dest) + "</b>에 맞는 공항은 <b>" + esc(BY[auto].chip) + "</b>예요.</p>";
     } else {
       autoLine = '<p class="aptg-auto-line is-pick">아래 칩에서 가고 싶은 공항을 골라 보세요.</p>';
     }
