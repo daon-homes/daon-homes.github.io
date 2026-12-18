@@ -1,5 +1,7 @@
 /* ==========================================================================
    BK TRAVEL · v151 — 🗺️ 공식 관광지도
+   · v170 — 🇰🇷 국내에 속초·태안 추가(국내 6곳 · 모두 28개 도시),
+             고른 여행지·직접 입력한 도시로 바로 열어 주는 연동(BK_OPEN_OFFICIAL_MAP)
    --------------------------------------------------------------------------
    · 국내·일본·동남아·중국·유럽 5개 권역, 26개 도시의 "공식" 관광지도를 한 창에 모았다.
      (도시 관광청·관광공사가 만든 지도만 넣었다 — 블로그·카페 지도는 넣지 않는다)
@@ -97,6 +99,46 @@
         "🚄 KTX: 서울 용산→여수엑스포 약 3시간",
         "🚌 여수엑스포역에서 오동도·돌산 방면 시내버스 15~30분",
         "⛴️ 낭도·금오도는 여수여객선터미널에서 배로 30~60분",
+      ],
+    },
+    {
+      nm: "속초", area: "domestic", kind: "ko",
+      src: "속초시 관광과 · 속초관광 (sokcho.go.kr/ct/tour)",
+      url: "https://www.sokcho.go.kr/ct/tour/tour_guide/pr_material",
+      note: "속초시 공식 관광안내지도(한국어·영어 PDF)와 관광가이드북 — 지도홍보물 코너에서 내려받거나 바로 볼 수 있어요.",
+      spots: [
+        ["설악산 국립공원(권금성 케이블카)", "케이블카로 오르는 권금성 전망"],
+        ["속초해수욕장", "동해 백사장 · 해변 산책길"],
+        ["아바이마을 · 갯배", "손으로 끄는 갯배 체험과 함경도 음식"],
+        ["속초관광수산시장", "닭강정·오징어순대·아바이순대"],
+        ["영금정 · 등대전망대", "동해 일출과 바다 전망"],
+        ["청초호 · 엑스포타워", "호수 산책과 엑스포타워 전망대"],
+      ],
+      move: [
+        "🚌 서울(동서울)→속초 고속버스: 약 2시간 20분",
+        "🚗 서울→속초: 동홍천~양양 고속도로로 약 2시간 30분",
+        "🚶 속초해수욕장·아바이마을·관광수산시장·영금정은 걸어서 이어져요",
+        "🚕 설악산(소공원)·대포항은 시내에서 차로 20~30분",
+      ],
+    },
+    {
+      nm: "태안", area: "domestic", kind: "ko",
+      src: "태안군청 · 태안 오감관광",
+      url: "https://www.taean.go.kr/tour/sub06_01.do",
+      note: "태안군 공식 관광지도 내려받기 — 권역형·테마형 관광지도와 노을지도, 가이드북 PDF가 있어요.",
+      spots: [
+        ["꽃지해수욕장", "할미·할아비 바위와 서해 낙조"],
+        ["안면도 자연휴양림", "소나무 숲 · 안면도 한 바퀴"],
+        ["만리포해수욕장", "서해 대표 해변 · 해양체험"],
+        ["천리포수목원", "세계적 수목원 정원 산책"],
+        ["신두리 해안사구", "천연기념물 사구와 해안 산책로"],
+        ["백사장항", "해수욕장과 어항, 낙조 명소"],
+      ],
+      move: [
+        "🚌 서울(센트럴시티)→태안 시외버스: 약 2시간 30분~3시간",
+        "🚗 서해안고속도로 서산IC·태안IC에서 태안읍까지 약 20~30분",
+        "🚗 태안읍→만리포 30분 · 꽃지(안면도) 40분 · 신두리 30분",
+        "🚶 해수욕장과 어항은 걸어서 이어져요",
       ],
     },
 
@@ -535,6 +577,27 @@
   var BY_NAME = {};
   CITIES.forEach(function (c) { BY_NAME[c.nm] = c; });
 
+  /* v170 — 사람들이 쓰는 다른 이름(시·군 이름, 줄임말) → 공식 목록의 도시 이름 */
+  var ALIAS = {
+    "제주": "제주도", "제주시": "제주도", "서귀포": "제주도", "서귀포시": "제주도", "제주특별자치도": "제주도",
+    "부산광역시": "부산", "강릉시": "강릉", "여수시": "여수", "속초시": "속초", "태안군": "태안", "태안읍": "태안",
+    "오사카시": "오사카", "도쿄도": "도쿄", "후쿠오카시": "후쿠오카", "삿포로시": "삿포로", "오키나와현": "오키나와",
+    "다낭시": "다낭", "방콕시": "방콕", "나트랑시": "나트랑", "푸꾸옥섬": "푸꾸옥", "세부시": "세부",
+    "상하이시": "상하이", "베이징시": "베이징", "칭다오시": "칭다오", "장가계시": "장가계",
+    "파리시": "파리", "로마시": "로마", "런던시": "런던", "바르셀로나시": "바르셀로나",
+    "프라하시": "프라하", "부다페스트시": "부다페스트", "빈": "비엔나", "비엔나시": "비엔나",
+  };
+  function normName(name) {
+    return String(name == null ? "" : name).replace(/\s+/g, "").trim();
+  }
+  function findCity(name) {
+    var nm = normName(name);
+    if (!nm) return null;
+    if (BY_NAME[nm]) return BY_NAME[nm];
+    var al = ALIAS[nm];
+    return al && BY_NAME[al] ? BY_NAME[al] : null;
+  }
+
   var state = { area: "domestic", city: "제주도" };
   var SEEN_KEY = "bk.omap.v1";
 
@@ -571,7 +634,8 @@
       var raw = localStorage.getItem(SEEN_KEY);
       if (!raw) return;
       var o = JSON.parse(raw);
-      if (o && BY_NAME[o.city]) state = { area: BY_NAME[o.city].area, city: o.city };
+      var sc = o && findCity(o.city);
+      if (sc) state = { area: sc.area, city: sc.nm };
     } catch (e) {}
   }
   function saveSeen() {
@@ -580,19 +644,25 @@
     } catch (e) {}
   }
 
-  /* 창을 열 때 어느 도시부터 보여 줄까
-     → ① 지금 고른 여행지  ② 지금 고른 권역  ③ 지난번에 보던 도시  순서로 고른다 */
+  /* 창을 열 때 어느 도시부터 보여 줄까 (v170)
+     → ① 넘겨받은 도시  ② 지금 고른 여행지(dest)  ③ 지금 고른 권역  ④ 지난번에 보던 도시
+     · 고른 여행지가 공식 목록(28개 도시)에 있으면 그 권역 탭과 도시 카드가 바로 선택된다
+     · 목록에 없는 도시(직접 입력 등)면 그 도시 이름으로 ‘공식 지도 검색 안내 카드’를 띄운다 */
   function openMap(areaId, cityName) {
     var box = $("#omapSheet");
     if (!box) return;
     var t = tripState();
-    var wantCity = cityName || "";
-    if (!wantCity && t.dest && BY_NAME[t.dest]) wantCity = t.dest;
-    if (wantCity && BY_NAME[wantCity]) {
-      state = { area: BY_NAME[wantCity].area, city: wantCity };
-    } else if (areaId || t.area) {
+    var wantCity = cityName ? String(cityName) : (t.dest ? String(t.dest) : "");
+    var wantArea = areaId || t.area || "";
+    var hit = wantCity ? findCity(wantCity) : null;
+    if (hit) {
+      state = { area: hit.area, city: hit.nm };
+    } else if (wantCity) {
+      var arOk = wantArea && areaInfo(wantArea).id === wantArea ? wantArea : "domestic";
+      state = { area: arOk, city: wantCity };
+    } else if (wantArea) {
       /* 여행지를 아직 안 골라도, 지금 고른 권역 탭을 먼저 열어 준다 */
-      var ar = areaInfo(areaId || t.area);
+      var ar = areaInfo(wantArea);
       var list = citiesOf(ar.id);
       state = { area: ar.id, city: list.length ? list[0].nm : "" };
     } else {
@@ -628,7 +698,8 @@
 
   function cityRowHTML() {
     var t = tripState();
-    var mine = t.dest || "";
+    var mc = findCity(t.dest);
+    var mine = mc ? mc.nm : "";
     return (
       '<div class="omap-cities" role="group" aria-label="도시 고르기">' +
       citiesOf(state.area).map(function (c) {
@@ -645,7 +716,8 @@
 
   function cardHTML(c) {
     var t = tripState();
-    var mine = t.dest && t.dest === c.nm;
+    var mc = findCity(t.dest);
+    var mine = !!(mc && mc.nm === c.nm);
     var ko = c.kind === "ko";
     return (
       '<div class="omap-card">' +
@@ -688,13 +760,18 @@
   }
 
   function emptyHTML(name) {
+    var nm = String(name || "").trim() || "이 도시";
+    var naverQ = "https://search.naver.com/search.naver?query=" + encodeURIComponent(nm + " 관광지도");
+    var googleQ = "https://www.google.com/search?q=" + encodeURIComponent(nm + " 공식 관광안내지도");
     return (
       '<div class="omap-card omap-empty">' +
-      "<h3>" + esc(name) + " 공식 지도는 아직 없어요</h3>" +
-      "<p>이 도시는 공식 관광지도 모음에 들어 있지 않아요. 같은 권역의 다른 도시 지도를 보거나, 지도 앱에서 바로 찾아보세요.</p>" +
-      '<div class="omap-btns"><a class="omap-btn sub" href="' + esc(gmapURL(name)) +
-      '" target="_blank" rel="noopener noreferrer">📍 지도 앱에서 ' + esc(name) + " 보기</a></div>" +
-      "</div>"
+      "<h3>" + esc(nm) + " 공식 관광지도는 아직 없어요</h3>" +
+      "<p>‘" + esc(nm) + "’은(는) 공식 관광지도 모음(" + CITIES.length + "개 도시)에 들어 있지 않아요. 아래에서 지자체 공식 관광지도를 바로 찾아보거나, 위 권역 탭에서 다른 도시 지도를 골라 보세요.</p>" +
+      '<div class="omap-btns">' +
+      '<a class="omap-btn main" href="' + esc(naverQ) + '" target="_blank" rel="noopener noreferrer">🔎 ‘' + esc(nm) + " 관광지도’ 검색</a>" +
+      '<a class="omap-btn sub" href="' + esc(googleQ) + '" target="_blank" rel="noopener noreferrer">🔎 ‘' + esc(nm) + " 공식 관광안내지도’ 검색</a>" +
+      '<a class="omap-btn sub" href="' + esc(gmapURL(nm)) + '" target="_blank" rel="noopener noreferrer">📍 지도 앱에서 ' + esc(nm) + " 보기</a>" +
+      "</div></div>"
     );
   }
 
@@ -729,7 +806,8 @@
     if (act === "area") {
       var id = el.getAttribute("data-area") || "";
       var list = citiesOf(id);
-      var keep = BY_NAME[state.city] && BY_NAME[state.city].area === id ? state.city : (list[0] ? list[0].nm : "");
+      var cur = findCity(state.city);
+      var keep = cur && cur.area === id ? cur.nm : (list[0] ? list[0].nm : "");
       state = { area: areaInfo(id).id, city: keep };
       render();
       saveSeen();
@@ -737,8 +815,9 @@
     }
     if (act === "city") {
       var nm = el.getAttribute("data-city") || "";
-      if (BY_NAME[nm]) {
-        state = { area: BY_NAME[nm].area, city: nm };
+      var cc = findCity(nm);
+      if (cc) {
+        state = { area: cc.area, city: cc.nm };
         render();
         saveSeen();
         var box = $("#omapSheet");
@@ -762,8 +841,18 @@
 
   window.BKOMAPS = {
     open: openMap,
+    openCity: function (nm, areaId) { openMap(areaId || "", nm || ""); },
+    find: function (nm) { var c = findCity(nm); return c ? c.nm : ""; },
     close: closeMap,
     cities: CITIES.map(function (c) { return c.nm; }),
-    has: function (nm) { return !!BY_NAME[nm]; },
+    has: function (nm) { return !!findCity(nm); },
+  };
+
+  /* v170 — 도시 이름 하나로 공식 관광지도 창을 바로 연다. (예: window.BK_OPEN_OFFICIAL_MAP("속초"))
+     목록에 있는 도시면 그 권역 탭 + 그 도시 카드가 선택되어 열리고,
+     없는 도시(직접 입력 등)면 그 도시 이름으로 공식 관광지도 검색 안내 카드가 뜬다. */
+  window.BK_OPEN_OFFICIAL_MAP = function (cityName, areaId) {
+    openMap(areaId || "", cityName || "");
+    return true;
   };
 })();

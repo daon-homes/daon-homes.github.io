@@ -889,3 +889,30 @@
 .wear-add.is-on { background: #eef6f2; border-color: #d2e6dc; color: #1c6c50; }
 .wear-tip,
 .wear-note { color: var(--muted, #5c6b7c); }
+
+
+/* ==========================================================================
+   BK TRAVEL · v170 — 🛫 출발 공항 선택 칩 · 카드의 출발 공항 한 줄
+   ========================================================================== */
+.pkg-departs {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 8px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--sky-soft, #edf3f9);
+  border: 1px solid #d6e3f0;
+  color: var(--sky-deep, #145b96);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.pkg-departs.is-none {
+  background: var(--line-2, #eff2f5);
+  border-color: var(--line, #e3e7ec);
+  color: var(--muted, #5c6b7c);
+  font-weight: 600;
+}
+.pkg-depnote { background: #eef6fd; border-color: #cfe4f6; color: #145b96; }

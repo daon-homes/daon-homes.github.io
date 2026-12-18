@@ -27,6 +27,19 @@
   var STYLE_EM = { value: "💰", resort: "🏖️", tour: "🏯", free: "🕒", golf: "⛳", dive: "🤿", onsen: "♨️" };
   /* 여행사 검색어에 붙는 스타일 키워드 (가성비는 붙이지 않는다) */
   var STYLE_KW = { value: "", resort: "리조트", tour: "관광", free: "자유일정", golf: "골프", dive: "스쿠버다이빙", onsen: "온천" };
+
+  /* v170 — 🛫 출발 공항 (국제선이 다니는 공항만 — 여수·광주 등 국내선 전용 공항은 뺐다) */
+  var DEPART_NM = { ICN: "인천", GMP: "김포", PUS: "김해", MWX: "무안", CJJ: "청주", TAE: "대구", CJU: "제주" };
+  var DEPART_OPTS = [
+    { v: "any", nm: "상관없음" },
+    { v: "ICN", nm: "인천" },
+    { v: "GMP", nm: "김포" },
+    { v: "PUS", nm: "김해(부산)" },
+    { v: "MWX", nm: "무안" },
+    { v: "CJJ", nm: "청주" },
+    { v: "TAE", nm: "대구" },
+    { v: "CJU", nm: "제주" },
+  ];
   var BUDGET_NM = { 0: "상관없음", 30: "30만 원 이하", 50: "50만 원 이하", 100: "100만 원 이하", 150: "150만 원 이하" };
 
   /* ------------------------------------------------------------ 필수 조건 정의 */
@@ -53,6 +66,10 @@
         { v: "china", nm: "🇨🇳 중국" },
         { v: "europe", nm: "🇪🇺 유럽" },
       ],
+    },
+    {
+      key: "depart", label: "어디서 출발할까요?", em: "🛫",
+      opts: DEPART_OPTS,
     },
     {
       key: "days", label: "며칠 동안 갈까요?", em: "📅",
@@ -110,6 +127,7 @@
     {
       id: "jeju", area: "domestic", dest: "제주도", title: "제주도 2박 3일", from: 25,
       daysGroup: ["d12", "d34"],
+      departs: ["ICN", "GMP", "PUS", "MWX", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["family", "couple", "friends"], styles: ["value", "resort", "free"],
       checks: ["✈️ 왕복 직항", "🏨 4성 호텔", "🚗 렌터카 포함", "🌊 오션뷰"],
@@ -119,6 +137,7 @@
     {
       id: "busan", area: "domestic", dest: "부산", title: "부산·경주 2박 3일", from: 20,
       daysGroup: ["d12", "d34"],
+      departs: [],
       noShopping: true, noOption: true, noTip: true, directFlight: false, hotel45: false, freeTime: true,
       who: ["family", "parents", "friends"], styles: ["value", "tour"],
       checks: ["🚄 KTX", "🏨 호텔+조식", "🚌 전용버스", "🍜 향토 맛집"],
@@ -128,6 +147,7 @@
     {
       id: "gangneung", area: "domestic", dest: "강릉", title: "강릉·속초 2박 3일", from: 20,
       daysGroup: ["d12", "d34"],
+      departs: [],
       noShopping: true, noOption: true, noTip: true, directFlight: false, hotel45: true, freeTime: true,
       who: ["couple", "friends", "parents"], styles: ["resort", "value", "free"],
       checks: ["🌊 오션뷰 호텔", "☕ 안목 커피거리", "🏔️ 설악산", "🚗 차량 이동"],
@@ -137,6 +157,7 @@
     {
       id: "yeosu", area: "domestic", dest: "여수", title: "여수·순천 1박 2일", from: 15,
       daysGroup: ["d12"],
+      departs: [],
       noShopping: true, noOption: true, noTip: true, directFlight: false, hotel45: false, freeTime: false,
       who: ["couple", "parents", "family"], styles: ["tour", "value"],
       checks: ["🚄 KTX", "🌙 여수 밤바다", "🏞️ 순천만", "🦀 게장 특식"],
@@ -146,6 +167,7 @@
     {
       id: "gyeongju", area: "domestic", dest: "경주", title: "경주·포항 2박 3일", from: 22,
       daysGroup: ["d12", "d34"],
+      departs: [],
       noShopping: true, noOption: true, noTip: true, directFlight: false, hotel45: true, freeTime: true,
       who: ["family", "parents", "couple"], styles: ["tour", "value"],
       checks: ["🏯 불국사·첨성대", "🌅 호미곶 일출", "🏨 4성 호텔", "🍲 한우 특식"],
@@ -155,6 +177,7 @@
     {
       id: "jeju-resort", area: "domestic", dest: "제주도", title: "제주 중문 리조트 3박 4일", from: 45,
       daysGroup: ["d34"],
+      departs: ["ICN", "GMP", "PUS", "MWX", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family", "parents"], styles: ["resort", "free"],
       checks: ["✈️ 왕복 직항", "🏨 5성 리조트", "🏖️ 중문 해변", "🕒 1일 자유"],
@@ -166,6 +189,7 @@
     {
       id: "okinawa", area: "japan", dest: "오키나와", title: "오키나와 3박 4일", from: 65,
       daysGroup: ["d34"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["family", "couple", "parents"], styles: ["resort", "value", "free"],
       checks: ["🏊 리조트 수영장", "🏖️ 에메랄드 비치", "🚗 렌터카 포함", "🕒 1일 자유"],
@@ -175,6 +199,7 @@
     {
       id: "fukuoka", area: "japan", dest: "후쿠오카", title: "후쿠오카 3박 4일", from: 55,
       daysGroup: ["d34"],
+      departs: ["ICN", "PUS", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: false, freeTime: true,
       who: ["couple", "friends", "parents"], styles: ["value", "tour"],
       checks: ["✈️ 직항 1시간 20분", "🏨 시내 호텔", "🍜 라멘·야타이", "🕒 1일 자유"],
@@ -184,6 +209,7 @@
     {
       id: "osaka", area: "japan", dest: "오사카", title: "오사카·교토·고베 3박 4일", from: 55,
       daysGroup: ["d34"],
+      departs: ["ICN", "GMP", "PUS", "MWX", "CJJ", "TAE", "CJU"],
       noShopping: false, noOption: false, noTip: true, directFlight: true, hotel45: false, freeTime: true,
       who: ["family", "friends", "couple"], styles: ["tour", "value"],
       checks: ["🦌 교토·나라 관광", "🎡 유니버셜 옵션", "🏨 시내 연박", "🕒 1일 자유"],
@@ -193,6 +219,7 @@
     {
       id: "sapporo", area: "japan", dest: "삿포로", title: "삿포로·오타루 3박 4일", from: 80,
       daysGroup: ["d34"],
+      departs: ["ICN", "PUS", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family", "parents"], styles: ["resort", "tour", "free", "onsen"],
       checks: ["♨️ 온천호텔 1박", "🦀 대게 뷔페", "❄️ 오타루 운하", "🕒 1일 자유"],
@@ -202,6 +229,7 @@
     {
       id: "tokyo", area: "japan", dest: "도쿄", title: "도쿄·후지 3박 4일", from: 85,
       daysGroup: ["d34"],
+      departs: ["ICN", "GMP", "PUS", "MWX", "CJJ", "TAE", "CJU"],
       noShopping: false, noOption: false, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family", "friends"], styles: ["tour", "value"],
       checks: ["🗼 도쿄 타워·시부야", "🗻 후지산 5합목", "🏨 4성 호텔", "🕒 1일 자유"],
@@ -211,6 +239,7 @@
     {
       id: "hokkaido5", area: "japan", dest: "삿포로", title: "홋카이도 4박 5일", from: 110,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family", "parents"], styles: ["resort", "tour", "free", "onsen"],
       checks: ["✈️ 직항", "♨️ 온천 리조트 2박", "🦀 홋카이도 미식", "🕒 1일 자유"],
@@ -220,6 +249,7 @@
     {
       id: "okinawa5", area: "japan", dest: "오키나와", title: "오키나와 리조트 4박 5일", from: 85,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family", "parents"], styles: ["resort", "free"],
       checks: ["🏨 5성 리조트 4박", "🏊 수영장·프라이빗 비치", "🚗 렌터카 포함", "🕒 2일 자유"],
@@ -231,6 +261,7 @@
     {
       id: "danang", area: "sea", dest: "다낭", title: "다낭·호이안 3박 5일", from: 45,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["family", "couple", "friends", "parents"], styles: ["value", "tour", "free"],
       checks: ["🏨 5성 호텔", "🏊 미케 비치", "🏮 호이안 야시장", "💆 마사지 포함"],
@@ -240,6 +271,7 @@
     {
       id: "nhatrang", area: "sea", dest: "나트랑", title: "나트랑 3박 5일", from: 50,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family", "parents"], styles: ["resort", "value", "free"],
       checks: ["🏖️ 리조트형 4성 호텔", "🌊 푸른 바다", "🕒 1일 자유", "💆 허브 스파"],
@@ -249,6 +281,7 @@
     {
       id: "phuquoc", area: "sea", dest: "푸꾸옥", title: "푸꾸옥 3박 5일", from: 60,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family"], styles: ["resort", "free"],
       checks: ["🦒 빈펄 사파리", "🏊 에메랄드 바다", "🏨 5성 리조트", "🕒 1일 자유"],
@@ -258,6 +291,7 @@
     {
       id: "bangkok", area: "sea", dest: "방콕", title: "방콕·파타야 3박 5일", from: 40,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX", "TAE"],
       noShopping: false, noOption: false, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple", "family"], styles: ["value", "tour"],
       checks: ["🏯 왕궁·파타야", "🌃 야시장 투어", "🏨 4성 호텔", "💆 전통 마사지"],
@@ -267,6 +301,7 @@
     {
       id: "cebu", area: "sea", dest: "세부", title: "세부 3박 5일", from: 50,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "family", "couple"], styles: ["resort", "value", "free"],
       checks: ["🏝️ 리조트 2박", "🤿 호핑투어", "🏨 4성 호텔", "🕒 1일 자유"],
@@ -276,6 +311,7 @@
     {
       id: "boracay", area: "sea", dest: "보라카이", title: "보라카이 3박 5일", from: 65,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "friends"], styles: ["resort", "free"],
       checks: ["🏖️ 화이트비치", "🌅 선셋 세일링", "🏨 4성 리조트", "🕒 1일 자유"],
@@ -285,6 +321,7 @@
     {
       id: "hanoi", area: "sea", dest: "하노이", title: "하노이·하롱베이 3박 5일", from: 45,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX"],
       noShopping: true, noOption: false, noTip: true, directFlight: true, hotel45: true, freeTime: false,
       who: ["couple", "parents", "friends"], styles: ["tour", "value"],
       checks: ["🚢 하롱베이 크루즈 1박", "🏮 하노이 구시가", "🏨 4성 호텔", "🍜 쌀국수·분짜"],
@@ -294,6 +331,7 @@
     {
       id: "bali", area: "sea", dest: "발리", title: "발리 4박 6일", from: 85,
       daysGroup: ["d6"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family", "parents"], styles: ["resort", "free"],
       checks: ["🏨 풀빌라 1박", "🛕 우붓·딴죵베노", "🌊 스미냑 해변", "🕒 2일 자유"],
@@ -303,6 +341,7 @@
     {
       id: "chiangmai", area: "sea", dest: "치앙마이", title: "치앙마이·방콕 4박 6일", from: 70,
       daysGroup: ["d6"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["parents", "couple", "family"], styles: ["tour", "value", "free"],
       checks: ["🛕 치앙마이 사원", "🐘 코끼리 보호소", "🏨 4성 호텔", "🕒 1일 자유"],
@@ -314,6 +353,7 @@
     {
       id: "shanghai", area: "china", dest: "상하이", title: "상하이 3박 4일", from: 50,
       daysGroup: ["d34"],
+      departs: ["ICN", "GMP", "PUS", "CJJ", "TAE", "CJU"],
       noShopping: false, noOption: false, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "family", "parents"], styles: ["value", "tour"],
       checks: ["🏙️ 와우·동방명주", "🌉 황푸강 야경", "🏨 4성 호텔", "🕒 자유시간"],
@@ -323,6 +363,7 @@
     {
       id: "qingdao", area: "china", dest: "칭다오", title: "칭다오 2박 3일", from: 30,
       daysGroup: ["d12", "d34"],
+      departs: ["ICN", "PUS", "CJJ", "CJU"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: false, freeTime: true,
       who: ["friends", "couple", "parents"], styles: ["value", "tour"],
       checks: ["✈️ 직항 1시간 30분", "🍺 맥주박물관", "🏘️ 팔대관", "🕒 자유시간"],
@@ -332,6 +373,7 @@
     {
       id: "zhangjiajie", area: "china", dest: "장가계", title: "장가계 3박 5일", from: 70,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: false,
       who: ["parents", "family"], styles: ["tour"],
       checks: ["⛰️ 천문산·원가계", "🏨 5성 호텔", "🚡 케이블카 포함", "🧑‍🏫 한국어 가이드"],
@@ -341,6 +383,7 @@
     {
       id: "beijing", area: "china", dest: "베이징", title: "베이징 3박 4일", from: 60,
       daysGroup: ["d34"],
+      departs: ["ICN", "GMP", "PUS", "CJU"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["parents", "family"], styles: ["tour"],
       checks: ["🏯 자금성·만리장성", "🏨 4성 호텔", "🧑‍🏫 가이드 동행", "🕒 자유시간"],
@@ -350,6 +393,7 @@
     {
       id: "chengdu", area: "china", dest: "청두", title: "청두·구채구 4박 5일", from: 80,
       daysGroup: ["d45"],
+      departs: ["ICN"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: false,
       who: ["parents", "family", "couple"], styles: ["tour"],
       checks: ["🐼 판다기지", "🏞️ 구채구 호수", "🏨 5성 호텔", "🌶️ 사천 요리"],
@@ -361,6 +405,7 @@
     {
       id: "east-europe", area: "europe", dest: "프라하", title: "동유럽 3국(프라하·비엔나·부다페스트) 6박 8일", from: 190,
       daysGroup: ["d6"],
+      departs: ["ICN"],
       noShopping: true, noOption: true, noTip: true, directFlight: false, hotel45: true, freeTime: true,
       who: ["couple", "parents", "friends"], styles: ["tour"],
       checks: ["🌃 2대 야경투어", "🏨 4성 호텔", "🚄 국제열차 이동", "🕒 자유시간"],
@@ -370,6 +415,7 @@
     {
       id: "west-europe", area: "europe", dest: "파리", title: "서유럽 3국(파리·스위스·런던) 7박 9일", from: 290,
       daysGroup: ["d6"],
+      departs: ["ICN"],
       noShopping: true, noOption: true, noTip: true, directFlight: false, hotel45: true, freeTime: true,
       who: ["couple", "parents"], styles: ["tour"],
       checks: ["🏔️ 융프라우", "🏨 4성 호텔", "🗼 파리·런던 명소", "🕒 자유시간"],
@@ -379,6 +425,7 @@
     {
       id: "italy", area: "europe", dest: "로마", title: "이탈리아(로마·피렌체·베네치아) 6박 8일", from: 220,
       daysGroup: ["d6"],
+      departs: ["ICN"],
       noShopping: true, noOption: true, noTip: false, directFlight: false, hotel45: true, freeTime: true,
       who: ["couple", "family"], styles: ["tour"],
       checks: ["🏛️ 로마·베네치아", "🏨 4성 호텔", "🍝 현지 미식", "🕒 자유시간"],
@@ -388,6 +435,7 @@
     {
       id: "spain", area: "europe", dest: "바르셀로나", title: "스페인·포르투갈 8박 10일", from: 220,
       daysGroup: ["d6"],
+      departs: ["ICN"],
       noShopping: true, noOption: true, noTip: true, directFlight: false, hotel45: true, freeTime: true,
       who: ["couple", "friends", "parents"], styles: ["tour", "resort"],
       checks: ["🏖️ 지중해 리조트 2박", "🏨 4성 호텔", "🌞 여유 일정", "💃 플라멩코"],
@@ -397,6 +445,7 @@
     {
       id: "turkey", area: "europe", dest: "이스탄불", title: "터키 7박 9일", from: 150,
       daysGroup: ["d6"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "parents", "family"], styles: ["tour", "value"],
       checks: ["🎈 카파도키아", "🏨 5성 호텔", "🕌 이스탄불", "🕒 자유시간"],
@@ -406,6 +455,7 @@
     {
       id: "nordic", area: "europe", dest: "헬싱키", title: "북유럽 4국 8박 10일", from: 350,
       daysGroup: ["d6"],
+      departs: ["ICN"],
       noShopping: true, noOption: true, noTip: true, directFlight: false, hotel45: true, freeTime: true,
       who: ["couple", "parents"], styles: ["tour"],
       checks: ["🌌 오로라·피오르", "🏨 4성 호텔", "🚢 크루즈 1박", "🕒 자유시간"],
@@ -417,6 +467,7 @@
     {
       id: "jeju-golf", area: "domestic", dest: "제주도", title: "제주 골프 2박 3일", from: 55,
       daysGroup: ["d12", "d34"],
+      departs: ["ICN", "GMP", "PUS", "MWX", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: false,
       who: ["friends", "couple", "parents"], styles: ["golf", "resort"],
       checks: ["⛳ 그린피 18홀×2회", "🏨 4성 리조트+조식", "✈️ 왕복 직항", "🚗 클럽하우스 셔틀"],
@@ -426,6 +477,7 @@
     {
       id: "kyushu-golf", area: "japan", dest: "후쿠오카", title: "규슈 골프 3박 4일", from: 105,
       daysGroup: ["d34"],
+      departs: ["ICN", "PUS", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple", "parents"], styles: ["golf", "onsen"],
       checks: ["⛳ 규슈 명문 코스 2회", "♨️ 온천 호텔 1박", "✈️ 직항 1시간 20분", "🚗 렌터카 포함"],
@@ -435,6 +487,7 @@
     {
       id: "okinawa-golf", area: "japan", dest: "오키나와", title: "오키나와 골프 3박 4일", from: 120,
       daysGroup: ["d34"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple", "parents"], styles: ["golf", "resort"],
       checks: ["⛳ 해안 코스 18홀×2회", "🏨 4성 리조트", "✈️ 직항", "🚗 렌터카 포함"],
@@ -444,6 +497,7 @@
     {
       id: "hokkaido-golf", area: "japan", dest: "삿포로", title: "홋카이도 골프 4박 5일", from: 135,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple", "parents"], styles: ["golf", "onsen"],
       checks: ["⛳ 홋카이도 코스 2회", "♨️ 온천 리조트 2박", "✈️ 직항", "🚗 렌터카 포함"],
@@ -453,6 +507,7 @@
     {
       id: "danang-golf", area: "sea", dest: "다낭", title: "다낭 골프 3박 5일", from: 85,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple", "parents"], styles: ["golf", "resort"],
       checks: ["⛳ 다낭 명문 코스 3회", "🏨 5성 리조트", "✈️ 직항", "🚗 전용차량"],
@@ -462,6 +517,7 @@
     {
       id: "pattaya-golf", area: "sea", dest: "방콕", title: "파타야 골프 3박 5일", from: 75,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple"], styles: ["golf", "resort"],
       checks: ["⛳ 파타야 코스 3회", "🏨 4성 호텔", "✈️ 직항", "🚗 전용차량"],
@@ -471,6 +527,7 @@
     {
       id: "chiangmai-golf", area: "sea", dest: "치앙마이", title: "치앙마이 골프 4박 6일", from: 95,
       daysGroup: ["d6"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple", "parents"], styles: ["golf", "resort"],
       checks: ["⛳ 치앙마이 코스 3회", "🏨 4성 리조트", "✈️ 직항", "🕒 1일 자유"],
@@ -482,6 +539,7 @@
     {
       id: "cebu-dive", area: "sea", dest: "세부", title: "세부·보홀 스쿠버다이빙 3박 5일", from: 75,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple"], styles: ["dive", "resort"],
       checks: ["🤿 보홀 펀다이빙 2회", "🐠 발리카사그 섬", "🏨 4성 리조트", "✈️ 직항"],
@@ -491,6 +549,7 @@
     {
       id: "cebu-hop", area: "sea", dest: "세부", title: "세부 호핑투어·스노클링 3박 5일", from: 55,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "family", "couple"], styles: ["dive", "resort", "value"],
       checks: ["🤿 오슬롭·스미론 스노클링", "🏝️ 호핑투어 2회", "🏨 4성 리조트", "🕒 1일 자유"],
@@ -500,6 +559,7 @@
     {
       id: "okinawa-kerama", area: "japan", dest: "오키나와", title: "오키나와 케라마 다이빙 3박 4일", from: 95,
       daysGroup: ["d34"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple"], styles: ["dive", "resort"],
       checks: ["🤿 케라마 제도 체험다이빙", "🐢 바다거북 스노클링", "🏨 4성 리조트", "✈️ 직항"],
@@ -509,6 +569,7 @@
     {
       id: "nhatrang-dive", area: "sea", dest: "나트랑", title: "나트랑 스쿠버다이빙 3박 5일", from: 70,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple"], styles: ["dive", "resort", "value"],
       checks: ["🤿 나트랑 펀다이빙 2회", "🐠 호핑투어", "🏨 4성 호텔", "✈️ 직항"],
@@ -518,6 +579,7 @@
     {
       id: "phuquoc-dive", area: "sea", dest: "푸꾸옥", title: "푸꾸옥 스노클링·다이빙 3박 5일", from: 72,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "MWX"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "friends", "family"], styles: ["dive", "resort"],
       checks: ["🤿 안토이 제도 스노클링", "🐠 체험다이빙", "🏨 5성 리조트", "🕒 1일 자유"],
@@ -527,6 +589,7 @@
     {
       id: "bali-dive", area: "sea", dest: "발리", title: "발리 스쿠버다이빙 4박 6일", from: 120,
       daysGroup: ["d6"],
+      departs: ["ICN", "PUS"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["friends", "couple"], styles: ["dive", "resort"],
       checks: ["🤿 투람벤 펀다이빙 2회", "🐠 멘잔간 섬", "🏨 풀빌라 1박", "✈️ 직항"],
@@ -538,6 +601,7 @@
     {
       id: "yufuin", area: "japan", dest: "후쿠오카", title: "규슈 유후인·벳푸 온천 3박 4일", from: 75,
       daysGroup: ["d34"],
+      departs: ["ICN", "PUS", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "parents", "family"], styles: ["onsen", "resort", "free"],
       checks: ["♨️ 유후인 료칸 1박", "♨️ 벳푸 온천", "✈️ 직항 1시간 20분", "🕒 1일 자유"],
@@ -547,6 +611,7 @@
     {
       id: "arima", area: "japan", dest: "오사카", title: "오사카·아리마 온천 3박 4일", from: 75,
       daysGroup: ["d34"],
+      departs: ["ICN", "GMP", "PUS", "MWX", "CJJ", "TAE", "CJU"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "parents", "family"], styles: ["onsen", "tour", "free"],
       checks: ["♨️ 아리마 온천 1박", "🏯 교토·고베 관광", "✈️ 직항", "🕒 1일 자유"],
@@ -556,6 +621,7 @@
     {
       id: "hokkaido-onsen", area: "japan", dest: "삿포로", title: "홋카이도 온천 힐링 4박 5일", from: 120,
       daysGroup: ["d45"],
+      departs: ["ICN", "PUS", "CJJ", "TAE"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "parents"], styles: ["onsen", "resort", "free"],
       checks: ["♨️ 조잔케이·노보리베쓰 온천 2박", "🦀 홋카이도 미식", "✈️ 직항", "🕒 1일 자유"],
@@ -565,6 +631,7 @@
     {
       id: "qingdao-onsen", area: "china", dest: "칭다오", title: "칭다오 온천 힐링 2박 3일", from: 45,
       daysGroup: ["d12", "d34"],
+      departs: ["ICN", "PUS", "CJJ", "CJU"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "parents", "friends"], styles: ["onsen", "resort"],
       checks: ["♨️ 해천온천 1박", "🏨 4성 호텔", "✈️ 직항 1시간 30분", "🕒 자유시간"],
@@ -574,6 +641,7 @@
     {
       id: "shanghai-onsen", area: "china", dest: "상하이", title: "상하이·수저우 온천 3박 4일", from: 65,
       daysGroup: ["d34"],
+      departs: ["ICN", "GMP", "PUS", "CJJ", "TAE", "CJU"],
       noShopping: true, noOption: true, noTip: true, directFlight: true, hotel45: true, freeTime: true,
       who: ["couple", "parents"], styles: ["onsen", "tour", "free"],
       checks: ["♨️ 수저우 온천 1박", "🏙️ 상하이 야경", "✈️ 직항", "🕒 자유시간"],
@@ -584,7 +652,7 @@
 
   /* ------------------------------------------------------------ 상태 */
   function defaultSel() {
-    return { area: "all", days: "any", who: "any", style: "value", budget: 0, musts: [], month: 0 };
+    return { area: "all", depart: "any", days: "any", who: "any", style: "value", budget: 0, musts: [], month: 0 };
   }
   var SEL = defaultSel();
   var STEP = "options"; // "options" | "result"
@@ -605,7 +673,7 @@
     toast._t = setTimeout(function () { el.classList.remove("is-on"); }, 2600);
   }
   function cloneSel(s) {
-    return { area: s.area, days: s.days, who: s.who, style: s.style, budget: s.budget, musts: s.musts.slice(), month: s.month };
+    return { area: s.area, depart: s.depart || "any", days: s.days, who: s.who, style: s.style, budget: s.budget, musts: s.musts.slice(), month: s.month };
   }
 
   /* ------------------------------------------------------------ 엄격한 필터
@@ -615,6 +683,7 @@
      · 출발 월(month)은 거르지 않고 날씨·옷차림 추천에만 쓴다 */
   function matchHard(p, s, skip) {
     if (skip !== "area" && s.area !== "all" && p.area !== s.area) return false;
+    if (skip !== "depart" && s.depart && s.depart !== "any" && (p.departs || []).indexOf(s.depart) < 0) return false;
     if (skip !== "days" && s.days !== "any" && p.daysGroup.indexOf(s.days) < 0) return false;
     if (skip !== "style" && s.style && p.styles.indexOf(s.style) < 0) return false;
     if (skip !== "budget" && s.budget && p.from > s.budget) return false;
@@ -645,21 +714,49 @@
   }
 
   /* ------------------------------------------------------------ 예약 주소 (스타일·필수 조건 키워드 자동 첨부) */
-  function searchQ(p, s) {
+  /* v170 — 🛫 출발 공항 검색어. 여행사마다 상품 제목에 쓰는 출발지 낱말이 달라 따로 적는다.
+     2026-12-18 원격 브라우저로 실제 검색 결과를 확인했다.
+     · 하나투어 all-search : '김해출발' 31곳 · '인천출발' 38곳 → 공항이름+"출발" 그대로 찾는다
+     · 노랑풍선 : 제목에 '부산출발'이 있는 상품이 많아 부산출발 14곳 ('김해출발'은 2곳)
+     · 참좋은여행 : '부산출발'만 제목에 있다(4곳). '인천출발'·'김해출발'은 0곳 → 부산·대구만 붙인다
+     · 마이리얼트립 : 자유 검색어 — 공항이름+"출발" 그대로
+     · 무안(MWX) : 2024-12 항공기 사고 뒤 운항이 멈춰 '무안출발' 검색은 어느 곳이나 0곳
+         → 가까운 김해(부산)출발로 대신 찾고, 화면에 그렇다고 알려 준다 */
+  function departSearchWord(site, dep) {
+    if (!dep || dep === "any") return "";
+    if (dep === "MWX") dep = "PUS";
+    var nm = DEPART_NM[dep] || "";
+    if (!nm) return "";
+    if (site === "hanatour") return (dep === "PUS" ? "김해" : nm) + "출발";
+    if (site === "ybtour") {
+      if (dep === "PUS") return "부산출발";
+      if (dep === "TAE" || dep === "CJJ" || dep === "CJU" || dep === "GMP") return nm + "출발";
+      return ""; /* 인천은 기본 출발지라 제목에 붙이지 않는다 */
+    }
+    if (site === "verygood") {
+      if (dep === "PUS") return "부산출발";
+      if (dep === "TAE") return "대구출발";
+      return "";
+    }
+    return nm + "출발"; /* myrealtrip */
+  }
+  function searchQ(p, s, site) {
     var parts = [p.q];
     var skw = s.style && STYLE_KW[s.style] ? STYLE_KW[s.style] : "";
     if (skw && String(p.q).indexOf(skw) < 0) parts.push(skw);
     MUSTS.forEach(function (m) {
       if (s.musts.indexOf(m.key) >= 0) parts.push(m.kw);
     });
+    var dw = departSearchWord(site || "hanatour", s.depart);
+    if (dw) parts.push(dw);
     return parts.join(" ");
   }
   function hanatourURL(p, s) {
     if (p.area === "domestic") return "https://www.hanatour.com/v2/package/domestic";
-    return "https://www.hanatour.com/all-search?keyword=" + encodeURIComponent(searchQ(p, s)) + "&tab=package";
+    return "https://www.hanatour.com/all-search?keyword=" + encodeURIComponent(searchQ(p, s, "hanatour")) + "&tab=package";
   }
   function myrealtripURL(p, s) {
-    return "https://www.myrealtrip.com/search?q=" + encodeURIComponent(searchQ(p, s));
+    return "https://www.myrealtrip.com/search?q=" + encodeURIComponent(searchQ(p, s, "myrealtrip"));
   }
 
   /* ------------------------------------------------ v162 — 여행사 검색 결과 주소
@@ -677,13 +774,22 @@
   }
   function ybtourURL(p, s) {
     var parts = [shortDest(p)];
-    for (var i = 0; i < YB_COND.length; i++) {
-      if (s.musts.indexOf(YB_COND[i]) >= 0) { parts.push(MUST_MAP[YB_COND[i]].kw); break; }
+    var dw = departSearchWord("ybtour", s.depart);
+    if (dw) {
+      /* 출발 공항을 고르면 제목에 두 낱말(여행지+출발지)만 — 조건어까지 붙이면 0곳이 된다 */
+      parts.push(dw);
+    } else {
+      for (var i = 0; i < YB_COND.length; i++) {
+        if (s.musts.indexOf(YB_COND[i]) >= 0) { parts.push(MUST_MAP[YB_COND[i]].kw); break; }
+      }
     }
     return "https://pkg.ybtour.co.kr/search/searchPdt.yb?query=" + encodeURIComponent(parts.join(" "));
   }
-  function verygoodURL(p) {
-    return "https://www.verygoodtour.com/Search/SearchList?OrderBy=4&BaseOrderBy=4&MenuCode=&SearchTitle=&depdate=&Keyword=" + encodeURIComponent(shortDest(p));
+  function verygoodURL(p, s) {
+    var kw = shortDest(p);
+    var dw = s ? departSearchWord("verygood", s.depart) : "";
+    if (dw) kw += " " + dw;
+    return "https://www.verygoodtour.com/Search/SearchList?OrderBy=4&BaseOrderBy=4&MenuCode=&SearchTitle=&depdate=&Keyword=" + encodeURIComponent(kw);
   }
 
   function bookLinks(p, s) {
@@ -696,7 +802,7 @@
     return [
       { nm: "🔎 하나투어에서 찾기", url: hanatourURL(p, s), main: true },
       { nm: "🔎 노랑풍선에서 찾기", url: ybtourURL(p, s) },
-      { nm: "🔎 참좋은여행에서 찾기", url: verygoodURL(p) },
+      { nm: "🔎 참좋은여행에서 찾기", url: verygoodURL(p, s) },
       { nm: "🔎 마이리얼트립에서 찾기", url: myrealtripURL(p, s) },
     ];
   }
@@ -787,6 +893,7 @@
   function summaryChips(s) {
     var chips = [];
     chips.push(AREA_EM[s.area] + " " + AREA_NM[s.area]);
+    if (s.depart && s.depart !== "any") chips.push("🛫 " + (DEPART_NM[s.depart] || s.depart) + " 출발");
     if (s.days !== "any") chips.push("📅 " + DAYS_NM[s.days]);
     if (s.who !== "any") chips.push("👨‍👩‍👧 " + WHO_NM[s.who]);
     if (s.style) chips.push((STYLE_EM[s.style] || "🎒") + " " + STYLE_NM[s.style]);
@@ -801,6 +908,7 @@
 
   function fitHits(p, s) {
     var hits = [];
+    if (s.depart && s.depart !== "any" && (p.departs || []).indexOf(s.depart) >= 0) hits.push((DEPART_NM[s.depart] || s.depart) + " 출발");
     s.musts.forEach(function (k) {
       var m = MUST_MAP[k];
       if (m && p[k]) hits.push(m.nm);
@@ -821,6 +929,14 @@
       }).join("") +
       "</div>"
     );
+  }
+
+  /* v170 — 카드에 보이는 출발 공항 한 줄 (예: ✈️ 인천·김해·무안 출발) */
+  function departsHTML(p) {
+    var list = p.departs || [];
+    if (!list.length) return '<p class="pkg-departs is-none">🚌 공항 출발 아님 · KTX·버스</p>';
+    var nms = list.map(function (c) { return DEPART_NM[c] || c; });
+    return '<p class="pkg-departs">✈️ ' + esc(nms.join("·")) + " 출발</p>";
   }
 
   function cardHTML(p, i, s) {
@@ -858,6 +974,7 @@
       "</div>" +
       '<h3 class="pkg-title">' + esc(p.title) + "</h3>" +
       '<p class="pkg-price">약 ' + esc(p.from) + '만 원대~ <small>· 출발일별 상이</small></p>' +
+      departsHTML(p) +
       '<p class="pkg-why">💡 ' + whyHead + esc(p.why) + "</p>" +
       fitFlagsHTML(p) +
       '<div class="pkg-checks">' +
@@ -888,6 +1005,7 @@
     function push(kind, val, label, em) {
       var copy = cloneSel(s);
       if (kind === "area") copy.area = "all";
+      else if (kind === "depart") copy.depart = "any";
       else if (kind === "days") copy.days = "any";
       else if (kind === "style") copy.style = "";
       else if (kind === "budget") copy.budget = 0;
@@ -896,6 +1014,7 @@
       if (c > 0) opts.push({ kind: kind, val: val, label: label, em: em, count: c });
     }
     if (s.area !== "all") push("area", "", AREA_NM[s.area], AREA_EM[s.area]);
+    if (s.depart && s.depart !== "any") push("depart", "", "출발 공항 상관없음으로 보기", "🛫");
     if (s.days !== "any") push("days", "", DAYS_NM[s.days], "📅");
     if (s.style) push("style", "", STYLE_NM[s.style], STYLE_EM[s.style] || "🎒");
     if (s.budget) push("budget", "", BUDGET_NM[s.budget], "💰");
@@ -915,7 +1034,7 @@
         opts.map(function (o) {
           return (
             '<button class="pkg-relax-btn" type="button" data-pkg="relax" data-kind="' + esc(o.kind) +
-            '" data-val="' + esc(o.val) + '">' + o.em + " " + esc(o.label) + " 빼고 보기 " +
+            '" data-val="' + esc(o.val) + '">' + o.em + " " + esc(o.label) + (o.kind === "depart" ? " " : " 빼고 보기 ") +
             '<span class="pkg-relax-n">' + o.count + "곳</span></button>"
           );
         }).join("") +
@@ -956,8 +1075,12 @@
     var kwBits = [];
     if (s.style && STYLE_KW[s.style]) kwBits.push(STYLE_NM[s.style]);
     s.musts.forEach(function (k) { if (MUST_MAP[k]) kwBits.push(MUST_MAP[k].nm); });
+    if (s.depart && s.depart !== "any") kwBits.push((s.depart === "MWX" ? "김해(부산)" : DEPART_NM[s.depart]) + " 출발");
     var kwNote = kwBits.length
       ? '<p class="pkg-note pkg-kwnote">🔎 여행사 검색에 고른 조건(' + esc(kwBits.join("·")) + ")도 함께 넣어 찾아요.</p>" 
+      : "";
+    var depNote = s.depart === "MWX"
+      ? '<p class="pkg-note pkg-depnote">🛫 무안공항은 현재 운항이 멈춰 있어 무안출발 상품이 없어요. 여행사 검색은 가까운 <b>김해(부산)출발</b>로 대신 찾아요.</p>'
       : "";
 
     return (
@@ -969,6 +1092,7 @@
       '<div class="pkg-sel-chips">' + summaryChips(s) + "</div>" +
       "</div>" +
       kwNote +
+      depNote +
       body +
       '<p class="pkg-foot">가격은 <b>참고 가격대(출발일별 상이)</b>예요. 실제 금액·일정은 여행사 페이지에서 확인하세요.</p>'
     );
@@ -1024,7 +1148,7 @@
       var key = el.getAttribute("data-key") || "";
       var val = el.getAttribute("data-val") || "";
       if (key === "budget" || key === "month") val = Number(val) || 0;
-      if (key === "area" || key === "days" || key === "who" || key === "style" || key === "budget" || key === "month") {
+      if (key === "area" || key === "depart" || key === "days" || key === "who" || key === "style" || key === "budget" || key === "month") {
         SEL[key] = val;
         render(false);
       }
@@ -1064,6 +1188,7 @@
       var kind = el.getAttribute("data-kind") || "";
       var rv = el.getAttribute("data-val") || "";
       if (kind === "area") SEL.area = "all";
+      else if (kind === "depart") SEL.depart = "any";
       else if (kind === "days") SEL.days = "any";
       else if (kind === "style") SEL.style = "";
       else if (kind === "budget") SEL.budget = 0;
@@ -1118,7 +1243,7 @@
         sel: cloneSel(SEL),
         count: list.length,
         top: list.map(function (p) { return p.title; }),
-        links: list.slice(0, 1).map(function (p) { return { hanatour: hanatourURL(p, SEL), myrealtrip: myrealtripURL(p, SEL), ybtour: ybtourURL(p, SEL), verygood: verygoodURL(p) }; })[0] || null,
+        links: list.slice(0, 1).map(function (p) { return { hanatour: hanatourURL(p, SEL), myrealtrip: myrealtripURL(p, SEL), ybtour: ybtourURL(p, SEL), verygood: verygoodURL(p, SEL) }; })[0] || null,
       };
     },
   };

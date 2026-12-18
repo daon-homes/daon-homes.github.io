@@ -11411,7 +11411,7 @@
         "</div>" +
         '<div class="di-btns">' +
         '<button class="mini sky" type="button" data-act="spotsheet">🏞️ 추천 명소</button>' +
-        '<button class="mini sky" type="button" data-omap="open">🗺️ 공식 지도</button>' +
+        '<button class="mini sky" type="button" data-omap="open" data-city="' + esc(name) + '">🗺️ 공식 지도</button>' +
         '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">📍 구글지도</a>' +
         '<a class="mini mint" href="' + esc(ytSearch(name + " 여행 브이로그")) + '" target="_blank" rel="noopener noreferrer">🎬 유튜브</a>' +
         "</div>" +
@@ -11452,7 +11452,7 @@
       (why ? '<p class="di-why">' + esc(why) + "</p>" : "") +
       '<div class="di-btns">' +
       '<button class="mini sky" type="button" data-act="spotsheet">🏞️ 추천 명소 보기</button>' +
-      '<button class="mini sky" type="button" data-omap="open">🗺️ 공식 관광지도</button>' +
+      '<button class="mini sky" type="button" data-omap="open" data-city="' + esc(name) + '">🗺️ 공식 관광지도</button>' +
       '<a class="mini" href="' + esc(mapGoogle) + '" target="_blank" rel="noopener noreferrer">📍 명소 위치</a>' +
       '<a class="mini" href="' + esc(photoSearch) + '" target="_blank" rel="noopener noreferrer">📸 사진 더 보기</a>' +
       "</div>" +
@@ -15265,7 +15265,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 169;
+  window.BK_APP_VER = 170;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.
