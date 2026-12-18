@@ -387,6 +387,47 @@
   .wl-btns .wl-del{ color:#78716c; }
   .lm-total{ background:#f5f0ea !important; font-weight:900; color:var(--red) !important; }
 
+  /* ───── 전체 진열(섹션) · 품목 상세 시트 ───── */
+  .shelf-head{ display:flex; align-items:baseline; gap:6px; margin:16px 2px 0; }
+  .shelf-head:first-child{ margin-top:10px; }
+  .shelf-head h3{ margin:0; font-size:16px; font-weight:900; letter-spacing:-.01em; }
+  .shelf-cnt{ font-size:11.5px; font-weight:800; color:var(--muted); }
+  .card{ cursor:pointer; }
+  .thumb .more-hint{ position:absolute; right:7px; bottom:7px; font-size:10px; font-weight:900; color:#fff; background:rgba(28,25,23,.62); border-radius:999px; padding:3px 7px; }
+  .detail-sheet{ height:auto; }
+  .ds-scroll{ overflow-y:auto; flex:1; }
+  .ds-hero{ position:relative; width:100%; aspect-ratio:16/10; background:#f5f0ea; }
+  .ds-hero img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .ds-x{ position:absolute; right:10px; top:10px; z-index:3; width:34px; height:34px; border-radius:50%; background:rgba(28,25,23,.55); color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; }
+  .ds-body{ padding:14px 16px 18px; }
+  .ds-badge{ display:inline-block; font-size:11px; font-weight:900; background:var(--red); color:#fff; border-radius:999px; padding:3px 9px; margin-bottom:6px; }
+  .ds-name{ margin:0; font-size:20px; font-weight:900; letter-spacing:-.02em; line-height:1.3; }
+  .ds-meta{ margin-top:6px; font-size:12.5px; color:var(--muted); font-weight:700; line-height:1.55; }
+  .ds-meta b{ color:#57534e; font-weight:800; }
+  .ds-prices{ margin-top:10px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .ds-prices s{ font-size:13px; color:#a8a29e; }
+  .ds-prices .ds-off{ font-size:12px; font-weight:900; color:#fff; background:var(--red); border-radius:7px; padding:2px 7px; }
+  .ds-prices .ds-now{ font-size:26px; font-weight:900; color:var(--red); letter-spacing:-.02em; margin-left:auto; }
+  .ds-prices .ds-now small{ font-size:14px; margin-left:1px; }
+  .ds-sec{ margin-top:14px; padding-top:12px; border-top:1px solid #faf0e6; }
+  .ds-lbl{ font-size:12.5px; font-weight:900; color:#57534e; margin-bottom:7px; }
+  .ds-lbl small{ font-weight:600; color:var(--muted); }
+  .ds-qtyrow{ display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid #faf0e6; }
+  .ds-qtyrow .ds-lbl{ margin:0; }
+  .ds-step{ display:flex; align-items:center; }
+  .ds-step button{ width:40px; height:40px; border-radius:12px; background:#fff5f5; border:1.5px solid #fbd5d5; color:var(--red); font-size:20px; font-weight:900; }
+  .ds-step span{ min-width:34px; text-align:center; font-size:16px; font-weight:900; }
+  .ds-total{ margin-left:auto; text-align:right; }
+  .ds-total small{ display:block; font-size:11px; color:var(--muted); font-weight:700; }
+  .ds-total b{ font-size:19px; font-weight:900; color:var(--red); letter-spacing:-.02em; }
+  .ds-btns{ margin-top:14px; display:grid; gap:8px; }
+  .ds-cart{ height:50px; border-radius:14px; background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%); color:#fff; font-size:15.5px; font-weight:900; box-shadow:0 6px 16px rgba(185,28,28,.3); }
+  .ds-two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .ds-two a{ display:flex; align-items:center; justify-content:center; height:46px; border-radius:13px; text-decoration:none; font-size:14px; font-weight:900; }
+  .ds-two .ds-call{ background:var(--red); color:#fff; }
+  .ds-two .ds-sms{ background:var(--gold); color:#78350f; }
+  .ds-soldout{ height:50px; border-radius:14px; background:#e7e5e4; color:#78716c; font-weight:900; font-size:14.5px; display:flex; align-items:center; justify-content:center; }
+
   /* ───── 장바구니 시트 ───── */
   .ci-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #faf0e6; }
   .ci-thumb{ width:50px; height:50px; border-radius:11px; overflow:hidden; flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
@@ -558,7 +599,7 @@
         <span class="gb-ico">🎁</span>
         <span class="gb-t">
           <b>명절 선물세트 주문제작</b>
-          <small>예산·구성 맞춤 상담 — 한우·한돈·흑뱄지·닭·오리</small>
+          <small>예산·구성 맞춤 상담 — 한우·한돈·흑돼지·닭·오리</small>
         </span>
         <span class="gb-arrow" aria-hidden="true">›</span>
       </button>
@@ -570,7 +611,7 @@
       <nav class="tabs" id="menuTop" aria-label="품목 카테고리"></nav>
 
       <!-- 품목 -->
-      <div class="grid" id="grid"></div>
+      <div id="grid"></div>
       <p class="price-note">※ 품목·가격은 매장 사정에 따라 달라질 수 있어요. 정확한 가격은 매장(063-626-9292)으로 확인해 주세요.</p>
 
       <!-- 매장 안내 -->
@@ -821,6 +862,9 @@
       <label class="fld">규격
         <input type="text" id="imSpec" maxlength="40" placeholder="예: 500g, 1마리" />
       </label>
+      <label class="fld">원산지 (선택)
+        <input type="text" id="imOrigin" maxlength="30" placeholder="예) 국내산 (하림) · 수입산 (미국)" />
+      </label>
       <div class="fld-two">
         <label class="fld">정상가(원)
           <input type="number" id="imPrice" inputmode="numeric" min="0" step="100" placeholder="17900" />
@@ -912,6 +956,14 @@
   </div>
 </div>
 
+<!-- ══════════ 품목 상세 · 손질 선택 시트 (손님) ══════════ -->
+<div class="overlay sheet-overlay" id="detailModal" hidden>
+  <div class="sheet detail-sheet">
+    <button type="button" class="ds-x" id="dmCloseX" aria-label="닫기">✕</button>
+    <div class="ds-scroll" id="dmBody"></div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -929,6 +981,7 @@
   var PHOTO_DIR = 'harim';
   var LS_STATE = 'harim_state_v1';
   var LS_CART = 'harim_cart_v1';
+  var LS_PREP = 'harim_cart_prep_v1';
   var LS_HIDE = 'harim_popup_hide_v1';
   var LS_UNLOCK = 'harim_admin_unlock_v1';
   var PIN_SALT = 'harim';
@@ -955,6 +1008,30 @@
   ];
   var SPECIAL_TAB = { id:'special', name:'🔥 오늘 특가' };
   var CAT_EMOJI = { chicken:'🍗', duck:'🦆', pork:'🥓', blackpork:'🐗', hanwoo:'🥩', importbeef:'🥩', camp:'🏕️' };
+  // 사진 없는 기본 품목에 보여 줄 부위별 고기 이미지 (가벼운 640×480 JPEG)
+  var CAT_IMG = {
+    chicken:'./assets/meat/chicken.jpg', duck:'./assets/meat/duck.jpg', pork:'./assets/meat/pork.jpg',
+    blackpork:'./assets/meat/blackpork.jpg', hanwoo:'./assets/meat/hanwoo.jpg', importbeef:'./assets/meat/importbeef.jpg', camp:'./assets/meat/camp.jpg'
+  };
+  var CAT_ORIGIN = {
+    chicken:'국내산', duck:'국내산', pork:'국내산 (한돈)', blackpork:'국내산 (지리산 흑돼지)', hanwoo:'국내산 (한우)', importbeef:'수입산 (미국·호주 등)', camp:'국내산·수입산 혼합'
+  };
+  // 손님 품목 상세에서 고르는 손질/용도 옵션 (카테고리별)
+  var CAT_PREP = {
+    chicken: ['백숙용', '볶음탕용', '구이용', '튀김용', '손질 없음'],
+    duck: ['구이용', '수육용', '훈제 슬라이스', '손질 없음'],
+    pork: ['구이용', '수육/보쌈용', '찌개/국거리용', '불고기용', '손질 없음'],
+    blackpork: ['구이용', '수육/보쌈용', '찌개/국거리용', '손질 없음'],
+    hanwoo: ['구이용', '국거리/찌개용', '불고기용', '스테이크용', '손질 없음'],
+    importbeef: ['구이용', '스테이크용', '국거리/찌개용', '불고기용', '손질 없음'],
+    camp: ['그대로 포장', '구이용 손질', '손질 없음']
+  };
+  var PREP_DEFAULT = ['구이용', '수육/보쌈용', '찌개/국거리용', '손질 없음'];
+  function catPrepOptions(catId){ return CAT_PREP[catId] || PREP_DEFAULT; }
+  function catOriginOf(it){
+    var o = it && it.origin ? String(it.origin).trim() : '';
+    return o || CAT_ORIGIN[it && it.cat] || '매장 문의';
+  }
   var NEW_EXAMPLE_IDS = ['duck-01','duck-02','bp-01','bp-02','ib-01'];   // 예전 데이터에 없던 새 카테고리 예시 품목
 
   // 기본 예시 품목 — 사장님이 관리자에서 실제 품목·가격으로 수정
@@ -1088,6 +1165,7 @@
           special: !!it.special,
           soldOut: !!it.soldOut,
           photo: typeof it.photo === 'string' ? it.photo : '',
+          origin: typeof it.origin === 'string' ? it.origin : '',
           updatedAt: it.updatedAt || ''
         };
       });
@@ -1163,7 +1241,7 @@
 
   var ui = {
     view: 'home',
-    cat: 'special',
+    cat: 'all',
     adminTab: 'shop',
     editingLedgerId: null,
     wlClient: '',
@@ -1182,6 +1260,12 @@
     return {};
   })();
   function saveCart(){ try{ localStorage.setItem(LS_CART, JSON.stringify(cart)); }catch(e){} }
+  // 장바구니 품목별로 고른 손질/용도 옵션 (예: { 'ch-01': '백숙용' })
+  var cartPrep = (function(){
+    try{ var d = JSON.parse(localStorage.getItem(LS_PREP) || '{}'); if(d && typeof d === 'object' && !Array.isArray(d)) return d; }catch(e){}
+    return {};
+  })();
+  function savePrep(){ try{ localStorage.setItem(LS_PREP, JSON.stringify(cartPrep)); }catch(e){} }
 
   /* ══════════════════════════════════════════════════════════
      유틸 : 가격 · 썸네일 · 메시지
@@ -1197,7 +1281,13 @@
   }
   function thumbHtml(it){
     if(it.photo) return '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" loading="lazy" />';
+    if(CAT_IMG[it.cat]) return '<img src="' + CAT_IMG[it.cat] + '" alt="' + esc(it.name) + '" loading="lazy" />';
     return '<span class="emoji">' + catEmoji(it.cat) + '</span>';
+  }
+  function bigImgHtml(it){
+    if(it.photo) return esc(it.photo);
+    if(CAT_IMG[it.cat]) return CAT_IMG[it.cat];
+    return '';
   }
   function specialItems(){
     return state.items.filter(function(it){ return it.special && !it.soldOut; }).slice(0, 3);
@@ -1228,7 +1318,8 @@
       lines.push('[남원 하림 축산물 주문]');
       cartList().forEach(function(x){
         var line = x.unit * x.qty; total += line; count += x.qty;
-        lines.push('· ' + x.item.name + (x.item.spec ? ' / ' + x.item.spec : '') + ' × ' + x.qty + ' = ' + fmt(line) + '원');
+        var prep = cartPrep[x.item.id] ? (' [손질: ' + cartPrep[x.item.id] + ']') : '';
+        lines.push('· ' + x.item.name + (x.item.spec ? ' / ' + x.item.spec : '') + prep + ' × ' + x.qty + ' = ' + fmt(line) + '원');
       });
     }
     if(count) lines.push('합계: ' + fmt(total) + '원');
@@ -1253,12 +1344,13 @@
      손님 화면 렌더
      ══════════════════════════════════════════════════════════ */
   function renderTabs(){
-    if(ui.cat !== 'special' && !catById(ui.cat)) ui.cat = 'special';
-    var tabs = [SPECIAL_TAB].concat(state.cats || []);
+    if(ui.cat !== 'special' && ui.cat !== 'all' && !catById(ui.cat)) ui.cat = 'all';
+    var tabs = [{ id: 'all', name: '🧺 전체 진열' }, SPECIAL_TAB].concat(state.cats || []);
     $('menuTop').innerHTML = tabs.map(function(c){
-      var n = (c.id === 'special')
-        ? state.items.filter(function(it){ return it.special; }).length
-        : state.items.filter(function(it){ return it.cat === c.id; }).length;
+      var n;
+      if(c.id === 'all') n = state.items.length;
+      else if(c.id === 'special') n = state.items.filter(function(it){ return it.special; }).length;
+      else n = state.items.filter(function(it){ return it.cat === c.id; }).length;
       return '<button type="button" class="tab' + (ui.cat === c.id ? ' on' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + ' <span class="tcnt">' + n + '</span></button>';
     }).join('');
   }
@@ -1287,8 +1379,8 @@
     }else{
       action = '<button type="button" class="add-btn" data-act="add" data-id="' + esc(it.id) + '">＋ 담기</button>';
     }
-    return '<article class="card' + (it.soldOut ? ' is-sold' : '') + '">' +
-      '<div class="thumb cat-' + esc(it.cat) + '">' + thumbHtml(it) + '<div class="badges">' + badges + '</div></div>' +
+    return '<article class="card' + (it.soldOut ? ' is-sold' : '') + '" data-open-item="' + esc(it.id) + '">' +
+      '<div class="thumb cat-' + esc(it.cat) + '">' + thumbHtml(it) + '<div class="badges">' + badges + '</div><span class="more-hint">손질 선택</span></div>' +
       '<div class="cbody">' +
         '<h3 class="cname">' + esc(it.name) + '</h3>' +
         '<p class="cspec">' + esc(it.spec || '') + '</p>' +
@@ -1302,12 +1394,24 @@
   }
 
   function renderGrid(){
-    var items = visibleItems();
-    if(!items.length){
-      $('grid').innerHTML = '<div class="empty">' + (ui.cat === 'special' ? '오늘의 특가 품목이 아직 없어요. 사장님이 곧 올려 드릴게요!' : '등록된 품목이 없어요.') + '</div>';
+    var el = $('grid');
+    if(ui.cat === 'all'){
+      var html = '';
+      (state.cats || []).forEach(function(c){
+        var items = state.items.filter(function(it){ return it.cat === c.id; });
+        if(!items.length) return;
+        html += '<div class="shelf-head"><h3>' + esc(c.name) + '</h3><span class="shelf-cnt">' + items.length + '가지</span></div>' +
+                '<div class="grid">' + items.map(cardHtml).join('') + '</div>';
+      });
+      el.innerHTML = html || '<div class="empty">등록된 품목이 없어요.</div>';
       return;
     }
-    $('grid').innerHTML = items.map(cardHtml).join('');
+    var items = visibleItems();
+    if(!items.length){
+      el.innerHTML = '<div class="empty">' + (ui.cat === 'special' ? '오늘의 특가 품목이 아직 없어요. 사장님이 곧 올려 드릴게요!' : '등록된 품목이 없어요.') + '</div>';
+      return;
+    }
+    el.innerHTML = '<div class="grid">' + items.map(cardHtml).join('') + '</div>';
   }
 
   function renderHome(){
@@ -1344,7 +1448,7 @@
   }
 
   function setQty(id, q){
-    if(q <= 0) delete cart[id]; else cart[id] = q;
+    if(q <= 0){ delete cart[id]; delete cartPrep[id]; savePrep(); } else cart[id] = q;
     saveCart();
     renderCartBar();
     renderGrid();
@@ -1396,7 +1500,7 @@
     document.body.classList.add('modal-open');
   }
   function anyModalOpen(){
-    return !$('popupModal').hidden || !$('cartModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden;
+    return !$('popupModal').hidden || !$('cartModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden || !$('detailModal').hidden;
   }
   function hidePopup(){
     ui.popupOpen = false;
@@ -1459,6 +1563,102 @@
   }
 
   /* ══════════════════════════════════════════════════════════
+     품목 상세 · 손질 선택 시트 (손님이 카드를 누르면 열림)
+     ══════════════════════════════════════════════════════════ */
+  var detail = { id: null, qty: 1, prep: '' };
+
+  function buildItemOrderSms(it, qty, prep){
+    var p = effPrice(it);
+    var total = p * qty;
+    var lines = ['[남원 하림 축산물 주문]'];
+    lines.push('· ' + it.name + (it.spec ? ' / ' + it.spec : '') + (prep ? ' [손질: ' + prep + ']' : '') + ' × ' + qty + ' = ' + fmt(total) + '원');
+    lines.push('합계: ' + fmt(total) + '원');
+    lines.push('성함: ');
+    lines.push('가게로 가져갈 시간: ');
+    return lines.join('\n');
+  }
+  function detailHtml(it){
+    var img = bigImgHtml(it);
+    var eff = effPrice(it), sale = hasSale(it), pct = discPct(it);
+    var prepOpts = catPrepOptions(it.cat);
+    var priceHtml = eff > 0
+      ? (sale ? '<s>' + fmt(it.price) + '원</s><span class="ds-off">' + pct + '%↓</span>' : '') + '<span class="ds-now">' + fmt(eff) + '<small>원</small></span>'
+      : '<span class="ds-now">가격 문의</span>';
+    var actionHtml = it.soldOut
+      ? '<div class="ds-soldout">품절된 품목이에요</div>'
+      : '<div class="ds-btns">' +
+          '<button type="button" class="ds-cart" id="dmCartBtn">🛒 장바구니 담기</button>' +
+          '<div class="ds-two">' +
+            '<a class="ds-call" id="dmCallBtn" href="tel:' + TEL_MAIN + '">📞 바로 전화 주문</a>' +
+            '<a class="ds-sms" id="dmSmsBtn" href="#">💬 바로 문자 주문</a>' +
+          '</div>' +
+        '</div>';
+    return '<div class="ds-hero">' + (img
+        ? '<img src="' + esc(img) + '" alt="' + esc(it.name) + '" />'
+        : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:64px">' + catEmoji(it.cat) + '</div>') + '</div>' +
+      '<div class="ds-body">' +
+        (it.special ? '<span class="ds-badge">🔥 오늘의 특가</span>' : '') +
+        '<h2 class="ds-name">' + esc(it.name) + '</h2>' +
+        '<div class="ds-meta"><b>규격</b> ' + esc(it.spec || '매장 문의') + '<br /><b>원산지</b> ' + esc(catOriginOf(it)) + (it.soldOut ? ' · <b style="color:#b91c1c">품절</b>' : '') + '</div>' +
+        '<div class="ds-prices">' + priceHtml + '</div>' +
+        '<div class="ds-sec">' +
+          '<div class="ds-lbl">손질 / 용도 선택 <small>(하나만 고를 수 있어요)</small></div>' +
+          '<div class="gchips" id="dmPreps">' + prepOpts.map(function(p){
+            return '<button type="button" class="gchip" data-prep="' + esc(p) + '">' + esc(p) + '</button>';
+          }).join('') + '</div>' +
+        '</div>' +
+        '<div class="ds-qtyrow">' +
+          '<span class="ds-lbl">수량</span>' +
+          '<div class="ds-step">' +
+            '<button type="button" id="dmMinus" aria-label="수량 줄이기">−</button>' +
+            '<span id="dmQty">1</span>' +
+            '<button type="button" id="dmPlus" aria-label="수량 늘리기">＋</button>' +
+          '</div>' +
+          '<div class="ds-total"><small>합계</small><b id="dmTotal">0원</b></div>' +
+        '</div>' +
+        actionHtml +
+      '</div>';
+  }
+  function updateDetailUi(){
+    var it = detail.id ? findItem(detail.id) : null;
+    if(!it) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#dmPreps [data-prep]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-prep') === detail.prep);
+    });
+    var q = $('dmQty'); if(q) q.textContent = detail.qty;
+    var t = $('dmTotal'); if(t) t.textContent = fmt(effPrice(it) * detail.qty) + '원';
+    var sms = $('dmSmsBtn');
+    if(sms) sms.href = smsHref(buildItemOrderSms(it, detail.qty, detail.prep));
+  }
+  function openItemDetail(id){
+    var it = findItem(id);
+    if(!it) return;
+    detail = { id: it.id, qty: 1, prep: cartPrep[it.id] || '' };
+    if(detail.prep && catPrepOptions(it.cat).indexOf(detail.prep) < 0) detail.prep = '';
+    $('dmBody').innerHTML = detailHtml(it);
+    $('detailModal').hidden = false;
+    document.body.classList.add('modal-open');
+    updateDetailUi();
+  }
+  function closeItemDetail(){
+    $('detailModal').hidden = true;
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
+    detail.id = null;
+  }
+  function addDetailToCart(){
+    var it = detail.id ? findItem(detail.id) : null;
+    if(!it || it.soldOut) return;
+    var cur = parseInt(cart[it.id], 10) || 0;
+    cart[it.id] = cur + detail.qty;
+    if(detail.prep){ cartPrep[it.id] = detail.prep; } else { delete cartPrep[it.id]; }
+    saveCart(); savePrep();
+    toast('장바구니에 담았어요' + (detail.prep ? ' (손질: ' + detail.prep + ')' : '') + '.');
+    closeItemDetail();
+    renderCartBar();
+    renderGrid();
+  }
+
+  /* ══════════════════════════════════════════════════════════
      장바구니 시트
      ══════════════════════════════════════════════════════════ */
   function openCart(){
@@ -1484,7 +1684,7 @@
         '<div class="ci-thumb cat-' + esc(it.cat) + '">' + thumbHtml(it) + '</div>' +
         '<div class="ci-info">' +
           '<div class="ci-name">' + esc(it.name) + '</div>' +
-          '<div class="ci-sub">' + esc(it.spec || '') + ' · ' + fmt(x.unit) + '원</div>' +
+          '<div class="ci-sub">' + esc(it.spec || '') + (cartPrep[it.id] ? ' · 손질: ' + esc(cartPrep[it.id]) : '') + ' · ' + fmt(x.unit) + '원</div>' +
           '<div class="ci-line">' + fmt(x.unit * x.qty) + '원</div>' +
         '</div>' +
         '<div class="ci-step">' +
@@ -1806,6 +2006,7 @@
     $('imName').value = it ? it.name : '';
     renderItemCatOptions(it ? it.cat : (ui.cat !== 'special' ? ui.cat : ''));
     $('imSpec').value = it ? (it.spec || '') : '';
+    $('imOrigin').value = it ? (it.origin || '') : '';
     $('imPrice').value = it && it.price ? it.price : '';
     $('imSale').value = it && it.sale ? it.sale : '';
     $('imSpecial').checked = it ? !!it.special : false;
@@ -1882,6 +2083,7 @@
       it.cat = catById(chosenCat) ? chosenCat : (state.cats[0] ? state.cats[0].id : '');
       it.name = name;
       it.spec = $('imSpec').value.trim();
+      it.origin = $('imOrigin').value.trim();
       it.price = price;
       it.sale = sale;
       it.special = $('imSpecial').checked;
@@ -1917,6 +2119,7 @@
     if(!confirm('「' + it.name + '」 품목을 삭제할까요?')) return;
     state.items = state.items.filter(function(x){ return x.id !== id; });
     if(cart[id]){ delete cart[id]; saveCart(); }
+    if(cartPrep[id]){ delete cartPrep[id]; savePrep(); }
     renderHome();
     renderCartBar();
     renderAdmin();
@@ -2224,15 +2427,35 @@
       renderGrid();
     });
 
-    // 담기 / 수량 (상품 카드)
+    // 담기 / 수량 (상품 카드) · 카드 누르면 품목 상세(손질 선택)
     $('grid').addEventListener('click', function(e){
       var btn = e.target.closest('[data-act]');
-      if(!btn) return;
-      var id = btn.getAttribute('data-id');
-      var act = btn.getAttribute('data-act');
-      var q = parseInt(cart[id], 10) || 0;
-      if(act === 'add' || act === 'plus') setQty(id, q + 1);
-      else if(act === 'minus') setQty(id, q - 1);
+      if(btn){
+        var id = btn.getAttribute('data-id');
+        var act = btn.getAttribute('data-act');
+        var q = parseInt(cart[id], 10) || 0;
+        if(act === 'add' || act === 'plus') setQty(id, q + 1);
+        else if(act === 'minus') setQty(id, q - 1);
+        return;
+      }
+      var card = e.target.closest('[data-open-item]');
+      if(card) openItemDetail(card.getAttribute('data-open-item'));
+    });
+
+    // 품목 상세 시트
+    $('dmCloseX').addEventListener('click', closeItemDetail);
+    $('detailModal').addEventListener('click', function(e){
+      if(e.target === $('detailModal')){ closeItemDetail(); return; }
+      var prep = e.target.closest('#dmPreps [data-prep]');
+      if(prep){
+        var v = prep.getAttribute('data-prep');
+        detail.prep = (detail.prep === v) ? '' : v;
+        updateDetailUi();
+        return;
+      }
+      if(e.target.closest('#dmMinus')){ detail.qty = Math.max(1, detail.qty - 1); updateDetailUi(); return; }
+      if(e.target.closest('#dmPlus')){ detail.qty = Math.min(99, detail.qty + 1); updateDetailUi(); return; }
+      if(e.target.closest('#dmCartBtn')){ addDetailToCart(); return; }
     });
 
     // 장바구니 바
@@ -2250,7 +2473,8 @@
     });
     $('cartClearBtn').addEventListener('click', function(){
       cart = {};
-      saveCart();
+      cartPrep = {};
+      saveCart(); savePrep();
       closeCart();
       renderCartBar();
       renderGrid();
