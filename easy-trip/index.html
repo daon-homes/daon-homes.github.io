@@ -1,3 +1,17 @@
+<!--
+  ============================================================================
+  BK TRAVEL (Easy Trip) — 쉬운 여행 준비 앱
+  ⓒ 마영철(다온홈즈) All Rights Reserved.
+  본 앱 및 소스 코드의 무단 복제·변형·재배포를 금합니다.
+
+  · 저작권자: 마영철 (상호: 다온홈즈) · 사용·제작 문의 필요
+  · 이 파일은 난독화·도메인 잠금이 적용된 배포본입니다. 읽기 쉬운 원본 소스는
+    저작권자가 비공개로 보관하며, 원본 없이 이 파일만으로는 기능을 고칠 수 없습니다.
+  · 정식 사용 주소: https://daon-homes.github.io/easy-trip/
+  · 위 주소가 아닌 곳(복사본·다른 도메인·내려받은 파일)에서 열면 실행이 차단됩니다.
+  · 무단 복제·배포·모방 제작 적발 시 민형사상 책임을 물을 수 있습니다.
+  ============================================================================
+-->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -5,6 +19,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
 <title>BK TRAVEL · 쉬운 여행 준비</title>
 <meta name="description" content="여행지를 고르면 예약 순서, 준비물, 여행 중 안내까지 한 번에 알려 주는 쉬운 여행 앱. 초등학생도 혼자 떠날 수 있어요." />
+<meta name="author" content="마영철 (다온홈즈)" />
+<meta name="copyright" content="ⓒ 마영철(다온홈즈) All Rights Reserved. 무단 복제·변형·재배포 금지." />
+<meta name="rights" content="Copyright ⓒ 마영철(다온홈즈). Unauthorized copying, modification, or imitation is prohibited." />
+
+  <!-- ⛔ 저작권 보호 · 도메인 잠금 · 빌드 정보 (build_protected.py가 자동 삽입 · 직접 고치지 마세요) -->
+  <meta name="build-id" content="20261219-014141" />
+  <meta name="app-version" content="171" />
+  <style id="bk-lock-style">
+    html[data-bk-locked] body { display: none !important; }
+  </style>
+  <!-- ⛔ 저작권 보호 · 도메인 잠금 (build_protected.py가 자동 삽입 · 직접 고치지 마세요) -->
+  <script id="bk-domain-lock">
+  (function () {
+    var ALLOWED = ["daon-homes.github.io"];
+    var host = (location.hostname || "").toLowerCase().replace(/\.$/, "");
+    if (ALLOWED.indexOf(host) !== -1) return;          // 정식 주소 → 정상 실행
+
+    // 정식 주소가 아니면: 앱 코드 실행을 막고 안내 화면만 보여 준다
+    window.__BK_LOCKED__ = true;
+    var de = document.documentElement;
+    de.setAttribute("data-bk-locked", "1");
+
+    function showLock() {
+      try {
+        document.title = "⛔ 무단 복제 및 사용 금지";
+        var box = document.createElement("div");
+        box.id = "bk-lock-screen";
+        box.setAttribute("style", [
+          "position:fixed", "inset:0", "z-index:2147483647",
+          "display:flex", "align-items:center", "justify-content:center",
+          "padding:24px", "text-align:center",
+          "background:#0b1220", "color:#e5edf7",
+          "font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif"
+        ].join(";"));
+        box.innerHTML = ''
+          + '<div style="max-width:360px">'
+          + '<div style="font-size:44px;line-height:1;margin-bottom:14px">⛔</div>'
+          + '<h1 style="margin:0 0 12px;font-size:17px;font-weight:800;line-height:1.5;color:#fff">'
+          + '무단 복제 및 사용이 금지된 앱입니다.</h1>'
+          + '<p style="margin:0 0 16px;font-size:12.5px;line-height:1.7;color:#9fb3c8">'
+          + '(저작권자: 마영철 / 다온홈즈 · 사용 문의 필요)</p>'
+          + '<p style="margin:0 0 18px;font-size:11.5px;line-height:1.7;color:#7d8ea3">'
+          + '이 앱은 정식 주소에서만 열립니다.<br>'
+          + '<span style="color:#c8a95a;font-weight:700">daon-homes.github.io/easy-trip</span></p>'
+          + '<p style="margin:0;font-size:10px;line-height:1.7;color:#5f7186">'
+          + 'ⓒ 마영철(다온홈즈) All Rights Reserved.<br>'
+          + '본 앱 및 소스 코드의 무단 복제·변형·재배포를 금합니다.</p>'
+          + '</div>';
+        if (document.body) {
+          document.body.innerHTML = "";
+          document.body.setAttribute("style", "margin:0;background:#0b1220;");
+          document.body.appendChild(box);
+        }
+        de.removeAttribute("data-bk-locked");
+      } catch (e) { /* 안내 화면을 못 그려도 앱은 이미 멈춘 상태 */ }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", showLock);
+    } else {
+      showLock();
+    }
+  })();
+  </script>
 <meta name="theme-color" content="#eaf7ff" />
 <meta name="format-detection" content="telephone=no" />
 <meta property="og:title" content="BK TRAVEL · 쉬운 여행 준비" />
@@ -16,13 +94,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=170" />
-<link rel="stylesheet" href="overseas.css?v=170" />
-<link rel="stylesheet" href="tools.css?v=170" />
-<link rel="stylesheet" href="official-maps.css?v=170" />
-<link rel="stylesheet" href="airport.css?v=170" />
-<link rel="stylesheet" href="airport-guide.css?v=170" />
-<link rel="stylesheet" href="package-tour.css?v=170" />
+<link rel="stylesheet" href="style.css?v=171" />
+<link rel="stylesheet" href="overseas.css?v=171" />
+<link rel="stylesheet" href="tools.css?v=171" />
+<link rel="stylesheet" href="official-maps.css?v=171" />
+<link rel="stylesheet" href="airport.css?v=171" />
+<link rel="stylesheet" href="airport-guide.css?v=171" />
+<link rel="stylesheet" href="package-tour.css?v=171" />
 </head>
 <body>
 
@@ -619,16 +697,16 @@
   </div>
 </div>
 
-<script src="i18n.js?v=170"></script>
-<script src="courses-data.js?v=170"></script>
-<script src="weather-wear.js?v=170"></script>
-<script src="app.js?v=170"></script>
-<script src="overseas.js?v=170"></script>
-<script src="room.js?v=170"></script>
-<script src="tools.js?v=170"></script>
-<script src="official-maps.js?v=170"></script>
-<script src="airport-guide.js?v=170"></script>
-<script src="airport.js?v=170"></script>
-<script src="package-tour.js?v=170"></script>
+<script src="i18n.js?v=171"></script>
+<script src="courses-data.js?v=171"></script>
+<script src="weather-wear.js?v=171"></script>
+<script src="app.js?v=171"></script>
+<script src="overseas.js?v=171"></script>
+<script src="room.js?v=171"></script>
+<script src="tools.js?v=171"></script>
+<script src="official-maps.js?v=171"></script>
+<script src="airport-guide.js?v=171"></script>
+<script src="airport.js?v=171"></script>
+<script src="package-tour.js?v=171"></script>
 </body>
 </html>
