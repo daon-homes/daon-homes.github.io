@@ -728,7 +728,13 @@
   color: var(--ink, #14202e);
   letter-spacing: 0;
 }
-.pkg-submit-wrap { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #fff 36%); }
+.pkg-submit-wrap {
+  position: static;
+  margin: 18px 0 0;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--line, #e3e7ec);
+  background: #fff;
+}
 .pkg-count { color: var(--muted, #5c6b7c); font-weight: 600; font-size: 12.5px; }
 .pkg-count b { color: var(--ink, #14202e); font-weight: 800; }
 .pkg-submit {
