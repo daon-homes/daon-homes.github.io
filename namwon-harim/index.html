@@ -3714,6 +3714,7 @@
       var hadNew = detectNewOrders(remote.orders);   // 새 주문이 들어왔는지 먼저 확인(알림 배너·딩동)
       if(ts(remote.updatedAt) > ts(state.updatedAt)){
         if(!adminBusy()){
+          if(hadNew && ui.view === 'admin') ui.adminTab = 'orders';   // 새 주문이 오면 주문 접수 탭을 바로 보여 준다
           pendingRemote = null;
           adoptRemote(remote);
           if(lastPullMigrated) touch(350);   // 예전 카테고리 데이터를 새 체계로 옮겼으면 서버에도 저장
