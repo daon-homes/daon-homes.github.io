@@ -324,6 +324,44 @@
   var editing = -1;
   var toastTimer = null;
 
+  /* ---------------- 뒤로가기 — 바로 전 단계로 ----------------
+     창(앱 추가·수정·주소 등록, 비밀번호 변경)을 열 때마다 기록을 한 칸 쌓고,
+     폰 뒤로가기를 누르면 열린 창을 먼저 닫고, 창이 없으면 직전 분류 탭으로 돌아간다. */
+  var navIgnore = 0;       // 내가 부른 history.back()은 popstate에서 한 번 건너뛴다
+  var navClosing = {};     // 뒤로가기로 닫는 중인 창 (close 이벤트에서 다시 되돌리지 않는다)
+  function dlgOpen(id){ var d = $(id); return !!(d && (d.open || d.hasAttribute('open'))); }
+  function topDialog(){
+    if(dlgOpen('pinDlg')) return 'pinDlg';
+    if(dlgOpen('dlg')) return 'dlg';
+    return '';
+  }
+  function openWithHistory(id){
+    var d = $(id);
+    if(!d || dlgOpen(id)) return;
+    if(typeof d.showModal === 'function'){ d.showModal(); }
+    else { d.setAttribute('open',''); }
+    try{ history.pushState({ acDlg: id }, ''); }catch(e){}
+  }
+  window.addEventListener('popstate', function(e){
+    if(navIgnore > 0){
+      navIgnore--;
+      if(!topDialog()){ try{ history.replaceState({ acTab: cur }, ''); }catch(err){} }
+      return;
+    }
+    var top = topDialog();
+    if(top){
+      navClosing[top] = true;
+      try{ if(typeof $(top).close === 'function') $(top).close(); else $(top).removeAttribute('open'); }
+      catch(err){ delete navClosing[top]; }
+      return;
+    }
+    var st = e && e.state;
+    if(st && typeof st.acTab === 'string' && st.acTab !== cur){
+      cur = st.acTab;
+      render();
+    }
+  });
+
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -537,8 +575,7 @@
     $('fName').value = a[0];
     $('fCat').value = CATS.indexOf(a[1]) >= 0 ? a[1] : CATS[0];
     $('fUrl').value = a[2];
-    if(typeof $('dlg').showModal === 'function'){ $('dlg').showModal(); }
-    else { $('dlg').setAttribute('open',''); }
+    openWithHistory('dlg');
     setTimeout(function(){ (kind === 'url' ? $('fUrl') : (a[0] ? $('fUrl') : $('fName'))).focus(); }, 60);
   }
 
@@ -563,13 +600,29 @@
   $('tabs').addEventListener('click', function(e){
     var b = e.target.closest('[data-tab]');
     if(!b) return;
-    cur = b.getAttribute('data-tab');
+    var next = b.getAttribute('data-tab');
+    if(next === cur) return;
+    cur = next;
+    try{ history.pushState({ acTab: cur }, ''); }catch(err){}
     render();
   });
   $('q').addEventListener('input', render);
   $('clear').addEventListener('click', function(){ $('q').value = ''; render(); $('q').focus(); });
   $('addBtn').addEventListener('click', function(){ openDialog('add', -1); });
   $('cancelBtn').addEventListener('click', function(){ $('dlg').close(); });
+
+  // 창이 닫힐 때(닫기 버튼·저장·ESC) 뒤로가기 기록 한 칸도 함께 치운다
+  ['dlg', 'pinDlg'].forEach(function(id){
+    var d = $(id);
+    if(!d) return;
+    d.addEventListener('close', function(){
+      if(navClosing[id]){ delete navClosing[id]; return; }
+      if(history.state && history.state.acDlg){
+        navIgnore++;
+        try{ history.back(); }catch(err){ navIgnore--; }
+      }
+    });
+  });
 
   $('form').addEventListener('submit', function(e){
     e.preventDefault();
@@ -611,14 +664,14 @@
       var rows = data.map(cleanRow).filter(Boolean);
       if(!rows.length){ toast('백업 파일에 앱이 없어요.'); return; }
       if(!confirm('백업 파일의 앱 ' + rows.length + '개로 바꿀까요?\n지금 목록은 사라져요.')) return;
-      apps = rows; save(); cur = '전체'; render(); toast('백업을 복원했어요.');
+      apps = rows; save(); cur = '전체'; try{ history.replaceState({ acTab: cur }, ''); }catch(err){} render(); toast('백업을 복원했어요.');
     }, function(){ toast('백업 파일을 읽을 수 없어요.'); });
     e.target.value = '';
   });
 
   $('resetBtn').addEventListener('click', function(){
     if(!confirm('기본 목록 13개로 되돌릴까요?\n직접 추가하거나 고친 내용은 사라져요.')) return;
-    apps = cloneDefault(); cur = '전체'; $('q').value = ''; save(); render(); toast('기본 목록으로 되돌렸어요.');
+    apps = cloneDefault(); cur = '전체'; $('q').value = ''; save(); try{ history.replaceState({ acTab: cur }, ''); }catch(err){} render(); toast('기본 목록으로 되돌렸어요.');
   });
 
   /* ---------------- 잠금(PIN) ---------------- */
@@ -748,7 +801,7 @@
   });
   $('pinBtn').addEventListener('click', function(){
     $('pinCur').value = ''; $('pinNew').value = ''; $('pinNew2').value = '';
-    if(typeof $('pinDlg').showModal === 'function'){ $('pinDlg').showModal(); } else { $('pinDlg').setAttribute('open',''); }
+    openWithHistory('pinDlg');
     setTimeout(function(){ $('pinCur').focus(); }, 60);
   });
   $('pinCancel').addEventListener('click', function(){ $('pinDlg').close(); });
@@ -770,6 +823,8 @@
   render();
   lockState = loadLock();
   if(lockState.until > Date.now()){ hideLock(); } else { showLock(); }
+  // 앱을 처음 연 화면(분류 탭)을 기록의 첫 칸으로 남긴다
+  try{ history.replaceState({ acTab: cur }, ''); }catch(e){}
 })();
 </script>
 </body>
