@@ -19,9 +19,9 @@
 <meta property="og:url" content="https://daon-homes.github.io/namwon-harim/" />
 <meta property="og:image" content="https://daon-homes.github.io/namwon-harim/assets/store.jpg" />
 <link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=1.0.5" />
-<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=1.0.5" />
-<link rel="apple-touch-icon" href="assets/icon-192.png?v=1.0.5" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=1.0.6" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=1.0.6" />
+<link rel="apple-touch-icon" href="assets/icon-192.png?v=1.0.6" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
@@ -386,6 +386,60 @@
   .wl-btns .wl-edit{ color:var(--red-dark); border-color:#fbd5d5; background:#fff5f5; }
   .wl-btns .wl-del{ color:#78716c; }
   .lm-total{ background:#f5f0ea !important; font-weight:900; color:var(--red) !important; }
+  .wl-period{ display:flex; gap:5px; overflow-x:auto; padding:2px 1px 8px; margin:0 -1px; }
+  .wl-pchip{ flex:1 0 auto; white-space:nowrap; border:1.5px solid var(--line); background:#fff; color:#57534e; border-radius:999px; padding:8px 12px; font-size:12.5px; font-weight:900; }
+  .wl-pchip.on{ background:var(--red); border-color:var(--red); color:#fff; box-shadow:0 3px 8px rgba(200,30,30,.25); }
+  .wl-custom{ display:flex; align-items:flex-end; gap:6px; margin:0 0 9px; }
+  .wl-custom label{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:10.5px; font-weight:800; color:var(--muted); }
+  .wl-custom input{ width:100%; margin:0; border:1.5px solid var(--line); border-radius:10px; padding:8px 6px; font-size:12.5px; font-weight:700; background:#fffaf5; outline:none; }
+  .wl-custom input:focus{ border-color:var(--red); background:#fff; }
+  .wl-custom span{ padding-bottom:10px; font-weight:900; color:var(--muted); }
+  .wl-add-row{ display:grid; grid-template-columns:1.25fr 1fr; gap:7px; margin-bottom:8px; }
+  .wl-add-row .big-add-btn{ margin:0; height:46px; font-size:13.5px; border-radius:13px; }
+  .wl-add-client{ height:46px; border-radius:13px; background:#fff; border:1.5px solid var(--red); color:var(--red); font-weight:900; font-size:13px; }
+  .wl-add-client:active{ background:#fff5f5; }
+  .wl-sec-head{ display:flex; align-items:center; justify-content:space-between; gap:6px; margin:12px 2px 6px; }
+  .wl-sec-head h3{ margin:0; font-size:15px; font-weight:900; }
+  .wl-sec-head h3 small{ font-size:11.5px; font-weight:800; color:var(--muted); margin-left:3px; }
+  .wl-sec-head > span{ font-size:10.5px; font-weight:800; color:#92400e; background:#fef3c7; border-radius:999px; padding:3px 8px; white-space:nowrap; }
+  .wl-clients{ display:flex; flex-direction:column; gap:8px; }
+  .wlc-card{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 12px; box-shadow:var(--shadow); }
+  .wlc-top{ display:flex; align-items:center; gap:8px; }
+  .wlc-name{ flex:1; min-width:0; font-size:15px; font-weight:900; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wlc-out{ flex:0 0 auto; background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%); color:#fff; font-size:11.5px; font-weight:900; border-radius:9px; padding:7px 10px; box-shadow:0 3px 8px rgba(185,28,28,.25); }
+  .wlc-meta{ margin-top:3px; font-size:11.5px; font-weight:700; color:var(--muted); word-break:break-word; line-height:1.45; }
+  .wlc-chips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .wlc-chip{ display:inline-flex; align-items:baseline; gap:3px; background:#fff7ed; border:1px solid #fde8d5; border-radius:8px; padding:4px 7px; font-size:11.5px; font-weight:800; color:#7c2d12; }
+  .wlc-chip small{ font-size:10.5px; font-weight:700; color:#a16207; }
+  .wlc-noitems{ margin-top:6px; font-size:11px; color:#a8a29e; font-weight:700; }
+  .wlc-memo{ margin-top:4px; font-size:11.5px; color:var(--muted); word-break:break-word; }
+  .wlc-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); }
+  .wlc-stats div{ min-width:0; }
+  .wlc-stats span{ display:block; font-size:10.5px; font-weight:800; color:var(--muted); }
+  .wlc-stats b{ display:block; font-size:12.5px; font-weight:900; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wlc-stats b.paid{ color:#166534; }
+  .wlc-stats b.due{ color:var(--red); }
+  .wlc-btns{ display:flex; gap:5px; margin-top:7px; }
+  .wlc-btns button{ font-size:11px; font-weight:800; padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:#fff; }
+  .wlc-btns .wlc-edit{ color:var(--red-dark); border-color:#fbd5d5; background:#fff5f5; }
+  .wlc-btns .wlc-del{ color:#78716c; }
+  .wl-quick{ display:flex; gap:5px; margin-bottom:6px; }
+  .wl-list-head{ font-size:11px; font-weight:800; color:var(--muted); margin:2px 0; }
+  .wl-badge.dlv-prep{ background:#fef3c7; color:#92400e; }
+  .wl-badge.dlv-pickup{ background:#dbeafe; color:#1e40af; }
+  .wl-badge.dlv-delivered{ background:#dcfce7; color:#166534; }
+  .wl-btns .wl-dlv{ color:#fff; background:#047857; border-color:#047857; }
+  .lm-ichip{ white-space:normal !important; text-align:left; line-height:1.3; }
+  .lm-ichip small{ font-weight:700; opacity:.8; font-size:10.5px; }
+  .clm-items-sec{ margin-top:10px; border-top:1px solid var(--line); padding-top:10px; }
+  .clm-empty{ font-size:12px; color:var(--muted); padding:8px 0 4px; }
+  .cmi-row{ background:#fffaf5; border:1px solid var(--line); border-radius:12px; padding:8px; margin-bottom:6px; }
+  .cmi-name{ width:100%; margin:0; border:1.5px solid var(--line); border-radius:9px; padding:8px 9px; font-size:13px; font-weight:700; background:#fff; outline:none; }
+  .cmi-sub{ display:grid; grid-template-columns:1fr 1.2fr 32px; gap:5px; margin-top:5px; }
+  .cmi-unit,.cmi-price{ width:100%; min-width:0; margin:0; border:1.5px solid var(--line); border-radius:9px; padding:8px 8px; font-size:12.5px; font-weight:700; background:#fff; outline:none; }
+  .cmi-del{ width:32px; height:36px; border-radius:9px; background:#fff5f5; border:1px solid #fbd5d5; color:var(--red); font-weight:900; font-size:12px; }
+  .cmi-name:focus,.cmi-unit:focus,.cmi-price:focus{ border-color:var(--red); }
+  .clm-add-item{ width:100%; height:38px; border-radius:10px; border:1.5px dashed #f0b9b9; background:#fff5f5; color:var(--red-dark); font-size:12.5px; font-weight:900; }
 
   /* ───── 전체 진열(섹션) · 품목 상세 시트 ───── */
   .shelf-head{ display:flex; align-items:baseline; gap:6px; margin:16px 2px 0; }
@@ -590,6 +644,24 @@
   .cs-r2 small{ color:#a8a29e; font-weight:600; }
   .cs-head-sub{ font-size:11px; font-weight:700; color:var(--muted); }
 
+  /* 매장용 QR코드 카드 (관리자 · 고객 동의 내역) */
+  .qr-card .qr-desc{ margin:0 0 10px; font-size:12px; color:#57534e; font-weight:700; line-height:1.55; }
+  .qr-stage{ display:flex; align-items:center; justify-content:center; background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:12px; }
+  .qr-stage canvas{ width:224px; height:224px; display:block; image-rendering:pixelated; }
+  .qr-url{ margin-top:9px; text-align:center; font-size:11px; font-weight:800; color:var(--muted); word-break:break-all; font-variant-numeric:tabular-nums; }
+  .qr-btns{ display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px; }
+  .qr-btns button{ height:44px; border-radius:12px; font-size:12.5px; font-weight:900; }
+  .qr-btns .qr-save{ background:var(--red); color:#fff; box-shadow:0 4px 12px rgba(200,30,30,.25); }
+  .qr-btns .qr-copy{ background:#fff; border:1.5px solid var(--line); color:var(--red-dark); }
+
+  /* QR 전용 단골 등록 모드 (?qr=1) */
+  .consent-pop.qr-mode .cp-all,.consent-pop.qr-mode .cp-item,.consent-pop.qr-mode .cp-note{ display:none; }
+  .consent-pop.qr-mode .cp-head{ padding-bottom:18px; }
+  .consent-pop.qr-mode .cp-fields{ grid-template-columns:1fr; gap:2px; margin-top:0; }
+  .cp-qr-legal{ margin:10px 0 0; font-size:10.5px; color:#a8a29e; text-align:center; line-height:1.55; }
+  .cp-qr-legal a{ color:#78716c; text-decoration:underline; }
+  .cp-skip{ display:block; width:100%; margin-top:7px; font-size:12px; font-weight:800; color:#78716c; padding:8px; }
+
   /* 새 버전 안내 */
   .ver-banner{ position:fixed; left:50%; top:66px; transform:translateX(-50%); z-index:210; background:#1c1917; color:#fff; font-size:12.5px; font-weight:800; padding:10px 15px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.3); white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
 
@@ -614,7 +686,7 @@
   <header class="topbar">
     <div class="topbar-in">
       <a class="brand" href="#" id="brandHome" aria-label="남원 하림 축산물 홈">
-        <img src="assets/icon-192.png?v=1.0.5" alt="" />
+        <img src="assets/icon-192.png?v=1.0.6" alt="" />
         <span class="brand-t">
           <b>남원 하림 축산물</b>
           <small>도·소매 전문 · 063-626-9292</small>
@@ -785,18 +857,45 @@
       </div><!-- /adminShopPane -->
 
       <div id="adminWholePane" hidden>
+        <div class="wl-period" id="wlPeriodBar" role="tablist" aria-label="기간 선택">
+          <button type="button" class="wl-pchip on" data-wl-period="all" role="tab" aria-selected="true">전체</button>
+          <button type="button" class="wl-pchip" data-wl-period="today" role="tab" aria-selected="false">오늘</button>
+          <button type="button" class="wl-pchip" data-wl-period="week" role="tab" aria-selected="false">이번 주</button>
+          <button type="button" class="wl-pchip" data-wl-period="month" role="tab" aria-selected="false">이번 달</button>
+          <button type="button" class="wl-pchip" data-wl-period="custom" role="tab" aria-selected="false">직접 기간</button>
+        </div>
+        <div class="wl-custom" id="wlCustomRange" hidden>
+          <label>시작일<input type="date" id="wlFrom" /></label>
+          <span>~</span>
+          <label>종료일<input type="date" id="wlTo" /></label>
+        </div>
         <div class="wl-sum">
-          <div class="wl-sum-card"><span>총 출고액</span><b id="wlTotalOut">0원</b></div>
+          <div class="wl-sum-card"><span>총 매출(출고액)</span><b id="wlTotalOut">0원</b></div>
           <div class="wl-sum-card"><span>수금(입금)</span><b id="wlTotalPaid" class="paid">0원</b></div>
           <div class="wl-sum-card"><span>미수금</span><b id="wlTotalDue" class="due">0원</b></div>
         </div>
-        <button type="button" class="big-add-btn" id="addLedgerBtn">＋ 도매 거래 등록</button>
+        <div class="wl-add-row">
+          <button type="button" class="big-add-btn" id="addLedgerBtn">＋ 도매 거래 등록</button>
+          <button type="button" class="wl-add-client" id="addClientBtn">＋ 거래처 등록</button>
+        </div>
         <button type="button" class="wl-csv" id="wlCsvBtn">📥 도매 내역 CSV 내보내기</button>
-        <div class="acard">
+
+        <div class="wl-sec-head">
+          <h3>🏪 거래처 <small id="wlClientCount"></small></h3>
+          <span id="wlPeriodHint">전체 기간 기준</span>
+        </div>
+        <div class="wl-clients" id="wlClients"></div>
+
+        <div class="acard" style="margin-top:12px;">
           <div class="wl-filter">
             <input type="search" id="wlSearch" class="gf-in" placeholder="거래처·품목·메모 검색" />
             <select id="wlClientFilter" aria-label="거래처별 보기"></select>
           </div>
+          <div class="wl-quick" id="wlQuickChips">
+            <button type="button" class="gchip gchip-sm" data-wl-quick="due">미수금만</button>
+            <button type="button" class="gchip gchip-sm" data-wl-quick="unshipped">미출고·배달전만</button>
+          </div>
+          <div class="wl-list-head" id="wlListHead"></div>
           <div id="wlList"></div>
         </div>
         <p class="hint">도매 거래 내역은 사장님 관리자에만 보이고, 손님 화면에는 나오지 않아요. 모든 기기에 자동으로 저장돼요.</p>
@@ -807,6 +906,17 @@
           <div class="wl-sum-card"><span>동의 기록</span><b id="csTotal">0건</b></div>
           <div class="wl-sum-card"><span>광고 수신 동의</span><b id="csMkt" class="paid">0명</b></div>
           <div class="wl-sum-card"><span>연락처 보유</span><b id="csPhoneCnt" class="due">0명</b></div>
+        </div>
+        <div class="acard qr-card">
+          <h3>📷 매장용 QR코드 <span class="cs-head-sub">단골 고객 등록</span></h3>
+          <p class="qr-desc">매장에 붙여 두면 손님이 QR을 찍어 <b>성함·전화번호</b>만 적고 오늘의 특가 소식을 받아 볼 수 있어요.</p>
+          <div class="qr-stage"><canvas id="qrCanvas" width="560" height="560" aria-label="매장용 단골 등록 QR코드"></canvas></div>
+          <div class="qr-url" id="qrUrlText"></div>
+          <div class="qr-btns">
+            <button type="button" class="qr-save" id="qrSaveBtn">📥 QR 이미지 저장</button>
+            <button type="button" class="qr-copy" id="qrCopyBtn">🔗 QR 등록 링크 복사</button>
+          </div>
+          <p class="hint">‘QR 이미지 저장’으로 받은 PNG를 매장 카운터·테이블에 출력해 붙이면 돼요. QR을 찍으면 성함과 전화번호 두 항목만 입력하는 등록 화면이 바로 열려요.</p>
         </div>
         <button type="button" class="wl-csv" id="csCsvBtn">📥 고객 동의 내역 CSV 내보내기</button>
         <div class="acard">
@@ -839,7 +949,7 @@
     <div class="cp-head">
       <span class="cp-badge">🥩 남원 하림 축산물</span>
       <h2 id="consentTitle">처음 방문하셨군요!</h2>
-      <p>더 편리한 주문과 오늘의 특가 소식을 위해<br />아래 동의 내용을 확인해 주세요.</p>
+      <p id="consentSub">더 편리한 주문과 오늘의 특가 소식을 위해<br />아래 동의 내용을 확인해 주세요.</p>
     </div>
     <div class="cp-body">
       <label class="cp-all">
@@ -870,18 +980,20 @@
         </label>
       </div>
       <div class="cp-fields">
-        <label class="fld">성함 <small>(선택)</small>
+        <label class="fld">성함 <small id="csNameOpt">(선택)</small>
           <input type="text" id="csName" maxlength="20" placeholder="예) 홍길동" autocomplete="name" />
         </label>
-        <label class="fld">휴대폰 번호 <small>(선택)</small>
+        <label class="fld">휴대폰 번호 <small id="csPhoneOpt">(선택)</small>
           <input type="tel" id="csPhone" maxlength="13" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" disabled />
         </label>
       </div>
+      <p class="cp-qr-legal" id="csQrLegal" hidden>등록하기를 누르면 <a href="privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>(성함·전화번호) 및 <a href="privacy.html" target="_blank" rel="noopener">특가 소식 수신</a>에 동의하는 것으로 봅니다.</p>
       <p class="cp-note">광고 수신에 동의하시면 휴대폰 번호를 적어 주세요. 적지 않아도 구경은 바로 가능해요.</p>
     </div>
     <div class="cp-foot">
       <button type="button" class="cp-submit" id="csSubmit" disabled>동의하고 매장 둘러보기</button>
       <p class="cp-req" id="csReqHint">[필수] 개인정보 수집·이용에 동의하면 시작할 수 있어요.</p>
+      <button type="button" class="cp-skip" id="csQrSkip" hidden>그냥 둘러보기</button>
     </div>
   </div>
 </div>
@@ -1064,6 +1176,42 @@
   </div>
 </div>
 
+<!-- ══════════ 거래처 등록/수정 시트 (관리자) ══════════ -->
+<div class="overlay sheet-overlay" id="clientModal" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="clmTitle">거래처 등록</h3><button type="button" id="clmCloseX" aria-label="닫기">✕</button></div>
+    <div class="sheet-body">
+      <label class="fld">거래처명
+        <input type="text" id="clmName" maxlength="40" placeholder="예) 남원식당 / OO마트" />
+      </label>
+      <div class="fld-two">
+        <label class="fld">담당자 (선택)
+          <input type="text" id="clmManager" maxlength="30" placeholder="예) 김실장" />
+        </label>
+        <label class="fld">연락처 (선택)
+          <input type="tel" id="clmPhone" maxlength="20" placeholder="예) 010-1234-5678" />
+        </label>
+      </div>
+      <label class="fld">주소 (선택)
+        <input type="text" id="clmAddr" maxlength="80" placeholder="예) 남원시 …" />
+      </label>
+      <label class="fld">메모 (선택)
+        <textarea id="clmMemo" rows="2" maxlength="200" placeholder="예) 매주 월·목 배달, 세금계산서 발행"></textarea>
+      </label>
+      <div class="gf-sec clm-items-sec">
+        <div class="gf-lbl">평소 주문 품목 <small>· 품목명 · 단위 · 기본단가</small></div>
+        <div id="clmItems"></div>
+        <button type="button" class="clm-add-item" id="clmAddItemBtn">＋ 품목 추가</button>
+        <p class="hint">예) 하림 생닭 10호 · 20수 · 7,000원 / 한돈 삼겹살 · kg · 18,000원</p>
+      </div>
+      <div class="im-btns">
+        <button type="button" class="btn-ghost" id="clmCancel">취소</button>
+        <button type="button" class="btn-primary" id="clmSave">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════ 도매 거래 등록/수정 시트 (관리자) ══════════ -->
 <div class="overlay sheet-overlay" id="ledgerModal" hidden>
   <div class="sheet">
@@ -1072,7 +1220,7 @@
       <label class="fld">날짜
         <input type="date" id="lmDate" />
       </label>
-      <label class="fld">거래처명
+      <label class="fld">거래처명 <small style="font-weight:600;color:var(--muted);">· 아래 거래처를 누르거나 직접 입력</small>
         <input type="text" id="lmClient" maxlength="40" placeholder="예) 남원식당 / OO마트" />
       </label>
       <div class="gchips" id="lmClientChips"></div>
@@ -1082,6 +1230,10 @@
       <label class="fld">품목·규격
         <input type="text" id="lmItem" maxlength="60" placeholder="예) 하림 생닭 10호 20수" />
       </label>
+      <div class="gf-sec" id="lmItemQuickSec" hidden>
+        <div class="gf-lbl">평소 주문 품목 <small>· 누르면 품목·단위·단가가 자동으로 채워져요</small></div>
+        <div class="gchips" id="lmItemChips"></div>
+      </div>
       <div class="fld-two">
         <label class="fld">수량/중량
           <input type="number" id="lmQty" inputmode="decimal" min="0" step="0.01" placeholder="예) 20" />
@@ -1097,6 +1249,14 @@
         <label class="fld">합계(자동계산)
           <input type="text" id="lmTotal" class="lm-total" readonly tabindex="-1" />
         </label>
+      </div>
+      <div class="gf-sec">
+        <div class="gf-lbl">물건 인도 · 배달 상태</div>
+        <div class="gchips" id="lmDeliveryChips" data-val="prep">
+          <button type="button" class="gchip" data-dlv="prep">준비 중</button>
+          <button type="button" class="gchip" data-dlv="pickup">방문 수령 완료</button>
+          <button type="button" class="gchip" data-dlv="delivered">배달 완료</button>
+        </div>
       </div>
       <div class="gf-sec">
         <div class="gf-lbl">수금 상태</div>
@@ -1126,6 +1286,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="./assets/qrcode.min.js?v=1.0.6"></script>
 <script>
 (function(){
   'use strict';
@@ -1145,11 +1306,19 @@
   var LS_HIDE = 'harim_popup_hide_v1';
   var LS_UNLOCK = 'harim_admin_unlock_v1';
   var LS_CONSENT = 'harim_consent_v1';
-  var APP_VERSION = '1.0.5';
+  var APP_VERSION = '1.0.6';
   var CONSENT_MAX = 500;
   var PIN_SALT = 'harim';
   var PIN_HASH = '38c9d88e9a10a3d925ab6cd9e1f9f8d1169aee360ea28c718c4aaa2c14485dfe'; // sha256('harim:0707')
   var POLL_MS = 20000;
+  // QR 전용 단골 등록 주소 (?qr=1 · ?join=1)
+  var QR_URL = 'https://daon-homes.github.io/namwon-harim/?qr=1';
+  var QR_MODE = (function(){
+    try{
+      var sp = new URLSearchParams(location.search || '');
+      return sp.get('qr') === '1' || sp.get('join') === '1';
+    }catch(e){ return /[?&](qr|join)=1(&|$)/.test(location.search || ''); }
+  })();
 
   var TEL_MAIN = '0636269292';
   var TEL_SMS = '01046339292';
@@ -1291,6 +1460,7 @@
       cats: clone(DEFAULT_CATS),
       items: clone(DEFAULT_ITEMS),
       wholesaleLedgers: [],
+      wholesaleClients: [],
       customerConsents: [],
       updatedAt: ''
     };
@@ -1375,6 +1545,7 @@
         var price = Math.max(0, parseInt(e.price, 10) || 0);
         var total = parseInt(e.total, 10);
         if(isNaN(total) || total < 0) total = Math.round(qty * price);
+        var dlv = (e.deliveryStatus === 'pickup' || e.deliveryStatus === 'delivered') ? e.deliveryStatus : 'prep';
         return {
           id: String(e.id),
           date: typeof e.date === 'string' ? e.date : '',
@@ -1386,9 +1557,40 @@
           price: price,
           total: total,
           paid: !!e.paid,
+          deliveryStatus: dlv,
           memo: typeof e.memo === 'string' ? e.memo : '',
           createdAt: e.createdAt || '',
           updatedAt: e.updatedAt || ''
+        };
+      });
+    }
+    // 도매 거래처 목록 · 평소 주문 품목 (사장님 관리자 전용 · 같은 행 안의 안전 필드)
+    out.wholesaleClients = [];
+    if(Array.isArray(d.wholesaleClients)){
+      out.wholesaleClients = d.wholesaleClients.filter(function(c){ return c && c.id && String(c.name || '').trim(); }).map(function(c){
+        var items = [];
+        if(Array.isArray(c.items)){
+          c.items.forEach(function(it){
+            if(!it || typeof it !== 'object') return;
+            var nm = String(it.name == null ? '' : it.name).trim();
+            if(!nm) return;
+            items.push({
+              name: nm,
+              unit: typeof it.unit === 'string' ? it.unit.trim() : '',
+              price: Math.max(0, parseInt(it.price, 10) || 0)
+            });
+          });
+        }
+        return {
+          id: String(c.id),
+          name: String(c.name).trim(),
+          manager: typeof c.manager === 'string' ? c.manager : '',
+          phone: typeof c.phone === 'string' ? c.phone : '',
+          addr: typeof c.addr === 'string' ? c.addr : '',
+          memo: typeof c.memo === 'string' ? c.memo : '',
+          items: items,
+          createdAt: c.createdAt || '',
+          updatedAt: c.updatedAt || ''
         };
       });
     }
@@ -1447,8 +1649,16 @@
     cat: 'all',
     adminTab: 'shop',
     editingLedgerId: null,
+    editingClientId: null,
+    cmItems: [],
     wlClient: '',
     wlSearch: '',
+    wlPeriod: 'all',
+    wlFrom: '',
+    wlTo: '',
+    wlQuickDue: false,
+    wlQuickUnshipped: false,
+    consentQr: false,
     popupOpen: false,
     popupAuto: false,
     editingId: null,
@@ -1703,7 +1913,7 @@
     document.body.classList.add('modal-open');
   }
   function anyModalOpen(){
-    return !$('popupModal').hidden || !$('cartModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden || !$('detailModal').hidden || !$('consentModal').hidden || !$('consentSetModal').hidden;
+    return !$('popupModal').hidden || !$('cartModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden || !$('clientModal').hidden || !$('detailModal').hidden || !$('consentModal').hidden || !$('consentSetModal').hidden;
   }
   function hidePopup(){
     ui.popupOpen = false;
@@ -1732,14 +1942,28 @@
     try{ localStorage.setItem(LS_CONSENT, JSON.stringify(c)); }catch(e){}
   }
   function syncConsentUi(){
-    var p = $('csPrivacy').checked, m = $('csMarketing').checked;
+    var qr = !!ui.consentQr;
+    var p = qr ? true : $('csPrivacy').checked, m = qr ? true : $('csMarketing').checked;
     $('csAll').checked = p && m;
     $('csAll').indeterminate = (p || m) && !(p && m);
-    $('csPhone').disabled = !m;
-    $('csSubmit').disabled = !p;
-    $('csReqHint').hidden = p;
+    $('csPhone').disabled = qr ? false : !m;
+    $('csSubmit').disabled = qr ? false : !p;
+    $('csSubmit').textContent = qr ? '단골 등록하고 특가 받기' : '동의하고 매장 둘러보기';
+    $('csReqHint').hidden = qr ? true : p;
   }
-  function openConsentModal(){
+  function openConsentModal(qrMode){
+    var qr = !!qrMode;
+    ui.consentQr = qr;
+    var pop = document.querySelector('#consentModal .consent-pop');
+    if(pop) pop.classList.toggle('qr-mode', qr);
+    $('consentTitle').textContent = qr ? '단골 고객 등록' : '처음 방문하셨군요!';
+    $('consentSub').innerHTML = qr
+      ? '성함과 전화번호를 입력하시면<br />오늘의 특가 소식을 보내드려요.'
+      : '더 편리한 주문과 오늘의 특가 소식을 위해<br />아래 동의 내용을 확인해 주세요.';
+    if($('csNameOpt')) $('csNameOpt').textContent = qr ? '(필수)' : '(선택)';
+    if($('csPhoneOpt')) $('csPhoneOpt').textContent = qr ? '(필수)' : '(선택)';
+    if($('csQrLegal')) $('csQrLegal').hidden = !qr;
+    if($('csQrSkip')) $('csQrSkip').hidden = !qr;
     $('csAll').checked = false;
     $('csPrivacy').checked = false;
     $('csMarketing').checked = false;
@@ -1747,9 +1971,15 @@
     $('csPhone').value = '';
     $('csPrivacyDetail').hidden = true;
     $('csPrivacyMore').textContent = '전문 보기 ▾';
+    // QR로 다시 방문한 단골이면 지난번 성함·번호를 미리 채워 바로 등록할 수 있게 함
+    if(qr){
+      var prev = loadConsent();
+      if(prev){ $('csName').value = prev.name || ''; $('csPhone').value = prev.phone || ''; }
+    }
     syncConsentUi();
     $('consentModal').hidden = false;
     document.body.classList.add('modal-open');
+    if(qr){ setTimeout(function(){ try{ (String($('csName').value || '').trim() ? $('csPhone') : $('csName')).focus(); }catch(err){} }, 120); }
   }
   function closeConsentModal(){
     $('consentModal').hidden = true;
@@ -1770,6 +2000,24 @@
     if(dataInited) add(); else firstSync.then(add, add);
   }
   function submitConsent(){
+    // QR 전용 단골 등록 모드 : 성함·전화번호 두 항목만 받아 단골(광고 수신 동의)로 저장
+    if(ui.consentQr){
+      var qName = String($('csName').value || '').trim();
+      var qPhone = normalizePhone($('csPhone').value);
+      var qDigits = qPhone.replace(/[^0-9]/g, '');
+      if(!qName){ toast('성함을 적어 주세요.'); try{ $('csName').focus(); }catch(e){} return; }
+      if(qDigits.length < 9){ toast('휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)'); try{ $('csPhone').focus(); }catch(e){} return; }
+      var qPrev = loadConsent();
+      var same = qPrev && qPrev.phone && qPrev.phone.replace(/[^0-9]/g, '') === qDigits;
+      var qAgreedAt = nowIso();
+      var qId = same ? qPrev.id : ('cs-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+      saveConsentLocal({ id: qId, name: qName, phone: qPhone, privacyAgreed: true, marketingAgreed: true, agreedAt: same && qPrev.agreedAt ? qPrev.agreedAt : qAgreedAt });
+      closeConsentModal();
+      pushConsentRecord({ id: qId, name: qName, phone: qPhone, privacyAgreed: true, marketingAgreed: true, agreedAt: same && qPrev.agreedAt ? qPrev.agreedAt : qAgreedAt, updatedAt: qAgreedAt, marketingWithdrawnAt: '' });
+      toast('단골 등록 완료! 오늘의 특가 소식을 보내 드릴게요.');
+      if(state.popup.enabled && hideDateVal() !== todayKey()) showPopup(true);
+      return;
+    }
     if(!$('csPrivacy').checked){ toast('[필수] 개인정보 수집·이용에 동의해 주세요.'); return; }
     var marketing = $('csMarketing').checked;
     var name = String($('csName').value || '').trim();
@@ -1829,6 +2077,134 @@
         marketingWithdrawnAt: (prevMkt && !marketing) ? nowIso() : ''
       });
     }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     매장용 QR코드 (관리자 · 고객 동의 내역 탭)
+     - 외부 CDN 없이 앱에 포함된 qrcode-generator(assets/qrcode.min.js)로 직접 캔버스에 그림
+     ══════════════════════════════════════════════════════════ */
+  function qrBuild(text){
+    if(typeof qrcode === 'undefined') return null;
+    try{
+      var q = qrcode(0, 'M');
+      q.addData(text || QR_URL);
+      q.make();
+      return q;
+    }catch(e){ return null; }
+  }
+  function qrDraw(ctx, q, x, y, boxSize, dark, light){
+    var n = q.getModuleCount();
+    var quiet = 4;
+    var total = n + quiet * 2;
+    var px = boxSize / total;
+    ctx.fillStyle = light || '#ffffff';
+    ctx.fillRect(x, y, boxSize, boxSize);
+    ctx.fillStyle = dark || '#111111';
+    for(var r = 0; r < n; r++){
+      for(var c = 0; c < n; c++){
+        if(q.isDark(r, c)){
+          var rx = Math.round(x + (c + quiet) * px), ry = Math.round(y + (r + quiet) * px);
+          var rw = Math.round(x + (c + quiet + 1) * px) - rx, rh = Math.round(y + (r + quiet + 1) * px) - ry;
+          ctx.fillRect(rx, ry, rw, rh);
+        }
+      }
+    }
+  }
+  function drawAdminQr(){
+    var cv = $('qrCanvas');
+    if(!cv) return;
+    if($('qrUrlText')) $('qrUrlText').textContent = QR_URL;
+    var q = qrBuild(QR_URL);
+    if(!q){
+      var stage = cv.parentNode;
+      if(stage) stage.innerHTML = '<div class="empty">QR 생성 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.</div>';
+      return;
+    }
+    var n = q.getModuleCount(), quiet = 4, total = n + quiet * 2;
+    var px = Math.max(4, Math.round(560 / total));
+    var size = px * total;
+    if(cv.width !== size) cv.width = size;
+    if(cv.height !== size) cv.height = size;
+    qrDraw(cv.getContext('2d'), q, 0, 0, size, '#111111', '#ffffff');
+  }
+  function qrRoundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  // 매장에 출력해 붙일 카드형 QR PNG (1080×1360)
+  function buildQrCardCanvas(){
+    var W = 1080, H = 1360;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var KR = '"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    ctx.fillStyle = '#fff7ed'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    qrRoundRect(ctx, 40, 40, W - 80, H - 80, 52); ctx.fill();
+    ctx.strokeStyle = '#f1e4d8'; ctx.lineWidth = 3; ctx.stroke();
+    var g = ctx.createLinearGradient(70, 70, W - 70, 340);
+    g.addColorStop(0, '#dc2626'); g.addColorStop(0.55, '#b91c1c'); g.addColorStop(1, '#7f1d1d');
+    ctx.fillStyle = g;
+    qrRoundRect(ctx, 70, 70, W - 140, 270, 34); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fbbf24';
+    qrRoundRect(ctx, W / 2 - 170, 100, 340, 48, 24); ctx.fill();
+    ctx.fillStyle = '#7c2d12'; ctx.font = '900 26px ' + KR;
+    ctx.fillText('남원 하림 축산물', W / 2, 125);
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 64px ' + KR;
+    ctx.fillText('단골 특가 등록', W / 2, 216);
+    ctx.fillStyle = '#fee2e2'; ctx.font = '700 29px ' + KR;
+    ctx.fillText('성함과 전화번호만 적어 주세요', W / 2, 290);
+    var q = qrBuild(QR_URL);
+    if(q){
+      var boxX = 190, boxY = 385, boxS = 700;
+      ctx.fillStyle = '#ffffff';
+      qrRoundRect(ctx, boxX, boxY, boxS, boxS, 32); ctx.fill();
+      ctx.strokeStyle = '#f1e4d8'; ctx.lineWidth = 4; ctx.stroke();
+      qrDraw(ctx, q, boxX + 34, boxY + 34, boxS - 68, '#1c1917', '#ffffff');
+    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#57534e'; ctx.font = '700 32px ' + KR;
+    ctx.fillText('QR을 찍고 단골 등록하면', W / 2, 1140);
+    ctx.fillStyle = '#b91c1c'; ctx.font = '900 40px ' + KR;
+    ctx.fillText('오늘의 특가 소식을 보내드려요!', W / 2, 1194);
+    ctx.strokeStyle = '#f1e4d8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(90, 1234); ctx.lineTo(W - 90, 1234); ctx.stroke();
+    ctx.fillStyle = '#44403c'; ctx.font = '800 26px ' + KR;
+    ctx.fillText('전화 063-626-9292 · 문자 010-4633-9292', W / 2, 1268);
+    ctx.fillStyle = '#78716c'; ctx.font = '600 21px ' + KR;
+    ctx.fillText('전북특별자치도 남원시 도화동길 56-7 (금동 308-8)', W / 2, 1300);
+    return cv;
+  }
+  function saveQrCardPng(){
+    try{
+      var cv = buildQrCardCanvas();
+      var download = function(url, revoke){
+        var a = document.createElement('a');
+        a.href = url; a.download = '남원하림_매장QR_단골등록.png';
+        a.style.display = 'none'; document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} if(revoke) URL.revokeObjectURL(url); }, 800);
+        toast('매장용 QR 이미지(PNG)를 저장했어요. 출력해서 붙여 주세요!');
+      };
+      if(cv.toBlob){
+        cv.toBlob(function(blob){
+          if(blob) download(URL.createObjectURL(blob), true);
+          else download(cv.toDataURL('image/png'), false);
+        }, 'image/png');
+      }else{
+        download(cv.toDataURL('image/png'), false);
+      }
+    }catch(err){
+      toast('QR 이미지 저장에 실패했어요. 화면의 QR을 길게 눌러 저장해 보세요.');
+    }
+  }
+  function copyQrLink(){
+    copyText(QR_URL).then(function(){ toast('QR 등록 링크를 복사했어요: ' + QR_URL); }, function(){ toast('QR 등록 링크: ' + QR_URL); });
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -2139,6 +2515,7 @@
     if(!$('catModal').hidden) return true;
     if($('giftModal') && !$('giftModal').hidden) return true;
     if($('ledgerModal') && !$('ledgerModal').hidden) return true;
+    if($('clientModal') && !$('clientModal').hidden) return true;
     if(ui.view === 'admin'){
       var ae = document.activeElement;
       if(ae && ae.closest && ae.closest('#adminPanel') && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return true;
@@ -2500,9 +2877,24 @@
   }
 
   /* ───── 도매유통 관리장 (사장님 관리자 전용 · 손님 화면 미노출) ───── */
+  var WL_DLV_LABEL = { prep: '준비 중', pickup: '방문 수령 완료', delivered: '배달 완료' };
+  function wlDeliveryLabel(v){ return WL_DLV_LABEL[v] || WL_DLV_LABEL.prep; }
+  function wlDeliveryOf(e){ return (e && (e.deliveryStatus === 'pickup' || e.deliveryStatus === 'delivered')) ? e.deliveryStatus : 'prep'; }
   function ledgerById(id){
     var ls = state.wholesaleLedgers || [];
     for(var i = 0; i < ls.length; i++){ if(ls[i].id === id) return ls[i]; }
+    return null;
+  }
+  function wlClientById(id){
+    var cs = state.wholesaleClients || [];
+    for(var i = 0; i < cs.length; i++){ if(cs[i].id === id) return cs[i]; }
+    return null;
+  }
+  function wlRegisteredClientFor(name){
+    var n = String(name || '').trim();
+    if(!n) return null;
+    var cs = state.wholesaleClients || [];
+    for(var i = 0; i < cs.length; i++){ if(cs[i].name === n) return cs[i]; }
     return null;
   }
   function wlDistinctClients(){
@@ -2513,13 +2905,92 @@
     });
     return out;
   }
+  // 거래처 칩·필터에 보여 줄 이름 순서: 등록 거래처 먼저, 그다음 거래 내역에만 있는 이름
+  function wlClientSuggestNames(){
+    var seen = {}, out = [];
+    (state.wholesaleClients || []).forEach(function(c){
+      var n = String(c.name || '').trim();
+      if(n && !seen[n]){ seen[n] = true; out.push(n); }
+    });
+    wlDistinctClients().forEach(function(n){ if(!seen[n]){ seen[n] = true; out.push(n); } });
+    return out;
+  }
+  function wlYmd(d){
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function wlDateRange(){
+    var p = ui.wlPeriod || 'all';
+    if(p === 'all') return null;
+    var today = todayKey();
+    var tp = today.split('-');
+    if(p === 'today') return { from: today, to: today };
+    if(p === 'week'){
+      var d = new Date(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2]));
+      var diff = (d.getDay() + 6) % 7;   // 월요일 시작
+      var mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - diff);
+      var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      return { from: wlYmd(mon), to: wlYmd(sun) };
+    }
+    if(p === 'month'){
+      var y = Number(tp[0]), m = Number(tp[1]);
+      var last = new Date(y, m, 0).getDate();
+      return { from: tp[0] + '-' + tp[1] + '-01', to: tp[0] + '-' + tp[1] + '-' + ('0' + last).slice(-2) };
+    }
+    if(p === 'custom'){
+      var f = ui.wlFrom || '', t = ui.wlTo || '';
+      if(f && t && f > t){ var tmp = f; f = t; t = tmp; }
+      if(!f && !t) return null;
+      return { from: f, to: t };
+    }
+    return null;
+  }
+  function wlInRange(dateStr, range){
+    if(!range) return true;
+    if(!dateStr) return false;
+    if(range.from && dateStr < range.from) return false;
+    if(range.to && dateStr > range.to) return false;
+    return true;
+  }
+  function wlPeriodLedgers(){
+    var range = wlDateRange();
+    return (state.wholesaleLedgers || []).filter(function(e){ return wlInRange(e.date, range); });
+  }
+  function wlPeriodLabel(){
+    var p = ui.wlPeriod || 'all';
+    if(p === 'all') return '전체 기간';
+    var range = wlDateRange();
+    if(!range) return '직접 기간';
+    var f = range.from ? range.from.slice(5).replace('-', '.') : '';
+    var t = range.to ? range.to.slice(5).replace('-', '.') : '';
+    if(p === 'today') return '오늘(' + f + ')';
+    if(p === 'week') return '이번 주(' + f + ' ~ ' + t + ')';
+    if(p === 'month') return '이번 달(' + f + ' ~ ' + t + ')';
+    if(f && t) return f + ' ~ ' + t;
+    return f ? f + '부터' : t + '까지';
+  }
+  function wlClientStats(name, range){
+    var out = 0, paid = 0, due = 0, cnt = 0;
+    (state.wholesaleLedgers || []).forEach(function(e){
+      if(String(e.client || '').trim() !== name) return;
+      if(!wlInRange(e.date, range)) return;
+      var t = parseInt(e.total, 10) || 0;
+      out += t; cnt++;
+      if(e.paid) paid += t; else due += t;
+    });
+    return { out: out, paid: paid, due: due, cnt: cnt };
+  }
   function wlFiltered(){
     var q = String(ui.wlSearch || '').trim().toLowerCase();
     var client = ui.wlClient || '';
+    var range = wlDateRange();
     return (state.wholesaleLedgers || []).filter(function(e){
-      if(client && e.client !== client) return false;
+      if(!wlInRange(e.date, range)) return false;
+      if(client && String(e.client || '').trim() !== client) return false;
+      if(ui.wlQuickDue && e.paid) return false;
+      if(ui.wlQuickUnshipped && wlDeliveryOf(e) !== 'prep') return false;
       if(q){
-        var hay = [e.client, e.item, e.memo, e.phone, e.date].join(' ').toLowerCase();
+        var rc = wlRegisteredClientFor(e.client);
+        var hay = [e.client, e.item, e.memo, e.phone, e.date, wlDeliveryLabel(wlDeliveryOf(e)), e.paid ? '수금 완료' : '미수금', rc ? rc.manager : ''].join(' ').toLowerCase();
         if(hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -2529,6 +3000,7 @@
   }
   function renderConsents(){
     if(!$('csList')) return;
+    drawAdminQr();
     var arr = state.customerConsents || [];
     var mkt = 0, phones = 0;
     arr.forEach(function(c){ if(c.marketingAgreed) mkt++; if(c.phone) phones++; });
@@ -2566,11 +3038,56 @@
     downloadCsvFile('남원하림_고객동의_' + todayKey() + '.csv', buildConsentCsv(), '고객 동의 내역 CSV를 내려받았어요.');
   }
 
+  function renderWholesaleClients(range){
+    var box = $('wlClients');
+    if(!box) return;
+    var clients = state.wholesaleClients || [];
+    if($('wlClientCount')) $('wlClientCount').textContent = clients.length + '곳';
+    if($('wlPeriodHint')) $('wlPeriodHint').textContent = wlPeriodLabel() + ' 기준';
+    if(!clients.length){
+      box.innerHTML = '<div class="empty">아직 등록한 거래처가 없어요.<br>‘＋ 거래처 등록’을 눌러 거래처와 평소 주문 품목을 저장해 보세요.</div>';
+      return;
+    }
+    box.innerHTML = clients.map(function(c){
+      var st = wlClientStats(c.name, range);
+      var chips = (c.items || []).map(function(it){
+        var sub = [];
+        if(it.unit) sub.push(it.unit);
+        if(it.price) sub.push(fmt(it.price) + '원');
+        return '<span class="wlc-chip">' + esc(it.name) + (sub.length ? ' <small>' + esc(sub.join(' · ')) + '</small>' : '') + '</span>';
+      }).join('');
+      var meta = [];
+      if(c.manager) meta.push('👤 ' + esc(c.manager));
+      if(c.phone) meta.push('📱 ' + esc(c.phone));
+      if(c.addr) meta.push('📍 ' + esc(c.addr));
+      return '<div class="wlc-card" data-wlc-id="' + esc(c.id) + '">' +
+        '<div class="wlc-top">' +
+          '<div class="wlc-name">' + esc(c.name) + '</div>' +
+          '<button type="button" class="wlc-out" data-wlc-ledger="' + esc(c.id) + '">＋ 출고 등록</button>' +
+        '</div>' +
+        (meta.length ? '<div class="wlc-meta">' + meta.join(' · ') + '</div>' : '') +
+        (chips ? '<div class="wlc-chips">' + chips + '</div>' : '<div class="wlc-noitems">평소 주문 품목이 아직 없어요 — ‘수정’에서 추가할 수 있어요.</div>') +
+        (c.memo ? '<div class="wlc-memo">📝 ' + esc(c.memo) + '</div>' : '') +
+        '<div class="wlc-stats">' +
+          '<div><span>총 매출</span><b>' + fmt(st.out) + '원</b></div>' +
+          '<div><span>수금</span><b class="paid">' + fmt(st.paid) + '원</b></div>' +
+          '<div><span>미수금</span><b class="' + (st.due ? 'due' : '') + '">' + fmt(st.due) + '원</b></div>' +
+        '</div>' +
+        '<div class="wlc-btns">' +
+          '<button type="button" class="wlc-edit" data-wlc-edit="' + esc(c.id) + '">수정</button>' +
+          '<button type="button" class="wlc-del" data-wlc-del="' + esc(c.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
   function renderWholesale(){
     if(!$('wlList')) return;
     var all = state.wholesaleLedgers || [];
+    var range = wlDateRange();
+    var scope = wlPeriodLedgers();
     var totalOut = 0, totalPaid = 0, totalDue = 0;
-    all.forEach(function(e){
+    scope.forEach(function(e){
       var t = parseInt(e.total, 10) || 0;
       totalOut += t;
       if(e.paid) totalPaid += t; else totalDue += t;
@@ -2579,25 +3096,62 @@
     $('wlTotalPaid').textContent = fmt(totalPaid) + '원';
     $('wlTotalDue').textContent = fmt(totalDue) + '원';
 
+    // 기간 칩 · 직접 기간 입력칸
+    var pbar = $('wlPeriodBar');
+    if(pbar){
+      Array.prototype.forEach.call(pbar.querySelectorAll('[data-wl-period]'), function(b){
+        var on = b.getAttribute('data-wl-period') === (ui.wlPeriod || 'all');
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    var cbox = $('wlCustomRange');
+    if(cbox){
+      cbox.hidden = (ui.wlPeriod !== 'custom');
+      if($('wlFrom') && $('wlFrom').value !== (ui.wlFrom || '')) $('wlFrom').value = ui.wlFrom || '';
+      if($('wlTo') && $('wlTo').value !== (ui.wlTo || '')) $('wlTo').value = ui.wlTo || '';
+    }
+
+    // 거래처·수금·배달 빠른 필터 칩
+    var qbox = $('wlQuickChips');
+    if(qbox){
+      Array.prototype.forEach.call(qbox.querySelectorAll('[data-wl-quick]'), function(b){
+        var k = b.getAttribute('data-wl-quick');
+        b.classList.toggle('on', k === 'due' ? !!ui.wlQuickDue : !!ui.wlQuickUnshipped);
+      });
+    }
+
+    // 거래처별 보기 드롭다운
     var sel = $('wlClientFilter');
-    var clients = wlDistinctClients();
-    if(ui.wlClient && clients.indexOf(ui.wlClient) < 0) ui.wlClient = '';
-    sel.innerHTML = '<option value="">전체 거래처</option>' + clients.map(function(c){
+    var names = wlClientSuggestNames();
+    if(ui.wlClient && names.indexOf(ui.wlClient) < 0) ui.wlClient = '';
+    sel.innerHTML = '<option value="">전체 거래처</option>' + names.map(function(c){
       return '<option value="' + esc(c) + '"' + (ui.wlClient === c ? ' selected' : '') + '>' + esc(c) + '</option>';
     }).join('');
     sel.value = ui.wlClient;
 
+    // 거래처 카드 목록
+    renderWholesaleClients(range);
+
     var list = wlFiltered();
+    if($('wlListHead')) $('wlListHead').textContent = '거래 내역 ' + list.length + '건';
     if(!list.length){
-      $('wlList').innerHTML = '<div class="empty">' + (all.length ? '조건에 맞는 도매 거래 내역이 없어요.' : '아직 등록한 도매 거래가 없어요. ‘＋ 도매 거래 등록’을 눌러 추가하세요.') + '</div>';
+      var emptyMsg;
+      if(!all.length) emptyMsg = '아직 등록한 도매 거래가 없어요. ‘＋ 도매 거래 등록’을 눌러 추가하세요.';
+      else if(ui.wlQuickDue || ui.wlQuickUnshipped) emptyMsg = '조건에 맞는 도매 거래 내역이 없어요. 빠른 필터를 끄고 다시 확인해 보세요.';
+      else if(ui.wlPeriod !== 'all' && !scope.length) emptyMsg = '선택한 기간(' + esc(wlPeriodLabel()) + ')에 도매 거래 내역이 없어요.';
+      else emptyMsg = '조건에 맞는 도매 거래 내역이 없어요.';
+      $('wlList').innerHTML = '<div class="empty">' + emptyMsg + '</div>';
       return;
     }
     $('wlList').innerHTML = list.map(function(e){
       var qtyTxt = (e.qty || 0) + (e.unit ? ' ' + e.unit : '');
+      var dlv = wlDeliveryOf(e);
       return '<div class="wl-row">' +
         '<div class="wl-top">' +
           '<span class="wl-date">' + esc((e.date || '').replace(/-/g, '.')) + '</span>' +
           '<span class="wl-client">' + esc(e.client || '거래처 미기재') + '</span>' +
+          '<span class="wl-badge dlv-' + dlv + '">' + (dlv === 'prep' ? '⏳ ' : '✓ ') + wlDeliveryLabel(dlv) + '</span>' +
           '<span class="wl-badge ' + (e.paid ? 'paid' : 'due') + '">' + (e.paid ? '수금 완료' : '미수금') + '</span>' +
         '</div>' +
         '<div class="wl-item">' + esc(e.item || '품목 미기재') + '</div>' +
@@ -2605,6 +3159,7 @@
           (e.phone ? ' <small>· ' + esc(e.phone) + '</small>' : '') + '</div>' +
         (e.memo ? '<div class="wl-memo">' + esc(e.memo) + '</div>' : '') +
         '<div class="wl-btns">' +
+          (dlv === 'prep' ? '<button type="button" class="wl-dlv" data-wl-dlv="' + esc(e.id) + '">✓ 배달·수령 완료</button>' : '') +
           (!e.paid ? '<button type="button" class="wl-pay" data-wl-pay="' + esc(e.id) + '">✓ 수금 완료</button>' : '') +
           '<button type="button" class="wl-edit" data-wl-edit="' + esc(e.id) + '">수정</button>' +
           '<button type="button" class="wl-del" data-wl-del="' + esc(e.id) + '">삭제</button>' +
@@ -2613,14 +3168,141 @@
     }).join('');
   }
 
+  /* ── 거래처 등록/수정 시트 ── */
+  function renderClmItems(){
+    var box = $('clmItems');
+    if(!box) return;
+    if(!ui.cmItems.length){
+      box.innerHTML = '<div class="clm-empty">아직 품목이 없어요. ‘＋ 품목 추가’를 눌러 평소 주문 품목을 넣어 보세요.</div>';
+      return;
+    }
+    box.innerHTML = ui.cmItems.map(function(it, i){
+      return '<div class="cmi-row" data-cmi-idx="' + i + '">' +
+        '<input type="text" class="cmi-name" data-cmi="name" maxlength="60" placeholder="품목명 (예: 하림 생닭 10호)" value="' + esc(it.name || '') + '" />' +
+        '<div class="cmi-sub">' +
+          '<input type="text" class="cmi-unit" data-cmi="unit" maxlength="8" placeholder="단위 (예: 20수)" value="' + esc(it.unit || '') + '" />' +
+          '<input type="number" class="cmi-price" data-cmi="price" inputmode="numeric" min="0" step="100" placeholder="기본단가(원)" value="' + esc(it.price === 0 || it.price ? it.price : '') + '" />' +
+          '<button type="button" class="cmi-del" data-cmi-del="' + i + '" aria-label="품목 삭제">✕</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function openClientModal(id){
+    var c = id ? wlClientById(id) : null;
+    ui.editingClientId = c ? c.id : null;
+    $('clmTitle').textContent = c ? '거래처 수정' : '거래처 등록';
+    $('clmName').value = c ? c.name : '';
+    $('clmManager').value = c ? (c.manager || '') : '';
+    $('clmPhone').value = c ? (c.phone || '') : '';
+    $('clmAddr').value = c ? (c.addr || '') : '';
+    $('clmMemo').value = c ? (c.memo || '') : '';
+    ui.cmItems = c && Array.isArray(c.items) ? c.items.map(function(it){ return { name: it.name || '', unit: it.unit || '', price: it.price || '' }; }) : [];
+    if(!ui.cmItems.length) ui.cmItems.push({ name: '', unit: '', price: '' });
+    renderClmItems();
+    $('clmSave').disabled = false;
+    $('clientModal').hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function(){ try{ $('clmName').focus(); }catch(err){} }, 80);
+  }
+  function closeClientModal(){
+    $('clientModal').hidden = true;
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
+    ui.editingClientId = null;
+  }
+  function saveClient(){
+    var name = String($('clmName').value || '').trim();
+    if(!name){ toast('거래처명을 적어 주세요.'); $('clmName').focus(); return; }
+    var dup = (state.wholesaleClients || []).filter(function(c){ return c.name === name && c.id !== ui.editingClientId; })[0];
+    if(dup){ toast('같은 이름의 거래처가 이미 있어요. 기존 거래처를 수정하거나 다른 이름을 써 주세요.'); $('clmName').focus(); return; }
+    var items = (ui.cmItems || []).map(function(it){
+      return {
+        name: String(it.name || '').trim(),
+        unit: String(it.unit || '').trim(),
+        price: Math.max(0, parseInt(it.price, 10) || 0)
+      };
+    }).filter(function(it){ return it.name; });
+    if(!Array.isArray(state.wholesaleClients)) state.wholesaleClients = [];
+    var now = nowIso();
+    var c = ui.editingClientId ? wlClientById(ui.editingClientId) : null;
+    var wasEdit = !!c;
+    if(!c){
+      c = { id: 'wc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: now };
+      state.wholesaleClients.push(c);
+    }
+    var oldName = c.name || '';
+    c.name = name;
+    c.manager = String($('clmManager').value || '').trim();
+    c.phone = normalizePhone($('clmPhone').value);
+    c.addr = String($('clmAddr').value || '').trim();
+    c.memo = String($('clmMemo').value || '').trim();
+    c.items = items;
+    c.updatedAt = now;
+    // 거래처 이름을 바꾸면 기존 거래 내역의 거래처 이름도 함께 바꿔 매출 집계가 이어지게 함
+    if(wasEdit && oldName && oldName !== name){
+      (state.wholesaleLedgers || []).forEach(function(e){
+        if(String(e.client || '').trim() === oldName){ e.client = name; e.updatedAt = now; }
+      });
+    }
+    closeClientModal();
+    toast(wasEdit ? '거래처를 수정했어요.' : '거래처를 등록했어요.');
+    renderWholesale();
+    renderAdmin();
+    touch(300);
+  }
+  function deleteClient(id){
+    var c = wlClientById(id);
+    if(!c) return;
+    var cnt = (state.wholesaleLedgers || []).filter(function(e){ return String(e.client || '').trim() === c.name; }).length;
+    var msg = '‘' + c.name + '’ 거래처를 삭제할까요?';
+    if(cnt) msg += '\n\n이 거래처의 도매 거래 ' + cnt + '건은 거래 내역에 그대로 남아요.';
+    if(!confirm(msg)) return;
+    state.wholesaleClients = (state.wholesaleClients || []).filter(function(x){ return x.id !== id; });
+    renderWholesale();
+    renderAdmin();
+    touch(300);
+    toast('거래처를 삭제했어요.');
+  }
+
+  /* ── 도매 거래 등록/수정 시트 ── */
   function renderLmClientChips(){
     var box = $('lmClientChips');
-    var clients = wlDistinctClients();
+    var clients = wlClientSuggestNames();
     if(!clients.length){ box.innerHTML = ''; return; }
     var cur = String($('lmClient').value || '').trim();
-    box.innerHTML = clients.slice(0, 8).map(function(c){
+    box.innerHTML = clients.slice(0, 10).map(function(c){
       return '<button type="button" class="gchip gchip-sm' + (cur === c ? ' on' : '') + '" data-lm-client="' + esc(c) + '">' + esc(c) + '</button>';
     }).join('');
+  }
+  function renderLmItemChips(){
+    var sec = $('lmItemQuickSec');
+    var box = $('lmItemChips');
+    if(!sec || !box) return;
+    var curName = String($('lmClient').value || '').trim();
+    var c = wlRegisteredClientFor(curName);
+    var items = (c && Array.isArray(c.items)) ? c.items.filter(function(it){ return it && it.name; }) : [];
+    if(!items.length){ sec.hidden = true; box.innerHTML = ''; return; }
+    sec.hidden = false;
+    var ci = String($('lmItem').value || '').trim();
+    var cu = String($('lmUnit').value || '').trim();
+    var cp = parseInt($('lmPrice').value, 10) || 0;
+    box.innerHTML = items.map(function(it, i){
+      var on = (it.name === ci) && (String(it.unit || '') === cu) && ((parseInt(it.price, 10) || 0) === cp) && !!ci;
+      var sub = [it.unit, it.price ? fmt(it.price) + '원' : ''].filter(Boolean).join(' · ');
+      return '<button type="button" class="gchip gchip-sm lm-ichip' + (on ? ' on' : '') + '" data-lm-item="' + i + '">' + esc(it.name) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</button>';
+    }).join('');
+  }
+  function applyLmItem(idx){
+    var curName = String($('lmClient').value || '').trim();
+    var c = wlRegisteredClientFor(curName);
+    var items = (c && Array.isArray(c.items)) ? c.items.filter(function(it){ return it && it.name; }) : [];
+    var it = items[idx];
+    if(!it) return;
+    $('lmItem').value = it.name || '';
+    $('lmUnit').value = it.unit || '';
+    $('lmPrice').value = it.price ? it.price : '';
+    updateLmTotal();
+    renderLmItemChips();
+    try{ $('lmQty').focus(); }catch(err){}
   }
   function updateLmTotal(){
     var q = Number($('lmQty').value);
@@ -2636,25 +3318,37 @@
       b.classList.toggle('on', b.getAttribute('data-paid') === (v ? '1' : '0'));
     });
   }
-  function openLedgerModal(id){
+  function setLmDelivery(v){
+    if(!WL_DLV_LABEL[v]) v = 'prep';
+    $('lmDeliveryChips').setAttribute('data-val', v);
+    Array.prototype.forEach.call(document.querySelectorAll('#lmDeliveryChips [data-dlv]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-dlv') === v);
+    });
+  }
+  function openLedgerModal(id, presetClientId){
     var e = id ? ledgerById(id) : null;
+    var pre = (!e && presetClientId) ? wlClientById(presetClientId) : null;
     ui.editingLedgerId = e ? e.id : null;
     $('lmTitle').textContent = e ? '도매 거래 수정' : '도매 거래 등록';
     $('lmDate').value = e ? (e.date || todayKey()) : todayKey();
-    $('lmClient').value = e ? (e.client || '') : '';
-    $('lmPhone').value = e ? (e.phone || '') : '';
+    $('lmClient').value = e ? (e.client || '') : (pre ? pre.name : '');
+    $('lmPhone').value = e ? (e.phone || '') : ((pre && pre.phone) ? pre.phone : '');
     $('lmItem').value = e ? (e.item || '') : '';
     $('lmQty').value = e && e.qty ? e.qty : '';
     $('lmUnit').value = e ? (e.unit || '') : '';
     $('lmPrice').value = e && e.price ? e.price : '';
     $('lmMemo').value = e ? (e.memo || '') : '';
     setLmPaid(e ? !!e.paid : false);
+    setLmDelivery(e ? wlDeliveryOf(e) : 'prep');
     updateLmTotal();
     renderLmClientChips();
+    renderLmItemChips();
     $('lmSave').disabled = false;
     $('ledgerModal').hidden = false;
     document.body.classList.add('modal-open');
-    setTimeout(function(){ try{ $('lmClient').focus(); }catch(err){} }, 80);
+    if(!pre){
+      setTimeout(function(){ try{ $('lmClient').focus(); }catch(err){} }, 80);
+    }
   }
   function closeLedgerModal(){
     $('ledgerModal').hidden = true;
@@ -2671,12 +3365,17 @@
     var price = parseInt($('lmPrice').value, 10);
     var memo = String($('lmMemo').value || '').trim();
     var paid = $('lmPaidChips').getAttribute('data-val') === '1';
+    var dlv = $('lmDeliveryChips').getAttribute('data-val') || 'prep';
     if(!client){ toast('거래처명을 적어 주세요.'); $('lmClient').focus(); return; }
     if(!item){ toast('품목·규격을 적어 주세요.'); $('lmItem').focus(); return; }
     if(isNaN(qty) || qty <= 0){ toast('수량/중량을 0보다 크게 적어 주세요.'); $('lmQty').focus(); return; }
     if(isNaN(price) || price < 0){ toast('단가를 적어 주세요.'); $('lmPrice').focus(); return; }
     var total = Math.round(qty * price);
     if(!(total > 0)){ toast('합계가 0원이에요. 수량과 단가를 확인해 주세요.'); return; }
+    if(!phone){
+      var rc = wlRegisteredClientFor(client);
+      if(rc && rc.phone) phone = rc.phone;
+    }
 
     var now = nowIso();
     if(!Array.isArray(state.wholesaleLedgers)) state.wholesaleLedgers = [];
@@ -2695,6 +3394,7 @@
     e.price = price;
     e.total = total;
     e.paid = paid;
+    e.deliveryStatus = WL_DLV_LABEL[dlv] ? dlv : 'prep';
     e.memo = memo;
     e.updatedAt = now;
     closeLedgerModal();
@@ -2709,6 +3409,16 @@
     e.paid = true;
     e.updatedAt = nowIso();
     toast('‘' + (e.client || '거래처') + '’ 수금 완료로 바꿨어요.');
+    renderWholesale();
+    renderAdmin();
+    touch(300);
+  }
+  function completeLedgerDelivery(id){
+    var e = ledgerById(id);
+    if(!e) return;
+    e.deliveryStatus = 'delivered';
+    e.updatedAt = nowIso();
+    toast('‘' + (e.client || '거래처') + '’ 배달 완료로 바꿨어요. 방문 수령이면 ‘수정’에서 바꿀 수 있어요.');
     renderWholesale();
     renderAdmin();
     touch(300);
@@ -2732,9 +3442,9 @@
     var list = wlFiltered().slice().sort(function(a, b){
       return String(a.date || '').localeCompare(String(b.date || '')) || String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
     });
-    var rows = [['날짜', '거래처', '연락처', '품목·규격', '수량/중량', '단위', '단가', '합계', '수금상태', '메모']];
+    var rows = [['날짜', '거래처', '연락처', '품목·규격', '수량/중량', '단위', '단가', '합계', '수금상태', '인도/배달 상태', '메모']];
     list.forEach(function(e){
-      rows.push([e.date || '', e.client || '', e.phone || '', e.item || '', String(e.qty == null ? '' : e.qty), e.unit || '', String(e.price || 0), String(e.total || 0), e.paid ? '수금 완료' : '미수금', e.memo || '']);
+      rows.push([e.date || '', e.client || '', e.phone || '', e.item || '', String(e.qty == null ? '' : e.qty), e.unit || '', String(e.price || 0), String(e.total || 0), e.paid ? '수금 완료' : '미수금', wlDeliveryLabel(wlDeliveryOf(e)), e.memo || '']);
     });
     return '\uFEFF' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
   }
@@ -2926,7 +3636,13 @@
       this.textContent = d.hidden ? '전문 보기 ▾' : '접기 ▴';
     });
     $('csSubmit').addEventListener('click', submitConsent);
+    $('csName').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); if(ui.consentQr){ try{ $('csPhone').focus(); }catch(err){} } else submitConsent(); } });
     $('csPhone').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); submitConsent(); } });
+    $('csQrSkip').addEventListener('click', function(){
+      closeConsentModal();
+      toast('그냥 둘러보세요. 언제든 다시 QR을 찍어 단골 등록할 수 있어요.');
+      if(state.popup.enabled && hideDateVal() !== todayKey()) showPopup(true);
+    });
     $('footConsentBtn').addEventListener('click', openConsentSet);
     $('csetMarketing').addEventListener('change', syncConsentSetUi);
     $('csetCloseBtn').addEventListener('click', closeConsentSet);
@@ -2992,15 +3708,49 @@
       renderConsents();
     });
 
-    // 고객 동의 내역 (관리자)
+    // 고객 동의 내역 (관리자) · 매장용 QR코드
     $('csCsvBtn').addEventListener('click', exportConsentCsv);
+    $('qrSaveBtn').addEventListener('click', saveQrCardPng);
+    $('qrCopyBtn').addEventListener('click', copyQrLink);
 
     // 도매유통 관리장
     $('addLedgerBtn').addEventListener('click', function(){ openLedgerModal(null); });
+    $('addClientBtn').addEventListener('click', function(){ openClientModal(null); });
     $('wlCsvBtn').addEventListener('click', exportWholesaleCsv);
+    $('wlPeriodBar').addEventListener('click', function(e){
+      var b = e.target.closest('[data-wl-period]');
+      if(!b) return;
+      var p = b.getAttribute('data-wl-period');
+      ui.wlPeriod = p;
+      if(p === 'custom' && (!ui.wlFrom || !ui.wlTo)){
+        var tp = todayKey().split('-');
+        ui.wlFrom = ui.wlFrom || (tp[0] + '-' + tp[1] + '-01');
+        ui.wlTo = ui.wlTo || todayKey();
+      }
+      renderWholesale();
+    });
+    $('wlFrom').addEventListener('change', function(){ ui.wlFrom = this.value; renderWholesale(); });
+    $('wlTo').addEventListener('change', function(){ ui.wlTo = this.value; renderWholesale(); });
+    $('wlQuickChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-wl-quick]');
+      if(!b) return;
+      if(b.getAttribute('data-wl-quick') === 'due') ui.wlQuickDue = !ui.wlQuickDue;
+      else ui.wlQuickUnshipped = !ui.wlQuickUnshipped;
+      renderWholesale();
+    });
+    $('wlClients').addEventListener('click', function(e){
+      var add = e.target.closest('[data-wlc-ledger]');
+      if(add){ openLedgerModal(null, add.getAttribute('data-wlc-ledger')); return; }
+      var ed = e.target.closest('[data-wlc-edit]');
+      if(ed){ openClientModal(ed.getAttribute('data-wlc-edit')); return; }
+      var dl = e.target.closest('[data-wlc-del]');
+      if(dl){ deleteClient(dl.getAttribute('data-wlc-del')); }
+    });
     $('wlSearch').addEventListener('input', function(){ ui.wlSearch = this.value; renderWholesale(); });
     $('wlClientFilter').addEventListener('change', function(){ ui.wlClient = this.value; renderWholesale(); });
     $('wlList').addEventListener('click', function(e){
+      var dlv = e.target.closest('[data-wl-dlv]');
+      if(dlv){ completeLedgerDelivery(dlv.getAttribute('data-wl-dlv')); return; }
       var pay = e.target.closest('[data-wl-pay]');
       if(pay){ toggleLedgerPaid(pay.getAttribute('data-wl-pay')); return; }
       var ed = e.target.closest('[data-wl-edit]');
@@ -3008,24 +3758,71 @@
       var dl = e.target.closest('[data-wl-del]');
       if(dl){ deleteLedger(dl.getAttribute('data-wl-del')); }
     });
+
+    // 거래처 등록/수정 시트
+    $('clmCloseX').addEventListener('click', closeClientModal);
+    $('clmCancel').addEventListener('click', closeClientModal);
+    $('clmSave').addEventListener('click', saveClient);
+    $('clientModal').addEventListener('click', function(e){ if(e.target === $('clientModal')) closeClientModal(); });
+    $('clmAddItemBtn').addEventListener('click', function(){
+      ui.cmItems = ui.cmItems || [];
+      ui.cmItems.push({ name: '', unit: '', price: '' });
+      renderClmItems();
+      var rows = document.querySelectorAll('#clmItems .cmi-name');
+      if(rows.length){ try{ rows[rows.length - 1].focus(); }catch(err){} }
+    });
+    $('clmItems').addEventListener('input', function(e){
+      var inp = e.target.closest('[data-cmi]');
+      if(!inp) return;
+      var row = inp.closest('[data-cmi-idx]');
+      if(!row) return;
+      var idx = parseInt(row.getAttribute('data-cmi-idx'), 10);
+      if(!ui.cmItems[idx]) return;
+      ui.cmItems[idx][inp.getAttribute('data-cmi')] = inp.value;
+    });
+    $('clmItems').addEventListener('click', function(e){
+      var dl = e.target.closest('[data-cmi-del]');
+      if(!dl) return;
+      var idx = parseInt(dl.getAttribute('data-cmi-del'), 10);
+      ui.cmItems.splice(idx, 1);
+      renderClmItems();
+    });
+
+    // 도매 거래 등록/수정 시트
     $('lmCloseX').addEventListener('click', closeLedgerModal);
     $('lmCancel').addEventListener('click', closeLedgerModal);
     $('lmSave').addEventListener('click', saveLedger);
     $('ledgerModal').addEventListener('click', function(e){ if(e.target === $('ledgerModal')) closeLedgerModal(); });
     $('lmQty').addEventListener('input', updateLmTotal);
-    $('lmPrice').addEventListener('input', updateLmTotal);
+    $('lmPrice').addEventListener('input', function(){ updateLmTotal(); renderLmItemChips(); });
     $('lmPaidChips').addEventListener('click', function(e){
       var b = e.target.closest('[data-paid]');
       if(!b) return;
       setLmPaid(b.getAttribute('data-paid') === '1');
     });
+    $('lmDeliveryChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-dlv]');
+      if(!b) return;
+      setLmDelivery(b.getAttribute('data-dlv'));
+    });
     $('lmClientChips').addEventListener('click', function(e){
       var b = e.target.closest('[data-lm-client]');
       if(!b) return;
-      $('lmClient').value = b.getAttribute('data-lm-client');
+      var nm = b.getAttribute('data-lm-client');
+      $('lmClient').value = nm;
+      var rc = wlRegisteredClientFor(nm);
+      if(rc && rc.phone && !String($('lmPhone').value || '').trim()) $('lmPhone').value = rc.phone;
       renderLmClientChips();
+      renderLmItemChips();
     });
-    $('lmClient').addEventListener('input', renderLmClientChips);
+    $('lmItemChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-lm-item]');
+      if(!b) return;
+      applyLmItem(parseInt(b.getAttribute('data-lm-item'), 10));
+    });
+    $('lmClient').addEventListener('input', function(){ renderLmClientChips(); renderLmItemChips(); });
+    $('lmItem').addEventListener('input', renderLmItemChips);
+    $('lmUnit').addEventListener('input', renderLmItemChips);
 
     // 품목 시트
     $('imCloseX').addEventListener('click', closeItemModal);
@@ -3082,8 +3879,11 @@
 
     // 첫 진입 : 아직 동의하지 않은 기기 → 이용 동의 모달을 먼저 띄우고,
     // 동의를 마치면 오늘의 특가 팝업으로 자연스럽게 이어진다.
-    if(!loadConsent()){
-      openConsentModal();
+    // QR(?qr=1 · ?join=1) 로 접속하면 기존 동의 여부와 상관없이 단골 등록 모달을 바로 띄운다.
+    if(QR_MODE){
+      openConsentModal(true);
+    }else if(!loadConsent()){
+      openConsentModal(false);
     }else if(state.popup.enabled && hideDateVal() !== todayKey()){
       showPopup(true);
     }
