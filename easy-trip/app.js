@@ -3840,16 +3840,8 @@
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", on);
     });
-    const dIn = $("#dateIn");
-    if (dIn && dIn.value !== S.date) dIn.value = S.date || "";
-    // 도착일 칸: 출발일 + 며칠로 저절로 채운다 (사용자가 고친 값은 위 계산을 따른다)
-    const dOut = $("#dateOutIn");
-    if (dOut) {
-      const end = tripEndYmd();
-      if (document.activeElement !== dOut && dOut.value !== end) dOut.value = end;
-      dOut.min = S.date || "";
-      dOut.disabled = !S.date;
-    }
+    // v166 — 날짜 칸: 출발일·도착일을 누르면 범위 선택 달력 창이 열린다
+    renderDateFields();
     // 여행(예약방) 이름 — 치고 있는 중에는 건드리지 않는다
     const nmIn = $("#tripName");
     if (nmIn && document.activeElement !== nmIn && nmIn.value !== (S.tripName || "")) {
@@ -12895,6 +12887,215 @@
     );
   }
 
+  /* ======================================================================
+     v166 — 📅 여행 날짜 한 번에 고르기 (출발일 → 도착일 범위 선택)
+     ----------------------------------------------------------------------
+     · 첫 화면의 출발일·도착일 칸을 누르면 이 달력 창이 열린다.
+     · 첫 번째 누름 = 출발일, 두 번째 누름 = 도착일.
+       (출발일보다 앞선 날을 누르면 그 날이 새 출발일, 같은 날을 다시 누르면 당일치기)
+     · 적용하기를 누르면 S.date(출발일)와 S.nights(박수)가 함께 바뀐다.
+       → 아래 며칠 칩·−/+ 버튼·도착일 칸이 renderPlanState에서 같이 맞춰진다.
+     ====================================================================== */
+  let calPickA = ""; // 고르는 중인 출발일 (YYYY-MM-DD)
+  let calPickB = ""; // 고르는 중인 도착일 (YYYY-MM-DD)
+  let calPicking = false; // 이번에 창을 연 뒤 새로 고르기 시작했는지
+  let calYear = 0;
+  let calMonth = 0;
+
+  function calTodayDate() {
+    const n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function calTodayYmd() {
+    return ymd(calTodayDate());
+  }
+  // 달력의 짧은 날짜 글자 — 한국어: 12.24(목), 다른 언어: 현지 표기
+  function calShort(d) {
+    if (!d) return "";
+    const wd = new Intl.DateTimeFormat(loc(), { weekday: "short" }).format(d);
+    if (String(loc()).indexOf("ko") === 0) {
+      return d.getMonth() + 1 + "." + d.getDate() + "(" + wd + ")";
+    }
+    const md = new Intl.DateTimeFormat(loc(), { month: "numeric", day: "numeric" }).format(d);
+    return String(md).replace(/\s+/g, "") + "(" + wd + ")";
+  }
+  function calDiffDays(aYmd, bYmd) {
+    const a = parseDate(aYmd);
+    const b = parseDate(bYmd);
+    if (!a || !b) return 0;
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+  // 고른 두 날짜의 박수 (해외 기내 1박은 하루 빼고 셈 — tripEndYmd와 같은 규칙)
+  function calNightsOf(aYmd, bYmd) {
+    return Math.max(0, Math.min(NIGHTS_MAX, calDiffDays(aYmd, bYmd) - ovExtraDays()));
+  }
+  // 출발일 + 30박(+기내 1박)을 넘는 날은 고를 수 없다
+  function calMaxEndYmd(aYmd) {
+    const a = parseDate(aYmd);
+    if (!a) return "";
+    return ymd(addDays(a, NIGHTS_MAX + ovExtraDays()));
+  }
+  function renderDateFields() {
+    const inBtn = $("#dateIn");
+    const outBtn = $("#dateOutIn");
+    const inVal = $("#dateInVal");
+    const outVal = $("#dateOutVal");
+    const has = !!parseDate(S.date);
+    const end = has ? tripEndYmd() : "";
+    if (inVal) inVal.textContent = has ? calShort(parseDate(S.date)) : TL("날짜 선택");
+    if (outVal) outVal.textContent = end ? calShort(parseDate(end)) : TL("날짜 선택");
+    if (inBtn) inBtn.classList.toggle("is-empty", !has);
+    if (outBtn) outBtn.classList.toggle("is-empty", !has);
+  }
+  function calWeekHead() {
+    const wk = $("#calWk");
+    if (!wk) return;
+    let html = "";
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(2026, 11, 20 + i); // 2026-12-20 = 일요일
+      const nm = new Intl.DateTimeFormat(loc(), { weekday: "short" }).format(d);
+      html += '<span class="' + (i === 0 ? "sun" : i === 6 ? "sat" : "") + '">' + esc(nm) + "</span>";
+    }
+    wk.innerHTML = html;
+  }
+  function calShiftMonth(delta) {
+    const d = new Date(calYear, calMonth + delta, 1);
+    const t = calTodayDate();
+    if (d < new Date(t.getFullYear(), t.getMonth(), 1)) return; // 오늘 이전 달로는 못 간다
+    calYear = d.getFullYear();
+    calMonth = d.getMonth();
+    calRender();
+  }
+  function calRender() {
+    const modal = $("#dateCalModal");
+    if (!modal || modal.hidden) return;
+    const today = calTodayYmd();
+    const a = calPickA;
+    const b = calPickB;
+    const inTxt = $("#calInTxt");
+    const outTxt = $("#calOutTxt");
+    const hint = $("#calHint");
+    if (inTxt) inTxt.textContent = a ? calShort(parseDate(a)) : TL("날짜 선택");
+    if (outTxt) outTxt.textContent = b ? calShort(parseDate(b)) : TL("날짜 선택");
+    if (hint) {
+      let msg = "";
+      if (a && b) msg = periodLabel(calNightsOf(a, b));
+      else if (a) msg = TL("도착일을 골라 주세요") + " · " + TL("같은 날을 다시 누르면 당일치기");
+      else msg = TL("출발일을 골라 주세요");
+      hint.textContent = msg;
+      hint.classList.toggle("is-set", !!(a && b));
+    }
+    const ml = $("#calMonth");
+    if (ml) {
+      ml.textContent = new Intl.DateTimeFormat(loc(), { year: "numeric", month: "long" }).format(
+        new Date(calYear, calMonth, 1)
+      );
+    }
+    const prev = $('[data-act="calprev"]');
+    if (prev) {
+      const t0 = calTodayDate();
+      prev.disabled = new Date(calYear, calMonth, 1) <= new Date(t0.getFullYear(), t0.getMonth(), 1);
+    }
+    calWeekHead();
+    const grid = $("#calGrid");
+    if (grid) {
+      const startWd = new Date(calYear, calMonth, 1).getDay();
+      const daysIn = new Date(calYear, calMonth + 1, 0).getDate();
+      let html = "";
+      for (let i = 0; i < startWd; i++) html += '<span class="cal-pad" aria-hidden="true"></span>';
+      for (let day = 1; day <= daysIn; day++) {
+        const dt = new Date(calYear, calMonth, day);
+        const ds = ymd(dt);
+        const wd = dt.getDay();
+        const past = ds < today;
+        let cls = "cal-day";
+        if (wd === 0) cls += " sun";
+        if (wd === 6) cls += " sat";
+        if (a && b) {
+          if (ds === a && ds === b) cls += " is-start is-end is-same";
+          else if (ds === a) cls += " is-start";
+          else if (ds === b) cls += " is-end";
+          else if (ds > a && ds < b) cls += " is-range";
+        } else if (a && ds === a) {
+          cls += " is-start is-single";
+        }
+        if (ds === today) cls += " is-today";
+        html +=
+          '<button class="' + cls + '" type="button" data-act="calday" data-ymd="' + ds + '"' +
+          (past ? ' disabled aria-disabled="true"' : "") +
+          ' aria-label="' + esc(fmtDate(dt, true)) + '"><span>' + day + "</span></button>";
+      }
+      grid.innerHTML = html;
+    }
+    const apply = $("#calApply");
+    if (apply) apply.disabled = !(a && b);
+    if (window.BKI18N) window.BKI18N.apply(modal);
+  }
+  function openDateCal() {
+    const modal = $("#dateCalModal");
+    if (!modal) return;
+    // 지금 화면에 적용된 날짜를 먼저 보여 주고, 다음에 누르는 날부터 새로 고른다
+    calPickA = S.date || "";
+    calPickB = S.date ? tripEndYmd() : "";
+    calPicking = false;
+    const ref = parseDate(calPickA) || calTodayDate();
+    calYear = ref.getFullYear();
+    calMonth = ref.getMonth();
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    calRender();
+  }
+  function closeDateCal() {
+    const modal = $("#dateCalModal");
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function calPickDay(ds) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds || "") || ds < calTodayYmd()) return;
+    // 처음 누른 날(또는 범위를 다 고른 뒤 다시 누른 날) → 새 출발일
+    if (!calPicking || !calPickA || calPickB) {
+      calPicking = true;
+      calPickA = ds;
+      calPickB = "";
+      calRender();
+      return;
+    }
+    if (ds === calPickA) {
+      calPickB = ds; // 같은 날을 다시 누르면 당일치기(0박)
+    } else if (ds > calPickA) {
+      const maxEnd = calMaxEndYmd(calPickA);
+      if (maxEnd && ds > maxEnd) {
+        calPickB = maxEnd;
+        toast(TL("최대 30박 31일까지 고를 수 있어요"));
+      } else {
+        calPickB = ds;
+      }
+    } else {
+      // 출발일보다 앞선 날 → 그 날이 새 출발일
+      calPickA = ds;
+      calPickB = "";
+    }
+    calRender();
+  }
+  function calReset() {
+    calPicking = true;
+    calPickA = "";
+    calPickB = "";
+    const t = calTodayDate();
+    calYear = t.getFullYear();
+    calMonth = t.getMonth();
+    calRender();
+  }
+  function calApply() {
+    if (!calPickA || !calPickB) return;
+    S.date = calPickA;
+    S.nights = calNightsOf(calPickA, calPickB);
+    save();
+    closeDateCal();
+    renderPlanState();
+    renderAfterTripChange();
+  }
+
   /* --------------------------------------------------------- 이벤트 처리 */
   document.addEventListener("click", function (e) {
     const el = e.target.closest("[data-act]");
@@ -13292,6 +13493,35 @@
     }
     if (act === "resetDo") {
       doResetPlan();
+      return;
+    }
+    // v166 — 출발일 → 도착일 범위 선택 달력
+    if (act === "calopen") {
+      openDateCal();
+      return;
+    }
+    if (act === "calclose") {
+      closeDateCal();
+      return;
+    }
+    if (act === "calday") {
+      calPickDay(el.dataset.ymd || "");
+      return;
+    }
+    if (act === "calprev") {
+      calShiftMonth(-1);
+      return;
+    }
+    if (act === "calnext") {
+      calShiftMonth(1);
+      return;
+    }
+    if (act === "calreset") {
+      calReset();
+      return;
+    }
+    if (act === "calapply") {
+      calApply();
       return;
     }
     if (act === "area") {
@@ -14378,43 +14608,8 @@
   );
 
   document.addEventListener("change", function (e) {
-    if (e.target && e.target.id === "dateIn") {
-      // 반쯤 지운 날짜(예: 2027-03-1)를 그대로 받으면 엉뚱한 일정이 된다 — 온전한 날짜만 받는다
-      if (e.target.value && !/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) {
-        renderPlanState();
-        return;
-      }
-      S.date = e.target.value;
-      save();
-      renderPlanState();
-      renderAfterTripChange();
-    }
-    // 도착일을 고르면 며칠(숙박일)이 저절로 맞춰진다. 국내·해외 같은 방식.
-    if (e.target && e.target.id === "dateOutIn") {
-      if (e.target.value && !/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) {
-        renderPlanState();
-        toast(TL("날짜를 끝까지 골라 주세요"));
-        return;
-      }
-      const d0 = parseDate(S.date);
-      const d1 = parseDate(e.target.value);
-      if (!d1) return;
-      if (!d0) {
-        toast(TL("출발일을 먼저 골라 주세요"));
-        renderPlanState();
-        return;
-      }
-      let diff = Math.round((d1.getTime() - d0.getTime()) / 86400000);
-      if (diff < 0) {
-        toast(TL("도착일이 출발일보다 빨라서 출발일로 맞췄어요"));
-        diff = 0;
-      }
-      const nights = Math.max(0, Math.min(NIGHTS_MAX, diff - ovExtraDays()));
-      S.nights = nights;
-      save();
-      renderPlanState();
-      renderAfterTripChange();
-    }
+    // v166 — 날짜는 달력 창(calApply)에서 범위로 고른 뒤 S.date·S.nights를 바꾼다
+    // (예전 <input type="date"> 의 change 처리는 달력 창으로 옮겼다)
     // 여권 사진 고르기 (카메라·앨범)
     if (e.target && e.target.dataset && e.target.dataset.ppfile) {
       const inp = e.target;
@@ -14941,18 +15136,7 @@
     if (S.seen) S.seen[S.tab] = true;
     // v102 — 저장된 단계와 상관없이 앱을 열면 1단계(여행지 대시보드)부터 보여 준다
     S.wz = 1;
-    const dIn = $("#dateIn");
-    if (dIn) {
-      const t = new Date();
-      dIn.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
-    }
-    const dOutInit = $("#dateOutIn");
-    if (dOutInit) {
-      const t2 = new Date();
-      dOutInit.min = t2.getFullYear() + "-" + String(t2.getMonth() + 1).padStart(2, "0") + "-" + String(t2.getDate()).padStart(2, "0");
-      dOutInit.disabled = !S.date;
-      if (S.date) dOutInit.value = tripEndYmd();
-    }
+    // v166 — 날짜 칸은 범위 선택 달력 창(renderDateFields)이 저장된 날짜로 그린다
     mergeSunIntoUmbrella(); // '선글라스' 체크를 '우산·모자·선글라스' 한 칸으로 먼저 모은다
     migratePackStandalone(); // 예전 여행별 준비물 체크를 내 체크리스트로 한 번 옮긴다
     // 저장된 자료를 읽지 못했을 때는 바로 덮어쓰지 않는다 (원본은 KEY + '.bak' 에 백업됨)
@@ -15081,7 +15265,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 165;
+  window.BK_APP_VER = 166;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.

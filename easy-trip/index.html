@@ -16,13 +16,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=165" />
-<link rel="stylesheet" href="overseas.css?v=165" />
-<link rel="stylesheet" href="tools.css?v=165" />
-<link rel="stylesheet" href="official-maps.css?v=165" />
-<link rel="stylesheet" href="airport.css?v=165" />
-<link rel="stylesheet" href="airport-guide.css?v=165" />
-<link rel="stylesheet" href="package-tour.css?v=165" />
+<link rel="stylesheet" href="style.css?v=166" />
+<link rel="stylesheet" href="overseas.css?v=166" />
+<link rel="stylesheet" href="tools.css?v=166" />
+<link rel="stylesheet" href="official-maps.css?v=166" />
+<link rel="stylesheet" href="airport.css?v=166" />
+<link rel="stylesheet" href="airport-guide.css?v=166" />
+<link rel="stylesheet" href="package-tour.css?v=166" />
 </head>
 <body>
 
@@ -124,13 +124,17 @@
         <div class="card wz-card wz-when">
           <h2 class="wz-q">언제, 몇 명이 가나요?</h2>
 
-          <div class="date-row">
-            <label for="dateIn">출발일</label>
-            <input id="dateIn" type="date" />
-          </div>
-          <div class="date-row date-row-out">
-            <label for="dateOutIn">도착일</label>
-            <input id="dateOutIn" type="date" />
+          <!-- v166 — 출발일·도착일은 누르면 하나의 달력 창에서 범위로 한 번에 고른다 -->
+          <div class="date-range" id="dateRange">
+            <button class="date-pick is-empty" type="button" id="dateIn" data-act="calopen" aria-haspopup="dialog" aria-controls="dateCalModal">
+              <span class="date-pick-lb">출발일</span>
+              <span class="date-pick-val" id="dateInVal">날짜 선택</span>
+            </button>
+            <span class="date-pick-ar" aria-hidden="true">→</span>
+            <button class="date-pick is-empty" type="button" id="dateOutIn" data-act="calopen" aria-haspopup="dialog" aria-controls="dateCalModal">
+              <span class="date-pick-lb">도착일</span>
+              <span class="date-pick-val" id="dateOutVal">날짜 선택</span>
+            </button>
           </div>
           <p class="date-out is-empty" id="dateOut"></p>
 
@@ -481,6 +485,40 @@
   </div>
 </div>
 
+<!-- v166 · 📅 여행 날짜 한 번에 고르기 (출발일 → 도착일 범위 선택) -->
+<div class="rm-modal cal-modal" id="dateCalModal" hidden>
+  <div class="rm-modal-bg" data-act="calclose"></div>
+  <div class="rm-modal-card cal-card" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+    <div class="rm-modal-head cal-head">
+      <h2 id="calTitle">여행 날짜</h2>
+      <button class="rm-modal-x" type="button" data-act="calclose" aria-label="닫기">✕</button>
+    </div>
+    <div class="cal-sum">
+      <div class="cal-sum-item">
+        <small>출발일</small>
+        <b id="calInTxt">날짜 선택</b>
+      </div>
+      <span class="cal-sum-ar" aria-hidden="true">→</span>
+      <div class="cal-sum-item">
+        <small>도착일</small>
+        <b id="calOutTxt">날짜 선택</b>
+      </div>
+    </div>
+    <p class="cal-hint" id="calHint" aria-live="polite">출발일을 골라 주세요</p>
+    <div class="cal-nav">
+      <button class="cal-nav-btn" type="button" data-act="calprev" aria-label="이전 달">‹</button>
+      <b class="cal-month" id="calMonth"></b>
+      <button class="cal-nav-btn" type="button" data-act="calnext" aria-label="다음 달">›</button>
+    </div>
+    <div class="cal-wk" id="calWk" aria-hidden="true"></div>
+    <div class="cal-grid" id="calGrid" role="group" aria-labelledby="calMonth"></div>
+    <div class="cal-foot">
+      <button class="cal-btn ghost" type="button" data-act="calreset">초기화</button>
+      <button class="cal-btn primary" type="button" id="calApply" data-act="calapply" disabled>적용하기</button>
+    </div>
+  </div>
+</div>
+
 <!-- v100 · 🏞️ 추천 명소 — 앱 안에서 보고 바로 일정에 넣는다 -->
 <div class="rm-modal ss-modal" id="spotSheet" hidden>
   <div class="rm-modal-bg" data-act="spotclose"></div>
@@ -576,16 +614,16 @@
   </div>
 </div>
 
-<script src="i18n.js?v=165"></script>
-<script src="courses-data.js?v=165"></script>
-<script src="weather-wear.js?v=165"></script>
-<script src="app.js?v=165"></script>
-<script src="overseas.js?v=165"></script>
-<script src="room.js?v=165"></script>
-<script src="tools.js?v=165"></script>
-<script src="official-maps.js?v=165"></script>
-<script src="airport-guide.js?v=165"></script>
-<script src="airport.js?v=165"></script>
-<script src="package-tour.js?v=165"></script>
+<script src="i18n.js?v=166"></script>
+<script src="courses-data.js?v=166"></script>
+<script src="weather-wear.js?v=166"></script>
+<script src="app.js?v=166"></script>
+<script src="overseas.js?v=166"></script>
+<script src="room.js?v=166"></script>
+<script src="tools.js?v=166"></script>
+<script src="official-maps.js?v=166"></script>
+<script src="airport-guide.js?v=166"></script>
+<script src="airport.js?v=166"></script>
+<script src="package-tour.js?v=166"></script>
 </body>
 </html>

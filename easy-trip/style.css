@@ -12007,3 +12007,268 @@ img.brand-mark {
 @media (max-width: 359px) {
   .hero-art { display: none; }
 }
+
+/* ==========================================================================
+   v166 · 📅 여행 날짜 한 번에 고르기 (출발일 → 도착일 범위 선택 달력)
+   ========================================================================== */
+
+/* 첫 화면 날짜 칸 — 출발일 → 도착일 */
+.date-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 10px;
+}
+.date-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.date-pick-lb {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.date-pick-val {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.date-pick.is-empty .date-pick-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: #9db2c6;
+}
+.date-pick:active {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+}
+.date-pick:focus-visible {
+  outline: 2px solid rgba(30, 122, 194, 0.24);
+  outline-offset: 1px;
+}
+.date-pick-ar {
+  align-self: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #9db2c6;
+}
+
+/* 달력 창 */
+.cal-modal .cal-card {
+  max-width: 430px;
+  padding-bottom: calc(16px + var(--safe-b));
+}
+.cal-head {
+  margin-bottom: 10px;
+}
+.cal-sum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f7fbff;
+  border: 1px solid var(--line);
+}
+.cal-sum-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cal-sum-item small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.cal-sum-item b {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.cal-sum-ar {
+  font-size: 15px;
+  font-weight: 700;
+  color: #9db2c6;
+}
+.cal-hint {
+  min-height: 18px;
+  margin: 8px 2px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+  word-break: keep-all;
+}
+.cal-hint.is-set {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--sky-deep);
+}
+.cal-nav {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cal-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cal-nav-btn:active:not(:disabled) {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+}
+.cal-nav-btn:disabled {
+  color: #c9d6e2;
+  background: #fafcfe;
+}
+.cal-month {
+  text-align: center;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.cal-wk {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 10px;
+}
+.cal-wk span {
+  padding: 4px 0 6px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.cal-wk span.sun { color: #d27a6c; }
+.cal-wk span.sat { color: #6d9cc4; }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+}
+.cal-pad {
+  height: 44px;
+}
+.cal-day {
+  position: relative;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cal-day span {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.cal-day.sun:not(:disabled) span { color: #d27a6c; }
+.cal-day.sat:not(:disabled) span { color: #6d9cc4; }
+.cal-day:disabled {
+  color: #c6d3df;
+  cursor: default;
+}
+.cal-day.is-range {
+  background: var(--sky-soft);
+}
+.cal-day.is-range span { color: var(--sky-deep); font-weight: 700; }
+.cal-day.is-start::before,
+.cal-day.is-end::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 50%;
+  background: var(--sky-soft);
+}
+.cal-day.is-start::before { right: 0; }
+.cal-day.is-end::before { left: 0; }
+.cal-day.is-start.is-same::before,
+.cal-day.is-end.is-same::before,
+.cal-day.is-start.is-single::before { display: none; }
+.cal-day.is-start span,
+.cal-day.is-end span {
+  background: var(--sky);
+  color: #fff !important;
+  font-weight: 800;
+  box-shadow: 0 6px 14px -6px rgba(30, 122, 194, 0.7);
+}
+.cal-day.is-today:not(.is-start):not(.is-end) span {
+  box-shadow: inset 0 0 0 1.5px var(--sky);
+  color: var(--sky-deep);
+  font-weight: 800;
+}
+.cal-day:not(:disabled):active span {
+  background: var(--sky-soft);
+}
+.cal-day.is-start:active span,
+.cal-day.is-end:active span {
+  background: var(--sky-deep);
+}
+.cal-foot {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cal-btn {
+  min-height: 48px;
+  border-radius: 13px;
+  font-size: 15.5px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.cal-btn.ghost {
+  background: #f4f8fb;
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+.cal-btn.primary {
+  background: var(--sky-deep);
+  color: #fff;
+  box-shadow: 0 12px 22px -14px rgba(27, 127, 199, 0.85);
+}
+.cal-btn.primary:disabled {
+  background: #dbe7f2;
+  color: #fff;
+  box-shadow: none;
+}
+
+/* 달력 창 위에서도 안내 토스트가 보이게 */
+.toast { z-index: 140; }

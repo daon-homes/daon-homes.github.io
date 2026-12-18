@@ -646,7 +646,20 @@
     /* ---------- v146 — 권역 도우미 로고 단추(가이드맨 · 판다투어 · 로투차) ---------- */
     ["지역별 자유패키지 · 카톡 상담", "Regional packages · KakaoTalk", "地域別パッケージ・カカオ相談", "各地区自由行·Kakao咨询", "Gói theo vùng · Tư vấn Kakao", "Paquetes por región · Kakao"],
     ["장가계·상하이 등 단독투어", "Private tours (Zhangjiajie, Shanghai…)", "張家界・上海などの専用ツアー", "张家界·上海等专属游", "Tour riêng (Trương Gia Giới, Thượng Hải…)", "Tours privados (Zhangjiajie, Shanghái…)"],
-    ["장가계·하이난 특화", "Zhangjiajie & Hainan specialist", "張家界・海南専門", "张家界·海南专门", "Chuyên Trương Gia Giới & Hải Nam", "Especialista en Zhangjiajie y Hainan"]
+    ["장가계·하이난 특화", "Zhangjiajie & Hainan specialist", "張家界・海南専門", "张家界·海南专门", "Chuyên Trương Gia Giới & Hải Nam", "Especialista en Zhangjiajie y Hainan"],
+
+    /* ---------- v166 — 출발일 → 도착일 범위 선택 달력 ---------- */
+    ["도착일", "Return", "帰る日", "返回日", "Ngày về", "Regreso"],
+    ["날짜 선택", "Select dates", "日付を選択", "选择日期", "Chọn ngày", "Elegir fechas"],
+    ["여행 날짜", "Travel dates", "旅行の日付", "旅行日期", "Ngày chuyến đi", "Fechas del viaje"],
+    ["출발일을 골라 주세요", "Pick a departure date", "出発日を選んでください", "请选择出发日", "Hãy chọn ngày đi", "Elige la fecha de salida"],
+    ["도착일을 골라 주세요", "Pick a return date", "帰る日を選んでください", "请选择返回日", "Hãy chọn ngày về", "Elige la fecha de regreso"],
+    ["초기화", "Reset", "リセット", "重置", "Đặt lại", "Restablecer"],
+    ["적용하기", "Apply", "適用する", "应用", "Áp dụng", "Aplicar"],
+    ["이전 달", "Previous month", "前の月", "上个月", "Tháng trước", "Mes anterior"],
+    ["다음 달", "Next month", "次の月", "下个月", "Tháng sau", "Mes siguiente"],
+    ["최대 30박 31일까지 고를 수 있어요", "You can pick up to 30 nights (31 days)", "最大30泊31日まで選べます", "最多可选30晚31天", "Có thể chọn tối đa 30 đêm 31 ngày", "Puedes elegir hasta 30 noches (31 días)"],
+    ["같은 날을 다시 누르면 당일치기", "Tap the same day again for a day trip", "同じ日をもう一度押すと日帰り", "再点同一天即为一日游", "Nhấn lại cùng ngày để đi trong ngày", "Toca el mismo día otra vez para ir y volver"]
   ];
 
   /* ---------- 사전 만들기 ---------- */
