@@ -14483,6 +14483,25 @@
       save();
       renderPlanState();
     },
+    /* v157 — 🧳 패키지여행 추천의 [이 여행지로 일정 짜기]: 권역과 여행지를 앱에 고른다 */
+    pickDest: function (name, areaId) {
+      try {
+        const nm = String(name || "").slice(0, 20);
+        if (!nm) return false;
+        const ar = areaId && AREA_BY_ID[areaId] ? areaById(areaId) : areaById(areaKnown(nm) || S.area || "domestic");
+        if (S.area !== ar.id) setArea(ar.id);
+        setPickedDest(nm, ar.region);
+        save();
+        renderDests();
+        renderHeader();
+        renderAfterTripChange();
+        renderWz();
+        if (window.BKI18N) window.BKI18N.apply(document);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
     syncDates: function () {
       renderPlanState();
     },
@@ -14850,7 +14869,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 156;
+  window.BK_APP_VER = 157;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.

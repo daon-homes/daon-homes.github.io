@@ -16,11 +16,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=156" />
-<link rel="stylesheet" href="overseas.css?v=156" />
-<link rel="stylesheet" href="tools.css?v=156" />
-<link rel="stylesheet" href="official-maps.css?v=156" />
-<link rel="stylesheet" href="airport.css?v=156" />
+<link rel="stylesheet" href="style.css?v=157" />
+<link rel="stylesheet" href="overseas.css?v=157" />
+<link rel="stylesheet" href="tools.css?v=157" />
+<link rel="stylesheet" href="official-maps.css?v=157" />
+<link rel="stylesheet" href="airport.css?v=157" />
+<link rel="stylesheet" href="package-tour.css?v=157" />
 </head>
 <body>
 
@@ -117,6 +118,13 @@
             <span class="omap-launch-ic" aria-hidden="true">🗺️</span>
             <span class="omap-launch-tx"><b>공식 관광지도</b><small>26개 도시 공식 지도 · 한국어로 봐요</small></span>
             <span class="omap-launch-ar" aria-hidden="true">›</span>
+          </button>
+
+          <!-- v157 · 🧳 패키지여행 추천 — 칩 네 개만 고르면 취향에 맞는 패키지를 골라 드린다 -->
+          <button class="pkg-launch" type="button" data-pkg="open" aria-label="패키지여행 추천 열기">
+            <span class="pkg-launch-ic" aria-hidden="true">🧳</span>
+            <span class="pkg-launch-tx"><b>패키지여행 추천</b><small>내 취향만 고르면 저렴하고 알찬 패키지를 골라드려요</small></span>
+            <span class="pkg-launch-ar" aria-hidden="true">›</span>
           </button>
 
           <!-- v146 — 🌴 동남아·🇨🇳 중국 도우미(가이드맨·중국투어)는 아래 업체 로고 단추를 눌렀을 때만 열린다 -->
@@ -440,6 +448,18 @@
   </div>
 </div>
 
+<!-- v157 · 🧳 패키지여행 취향 추천 — 취향 칩 → Top 4 → 여행사 검색·일정 짜기 -->
+<div class="rm-modal ss-modal pkg-modal" id="pkgSheet" hidden>
+  <div class="rm-modal-bg" data-pkg="close"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="pkgTitle">
+    <div class="rm-modal-head">
+      <h2 id="pkgTitle">🧳 패키지여행 추천</h2>
+      <button class="rm-modal-x" type="button" data-pkg="close" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body" id="pkgBody"></div>
+  </div>
+</div>
+
 <!-- 여행 계획 취소 확인 창 -->
 <div class="cx-modal" id="resetModal" hidden>
   <div class="cx-bg" data-act="resetClose"></div>
@@ -549,13 +569,14 @@
   </div>
 </div>
 
-<script src="i18n.js?v=156"></script>
-<script src="courses-data.js?v=156"></script>
-<script src="app.js?v=156"></script>
-<script src="overseas.js?v=156"></script>
-<script src="room.js?v=156"></script>
-<script src="tools.js?v=156"></script>
-<script src="official-maps.js?v=156"></script>
-<script src="airport.js?v=156"></script>
+<script src="i18n.js?v=157"></script>
+<script src="courses-data.js?v=157"></script>
+<script src="app.js?v=157"></script>
+<script src="overseas.js?v=157"></script>
+<script src="room.js?v=157"></script>
+<script src="tools.js?v=157"></script>
+<script src="official-maps.js?v=157"></script>
+<script src="airport.js?v=157"></script>
+<script src="package-tour.js?v=157"></script>
 </body>
 </html>

@@ -1,0 +1,269 @@
+/* ==========================================================================
+   BK TRAVEL · v157 — 🧳 패키지여행 취향 추천 (여는 단추 + 추천 창 모양)
+   · 여행지 고르기 화면의 단추와 그 단추로 열리는 창의 모양만 담는다.
+   · 기존 style.css / overseas.css / tools.css / official-maps.css 는 건드리지 않는다.
+   ========================================================================== */
+
+/* ---------------------------------------------------------- 여는 단추 */
+.pkg-launch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: linear-gradient(135deg, #fff7ec 0%, #fff1f4 100%);
+  border: 1px solid #f6ddc4;
+  border-radius: 18px;
+  padding: 11px 13px;
+  margin: 0 0 10px;
+  box-shadow: 0 10px 22px -20px rgba(122, 61, 16, 0.65);
+}
+.pkg-launch:active { transform: scale(0.995); }
+.pkg-launch-ic { font-size: 25px; line-height: 1; }
+.pkg-launch-tx { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.pkg-launch-tx b { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: #7a3d10; }
+.pkg-launch-tx small { font-size: 12.5px; color: #8a6a4f; line-height: 1.35; margin-top: 1px; word-break: keep-all; }
+.pkg-launch-ar { flex: 0 0 auto; font-size: 20px; font-weight: 800; color: #ef8a3c; }
+
+/* -------------------------------------------------------------- 창 */
+.pkg-modal .rm-modal-card {
+  max-height: 90vh;
+  padding-bottom: calc(16px + var(--safe-b));
+}
+.pkg-modal .rm-modal-body { min-width: 0; }
+
+.pkg-lead {
+  margin: 0 0 10px;
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: #53708c;
+  word-break: keep-all;
+}
+.pkg-lead b { color: #d0610c; }
+
+/* ---------------------------------------------------------- 취향 고르기 */
+.pkg-group { margin-bottom: 9px; }
+.pkg-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 5px;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #24486a;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.pkg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pkg-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid #dbe8f4;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #34546e;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pkg-chip.is-on {
+  background: #f2833a;
+  border-color: #f2833a;
+  color: #fff;
+  box-shadow: 0 8px 14px -10px rgba(214, 105, 26, 0.9);
+}
+.pkg-chip:active { transform: scale(0.97); }
+
+/* ---------------------------------------------------------- 추천 결과 머리 */
+.pkg-result-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 13px 0 8px;
+  padding-top: 11px;
+  border-top: 1px dashed #dbe8f4;
+}
+.pkg-result-head b {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #0f3350;
+  letter-spacing: -0.03em;
+}
+.pkg-result-head span {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: #6b8aa6;
+  word-break: keep-all;
+}
+
+.pkg-note {
+  margin: 0 0 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff6e8;
+  border: 1px solid #ffdca8;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8a5510;
+  word-break: keep-all;
+}
+
+/* ---------------------------------------------------------- 추천 카드 */
+.pkg-list { display: flex; flex-direction: column; gap: 10px; }
+.pkg-card {
+  border: 1px solid #dcebf9;
+  background: linear-gradient(180deg, #fbfdff 0%, #f6fbff 100%);
+  border-radius: 18px;
+  padding: 13px 12px;
+}
+.pkg-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.pkg-rank {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff1e6;
+  border: 1px solid #ffd8b8;
+  color: #c2570c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.pkg-area-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #eef7ff;
+  border: 1px solid #d7e9f8;
+  color: #55788f;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.pkg-title {
+  margin: 2px 0 3px;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  color: #0f3350;
+  word-break: keep-all;
+}
+.pkg-price {
+  margin: 0 0 7px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #d0610c;
+  letter-spacing: -0.02em;
+}
+.pkg-price small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7b8ea3;
+  letter-spacing: -0.01em;
+}
+.pkg-why {
+  margin: 0 0 8px;
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: #2f4f6b;
+  word-break: keep-all;
+}
+.pkg-why .pkg-hit { color: #c2570c; font-weight: 900; }
+
+.pkg-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.pkg-check {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: #f1f8ff;
+  border: 1px solid #d7e9f8;
+  font-size: 11px;
+  font-weight: 800;
+  color: #2c5f85;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pkg-acts { display: flex; flex-direction: column; gap: 6px; }
+.pkg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  text-align: center;
+  line-height: 1.3;
+  word-break: keep-all;
+  cursor: pointer;
+}
+.pkg-btn:active { transform: scale(0.995); }
+.pkg-btn.main {
+  background: #2e9be8;
+  color: #fff;
+  box-shadow: 0 12px 22px -16px rgba(46, 155, 232, 0.9);
+}
+.pkg-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.pkg-subgrid.is-one { grid-template-columns: 1fr; }
+.pkg-btn.sub {
+  min-height: 40px;
+  background: #f7fafc;
+  color: #3d5570;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 800;
+}
+.pkg-btn.trip {
+  background: #eef6fd;
+  color: #1b7fc7;
+  border: 1px solid #cfe6fa;
+}
+
+.pkg-foot {
+  margin: 11px 0 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #7b8ea3;
+  word-break: keep-all;
+}
+.pkg-foot b { color: #8a6a4f; font-weight: 800; }
+
+/* 아주 좁은 화면(320px)에서도 넘치지 않게 */
+@media (max-width: 340px) {
+  .pkg-chip { padding: 6px 9px; font-size: 12px; }
+  .pkg-card { padding: 12px 11px; }
+  .pkg-title { font-size: 15px; }
+  .pkg-btn { font-size: 13px; }
+}
