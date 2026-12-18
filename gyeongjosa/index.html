@@ -224,6 +224,15 @@
     .field { margin-top: 15px; }
     .flabel { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 6px; }
     .flabel small { font-weight: 600; color: #9aa0aa; font-size: 12px; }
+    .flabel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .flabel-row .flabel { margin-bottom: 0; }
+    .contact-pick-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d5dce8; background: #f4f7fb; color: #2456a6; border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
+    .contact-pick-btn:active { background: #e6edf7; }
+    .contact-list { display: flex; flex-direction: column; gap: 6px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .contact-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; background: #f6f7f9; border: 1px solid #e7eaf0; }
+    .contact-item:active { background: #eef1f5; }
+    .contact-item .ci-name { font-size: 14.5px; font-weight: 800; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .contact-item .ci-tel { font-size: 13px; font-weight: 700; color: #2456a6; font-variant-numeric: tabular-nums; white-space: nowrap; flex: 0 0 auto; }
     .inp { width: 100%; border: 1.5px solid #e1e5ec; border-radius: 12px; padding: 12px 13px; font-size: 15.5px; background: #fafbfc; outline: none; }
     .inp:focus { border-color: #1e293b; background: #fff; }
     textarea.inp { resize: vertical; min-height: 64px; }
@@ -483,15 +492,6 @@
             <button type="button" class="chip plus" data-add="300000">+30만</button>
             <button type="button" class="chip reset" data-add-reset="1">초기화</button>
           </div>
-          <div class="chip-sub">빠른 금액 (한 번에 넣기)</div>
-          <div class="chips" id="amountChips">
-            <button type="button" class="chip" data-amount="50000">5만</button>
-            <button type="button" class="chip" data-amount="100000">10만</button>
-            <button type="button" class="chip" data-amount="150000">15만</button>
-            <button type="button" class="chip" data-amount="200000">20만</button>
-            <button type="button" class="chip" data-amount="300000">30만</button>
-            <button type="button" class="chip" data-amount="500000">50만</button>
-          </div>
         </div>
 
         <button type="button" class="extra-toggle" id="extraToggle" aria-expanded="false" hidden>추가 정보 입력 (선택) ▾</button>
@@ -511,7 +511,10 @@
           </div>
 
           <div class="field">
-            <label class="flabel" for="fPhone">전화번호 <small>(선택)</small></label>
+            <div class="flabel-row">
+              <label class="flabel" for="fPhone">전화번호 <small>(선택)</small></label>
+              <button type="button" class="contact-pick-btn" id="pickContactBtn">연락처 불러오기</button>
+            </div>
             <input class="inp" type="tel" inputmode="tel" id="fPhone" placeholder="예) 010-1234-5678" autocomplete="off" />
           </div>
 
@@ -642,6 +645,20 @@
       <div class="modal-actions">
         <button type="button" id="pinCancel">취소</button>
         <button type="button" id="pinOk" class="primary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ 연락처 고르기 (저장된 내역에서) ══════════ -->
+  <div id="contactSheet" class="sheet-wrap" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="contactSheetTitle">
+      <div class="sheet-head">
+        <h3 id="contactSheetTitle">저장된 연락처에서 고르기</h3>
+        <button type="button" class="sheet-close" data-close="contactSheet" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p class="set-desc">이 기록장에 전화번호를 남긴 분들이에요. 누르면 번호가 채워져요.</p>
+        <div class="contact-list" id="contactList"></div>
       </div>
     </div>
   </div>
@@ -1413,10 +1430,6 @@
     Array.prototype.forEach.call(document.querySelectorAll('#relationChips .chip'), function(b){
       b.className = 'chip' + (relVal === b.getAttribute('data-rel') ? ' on' : '');
     });
-    var amt = Number($('fAmount').value.replace(/[^0-9]/g, '')) || 0;
-    Array.prototype.forEach.call(document.querySelectorAll('#amountChips .chip'), function(b){
-      b.className = 'chip' + (amt === Number(b.getAttribute('data-amount')) ? ' on' : '');
-    });
     Array.prototype.forEach.call(document.querySelectorAll('#methodChips .chip'), function(b){
       b.className = 'chip' + (editMethod === b.getAttribute('data-method') ? ' on' : '');
     });
@@ -1494,6 +1507,7 @@
     $('fDate').value = it ? (it.date || todayStr()) : (opts.date || todayStr());
     $('fEvent').value = it ? (it.event || '') : (opts.event || '');
     $('fName').value = it ? (it.name || '') : '';
+    $('fName').removeAttribute('data-auto');
     $('fRelation').value = it ? (it.relation || '') : '';
     $('fPhone').value = it ? (it.phone || '') : '';
     $('fAmount').value = it && it.amount ? Number(it.amount).toLocaleString('ko-KR') : '';
@@ -1537,9 +1551,85 @@
   function formatPhone(v){
     var s = String(v || '').trim();
     var d = s.replace(/[^0-9]/g, '');
+    if (d.indexOf('82') === 0 && (d.length === 12 || d.length === 13)) d = '0' + d.slice(2);
     if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
-    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    if (d.length === 10){
+      if (d.indexOf('02') === 0) return d.slice(0, 2) + '-' + d.slice(2, 6) + '-' + d.slice(6);
+      return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    }
+    if (d.length === 9 && d.indexOf('02') === 0) return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
     return s;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     연락처 불러오기 (안드로이드 크롬 Contact Picker API → 없으면 저장된 내역에서)
+     ══════════════════════════════════════════════════════════ */
+  function contactsSupported(){
+    return !!(navigator.contacts && typeof navigator.contacts.select === 'function');
+  }
+
+  function savedContacts(){
+    var items = (state.items || []).slice().sort(function(a, b){
+      return String(b.date || '').localeCompare(String(a.date || '')) || ts(b.createdAt) - ts(a.createdAt);
+    });
+    var seen = {}, out = [];
+    items.forEach(function(it){
+      var tel = formatPhone(it.phone || '');
+      var digits = String(tel).replace(/[^0-9]/g, '');
+      if (!digits) return;
+      var name = String(it.name || '').trim();
+      if (!seen[digits]){ seen[digits] = { name: name, tel: tel }; out.push(seen[digits]); }
+      else if (!seen[digits].name && name){ seen[digits].name = name; }
+    });
+    return out;
+  }
+
+  function applyContact(name, tel){
+    var phone = formatPhone(tel);
+    if (!String(phone).replace(/[^0-9]/g, '')){ toast('전화번호가 없는 연락처예요'); return; }
+    $('fPhone').value = phone;
+    var nm = String(name || '').trim();
+    if (nm){
+      var cur = $('fName').value.trim();
+      if (!cur || $('fName').getAttribute('data-auto') === '1'){
+        $('fName').value = nm;
+        $('fName').setAttribute('data-auto', '1');
+      }
+    }
+    paintEditChips();
+    toast(nm ? ('“' + nm + '” 연락처를 불러왔어요') : '전화번호를 불러왔어요');
+  }
+
+  function openContactSheet(){
+    var list = savedContacts();
+    if (!list.length){
+      toast('이 브라우저에서는 직접 번호를 입력해 주세요 (안드로이드 크롬에서는 폰 연락처 열기 지원)');
+      return;
+    }
+    $('contactList').innerHTML = list.map(function(c){
+      return '<button type="button" class="contact-item" data-contact-tel="' + esc(c.tel) + '" data-contact-name="' + esc(c.name) + '">'
+        + '<span class="ci-name">' + esc(c.name || '이름 없음') + '</span>'
+        + '<span class="ci-tel">' + esc(c.tel) + '</span>'
+        + '</button>';
+    }).join('');
+    openOverlay($('contactSheet'), 'contactSheet');
+  }
+
+  function pickContact(){
+    if (contactsSupported()){
+      navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function(selected){
+        if (!selected || !selected.length) return;
+        var c = selected[0] || {};
+        var nm = (c.name && c.name.length) ? c.name[0] : '';
+        var tl = (c.tel && c.tel.length) ? c.tel[0] : '';
+        applyContact(nm, tl);
+      }).catch(function(err){
+        if (err && err.name === 'AbortError') return;
+        openContactSheet();
+      });
+      return;
+    }
+    openContactSheet();
   }
 
   /* ---------- 사진 압축 · 업로드 ---------- */
@@ -2101,7 +2191,7 @@
     });
 
     // 바깥 클릭으로 닫기 (기간·설정만)
-    ['periodModal', 'settingsModal'].forEach(function(id){
+    ['periodModal', 'settingsModal', 'contactSheet'].forEach(function(id){
       $(id).addEventListener('click', function(e){
         if (e.target === $(id)) closeOverlay($(id));
       });
@@ -2182,13 +2272,6 @@
       $('fRelation').value = ($('fRelation').value.trim() === v) ? '' : v;
       paintEditChips();
     });
-    $('amountChips').addEventListener('click', function(e){
-      var b = e.target.closest('[data-amount]');
-      if (!b) return;
-      var v = Number(b.getAttribute('data-amount'));
-      $('fAmount').value = v.toLocaleString('ko-KR');
-      paintEditChips();
-    });
     // 금액 누적 더하기 (+5만 · +10만 · +20만 · +30만 · 초기화)
     $('addAmountChips').addEventListener('click', function(e){
       var rst = e.target.closest('[data-add-reset]');
@@ -2206,6 +2289,16 @@
     });
     $('fPhone').addEventListener('blur', function(){
       $('fPhone').value = formatPhone($('fPhone').value);
+    });
+    $('fName').addEventListener('input', function(){
+      $('fName').removeAttribute('data-auto');
+    });
+    $('pickContactBtn').addEventListener('click', pickContact);
+    $('contactList').addEventListener('click', function(e){
+      var b = e.target.closest('[data-contact-tel]');
+      if (!b) return;
+      applyContact(b.getAttribute('data-contact-name') || '', b.getAttribute('data-contact-tel') || '');
+      closeOverlay($('contactSheet'));
     });
     $('methodChips').addEventListener('click', function(e){
       var b = e.target.closest('[data-method]');
@@ -2331,7 +2424,7 @@
     getUi: function(){ return ui; },
     buildCsv: buildCsv,
     recentEvents: recentEvents,
-    version: '1.2.0'
+    version: '1.2.1'
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
