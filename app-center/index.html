@@ -294,21 +294,21 @@
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
   var LOCK_KEY = 'app-center-lock-v1';
-  var MIGRATE_KEY = 'app-center-migrate-v7';
+  var MIGRATE_KEY = 'app-center-migrate-v8';
   var LOCK_SALT = 'daon-app-center';
   var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
   var HOUR24 = 24 * 60 * 60 * 1000;
   var DEFAULT = [
     // [앱이름, 카테고리, 대표주소, 부가설명, 보조링크/버튼목록]
     ['센텀유블레스 분양현황 (본부장 전용)','분양·부동산','https://utop-unit-manager.springaura6.chatgpt.site/','동·호수 현황, 워킹·대표콜 순번, 1본부 계약자·방문예정자 관리',[['📄 계약 필요서류','https://daon-homes.github.io/centum-sales/']]],
-    ['센텀유블레스 공식 홈페이지','분양·부동산','https://daon-homes.github.io/gwangyang-centum-ublesse/','구글·네이버 검색 노출용 공식 웹페이지 (1666-2553 · 관심고객 폼)'],
+    ['센텀유블레스 공식 홈페이지','분양·부동산','https://daon-homes.github.io/gwangyang-centum-ublesse/','구글·네이버 검색 노출용 공식 웹페이지 (1666-2553 · 관심고객 폼)',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/gwangyang-centum-ublesse']]],
     ['광양 센텀유블레스 홍보 모바일웹','분양·부동산','https://gwangyang-centum-ublesse.springaura6.chatgpt.site/','모바일 전용 1분 타입 찾기 및 분양 상담 사이트'],
-    ['e편한세상 여수 글렌츠','분양·부동산','https://daon-homes.github.io/yeosu-glentz/','여수 글렌츠 공식 안내 및 관심고객 사전접수'],
-    ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/','호실별 공실·임대 현황, 보증금/월세 합계 집계, 평↔㎡ 자동 환산'],
-    ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/','147명 회원명부, 월간 행사 달력, 회비 수납표, 광양 한 바퀴',[['📲 앱 설치 안내','https://daon-homes.github.io/app/jc.html']]],
-    ['굿브라더스 골프동호회','동호회·단체','https://goodbrothers-club-shared.springaura6.chatgpt.site/club','회원 27명 명부·연회비 납부 현황·수입지출 장부·라운딩 일정과 조편성·갤러리·골프장 28곳 잔여티 요금 비교 (공용 서버 실시간 연동)'],
-    ['BK TRAVEL (쉬운 여행 플래너)','여행·생활','https://daon-homes.github.io/easy-trip/','국내·해외 5권역, 여행짜기 6단계, 만능도구, 단독투어 가이드맨 연동',[['📲 앱 설치 안내','https://daon-homes.github.io/app/bktravel.html']]],
-    ['다온홈즈 공식 홈페이지','사업·업무','https://daon-homes.github.io/','아파트 경매 매매 전문 다온홈즈 공식 포털'],
+    ['e편한세상 여수 글렌츠','분양·부동산','https://daon-homes.github.io/yeosu-glentz/','여수 글렌츠 공식 안내 및 관심고객 사전접수',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/yeosu-glentz']]],
+    ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/','호실별 공실·임대 현황, 보증금/월세 합계 집계, 평↔㎡ 자동 환산',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/sangga-manager']]],
+    ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/','147명 회원명부, 월간 행사 달력, 회비 수납표, 광양 한 바퀴',[['📲 앱 설치 안내','https://daon-homes.github.io/app/jc.html'],['💻 소스코드','https://github.com/daon-homes/donggwangyang-jc-src']]],
+    ['굿브라더스 골프동호회','동호회·단체','https://goodbrothers-club-shared.springaura6.chatgpt.site/club','회원 27명 명부·연회비·수입지출 장부·라운딩·갤러리·28곳 잔여티 (예전 운영 앱 + 수정용 새 앱 연결)',[['🛠️ 수정용 새 앱','https://daon-homes.github.io/good-brothers-golf/'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/good-brothers-golf']]],
+    ['BK TRAVEL (쉬운 여행 플래너)','여행·생활','https://daon-homes.github.io/easy-trip/','국내·해외 5권역, 여행짜기 6단계, 만능도구, 단독투어 가이드맨 연동',[['📲 앱 설치 안내','https://daon-homes.github.io/app/bktravel.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/easy-trip']]],
+    ['다온홈즈 공식 홈페이지','사업·업무','https://daon-homes.github.io/','아파트 경매 매매 전문 다온홈즈 공식 포털',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io']]],
     ['광양 센텀유블레스 공식 유튜브','홍보·수익 채널','https://www.youtube.com/channel/UCyG8kPMNksX-58V_iwt0PCA','센텀유블레스 분양 쇼츠 전문 공식 채널'],
     ['광양 센텀유블레스 공식 인스타그램','홍보·수익 채널','https://www.instagram.com/gwangyang_centum/','@gwangyang_centum 릴스 홍보'],
     ['처리07 쇼핑 유튜브','홍보·수익 채널','https://www.youtube.com/@cheori07','골프용품 & 가성비 생활용품 쇼핑쇼츠 채널'],
@@ -366,18 +366,24 @@
       def.forEach(function(d){
         var k = d[2].replace(/\/+$/,'');
         var byName = rows.filter(function(r){ return r[0] === d[0]; })[0];
-        if(byName && (byName[2] !== d[2] || byName[3] !== d[3])){
-          byName[2] = d[2];
-          byName[3] = d[3];
-          changed = true;
-        } else if(!byName && !byUrl[k]){
+        if(byName){
+          var dSub = JSON.stringify(d[4] || []);
+          var bSub = JSON.stringify(byName[4] || []);
+          if(byName[2] !== d[2] || byName[3] !== d[3] || bSub !== dSub){
+            byName[2] = d[2];
+            byName[3] = d[3];
+            if(d[4]) byName[4] = d[4];
+            else if(byName.length > 4) byName.length = 4;
+            changed = true;
+          }
+        } else if(!byUrl[k]){
           rows.push(d);
           changed = true;
         }
       });
-      if(localStorage.getItem(MIGRATE_KEY) !== '7' || changed){
+      if(localStorage.getItem(MIGRATE_KEY) !== '8' || changed){
         localStorage.setItem(KEY, JSON.stringify(rows));
-        localStorage.setItem(MIGRATE_KEY, '7');
+        localStorage.setItem(MIGRATE_KEY, '8');
       }
     }catch(e){}
     return rows;
