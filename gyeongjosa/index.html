@@ -466,9 +466,7 @@
 
         <div class="field" id="fieldEvent">
           <label class="flabel" for="fEvent">경조사명</label>
-          <input class="inp" type="text" id="fEvent" placeholder="예) 황수환선배 둘째아들 결혼식" autocomplete="off" />
-          <div class="chip-sub" id="recentEventsLabel" hidden>최근 행사 · 누르면 같은 행사로 이어서 입력해요</div>
-          <div class="chips" id="recentEventChips" hidden></div>
+          <input class="inp" type="text" id="fEvent" autocomplete="off" />
           <div class="chip-sub">행사 종류</div>
           <div class="chips" id="eventChips">
             <button type="button" class="chip" data-event="결혼식">결혼식</button>
@@ -481,7 +479,7 @@
 
         <div class="field" id="fieldName">
           <label class="flabel" for="fName" id="fNameLabel">이름</label>
-          <input class="inp" type="text" id="fName" placeholder="예) 홍길동" autocomplete="off" />
+          <input class="inp" type="text" id="fName" autocomplete="off" />
         </div>
 
         <div class="field" id="fieldAmount">
@@ -519,7 +517,7 @@
               <label class="flabel" for="fPhone">전화번호 <small>(선택)</small></label>
               <button type="button" class="contact-pick-btn" id="pickContactBtn">연락처 불러오기</button>
             </div>
-            <input class="inp" type="tel" inputmode="tel" id="fPhone" placeholder="예) 010-1234-5678" autocomplete="off" />
+            <input class="inp" type="tel" inputmode="tel" id="fPhone" autocomplete="off" />
           </div>
 
           <div class="field">
@@ -1272,10 +1270,12 @@
   }
 
   // 기존/최근 행사 목록 (새 내역 입력 모달의 행사 칩 · 이 행사에 추가 기본값)
-  function recentEvents(limit){
+  // type('in'/'out')을 주면 그 구분의 내역만으로 행사를 추린다
+  function recentEvents(limit, type){
     var map = {};
     var list = [];
     state.items.forEach(function(it){
+      if (type && it.type !== type) return;
       var ev = String(it.event || '').trim();
       if (!ev) return;
       var t = Math.max(ts(it.updatedAt), ts(it.createdAt), ts(it.date));
@@ -1464,13 +1464,6 @@
     Array.prototype.forEach.call(document.querySelectorAll('#attendChips .chip'), function(b){
       b.className = 'chip' + (editAttend === b.getAttribute('data-attend') ? ' on' : '');
     });
-    // 최근/기존 행사 칩 — 누르면 같은 행사로 이어서 입력
-    var recents = recentEvents(8);
-    $('recentEventsLabel').hidden = !recents.length;
-    $('recentEventChips').hidden = !recents.length;
-    $('recentEventChips').innerHTML = recents.map(function(r){
-      return '<button type="button" class="chip ev-chip' + (evVal === r.name ? ' on' : '') + '" data-recent-event="' + esc(r.name) + '">' + esc(r.name) + ' <small>' + r.count + '명</small></button>';
-    }).join('');
     syncQuickUI();
   }
 
@@ -2263,25 +2256,6 @@
       if (!editingId && !editMethodTouched) editMethod = defaultMethodFor('out');
       paintEditChips();
     });
-    // 최근/기존 행사 칩 — 누르면 같은 행사로 이어서 입력
-    $('recentEventChips').addEventListener('click', function(e){
-      var b = e.target.closest('[data-recent-event]');
-      if (!b) return;
-      var name = b.getAttribute('data-recent-event');
-      $('fEvent').value = name;
-      if (!editingId){
-        var r = recentEvents(50).filter(function(x){ return x.name === name; })[0];
-        if (r){
-          editType = r.type;
-          if (!editMethodTouched) editMethod = defaultMethodFor(editType);
-          if (r.date) $('fDate').value = r.date;
-          $('fContinuous').checked = true;
-          saveContPref(true);
-        }
-        toast('“' + name + '” 행사에 이어서 입력해요');
-      }
-      paintEditChips();
-    });
     // 초간단 모드: 추가 정보 입력 펼치기/접기
     $('extraToggle').addEventListener('click', function(){
       quickExtraOpen = !quickExtraOpen;
@@ -2454,7 +2428,7 @@
     getUi: function(){ return ui; },
     buildCsv: buildCsv,
     recentEvents: recentEvents,
-    version: '1.2.1'
+    version: '1.2.2'
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
