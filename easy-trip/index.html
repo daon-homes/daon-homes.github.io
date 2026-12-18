@@ -16,24 +16,24 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=160" />
-<link rel="stylesheet" href="overseas.css?v=160" />
-<link rel="stylesheet" href="tools.css?v=160" />
-<link rel="stylesheet" href="official-maps.css?v=160" />
-<link rel="stylesheet" href="airport.css?v=160" />
-<link rel="stylesheet" href="package-tour.css?v=160" />
+<link rel="stylesheet" href="style.css?v=161" />
+<link rel="stylesheet" href="overseas.css?v=161" />
+<link rel="stylesheet" href="tools.css?v=161" />
+<link rel="stylesheet" href="official-maps.css?v=161" />
+<link rel="stylesheet" href="airport.css?v=161" />
+<link rel="stylesheet" href="package-tour.css?v=161" />
 </head>
 <body>
 
 <header class="app-head">
   <div class="wrap brand-row">
-    <div class="brand">
+    <button class="brand" id="brandShareBtn" type="button" data-act="openshare" aria-label="BK TRAVEL 앱 공유 · 설치 링크" title="앱 공유 · 설치 링크">
       <img class="brand-mark" src="assets/bk-logo.png" width="34" height="34" alt="" aria-hidden="true" />
       <span>
         <span class="brand-name">BK TRAVEL</span>
         <span class="brand-sub">Bonggang · Easy Trip</span>
       </span>
-    </div>
+    </button>
     <div class="head-right">
       <button class="saved-head" id="savedBtn" type="button" data-act="mytrips" aria-label="📋 내 여행"><span aria-hidden="true">📋</span> <span>내 여행</span><b class="saved-n" id="savedCount" hidden></b></button>
       <button class="lang-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-label="언어 선택"><span aria-hidden="true">🌐</span> <b id="langNow" data-nol10n>한국어</b> <i aria-hidden="true">▾</i></button>
@@ -456,6 +456,42 @@
   </div>
 </div>
 
+<!-- v161 · 🔗 앱 공유 · 설치 링크 — 상단 로고를 누르면 연다 -->
+<div class="rm-modal ss-modal bks-modal" id="bkShareSheet" hidden data-nol10n>
+  <div class="rm-modal-bg" data-act="shareclose"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="bkShareTitle">
+    <div class="rm-modal-head">
+      <h2 id="bkShareTitle">🔗 BK TRAVEL 앱 공유 · 설치</h2>
+      <button class="rm-modal-x" type="button" data-act="shareclose" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body bks-body">
+      <p class="bks-lead">가족·친구에게 BK TRAVEL을 소개해 주세요. 아래 링크를 복사하거나 카카오톡·문자로 바로 보낼 수 있어요.</p>
+
+      <section class="bks-card">
+        <h3>📲 안드로이드 앱 설치 링크</h3>
+        <p class="bks-url" id="bkUrlApk">https://daon-homes.github.io/app/bktravel.html</p>
+        <div class="bks-btns">
+          <button class="bks-btn copy" type="button" data-act="sharecopy" data-target="bkUrlApk" data-label="설치 링크">📋 복사</button>
+          <button class="bks-btn share" type="button" data-act="sharesend" data-kind="apk">📤 카톡·문자 공유</button>
+        </div>
+        <p class="bks-note">안드로이드 폰에서 링크를 열면 APK 설치 안내가 나와요.</p>
+      </section>
+
+      <section class="bks-card">
+        <h3>🌐 아이폰·웹 바로 열기 링크</h3>
+        <p class="bks-url" id="bkUrlWeb">https://daon-homes.github.io/easy-trip/</p>
+        <div class="bks-btns">
+          <button class="bks-btn copy" type="button" data-act="sharecopy" data-target="bkUrlWeb" data-label="웹 링크">📋 복사</button>
+          <button class="bks-btn share" type="button" data-act="sharesend" data-kind="web">📤 공유</button>
+        </div>
+        <p class="bks-note">아이폰·PC에서는 링크를 누르면 브라우저에서 바로 열려요.</p>
+      </section>
+
+      <button class="bks-btn all" type="button" data-act="sharecopyall">💬 안내 문구째 한 번에 복사</button>
+    </div>
+  </div>
+</div>
+
 <!-- 여행 계획 취소 확인 창 -->
 <div class="cx-modal" id="resetModal" hidden>
   <div class="cx-bg" data-act="resetClose"></div>
@@ -565,15 +601,15 @@
   </div>
 </div>
 
-<script src="i18n.js?v=160"></script>
-<script src="courses-data.js?v=160"></script>
-<script src="weather-wear.js?v=160"></script>
-<script src="app.js?v=160"></script>
-<script src="overseas.js?v=160"></script>
-<script src="room.js?v=160"></script>
-<script src="tools.js?v=160"></script>
-<script src="official-maps.js?v=160"></script>
-<script src="airport.js?v=160"></script>
-<script src="package-tour.js?v=160"></script>
+<script src="i18n.js?v=161"></script>
+<script src="courses-data.js?v=161"></script>
+<script src="weather-wear.js?v=161"></script>
+<script src="app.js?v=161"></script>
+<script src="overseas.js?v=161"></script>
+<script src="room.js?v=161"></script>
+<script src="tools.js?v=161"></script>
+<script src="official-maps.js?v=161"></script>
+<script src="airport.js?v=161"></script>
+<script src="package-tour.js?v=161"></script>
 </body>
 </html>

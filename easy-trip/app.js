@@ -10291,6 +10291,59 @@
     else fail();
   }
 
+  /* ------------------------------------------------- 앱 공유 · 설치 링크 (v161)
+     상단 로고를 누르면 여는 창 — 안드로이드 설치 페이지와 웹 바로가기 주소를
+     복사하거나 카카오톡·문자(시스템 공유창)로 바로 보낸다. */
+  const SHARE_URLS = {
+    apk: "https://daon-homes.github.io/app/bktravel.html",
+    web: "https://daon-homes.github.io/easy-trip/",
+  };
+  function shareTextFor(kind) {
+    if (kind === "apk") {
+      return (
+        "[BK TRAVEL 쉬운 여행 앱]\n" +
+        "여행지 고르기부터 예약 순서·준비물·여행 중 안내까지 쉽게 알려 주는 무료 여행 앱이에요.\n\n" +
+        "📲 안드로이드 설치 링크: " + SHARE_URLS.apk + "\n" +
+        "🌐 아이폰·웹 바로 열기: " + SHARE_URLS.web
+      );
+    }
+    return (
+      "[BK TRAVEL 쉬운 여행 앱]\n" +
+      "✈️ 여행 준비는 이 앱 하나면 돼요. 예약 순서·준비물·여행 안내를 쉽게 알려 줘요.\n\n" +
+      "🌐 바로 열기: " + SHARE_URLS.web + "\n" +
+      "📲 안드로이드 설치: " + SHARE_URLS.apk
+    );
+  }
+  function openBkShare() {
+    const box = $("#bkShareSheet");
+    if (!box) return;
+    box.hidden = false;
+    document.body.style.overflow = "hidden";
+    try { box.querySelector(".rm-modal-card").scrollTop = 0; } catch (e) {}
+  }
+  function closeBkShare() {
+    const box = $("#bkShareSheet");
+    if (box) box.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function sendBkShare(kind) {
+    const url = SHARE_URLS[kind] || SHARE_URLS.web;
+    const text = shareTextFor(kind);
+    if (navigator.share) {
+      navigator.share({
+        title: kind === "apk" ? "BK TRAVEL 안드로이드 앱 설치 링크" : "BK TRAVEL · 쉬운 여행 준비",
+        text: text,
+        url: url,
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyText(text, "공유 문구를");
+      });
+      return;
+    }
+    // 공유 창을 지원하지 않는 브라우저 — 문구를 복사한 뒤 토스트로 알려 준다
+    copyText(text, "공유 문구를");
+  }
+
   /* ------------------------------------------------------------ 탭 이동
      휴대폰 뒤로가기: 화면(탭·단계·모달)을 옮길 때마다 기록을 하나씩 쌓고,
      뒤로가기를 누르면 바로 전 화면으로 돌아간다. */
@@ -13161,6 +13214,27 @@
       shareApp();
       return;
     }
+    if (act === "openshare") {
+      openBkShare();
+      return;
+    }
+    if (act === "shareclose") {
+      closeBkShare();
+      return;
+    }
+    if (act === "sharecopy") {
+      const t = document.getElementById(el.dataset.target || "");
+      copyText((t ? t.textContent : "") || SHARE_URLS.web, el.dataset.label || "링크");
+      return;
+    }
+    if (act === "sharesend") {
+      sendBkShare(el.dataset.kind || "web");
+      return;
+    }
+    if (act === "sharecopyall") {
+      copyText(shareTextFor("apk"), "안내 문구를 한 번에");
+      return;
+    }
     if (act === "editplan") {
       startEditPlan();
       return;
@@ -14114,6 +14188,11 @@
         closeSaved();
         return;
       }
+      const bs = $("#bkShareSheet");
+      if (bs && !bs.hidden) {
+        closeBkShare();
+        return;
+      }
     }
     if (e.target && e.target.id === "customDest" && e.key === "Enter") {
       e.preventDefault();
@@ -14959,7 +15038,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 160;
+  window.BK_APP_VER = 161;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.
