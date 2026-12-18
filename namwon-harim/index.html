@@ -19,9 +19,9 @@
 <meta property="og:url" content="https://daon-homes.github.io/namwon-harim/" />
 <meta property="og:image" content="https://daon-homes.github.io/namwon-harim/assets/store.jpg" />
 <link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=1.0.4" />
-<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=1.0.4" />
-<link rel="apple-touch-icon" href="assets/icon-192.png?v=1.0.4" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=1.0.5" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=1.0.5" />
+<link rel="apple-touch-icon" href="assets/icon-192.png?v=1.0.5" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
@@ -355,8 +355,8 @@
   .gift-foot-note{ font-size:11.5px; color:var(--muted); font-weight:700; }
 
   /* ───── 관리자 탭 · 도매유통 관리장 ───── */
-  .admin-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px; margin:2px 0 12px; box-shadow:var(--shadow); }
-  .atab{ height:42px; border-radius:11px; font-size:13.5px; font-weight:900; color:#78716c; }
+  .admin-tabs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px; margin:2px 0 12px; box-shadow:var(--shadow); }
+  .atab{ height:42px; border-radius:11px; font-size:11.5px; font-weight:900; color:#78716c; padding:0 3px; line-height:1.2; word-break:keep-all; }
   .atab.on{ background:var(--red); color:#fff; box-shadow:0 4px 10px rgba(200,30,30,.25); }
   .wl-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px; }
   .wl-sum-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 9px; box-shadow:var(--shadow); min-width:0; }
@@ -473,6 +473,8 @@
   .acard{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:var(--shadow); }
   .acard h3{ margin:0 0 10px; font-size:15.5px; font-weight:900; display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .mini-btn{ font-size:12px; font-weight:900; background:var(--red); color:#fff; border-radius:10px; padding:7px 11px; }
+  .add-item-h3{ font-size:13px; padding:9px 14px; border-radius:11px; background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%); box-shadow:0 4px 12px rgba(185,28,28,.3); flex:0 0 auto; white-space:nowrap; }
+  .add-item-h3:active{ transform:translateY(1px); }
   .switch-row{ display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:800; padding:8px 0; cursor:pointer; }
   .switch-row input{ width:20px; height:20px; accent-color:var(--red); margin:0; flex:0 0 auto; }
   .fld{ display:flex; flex-direction:column; gap:5px; font-size:12.5px; font-weight:800; color:#57534e; margin-top:9px; }
@@ -529,6 +531,68 @@
   .im-btns .btn-primary{ margin-top:0; }
   input[type=file]{ font-size:12.5px; }
 
+  /* ───── 고객 이용 동의 모달 ───── */
+  .consent-pop{ max-width:380px; }
+  .cp-head{ padding:20px 18px 12px; text-align:center; background:linear-gradient(150deg,#dc2626 0%,#991b1b 60%,#7f1d1d 100%); color:#fff; }
+  .cp-badge{ display:inline-block; background:var(--gold); color:#7c2d12; font-size:11px; font-weight:900; border-radius:999px; padding:3px 10px; margin-bottom:6px; }
+  .cp-head h2{ margin:0; font-size:19px; font-weight:900; letter-spacing:-.02em; line-height:1.3; }
+  .cp-head p{ margin:5px 0 0; font-size:12px; color:#fee2e2; line-height:1.5; }
+  .cp-body{ padding:12px 16px 4px; }
+  .cp-all{ display:flex; align-items:center; gap:9px; background:#fff7ed; border:1.5px solid #fed7aa; border-radius:13px; padding:11px 12px; cursor:pointer; }
+  .cp-all input{ width:21px; height:21px; accent-color:var(--red); margin:0; flex:0 0 auto; }
+  .cp-all span{ display:flex; flex-direction:column; line-height:1.25; }
+  .cp-all b{ font-size:14.5px; font-weight:900; }
+  .cp-all small{ font-size:11px; color:var(--muted); font-weight:600; margin-top:1px; }
+  .cp-item{ margin-top:9px; border:1px solid var(--line); border-radius:13px; padding:9px 11px; background:#fff; }
+  .cp-row{ display:flex; align-items:flex-start; gap:8px; cursor:pointer; }
+  .cp-row input{ width:19px; height:19px; accent-color:var(--red); margin:1px 0 0; flex:0 0 auto; }
+  .cp-row span{ display:flex; flex-direction:column; line-height:1.3; min-width:0; }
+  .cp-row b{ font-size:13px; font-weight:900; letter-spacing:-.01em; }
+  .cp-row small{ font-size:11px; color:var(--muted); font-weight:600; margin-top:2px; line-height:1.45; }
+  .cp-more{ margin-top:5px; font-size:11.5px; font-weight:800; color:var(--red-dark); text-decoration:underline; text-underline-offset:2px; }
+  .cp-detail{ margin-top:7px; background:#fffaf5; border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-size:11.5px; color:#57534e; line-height:1.55; }
+  .cp-detail ul{ margin:4px 0 0; padding-left:16px; }
+  .cp-detail li{ margin:2px 0; }
+  .cp-detail a{ display:inline-block; margin-top:6px; font-weight:900; color:var(--red); }
+  .cp-fields{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px; }
+  .cp-fields .fld input:disabled{ background:#f5f5f4; color:#a8a29e; }
+  .cp-fields .fld small{ font-weight:600; color:#a8a29e; }
+  .cp-note{ margin:8px 0 0; font-size:11px; color:var(--muted); text-align:center; }
+  .cp-foot{ padding:10px 16px 16px; }
+  .cp-submit{ width:100%; height:50px; border-radius:14px; background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%); color:#fff; font-size:15.5px; font-weight:900; box-shadow:0 7px 16px rgba(185,28,28,.3); }
+  .cp-submit:disabled{ background:#e7e5e4; color:#a8a29e; box-shadow:none; cursor:not-allowed; }
+  .cp-submit:active:not(:disabled){ transform:translateY(1px); }
+  .cp-req{ margin:7px 0 0; font-size:11.5px; color:#b45309; font-weight:700; text-align:center; }
+
+  /* 동의 설정 시트 */
+  .cset-box{ padding:14px 16px 18px; overflow-y:auto; }
+  .cset-status{ background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; border-radius:12px; padding:10px 12px; font-size:12.5px; font-weight:800; line-height:1.5; }
+  .cset-status b{ font-weight:900; }
+  .cset-status.off{ background:#fafaf9; border-color:#e7e5e4; color:#57534e; }
+  .cset-row{ display:flex; align-items:flex-start; gap:8px; margin-top:14px; font-size:13px; font-weight:800; line-height:1.4; cursor:pointer; }
+  .cset-row input{ width:19px; height:19px; accent-color:var(--red); margin:1px 0 0; flex:0 0 auto; }
+  .cset-row small{ display:block; font-weight:600; color:var(--muted); font-size:11px; margin-top:2px; }
+  .cset-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+  .cset-btns button{ height:46px; border-radius:13px; font-size:14px; font-weight:900; }
+  .cset-cancel{ background:#f5f0ea; color:#57534e; }
+  .cset-save{ background:var(--red); color:#fff; }
+  .cset-link{ display:block; margin-top:12px; text-align:center; font-size:12px; color:#78716c; text-decoration:underline; text-underline-offset:2px; }
+
+  /* 관리자 고객 동의 내역 */
+  .cs-row{ padding:10px 0; border-top:1px solid #faf0e6; }
+  .cs-row:first-child{ border-top:0; }
+  .cs-r1{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .cs-r1 b{ font-size:13.5px; font-weight:900; }
+  .cs-badge{ font-size:10.5px; font-weight:900; border-radius:999px; padding:2px 8px; }
+  .cs-badge.on{ background:#dcfce7; color:#166534; }
+  .cs-badge.off{ background:#f5f5f4; color:#78716c; }
+  .cs-r2{ margin-top:3px; font-size:11.5px; color:#57534e; font-weight:600; }
+  .cs-r2 small{ color:#a8a29e; font-weight:600; }
+  .cs-head-sub{ font-size:11px; font-weight:700; color:var(--muted); }
+
+  /* 새 버전 안내 */
+  .ver-banner{ position:fixed; left:50%; top:66px; transform:translateX(-50%); z-index:210; background:#1c1917; color:#fff; font-size:12.5px; font-weight:800; padding:10px 15px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.3); white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
+
   /* ───── 토스트 ───── */
   #toast{
     position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(14px); z-index:200;
@@ -550,7 +614,7 @@
   <header class="topbar">
     <div class="topbar-in">
       <a class="brand" href="#" id="brandHome" aria-label="남원 하림 축산물 홈">
-        <img src="assets/icon-192.png?v=1.0.4" alt="" />
+        <img src="assets/icon-192.png?v=1.0.5" alt="" />
         <span class="brand-t">
           <b>남원 하림 축산물</b>
           <small>도·소매 전문 · 063-626-9292</small>
@@ -644,6 +708,7 @@
         <p class="foot-note">카카오톡 · 릴스 · 쇼츠에 이 앱을 공유해 보세요. 링크 하나로 오늘의 특가를 바로 보여 줄 수 있어요.</p>
         <div class="foot-links">
           <a href="privacy.html">개인정보 처리방침</a>
+          <button type="button" id="footConsentBtn">수신 동의 설정</button>
           <button type="button" id="footAdminBtn">🔐 사장님 관리자</button>
         </div>
         <p class="foot-copy">© 2026 남원 하림 축산물 · 전북특별자치도 남원시 도화동길 56-7 · 063-626-9292</p>
@@ -677,6 +742,7 @@
       <div class="admin-tabs" role="tablist" aria-label="관리자 탭">
         <button type="button" class="atab on" id="atabShop" data-atab="shop" role="tab" aria-selected="true">🏪 매장·품목 관리</button>
         <button type="button" class="atab" id="atabWhole" data-atab="wholesale" role="tab" aria-selected="false">📒 도매유통 관리장</button>
+        <button type="button" class="atab" id="atabConsent" data-atab="consent" role="tab" aria-selected="false">📋 고객 동의 내역</button>
       </div>
 
       <div id="adminShopPane">
@@ -701,7 +767,7 @@
       </div>
 
       <div class="acard">
-        <h3>🥩 품목 관리</h3>
+        <h3>🥩 품목 관리 <button type="button" class="mini-btn add-item-h3" id="addItemBtn2">＋ 품목 추가</button></h3>
         <p class="hint warn">지금 품목·가격은 예시예요. 실제 품목·가격으로 ‘수정’해서 저장해 주세요. 손님 화면에 바로 반영돼요.</p>
         <div id="adminItems"></div>
       </div>
@@ -735,6 +801,20 @@
         </div>
         <p class="hint">도매 거래 내역은 사장님 관리자에만 보이고, 손님 화면에는 나오지 않아요. 모든 기기에 자동으로 저장돼요.</p>
       </div><!-- /adminWholePane -->
+
+      <div id="adminConsentPane" hidden>
+        <div class="wl-sum">
+          <div class="wl-sum-card"><span>동의 기록</span><b id="csTotal">0건</b></div>
+          <div class="wl-sum-card"><span>광고 수신 동의</span><b id="csMkt" class="paid">0명</b></div>
+          <div class="wl-sum-card"><span>연락처 보유</span><b id="csPhoneCnt" class="due">0명</b></div>
+        </div>
+        <button type="button" class="wl-csv" id="csCsvBtn">📥 고객 동의 내역 CSV 내보내기</button>
+        <div class="acard">
+          <h3>📋 고객 동의 내역 <span class="cs-head-sub">최근 500건 보관</span></h3>
+          <div id="csList"></div>
+        </div>
+        <p class="hint">고객이 앱에 처음 들어와 연락처를 남기거나 광고 수신에 동의하면 여기에 쌓여요. ‘광고 수신 동의’ 고객에게만 특가 문자를 보내 주세요. 고객이 철회하면 ‘광고 미동의’로 바뀌어요.</p>
+      </div><!-- /adminConsentPane -->
     </div>
   </section>
 </div>
@@ -748,6 +828,86 @@
   <div class="cart-actions">
     <a class="btn-call" id="cartCallBtn" href="tel:0636269292">📞 전화 주문</a>
     <a class="btn-sms" id="cartSmsBtn" href="sms:01046339292">💬 문자 주문</a>
+  </div>
+</div>
+
+<div id="verBanner" class="ver-banner" role="status" hidden>✨ 새 버전이 나왔어요 — 눌러서 새로고침</div>
+
+<!-- ══════════ 고객 이용 동의 모달 (첫 방문) ══════════ -->
+<div class="overlay" id="consentModal" hidden>
+  <div class="popup consent-pop" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="cp-head">
+      <span class="cp-badge">🥩 남원 하림 축산물</span>
+      <h2 id="consentTitle">처음 방문하셨군요!</h2>
+      <p>더 편리한 주문과 오늘의 특가 소식을 위해<br />아래 동의 내용을 확인해 주세요.</p>
+    </div>
+    <div class="cp-body">
+      <label class="cp-all">
+        <input type="checkbox" id="csAll" />
+        <span><b>전체 동의</b><small>필수·선택 항목을 한 번에 동의해요</small></span>
+      </label>
+      <div class="cp-item">
+        <label class="cp-row">
+          <input type="checkbox" id="csPrivacy" />
+          <span><b>[필수] 개인정보 수집·이용 동의</b><small>주문·예약 상담 및 배달·픽업 연락을 위해 성함·휴대폰 번호를 이용해요.</small></span>
+        </label>
+        <button type="button" class="cp-more" id="csPrivacyMore">전문 보기 ▾</button>
+        <div class="cp-detail" id="csPrivacyDetail" hidden>
+          <b>개인정보 수집·이용 안내</b>
+          <ul>
+            <li>수집 항목: 성함(선택), 휴대폰 번호(선택)</li>
+            <li>이용 목적: 주문·예약 상담, 배달·픽업 연락, 문의 응대</li>
+            <li>보관 기간: 목적 달성 시까지 (고객 요청 시 즉시 삭제)</li>
+            <li>동의를 거부해도 매장 품목 구경과 전화·문자 주문은 언제든 가능해요.</li>
+          </ul>
+          <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문 보기 ›</a>
+        </div>
+      </div>
+      <div class="cp-item">
+        <label class="cp-row">
+          <input type="checkbox" id="csMarketing" />
+          <span><b>[선택] 오늘의 특가·할인 광고 수신 동의</b><small>문자·안내로 오늘의 특가 소식을 보내 드려요. 나중에 언제든 거부할 수 있어요.</small></span>
+        </label>
+      </div>
+      <div class="cp-fields">
+        <label class="fld">성함 <small>(선택)</small>
+          <input type="text" id="csName" maxlength="20" placeholder="예) 홍길동" autocomplete="name" />
+        </label>
+        <label class="fld">휴대폰 번호 <small>(선택)</small>
+          <input type="tel" id="csPhone" maxlength="13" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" disabled />
+        </label>
+      </div>
+      <p class="cp-note">광고 수신에 동의하시면 휴대폰 번호를 적어 주세요. 적지 않아도 구경은 바로 가능해요.</p>
+    </div>
+    <div class="cp-foot">
+      <button type="button" class="cp-submit" id="csSubmit" disabled>동의하고 매장 둘러보기</button>
+      <p class="cp-req" id="csReqHint">[필수] 개인정보 수집·이용에 동의하면 시작할 수 있어요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 수신 동의 설정 시트 (푸터) ══════════ -->
+<div class="overlay sheet-overlay" id="consentSetModal" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h3>🔔 수신 동의 설정</h3><button type="button" id="csetCloseBtn" aria-label="닫기">✕</button></div>
+    <div class="cset-box">
+      <div class="cset-status" id="csetStatus">개인정보 수집·이용에 동의하셨어요.</div>
+      <label class="cset-row">
+        <input type="checkbox" id="csetMarketing" />
+        <span>오늘의 특가·할인 광고(문자·안내) 수신 동의<small>체크를 풀고 저장하면 광고 수신을 바로 철회할 수 있어요.</small></span>
+      </label>
+      <label class="fld">성함 <small style="font-weight:600;color:#a8a29e">(선택)</small>
+        <input type="text" id="csetName" maxlength="20" placeholder="예) 홍길동" autocomplete="name" />
+      </label>
+      <label class="fld">휴대폰 번호 <small style="font-weight:600;color:#a8a29e">(광고 수신 동의 시 입력)</small>
+        <input type="tel" id="csetPhone" maxlength="13" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" />
+      </label>
+      <div class="cset-btns">
+        <button type="button" class="cset-cancel" id="csetCancelBtn">닫기</button>
+        <button type="button" class="cset-save" id="csetSaveBtn">변경 저장</button>
+      </div>
+      <a class="cset-link" href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문 보기</a>
+    </div>
   </div>
 </div>
 
@@ -984,6 +1144,9 @@
   var LS_PREP = 'harim_cart_prep_v1';
   var LS_HIDE = 'harim_popup_hide_v1';
   var LS_UNLOCK = 'harim_admin_unlock_v1';
+  var LS_CONSENT = 'harim_consent_v1';
+  var APP_VERSION = '1.0.5';
+  var CONSENT_MAX = 500;
   var PIN_SALT = 'harim';
   var PIN_HASH = '38c9d88e9a10a3d925ab6cd9e1f9f8d1169aee360ea28c718c4aaa2c14485dfe'; // sha256('harim:0707')
   var POLL_MS = 20000;
@@ -1092,6 +1255,29 @@
     var wd = String(p.weekday || '').replace('요일', '');
     return p.year + '년 ' + Number(p.month) + '월 ' + Number(p.day) + '일 (' + wd + ')';
   }
+  // ISO 시각 → 한국 시간 ‘2026.12.19 01:12’
+  function fmtDateTime(iso){
+    if(!iso) return '';
+    var t = Date.parse(iso);
+    if(isNaN(t)) return String(iso);
+    try{
+      var f = new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false });
+      var o = {};
+      f.formatToParts(new Date(t)).forEach(function(p){ o[p.type] = p.value; });
+      return o.year + '.' + o.month + '.' + o.day + ' ' + o.hour + ':' + o.minute;
+    }catch(e){
+      var d = new Date(t);
+      return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+  }
+  function normalizePhone(v){
+    var s = String(v == null ? '' : v).trim();
+    if(!s) return '';
+    var d = s.replace(/[^0-9]/g, '');
+    if(d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if(d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return s;
+  }
 
   /* ══════════════════════════════════════════════════════════
      상태 · 기본값
@@ -1105,6 +1291,7 @@
       cats: clone(DEFAULT_CATS),
       items: clone(DEFAULT_ITEMS),
       wholesaleLedgers: [],
+      customerConsents: [],
       updatedAt: ''
     };
   }
@@ -1204,6 +1391,22 @@
           updatedAt: e.updatedAt || ''
         };
       });
+    }
+    // 고객 이용 동의 내역 (사장님 관리자 전용 · 같은 행 안의 안전 필드 · 최근 500건)
+    out.customerConsents = [];
+    if(Array.isArray(d.customerConsents)){
+      out.customerConsents = d.customerConsents.filter(function(c){ return c && c.id; }).map(function(c){
+        return {
+          id: String(c.id),
+          name: typeof c.name === 'string' ? c.name : '',
+          phone: typeof c.phone === 'string' ? c.phone : '',
+          privacyAgreed: c.privacyAgreed !== false,
+          marketingAgreed: !!c.marketingAgreed,
+          agreedAt: typeof c.agreedAt === 'string' ? c.agreedAt : '',
+          updatedAt: typeof c.updatedAt === 'string' ? c.updatedAt : '',
+          marketingWithdrawnAt: typeof c.marketingWithdrawnAt === 'string' ? c.marketingWithdrawnAt : ''
+        };
+      }).slice(-CONSENT_MAX);
     }
     out.updatedAt = typeof d.updatedAt === 'string' ? d.updatedAt : '';
     return out;
@@ -1500,7 +1703,7 @@
     document.body.classList.add('modal-open');
   }
   function anyModalOpen(){
-    return !$('popupModal').hidden || !$('cartModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden || !$('detailModal').hidden;
+    return !$('popupModal').hidden || !$('cartModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden || !$('detailModal').hidden || !$('consentModal').hidden || !$('consentSetModal').hidden;
   }
   function hidePopup(){
     ui.popupOpen = false;
@@ -1513,6 +1716,119 @@
       toast('오늘 하루 이 팝업을 다시 띄우지 않을게요.');
     }
     hidePopup();
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     고객 이용 동의 (첫 방문 모달 · 푸터 수신 동의 설정 · 관리자 내역)
+     ══════════════════════════════════════════════════════════ */
+  function loadConsent(){
+    try{
+      var d = JSON.parse(localStorage.getItem(LS_CONSENT) || 'null');
+      if(d && typeof d === 'object' && d.privacyAgreed) return d;
+    }catch(e){}
+    return null;
+  }
+  function saveConsentLocal(c){
+    try{ localStorage.setItem(LS_CONSENT, JSON.stringify(c)); }catch(e){}
+  }
+  function syncConsentUi(){
+    var p = $('csPrivacy').checked, m = $('csMarketing').checked;
+    $('csAll').checked = p && m;
+    $('csAll').indeterminate = (p || m) && !(p && m);
+    $('csPhone').disabled = !m;
+    $('csSubmit').disabled = !p;
+    $('csReqHint').hidden = p;
+  }
+  function openConsentModal(){
+    $('csAll').checked = false;
+    $('csPrivacy').checked = false;
+    $('csMarketing').checked = false;
+    $('csName').value = '';
+    $('csPhone').value = '';
+    $('csPrivacyDetail').hidden = true;
+    $('csPrivacyMore').textContent = '전문 보기 ▾';
+    syncConsentUi();
+    $('consentModal').hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeConsentModal(){
+    $('consentModal').hidden = true;
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
+  }
+  // 동의 기록을 서버 상태(customerConsents)에 추가·갱신하고 저장 (최대 최근 500건)
+  function pushConsentRecord(rec){
+    var add = function(){
+      state.customerConsents = state.customerConsents || [];
+      var idx = -1;
+      for(var i = 0; i < state.customerConsents.length; i++){ if(state.customerConsents[i].id === rec.id){ idx = i; break; } }
+      if(idx >= 0) state.customerConsents[idx] = rec;
+      else state.customerConsents.push(rec);
+      if(state.customerConsents.length > CONSENT_MAX) state.customerConsents = state.customerConsents.slice(-CONSENT_MAX);
+      touch(200);
+      if(ui.view === 'admin' && !adminBusy()) renderConsents();
+    };
+    if(dataInited) add(); else firstSync.then(add, add);
+  }
+  function submitConsent(){
+    if(!$('csPrivacy').checked){ toast('[필수] 개인정보 수집·이용에 동의해 주세요.'); return; }
+    var marketing = $('csMarketing').checked;
+    var name = String($('csName').value || '').trim();
+    var phone = marketing ? normalizePhone($('csPhone').value) : '';
+    var digits = phone.replace(/[^0-9]/g, '');
+    if(phone && digits.length < 9){ toast('휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)'); try{ $('csPhone').focus(); }catch(e){} return; }
+    var agreedAt = nowIso();
+    var id = 'cs-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    saveConsentLocal({ id: id, name: name, phone: phone, privacyAgreed: true, marketingAgreed: marketing, agreedAt: agreedAt });
+    closeConsentModal();
+    // 연락처를 입력했거나 광고 수신에 동의한 경우에만 사장님 관리자 ‘고객 동의 내역’에 저장
+    if(phone || marketing){
+      pushConsentRecord({ id: id, name: name, phone: phone, privacyAgreed: true, marketingAgreed: marketing, agreedAt: agreedAt, updatedAt: agreedAt, marketingWithdrawnAt: '' });
+    }
+    toast('동의해 주셔서 감사해요!');
+    // 동의 직후 오늘의 특가 팝업으로 자연스럽게 이어짐
+    if(state.popup.enabled && hideDateVal() !== todayKey()) showPopup(true);
+  }
+  function syncConsentSetUi(){
+    $('csetPhone').disabled = !$('csetMarketing').checked;
+  }
+  function openConsentSet(){
+    var c = loadConsent();
+    if(!c){ openConsentModal(); return; }
+    $('csetStatus').textContent = '개인정보 수집·이용 동의: 동의함 (' + fmtDateTime(c.agreedAt) + ')';
+    $('csetStatus').classList.remove('off');
+    $('csetMarketing').checked = !!c.marketingAgreed;
+    $('csetName').value = c.name || '';
+    $('csetPhone').value = c.phone || '';
+    syncConsentSetUi();
+    $('consentSetModal').hidden = false;
+    document.body.classList.add('modal-open');
+  }
+  function closeConsentSet(){
+    $('consentSetModal').hidden = true;
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
+  }
+  function saveConsentSet(){
+    var c = loadConsent();
+    if(!c) return;
+    var marketing = $('csetMarketing').checked;
+    var prevMkt = !!c.marketingAgreed;
+    var name = String($('csetName').value || '').trim();
+    var phone = marketing ? normalizePhone($('csetPhone').value) : (c.phone || '');
+    var digits = phone.replace(/[^0-9]/g, '');
+    if(phone && digits.length < 9){ toast('휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)'); try{ $('csetPhone').focus(); }catch(e){} return; }
+    var c2 = { id: c.id, name: name, phone: phone, privacyAgreed: true, marketingAgreed: marketing, agreedAt: c.agreedAt };
+    saveConsentLocal(c2);
+    closeConsentSet();
+    toast(marketing ? '광고 수신 동의로 저장했어요.' : (prevMkt ? '광고 수신을 철회했어요. 이제 특가 문자를 보내지 않아요.' : '설정을 저장했어요.'));
+    var hasRecord = false;
+    (state.customerConsents || []).forEach(function(r){ if(r.id === c2.id) hasRecord = true; });
+    if(hasRecord || phone || marketing){
+      pushConsentRecord({
+        id: c2.id, name: c2.name, phone: c2.phone, privacyAgreed: true, marketingAgreed: marketing, agreedAt: c2.agreedAt,
+        updatedAt: nowIso(),
+        marketingWithdrawnAt: (prevMkt && !marketing) ? nowIso() : ''
+      });
+    }
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1747,6 +2063,8 @@
      Supabase 동기화 (bk_rooms · NAMWON_HARIM_STATE)
      ══════════════════════════════════════════════════════════ */
   var dataInited = false, pushTimer = null, pushInFlight = false, pushAgain = false, lastSyncOk = true;
+  var firstSync = Promise.resolve();   // 첫 서버 불러오기 완료를 기다리는 용도(동의 기록 저장 순서 보장)
+  var versionNotified = false;
   var lastPullMigrated = false;   // 방금 받은 서버 데이터가 예전 카테고리 체계여서 이 기기에서 새 체계로 옮겼는지
 
   function cloudHeaders(extra){
@@ -1910,16 +2228,19 @@
     renderAdminItems();
     applyAdminTab();
     renderWholesale();
+    renderConsents();
     updateSyncBadge();
   }
 
   function applyAdminTab(){
-    var tab = ui.adminTab === 'wholesale' ? 'wholesale' : 'shop';
+    var tab = (ui.adminTab === 'wholesale' || ui.adminTab === 'consent') ? ui.adminTab : 'shop';
     $('adminShopPane').hidden = tab !== 'shop';
     $('adminWholePane').hidden = tab !== 'wholesale';
-    var sb = $('atabShop'), wb = $('atabWhole');
+    if($('adminConsentPane')) $('adminConsentPane').hidden = tab !== 'consent';
+    var sb = $('atabShop'), wb = $('atabWhole'), cb = $('atabConsent');
     if(sb){ sb.classList.toggle('on', tab === 'shop'); sb.setAttribute('aria-selected', tab === 'shop' ? 'true' : 'false'); }
     if(wb){ wb.classList.toggle('on', tab === 'wholesale'); wb.setAttribute('aria-selected', tab === 'wholesale' ? 'true' : 'false'); }
+    if(cb){ cb.classList.toggle('on', tab === 'consent'); cb.setAttribute('aria-selected', tab === 'consent' ? 'true' : 'false'); }
   }
 
   function renderAdminCats(){
@@ -2206,6 +2527,45 @@
       return String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
     });
   }
+  function renderConsents(){
+    if(!$('csList')) return;
+    var arr = state.customerConsents || [];
+    var mkt = 0, phones = 0;
+    arr.forEach(function(c){ if(c.marketingAgreed) mkt++; if(c.phone) phones++; });
+    $('csTotal').textContent = arr.length + '건';
+    $('csMkt').textContent = mkt + '명';
+    $('csPhoneCnt').textContent = phones + '명';
+    if(!arr.length){
+      $('csList').innerHTML = '<div class="empty">아직 동의 기록이 없어요. 고객이 처음 앱에 들어와 연락처를 남기거나 광고 수신에 동의하면 여기에 쌓여요.</div>';
+      return;
+    }
+    var list = arr.slice().sort(function(a, b){ return ts(b.agreedAt) - ts(a.agreedAt); });
+    $('csList').innerHTML = list.map(function(c){
+      return '<div class="cs-row">' +
+        '<div class="cs-r1"><b>' + esc(c.name || '성함 미입력') + '</b>' +
+          '<span class="cs-badge ' + (c.marketingAgreed ? 'on' : 'off') + '">' + (c.marketingAgreed ? '광고 수신 동의' : '광고 미동의') + '</span>' +
+        '</div>' +
+        '<div class="cs-r2">' + (c.phone ? '📱 ' + esc(c.phone) : '연락처 없음') + ' · ' + esc(fmtDateTime(c.agreedAt)) + '</div>' +
+        (c.marketingWithdrawnAt ? '<div class="cs-r2"><small>광고 수신 철회: ' + esc(fmtDateTime(c.marketingWithdrawnAt)) + '</small></div>' : '') +
+      '</div>';
+    }).join('');
+  }
+  function buildConsentCsv(){
+    var list = (state.customerConsents || []).slice().sort(function(a, b){ return ts(b.agreedAt) - ts(a.agreedAt); });
+    var rows = [['번호', '성함', '휴대폰', '개인정보 수집·이용 동의', '광고 수신 동의', '동의 시각', '광고 수신 철회 시각']];
+    list.forEach(function(c, i){
+      rows.push([
+        String(i + 1), c.name || '', c.phone || '', '동의', c.marketingAgreed ? '동의' : '미동의',
+        fmtDateTime(c.agreedAt), c.marketingWithdrawnAt ? fmtDateTime(c.marketingWithdrawnAt) : ''
+      ]);
+    });
+    return '\uFEFF' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function exportConsentCsv(){
+    if(!(state.customerConsents || []).length){ toast('내보낼 고객 동의 내역이 없어요.'); return; }
+    downloadCsvFile('남원하림_고객동의_' + todayKey() + '.csv', buildConsentCsv(), '고객 동의 내역 CSV를 내려받았어요.');
+  }
+
   function renderWholesale(){
     if(!$('wlList')) return;
     var all = state.wholesaleLedgers || [];
@@ -2378,7 +2738,7 @@
     });
     return '\uFEFF' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
   }
-  function downloadCsvFile(filename, text){
+  function downloadCsvFile(filename, text, okMsg){
     try{
       var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
       var url = URL.createObjectURL(blob);
@@ -2389,7 +2749,7 @@
       document.body.appendChild(a);
       a.click();
       setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 600);
-      toast('도매 내역 CSV를 내려받았어요.');
+      toast(okMsg || 'CSV를 내려받았어요.');
     }catch(err){ toast('CSV 내보내기에 실패했어요.'); }
   }
   function exportWholesaleCsv(){
@@ -2551,6 +2911,30 @@
     $('footAdminBtn').addEventListener('click', function(){ setView('admin'); });
     $('brandHome').addEventListener('click', function(e){ e.preventDefault(); setView('home'); });
 
+    // 고객 이용 동의 · 수신 동의 설정(푸터) · 새 버전 안내
+    $('csAll').addEventListener('change', function(){
+      var on = this.checked;
+      $('csPrivacy').checked = on;
+      $('csMarketing').checked = on;
+      syncConsentUi();
+    });
+    $('csPrivacy').addEventListener('change', syncConsentUi);
+    $('csMarketing').addEventListener('change', syncConsentUi);
+    $('csPrivacyMore').addEventListener('click', function(){
+      var d = $('csPrivacyDetail');
+      d.hidden = !d.hidden;
+      this.textContent = d.hidden ? '전문 보기 ▾' : '접기 ▴';
+    });
+    $('csSubmit').addEventListener('click', submitConsent);
+    $('csPhone').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); submitConsent(); } });
+    $('footConsentBtn').addEventListener('click', openConsentSet);
+    $('csetMarketing').addEventListener('change', syncConsentSetUi);
+    $('csetCloseBtn').addEventListener('click', closeConsentSet);
+    $('csetCancelBtn').addEventListener('click', closeConsentSet);
+    $('csetSaveBtn').addEventListener('click', saveConsentSet);
+    $('consentSetModal').addEventListener('click', function(e){ if(e.target === $('consentSetModal')) closeConsentSet(); });
+    $('verBanner').addEventListener('click', function(){ try{ location.reload(); }catch(e){} });
+
     // 관리자 PIN
     $('pinGoBtn').addEventListener('click', tryUnlock);
     $('pinInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); tryUnlock(); } });
@@ -2572,7 +2956,9 @@
     $('aHours').addEventListener('input', function(){ state.hours = this.value; touch(800); });
 
     // 관리자 품목 목록
+    // 품목 추가 버튼(상단 · 품목 관리 헤더)
     $('addItemBtn').addEventListener('click', function(){ openItemModal(null); });
+    $('addItemBtn2').addEventListener('click', function(){ openItemModal(null); });
     $('adminItems').addEventListener('click', function(e){
       var ed = e.target.closest('[data-edit]');
       if(ed){ openItemModal(ed.getAttribute('data-edit')); return; }
@@ -2599,10 +2985,15 @@
     if(atabs) atabs.addEventListener('click', function(e){
       var b = e.target.closest('[data-atab]');
       if(!b) return;
-      ui.adminTab = b.getAttribute('data-atab') === 'wholesale' ? 'wholesale' : 'shop';
+      var t = b.getAttribute('data-atab');
+      ui.adminTab = (t === 'wholesale' || t === 'consent') ? t : 'shop';
       applyAdminTab();
       renderWholesale();
+      renderConsents();
     });
+
+    // 고객 동의 내역 (관리자)
+    $('csCsvBtn').addEventListener('click', exportConsentCsv);
 
     // 도매유통 관리장
     $('addLedgerBtn').addEventListener('click', function(){ openLedgerModal(null); });
@@ -2664,6 +3055,24 @@
     $('mapKakao').href = MAPS_KAKAO;
   }
 
+  // version.json 확인 — 앱 버전이 올라갔으면 상단 배너로 새로고침 안내
+  function checkAppVersion(){
+    if(versionNotified) return;
+    fetch('./version.json?ts=' + Date.now(), { cache:'no-store' }).then(function(res){
+      if(!res.ok) throw new Error('version ' + res.status);
+      return res.json();
+    }).then(function(j){
+      var v = j && j.version ? String(j.version).trim() : '';
+      if(!v || v === APP_VERSION || versionNotified) return;
+      versionNotified = true;
+      var b = $('verBanner');
+      if(b){
+        b.textContent = '✨ 새 버전(v' + v + ')이 나왔어요 — 눌러서 새로고침';
+        b.hidden = false;
+      }
+    }).catch(function(){});
+  }
+
   function init(){
     initStaticLinks();
     bindEvents();
@@ -2671,13 +3080,16 @@
     renderCartBar();
     renderAdmin();
 
-    // 첫 진입 : 오늘의 특가 팝업 자동 노출 (오늘 하루 보지 않기 누른 날은 제외)
-    if(state.popup.enabled && hideDateVal() !== todayKey()){
+    // 첫 진입 : 아직 동의하지 않은 기기 → 이용 동의 모달을 먼저 띄우고,
+    // 동의를 마치면 오늘의 특가 팝업으로 자연스럽게 이어진다.
+    if(!loadConsent()){
+      openConsentModal();
+    }else if(state.popup.enabled && hideDateVal() !== todayKey()){
       showPopup(true);
     }
 
     // 서버 최신본 받기
-    pullOnce().then(function(remote){
+    firstSync = pullOnce().then(function(remote){
       dataInited = true;
       lastSyncOk = true;
       updateSyncBadge();
@@ -2708,8 +3120,12 @@
 
     setInterval(pullInBackground, POLL_MS);
     document.addEventListener('visibilitychange', function(){
-      if(!document.hidden) pullInBackground();
+      if(!document.hidden){ pullInBackground(); checkAppVersion(); }
     });
+
+    // 앱 버전 확인 (첫 로드 · 1분마다)
+    setTimeout(checkAppVersion, 800);
+    setInterval(checkAppVersion, 60000);
   }
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
