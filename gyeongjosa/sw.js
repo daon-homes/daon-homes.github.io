@@ -10,7 +10,7 @@
      성공했을 때만 캐시에 저장하고, 오프라인일 때만 그 캐시를 대신 보여 준다.
    · 다른 사이트(Supabase · Google Fonts 등) 요청은 서비스 워커가 가로채지 않는다.
    ========================================================================== */
-var CACHE = 'gyeongjosa-static-v1.2.4';
+var CACHE = 'gyeongjosa-static-v1.2.5';
 var CACHE_PREFIX = 'gyeongjosa-static-';
 var APP_PATH = '/gyeongjosa/';
 var OFFLINE_HTML =
