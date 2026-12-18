@@ -154,6 +154,11 @@
       border: 1px solid #e8ebf0; box-shadow: 0 1px 2px rgba(15,23,42,.03); cursor: pointer;
     }
     .item-ev { font-size: 11.5px; font-weight: 700; color: #475569; background: #eef1f5; border-radius: 6px; padding: 2px 7px; margin-bottom: 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+    .out-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .item-ev-title { font-size: 15.5px; font-weight: 800; color: #0f172a; }
+    .item-subwho { margin-top: 5px; gap: 5px; }
+    .item-subwho .item-name { font-size: 13.5px; font-weight: 700; color: #334155; }
+    .item-subwho .item-rel { font-size: 12.5px; }
     .item-row1 { display: flex; align-items: center; gap: 8px; }
     .item-who { display: flex; align-items: baseline; gap: 5px; min-width: 0; flex: 1 1 auto; }
     .item-name { font-size: 15.5px; font-weight: 800; color: #0f172a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -426,9 +431,8 @@
       </section>
 
       <div class="tabs" role="tablist" aria-label="보기">
-        <button type="button" role="tab" data-tab="all" class="on" aria-selected="true">전체</button>
+        <button type="button" role="tab" data-tab="out" class="on" aria-selected="true">출금내역</button>
         <button type="button" role="tab" data-tab="in" aria-selected="false">입금내역</button>
-        <button type="button" role="tab" data-tab="out" aria-selected="false">출금내역</button>
       </div>
 
       <section id="list" aria-live="polite"></section>
@@ -761,7 +765,7 @@
      상태
      ══════════════════════════════════════════════════════════ */
   var state = { v: 1, items: [], deleted: {}, updatedAt: '' };
-  var ui = { tab: 'all', search: '', period: 'all', customFrom: '', customTo: '', collapsed: {} };
+  var ui = { tab: 'out', search: '', period: 'all', customFrom: '', customTo: '', collapsed: {} };
   var lastSyncOk = true;
   var dataInited = false;
   var dataLoading = false;
@@ -1220,8 +1224,7 @@
   }
   function visibleItems(){
     return filteredBase().filter(function(it){
-      if (ui.tab === 'in') return it.type === 'in';
-      if (ui.tab === 'out') return it.type === 'out';
+      if (ui.tab === 'in' || ui.tab === 'out') return it.type === ui.tab;
       return true;
     }).sort(function(a, b){
       return String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
@@ -1329,6 +1332,8 @@
   function itemCardHTML(it, opts){
     opts = opts || {};
     var isIn = it.type === 'in';
+    var useEventTitle = !!(opts.eventTitle && it.event);
+    var headHTML = '';
     var photos = Array.isArray(it.photos) ? it.photos.map(photoUrl).filter(Boolean) : [];
     var row2 = '<span class="item-date">' + esc(dotDate(it.date)) + '</span>';
     if (it.method && METHOD_LABELS[it.method]){
@@ -1354,18 +1359,34 @@
         + '<button type="button" class="photo-label" data-photo="' + esc(it.id) + '" data-idx="0">초대장/사진 ' + photos.length + '장</button>'
         + '</div>';
     }
-    return '<article class="item-card" data-id="' + esc(it.id) + '">'
-      + (opts.showEvent && it.event ? '<div class="item-ev">' + esc(it.event) + '</div>' : '')
-      + '<div class="item-row1">'
-      +   '<div class="item-who">'
-      +     '<span class="item-name">' + esc(it.name || '(이름 없음)') + '</span>'
-      +     (it.relation ? '<span class="item-rel">· ' + esc(it.relation) + '</span>' : '')
-      +   '</div>'
-      +   '<div class="item-right">'
-      +     '<span class="item-amt ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '-') + fmtWon(it.amount) + '</span>'
-      +     '<button type="button" class="more" data-more="' + esc(it.id) + '" aria-label="수정·삭제">⋮</button>'
-      +   '</div>'
-      + '</div>'
+    if (useEventTitle){
+      // 출금내역 카드: 경조사명을 제목으로, 그 아래에 이름·관계
+      headHTML = '<div class="item-row1">'
+        + '<div class="item-who"><span class="item-name item-ev-title">' + esc(it.event) + '</span></div>'
+        + '<div class="item-right">'
+        +   '<span class="item-amt ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '-') + fmtWon(it.amount) + '</span>'
+        +   '<button type="button" class="more" data-more="' + esc(it.id) + '" aria-label="수정·삭제">⋮</button>'
+        + '</div>'
+        + '</div>'
+        + '<div class="item-who item-subwho">'
+        +   '<span class="item-name">' + esc(it.name || '(이름 없음)') + '</span>'
+        +   (it.relation ? '<span class="item-rel">· ' + esc(it.relation) + '</span>' : '')
+        + '</div>';
+    } else {
+      headHTML = '<div class="item-row1">'
+        +   '<div class="item-who">'
+        +     '<span class="item-name">' + esc(it.name || '(이름 없음)') + '</span>'
+        +     (it.relation ? '<span class="item-rel">· ' + esc(it.relation) + '</span>' : '')
+        +   '</div>'
+        +   '<div class="item-right">'
+        +     '<span class="item-amt ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '-') + fmtWon(it.amount) + '</span>'
+        +     '<button type="button" class="more" data-more="' + esc(it.id) + '" aria-label="수정·삭제">⋮</button>'
+        +   '</div>'
+        + '</div>';
+    }
+    return '<article class="item-card' + (useEventTitle ? ' out-card' : '') + '" data-id="' + esc(it.id) + '">'
+      + (opts.showEvent && it.event && !useEventTitle ? '<div class="item-ev">' + esc(it.event) + '</div>' : '')
+      + headHTML
       + '<div class="item-row2">'
       +   row2
       +   '<label class="reply"><input type="checkbox" data-reply="' + esc(it.id) + '"' + (it.reply ? ' checked' : '') + ' /><span>답례</span></label>'
@@ -1389,6 +1410,13 @@
       return;
     }
     var groups = eventGroupsFrom(items);
+    if (ui.tab === 'out'){
+      // 출금내역: 남의 경조사에 보낸 내역 → 날짜순 개별 카드 (그룹 헤더·+ 추가 없음)
+      listEl.innerHTML = '<div class="out-list">' + items.map(function(it){
+        return itemCardHTML(it, { eventTitle: true, showEvent: true });
+      }).join('') + '</div>';
+      return;
+    }
     listEl.innerHTML = groups.map(function(g){
       var collapsed = !!ui.collapsed[g.key];
       var meta = '<span class="gm-pill gm-count">' + g.count + '명</span>';
@@ -1785,6 +1813,8 @@
       it.photos = photos;
       it.updatedAt = now;
       origPhotos.forEach(function(u){ if (photos.indexOf(u) < 0) deletePhotoUrl(u); });
+      // 저장한 내역이 보이도록 해당 탭으로 맞춘다
+      if (it.type === 'in' || it.type === 'out') ui.tab = it.type;
       saveLocal();
       render();
       queuePush(60);
@@ -2081,7 +2111,7 @@
     // 상단
     $('periodBtn').addEventListener('click', function(){ paintPeriodModal(); openOverlay($('periodModal'), 'period'); });
     $('settingsBtn').addEventListener('click', function(){ paintSettings(); openOverlay($('settingsModal'), 'settings'); });
-    $('fab').addEventListener('click', function(){ openEdit(null); });
+    $('fab').addEventListener('click', function(){ openEdit(null, { type: ui.tab === 'in' ? 'in' : 'out' }); });
 
     // 검색
     $('search').addEventListener('input', function(){
