@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
 <title>남원 하림 축산물 | 오늘의 특가 · 전화·문자 간편 주문</title>
-<meta name="description" content="남원 하림 축산물 — 하림 닭고기·한돈·한우·캠핑 세트를 도·소매 전문 정육점에서. 오늘의 특가 품목을 확인하고 전화·문자로 간편하게 주문하세요." />
+<meta name="description" content="남원 하림 축산물 — 하림 닭고기·오리고기·한돈·지리산 흑돼지·한우·수입 소고기·캠핑 세트를 도·소매 전문 정육점에서. 오늘의 특가 품목을 확인하고 전화·문자로 간편하게 주문하세요." />
 <meta name="theme-color" content="#b91c1c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -141,9 +141,13 @@
   .thumb{ position:relative; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; overflow:hidden; }
   .thumb img{ width:100%; height:100%; object-fit:cover; }
   .thumb .emoji{ font-size:42px; line-height:1; filter:drop-shadow(0 3px 5px rgba(0,0,0,.15)); }
+  .thumb,.pp-thumb,.ci-thumb,.ai-thumb{ background:linear-gradient(135deg,#fff7ed 0%,#fee2e2 100%); }
   .cat-chicken{ background:linear-gradient(135deg,#fff7e0 0%,#fde68a 100%); }
+  .cat-duck{ background:linear-gradient(135deg,#fff4e6 0%,#fed7aa 100%); }
   .cat-pork{ background:linear-gradient(135deg,#fff1f0 0%,#fecaca 100%); }
-  .cat-beef{ background:linear-gradient(135deg,#fdf2f2 0%,#fbcfe8 100%); }
+  .cat-blackpork{ background:linear-gradient(135deg,#f5f5f4 0%,#d6d3d1 100%); }
+  .cat-hanwoo{ background:linear-gradient(135deg,#fdf2f2 0%,#fecdd3 100%); }
+  .cat-importbeef{ background:linear-gradient(135deg,#fdf2f2 0%,#fbcfe8 100%); }
   .cat-camp{ background:linear-gradient(135deg,#ecfdf5 0%,#bbf7d0 100%); }
   .badges{ position:absolute; left:7px; top:7px; display:flex; gap:4px; flex-wrap:wrap; }
   .badge{ font-size:10.5px; font-weight:900; padding:3px 7px; border-radius:999px; line-height:1.2; }
@@ -309,6 +313,80 @@
   .pp-hide input{ width:17px; height:17px; accent-color:var(--red); margin:0; }
   .pp-close{ font-size:13px; font-weight:800; color:#78716c; padding:8px 12px; border-radius:10px; background:#f5f0ea; }
 
+  /* ───── 명절 선물세트 주문제작 배너·시트 ───── */
+  .gift-banner{
+    width:100%; display:flex; align-items:center; gap:10px; text-align:left; color:#78350f;
+    background:linear-gradient(120deg,#fef3c7 0%,#fde68a 55%,#fbbf24 100%);
+    border:1px solid #fcd34d; border-radius:16px; padding:12px 14px; margin-top:8px;
+    box-shadow:0 6px 16px rgba(251,191,36,.25); position:relative; overflow:hidden;
+  }
+  .gift-banner:active{ transform:scale(.985); }
+  .gb-ico{ font-size:24px; line-height:1; flex:0 0 auto; }
+  .gb-t{ display:flex; flex-direction:column; line-height:1.25; flex:1; min-width:0; }
+  .gb-t b{ font-size:14.5px; font-weight:900; letter-spacing:-.01em; color:#7c2d12; }
+  .gb-t small{ font-size:11.5px; color:#92400e; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gb-arrow{ font-size:24px; line-height:1; opacity:.75; flex:0 0 auto; color:#92400e; }
+  .gift-pop .pp-head{ background:linear-gradient(150deg,#b45309 0%,#92400e 50%,#7c2d12 100%); }
+  .gift-pop .pp-badge{ background:#fde68a; color:#78350f; }
+  .gift-body{ padding:10px 14px 2px; }
+  .gf-sec{ padding:8px 0 4px; border-top:1px solid #faf0e6; }
+  .gf-sec:first-child{ border-top:0; padding-top:4px; }
+  .gf-lbl{ display:block; font-size:12.5px; font-weight:900; color:#57534e; margin-bottom:6px; }
+  .gf-lbl small{ font-weight:600; color:var(--muted); }
+  .gchips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .gchip{
+    border:1.5px solid var(--line); background:#fffaf5; color:#57534e; border-radius:999px;
+    padding:8px 11px; font-size:12.5px; font-weight:800; white-space:nowrap;
+  }
+  .gchip.on{ background:var(--red); border-color:var(--red); color:#fff; box-shadow:0 3px 8px rgba(200,30,30,.25); }
+  .gchip-sm{ padding:6px 10px; font-size:11.5px; background:#fff; }
+  .gchip-sm.on{ background:#92400e; border-color:#92400e; }
+  .gf-in{
+    width:100%; border:1.5px solid var(--line); border-radius:11px; padding:10px 11px;
+    font-size:14px; font-weight:600; background:#fffaf5; outline:none; margin-top:6px; resize:vertical;
+  }
+  .gf-in:focus{ border-color:var(--red); background:#fff; }
+  .gf-qty{ display:flex; align-items:center; gap:0; }
+  .gf-qty button{ width:40px; height:40px; border-radius:11px; background:#fff5f5; border:1.5px solid #fbd5d5; color:var(--red); font-size:19px; font-weight:900; }
+  .gf-qty input{ width:64px; height:40px; margin:0 6px; text-align:center; font-size:15px; font-weight:900; border:1.5px solid var(--line); border-radius:11px; background:#fffaf5; outline:none; }
+  .gf-qty span{ margin-left:6px; font-size:13px; font-weight:800; color:#57534e; }
+  .gift-pop .pp-btns{ grid-template-columns:1fr; }
+  .gift-pop .pp-btns a{ height:46px; }
+  .gift-foot-note{ font-size:11.5px; color:var(--muted); font-weight:700; }
+
+  /* ───── 관리자 탭 · 도매유통 관리장 ───── */
+  .admin-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px; margin:2px 0 12px; box-shadow:var(--shadow); }
+  .atab{ height:42px; border-radius:11px; font-size:13.5px; font-weight:900; color:#78716c; }
+  .atab.on{ background:var(--red); color:#fff; box-shadow:0 4px 10px rgba(200,30,30,.25); }
+  .wl-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px; }
+  .wl-sum-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 9px; box-shadow:var(--shadow); min-width:0; }
+  .wl-sum-card span{ display:block; font-size:11px; font-weight:800; color:var(--muted); }
+  .wl-sum-card b{ display:block; margin-top:3px; font-size:14px; font-weight:900; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wl-sum-card b.paid{ color:#166534; }
+  .wl-sum-card b.due{ color:var(--red); }
+  .wl-csv{ width:100%; height:44px; border-radius:13px; background:#fff; border:1.5px solid var(--line); font-size:13.5px; font-weight:900; color:var(--red-dark); margin-bottom:12px; }
+  .wl-filter{ display:flex; gap:6px; margin-bottom:8px; }
+  .wl-filter input{ flex:1; min-width:0; margin-top:0; }
+  .wl-filter select{ flex:0 0 auto; max-width:44%; border:1.5px solid var(--line); border-radius:11px; padding:10px 8px; font-size:13px; font-weight:700; background:#fffaf5; }
+  .wl-row{ border-top:1px solid #faf0e6; padding:11px 0; }
+  .wl-row:first-child{ border-top:0; }
+  .wl-top{ display:flex; align-items:center; gap:6px; }
+  .wl-date{ font-size:11.5px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums; flex:0 0 auto; }
+  .wl-client{ font-size:14px; font-weight:900; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wl-badge{ flex:0 0 auto; font-size:10.5px; font-weight:900; border-radius:999px; padding:3px 8px; }
+  .wl-badge.paid{ background:#dcfce7; color:#166534; }
+  .wl-badge.due{ background:#fee2e2; color:#b91c1c; }
+  .wl-item{ margin-top:4px; font-size:12.5px; font-weight:700; color:#57534e; word-break:break-word; }
+  .wl-amt{ margin-top:3px; font-size:13px; font-weight:900; color:var(--red); }
+  .wl-amt small{ font-weight:700; color:var(--muted); font-size:11.5px; }
+  .wl-memo{ margin-top:2px; font-size:11.5px; color:var(--muted); word-break:break-word; }
+  .wl-btns{ display:flex; gap:5px; margin-top:7px; flex-wrap:wrap; }
+  .wl-btns button{ font-size:11.5px; font-weight:800; padding:6px 10px; border-radius:9px; border:1px solid var(--line); background:#fff; }
+  .wl-btns .wl-pay{ color:#fff; background:#166534; border-color:#166534; }
+  .wl-btns .wl-edit{ color:var(--red-dark); border-color:#fbd5d5; background:#fff5f5; }
+  .wl-btns .wl-del{ color:#78716c; }
+  .lm-total{ background:#f5f0ea !important; font-weight:900; color:var(--red) !important; }
+
   /* ───── 장바구니 시트 ───── */
   .ci-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #faf0e6; }
   .ci-thumb{ width:50px; height:50px; border-radius:11px; overflow:hidden; flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
@@ -381,6 +459,21 @@
   .ai-btns button{ font-size:11.5px; font-weight:800; padding:6px 9px; border-radius:9px; border:1px solid var(--line); background:#fff; white-space:nowrap; }
   .ai-btns .ai-edit{ color:var(--red-dark); border-color:#fbd5d5; background:#fff5f5; }
   .ai-btns .ai-del{ color:#78716c; }
+  .big-add-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:6px;
+    height:54px; border-radius:15px; margin:2px 0 12px; font-size:16.5px; font-weight:900; letter-spacing:-.01em;
+    background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%); color:#fff;
+    box-shadow:0 7px 18px rgba(185,28,28,.3);
+  }
+  .big-add-btn:active{ transform:translateY(1px); background:linear-gradient(135deg,#b91c1c 0%,#7f1d1d 100%); }
+  .cat-row{ display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid #faf0e6; }
+  .cat-row:first-child{ border-top:0; }
+  .cat-row .cr-name{ flex:1; min-width:0; font-size:13.5px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cat-row .cr-count{ flex:0 0 auto; font-size:11px; font-weight:800; color:var(--muted); background:#faf5f0; border-radius:999px; padding:3px 8px; }
+  .cat-row .cr-btns{ display:flex; gap:4px; flex:0 0 auto; }
+  .cat-row .cr-btns button{ font-size:11.5px; font-weight:800; padding:6px 9px; border-radius:9px; border:1px solid var(--line); background:#fff; white-space:nowrap; }
+  .cat-row .cr-btns .cr-edit{ color:var(--red-dark); border-color:#fbd5d5; background:#fff5f5; }
+  .cat-row .cr-btns .cr-del{ color:#78716c; }
 
   .fld-two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .chk-row{ display:flex; align-items:flex-start; gap:8px; font-size:13px; font-weight:800; padding:9px 0 0; cursor:pointer; }
@@ -460,6 +553,16 @@
         <span class="tb-arrow" aria-hidden="true">›</span>
       </button>
 
+      <!-- 명절 선물세트 주문제작 배너 -->
+      <button type="button" class="gift-banner" id="openGiftBtn" aria-label="명절 선물세트 주문제작">
+        <span class="gb-ico">🎁</span>
+        <span class="gb-t">
+          <b>명절 선물세트 주문제작</b>
+          <small>예산·구성 맞춤 상담 — 한우·한돈·흑뱄지·닭·오리</small>
+        </span>
+        <span class="gb-arrow" aria-hidden="true">›</span>
+      </button>
+
       <!-- 매장 공지 (관리자에서 입력 시 표시) -->
       <div class="notice" id="storeNotice" hidden></div>
 
@@ -530,6 +633,14 @@
       </div>
       <div class="sync-badge" id="adminSync">☁️ 저장됨 — 모든 기기에 자동 반영</div>
 
+      <div class="admin-tabs" role="tablist" aria-label="관리자 탭">
+        <button type="button" class="atab on" id="atabShop" data-atab="shop" role="tab" aria-selected="true">🏪 매장·품목 관리</button>
+        <button type="button" class="atab" id="atabWhole" data-atab="wholesale" role="tab" aria-selected="false">📒 도매유통 관리장</button>
+      </div>
+
+      <div id="adminShopPane">
+      <button type="button" class="big-add-btn" id="addItemBtn">＋ 새 품목 추가</button>
+
       <div class="acard">
         <h3>🔥 오늘의 특가 팝업</h3>
         <label class="switch-row"><input type="checkbox" id="apEnabled" /><span>앱에 들어오면 특가 팝업 자동으로 띄우기</span></label>
@@ -543,7 +654,13 @@
       </div>
 
       <div class="acard">
-        <h3>🥩 품목 관리 <button type="button" class="mini-btn" id="addItemBtn">＋ 새 품목</button></h3>
+        <h3>🗂️ 카테고리 관리 <button type="button" class="mini-btn" id="addCatBtn">＋ 카테고리 추가</button></h3>
+        <p class="hint">손님 화면 위쪽 탭에 보이는 품목 분류예요. 이름을 바꾸거나 새 분류를 추가·삭제할 수 있어요. (‘오늘 특가’ 탭은 고정이에요.)</p>
+        <div id="adminCats"></div>
+      </div>
+
+      <div class="acard">
+        <h3>🥩 품목 관리</h3>
         <p class="hint warn">지금 품목·가격은 예시예요. 실제 품목·가격으로 ‘수정’해서 저장해 주세요. 손님 화면에 바로 반영돼요.</p>
         <div id="adminItems"></div>
       </div>
@@ -558,6 +675,25 @@
         </label>
         <p class="hint">입력하면 자동으로 저장돼요.</p>
       </div>
+      </div><!-- /adminShopPane -->
+
+      <div id="adminWholePane" hidden>
+        <div class="wl-sum">
+          <div class="wl-sum-card"><span>총 출고액</span><b id="wlTotalOut">0원</b></div>
+          <div class="wl-sum-card"><span>수금(입금)</span><b id="wlTotalPaid" class="paid">0원</b></div>
+          <div class="wl-sum-card"><span>미수금</span><b id="wlTotalDue" class="due">0원</b></div>
+        </div>
+        <button type="button" class="big-add-btn" id="addLedgerBtn">＋ 도매 거래 등록</button>
+        <button type="button" class="wl-csv" id="wlCsvBtn">📥 도매 내역 CSV 내보내기</button>
+        <div class="acard">
+          <div class="wl-filter">
+            <input type="search" id="wlSearch" class="gf-in" placeholder="거래처·품목·메모 검색" />
+            <select id="wlClientFilter" aria-label="거래처별 보기"></select>
+          </div>
+          <div id="wlList"></div>
+        </div>
+        <p class="hint">도매 거래 내역은 사장님 관리자에만 보이고, 손님 화면에는 나오지 않아요. 모든 기기에 자동으로 저장돼요.</p>
+      </div><!-- /adminWholePane -->
     </div>
   </section>
 </div>
@@ -596,6 +732,66 @@
   </div>
 </div>
 
+<!-- ══════════ 명절 선물세트 주문제작 시트 ══════════ -->
+<div class="overlay" id="giftModal" hidden>
+  <div class="popup gift-pop" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+    <button type="button" class="pp-x" id="giftX" aria-label="닫기">✕</button>
+    <div class="pp-head">
+      <span class="pp-badge">🎁 명절 선물세트 주문제작</span>
+      <h2 id="giftTitle">예산·구성 맞춤 상담</h2>
+      <p>원하시는 구성과 예산을 고르시면 사장님이 맞춤으로 준비해 드려요.</p>
+    </div>
+    <div class="gift-body">
+      <div class="gf-sec">
+        <div class="gf-lbl">① 구성 선택 <small>(여러 개 선택 가능)</small></div>
+        <div class="gchips" id="giftComps">
+          <button type="button" class="gchip" data-comp="한우 1++·1+ 세트">한우 1++·1+ 세트</button>
+          <button type="button" class="gchip" data-comp="한돈·지리산 흑돼지 세트">한돈·지리산 흑돼지 세트</button>
+          <button type="button" class="gchip" data-comp="닭·오리·혼합 세트">닭·오리·혼합 세트</button>
+          <button type="button" class="gchip" data-comp="사장님 추천 구성">사장님 추천 구성</button>
+        </div>
+      </div>
+      <div class="gf-sec">
+        <div class="gf-lbl">② 예산 선택 <small>(하나만 선택)</small></div>
+        <div class="gchips" id="giftBudgets">
+          <button type="button" class="gchip" data-budget="5만 원대">5만 원대</button>
+          <button type="button" class="gchip" data-budget="10만 원대">10만 원대</button>
+          <button type="button" class="gchip" data-budget="15만 원대">15만 원대</button>
+          <button type="button" class="gchip" data-budget="20만 원 이상">20만 원 이상</button>
+          <button type="button" class="gchip" data-budget="__custom__">직접 입력</button>
+        </div>
+        <input type="text" id="giftBudgetCustom" class="gf-in" maxlength="30" placeholder="예산을 직접 적어 주세요 (예: 30만 원)" hidden />
+      </div>
+      <div class="gf-sec">
+        <label class="gf-lbl" for="giftQty">③ 수량</label>
+        <div class="gf-qty">
+          <button type="button" id="giftQtyMinus" aria-label="수량 줄이기">−</button>
+          <input type="number" id="giftQty" min="1" max="999" inputmode="numeric" value="1" />
+          <button type="button" id="giftQtyPlus" aria-label="수량 늘리기">＋</button>
+          <span>세트</span>
+        </div>
+      </div>
+      <div class="gf-sec">
+        <label class="gf-lbl" for="giftMemo">④ 요청사항 <small>(선택)</small></label>
+        <div class="gchips" id="giftMemoChips">
+          <button type="button" class="gchip gchip-sm" data-memo="택배 발송">🚚 택배 발송</button>
+          <button type="button" class="gchip gchip-sm" data-memo="보자기 포장">🎀 보자기 포장</button>
+          <button type="button" class="gchip gchip-sm" data-memo="기업 단체 주문">🏢 기업 단체 주문</button>
+        </div>
+        <textarea id="giftMemo" class="gf-in" rows="2" maxlength="200" placeholder="예) 택배 발송, 보자기 포장, 기업 단체 주문, 전달 희망일"></textarea>
+      </div>
+    </div>
+    <div class="pp-btns">
+      <a class="pp-call" id="giftCallBtn" href="tel:0636269292">📞 전화 주문제작 상담</a>
+      <a class="pp-sms" id="giftSmsBtn" href="sms:01046339292">💬 문자로 주문제작 요청</a>
+    </div>
+    <div class="pp-foot">
+      <span class="gift-foot-note">고른 내용은 문자에 자동으로 적혀요</span>
+      <button type="button" class="pp-close" id="giftCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════ 장바구니 시트 ══════════ -->
 <div class="overlay sheet-overlay" id="cartModal" hidden>
   <div class="sheet">
@@ -620,12 +816,7 @@
         <input type="text" id="imName" maxlength="40" placeholder="예: 한돈 삼겹살" />
       </label>
       <label class="fld">카테고리
-        <select id="imCat">
-          <option value="chicken">🐔 하림 닭고기</option>
-          <option value="pork">🐷 돼지고기(한돈)</option>
-          <option value="beef">🐄 소고기(한우·수입)</option>
-          <option value="camp">🏕️ 캠핑·선물세트</option>
-        </select>
+        <select id="imCat"></select>
       </label>
       <label class="fld">규격
         <input type="text" id="imSpec" maxlength="40" placeholder="예: 500g, 1마리" />
@@ -647,6 +838,75 @@
       <div class="im-btns">
         <button type="button" class="btn-ghost" id="imCancel">취소</button>
         <button type="button" class="btn-primary" id="imSave">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 카테고리 추가/이름 수정 시트 (관리자) ══════════ -->
+<div class="overlay sheet-overlay" id="catModal" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="cmTitle">카테고리 추가</h3><button type="button" id="cmCloseX" aria-label="닫기">✕</button></div>
+    <div class="sheet-body">
+      <label class="fld">카테고리 이름
+        <input type="text" id="cmName" maxlength="24" placeholder="예) 🦆 오리고기" />
+      </label>
+      <p class="hint">이름 앞에 이모지(예: 🦆 🐗 🥩)를 함께 적으면 손님 화면 탭과 품목 아이콘에 그대로 보여요.</p>
+      <div class="im-btns">
+        <button type="button" class="btn-ghost" id="cmCancel">취소</button>
+        <button type="button" class="btn-primary" id="cmSave">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 도매 거래 등록/수정 시트 (관리자) ══════════ -->
+<div class="overlay sheet-overlay" id="ledgerModal" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="lmTitle">도매 거래 등록</h3><button type="button" id="lmCloseX" aria-label="닫기">✕</button></div>
+    <div class="sheet-body">
+      <label class="fld">날짜
+        <input type="date" id="lmDate" />
+      </label>
+      <label class="fld">거래처명
+        <input type="text" id="lmClient" maxlength="40" placeholder="예) 남원식당 / OO마트" />
+      </label>
+      <div class="gchips" id="lmClientChips"></div>
+      <label class="fld">연락처 (선택)
+        <input type="tel" id="lmPhone" maxlength="20" placeholder="예) 010-1234-5678" />
+      </label>
+      <label class="fld">품목·규격
+        <input type="text" id="lmItem" maxlength="60" placeholder="예) 하림 생닭 10호 20수" />
+      </label>
+      <div class="fld-two">
+        <label class="fld">수량/중량
+          <input type="number" id="lmQty" inputmode="decimal" min="0" step="0.01" placeholder="예) 20" />
+        </label>
+        <label class="fld">단위 (선택)
+          <input type="text" id="lmUnit" maxlength="6" placeholder="예) 수, kg, 박스" />
+        </label>
+      </div>
+      <div class="fld-two">
+        <label class="fld">단가(원)
+          <input type="number" id="lmPrice" inputmode="numeric" min="0" step="100" placeholder="예) 7000" />
+        </label>
+        <label class="fld">합계(자동계산)
+          <input type="text" id="lmTotal" class="lm-total" readonly tabindex="-1" />
+        </label>
+      </div>
+      <div class="gf-sec">
+        <div class="gf-lbl">수금 상태</div>
+        <div class="gchips" id="lmPaidChips">
+          <button type="button" class="gchip" data-paid="0">미수금</button>
+          <button type="button" class="gchip" data-paid="1">수금 완료</button>
+        </div>
+      </div>
+      <label class="fld">메모 (선택)
+        <textarea id="lmMemo" rows="2" maxlength="200" placeholder="예) 다음 주 월요일 입금 예정"></textarea>
+      </label>
+      <div class="im-btns">
+        <button type="button" class="btn-ghost" id="lmCancel">취소</button>
+        <button type="button" class="btn-primary" id="lmSave">저장</button>
       </div>
     </div>
   </div>
@@ -682,15 +942,20 @@
   var MAPS_NAVER = 'https://map.naver.com/p/search/' + encodeURIComponent('남원 하림 축산물');
   var MAPS_KAKAO = 'https://map.kakao.com/link/to/' + encodeURIComponent('남원 하림 축산물') + ',35.4005809,127.3734735';
 
-  var CATS = [
-    { key:'special', label:'🔥 오늘 특가' },
-    { key:'chicken', label:'🐔 하림 닭고기' },
-    { key:'pork', label:'🐷 돼지고기(한돈)' },
-    { key:'beef', label:'🐄 소고기(한우·수입)' },
-    { key:'camp', label:'🏕️ 캠핑·선물세트' }
+  // 카테고리 — 사장님이 관리자에서 이름 수정·추가·삭제할 수 있고, 이 목록이 그대로 저장·동기화된다.
+  // (‘오늘 특가’ 탭은 고정이라 여기에는 넣지 않는다.)
+  var DEFAULT_CATS = [
+    { id:'chicken', name:'🐔 하림 닭고기' },
+    { id:'duck', name:'🦆 오리고기' },
+    { id:'pork', name:'🐷 한돈' },
+    { id:'blackpork', name:'🐗 지리산 흑돼지' },
+    { id:'hanwoo', name:'🐄 한우' },
+    { id:'importbeef', name:'🥩 수입 소고기' },
+    { id:'camp', name:'🏕️ 캠핑·선물세트' }
   ];
-  var CAT_NAMES = { chicken:'🐔 하림 닭고기', pork:'🐷 돼지고기(한돈)', beef:'🐄 소고기(한우·수입)', camp:'🏕️ 캠핑·선물세트' };
-  var CAT_EMOJI = { chicken:'🍗', pork:'🥓', beef:'🥩', camp:'🏕️' };
+  var SPECIAL_TAB = { id:'special', name:'🔥 오늘 특가' };
+  var CAT_EMOJI = { chicken:'🍗', duck:'🦆', pork:'🥓', blackpork:'🐗', hanwoo:'🥩', importbeef:'🥩', camp:'🏕️' };
+  var NEW_EXAMPLE_IDS = ['duck-01','duck-02','bp-01','bp-02','ib-01'];   // 예전 데이터에 없던 새 카테고리 예시 품목
 
   // 기본 예시 품목 — 사장님이 관리자에서 실제 품목·가격으로 수정
   var DEFAULT_ITEMS = [
@@ -698,14 +963,19 @@
     { id:'ch-02', cat:'chicken', name:'하림 영계 (구이·튀김용)', spec:'1마리 (약 600g)', price:6900, sale:0, special:false, soldOut:false, photo:'' },
     { id:'ch-03', cat:'chicken', name:'하림 닭다리살 (순살)', spec:'500g', price:11900, sale:0, special:false, soldOut:false, photo:'' },
     { id:'ch-04', cat:'chicken', name:'하림 닭날개·봉 모듬', spec:'1kg', price:10900, sale:0, special:false, soldOut:false, photo:'' },
+    { id:'duck-01', cat:'duck', name:'오리로스 (구이용)', spec:'500g', price:13900, sale:0, special:false, soldOut:false, photo:'' },
+    { id:'duck-02', cat:'duck', name:'훈제오리 슬라이스', spec:'500g', price:11900, sale:0, special:false, soldOut:false, photo:'' },
     { id:'pk-01', cat:'pork', name:'한돈 삼겹살', spec:'500g', price:17900, sale:14900, special:true, soldOut:false, photo:'' },
     { id:'pk-02', cat:'pork', name:'한돈 목살', spec:'500g', price:16900, sale:0, special:false, soldOut:false, photo:'' },
     { id:'pk-03', cat:'pork', name:'한돈 앞다리 (불고기·찌개용)', spec:'500g', price:10900, sale:0, special:false, soldOut:false, photo:'' },
     { id:'pk-04', cat:'pork', name:'한돈 등갈비', spec:'500g', price:12900, sale:0, special:false, soldOut:false, photo:'' },
-    { id:'bf-01', cat:'beef', name:'한우 등심 (1++등급)', spec:'300g', price:45000, sale:0, special:false, soldOut:false, photo:'' },
-    { id:'bf-02', cat:'beef', name:'한우 국거리 (1+등급)', spec:'500g', price:24000, sale:19900, special:true, soldOut:false, photo:'' },
-    { id:'bf-03', cat:'beef', name:'한우 불고기 (1+등급)', spec:'500g', price:26000, sale:0, special:false, soldOut:false, photo:'' },
-    { id:'bf-04', cat:'beef', name:'수입 소고기 (미국산 척아이롤)', spec:'500g', price:19900, sale:0, special:false, soldOut:false, photo:'' },
+    { id:'bp-01', cat:'blackpork', name:'지리산 흑돼지 삼겹살', spec:'500g', price:24900, sale:0, special:false, soldOut:false, photo:'' },
+    { id:'bp-02', cat:'blackpork', name:'지리산 흑돼지 목살', spec:'500g', price:23900, sale:0, special:false, soldOut:false, photo:'' },
+    { id:'bf-01', cat:'hanwoo', name:'한우 등심 (1++등급)', spec:'300g', price:45000, sale:0, special:false, soldOut:false, photo:'' },
+    { id:'bf-02', cat:'hanwoo', name:'한우 국거리 (1+등급)', spec:'500g', price:24000, sale:19900, special:true, soldOut:false, photo:'' },
+    { id:'bf-03', cat:'hanwoo', name:'한우 불고기 (1+등급)', spec:'500g', price:26000, sale:0, special:false, soldOut:false, photo:'' },
+    { id:'bf-04', cat:'importbeef', name:'수입 소고기 (미국산 척아이롤)', spec:'500g', price:19900, sale:0, special:false, soldOut:false, photo:'' },
+    { id:'ib-01', cat:'importbeef', name:'수입 소고기 (호주산 목살 스테이크)', spec:'500g', price:15900, sale:0, special:false, soldOut:false, photo:'' },
     { id:'cp-01', cat:'camp', name:'캠핑 바비큐 세트', spec:'삼겹살 500g + 목살 500g + 소시지 300g', price:39900, sale:0, special:false, soldOut:false, photo:'' },
     { id:'cp-02', cat:'camp', name:'하림 모듬 닭구이 세트', spec:'닭다리살 500g + 날개 500g + 봉 500g', price:24900, sale:0, special:false, soldOut:false, photo:'' },
     { id:'cp-03', cat:'camp', name:'한우 등심 선물세트', spec:'한우 등심 1.2kg + 보냉 포장', price:158000, sale:0, special:false, soldOut:false, photo:'' }
@@ -751,13 +1021,26 @@
      ══════════════════════════════════════════════════════════ */
   function defaultState(){
     return {
-      v: 1,
+      v: 2,
       popup: { enabled: true, title: '오늘의 특가 할인', subtitle: '오늘 하루만 이 가격으로 드려요!' },
       hours: '사장님 문의 · 관리자에서 설정',
       notice: '',
+      cats: clone(DEFAULT_CATS),
       items: clone(DEFAULT_ITEMS),
+      wholesaleLedgers: [],
       updatedAt: ''
     };
+  }
+  // 예전(한우·수입 소고기가 ‘beef’ 하나로 묶여 있던) 품목을 새 분류로 안전하게 나눔
+  function legacyCatId(it){
+    var c = it && it.cat;
+    if(c === 'beef'){
+      var nm = String(it.name || '');
+      if(it.id === 'bf-04' || /수입|미국|호주|뉴질랜드|캐나다|프라임|척아이롤/.test(nm)) return 'importbeef';
+      return 'hanwoo';
+    }
+    if(c === 'chicken' || c === 'duck' || c === 'pork' || c === 'blackpork' || c === 'hanwoo' || c === 'importbeef' || c === 'camp') return c;
+    return '';
   }
   function normalizeState(d){
     var out = defaultState();
@@ -769,11 +1052,35 @@
     }
     if(typeof d.hours === 'string') out.hours = d.hours;
     if(typeof d.notice === 'string') out.notice = d.notice;
+
+    // 카테고리: 저장된 목록이 있으면 그대로 쓰고, 없으면(예전 버전 데이터) 기본 7종으로 옮긴다
+    var hasSavedCats = Array.isArray(d.cats) && d.cats.length > 0;
+    var cats = [];
+    if(hasSavedCats){
+      d.cats.forEach(function(c){
+        if(!c || typeof c !== 'object') return;
+        var id = String(c.id || '').trim();
+        var name = String(c.name == null ? '' : c.name).trim();
+        if(!id || !name || id === 'special') return;
+        if(cats.some(function(x){ return x.id === id; })) return;
+        cats.push({ id: id, name: name });
+      });
+    }
+    if(!cats.length){
+      hasSavedCats = false;
+      cats = clone(DEFAULT_CATS);
+    }
+    out.cats = cats;
+    var validIds = {};
+    cats.forEach(function(c){ validIds[c.id] = true; });
+
     if(Array.isArray(d.items)){
       out.items = d.items.filter(function(it){ return it && it.id && it.name; }).map(function(it){
+        var cat = hasSavedCats ? String(it.cat || '') : legacyCatId(it);
+        if(!validIds[cat]) cat = cats[0].id;
         return {
           id: String(it.id),
-          cat: CAT_NAMES[it.cat] ? it.cat : 'chicken',
+          cat: cat,
           name: String(it.name),
           spec: typeof it.spec === 'string' ? it.spec : '',
           price: Math.max(0, parseInt(it.price, 10) || 0),
@@ -784,9 +1091,59 @@
           updatedAt: it.updatedAt || ''
         };
       });
+      // 예전 데이터에 없던 새 카테고리(오리고기·지리산 흑돼지·수입 소고기) 예시 품목을 덧붙임 (이미 있으면 건너뜀)
+      if(!hasSavedCats){
+        var have = {};
+        out.items.forEach(function(it){ have[it.id] = true; });
+        DEFAULT_ITEMS.forEach(function(ex){
+          if(NEW_EXAMPLE_IDS.indexOf(ex.id) >= 0 && !have[ex.id]) out.items.push(clone(ex));
+        });
+      }
+    } else if(!hasSavedCats){
+      out.items = clone(DEFAULT_ITEMS);
+    }
+    // 도매유통 관리장 (사장님 관리자 전용 · 같은 행 안의 안전 필드)
+    out.wholesaleLedgers = [];
+    if(Array.isArray(d.wholesaleLedgers)){
+      out.wholesaleLedgers = d.wholesaleLedgers.filter(function(e){ return e && e.id; }).map(function(e){
+        var qty = Number(e.qty); if(isNaN(qty) || qty < 0) qty = 0;
+        var price = Math.max(0, parseInt(e.price, 10) || 0);
+        var total = parseInt(e.total, 10);
+        if(isNaN(total) || total < 0) total = Math.round(qty * price);
+        return {
+          id: String(e.id),
+          date: typeof e.date === 'string' ? e.date : '',
+          client: typeof e.client === 'string' ? e.client : '',
+          phone: typeof e.phone === 'string' ? e.phone : '',
+          item: typeof e.item === 'string' ? e.item : '',
+          qty: qty,
+          unit: typeof e.unit === 'string' ? e.unit : '',
+          price: price,
+          total: total,
+          paid: !!e.paid,
+          memo: typeof e.memo === 'string' ? e.memo : '',
+          createdAt: e.createdAt || '',
+          updatedAt: e.updatedAt || ''
+        };
+      });
     }
     out.updatedAt = typeof d.updatedAt === 'string' ? d.updatedAt : '';
     return out;
+  }
+
+  function catById(id){
+    var cs = state.cats || [];
+    for(var i = 0; i < cs.length; i++){ if(cs[i].id === id) return cs[i]; }
+    return null;
+  }
+  function catName(id){
+    var c = catById(id);
+    return c ? c.name : '기타';
+  }
+  function catEmoji(id){
+    if(CAT_EMOJI[id]) return CAT_EMOJI[id];
+    var m = String(catName(id)).match(/^[^\w\uAC00-\uD7A3\s]+/);
+    return m ? m[0].trim() : '🥩';
   }
 
   function loadLocal(){
@@ -807,9 +1164,14 @@
   var ui = {
     view: 'home',
     cat: 'special',
+    adminTab: 'shop',
+    editingLedgerId: null,
+    wlClient: '',
+    wlSearch: '',
     popupOpen: false,
     popupAuto: false,
     editingId: null,
+    editingCatId: null,
     pendingPhoto: null,
     pendingPhotoPreview: '',
     photoRemoved: false
@@ -835,7 +1197,7 @@
   }
   function thumbHtml(it){
     if(it.photo) return '<img src="' + esc(it.photo) + '" alt="' + esc(it.name) + '" loading="lazy" />';
-    return '<span class="emoji">' + (CAT_EMOJI[it.cat] || '🥩') + '</span>';
+    return '<span class="emoji">' + catEmoji(it.cat) + '</span>';
   }
   function specialItems(){
     return state.items.filter(function(it){ return it.special && !it.soldOut; }).slice(0, 3);
@@ -891,11 +1253,13 @@
      손님 화면 렌더
      ══════════════════════════════════════════════════════════ */
   function renderTabs(){
-    $('menuTop').innerHTML = CATS.map(function(c){
-      var n = (c.key === 'special')
+    if(ui.cat !== 'special' && !catById(ui.cat)) ui.cat = 'special';
+    var tabs = [SPECIAL_TAB].concat(state.cats || []);
+    $('menuTop').innerHTML = tabs.map(function(c){
+      var n = (c.id === 'special')
         ? state.items.filter(function(it){ return it.special; }).length
-        : state.items.filter(function(it){ return it.cat === c.key; }).length;
-      return '<button type="button" class="tab' + (ui.cat === c.key ? ' on' : '') + '" data-cat="' + c.key + '">' + c.label + ' <span class="tcnt">' + n + '</span></button>';
+        : state.items.filter(function(it){ return it.cat === c.id; }).length;
+      return '<button type="button" class="tab' + (ui.cat === c.id ? ' on' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + ' <span class="tcnt">' + n + '</span></button>';
     }).join('');
   }
 
@@ -1031,10 +1395,13 @@
     $('popupModal').hidden = false;
     document.body.classList.add('modal-open');
   }
+  function anyModalOpen(){
+    return !$('popupModal').hidden || !$('cartModal').hidden || !$('itemModal').hidden || !$('catModal').hidden || !$('giftModal').hidden || !$('ledgerModal').hidden;
+  }
   function hidePopup(){
     ui.popupOpen = false;
     $('popupModal').hidden = true;
-    if($('cartModal').hidden && $('itemModal').hidden) document.body.classList.remove('modal-open');
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
   }
   function closePopup(){
     if($('popupHideToday').checked){
@@ -1042,6 +1409,53 @@
       toast('오늘 하루 이 팝업을 다시 띄우지 않을게요.');
     }
     hidePopup();
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     명절 선물세트 주문제작 시트
+     ══════════════════════════════════════════════════════════ */
+  var gift = { comps: [], budget: '', qty: 1 };
+
+  function giftBudgetText(){
+    if(gift.budget === '__custom__') return String($('giftBudgetCustom').value || '').trim();
+    return gift.budget || '';
+  }
+  function buildGiftSms(){
+    var memo = String($('giftMemo') ? $('giftMemo').value : '').trim();
+    var lines = ['[남원 하림 축산물 명절 선물세트 주문제작 문의]'];
+    lines.push('· 구성: ' + (gift.comps.length ? gift.comps.join(', ') : '미정 (상담 후 결정)'));
+    lines.push('· 예산: ' + (giftBudgetText() || '미정 (상담 후 결정)'));
+    lines.push('· 수량: ' + (parseInt($('giftQty').value, 10) || 1) + '세트');
+    lines.push('· 요청사항: ' + (memo || '없음'));
+    lines.push('성함: ');
+    lines.push('연락처: ');
+    lines.push('받는 분 주소/전달 희망일: ');
+    return lines.join('\n');
+  }
+  function updateGiftUi(){
+    Array.prototype.forEach.call(document.querySelectorAll('#giftComps [data-comp]'), function(b){
+      b.classList.toggle('on', gift.comps.indexOf(b.getAttribute('data-comp')) >= 0);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#giftBudgets [data-budget]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-budget') === gift.budget);
+    });
+    var custom = gift.budget === '__custom__';
+    $('giftBudgetCustom').hidden = !custom;
+    var memo = String($('giftMemo').value || '');
+    Array.prototype.forEach.call(document.querySelectorAll('#giftMemoChips [data-memo]'), function(b){
+      b.classList.toggle('on', memo.indexOf(b.getAttribute('data-memo')) >= 0);
+    });
+    $('giftCallBtn').href = 'tel:' + TEL_MAIN;
+    $('giftSmsBtn').href = smsHref(buildGiftSms());
+  }
+  function openGift(){
+    $('giftModal').hidden = false;
+    document.body.classList.add('modal-open');
+    updateGiftUi();
+  }
+  function closeGift(){
+    $('giftModal').hidden = true;
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1055,7 +1469,7 @@
   }
   function closeCart(){
     $('cartModal').hidden = true;
-    if($('popupModal').hidden && $('itemModal').hidden) document.body.classList.remove('modal-open');
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
   }
   function renderCartSheet(){
     var list = cartList();
@@ -1133,6 +1547,7 @@
      Supabase 동기화 (bk_rooms · NAMWON_HARIM_STATE)
      ══════════════════════════════════════════════════════════ */
   var dataInited = false, pushTimer = null, pushInFlight = false, pushAgain = false, lastSyncOk = true;
+  var lastPullMigrated = false;   // 방금 받은 서버 데이터가 예전 카테고리 체계여서 이 기기에서 새 체계로 옮겼는지
 
   function cloudHeaders(extra){
     return Object.assign({ 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }, extra || {});
@@ -1145,8 +1560,11 @@
       if(!res.ok) throw new Error('pull ' + res.status);
       return res.json();
     }).then(function(rows){
+      lastPullMigrated = false;
       if(!Array.isArray(rows) || !rows.length || !rows[0].data) return null;
-      var d = normalizeState(rows[0].data);
+      var raw = rows[0].data;
+      lastPullMigrated = !(Array.isArray(raw.cats) && raw.cats.length > 0);
+      var d = normalizeState(raw);
       if(!d.updatedAt) d.updatedAt = rows[0].updated_at || '';
       return d;
     });
@@ -1200,6 +1618,9 @@
 
   function adminBusy(){
     if(!$('itemModal').hidden) return true;
+    if(!$('catModal').hidden) return true;
+    if($('giftModal') && !$('giftModal').hidden) return true;
+    if($('ledgerModal') && !$('ledgerModal').hidden) return true;
     if(ui.view === 'admin'){
       var ae = document.activeElement;
       if(ae && ae.closest && ae.closest('#adminPanel') && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return true;
@@ -1224,6 +1645,7 @@
       if(!remote) return;
       if(ts(remote.updatedAt) > ts(state.updatedAt) && !adminBusy()){
         adoptRemote(remote);
+        if(lastPullMigrated) touch(350);   // 예전 카테고리 데이터를 새 체계로 옮겼으면 서버에도 저장
       }
       if(ui.popupOpen && ui.popupAuto && !state.popup.enabled && !remote.popup.enabled){
         hidePopup();
@@ -1284,15 +1706,44 @@
     if(document.activeElement !== $('aNotice')) $('aNotice').value = state.notice || '';
     if(document.activeElement !== $('aHours')) $('aHours').value = state.hours || '';
     $('apEnabled').checked = !!state.popup.enabled;
+    renderAdminCats();
     renderAdminItems();
+    applyAdminTab();
+    renderWholesale();
     updateSyncBadge();
   }
 
+  function applyAdminTab(){
+    var tab = ui.adminTab === 'wholesale' ? 'wholesale' : 'shop';
+    $('adminShopPane').hidden = tab !== 'shop';
+    $('adminWholePane').hidden = tab !== 'wholesale';
+    var sb = $('atabShop'), wb = $('atabWhole');
+    if(sb){ sb.classList.toggle('on', tab === 'shop'); sb.setAttribute('aria-selected', tab === 'shop' ? 'true' : 'false'); }
+    if(wb){ wb.classList.toggle('on', tab === 'wholesale'); wb.setAttribute('aria-selected', tab === 'wholesale' ? 'true' : 'false'); }
+  }
+
+  function renderAdminCats(){
+    var box = $('adminCats');
+    if(!box) return;
+    box.innerHTML = (state.cats || []).map(function(c){
+      var n = state.items.filter(function(it){ return it.cat === c.id; }).length;
+      return '<div class="cat-row">' +
+        '<div class="cr-name">' + esc(c.name) + '</div>' +
+        '<span class="cr-count">' + n + '개</span>' +
+        '<div class="cr-btns">' +
+          '<button type="button" class="cr-edit" data-cat-edit="' + esc(c.id) + '">이름 수정</button>' +
+          '<button type="button" class="cr-del" data-cat-del="' + esc(c.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
   function renderAdminItems(){
-    var order = { chicken:0, pork:1, beef:2, camp:3 };
-    var items = state.items.slice().sort(function(a, b){ return (order[a.cat] != null ? order[a.cat] : 9) - (order[b.cat] != null ? order[b.cat] : 9); });
+    var order = {};
+    (state.cats || []).forEach(function(c, i){ order[c.id] = i; });
+    var items = state.items.slice().sort(function(a, b){ return (order[a.cat] != null ? order[a.cat] : 99) - (order[b.cat] != null ? order[b.cat] : 99); });
     if(!items.length){
-      $('adminItems').innerHTML = '<div class="empty">등록된 품목이 없어요. ‘＋ 새 품목’을 눌러 추가하세요.</div>';
+      $('adminItems').innerHTML = '<div class="empty">등록된 품목이 없어요. ‘＋ 새 품목 추가’를 눌러 추가하세요.</div>';
       return;
     }
     $('adminItems').innerHTML = items.map(function(it){
@@ -1304,7 +1755,7 @@
             (it.special ? ' <span class="tag-s">🔥특가</span>' : '') +
             (it.soldOut ? ' <span class="tag-o">품절</span>' : '') +
           '</div>' +
-          '<div class="ai-sub">' + CAT_NAMES[it.cat] + ' · ' + esc(it.spec || '') + '</div>' +
+          '<div class="ai-sub">' + esc(catName(it.cat)) + ' · ' + esc(it.spec || '') + '</div>' +
           '<div class="ai-price">' + (sale
             ? '<s>' + fmt(it.price) + '원</s> → <b>' + fmt(it.sale) + '원</b>'
             : '<b>' + fmt(it.price) + '원</b>') + '</div>' +
@@ -1336,6 +1787,15 @@
       renderImPhotoPrev('');
     };
   }
+  function renderItemCatOptions(selectedId){
+    var sel = $('imCat');
+    var cur = selectedId || sel.value;
+    sel.innerHTML = (state.cats || []).map(function(c){
+      return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>';
+    }).join('');
+    if(cur && catById(cur)) sel.value = cur;
+    else if(state.cats && state.cats.length) sel.value = state.cats[0].id;
+  }
   function openItemModal(id){
     var it = id ? findItem(id) : null;
     ui.editingId = it ? it.id : null;
@@ -1344,7 +1804,7 @@
     ui.photoRemoved = false;
     $('imTitle').textContent = it ? '품목 수정' : '새 품목 추가';
     $('imName').value = it ? it.name : '';
-    $('imCat').value = it ? it.cat : 'chicken';
+    renderItemCatOptions(it ? it.cat : (ui.cat !== 'special' ? ui.cat : ''));
     $('imSpec').value = it ? (it.spec || '') : '';
     $('imPrice').value = it && it.price ? it.price : '';
     $('imSale').value = it && it.sale ? it.sale : '';
@@ -1360,7 +1820,7 @@
   }
   function closeItemModal(){
     $('itemModal').hidden = true;
-    if($('popupModal').hidden && $('cartModal').hidden) document.body.classList.remove('modal-open');
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
     ui.pendingPhoto = null;
     ui.pendingPhotoPreview = '';
   }
@@ -1418,7 +1878,8 @@
 
     var afterPhoto = function(photoUrl){
       if(isNew) state.items.push(it);
-      it.cat = $('imCat').value;
+      var chosenCat = $('imCat').value;
+      it.cat = catById(chosenCat) ? chosenCat : (state.cats[0] ? state.cats[0].id : '');
       it.name = name;
       it.spec = $('imSpec').value.trim();
       it.price = price;
@@ -1461,6 +1922,276 @@
     renderAdmin();
     touch(300);
     toast('품목을 삭제했어요.');
+  }
+
+  /* ───── 카테고리 추가/이름 수정/삭제 ───── */
+  function openCatModal(id){
+    var c = id ? catById(id) : null;
+    ui.editingCatId = c ? c.id : null;
+    $('cmTitle').textContent = c ? '카테고리 이름 수정' : '카테고리 추가';
+    $('cmName').value = c ? c.name : '';
+    $('cmSave').disabled = false;
+    $('catModal').hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function(){ try{ $('cmName').focus(); }catch(e){} }, 80);
+  }
+  function closeCatModal(){
+    $('catModal').hidden = true;
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
+    ui.editingCatId = null;
+  }
+  function saveCat(){
+    var name = String($('cmName').value || '').trim().replace(/\s+/g, ' ');
+    if(!name){ toast('카테고리 이름을 적어 주세요.'); $('cmName').focus(); return; }
+    if(name.length > 24) name = name.slice(0, 24);
+    if(ui.editingCatId){
+      var c = catById(ui.editingCatId);
+      if(!c){ closeCatModal(); return; }
+      c.name = name;
+      toast('카테고리 이름을 ‘' + name + '’(으)로 바꿨어요.');
+    }else{
+      if((state.cats || []).length >= 20){ toast('카테고리는 20개까지만 만들 수 있어요.'); return; }
+      var id = 'c-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+      state.cats.push({ id: id, name: name });
+      toast('‘' + name + '’ 카테고리를 추가했어요. 품목을 추가해 보세요.');
+    }
+    closeCatModal();
+    renderHome();
+    renderAdmin();
+    touch(300);
+  }
+  function deleteCat(id){
+    var c = catById(id);
+    if(!c) return;
+    if((state.cats || []).length <= 1){ toast('카테고리는 최소 1개는 있어야 해요.'); return; }
+    var n = state.items.filter(function(it){ return it.cat === id; }).length;
+    if(n > 0){ toast('‘' + c.name + '’에 품목이 ' + n + '개 있어서 삭제할 수 없어요. 품목을 다른 분류로 옮기거나 삭제한 뒤 다시 시도해 주세요.'); return; }
+    if(!confirm('‘' + c.name + '’ 카테고리를 삭제할까요?')) return;
+    state.cats = state.cats.filter(function(x){ return x.id !== id; });
+    if(ui.cat === id) ui.cat = 'special';
+    toast('카테고리를 삭제했어요.');
+    renderHome();
+    renderAdmin();
+    touch(300);
+  }
+
+  /* ───── 도매유통 관리장 (사장님 관리자 전용 · 손님 화면 미노출) ───── */
+  function ledgerById(id){
+    var ls = state.wholesaleLedgers || [];
+    for(var i = 0; i < ls.length; i++){ if(ls[i].id === id) return ls[i]; }
+    return null;
+  }
+  function wlDistinctClients(){
+    var seen = {}, out = [];
+    (state.wholesaleLedgers || []).forEach(function(e){
+      var c = String(e.client || '').trim();
+      if(c && !seen[c]){ seen[c] = true; out.push(c); }
+    });
+    return out;
+  }
+  function wlFiltered(){
+    var q = String(ui.wlSearch || '').trim().toLowerCase();
+    var client = ui.wlClient || '';
+    return (state.wholesaleLedgers || []).filter(function(e){
+      if(client && e.client !== client) return false;
+      if(q){
+        var hay = [e.client, e.item, e.memo, e.phone, e.date].join(' ').toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).slice().sort(function(a, b){
+      return String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+  }
+  function renderWholesale(){
+    if(!$('wlList')) return;
+    var all = state.wholesaleLedgers || [];
+    var totalOut = 0, totalPaid = 0, totalDue = 0;
+    all.forEach(function(e){
+      var t = parseInt(e.total, 10) || 0;
+      totalOut += t;
+      if(e.paid) totalPaid += t; else totalDue += t;
+    });
+    $('wlTotalOut').textContent = fmt(totalOut) + '원';
+    $('wlTotalPaid').textContent = fmt(totalPaid) + '원';
+    $('wlTotalDue').textContent = fmt(totalDue) + '원';
+
+    var sel = $('wlClientFilter');
+    var clients = wlDistinctClients();
+    if(ui.wlClient && clients.indexOf(ui.wlClient) < 0) ui.wlClient = '';
+    sel.innerHTML = '<option value="">전체 거래처</option>' + clients.map(function(c){
+      return '<option value="' + esc(c) + '"' + (ui.wlClient === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+    }).join('');
+    sel.value = ui.wlClient;
+
+    var list = wlFiltered();
+    if(!list.length){
+      $('wlList').innerHTML = '<div class="empty">' + (all.length ? '조건에 맞는 도매 거래 내역이 없어요.' : '아직 등록한 도매 거래가 없어요. ‘＋ 도매 거래 등록’을 눌러 추가하세요.') + '</div>';
+      return;
+    }
+    $('wlList').innerHTML = list.map(function(e){
+      var qtyTxt = (e.qty || 0) + (e.unit ? ' ' + e.unit : '');
+      return '<div class="wl-row">' +
+        '<div class="wl-top">' +
+          '<span class="wl-date">' + esc((e.date || '').replace(/-/g, '.')) + '</span>' +
+          '<span class="wl-client">' + esc(e.client || '거래처 미기재') + '</span>' +
+          '<span class="wl-badge ' + (e.paid ? 'paid' : 'due') + '">' + (e.paid ? '수금 완료' : '미수금') + '</span>' +
+        '</div>' +
+        '<div class="wl-item">' + esc(e.item || '품목 미기재') + '</div>' +
+        '<div class="wl-amt">' + fmt(e.total) + '원 <small>' + esc(qtyTxt) + ' × ' + fmt(e.price) + '원</small>' +
+          (e.phone ? ' <small>· ' + esc(e.phone) + '</small>' : '') + '</div>' +
+        (e.memo ? '<div class="wl-memo">' + esc(e.memo) + '</div>' : '') +
+        '<div class="wl-btns">' +
+          (!e.paid ? '<button type="button" class="wl-pay" data-wl-pay="' + esc(e.id) + '">✓ 수금 완료</button>' : '') +
+          '<button type="button" class="wl-edit" data-wl-edit="' + esc(e.id) + '">수정</button>' +
+          '<button type="button" class="wl-del" data-wl-del="' + esc(e.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderLmClientChips(){
+    var box = $('lmClientChips');
+    var clients = wlDistinctClients();
+    if(!clients.length){ box.innerHTML = ''; return; }
+    var cur = String($('lmClient').value || '').trim();
+    box.innerHTML = clients.slice(0, 8).map(function(c){
+      return '<button type="button" class="gchip gchip-sm' + (cur === c ? ' on' : '') + '" data-lm-client="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join('');
+  }
+  function updateLmTotal(){
+    var q = Number($('lmQty').value);
+    var p = Number($('lmPrice').value);
+    if(isNaN(q) || q < 0) q = 0;
+    if(isNaN(p) || p < 0) p = 0;
+    var t = Math.round(q * p);
+    $('lmTotal').value = t > 0 ? fmt(t) + '원' : '';
+  }
+  function setLmPaid(v){
+    $('lmPaidChips').setAttribute('data-val', v ? '1' : '0');
+    Array.prototype.forEach.call(document.querySelectorAll('#lmPaidChips [data-paid]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-paid') === (v ? '1' : '0'));
+    });
+  }
+  function openLedgerModal(id){
+    var e = id ? ledgerById(id) : null;
+    ui.editingLedgerId = e ? e.id : null;
+    $('lmTitle').textContent = e ? '도매 거래 수정' : '도매 거래 등록';
+    $('lmDate').value = e ? (e.date || todayKey()) : todayKey();
+    $('lmClient').value = e ? (e.client || '') : '';
+    $('lmPhone').value = e ? (e.phone || '') : '';
+    $('lmItem').value = e ? (e.item || '') : '';
+    $('lmQty').value = e && e.qty ? e.qty : '';
+    $('lmUnit').value = e ? (e.unit || '') : '';
+    $('lmPrice').value = e && e.price ? e.price : '';
+    $('lmMemo').value = e ? (e.memo || '') : '';
+    setLmPaid(e ? !!e.paid : false);
+    updateLmTotal();
+    renderLmClientChips();
+    $('lmSave').disabled = false;
+    $('ledgerModal').hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function(){ try{ $('lmClient').focus(); }catch(err){} }, 80);
+  }
+  function closeLedgerModal(){
+    $('ledgerModal').hidden = true;
+    if(!anyModalOpen()) document.body.classList.remove('modal-open');
+    ui.editingLedgerId = null;
+  }
+  function saveLedger(){
+    var date = $('lmDate').value || todayKey();
+    var client = String($('lmClient').value || '').trim();
+    var phone = String($('lmPhone').value || '').trim();
+    var item = String($('lmItem').value || '').trim();
+    var qty = Number($('lmQty').value);
+    var unit = String($('lmUnit').value || '').trim();
+    var price = parseInt($('lmPrice').value, 10);
+    var memo = String($('lmMemo').value || '').trim();
+    var paid = $('lmPaidChips').getAttribute('data-val') === '1';
+    if(!client){ toast('거래처명을 적어 주세요.'); $('lmClient').focus(); return; }
+    if(!item){ toast('품목·규격을 적어 주세요.'); $('lmItem').focus(); return; }
+    if(isNaN(qty) || qty <= 0){ toast('수량/중량을 0보다 크게 적어 주세요.'); $('lmQty').focus(); return; }
+    if(isNaN(price) || price < 0){ toast('단가를 적어 주세요.'); $('lmPrice').focus(); return; }
+    var total = Math.round(qty * price);
+    if(!(total > 0)){ toast('합계가 0원이에요. 수량과 단가를 확인해 주세요.'); return; }
+
+    var now = nowIso();
+    if(!Array.isArray(state.wholesaleLedgers)) state.wholesaleLedgers = [];
+    var e = ui.editingLedgerId ? ledgerById(ui.editingLedgerId) : null;
+    var wasEdit = !!e;
+    if(!e){
+      e = { id: 'wl-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: now };
+      state.wholesaleLedgers.push(e);
+    }
+    e.date = date;
+    e.client = client;
+    e.phone = phone;
+    e.item = item;
+    e.qty = qty;
+    e.unit = unit;
+    e.price = price;
+    e.total = total;
+    e.paid = paid;
+    e.memo = memo;
+    e.updatedAt = now;
+    closeLedgerModal();
+    toast(wasEdit ? '도매 거래를 수정했어요.' : '도매 거래를 등록했어요.');
+    renderWholesale();
+    renderAdmin();
+    touch(300);
+  }
+  function toggleLedgerPaid(id){
+    var e = ledgerById(id);
+    if(!e) return;
+    e.paid = true;
+    e.updatedAt = nowIso();
+    toast('‘' + (e.client || '거래처') + '’ 수금 완료로 바꿨어요.');
+    renderWholesale();
+    renderAdmin();
+    touch(300);
+  }
+  function deleteLedger(id){
+    var e = ledgerById(id);
+    if(!e) return;
+    if(!confirm('‘' + (e.client || '거래처') + '’ ' + fmt(e.total) + '원 도매 거래를 삭제할까요?')) return;
+    state.wholesaleLedgers = (state.wholesaleLedgers || []).filter(function(x){ return x.id !== id; });
+    renderWholesale();
+    renderAdmin();
+    touch(300);
+    toast('도매 거래를 삭제했어요.');
+  }
+  function csvCell(v){
+    var s = String(v == null ? '' : v);
+    if(/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function buildWholesaleCsv(){
+    var list = wlFiltered().slice().sort(function(a, b){
+      return String(a.date || '').localeCompare(String(b.date || '')) || String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+    });
+    var rows = [['날짜', '거래처', '연락처', '품목·규격', '수량/중량', '단위', '단가', '합계', '수금상태', '메모']];
+    list.forEach(function(e){
+      rows.push([e.date || '', e.client || '', e.phone || '', e.item || '', String(e.qty == null ? '' : e.qty), e.unit || '', String(e.price || 0), String(e.total || 0), e.paid ? '수금 완료' : '미수금', e.memo || '']);
+    });
+    return '\uFEFF' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function downloadCsvFile(filename, text){
+    try{
+      var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 600);
+      toast('도매 내역 CSV를 내려받았어요.');
+    }catch(err){ toast('CSV 내보내기에 실패했어요.'); }
+  }
+  function exportWholesaleCsv(){
+    if(!(state.wholesaleLedgers || []).length){ toast('내보낼 도매 거래 내역이 없어요.'); return; }
+    downloadCsvFile('남원하림_도매유통_' + todayKey() + '.csv', buildWholesaleCsv());
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1532,6 +2263,57 @@
     $('popupCloseBtn').addEventListener('click', closePopup);
     $('popupModal').addEventListener('click', function(e){ if(e.target === $('popupModal')) closePopup(); });
 
+    // 명절 선물세트 주문제작
+    $('openGiftBtn').addEventListener('click', openGift);
+    $('giftX').addEventListener('click', closeGift);
+    $('giftCloseBtn').addEventListener('click', closeGift);
+    $('giftModal').addEventListener('click', function(e){ if(e.target === $('giftModal')) closeGift(); });
+    $('giftComps').addEventListener('click', function(e){
+      var b = e.target.closest('[data-comp]');
+      if(!b) return;
+      var v = b.getAttribute('data-comp');
+      var i = gift.comps.indexOf(v);
+      if(i >= 0) gift.comps.splice(i, 1); else gift.comps.push(v);
+      updateGiftUi();
+    });
+    $('giftBudgets').addEventListener('click', function(e){
+      var b = e.target.closest('[data-budget]');
+      if(!b) return;
+      var v = b.getAttribute('data-budget');
+      gift.budget = (gift.budget === v && v !== '__custom__') ? '' : v;
+      updateGiftUi();
+      if(gift.budget === '__custom__'){ try{ $('giftBudgetCustom').focus(); }catch(err){} }
+    });
+    $('giftBudgetCustom').addEventListener('input', updateGiftUi);
+    $('giftQtyMinus').addEventListener('click', function(){
+      var q = parseInt($('giftQty').value, 10) || 1;
+      $('giftQty').value = Math.max(1, q - 1);
+      updateGiftUi();
+    });
+    $('giftQtyPlus').addEventListener('click', function(){
+      var q = parseInt($('giftQty').value, 10) || 1;
+      $('giftQty').value = Math.min(999, q + 1);
+      updateGiftUi();
+    });
+    $('giftQty').addEventListener('input', function(){
+      var q = parseInt(this.value, 10);
+      if(this.value !== '' && (isNaN(q) || q < 1)) this.value = 1;
+      else if(q > 999) this.value = 999;
+      updateGiftUi();
+    });
+    $('giftMemo').addEventListener('input', updateGiftUi);
+    $('giftMemoChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-memo]');
+      if(!b) return;
+      var v = b.getAttribute('data-memo');
+      var cur = String($('giftMemo').value || '').trim();
+      var parts = cur ? cur.split(/,\s*/) : [];
+      var i = parts.indexOf(v);
+      if(i >= 0) parts.splice(i, 1); else parts.push(v);
+      $('giftMemo').value = parts.join(', ');
+      updateGiftUi();
+    });
+
     // 공유 · 주소 복사
     $('shareBtnTop').addEventListener('click', shareApp);
     $('qShare').addEventListener('click', shareApp);
@@ -1573,6 +2355,62 @@
       var dl = e.target.closest('[data-del]');
       if(dl){ deleteItem(dl.getAttribute('data-del')); }
     });
+
+    // 관리자 카테고리 관리
+    $('addCatBtn').addEventListener('click', function(){ openCatModal(null); });
+    $('adminCats').addEventListener('click', function(e){
+      var ed = e.target.closest('[data-cat-edit]');
+      if(ed){ openCatModal(ed.getAttribute('data-cat-edit')); return; }
+      var dl = e.target.closest('[data-cat-del]');
+      if(dl){ deleteCat(dl.getAttribute('data-cat-del')); }
+    });
+    $('cmCloseX').addEventListener('click', closeCatModal);
+    $('cmCancel').addEventListener('click', closeCatModal);
+    $('cmSave').addEventListener('click', saveCat);
+    $('catModal').addEventListener('click', function(e){ if(e.target === $('catModal')) closeCatModal(); });
+    $('cmName').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); saveCat(); } });
+
+    // 관리자 탭 전환 (매장·품목 관리 ↔ 도매유통 관리장)
+    var atabs = document.querySelector('.admin-tabs');
+    if(atabs) atabs.addEventListener('click', function(e){
+      var b = e.target.closest('[data-atab]');
+      if(!b) return;
+      ui.adminTab = b.getAttribute('data-atab') === 'wholesale' ? 'wholesale' : 'shop';
+      applyAdminTab();
+      renderWholesale();
+    });
+
+    // 도매유통 관리장
+    $('addLedgerBtn').addEventListener('click', function(){ openLedgerModal(null); });
+    $('wlCsvBtn').addEventListener('click', exportWholesaleCsv);
+    $('wlSearch').addEventListener('input', function(){ ui.wlSearch = this.value; renderWholesale(); });
+    $('wlClientFilter').addEventListener('change', function(){ ui.wlClient = this.value; renderWholesale(); });
+    $('wlList').addEventListener('click', function(e){
+      var pay = e.target.closest('[data-wl-pay]');
+      if(pay){ toggleLedgerPaid(pay.getAttribute('data-wl-pay')); return; }
+      var ed = e.target.closest('[data-wl-edit]');
+      if(ed){ openLedgerModal(ed.getAttribute('data-wl-edit')); return; }
+      var dl = e.target.closest('[data-wl-del]');
+      if(dl){ deleteLedger(dl.getAttribute('data-wl-del')); }
+    });
+    $('lmCloseX').addEventListener('click', closeLedgerModal);
+    $('lmCancel').addEventListener('click', closeLedgerModal);
+    $('lmSave').addEventListener('click', saveLedger);
+    $('ledgerModal').addEventListener('click', function(e){ if(e.target === $('ledgerModal')) closeLedgerModal(); });
+    $('lmQty').addEventListener('input', updateLmTotal);
+    $('lmPrice').addEventListener('input', updateLmTotal);
+    $('lmPaidChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-paid]');
+      if(!b) return;
+      setLmPaid(b.getAttribute('data-paid') === '1');
+    });
+    $('lmClientChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-lm-client]');
+      if(!b) return;
+      $('lmClient').value = b.getAttribute('data-lm-client');
+      renderLmClientChips();
+    });
+    $('lmClient').addEventListener('input', renderLmClientChips);
 
     // 품목 시트
     $('imCloseX').addEventListener('click', closeItemModal);
@@ -1634,6 +2472,9 @@
           else renderPopup();
         }
         if(ui.view === 'admin' && !adminBusy()) renderAdmin();
+        if(lastPullMigrated) touch(350);   // 예전 카테고리 데이터를 새 체계(7종+예시 품목)로 옮긴 결과를 서버에도 저장
+      }else{
+        touch(350);   // 이 기기에 더 새로운 내용이 있으면 서버에 올린다
       }
     }).catch(function(){
       dataInited = true;
