@@ -3436,6 +3436,36 @@
     });
   }
 
+  /* v160 — 👔 날씨·옷차림 추천 카드 (weather-wear.js 공용 엔진)
+     · 여행지와 출발일(월)이 정해지면 그 시기 평년 기온·날씨와 옷차림 4줄을 보여 준다.
+     · [✅ 준비물에 추가]를 누르면 아래 네 줄을 준비물 체크리스트에 담는다. */
+  function wearPackHas(t) {
+    const k = packNameKey(t);
+    return packView().some(function (it) {
+      return packNameKey(it.t) === k && (it.custom || it.reg || it.done);
+    });
+  }
+  function wearCardHTMLFor(dest, date, area) {
+    if (!dest || !window.BKWEAR) return "";
+    try {
+      const dm = window.BKWEAR.monthFromDate(date);
+      const m = dm || new Date().getMonth() + 1;
+      const ar = area || areaKnown(dest);
+      const items = window.BKWEAR.packItems(dest, ar, m);
+      const added = items.length > 0 && items.every(wearPackHas);
+      return window.BKWEAR.cardHTML({
+        dest: dest,
+        area: ar,
+        date: date || "",
+        title: "👔 이 기간 날씨 · 옷차림 추천",
+        showAdd: true,
+        added: added,
+      });
+    } catch (e) {
+      return "";
+    }
+  }
+
   /* 예전 버전은 준비물 체크를 여행지별("오키나와::passport")로 저장했다.
      이제 여행과 상관없는 한 벌의 체크리스트로 쓰므로, 마지막에 보던 여행에서
      등록·체크해 둔 것을 새 이름표(__pack::)로 한 번만 옮겨 온다.
@@ -7941,6 +7971,7 @@
     return (
       '<div class="card cf-sched" id="cfSched">' +
       glanceHTML() +
+      wearCardHTMLFor(S.dest, S.date, S.area) +
       // 여행지·박수·날짜는 바로 위 요약 카드에 이미 있어서 여기서 또 쓰지 않는다
       '<div class="cfs-head"><b>📅 ' + esc(TL("확정된 여행 일정")) + "</b>" +
       (function () {
@@ -9827,6 +9858,8 @@
       [TL("코스"), c ? c.title : TL("기본 일정")],
       [TL("현지 이동"), loc ? loc.nm : "-"],
     ];
+    /* v160 — 여행지·출발일(월)이 정해지면 이 기간 날씨·옷차림 추천 카드를 맨 위에 보여 준다 */
+    html += wearCardHTMLFor(S.dest, S.date, S.area);
     /* v103 — ① 1일차~마지막 날 전체를 한 화면에 먼저 보여 주고,
        ② 여행 정보와 상세 일정(길찾기·↑↓·이동배지)은 그 아래로 내린다.
        (📋 일정표 카톡 복사는 위 '한눈에 보기' 줄 안에 있습니다) */
@@ -13873,6 +13906,63 @@
       toast(TL("준비물에 넣었어요 ✅"));
       return;
     }
+    if (act === "wearpack") {
+      // v160 — 날씨·옷차림 카드의 4줄을 준비물 체크리스트에 담는다 (이미 있으면 건너뛴다)
+      const wd = el.dataset.dest || S.dest || "";
+      const wa = el.dataset.area || areaKnown(wd) || S.area || "";
+      if (!wd || !window.BKWEAR) return;
+      const wm = Number(el.dataset.month) || window.BKWEAR.monthFromDate(S.date) || new Date().getMonth() + 1;
+      const wlist = window.BKWEAR.packItems(wd, wa, wm);
+      if (!S.packReg) S.packReg = {};
+      if (!S.packAt) S.packAt = {};
+      if (!Array.isArray(S.packCustom)) S.packCustom = [];
+      let wAdded = 0;
+      let wHad = 0;
+      wlist.forEach(function (t) {
+        const nm = String(t || "").trim().slice(0, 30);
+        if (!nm) return;
+        const nk = packNameKey(nm);
+        let hit = null;
+        packView().forEach(function (it) {
+          if (!hit && packNameKey(it.t) === nk) hit = it;
+        });
+        let key = "";
+        if (hit) {
+          key = packKeyOf(hit);
+        } else {
+          let idx = -1;
+          S.packCustom.forEach(function (v, i) {
+            if (idx < 0 && packNameKey(v) === nk) idx = i;
+          });
+          if (idx < 0) {
+            S.packCustom.push(nm);
+            idx = S.packCustom.length - 1;
+          }
+          key = PACK_KEY + "custom-" + idx;
+        }
+        if (!key) return;
+        if (S.packReg[key] || S.packs[key]) {
+          wHad++;
+          return;
+        }
+        S.packReg[key] = true;
+        S.packAt[key] = Date.now();
+        wAdded++;
+      });
+      save();
+      el.classList.add("is-on");
+      el.disabled = true;
+      el.textContent = "✓ 준비물에 담았어요";
+      toast(wAdded ? "준비물에 " + wAdded + "개를 담았어요 ✅" : "이미 준비물에 담겨 있어요");
+      try {
+        if (S.tab === "pack") {
+          const sy = window.scrollY;
+          renderPack();
+          window.scrollTo(0, sy);
+        }
+      } catch (e) {}
+      return;
+    }
     if (act === "wxretry") {
       ensurePackWx(true);
       paintPackWx();
@@ -14869,7 +14959,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 159;
+  window.BK_APP_VER = 160;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.
