@@ -75,10 +75,39 @@
       };
     }
     var s = appState();
-    if (!s || s.region !== "overseas" || !s.dest) return null;
+    if (s && s.region === "overseas" && s.dest) {
+      return {
+        dest: s.dest, area: s.area || "", nights: Number(s.nights) || 0, date: s.date || "",
+        pax: Number(s.pax) || 0, fromRoom: false, stay: s.stay || null,
+      };
+    }
+    /* 앱을 새로 열면 여행지가 비어 있는 때가 있다 (여행짜기 1단계부터 다시 시작).
+       그때도 공항에서 바로 쓸 수 있게, 📋 내 여행에 저장된 해외 여행 중 가장 가까운 것을 쓴다. */
+    return savedOverseas();
+  }
+
+  function todayYmd() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function savedOverseas() {
+    var b = null;
+    try { b = window.BKROOM_BRIDGE || null; } catch (e) {}
+    if (!b || !b.savedTrips) return null;
+    var list = [];
+    try { list = b.savedTrips() || []; } catch (e) { return null; }
+    var cands = list.filter(function (x) {
+      return x && x.region === "overseas" && x.dest;
+    });
+    if (!cands.length) return null;
+    var today = todayYmd();
+    var soon = cands.filter(function (x) { return x.date && x.date >= today; });
+    soon.sort(function (a, b2) { return a.date < b2.date ? -1 : a.date > b2.date ? 1 : 0; });
+    var pick = soon[0] || cands[0];
     return {
-      dest: s.dest, area: s.area || "", nights: Number(s.nights) || 0, date: s.date || "",
-      pax: Number(s.pax) || 0, fromRoom: false, stay: s.stay || null,
+      dest: String(pick.dest).slice(0, 20), area: "", nights: Number(pick.nights) || 0,
+      date: pick.date || "", pax: Number(pick.pax) || 0, fromRoom: false, stay: null, fromSaved: true,
     };
   }
 
@@ -237,7 +266,7 @@
     if (sig === lastSig && host.firstChild) return;
     lastSig = sig;
     var r = recOf(t);
-    var sub = r.qr ? "입국 QR 저장됨 · 기사님께 보여줄 호텔 큰 글씨" : "입국 QR · 기사님께 보여줄 호텔 큰 글씨";
+    var sub = t.dest + " · " + (r.qr ? "입국 QR 저장됨" : "입국 QR · 기사님께 보여줄 호텔 큰 글씨");
     host.innerHTML =
       '<button class="apt-launch" type="button" data-apt="open" aria-label="공항 도착 카드 열기">' +
       '<span class="apt-launch-ic" aria-hidden="true">🚕</span>' +
