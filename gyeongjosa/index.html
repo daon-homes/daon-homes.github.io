@@ -176,10 +176,6 @@
     .item-date { font-weight: 600; color: #64748b; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
     .item-sep { color: #c3cad6; flex: 0 0 auto; }
     .item-opt { font-weight: 600; color: #64748b; flex: 0 0 auto; }
-    .reply { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: #64748b; cursor: pointer; padding: 0; white-space: nowrap; flex: 0 0 auto; }
-    .item-row2 .reply { margin-left: auto; }
-    .reply input { width: 15px; height: 15px; accent-color: #1e293b; margin: 0; }
-    .reply input:checked + span { color: #2456a6; }
     .item-memo { margin-top: 7px; font-size: 13px; color: #7c8798; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
     .item-photos { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
     .thumbs { display: flex; gap: 6px; }
@@ -252,8 +248,6 @@
     .add-chips .chip.plus:active { background: #e8ecf2; }
     .add-chips .chip.reset { background: #fff; border-color: #e1e5ec; color: #64748b; }
     .chip-sub { font-size: 12px; font-weight: 600; color: #9aa0aa; margin-top: 10px; }
-    .reply-row { font-size: 15px; margin-top: 2px; color: #334155; }
-    .reply-row input { width: 20px; height: 20px; }
 
     .photo-add {
       display: inline-flex; align-items: center; gap: 6px; border: 1.5px dashed #cfd5df; border-radius: 12px;
@@ -546,10 +540,6 @@
           </div>
 
           <div class="field">
-            <label class="reply reply-row"><input type="checkbox" id="fReply" /> <span>답례 완료</span></label>
-          </div>
-
-          <div class="field">
             <label class="flabel" for="fMemo">메모</label>
             <textarea class="inp" id="fMemo" rows="2" placeholder="한 줄 메모 (선택)"></textarea>
           </div>
@@ -726,7 +716,6 @@
     name: '황수환선배',
     relation: '선배',
     amount: 200000,
-    reply: false,
     memo: '결혼식장이 서울이라 봉투만 전달',
     method: 'envelope',
     attend: 'absent',
@@ -1082,7 +1071,6 @@
   function seedInitial(){
     var now = nowIso();
     var item = JSON.parse(JSON.stringify(INITIAL_ITEM));
-    item.reply = !!item.reply;
     item.createdAt = now;
     item.updatedAt = now;
     state = { v: 1, items: [item], deleted: {}, updatedAt: now };
@@ -1389,7 +1377,6 @@
       + headHTML
       + '<div class="item-row2">'
       +   row2
-      +   '<label class="reply"><input type="checkbox" data-reply="' + esc(it.id) + '"' + (it.reply ? ' checked' : '') + ' /><span>답례</span></label>'
       + '</div>'
       + phoneHTML
       + (it.memo ? '<div class="item-memo">' + esc(it.memo) + '</div>' : '')
@@ -1532,7 +1519,6 @@
     $('fRelation').value = it ? (it.relation || '') : '';
     $('fPhone').value = it ? (it.phone || '') : '';
     $('fAmount').value = it && it.amount ? Number(it.amount).toLocaleString('ko-KR') : '';
-    $('fReply').checked = !!(it && it.reply);
     $('fMemo').value = it ? (it.memo || '') : '';
     $('fSave').disabled = false;
     $('fSave').textContent = '저장';
@@ -1760,7 +1746,6 @@
     var amount = Number(String($('fAmount').value).replace(/[^0-9]/g, '')) || 0;
     var phone = formatPhone($('fPhone').value);
     var memo = $('fMemo').value.trim();
-    var reply = $('fReply').checked;
     var continuous = !editingId && $('fContinuous').checked;
     if (!editingId) saveContPref($('fContinuous').checked);
     if (!event && !name){ toast('경조사명이나 이름을 입력해 주세요'); $('fEvent').focus(); return; }
@@ -1799,7 +1784,6 @@
       it.relation = relation;
       it.phone = phone;
       it.amount = amount;
-      it.reply = reply;
       it.memo = memo;
       it.method = editMethod;
       it.attend = editAttend;
@@ -1820,7 +1804,6 @@
         $('fPhone').value = '';
         $('fRelation').value = '';
         $('fAmount').value = '';
-        $('fReply').checked = false;
         $('fMemo').value = '';
         paintEditChips();
         renderPhotoEditor();
@@ -2007,7 +1990,7 @@
     var items = (itemsArg || filteredBase()).slice().sort(function(a, b){
       return String(a.date || '').localeCompare(String(b.date || '')) || String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
     });
-    var rows = [['날짜', '구분', '경조사명', '이름', '관계', '전화번호', '금액', '전달방식', '참석여부', '답례', '메모', '사진']];
+    var rows = [['날짜', '구분', '경조사명', '이름', '관계', '전화번호', '금액', '전달방식', '참석여부', '메모', '사진']];
     items.forEach(function(it){
       rows.push([
         it.date || '',
@@ -2019,7 +2002,6 @@
         String(Number(it.amount) || 0),
         METHOD_LABELS[it.method] || '',
         ATTEND_LABELS[it.attend] || '',
-        it.reply ? '완료' : '미완료',
         it.memo || '',
         (it.photos || []).map(function(p){
           var u = photoUrl(p);
@@ -2168,19 +2150,8 @@
         return;
       }
       if (t.closest('a.contact-btn')) return; // 전화·문자 링크는 바로 연결
-      if (t.closest('.reply')) return;
       var card = t.closest('.item-card');
       if (card) openEdit(card.getAttribute('data-id'));
-    });
-    $('list').addEventListener('change', function(e){
-      var cb = e.target.closest('[data-reply]');
-      if (!cb) return;
-      var it = findItem(cb.getAttribute('data-reply'));
-      if (!it) return;
-      it.reply = !!cb.checked;
-      it.updatedAt = nowIso();
-      saveLocal(); queuePush(60);
-      toast(cb.checked ? '답례 완료로 표시했어요' : '답례 표시를 해제했어요');
     });
 
     // ⋮ 메뉴
