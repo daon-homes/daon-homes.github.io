@@ -6,10 +6,12 @@
 <style>
   html,body{ margin:0; padding:0; background:#1c1917; }
   .stage{ width:100vw; min-height:100vh; display:flex; justify-content:center; align-items:flex-start; }
-  iframe{ width:390px; height:844px; border:0; display:block; background:#fff7ed; }
+  /* 브라우저 배율(dpr 0.9)에서도 화면 캡처가 정확히 390×844 픽셀이 되도록 1/dpr 배율로 표시 */
+  .frame{ width:433.333px; height:937.777px; overflow:hidden; flex:0 0 auto; }
+  iframe{ width:390px; height:844px; border:0; display:block; background:#fff7ed; transform:scale(1.111111); transform-origin:top left; }
 </style>
 </head>
 <body>
-  <div class="stage"><iframe id="f" src="./index.html?frame=390"></iframe></div>
+  <div class="stage"><div class="frame"><iframe id="f" src="./index.html?frame=390"></iframe></div></div>
 </body>
 </html>
