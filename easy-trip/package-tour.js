@@ -272,9 +272,9 @@
     if (p.who.indexOf(s.who) >= 0) sc += 30;
     if (p.styles.indexOf(s.style) >= 0) sc += 30;
     if (s.budget) {
-      if (p.from <= s.budget) sc += 25;
-      else if (p.from <= s.budget * 1.25) sc += 8;
-      else sc -= 25;
+      if (p.from <= s.budget) sc += 30;
+      else if (p.from <= s.budget * 1.05) sc += 5;
+      else sc -= 30;
     } else {
       sc += 5;
     }
@@ -315,7 +315,7 @@
     var hits = [];
     if (p.who.indexOf(s.who) >= 0) hits.push(WHO_NM[s.who]);
     if (p.styles.indexOf(s.style) >= 0) hits.push(STYLE_NM[s.style]);
-    if (s.budget && p.from <= s.budget) hits.push("1인 " + s.budget + "만 원 이하");
+    if (s.budget && p.from <= s.budget) hits.push("예산 " + s.budget + "만 원 이하");
     return hits;
   }
 
@@ -325,7 +325,7 @@
     var subs = links.filter(function (l) { return !l.main; });
     var hits = fitHits(p, s);
     var whyHead = hits.length
-      ? '<b class="pkg-hit">' + esc(hits.join(" · ")) + "</b> 취향에 맞춰 고른 이유 — "
+      ? '<b class="pkg-hit">' + esc(hits.join(" · ")) + "</b>에 맞는 이유 — "
       : "선택한 조건과 가장 가까운 추천 — ";
 
     return (
