@@ -2067,12 +2067,60 @@
   }
 
   /* --------------------------------------------------- 직접 입력 여행지 */
+  const CUSTOM_CITY_META = [
+    ["속초", "🏔️", "설악산과 동해 바다"],
+    ["태안", "🌅", "서해 노을과 꽃지해변"],
+    ["경주", "🏛️", "천년고도 유적과 야경"],
+    ["전주", "🏮", "한옥마을과 맛의 도시"],
+    ["통영", "⛵", "다도해와 동피랑 마을"],
+    ["거제", "🏝️", "외도와 바람의 언덕"],
+    ["남해", "🌾", "다랭이마을과 남해 바다"],
+    ["포항", "🌊", "호미곶과 영일대 해변"],
+    ["춘천", "🛶", "호수와 남이섬 산책"],
+    ["양양", "🏄", "서핑과 낙산사 바다"],
+    ["단양", "🪂", "패러글라이딩과 남한강"],
+    ["울산", "🐋", "장생포와 간절곶 해맞이"],
+    ["서울", "🗼", "도심 야경과 고궁 산책"],
+    ["인천", "🌉", "차이나타운과 영종도"],
+    ["대구", "🍎", "수성못과 근대골목"],
+    ["대전", "🍞", "성심당과 대청호 드라이브"],
+    ["광주", "🎨", "무등산과 예술의 거리"],
+    ["보령", "🐚", "대천해수욕장과 서해"],
+    ["부여", "🏺", "백제 문화유적 여행"],
+    ["군산", "🚂", "시간여행 근대골목"],
+    ["완도", "🌿", "청산도와 다도해 섬"],
+    ["울릉도", "🪨", "신비의 섬과 해안절경"],
+    ["나트랑", "🏖️", "에메랄드 바다와 리조트"],
+    ["푸꾸옥", "🏝️", "진주섬 휴양과 선셋"],
+    ["치앙마이", "🐘", "사원과 감성 카페 투어"],
+    ["코타키나발루", "🌅", "황홀한 석양과 호핑"],
+    ["보라카이", "⛵", "화이트비치 해양 휴양"],
+    ["괌", "🌺", "투몬비치와 쇼핑 휴양"],
+    ["사이판", "🐠", "마나가하섬 스노클링"],
+    ["하와이", "🌺", "와이키키 해변과 자연"],
+    ["시드니", "🎭", "오페라하우스와 항구"],
+    ["스위스", "🏔️", "알프스 설산과 기차여행"],
+    ["런던", "🎡", "빅벤과 박물관 산책"],
+    ["프라하", "🏰", "동화 같은 야경과 광장"],
+    ["바르셀로나", "⛪", "가우디 건축과 지중해"]
+  ];
+  function customCityMeta(name, region) {
+    const clean = String(name || "").trim();
+    for (let i = 0; i < CUSTOM_CITY_META.length; i++) {
+      if (clean.indexOf(CUSTOM_CITY_META[i][0]) >= 0) {
+        return { emoji: CUSTOM_CITY_META[i][1], tag: CUSTOM_CITY_META[i][2] };
+      }
+    }
+    const dom = region !== "overseas";
+    return { emoji: dom ? "🧳" : "✈️", tag: dom ? "내가 정한 여행지" : "내가 정한 해외 여행지" };
+  }
   function genericTrip(name, region) {
     const dom = region !== "overseas";
+    const meta = customCityMeta(name, region);
     return {
       region: region,
-      emoji: dom ? "📍" : "🌏",
-      tag: dom ? "내가 정한 국내 여행지" : "내가 정한 해외 여행지",
+      emoji: meta.emoji,
+      tag: meta.tag,
       mapQuery: name,
       currency: dom ? "KRW" : "USD",
       lang: dom ? null : "en",
@@ -2870,7 +2918,7 @@
   function destEmoji(name, region) {
     const t = DEST[name];
     if (t) return t.emoji;
-    return region === "overseas" ? "🌏" : "📍";
+    return customCityMeta(name, region).emoji;
   }
 
   /* ------------------------------------------------------- 출발 공항 */
@@ -3647,7 +3695,7 @@
       .map((name) => {
         const t = DEST[name];
         const emo = destEmoji(name, S.region);
-        const tag = t ? TL(t.tag) : TL("내가 정한 여행지");
+        const tag = t ? TL(t.tag) : TL(customCityMeta(name, S.region).tag);
         const mine = !t;
         return (
           '<button class="dest-card' + (S.dest === name ? " is-on" : "") + (mine ? " is-mine" : "") +
@@ -15033,7 +15081,7 @@
     } catch (e2) {}
   }
 
-  window.BK_APP_VER = 164;
+  window.BK_APP_VER = 165;
   let verTimer = null;
   let verBusy = false;
   /* v139 — 여권 사진을 고르거나(카메라·앨범) 글자를 읽는 중에는 새 버전 새로고침을 미룬다.
