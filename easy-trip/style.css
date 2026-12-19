@@ -12452,3 +12452,420 @@ img.brand-mark {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ==========================================================================
+   v179 · 📷 시간 계획표 장소 미리보기
+   - 일정의 제목·장소 영역을 누를 수 있게(은은한 눌림 배경 + 📷 미리보기 힌트)
+   - 누르면 사진·설명·영상·지도 링크가 들어 있는 팝업이 열린다
+   ========================================================================== */
+.rm-spot-open {
+  display: block;
+  width: 100%;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease;
+}
+
+.rm-spot-open:active {
+  background: #e8f4ff;
+}
+
+@media (hover: hover) {
+  .rm-spot-open:hover {
+    background: #f2f9ff;
+  }
+}
+
+.rm-spot-open .rm-sub {
+  display: block;
+}
+
+.rm-prev {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f1f8ff;
+  border: 1px solid #dbeaf8;
+  color: #4f8bb5;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+
+.rm-spot-open:active .rm-prev {
+  background: #dcefff;
+  color: #1e7ac2;
+  border-color: #bcdcf5;
+}
+
+.rm-maprow {
+  margin-top: 3px;
+}
+
+.rm-maprow .rm-maplink {
+  margin-left: 0;
+}
+
+.rm-item.is-eat .rm-prev {
+  margin-top: 2px;
+  padding: 0 7px;
+  font-size: 10.5px;
+}
+
+/* ---------- 📷 장소 미리보기 팝업 ---------- */
+
+.spv-modal .rm-modal-card {
+  max-height: 92vh;
+  padding: 14px 14px calc(16px + var(--safe-b));
+}
+
+.spv-modal .rm-modal-head {
+  margin-bottom: 8px;
+}
+
+.spv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.spv-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #eef6fd;
+  border: 1px solid #e1eef9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spv-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.spv-hero.is-loading {
+  background: linear-gradient(110deg, #edf5fd 20%, #f9fcff 40%, #edf5fd 60%);
+  background-size: 220% 100%;
+  animation: spvShine 1.25s linear infinite;
+}
+
+@keyframes spvShine {
+  from {
+    background-position: 220% 0;
+  }
+  to {
+    background-position: -220% 0;
+  }
+}
+
+.spv-load {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6a8ca8;
+  letter-spacing: -0.01em;
+}
+
+.spv-load span {
+  font-size: 28px;
+  animation: spvPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes spvPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.spv-none {
+  padding: 14px;
+  text-align: center;
+  color: #7b93a8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.spv-none span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 30px;
+}
+
+.spv-none p {
+  margin: 0;
+  font-weight: 800;
+}
+
+.spv-none small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #93a9bc;
+}
+
+.spv-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(12, 28, 44, 0.52);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.spv-nav.prev {
+  left: 8px;
+}
+
+.spv-nav.next {
+  right: 8px;
+}
+
+.spv-count {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(12, 28, 44, 0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.spv-credit {
+  margin: -4px 2px 0;
+  text-align: right;
+  font-size: 10.5px;
+  color: #94aabe;
+}
+
+.spv-thumbs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.spv-thumbs button {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #eef6fd;
+  cursor: pointer;
+}
+
+.spv-thumbs button.is-on {
+  border-color: #1e7ac2;
+}
+
+.spv-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.spv-info {
+  padding: 0 2px;
+}
+
+.spv-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.spv-time {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #eaf5ff;
+  border: 1px solid #cfe6fb;
+  color: #1e7ac2;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.spv-day {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3f7fb;
+  color: #5b7a99;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.spv-kind {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.spv-kind.spot {
+  background: #e7f8ef;
+  border: 1px solid #c8ecda;
+  color: #0d7a52;
+}
+
+.spv-kind.eat {
+  background: #fff4e2;
+  border: 1px solid #f0d6ab;
+  color: #96601a;
+}
+
+.spv-name {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.35;
+  color: #10263a;
+  word-break: keep-all;
+}
+
+.spv-row {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #3f5a72;
+  word-break: keep-all;
+}
+
+.spv-row span:first-child {
+  flex: 0 0 auto;
+}
+
+.spv-memo {
+  margin: 7px 0 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #f7fbff;
+  border: 1px solid #e6f2fc;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #33506a;
+  word-break: keep-all;
+}
+
+.spv-wiki {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #44607a;
+  word-break: keep-all;
+}
+
+.spv-wiki.is-loading {
+  color: #8aa3ba;
+}
+
+.spv-src {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #93a9bc;
+}
+
+.spv-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.spv-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.spv-btn:active {
+  transform: scale(0.99);
+  opacity: 0.88;
+}
+
+.spv-btn.yt {
+  background: #fff1f1;
+  border: 1px solid #f7cfcf;
+  color: #c62828;
+}
+
+.spv-btn.map {
+  background: #eef9f2;
+  border: 1px solid #c8ecda;
+  color: #0d7a52;
+}
+
+.spv-btn.wiki {
+  background: #f7f9fc;
+  border: 1px solid #dde8f2;
+  color: #44607a;
+}
+
+.spv-close {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 2px;
+  border-radius: 14px;
+}
