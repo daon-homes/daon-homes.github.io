@@ -294,7 +294,7 @@
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
   var LOCK_KEY = 'app-center-lock-v1';
-  var MIGRATE_KEY = 'app-center-migrate-v8';
+  var MIGRATE_KEY = 'app-center-migrate-v9';
   var LOCK_SALT = 'daon-app-center';
   var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
   var HOUR24 = 24 * 60 * 60 * 1000;
@@ -303,7 +303,6 @@
     ['센텀유블레스 분양현황 (본부장 전용)','분양·부동산','https://utop-unit-manager.springaura6.chatgpt.site/','동·호수 현황, 워킹·대표콜 순번, 1본부 계약자·방문예정자 관리',[['📄 계약 필요서류','https://daon-homes.github.io/centum-sales/']]],
     ['센텀유블레스 공식 홈페이지','분양·부동산','https://daon-homes.github.io/gwangyang-centum-ublesse/','구글·네이버 검색 노출용 공식 웹페이지 (1666-2553 · 관심고객 폼)',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/gwangyang-centum-ublesse']]],
     ['광양 센텀유블레스 홍보 모바일웹','분양·부동산','https://gwangyang-centum-ublesse.springaura6.chatgpt.site/','모바일 전용 1분 타입 찾기 및 분양 상담 사이트'],
-    ['e편한세상 여수 글렌츠','분양·부동산','https://daon-homes.github.io/yeosu-glentz/','여수 글렌츠 공식 안내 및 관심고객 사전접수',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/yeosu-glentz']]],
     ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/','호실별 공실·임대 현황, 보증금/월세 합계 집계, 평↔㎡ 자동 환산',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/sangga-manager']]],
     ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/','147명 회원명부, 월간 행사 달력, 회비 수납표, 광양 한 바퀴',[['📲 앱 설치 안내','https://daon-homes.github.io/app/jc.html'],['💻 소스코드','https://github.com/daon-homes/donggwangyang-jc-src']]],
     ['굿브라더스 골프동호회','동호회·단체','https://goodbrothers-club-shared.springaura6.chatgpt.site/club','회원 27명 명부·연회비·수입지출 장부·라운딩·갤러리·28곳 잔여티 (예전 운영 앱 + 수정용 새 앱 연결)',[['🛠️ 수정용 새 앱','https://daon-homes.github.io/good-brothers-golf/'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/good-brothers-golf']]],
@@ -368,6 +367,11 @@
     });
   }
   function cloneDefault(){ return DEFAULT.map(function(r){ return r.slice(); }); }
+  function isRemoved(r){
+    if(!Array.isArray(r)) return false;
+    var n = String(r[0] || ''), u = String(r[2] || '');
+    return /yeosu-glentz/i.test(u) || /glentz/i.test(u) || /글렌츠/.test(n);
+  }
   function ok(u){
     if(!u) return false;
     try{ var p = new URL(u).protocol; return p === 'https:' || p === 'http:'; }catch(e){ return false; }
@@ -393,7 +397,7 @@
       var data = JSON.parse(raw);
       if(data && !Array.isArray(data) && Array.isArray(data.apps)) data = data.apps;
       if(!Array.isArray(data)) return cloneDefault();
-      var rows = data.map(cleanRow).filter(Boolean);
+      var rows = data.map(cleanRow).filter(Boolean).filter(function(r){ return !isRemoved(r); });
       return fillMissing(rows.length ? rows : cloneDefault());
     }catch(e){ return cloneDefault(); }
   }
@@ -421,9 +425,9 @@
           changed = true;
         }
       });
-      if(localStorage.getItem(MIGRATE_KEY) !== '8' || changed){
+      if(localStorage.getItem(MIGRATE_KEY) !== '9' || changed){
         localStorage.setItem(KEY, JSON.stringify(rows));
-        localStorage.setItem(MIGRATE_KEY, '8');
+        localStorage.setItem(MIGRATE_KEY, '9');
       }
     }catch(e){}
     return rows;
@@ -661,7 +665,7 @@
       try{ data = JSON.parse(txt); }catch(err){ toast('백업 파일을 읽을 수 없어요.'); return; }
       if(data && !Array.isArray(data) && Array.isArray(data.apps)) data = data.apps;
       if(!Array.isArray(data)){ toast('백업 파일 형식이 아니에요.'); return; }
-      var rows = data.map(cleanRow).filter(Boolean);
+      var rows = data.map(cleanRow).filter(Boolean).filter(function(r){ return !isRemoved(r); });
       if(!rows.length){ toast('백업 파일에 앱이 없어요.'); return; }
       if(!confirm('백업 파일의 앱 ' + rows.length + '개로 바꿀까요?\n지금 목록은 사라져요.')) return;
       apps = rows; save(); cur = '전체'; try{ history.replaceState({ acTab: cur }, ''); }catch(err){} render(); toast('백업을 복원했어요.');
@@ -670,7 +674,7 @@
   });
 
   $('resetBtn').addEventListener('click', function(){
-    if(!confirm('기본 목록 13개로 되돌릴까요?\n직접 추가하거나 고친 내용은 사라져요.')) return;
+    if(!confirm('기본 목록 ' + DEFAULT.length + '개로 되돌릴까요?\n직접 추가하거나 고친 내용은 사라져요.')) return;
     apps = cloneDefault(); cur = '전체'; $('q').value = ''; save(); try{ history.replaceState({ acTab: cur }, ''); }catch(err){} render(); toast('기본 목록으로 되돌렸어요.');
   });
 
