@@ -824,6 +824,82 @@
     toast('비밀번호를 바꿨어요.');
   });
 
+  /* ---------------- 👆 좌우 스와이프 — 분류 탭 이동 (2026-12-19) ----------------
+     · 왼쪽으로 밀면 다음 분류, 오른쪽으로 밀면 이전 분류
+     · 가로로 56px 이상 + 세로 움직임의 1.4배를 넘게 밀었을 때만 (세로 스크롤 오작동 방지)
+     · 가로로 넘겨 보는 분류 탭 바·검색 입력칸·가로 스크롤 목록·표·잠금 화면·창(앱 추가·비밀번호 변경)이
+       열려 있을 때는 동작하지 않는다 */
+  (function setupTabSwipe(){
+    var MIN_DX = 56, RATIO = 1.4, MAX_MS = 1200;
+    var sx = 0, sy = 0, st = 0, tracking = false;
+    var muteClickUntil = 0, selfClick = false;
+
+    function overlayOpen(){
+      if (document.body.classList.contains('locked')) return true;
+      if (topDialog()) return true;
+      return false;
+    }
+    function blocked(t){
+      if (!t || !t.closest) return true;
+      if (t.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""], canvas, table, [data-no-swipe]')) return true;
+      var el = t;
+      while (el && el !== document.body && el.nodeType === 1){
+        var ox = '';
+        try { ox = window.getComputedStyle(el).overflowX; } catch (e) {}
+        if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 4) return true;
+        el = el.parentElement;
+      }
+      return false;
+    }
+    function centerTab(btn){
+      if (!btn || !btn.scrollIntoView) return;
+      try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
+      catch (e) { try { btn.scrollIntoView(false); } catch (e2) {} }
+    }
+
+    document.addEventListener('touchstart', function(e){
+      tracking = false;
+      if (!e.touches || e.touches.length !== 1) return;
+      if (overlayOpen()) return;
+      if (blocked(e.target)) return;
+      var t = e.touches[0];
+      if (t.clientX < 24) return;   // 휴대폰 뒤로가기 밀기(화면 가장자리)와 겹치지 않게
+      sx = t.clientX; sy = t.clientY; st = Date.now(); tracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchend', function(e){
+      if (!tracking) return;
+      tracking = false;
+      if (Date.now() - st > MAX_MS) return;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < MIN_DX) return;
+      if (Math.abs(dx) <= Math.abs(dy) * RATIO) return;
+      if (overlayOpen()) return;
+      var btns = Array.prototype.slice.call(document.querySelectorAll('#tabs .tab[data-tab]'));
+      if (btns.length < 2) return;
+      var idx = -1;
+      for (var i = 0; i < btns.length; i++){ if (btns[i].getAttribute('data-tab') === cur){ idx = i; break; } }
+      if (idx < 0) return;
+      var next = idx + (dx < 0 ? 1 : -1);
+      if (next < 0 || next >= btns.length) return;
+      muteClickUntil = Date.now() + 450;
+      selfClick = true;
+      try { btns[next].click(); }
+      finally { setTimeout(function(){ selfClick = false; }, 0); }
+      centerTab(document.querySelector('#tabs .tab.on'));
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', function(){ tracking = false; }, { passive: true });
+
+    // 밀고 난 직후의 '누르기'가 카드·버튼을 잘못 누르지 않게 한 번 흘려보낸다
+    document.addEventListener('click', function(e){
+      if (selfClick) return;
+      if (Date.now() < muteClickUntil){ muteClickUntil = 0; try { e.stopPropagation(); e.preventDefault(); } catch (e2) {} }
+    }, true);
+  })();
+
   render();
   lockState = loadLock();
   if(lockState.until > Date.now()){ hideLock(); } else { showLock(); }
