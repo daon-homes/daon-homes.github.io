@@ -229,7 +229,7 @@
     if (role === '직전회장') return 20;
     if (role === '고문') return 25;
     if (role === '명예회원') return 90;
-    if (role === '신입회원') return 31;
+    if (role === '입회예정' || role === '신입회원') return 31;
     return 30;
   }
   function sortedMembers() {
@@ -1031,7 +1031,7 @@
       desc: '직책은 집행부 명단에도 그대로 반영됩니다.',
       fields: [
         { key: 'name', label: '성명', value: m ? m.name : '' },
-        { key: 'role', label: '직책', type: 'select', value: m ? m.role : '회원', options: ['회장', '부회장', '사무국장', '사무차장', '경기이사', '고문', '초대회장', '2대 회장', '3대 회장', '4대 회장', '5대 회장', '6대 회장', '7대 회장', '직전회장', '회원', '신입회원', '명예회원'].map(function (r) { return { v: r, t: r }; }) },
+        { key: 'role', label: '직책', type: 'select', value: m ? m.role : '회원', options: ['회장', '부회장', '사무국장', '사무차장', '경기이사', '고문', '초대회장', '2대 회장', '3대 회장', '4대 회장', '5대 회장', '6대 회장', '7대 회장', '직전회장', '회원', '입회예정', '명예회원'].map(function (r) { return { v: r, t: r }; }) },
         { key: 'phone', label: '연락처', value: m ? m.phone : '', placeholder: '010-0000-0000' },
         { key: 'no', label: '번호', type: 'number', value: m ? m.no : (Math.max.apply(null, state.members.map(function (x) { return num(x.no); }).concat([0])) + 1) }
       ],
