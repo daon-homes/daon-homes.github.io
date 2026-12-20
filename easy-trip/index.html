@@ -24,7 +24,7 @@
 <meta name="rights" content="Copyright ⓒ 마영철(다온홈즈). Unauthorized copying, modification, or imitation is prohibited." />
 
   <!-- ⛔ 저작권 보호 · 도메인 잠금 · 빌드 정보 (build_protected.py가 자동 삽입 · 직접 고치지 마세요) -->
-  <meta name="build-id" content="20261220-150902" />
+  <meta name="build-id" content="20261220-151033" />
   <meta name="app-version" content="182" />
   <style id="bk-lock-style">
     html[data-bk-locked] body { display: none !important; }
@@ -96,6 +96,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="style.css?v=182" />
 <link rel="stylesheet" href="overseas.css?v=182" />
+<link rel="stylesheet" href="translator.css?v=182" />
 <link rel="stylesheet" href="official-maps.css?v=182" />
 <link rel="stylesheet" href="airport.css?v=182" />
 <link rel="stylesheet" href="airport-guide.css?v=182" />
@@ -161,6 +162,12 @@
 
       <!-- ============================ 1단계 · 여행지 (앱 첫 화면) ============================ -->
       <div class="wz-page is-on" data-wz="1">
+        <!-- v182 · 🌐 번역기 — 여행 만능도구는 걷어 내고 번역기 하나만 남겼다 -->
+        <button class="bkt-launch" type="button" data-tr="open" aria-label="번역기 열기">
+          <span class="bkt-launch-ic" aria-hidden="true">🌐</span>
+          <span class="bkt-launch-tx"><b>번역기</b><small>파파고·구글번역·DeepL · 문장 미리 적기</small></span>
+          <span class="bkt-launch-ar" aria-hidden="true">›</span>
+        </button>
         <div class="card wz-card">
           <h2 class="wz-q">어디로 가시나요?</h2>
 
@@ -401,6 +408,12 @@
   <section class="panel" data-panel="pack" aria-label="준비물">
     <div class="wrap">
       <p class="tab-guide" data-guide="pack"></p>
+      <!-- v182 · 🌐 번역기 -->
+      <button class="bkt-launch" type="button" data-tr="open" aria-label="번역기 열기">
+        <span class="bkt-launch-ic" aria-hidden="true">🌐</span>
+        <span class="bkt-launch-tx"><b>번역기</b><small>파파고·구글번역·DeepL 선택</small></span>
+        <span class="bkt-launch-ar" aria-hidden="true">›</span>
+      </button>
       <div id="packBody"></div>
     </div>
   </section>
@@ -419,6 +432,12 @@
   <section class="panel" data-panel="go" aria-label="여행 중">
     <div class="wrap">
       <p class="tab-guide" data-guide="go"></p>
+      <!-- v182 · 🌐 번역기 -->
+      <button class="bkt-launch" type="button" data-tr="open" aria-label="번역기 열기">
+        <span class="bkt-launch-ic" aria-hidden="true">🌐</span>
+        <span class="bkt-launch-tx"><b>번역기</b><small>현지 말로 바꾸고 바로 열기</small></span>
+        <span class="bkt-launch-ar" aria-hidden="true">›</span>
+      </button>
       <div id="goBody"></div>
     </div>
   </section>
@@ -451,6 +470,19 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- v182 · 🌐 번역기 — 파파고·구글번역·DeepL 로 문장을 채워서 연다 (폰 뒤로가기로 닫힌다) -->
+<div class="bkt-sheet bko-sheet" id="trSheet" hidden data-nol10n>
+  <div class="bkt-bg" data-tr="close"></div>
+  <div class="bkt-panel" role="dialog" aria-modal="true" aria-labelledby="trTitle">
+    <div class="bkt-head">
+      <h2 id="trTitle">🌐 번역기</h2>
+      <button class="bkt-x" id="trClose" type="button" data-tr="close" aria-label="닫기">✕</button>
+    </div>
+    <div class="bkt-body" id="trBody"></div>
+  </div>
+</div>
+<div class="bkt-toast" id="bktToast" role="status" aria-live="polite"></div>
 
 <!-- v155 · 🚕 공항 도착 카드 — 입국신고 QR + 기사님께 보여 줄 호텔 큰 글씨 -->
 <div class="rm-modal apt-modal" id="aptSheet" hidden data-nol10n>
@@ -687,6 +719,7 @@
 <script src="app.js?v=182"></script>
 <script src="overseas.js?v=182"></script>
 <script src="room.js?v=182"></script>
+<script src="translator.js?v=182"></script>
 <script src="official-maps.js?v=182"></script>
 <script src="airport-guide.js?v=182"></script>
 <script src="airport.js?v=182"></script>
