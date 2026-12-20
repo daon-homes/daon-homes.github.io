@@ -24,8 +24,8 @@
 <meta name="rights" content="Copyright ⓒ 마영철(다온홈즈). Unauthorized copying, modification, or imitation is prohibited." />
 
   <!-- ⛔ 저작권 보호 · 도메인 잠금 · 빌드 정보 (build_protected.py가 자동 삽입 · 직접 고치지 마세요) -->
-  <meta name="build-id" content="20261220-151613" />
-  <meta name="app-version" content="182" />
+  <meta name="build-id" content="20261220-154918" />
+  <meta name="app-version" content="183" />
   <style id="bk-lock-style">
     html[data-bk-locked] body { display: none !important; }
   </style>
@@ -94,13 +94,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=182" />
-<link rel="stylesheet" href="overseas.css?v=182" />
-<link rel="stylesheet" href="translator.css?v=182" />
-<link rel="stylesheet" href="official-maps.css?v=182" />
-<link rel="stylesheet" href="airport.css?v=182" />
-<link rel="stylesheet" href="airport-guide.css?v=182" />
-<link rel="stylesheet" href="package-tour.css?v=182" />
+<link rel="stylesheet" href="style.css?v=183" />
+<link rel="stylesheet" href="overseas.css?v=183" />
+<link rel="stylesheet" href="translator.css?v=183" />
+<link rel="stylesheet" href="official-maps.css?v=183" />
+<link rel="stylesheet" href="airport.css?v=183" />
+<link rel="stylesheet" href="airport-guide.css?v=183" />
+<link rel="stylesheet" href="package-tour.css?v=183" />
 </head>
 <body>
 
@@ -191,9 +191,6 @@
           <div class="dest-tool" id="destTool" hidden></div>
 
           <div class="dest-grid" id="destGrid"></div>
-
-          <!-- v181 — 고른 권역에 딱 맞는 맛집·예약 앱 (일본=타베로그 · 국내=캐치테이블+네이버지도 · …) -->
-          <div class="food-host" id="destFood" hidden></div>
 
           <div class="custom-row">
             <input id="customDest" type="text" placeholder="다른 도시 직접 입력 (예: 오사카, 파리)" maxlength="20" autocomplete="off" />
@@ -346,13 +343,11 @@
       <!-- ============================ 6단계 · 조·중·석식 + 확정 ============================ -->
       <div class="wz-page" data-wz="6" hidden>
         <div class="card wz-card" id="mealCard">
-          <h2 class="wz-q">조·중·석식 맛집을 골라요</h2>
-          <p class="wz-lead">일정에 맞춘 맛집 추천</p>
-          <!-- v181 — 이 권역 맛집·예약 앱 (일본=타베로그 · 국내=캐치테이블+네이버지도 · …) -->
+          <h2 class="wz-q">🍽️ 맛집을 골라요</h2>
+          <p class="wz-lead">예약·맛집 앱에서 고르고, 마음에 들면 일정에 넣어요</p>
+          <!-- v183 — 코스·현지 이동을 정한 뒤(6단계)에만 권역 맛집·예약 앱 + (국내)네이버 지도 맛집 카드 -->
           <div class="food-host" id="mealFood" hidden></div>
-          <div id="mealBody"></div>
           <button class="wz-mapfood" type="button" data-act="mealmap"><span aria-hidden="true">🗺️</span> 주변 맛집 지도 보기</button>
-          <button class="wz-oneshot" type="button" data-act="mealall"><span aria-hidden="true">🍽️</span> 추천대로 한 번에 고르기</button>
           <div class="wz-nav">
             <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
             <button class="wz-go" type="button" data-act="tripconfirm">✅ 여행 일정 확정하기</button>
@@ -365,7 +360,7 @@
           <div id="wzFinal"></div>
           <p class="wz-done-sum" id="wzDoneSum"></p>
           <p class="wz-room-note" id="wzRoomNote" hidden>모임방 일정은 예약하기에 표시되지 않아요. 개인 여행을 새로 만들면 예약하기가 열려요.</p>
-          <button class="wz-mini" type="button" data-act="mealedit"><span aria-hidden="true">🍽️</span> 식사 다시 고르기</button>
+          <button class="wz-mini" type="button" data-act="mealedit"><span aria-hidden="true">🍽️</span> 맛집 다시 보기</button>
           <button class="wz-mini" type="button" id="planReset" data-act="reset" hidden><span aria-hidden="true">↺</span> 처음부터 다시 고르기</button>
         </div>
       </div>
@@ -698,16 +693,28 @@
   </div>
 </div>
 
-<script src="i18n.js?v=182"></script>
-<script src="courses-data.js?v=182"></script>
-<script src="weather-wear.js?v=182"></script>
-<script src="app.js?v=182"></script>
-<script src="overseas.js?v=182"></script>
-<script src="room.js?v=182"></script>
-<script src="translator.js?v=182"></script>
-<script src="official-maps.js?v=182"></script>
-<script src="airport-guide.js?v=182"></script>
-<script src="airport.js?v=182"></script>
-<script src="package-tour.js?v=182"></script>
+<!-- v183 · ✅ 예약 완료 등록 — 외부 예약(호텔·맛집·교통)을 일정·상세일정·동선에 자동 반영 -->
+<div class="rm-modal ss-modal bkreg-modal" id="bkRegSheet" hidden data-nol10n>
+  <div class="rm-modal-bg" data-act="bkregclose"></div>
+  <div class="rm-modal-card" role="dialog" aria-modal="true" aria-labelledby="bkRegTitle">
+    <div class="rm-modal-head">
+      <h2 id="bkRegTitle">✅ 예약 완료 등록</h2>
+      <button class="rm-modal-x" type="button" data-act="bkregclose" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-modal-body bkreg-body" id="bkRegBody"></div>
+  </div>
+</div>
+
+<script src="i18n.js?v=183"></script>
+<script src="courses-data.js?v=183"></script>
+<script src="weather-wear.js?v=183"></script>
+<script src="app.js?v=183"></script>
+<script src="overseas.js?v=183"></script>
+<script src="room.js?v=183"></script>
+<script src="translator.js?v=183"></script>
+<script src="official-maps.js?v=183"></script>
+<script src="airport-guide.js?v=183"></script>
+<script src="airport.js?v=183"></script>
+<script src="package-tour.js?v=183"></script>
 </body>
 </html>

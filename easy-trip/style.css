@@ -13189,3 +13189,535 @@ img.brand-mark {
 .date-out.is-empty {
   display: none;
 }
+
+/* ==========================================================================
+   v183 · ✅ 예약 완료 등록 — 외부 예약(숙소·맛집·교통)을 일정·상세일정·동선에
+   ========================================================================== */
+.bkreg-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border-radius: var(--r-md, 16px);
+  border: 1.5px solid #bfe3d4;
+  background: linear-gradient(135deg, #f2fcf8 0%, #ecf8ff 100%);
+  color: var(--ink, #10243e);
+  text-align: left;
+  box-shadow: 0 12px 26px -22px rgba(19, 71, 116, 0.55);
+}
+.bkreg-open:active {
+  transform: scale(0.995);
+}
+.bkreg-open-ic {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #29a37a;
+  color: #fff;
+  font-size: 17px;
+}
+.bkreg-open-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.bkreg-open-tx b {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.bkreg-open-tx small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4c657d;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.bkreg-open-ar {
+  flex: 0 0 auto;
+  font-size: 20px;
+  font-weight: 700;
+  color: #29a37a;
+}
+
+/* 확정 일정·예약 화면·모임방 맨 위의 빠른 등록 (숙소 · 맛집 · 교통) */
+.bkreg-quick {
+  margin: 10px 0 2px;
+  padding: 11px 12px 12px;
+  border-radius: var(--r-md, 16px);
+  border: 1.5px solid #d4e9f8;
+  background: #f7fbff;
+}
+.bkreg-quick-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.bkreg-quick-tx b {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #14506f;
+}
+.bkreg-quick-tx small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5b748b;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.bkreg-quick-btns {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+}
+.bkreg-quick-btns button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 1.5px solid #cfe3f4;
+  background: #fff;
+  color: var(--ink, #10243e);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.bkreg-quick-btns button:active {
+  background: #eaf5ff;
+}
+
+/* 예약 완료 등록 창 */
+.bkreg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bkreg-lead {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #47617a;
+  word-break: keep-all;
+}
+.bkreg-paste {
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px dashed #b9d7ef;
+  background: #f7fbff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink, #10243e);
+  resize: vertical;
+}
+.bkreg-paste:focus {
+  outline: none;
+  border-color: var(--sky, #2e9be8);
+  background: #fff;
+}
+.bkreg-auto {
+  min-height: 16px;
+  margin: 5px 2px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1c8a67;
+}
+.bkreg-lbl {
+  display: block;
+  margin: 10px 2px 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2, #3d5570);
+}
+.bkreg-lbl .opt {
+  margin-left: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7b91a7;
+}
+.bkreg-kinds {
+  display: flex;
+  gap: 7px;
+}
+.bkreg-kind {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 1.5px solid #dbe9f6;
+  background: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.bkreg-kind.is-on {
+  border-color: var(--sky, #2e9be8);
+  background: var(--sky-soft, #e8f5ff);
+  color: #14506f;
+  box-shadow: inset 0 0 0 1px var(--sky, #2e9be8);
+}
+.bkreg-in {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1.5px solid #dbe9f6;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink, #10243e);
+}
+.bkreg-in:focus {
+  outline: none;
+  border-color: var(--sky, #2e9be8);
+}
+.bkreg-row {
+  display: flex;
+  gap: 8px;
+}
+.bkreg-row[hidden] {
+  display: none;
+}
+.bkreg-f {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.bkreg-f-time {
+  flex: 0 0 124px;
+}
+.bkreg-geo {
+  min-height: 18px;
+  margin: 6px 2px 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6c839a;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.bkreg-geo.is-run {
+  color: #3f6f95;
+}
+.bkreg-geo.is-ok {
+  color: #1c8a67;
+}
+.bkreg-geo.is-none {
+  color: #b5542d;
+}
+.bkreg-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.bkreg-save {
+  flex: 1.6 1 0;
+  min-height: 48px;
+  border-radius: 14px;
+  background: #1e9a70;
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.bkreg-save:disabled {
+  opacity: 0.65;
+}
+.bkreg-cancel {
+  flex: 1 1 0;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid #dbe9f6;
+  background: #fff;
+  color: var(--ink-2, #3d5570);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   v183 · 6단계 (국내) 네이버 지도 맛집 카드 — 골라서 일정·동선에 넣기
+   ========================================================================== */
+.kor-food {
+  margin: 12px 0 0;
+  padding: 12px 12px 12px;
+  border-radius: var(--r-md, 16px);
+  border: 1.5px solid #ffd9c9;
+  background: #fffaf7;
+}
+.kor-food-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.kor-food-ic {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #03c75a;
+  color: #fff;
+  font-size: 18px;
+}
+.kor-food-tx {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.kor-food-tx b {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink, #10243e);
+  line-height: 1.3;
+}
+.kor-food-tx small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6a7f93;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.kor-food-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.kor-food-card {
+  padding: 10px 11px;
+  border-radius: 14px;
+  border: 1.5px solid #ffe2d6;
+  background: #fff;
+}
+.kor-food-card.is-open {
+  border-color: #ff9f7e;
+  box-shadow: 0 10px 22px -18px rgba(194, 74, 30, 0.6);
+}
+.kf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kf-name {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink, #10243e);
+  line-height: 1.3;
+}
+.kf-when {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff0ea;
+  color: #c2451f;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.kf-menu {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #b4552c;
+  line-height: 1.4;
+}
+.kf-note {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64798e;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.kf-btns {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+}
+.kf-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 5px 6px;
+  border-radius: 11px;
+  border: 1.5px solid #dbe9f6;
+  background: #fff;
+  color: var(--ink, #10243e);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.kf-btn.nav {
+  border-color: #bfe6cd;
+  background: #f3fcf6;
+  color: #0b7a45;
+}
+.kf-btn.add {
+  border-color: transparent;
+  background: #f2542d;
+  color: #fff;
+}
+.kf-btn.add.is-on {
+  background: #fff0ea;
+  border-color: #f2542d;
+  color: #c2451f;
+}
+.kf-days {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #fff7f3;
+  border: 1px dashed #ffc9b4;
+}
+.kf-days p {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #a5451f;
+  margin-bottom: 6px;
+}
+.kf-daychips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kf-day {
+  min-height: 38px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #ffcdb9;
+  background: #fff;
+  color: #a5451f;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.kf-day:active {
+  background: #ffe9df;
+}
+.kf-day.ghost {
+  border-color: #dbe9f6;
+  color: #5b748b;
+}
+.kor-food-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 42px;
+  margin-top: 9px;
+  border-radius: 12px;
+  border: 1.5px solid #d7ead9;
+  background: #f5fcf6;
+  color: #0b7a45;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+  text-align: center;
+}
+.kor-food-none {
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64798e;
+  word-break: keep-all;
+}
+.kf-addform {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #ffd9c9;
+}
+.kf-add-t {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #8a5a44;
+  margin-bottom: 6px;
+}
+.kf-add-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kf-add-in {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1.5px solid #dbe9f6;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.kf-add-in:focus {
+  outline: none;
+  border-color: var(--sky, #2e9be8);
+}
+.kf-add-day {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  border: 1.5px solid #dbe9f6;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.kf-add-btn {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 6px 14px;
+  border-radius: 11px;
+  background: #f2542d;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   v183 · 동남아 상단 👹 도깨비 카드 (가이드맨과 2열 나란히)
+   ========================================================================== */
+.dest-brand-logo.is-emo {
+  background: linear-gradient(135deg, #fff4ee 0%, #ffe9df 100%);
+  border-color: #ffd9c9;
+}
+.dest-brand-emo {
+  font-size: 27px;
+  line-height: 1;
+}
+.dest-brand.is-hot {
+  border-color: #ffb38f;
+  background: #fffaf7;
+  box-shadow: 0 12px 24px -18px rgba(196, 84, 30, 0.55);
+}
+.dest-brand.is-hot small {
+  color: #b4552c;
+  font-weight: 700;
+}
