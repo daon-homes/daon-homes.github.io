@@ -24,7 +24,7 @@
 <meta name="rights" content="Copyright ⓒ 마영철(다온홈즈). Unauthorized copying, modification, or imitation is prohibited." />
 
   <!-- ⛔ 저작권 보호 · 도메인 잠금 · 빌드 정보 (build_protected.py가 자동 삽입 · 직접 고치지 마세요) -->
-  <meta name="build-id" content="20261220-151033" />
+  <meta name="build-id" content="20261220-151310" />
   <meta name="app-version" content="182" />
   <style id="bk-lock-style">
     html[data-bk-locked] body { display: none !important; }
@@ -219,22 +219,7 @@
           </div>
           <p class="date-out is-empty" id="dateOut"></p>
 
-          <p class="sub-label">며칠</p>
-          <div class="chip-row" id="nightsRow" role="group" aria-label="여행 기간">
-            <button class="chip" type="button" data-act="nights" data-val="0">당일치기</button>
-            <button class="chip is-on" type="button" data-act="nights" data-val="1">1박 2일</button>
-            <button class="chip" type="button" data-act="nights" data-val="2">2박 3일</button>
-            <button class="chip" type="button" data-act="nights" data-val="3">3박 4일</button>
-            <button class="chip" type="button" data-act="nights" data-val="4">4박 5일</button>
-            <button class="chip" type="button" data-act="nights" data-val="5">5박 6일</button>
-            <button class="chip" type="button" data-act="nights" data-val="6">6박 7일</button>
-            <button class="chip" type="button" data-act="nights" data-val="7">7박 8일</button>
-          </div>
-          <div class="nights-step" role="group" aria-label="여행 기간 늘리기">
-            <button class="pax-btn" type="button" data-act="nightsstep" data-delta="-1" aria-label="하루 줄이기">−</button>
-            <span class="nights-now" id="nightsNow">1박 2일</span>
-            <button class="pax-btn" type="button" data-act="nightsstep" data-delta="1" aria-label="하루 늘리기">+</button>
-          </div>
+          <!-- v182 — '며칠' 칩 8개·스테퍼는 걷어 냈다. 출발일·도착일을 고르면 기간만 한 줄로 보여 준다 -->
           <p class="sub-label">인원</p>
           <div class="pax-row">
             <div class="pax-stepper" role="group" aria-label="인원수">

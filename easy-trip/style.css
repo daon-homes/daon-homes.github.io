@@ -13161,3 +13161,31 @@ img.brand-mark {
 .mt-food:active {
   transform: scale(0.99);
 }
+
+/* ==========================================================================
+   v182 · 여행 기간은 출발일·도착일로만 정한다 (며칠 칩·스테퍼 삭제)
+   — 날짜를 고르면 그 아래 한 줄 배지로 계산된 기간만 보여 준다
+     예: 2027.1.26(화) ~ 1.30(토) · 4박 5일
+   ========================================================================== */
+.date-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 7px 12px;
+  min-height: 0;
+  border-radius: 999px;
+  background: var(--sky-soft, #eaf7ff);
+  border: 1px solid #cde7f9;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--sky-deep, #0f4a6e);
+  max-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+}
+.date-out.is-empty {
+  display: none;
+}
