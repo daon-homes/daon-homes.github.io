@@ -1,0 +1,4511 @@
+{
+  "schema": "daon-note-new-apts-v1",
+  "title": "여순광 모든 아파트 — 새 아파트 공식 데이터 (미분양 · 입주 예정 · 신축 예정)",
+  "checkedOn": "2026-12-21",
+  "generatedAt": "2026-12-21T15:37:28",
+  "regions": [
+    {
+      "code": "YS",
+      "name": "여수"
+    },
+    {
+      "code": "SC",
+      "name": "순천"
+    },
+    {
+      "code": "GY",
+      "name": "광양"
+    }
+  ],
+  "appTabMap": {
+    "unsold": "unsold",
+    "moveIn": "movein",
+    "upcoming": "newbuild"
+  },
+  "disclaimer": "공식 공개 자료(지자체 고시·공고, 청약홈, 전남광주통합특별시 미분양 현황)만 정리했습니다. 추정·보간한 값은 \"derived\"로 표시했고, 확인되지 않은 좌표·단지명은 null로 두었습니다. 금액·일정은 반드시 원문 공고를 확인하세요.",
+  "sources": [
+    {
+      "id": "jeonnam-unsold-2026-10",
+      "org": "전남광주통합특별시청 (건축개발과)",
+      "title": "2026년 10월 말 기준 공동주택 미분양 현황 (xlsx: 총괄표 / 업체별현황(최종))",
+      "url": "https://www.jeonnam.go.kr/M5004/boardView.do?boardId=M5004&displayHeader=&infoReturn=&menuId=jeonnam0505040000&pageIndex=1&searchEnDate=&searchStDate=&searchText=&searchType=&seq=1867170",
+      "fileUrl": "https://www.jeonnam.go.kr/boardDown.do?boardId=M5004&seq=1867170&fileLinkTp=F&fileLinkSeq=1",
+      "publishedOn": "2026-11-24",
+      "asOf": "2026-10-31",
+      "fetchedOn": "2026-12-21",
+      "format": "xlsx",
+      "localFile": "raw/jeonnam_unsold_2026-10.xlsx",
+      "note": "전남 지역 민간/분양 미분양주택 현황. 국토교통부 시·군·구별 미분양현황(KOSIS, 2026.10)과 시군 합계 일치(여수 430·순천 634·광양 496). 업체별현황은 단지별 세대수·시행/시공·입주예정(준공)월·준공여부 포함, 일부 업체는 \"업체비공개\"로 미공개."
+    },
+    {
+      "id": "applyhome-movein-info",
+      "org": "청약홈 (한국부동산원)",
+      "title": "입주(예정)정보 조회 — 향후 2년간(2026년 7월~2028년 6월) 30세대 이상 공동주택 입주예정물량 (기준 시점 2026년 6월 말)",
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTMvnPrearngeInfoList.do",
+      "publishedOn": null,
+      "asOf": "2026-06-30",
+      "fetchedOn": "2026-12-21",
+      "format": "html (검색: 공급지역=전남, 3페이지)",
+      "localFile": "raw/applyhome_movein_jeonnam_p1.html ~ p3.html",
+      "note": "한국부동산원·부동산114 주택건설실적·입주자모집공고·정비사업 실적 기반 추정치. \"추정치이며 향후 변동 가능\"이라고 청약홈이 명시. 전남 24건 중 여수·순천·광양 8건(그중 2026-12 이후 7건)."
+    },
+    {
+      "id": "applyhome-announcements",
+      "org": "청약홈 (한국부동산원)",
+      "title": "입주자모집공고(APT 분양정보) — 공급지역 전남, 2024-01~2026-12 조회",
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancListView.do",
+      "publishedOn": null,
+      "asOf": "2026-12-21",
+      "fetchedOn": "2026-12-21",
+      "format": "html (목록 3페이지 + 공고별 상세)",
+      "localFile": "raw/applyhome_lttot_jeonnam_2024_2026*.html, raw/applyhome_detail/*.html",
+      "note": "공고 상세의 \"입주예정월·공급위치·공급규모·주택형별 공급세대수·시행사·시공사\"가 공식 게시값. 공급규모는 이번 공고의 공급세대수(일반+특별)로, 사업 전체 세대수와 다를 수 있음(예: 지역주택조합 일반분양)."
+    },
+    {
+      "id": "gy-gosi-2026-281",
+      "org": "광양시청 (건축과)",
+      "title": "광양시 고시 제2026-281호 — 주택건설사업계획승인고시[광양 성황1지구 도시개발사업 공동주택 신축공사]",
+      "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a11005010000&act=view&type_code=&seq=62479&nPage=1",
+      "publishedOn": "2026-10-30",
+      "asOf": "2026-10-30",
+      "fetchedOn": "2026-12-21",
+      "format": "고시 본문 + 첨부 hwpx 고시문",
+      "localFile": "raw/gy_detail/62479.html, raw/gy_attach/62479.hwpx",
+      "note": "첨부 고시문: 641세대, 84㎡A 290·84㎡B 183·84㎡C 40·124㎡A 74·124㎡B 52·194㎡A 2, 민간분양, 사업기간 2027.2~2030.2, 사업주체 ㈜윈랜드컴퍼니."
+    },
+    {
+      "id": "gy-gosi-2026-197",
+      "org": "광양시청 (건축과)",
+      "title": "광양시 고시 제2026-197호 — 주택건설사업계획승인 고시(목성지구 B-1블록 공동주택 부영주택)",
+      "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a11005010000&act=view&type_code=&seq=61673&nPage=1",
+      "publishedOn": "2026-07-24",
+      "asOf": "2026-07-24",
+      "fetchedOn": "2026-12-21",
+      "format": "고시 본문 + 첨부 hwpx 고시문",
+      "localFile": "raw/gy_detail/61673.html, raw/gy_attach/61673.hwpx",
+      "note": "첨부 고시문: 1,514세대, 84㎡ 890·99㎡ 624, 민간분양, 사업기간 2027.8~2030.6, 사업주체 ㈜부영주택. ※ 본문 고시번호는 제2026-197호, 첨부 고시문 내부 표기는 \"제2026-179호\"로 서로 다름(원문 그대로 기록)."
+    },
+    {
+      "id": "gy-gosi-2024-202",
+      "org": "광양시청 (건축과)",
+      "title": "광양시 고시 제2024-202호 — 주택건설사업계획승인고시(덕례2지구 공동주택)",
+      "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a11005010000&act=view&type_code=&seq=53688&nPage=1",
+      "publishedOn": "2024-07-26",
+      "asOf": "2024-07-26",
+      "fetchedOn": "2026-12-21",
+      "format": "고시 본문 (본문에 세대수·형별·사업주체 기재)",
+      "localFile": "raw/gy_detail/53688.html, raw/gy_attach/53688.hwp",
+      "note": "791세대, 84㎡ 673·114㎡ 118, 민간분양, 사업주체 ㈜지엔개발, 광양읍 덕례리 산242-2번지 일원."
+    },
+    {
+      "id": "gy-gosi-2026-190",
+      "org": "광양시청 (건축과)",
+      "title": "광양시 고시 제2026-190호 — 주택건설사업계획 승인(변경) 및 도시관리계획(중마지구 지구단위계획) 결정(변경) 고시 (광양 중마주공지역주택조합)",
+      "url": "https://gwangyang.go.kr/saeol/gosi.es?act=view&mid=a11005020000&nPage=8&seq=61603&type_code=",
+      "publishedOn": "2026-07-14",
+      "asOf": "2026-07-14",
+      "fetchedOn": "2026-12-21",
+      "format": "고시 본문(검색결과)",
+      "localFile": null,
+      "note": "광양 중동 1294번지 일원 광양 중마주공지역주택조합 아파트 신축공사 주택건설사업계획 변경(2차) 승인. 이후 2026-11-20 청약홈 \"두산위브 시그니처 광양\" 입주자모집공고."
+    },
+    {
+      "id": "gy-gosi-2026-256",
+      "org": "광양시청 (건축과)",
+      "title": "광양시 고시 제2026-256호 — 광영 의암지구 C1블록 주택건설사업계획승인 취소고시",
+      "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a11005010000&act=view&type_code=&seq=62264&nPage=1",
+      "publishedOn": "2026-10-02",
+      "asOf": "2026-10-02",
+      "fetchedOn": "2026-12-21",
+      "format": "고시 본문",
+      "localFile": "raw/gy_detail/62264.html",
+      "note": "2022-294호로 승인된 옥곡면 신금리 의암지구 C1블록 승인 취소 — 신축 예정 목록에서 제외."
+    },
+    {
+      "id": "gy-gosi-2025-155",
+      "org": "광양시청 (건축과)",
+      "title": "광양시 고시 제2025-155호 — 주택건설사업계획승인 취소 고시(중동 1913 외 1필지)",
+      "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a11005010000&act=view&type_code=&seq=57035&nPage=1",
+      "publishedOn": "2025-05-21",
+      "asOf": "2025-05-21",
+      "fetchedOn": "2026-12-21",
+      "format": "고시 본문",
+      "localFile": "raw/gy_detail/57035.html",
+      "note": "2023-3호 승인분 취소 — 신축 예정 목록에서 제외."
+    },
+    {
+      "id": "sc-apt-approval-status",
+      "org": "순천시청 (건축과)",
+      "title": "공동주택 사업계획승인 현황 — 2026년 6월 19일 기준 공사 진행중인 공동주택",
+      "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+      "publishedOn": "2026-06-22",
+      "asOf": "2026-06-19",
+      "fetchedOn": "2026-12-21",
+      "format": "html 표",
+      "localFile": null,
+      "note": "구분·사업명·사업계획승인일·사업주체·위치·층수·동수·세대수·비고(착공/미착공/공사중지). 페이지 최종 수정 2026-06-22로, 2026-06-19 이후 승인분은 반영되지 않음."
+    },
+    {
+      "id": "sc-gosi-2025-94",
+      "org": "순천시청",
+      "title": "전라남도 순천시 고시 제2025-94호 — 주택건설사업계획 승인 및 도시관리계획 결정(변경) 지형도면 고시(조례동 주상복합)",
+      "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=613704",
+      "publishedOn": "2025-04-28",
+      "asOf": "2025-04-28",
+      "fetchedOn": "2026-12-21",
+      "format": "토지이음 고시정보",
+      "localFile": null,
+      "note": "순천시 조례동 1003번지 일원 주상복합(아파트, 상가) 신축 주택건설 사업계획 승인 — 순천시 사업계획승인 현황의 \"조례동 주상복합(2025-04-25, 839세대)\"와 대응."
+    },
+    {
+      "id": "ys-population-plan-2026",
+      "org": "여수시청 (청년인구정책관)",
+      "title": "2026년 여수시 인구정책 시행계획(안) — 2025년 공동주택 사업승인현황(5개 단지) 및 소제·죽림1·만흥·율촌 지구 현황",
+      "url": "https://www.yeosu.go.kr/contents/2860/population_2026.pdf",
+      "publishedOn": null,
+      "asOf": "2026 (계획안)",
+      "fetchedOn": "2026-12-21",
+      "format": "pdf",
+      "localFile": null,
+      "note": "2025년 공동주택 사업승인현황: 여수온천리조트 지주택2단지(봉계동, 5동 64세대, 2019.12), 여수온천리조트 지주택(봉계동, 3동 115세대, 2020.3), 신기주공 지주택(신기동, 15동 1,365세대, 2022.5, 공사중), 죽림1지구 A4블록(5동 341세대, 2023.6, 공사중), A6블록(15동 931세대, 2023.6, 공사중)."
+    },
+    {
+      "id": "ys-workplan-2026",
+      "org": "여수시청",
+      "title": "2026년 여수시 주요업무계획 — 소제지구·율촌지구·만흥지구 택지개발사업",
+      "url": "https://www.yeosu.go.kr/contents/88/2026_plan.pdf",
+      "publishedOn": null,
+      "asOf": "2026 (계획)",
+      "fetchedOn": "2026-12-21",
+      "format": "pdf",
+      "localFile": null,
+      "note": "소제지구(소호동, 418천㎡, 3,084세대, 2016~2026), 율촌지구(율촌면 산수리, 641천㎡, 2,390세대, 2025~2033), 만흥지구(만흥동, 406천㎡, 2,888세대, 2019~2032, LH). 단지가 아닌 택지지구 계획(참고)."
+    },
+    {
+      "id": "dealsite-158559",
+      "org": "딜사이트 (언론 보도)",
+      "title": "중흥그룹, 여수 소제지구 공동주택 본PF 3120억 조달 — A3·A4블록 1,679가구, 2026년 3월 착공 예정",
+      "url": "https://dealsite.co.kr/articles/158559",
+      "publishedOn": "2026-03-19",
+      "asOf": "2026-03-18",
+      "fetchedOn": "2026-12-21",
+      "format": "뉴스 기사",
+      "localFile": null,
+      "note": "소제지구 A3BL 1,095세대(14개동, 지하5~지상25층)·A4BL 584세대(7개동) 규모, 2025년 12월 주택건설사업계획 승인, 2026년 3월 착공 예정. 착공·승인일의 공식 고시 원문은 이번 조회에서 확보하지 못해 보조 출처로만 사용."
+    },
+    {
+      "id": "kosis-unsold-2026-10",
+      "org": "국토교통부 / KOSIS",
+      "title": "시·군·구별 미분양현황 (2026.10, 자료갱신 2026-12-03)",
+      "url": "https://kosis.kr/serviceInfo/newContrainDataDetail.do?boardIdx=1998033&boardOrgId=116",
+      "publishedOn": "2026-12-03",
+      "asOf": "2026-10-31",
+      "fetchedOn": "2026-12-21",
+      "format": "KOSIS 통계표",
+      "localFile": null,
+      "note": "시·군·구별 월간 미분양. 전남광주통합특별시 시군 합계(여수 430·순천 634·광양 496)가 전남광주통합특별시 엑셀 총괄표와 일치함을 대조 확인."
+    }
+  ],
+  "summary": {
+    "unsold": {
+      "asOf": "2026-10-31",
+      "publishedOn": "2026-11-24",
+      "cityTotals": {
+        "여수": 430,
+        "순천": 634,
+        "광양": 496
+      },
+      "regionTotal": 1560,
+      "projectCount": 19,
+      "projectsWithUnsold": 14,
+      "hiddenProjectCount": 4
+    },
+    "moveIn": {
+      "asOf": "2026-12-21",
+      "projectCount": 11,
+      "householdsSum": 6036,
+      "householdsSumNote": "공급세대(청약홈 입주자모집공고 공급규모) 합계 — 지역주택조합 등 전체 세대수와 다른 단지(글렌츠 81/1,365, 한양립스 209/463)는 공급세대 기준.",
+      "totalHouseholdsSum": 7580,
+      "byCity": {
+        "여수": 6,
+        "순천": 3,
+        "광양": 2
+      }
+    },
+    "upcoming": {
+      "asOf": "2026-12-21",
+      "projectCount": 18,
+      "householdsSum": 12610,
+      "householdsSumNote": "입주예정 탭과 같은 사업(linkedMoveInId 있음)을 포함한 합계 — 중복 집계 방지 시 linkedMoveInId 제외.",
+      "linkedToMoveInCount": 8,
+      "byCity": {
+        "여수": 7,
+        "순천": 8,
+        "광양": 3
+      },
+      "byStage": {
+        "사업승인": 9,
+        "착공": 7,
+        "분양": 2
+      }
+    },
+    "limitations": [
+      "미분양: 2026년 10월 말 기준(전남광주통합특별시 공개 엑셀). 2026년 11월·12월 수치는 2026-12-21 현재 공개되지 않음.",
+      "미분양 단지별 수치 4건(여수 쌍용더플래티넘여수35, 순천 푸르지오더퍼스트·순천 지에이그린웰 하이드원·순천 한양립스 파크포레)은 엑셀에 \"업체비공개\"로 기재되어 단지별 수치 없음(여수 1건은 총괄표와의 차이 147로 산술 확인, 순천 3건 합계 545는 배분 불가).",
+      "미분양 엑셀의 광양 마동 348-4(더샵 광양레이크센텀) 소계 셀에 잘못된 수식(총분양 210)이 있어 형별 합계 925를 사용함.",
+      "입주 예정: 한국부동산원 입주예정물량은 \"추정치\"(기준 2026-06 말, 2028-06까지)이며, 그 이후 입주 단지는 청약홈 입주자모집공고의 입주예정월로 보충함.",
+      "입주 예정 단지의 좌표는 공식 자료에 없어 null로 둠(추정 좌표 표시 금지).",
+      "신축 예정: 순천시 공개 현황은 2026-06-19 기준으로 그 이후 승인분 미반영. 여수시는 2026년 계획안의 2025년 사업승인현황 기준(소제지구는 보도·청약홈 기준). 여수 소제지구의 사업계획 승인일(2025-12-12)·착공(2026.3)은 언론 보도 기준으로 \"2차 출처\" 표기.",
+      "신축 예정 단지명은 공식 고시에 없는 경우 사업명으로 표기했고, 청약홈 단지명이 확인되는 경우 함께 적음."
+    ]
+  },
+  "unsold": {
+    "basis": "전남광주통합특별시(전남지역) 민간/분양 미분양주택 현황 — 2026년 10월 말 기준 (국토교통부 시·군·구별 미분양현황과 시군 합계 일치)",
+    "asOf": "2026-10-31",
+    "publishedOn": "2026-11-24",
+    "sourceIds": [
+      "jeonnam-unsold-2026-10",
+      "kosis-unsold-2026-10"
+    ],
+    "note": "미분양 수치는 사업주체가 신고한 값으로 이후 정정될 수 있음. \"준공 후 미분양\" 별도 수치는 이 원문에 없음(단지별 준공여부만 기재).",
+    "cityTotals": [
+      {
+        "city": "여수",
+        "total": 430,
+        "bySize": {
+          "le40": 173,
+          "40to60": 31,
+          "60to85": 211,
+          "over85": 15
+        },
+        "publicProjectsSum": 283,
+        "hiddenOrUnallocated": 147,
+        "note": "공개 단지 합계 283 + 업체비공개 1건(쌍용더플래티넘여수35) 147(총괄표와의 차이로 확인됨)."
+      },
+      {
+        "city": "순천",
+        "total": 634,
+        "bySize": {
+          "le40": 0,
+          "40to60": 61,
+          "60to85": 417,
+          "over85": 156
+        },
+        "publicProjectsSum": 89,
+        "hiddenOrUnallocated": 545,
+        "note": "공개 단지 합계 89 + 업체비공개 3건(순천푸르지오더퍼스트·순천 지에이그린웰 하이드원·순천 한양립스 파크포레) 합계 545. 3건 사이의 단지별 배분은 공식자료로 확인 불가."
+      },
+      {
+        "city": "광양",
+        "total": 496,
+        "bySize": {
+          "le40": 0,
+          "40to60": 0,
+          "60to85": 288,
+          "over85": 208
+        },
+        "publicProjectsSum": 496,
+        "hiddenOrUnallocated": 0,
+        "note": "공개 단지 합계 496 = 총괄표 496 (업체비공개 없음)."
+      }
+    ],
+    "projects": [
+      {
+        "id": "unsold-여수-01",
+        "city": "여수",
+        "complexName": "여수엑스포골드클래스아파트",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(관문동 8-7 일원)·세대수 286·시공 보광종합건설(주)·시행 골드종합건설(주)·사용승인 2019-08-30 모두 K-apt 기반 앱 단지데이터와 일치",
+        "marketEntryName": "여수엑스포골드클래스아파트",
+        "projectName": null,
+        "dong": "관문동",
+        "jibeon": "관문동 8-7 외 16필지",
+        "addressText": "전라남도 여수시 관문동 8-7 외 16필지",
+        "developer": "골드종합건설 ㈜",
+        "builder": "보광종합건설 ㈜",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 286,
+        "unsoldTotal": 1,
+        "unsoldPrevMonth": 1,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 74,
+            "total": 65,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 84,
+            "total": 14,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 84,
+            "total": 14,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 84,
+            "total": 104,
+            "prev": 1,
+            "current": 1
+          },
+          {
+            "areaM2": 84,
+            "total": 47,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 84,
+            "total": 42,
+            "prev": 0,
+            "current": 0
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 286,
+          "prev": 1,
+          "current": 1
+        },
+        "approvalDate": "2016.10.12.~2016.10.14.",
+        "contractEnd": "2016.10.27.",
+        "moveInScheduled": "2019.8.31.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-여수-02",
+        "city": "여수",
+        "complexName": "경도비전지에이그린웰",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(신월동)·세대수 391·시공 (주)지에이건설·시행 (주)세일산업개발 외·사용승인 2022-09-23 일치(표 기재 입주예정 2022.10)",
+        "marketEntryName": "경도비전지에이그린웰",
+        "projectName": null,
+        "dong": "신월동",
+        "jibeon": "신월동 산237 외 1필지",
+        "addressText": "전라남도 여수시 신월동 산237 외 1필지",
+        "developer": "㈜세일산업개발, ㈜금성개발",
+        "builder": "㈜지에이건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 391,
+        "unsoldTotal": 3,
+        "unsoldPrevMonth": 3,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 84.9775,
+            "total": 136,
+            "prev": 1,
+            "current": 1
+          },
+          {
+            "areaM2": 84.9744,
+            "total": 59,
+            "prev": 1,
+            "current": 1
+          },
+          {
+            "areaM2": 84.9833,
+            "total": 196,
+            "prev": 1,
+            "current": 1
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 391,
+          "prev": 3,
+          "current": 3
+        },
+        "approvalDate": "2019.10.7.~2019.10.10.",
+        "contractEnd": "2019.11.1",
+        "moveInScheduled": "2022.10.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-여수-03",
+        "city": "여수",
+        "complexName": "웅천골드클래스테라스힐",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(웅천동 1815-1)·세대수 262·시공 보광종합건설(주)·시행 골드디움(주)·사용승인 2021-09-30 일치",
+        "marketEntryName": null,
+        "projectName": "웅천택지 개발지구",
+        "dong": "웅천동",
+        "jibeon": "웅천동 1815-1 외 3필지",
+        "addressText": "전라남도 여수시 웅천동 1815-1 외 3필지",
+        "developer": "골드디움㈜",
+        "builder": "보광종합건설㈜",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 262,
+        "unsoldTotal": 4,
+        "unsoldPrevMonth": 4,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 84.92,
+            "total": 260,
+            "prev": 4,
+            "current": 4
+          },
+          {
+            "areaM2": 102,
+            "total": 2,
+            "prev": null,
+            "current": null
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 262,
+          "prev": 4,
+          "current": 4
+        },
+        "approvalDate": "2019.5.6.~2019.5.8.",
+        "contractEnd": "2019.5.14.",
+        "moveInScheduled": "2021.9.30.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-여수-04",
+        "city": "여수",
+        "complexName": "메트하임여수",
+        "nameMatch": "medium",
+        "nameMatchBasis": "위치(연등동 311번지 일원)·세대수 269·사용승인 2022-12(19) 일치. 단, 공식 미분양표의 시공사는 \"대산토지신탁(주)\"로 기재되어 있고 K-apt/보도에는 시공 (주)대한종건·시행 (주)에이치케이건설자산관리로 기재(신탁사가 표에 기재된 것으로 보임)",
+        "marketEntryName": "메트하임여수",
+        "projectName": null,
+        "dong": "연등동",
+        "jibeon": "연등동 311번지 외 3필지",
+        "addressText": "전라남도 여수시 연등동 311번지 외 3필지",
+        "developer": null,
+        "builder": "대산토지신탁㈜",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 269,
+        "unsoldTotal": 118,
+        "unsoldPrevMonth": 118,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 18.49,
+            "total": 67,
+            "prev": 33,
+            "current": 33
+          },
+          {
+            "areaM2": 18.39,
+            "total": 40,
+            "prev": 9,
+            "current": 9
+          },
+          {
+            "areaM2": 19.99,
+            "total": 66,
+            "prev": 26,
+            "current": 26
+          },
+          {
+            "areaM2": 25.76,
+            "total": 17,
+            "prev": 9,
+            "current": 9
+          },
+          {
+            "areaM2": 37.53,
+            "total": 17,
+            "prev": 8,
+            "current": 8
+          },
+          {
+            "areaM2": 37.53,
+            "total": 2,
+            "prev": 2,
+            "current": 2
+          },
+          {
+            "areaM2": 40.92,
+            "total": 57,
+            "prev": 28,
+            "current": 28
+          },
+          {
+            "areaM2": 40.92,
+            "total": 3,
+            "prev": 3,
+            "current": 3
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 269,
+          "prev": 118,
+          "current": 118
+        },
+        "approvalDate": "2020.10.16.",
+        "contractEnd": null,
+        "moveInScheduled": "2022.09.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-여수-05",
+        "city": "여수",
+        "complexName": "여수금호어울림오션테라스",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(소호동 945 일원)·세대수 162·시공 (주)금호건설·사용승인 2023-06-01(표 기재 2023.07) 일치. 금호건설 보도자료의 사업명 \"여수 소호동 테라스하우스\"",
+        "marketEntryName": null,
+        "projectName": null,
+        "dong": "소호동",
+        "jibeon": "소호동 945 외 8",
+        "addressText": "전라남도 여수시 소호동 945 외 8",
+        "developer": null,
+        "builder": "㈜금호건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 162,
+        "unsoldTotal": 12,
+        "unsoldPrevMonth": 12,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 84,
+            "total": 90,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 89,
+            "total": 36,
+            "prev": 1,
+            "current": 1
+          },
+          {
+            "areaM2": 101,
+            "total": 36,
+            "prev": 11,
+            "current": 11
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 162,
+          "prev": 12,
+          "current": 12
+        },
+        "approvalDate": "2020.10.16.",
+        "contractEnd": null,
+        "moveInScheduled": "2023.07.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-여수-06",
+        "city": "여수",
+        "complexName": "여수더로제아델리움해양공원",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(관문동 232 외 19필지)·세대수 184·시공 (주)대유산업·사용승인 2025-09-17 일치",
+        "marketEntryName": "여수더로제아델리움해양공원",
+        "projectName": null,
+        "dong": "관문동",
+        "jibeon": "관문동 232 외 19필지",
+        "addressText": "전라남도 여수시 관문동 232 외 19필지",
+        "developer": "아시아신탁㈜",
+        "builder": "㈜대유산업",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 184,
+        "unsoldTotal": 51,
+        "unsoldPrevMonth": 51,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 68,
+            "total": 103,
+            "prev": 25,
+            "current": 25
+          },
+          {
+            "areaM2": 80,
+            "total": 81,
+            "prev": 26,
+            "current": 26
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 184,
+          "prev": 51,
+          "current": 51
+        },
+        "approvalDate": "2022. 6. 10.",
+        "contractEnd": "2022. 7. 11.",
+        "moveInScheduled": "2025. 09. 17.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-여수-07",
+        "city": "여수",
+        "complexName": "쌍용더플래티넘여수35",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(학동 74 외 4필지)·세대수 244·시공 쌍용건설·사용승인 2025-09-24 일치. 미분양 수치는 표에 \"업체비공개\"로 기재",
+        "marketEntryName": "쌍용더플래티넘여수35",
+        "projectName": null,
+        "dong": "학동",
+        "jibeon": "학동 74 외 4필지 (비공개 요청)",
+        "addressText": "전라남도 여수시 학동 74 외 4필지 (비공개 요청)",
+        "developer": "한국자산신탁㈜",
+        "builder": "쌍용 건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 244,
+        "unsoldTotal": null,
+        "unsoldPrevMonth": null,
+        "unsoldHidden": true,
+        "units": [
+          {
+            "areaM2": 84,
+            "total": 242,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 179,
+            "total": 2,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 244,
+          "prev": 0,
+          "current": 0
+        },
+        "approvalDate": "2022. 10. 27.",
+        "contractEnd": "2022. 11. 28.",
+        "moveInScheduled": "2025. 09. 24.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31",
+        "hiddenNote": "미분양 세대수가 \"업체비공개\"로 시트에 미공개 — 공식 단지별 수치는 비워 둠. 시·군 총괄표와의 차이로 단지가 특정되는 경우에만 derivedFromCityTotal에 산술 차이를 별도 표기.",
+        "derivedFromCityTotal": {
+          "unsoldTotal": 147,
+          "bySize": {
+            "60to85": 145,
+            "over85": 2
+          },
+          "basis": "여수시 총괄표(430) − 공개 단지 합계(283) = 147. 총괄표 형별(60-85 211·85초과 15) − 공개 단지 합계(각 66·13) = 84㎡대 145 + 179㎡대 2. 이 단지 형별 총세대수(84㎡ 242·179㎡ 2)와 순서가 일치.",
+          "note": "표에 업체비공개로 적혀 있어 공식 단지별 확정값은 아님(총괄표와의 산술 차이). 앱에서는 \"비공개(시 합계 기준 약 147)\"로 표기 권장."
+        }
+      },
+      {
+        "id": "unsold-여수-08",
+        "city": "여수",
+        "complexName": "여수블루써밋",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(수정동 235, K-apt 지번 230)·세대수 272·시공 샘코건설·사용승인 2023-08-25(표 기재 2023.3.31) 일치",
+        "marketEntryName": "여수블루써밋",
+        "projectName": null,
+        "dong": "수정동",
+        "jibeon": "수정동 235",
+        "addressText": "전라남도 여수시 수정동 235",
+        "developer": "교보자산신탁㈜",
+        "builder": "샘코 건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 272,
+        "unsoldTotal": 86,
+        "unsoldPrevMonth": 86,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 19.97,
+            "total": 205,
+            "prev": 72,
+            "current": 72
+          },
+          {
+            "areaM2": 19.83,
+            "total": 18,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 19.7,
+            "total": 47,
+            "prev": 12,
+            "current": 12
+          },
+          {
+            "areaM2": 29.92,
+            "total": 1,
+            "prev": 1,
+            "current": 1
+          },
+          {
+            "areaM2": 29.97,
+            "total": 1,
+            "prev": 1,
+            "current": 1
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 272,
+          "prev": 86,
+          "current": 86
+        },
+        "approvalDate": "2020. 12. 15.",
+        "contractEnd": "2020. 12. 19.",
+        "moveInScheduled": "2023. 3. 31.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-여수-09",
+        "city": "여수",
+        "complexName": "브리온 오션프랑 테라스",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(광무동 504번지 외 103필지)·세대수 274·시공 (주)브리온건설·시행 (주)해덕·사용승인 2025-02-10 일치",
+        "marketEntryName": null,
+        "projectName": null,
+        "dong": "광무동",
+        "jibeon": "광무동 504번지 외 103필지",
+        "addressText": "전라남도 여수시 광무동 504번지 외 103필지",
+        "developer": "㈜해덕",
+        "builder": "㈜브리온건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 274,
+        "unsoldTotal": 8,
+        "unsoldPrevMonth": 8,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 84.9,
+            "total": 40,
+            "prev": 3,
+            "current": 3
+          },
+          {
+            "areaM2": 84.49,
+            "total": 33,
+            "prev": 3,
+            "current": 3
+          },
+          {
+            "areaM2": 84.9,
+            "total": 73,
+            "prev": 1,
+            "current": 1
+          },
+          {
+            "areaM2": 84.78,
+            "total": 92,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 110.96,
+            "total": 2,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 110.18,
+            "total": 2,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 110.34,
+            "total": 32,
+            "prev": 1,
+            "current": 1
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 274,
+          "prev": 8,
+          "current": 8
+        },
+        "approvalDate": "2020.03.31",
+        "contractEnd": null,
+        "moveInScheduled": "2025.02.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-순천-10",
+        "city": "순천",
+        "complexName": "중우아팰리스 더힐",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(해룡면 복성리 산 86-5)·세대수 112·시공 (주)중우건설·시행 교보자산신탁(주) 일치(청약홈 2021-12-17 공고, 순천시 공동주택현황 사용검사 2024-06-27)",
+        "marketEntryName": null,
+        "projectName": null,
+        "dong": "해룡면",
+        "jibeon": "해룡면 복성리 산 86-5",
+        "addressText": "전라남도 순천시 해룡면 복성리 산 86-5",
+        "developer": "교보자산신탁㈜",
+        "builder": "㈜중우건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 112,
+        "unsoldTotal": 87,
+        "unsoldPrevMonth": 90,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 74,
+            "total": 6,
+            "prev": 5,
+            "current": 5
+          },
+          {
+            "areaM2": 77,
+            "total": 6,
+            "prev": 4,
+            "current": 3
+          },
+          {
+            "areaM2": 78,
+            "total": 6,
+            "prev": 2,
+            "current": 2
+          },
+          {
+            "areaM2": 78,
+            "total": 6,
+            "prev": 4,
+            "current": 4
+          },
+          {
+            "areaM2": 84,
+            "total": 22,
+            "prev": 18,
+            "current": 17
+          },
+          {
+            "areaM2": 84,
+            "total": 22,
+            "prev": 17,
+            "current": 16
+          },
+          {
+            "areaM2": 84,
+            "total": 22,
+            "prev": 18,
+            "current": 18
+          },
+          {
+            "areaM2": 186,
+            "total": 22,
+            "prev": 22,
+            "current": 22
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 112,
+          "prev": 90,
+          "current": 87
+        },
+        "approvalDate": "2021.12.27 ~ 2021.12.30",
+        "contractEnd": "2022.1.20.",
+        "moveInScheduled": "2024.3월",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-순천-11",
+        "city": "순천",
+        "complexName": "순천오네뜨센트럴",
+        "nameMatch": "medium",
+        "nameMatchBasis": "세대수 404·시행 남해주택건설(주)·시공 남해종합개발(주)·입주예정(준공) 2024.6(사용승인 2024-06-27) 일치. K-apt 지번은 조례동 1894로 표와 다름",
+        "marketEntryName": "순천오네뜨센트럴",
+        "projectName": null,
+        "dong": "조례동",
+        "jibeon": "조례동 1276-1",
+        "addressText": "전라남도 순천시 조례동 1276-1",
+        "developer": "남해주택건설㈜",
+        "builder": "남해종합개발㈜",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 404,
+        "unsoldTotal": 1,
+        "unsoldPrevMonth": 1,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 84,
+            "total": 200,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 84,
+            "total": 132,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 84,
+            "total": 17,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 108,
+            "total": 1,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 110,
+            "total": 1,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 111,
+            "total": 15,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 117,
+            "total": 4,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 120,
+            "total": 1,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 130,
+            "total": 30,
+            "prev": 1,
+            "current": 1
+          },
+          {
+            "areaM2": 140,
+            "total": 1,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 162,
+            "total": 2,
+            "prev": 0,
+            "current": 0
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 404,
+          "prev": 1,
+          "current": 1
+        },
+        "approvalDate": "2022.1.24 ~ 2022.1.27",
+        "contractEnd": "2022.2.23.",
+        "moveInScheduled": "2024.6월",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-순천-12",
+        "city": "순천",
+        "complexName": "조례수자인에디션",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(조례동 1519-1)·세대수 340·시공 (주)한양·시행 코리아신탁(주)·사용승인 2025-06-02(표 기재 2025.6) 일치",
+        "marketEntryName": "조례수자인에디션",
+        "projectName": "신월지구",
+        "dong": "조례동",
+        "jibeon": "조례동 1519-1번지",
+        "addressText": "전라남도 순천시 조례동 1519-1번지",
+        "developer": "코리아신탁㈜",
+        "builder": "㈜한양",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 340,
+        "unsoldTotal": 0,
+        "unsoldPrevMonth": 0,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 101,
+            "total": 74,
+            "prev": null,
+            "current": null,
+            "currentNote": "분양완료",
+            "prevNote": "분양완료"
+          },
+          {
+            "areaM2": 101,
+            "total": 43,
+            "prev": null,
+            "current": null,
+            "currentNote": "분양완료",
+            "prevNote": "분양완료"
+          },
+          {
+            "areaM2": 125,
+            "total": 131,
+            "prev": null,
+            "current": null,
+            "currentNote": "분양완료",
+            "prevNote": "분양완료"
+          },
+          {
+            "areaM2": 125,
+            "total": 92,
+            "prev": null,
+            "current": null,
+            "currentNote": "분양완료",
+            "prevNote": "분양완료"
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 340,
+          "prev": 0,
+          "current": 0
+        },
+        "approvalDate": "2022.05.20 ~ 2022.5.25",
+        "contractEnd": "2022.6.15.",
+        "moveInScheduled": "2025. 6월",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-순천-13",
+        "city": "순천",
+        "complexName": "순천그랜드파크자이",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(풍덕동 327-3번지 일원, 풍덕지구 2BL)·세대수 997·시공 (주)GS건설·시행 한국투자부동산신탁(주) 일치. 청약홈 2024-06-14 입주자모집공고 \"순천그랜드파크자이\"(입주예정 2027.07)",
+        "marketEntryName": null,
+        "projectName": "풍덕지구 2BL",
+        "dong": "풍덕동",
+        "jibeon": "풍덕동 327-3번지 일원",
+        "addressText": "전라남도 순천시 풍덕동 327-3번지 일원",
+        "developer": "한국투자부동산신탁㈜",
+        "builder": "㈜GS건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "도시개발사업 (민간)",
+        "totalSaleHouseholds": 997,
+        "unsoldTotal": 1,
+        "unsoldPrevMonth": 1,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 84,
+            "total": 445,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 84,
+            "total": 136,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 102,
+            "total": 86,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 110,
+            "total": 106,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 115,
+            "total": 58,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 130,
+            "total": 110,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 130,
+            "total": 54,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 206,
+            "total": 2,
+            "prev": 1,
+            "current": 1
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 997,
+          "prev": 1,
+          "current": 1
+        },
+        "approvalDate": "2024.6.13.",
+        "contractEnd": "2024.7.17.",
+        "moveInScheduled": "2027.7.",
+        "completionStatus": "미준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-순천-14",
+        "city": "순천",
+        "complexName": "순천푸르지오더퍼스트",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(덕암동 142번지 일원)·세대수 560·시공 (주)대우건설·사용승인 2025-07-30(표 기재 2025.7) 일치. 미분양 수치는 표에 \"업체비공개\"로 기재",
+        "marketEntryName": "순천푸르지오더퍼스트",
+        "projectName": null,
+        "dong": "덕암동",
+        "jibeon": "덕암동 142번지 일원",
+        "addressText": "전라남도 순천시 덕암동 142번지 일원",
+        "developer": "코리아신탁㈜",
+        "builder": "㈜대우건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 560,
+        "unsoldTotal": null,
+        "unsoldPrevMonth": null,
+        "unsoldHidden": true,
+        "units": [
+          {
+            "areaM2": 84,
+            "total": 128,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 84,
+            "total": 26,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 84,
+            "total": 28,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 84,
+            "total": 28,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 111,
+            "total": 234,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 111,
+            "total": 96,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 111,
+            "total": 20,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 560,
+          "prev": 0,
+          "current": 0
+        },
+        "approvalDate": "2024.12.19.",
+        "contractEnd": "2025.1.16.",
+        "moveInScheduled": "2025.7.",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31",
+        "hiddenNote": "미분양 세대수가 \"업체비공개\"로 시트에 미공개 — 공식 단지별 수치는 비워 둠. 시·군 총괄표와의 차이로 단지가 특정되는 경우에만 derivedFromCityTotal에 산술 차이를 별도 표기."
+      },
+      {
+        "id": "unsold-순천-15",
+        "city": "순천",
+        "complexName": "순천 지에이그린웰 하이드원",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(덕암동 45번지 일원)·세대수 475·시공 (주)지에이건설·시행 지에이산업(주) 일치. 청약홈 2024-12-10 공고 \"순천 지에이그린웰 하이드원\"(입주예정 2027.09). 순천시 사업승인 현황에는 481세대로 기재. 미분양 수치는 표에 \"업체비공개\"로 기재",
+        "marketEntryName": null,
+        "projectName": null,
+        "dong": "덕암동",
+        "jibeon": "덕암동 45번지 일원",
+        "addressText": "전라남도 순천시 덕암동 45번지 일원",
+        "developer": "지에이산업㈜",
+        "builder": "㈜지에이건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 475,
+        "unsoldTotal": null,
+        "unsoldPrevMonth": null,
+        "unsoldHidden": true,
+        "units": [
+          {
+            "areaM2": 59,
+            "total": 62,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 76,
+            "total": 38,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 84,
+            "total": 140,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 84,
+            "total": 141,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 112,
+            "total": 94,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 475,
+          "prev": 0,
+          "current": 0
+        },
+        "approvalDate": "2024.12.9.",
+        "contractEnd": "2025.1.15.",
+        "moveInScheduled": "2027.9.",
+        "completionStatus": "미준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31",
+        "hiddenNote": "미분양 세대수가 \"업체비공개\"로 시트에 미공개 — 공식 단지별 수치는 비워 둠. 시·군 총괄표와의 차이로 단지가 특정되는 경우에만 derivedFromCityTotal에 산술 차이를 별도 표기."
+      },
+      {
+        "id": "unsold-순천-16",
+        "city": "순천",
+        "complexName": "순천 한양립스 파크포레",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(용당동 288-1번지 일원)·시공 (주)한양건설·시공자 \"용당 더숲 지주택조합\". 청약홈 2024-12-06 공고 \"순천 한양립스 파크포레\"(입주예정 2027.10, 공급 209세대 / 사업승인 463세대). 미분양 수치는 표에 \"업체비공개\"로 기재",
+        "marketEntryName": null,
+        "projectName": null,
+        "dong": "용당동",
+        "jibeon": "용당동 288-1번지 일원",
+        "addressText": "전라남도 순천시 용당동 288-1번지 일원",
+        "developer": "용당 더숲 지주택조합",
+        "builder": "㈜한양건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "민간",
+        "totalSaleHouseholds": 209,
+        "unsoldTotal": null,
+        "unsoldPrevMonth": null,
+        "unsoldHidden": true,
+        "units": [
+          {
+            "areaM2": 59,
+            "total": 23,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 59,
+            "total": 45,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 84,
+            "total": 77,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 84,
+            "total": 24,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          },
+          {
+            "areaM2": 84,
+            "total": 40,
+            "prev": null,
+            "current": null,
+            "currentNote": "업체비공개",
+            "prevNote": "업체비공개"
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 209,
+          "prev": 0,
+          "current": 0
+        },
+        "approvalDate": "2024.12.5.",
+        "contractEnd": "2025.1.8.",
+        "moveInScheduled": "2027.10.",
+        "completionStatus": "미준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31",
+        "hiddenNote": "미분양 세대수가 \"업체비공개\"로 시트에 미공개 — 공식 단지별 수치는 비워 둠. 시·군 총괄표와의 차이로 단지가 특정되는 경우에만 derivedFromCityTotal에 산술 차이를 별도 표기."
+      },
+      {
+        "id": "unsold-광양-17",
+        "city": "광양",
+        "complexName": "광양와우지구중흥S-클래스",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(마동 1360번지, 와우지구)·세대수 902·시공·시행 중흥건설(주)·사용승인 2024-07-19(표 기재 입주예정 2024-10) 일치",
+        "marketEntryName": "광양와우지구중흥S-클래스",
+        "projectName": "와우지구",
+        "dong": "마동",
+        "jibeon": "마동 1360번지",
+        "addressText": "전라남도 광양시 마동 1360번지",
+        "developer": "중흥건설(주)",
+        "builder": "중흥건설(주)",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "공공/민간",
+        "totalSaleHouseholds": 902,
+        "unsoldTotal": 41,
+        "unsoldPrevMonth": 47,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 84,
+            "total": 902,
+            "prev": 47,
+            "current": 41
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 902,
+          "prev": 47,
+          "current": 41
+        },
+        "approvalDate": "2021-08 ~",
+        "contractEnd": "수시계약",
+        "moveInScheduled": "2024-10",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-광양-18",
+        "city": "광양",
+        "complexName": "광양푸르지오센터파크",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(광양읍 용강리 산1-1, K-apt 지번 945)·세대수 992·시공 (주)대우건설·시행 우리자산신탁(주)·사용승인 2025-12-29(표 기재 입주예정 2025-12) 일치",
+        "marketEntryName": "광양푸르지오센터파크",
+        "projectName": null,
+        "dong": "광양읍",
+        "jibeon": "광양읍 용강리 산1-1",
+        "addressText": "전라남도 광양시 광양읍 용강리 산1-1",
+        "developer": "우리자산신탁㈜",
+        "builder": "㈜대우건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "공공/민간",
+        "totalSaleHouseholds": 992,
+        "unsoldTotal": 24,
+        "unsoldPrevMonth": 28,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 59,
+            "total": 146,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 84,
+            "total": 702,
+            "prev": 1,
+            "current": 1
+          },
+          {
+            "areaM2": 105,
+            "total": 144,
+            "prev": 27,
+            "current": 23
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 992,
+          "prev": 28,
+          "current": 24
+        },
+        "approvalDate": "2022-09~",
+        "contractEnd": "수시계약",
+        "moveInScheduled": "2025-12",
+        "completionStatus": "준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31"
+      },
+      {
+        "id": "unsold-광양-19",
+        "city": "광양",
+        "complexName": "더샵 광양레이크센텀",
+        "nameMatch": "high",
+        "nameMatchBasis": "위치(마동 348-4번지 일원, 마흘지구)·시공 (주)포스코건설·시행 교보자산신탁(주). 청약홈 2024-01-19 공고 \"더샵 광양레이크센텀(1회차)\" 717세대 + 2025-05-28 \"더샵 광양레이크센텀(2회차)\" 208세대 = 925세대, 입주예정 2027.01",
+        "marketEntryName": null,
+        "projectName": "마흘지구",
+        "dong": "마동",
+        "jibeon": "마동 348-4번지",
+        "addressText": "전라남도 광양시 마동 348-4번지",
+        "developer": "교보자산신탁(주)",
+        "builder": "(주)포스코건설",
+        "privatePublic": "민간",
+        "saleRent": "분양",
+        "landType": "공공/민간",
+        "totalSaleHouseholds": 925,
+        "unsoldTotal": 431,
+        "unsoldPrevMonth": 445,
+        "unsoldHidden": false,
+        "units": [
+          {
+            "areaM2": 84,
+            "total": 713,
+            "prev": 260,
+            "current": 246
+          },
+          {
+            "areaM2": 134,
+            "total": 1,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 137,
+            "total": 1,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 157,
+            "total": 1,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 159,
+            "total": 1,
+            "prev": 0,
+            "current": 0
+          },
+          {
+            "areaM2": 115,
+            "total": 208,
+            "prev": 185,
+            "current": 185
+          }
+        ],
+        "sheetSubtotal": {
+          "total": 210,
+          "prev": 445,
+          "current": 431
+        },
+        "approvalDate": "2024-01~ (1회차)",
+        "contractEnd": "수시계약",
+        "moveInScheduled": "2027-01",
+        "completionStatus": "미준공",
+        "sourceId": "jeonnam-unsold-2026-10",
+        "asOf": "2026-10-31",
+        "sheetSubtotalNote": "시트 소계(총분양가구수) 셀 값이 210으로 잘못된 수식(=SUM(L143:L145))이 입력되어 있음. 형별 세대수 합계는 925이며 청약홈 공고 세대수(1회차 717 + 2회차 208 = 925)와 일치. 본 데이터는 형별 합계 925 사용."
+      }
+    ]
+  },
+  "moveIn": {
+    "basis": "청약홈 입주자모집공고(입주예정월·공급규모) + 청약홈 「입주(예정)정보 조회」(한국부동산원 입주예정물량, 기준 시점 2026-06 말, 2026-07~2028-06)",
+    "asOf": "2026-12-21 (조회일)",
+    "criteria": "현재(2026년 12월) 이후 입주 예정월이 공식 공고·공표된 여수·순천·광양 아파트 단지",
+    "sourceIds": [
+      "applyhome-announcements",
+      "applyhome-movein-info"
+    ],
+    "note": "한국부동산원 입주예정물량은 추정치로 변경될 수 있음. 청약홈 공고의 입주예정월은 사업주체가 공고문에 기재한 값. 공급 세대수는 이번 공고의 공급세대(일반+특별)이며 지역주택조합 등은 전체 세대수(totalHouseholds)와 다를 수 있음.",
+    "projects": [
+      {
+        "id": "movein-gy-01",
+        "city": "광양",
+        "name": "더샵 광양레이크센텀",
+        "block": "마흘지구 1·2회차",
+        "address": "전라남도 광양시 마동 348-4번지 일원",
+        "dong": "마동",
+        "households": 925,
+        "totalHouseholds": 925,
+        "moveInMonth": "2027-01",
+        "moveInMonthText": "2027년 1월",
+        "supplyType": "분양",
+        "developer": "교보자산신탁(주)",
+        "builder": "(주)포스코이앤씨",
+        "announcements": [
+          {
+            "announcementNo": "2023000703",
+            "round": "더샵 광양레이크센텀 (1회차)",
+            "announceDate": "2024-01-19",
+            "supplyScale": "717세대",
+            "moveInMonth": "2027-01",
+            "types": [
+              {
+                "type": "084.9485A",
+                "exclusiveAreaM2": 84.9485,
+                "typeSuffix": "A",
+                "supplyAreaM2": 111.4125,
+                "general": 215,
+                "special": 210,
+                "total": 425
+              },
+              {
+                "type": "084.9074B",
+                "exclusiveAreaM2": 84.9074,
+                "typeSuffix": "B",
+                "supplyAreaM2": 111.9044,
+                "general": 42,
+                "special": 35,
+                "total": 77
+              },
+              {
+                "type": "084.7031C",
+                "exclusiveAreaM2": 84.7031,
+                "typeSuffix": "C",
+                "supplyAreaM2": 111.1298,
+                "general": 95,
+                "special": 90,
+                "total": 185
+              },
+              {
+                "type": "084.9781D",
+                "exclusiveAreaM2": 84.9781,
+                "typeSuffix": "D",
+                "supplyAreaM2": 111.6057,
+                "general": 16,
+                "special": 10,
+                "total": 26
+              },
+              {
+                "type": "134.4472",
+                "exclusiveAreaM2": 134.4472,
+                "typeSuffix": null,
+                "supplyAreaM2": 179.0195,
+                "general": 1,
+                "special": 0,
+                "total": 1
+              },
+              {
+                "type": "137.2076",
+                "exclusiveAreaM2": 137.2076,
+                "typeSuffix": null,
+                "supplyAreaM2": 182.5261,
+                "general": 1,
+                "special": 0,
+                "total": 1
+              },
+              {
+                "type": "157.1991",
+                "exclusiveAreaM2": 157.1991,
+                "typeSuffix": null,
+                "supplyAreaM2": 209.2456,
+                "general": 1,
+                "special": 0,
+                "total": 1
+              },
+              {
+                "type": "159.3197",
+                "exclusiveAreaM2": 159.3197,
+                "typeSuffix": null,
+                "supplyAreaM2": 212.0566,
+                "general": 1,
+                "special": 0,
+                "total": 1
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2023000703&pblancNo=2023000703"
+          },
+          {
+            "announcementNo": "2025000178",
+            "round": "더샵 광양레이크센텀 (2회차)",
+            "announceDate": "2025-05-28",
+            "supplyScale": "208세대",
+            "moveInMonth": "2027-01",
+            "types": [
+              {
+                "type": "115.3317A",
+                "exclusiveAreaM2": 115.3317,
+                "typeSuffix": "A",
+                "supplyAreaM2": 149.221,
+                "general": 161,
+                "special": 23,
+                "total": 184
+              },
+              {
+                "type": "115.2632B",
+                "exclusiveAreaM2": 115.2632,
+                "typeSuffix": "B",
+                "supplyAreaM2": 150.0126,
+                "general": 22,
+                "special": 2,
+                "total": 24
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000178&pblancNo=2025000178"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 10,
+          "supplyAreaRangeM2": [
+            111.1298,
+            212.0566
+          ],
+          "exclusiveAreaRangeM2": [
+            84.7031,
+            159.3197
+          ],
+          "types": [
+            {
+              "type": "084.9485A",
+              "exclusiveAreaM2": 84.9485,
+              "typeSuffix": "A",
+              "supplyAreaM2": 111.4125,
+              "general": 215,
+              "special": 210,
+              "total": 425
+            },
+            {
+              "type": "084.9074B",
+              "exclusiveAreaM2": 84.9074,
+              "typeSuffix": "B",
+              "supplyAreaM2": 111.9044,
+              "general": 42,
+              "special": 35,
+              "total": 77
+            },
+            {
+              "type": "084.7031C",
+              "exclusiveAreaM2": 84.7031,
+              "typeSuffix": "C",
+              "supplyAreaM2": 111.1298,
+              "general": 95,
+              "special": 90,
+              "total": 185
+            },
+            {
+              "type": "084.9781D",
+              "exclusiveAreaM2": 84.9781,
+              "typeSuffix": "D",
+              "supplyAreaM2": 111.6057,
+              "general": 16,
+              "special": 10,
+              "total": 26
+            },
+            {
+              "type": "134.4472",
+              "exclusiveAreaM2": 134.4472,
+              "typeSuffix": null,
+              "supplyAreaM2": 179.0195,
+              "general": 1,
+              "special": 0,
+              "total": 1
+            },
+            {
+              "type": "137.2076",
+              "exclusiveAreaM2": 137.2076,
+              "typeSuffix": null,
+              "supplyAreaM2": 182.5261,
+              "general": 1,
+              "special": 0,
+              "total": 1
+            },
+            {
+              "type": "157.1991",
+              "exclusiveAreaM2": 157.1991,
+              "typeSuffix": null,
+              "supplyAreaM2": 209.2456,
+              "general": 1,
+              "special": 0,
+              "total": 1
+            },
+            {
+              "type": "159.3197",
+              "exclusiveAreaM2": 159.3197,
+              "typeSuffix": null,
+              "supplyAreaM2": 212.0566,
+              "general": 1,
+              "special": 0,
+              "total": 1
+            },
+            {
+              "type": "115.3317A",
+              "exclusiveAreaM2": 115.3317,
+              "typeSuffix": "A",
+              "supplyAreaM2": 149.221,
+              "general": 161,
+              "special": 23,
+              "total": 184
+            },
+            {
+              "type": "115.2632B",
+              "exclusiveAreaM2": 115.2632,
+              "typeSuffix": "B",
+              "supplyAreaM2": 150.0126,
+              "general": 22,
+              "special": 2,
+              "total": 24
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주예정물량(한국부동산원, 기준 2026-06 말): 2027-01 · 925세대 — 일치.",
+          "1회차 717세대(2024-01-19 공고) + 2회차 208세대(2025-05-28 공고) = 925세대. 공식 미분양 엑셀의 \"광양시 마동 348-4번지 (주)포스코건설·교보자산신탁(주), 미준공, 입주예정 2027-01\"과 동일 사업."
+        ],
+        "moveInInfoListMatch": "2027-01 / 925세대 일치"
+      },
+      {
+        "id": "movein-ys-01",
+        "city": "여수",
+        "name": "힐스테이트 죽림더프라우드 A4BL(공공분양주택)",
+        "block": "죽림1지구 A4BL",
+        "address": "전라남도 여수시 죽림1지구 내 A4BL",
+        "dong": "소라면 죽림리",
+        "households": 341,
+        "totalHouseholds": 341,
+        "moveInMonth": "2027-04",
+        "moveInMonthText": "2027년 4월",
+        "supplyType": "분양(공공분양)",
+        "developer": "전남개발공사, 현대건설(주), (주)길축산업개발",
+        "builder": "현대건설(주), (주)길축산업개발",
+        "announcements": [
+          {
+            "announcementNo": "2024000148",
+            "round": "힐스테이트 죽림더프라우드 A4BL(공공분양주택)",
+            "announceDate": "2024-04-12",
+            "supplyScale": "341세대",
+            "moveInMonth": "2027-04",
+            "types": [
+              {
+                "type": "074.9136A",
+                "exclusiveAreaM2": 74.9136,
+                "typeSuffix": "A",
+                "supplyAreaM2": 97.8673,
+                "general": 5,
+                "special": 15,
+                "total": 20
+              },
+              {
+                "type": "074.9805B",
+                "exclusiveAreaM2": 74.9805,
+                "typeSuffix": "B",
+                "supplyAreaM2": 97.6974,
+                "general": 5,
+                "special": 15,
+                "total": 20
+              },
+              {
+                "type": "074.9805C",
+                "exclusiveAreaM2": 74.9805,
+                "typeSuffix": "C",
+                "supplyAreaM2": 97.6974,
+                "general": 2,
+                "special": 0,
+                "total": 2
+              },
+              {
+                "type": "084.9656A",
+                "exclusiveAreaM2": 84.9656,
+                "typeSuffix": "A",
+                "supplyAreaM2": 110.8332,
+                "general": 7,
+                "special": 87,
+                "total": 94
+              },
+              {
+                "type": "084.9819B",
+                "exclusiveAreaM2": 84.9819,
+                "typeSuffix": "B",
+                "supplyAreaM2": 110.8998,
+                "general": 9,
+                "special": 47,
+                "total": 56
+              },
+              {
+                "type": "084.9723C",
+                "exclusiveAreaM2": 84.9723,
+                "typeSuffix": "C",
+                "supplyAreaM2": 110.8861,
+                "general": 17,
+                "special": 50,
+                "total": 67
+              },
+              {
+                "type": "084.9715D",
+                "exclusiveAreaM2": 84.9715,
+                "typeSuffix": "D",
+                "supplyAreaM2": 110.7538,
+                "general": 20,
+                "special": 0,
+                "total": 20
+              },
+              {
+                "type": "084.9789F",
+                "exclusiveAreaM2": 84.9789,
+                "typeSuffix": "F",
+                "supplyAreaM2": 110.6369,
+                "general": 11,
+                "special": 41,
+                "total": 52
+              },
+              {
+                "type": "084.9772G",
+                "exclusiveAreaM2": 84.9772,
+                "typeSuffix": "G",
+                "supplyAreaM2": 110.6603,
+                "general": 4,
+                "special": 0,
+                "total": 4
+              },
+              {
+                "type": "084.9916H",
+                "exclusiveAreaM2": 84.9916,
+                "typeSuffix": "H",
+                "supplyAreaM2": 110.678,
+                "general": 6,
+                "special": 0,
+                "total": 6
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2024000148&pblancNo=2024000148"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 10,
+          "supplyAreaRangeM2": [
+            97.6974,
+            110.8998
+          ],
+          "exclusiveAreaRangeM2": [
+            74.9136,
+            84.9916
+          ],
+          "types": [
+            {
+              "type": "074.9136A",
+              "exclusiveAreaM2": 74.9136,
+              "typeSuffix": "A",
+              "supplyAreaM2": 97.8673,
+              "general": 5,
+              "special": 15,
+              "total": 20
+            },
+            {
+              "type": "074.9805B",
+              "exclusiveAreaM2": 74.9805,
+              "typeSuffix": "B",
+              "supplyAreaM2": 97.6974,
+              "general": 5,
+              "special": 15,
+              "total": 20
+            },
+            {
+              "type": "074.9805C",
+              "exclusiveAreaM2": 74.9805,
+              "typeSuffix": "C",
+              "supplyAreaM2": 97.6974,
+              "general": 2,
+              "special": 0,
+              "total": 2
+            },
+            {
+              "type": "084.9656A",
+              "exclusiveAreaM2": 84.9656,
+              "typeSuffix": "A",
+              "supplyAreaM2": 110.8332,
+              "general": 7,
+              "special": 87,
+              "total": 94
+            },
+            {
+              "type": "084.9819B",
+              "exclusiveAreaM2": 84.9819,
+              "typeSuffix": "B",
+              "supplyAreaM2": 110.8998,
+              "general": 9,
+              "special": 47,
+              "total": 56
+            },
+            {
+              "type": "084.9723C",
+              "exclusiveAreaM2": 84.9723,
+              "typeSuffix": "C",
+              "supplyAreaM2": 110.8861,
+              "general": 17,
+              "special": 50,
+              "total": 67
+            },
+            {
+              "type": "084.9715D",
+              "exclusiveAreaM2": 84.9715,
+              "typeSuffix": "D",
+              "supplyAreaM2": 110.7538,
+              "general": 20,
+              "special": 0,
+              "total": 20
+            },
+            {
+              "type": "084.9789F",
+              "exclusiveAreaM2": 84.9789,
+              "typeSuffix": "F",
+              "supplyAreaM2": 110.6369,
+              "general": 11,
+              "special": 41,
+              "total": 52
+            },
+            {
+              "type": "084.9772G",
+              "exclusiveAreaM2": 84.9772,
+              "typeSuffix": "G",
+              "supplyAreaM2": 110.6603,
+              "general": 4,
+              "special": 0,
+              "total": 4
+            },
+            {
+              "type": "084.9916H",
+              "exclusiveAreaM2": 84.9916,
+              "typeSuffix": "H",
+              "supplyAreaM2": 110.678,
+              "general": 6,
+              "special": 0,
+              "total": 6
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주예정물량: 2027-04 · 341세대 일치(주소: 여수시 소라면 죽림리 217-3).",
+          "여수시 2026 인구정책 시행계획의 \"죽림1지구 A4블록(5개동·최고 23층·341세대, 현대건설 외 2, 2023.6, 공사중)\"과 동일 규모."
+        ],
+        "moveInInfoListMatch": "2027-04 / 341세대 일치"
+      },
+      {
+        "id": "movein-ys-02",
+        "city": "여수",
+        "name": "힐스테이트 죽림더프라우드 A2BL",
+        "block": "죽림1지구 A2BL",
+        "address": "전라남도 여수시 죽림1지구 내 A2BL",
+        "dong": "소라면 죽림리",
+        "households": 931,
+        "totalHouseholds": 931,
+        "moveInMonth": "2027-04",
+        "moveInMonthText": "2027년 4월",
+        "supplyType": "분양(공공분양 802 + 민영 129)",
+        "developer": "전남개발공사, 현대건설(주), (주)길축산업개발",
+        "builder": "현대건설(주), (주)길축산업개발",
+        "announcements": [
+          {
+            "announcementNo": "2024000147",
+            "round": "힐스테이트 죽림더프라우드 A2BL(공공분양주택)",
+            "announceDate": "2024-04-12",
+            "supplyScale": "802세대",
+            "moveInMonth": "2027-04",
+            "types": [
+              {
+                "type": "074.9136A",
+                "exclusiveAreaM2": 74.9136,
+                "typeSuffix": "A",
+                "supplyAreaM2": 97.2891,
+                "general": 4,
+                "special": 16,
+                "total": 20
+              },
+              {
+                "type": "074.9805B",
+                "exclusiveAreaM2": 74.9805,
+                "typeSuffix": "B",
+                "supplyAreaM2": 97.1188,
+                "general": 6,
+                "special": 16,
+                "total": 22
+              },
+              {
+                "type": "084.9656A",
+                "exclusiveAreaM2": 84.9656,
+                "typeSuffix": "A",
+                "supplyAreaM2": 110.1775,
+                "general": 87,
+                "special": 255,
+                "total": 342
+              },
+              {
+                "type": "084.9819B",
+                "exclusiveAreaM2": 84.9819,
+                "typeSuffix": "B",
+                "supplyAreaM2": 110.2439,
+                "general": 29,
+                "special": 104,
+                "total": 133
+              },
+              {
+                "type": "084.9723C",
+                "exclusiveAreaM2": 84.9723,
+                "typeSuffix": "C",
+                "supplyAreaM2": 110.2303,
+                "general": 20,
+                "special": 55,
+                "total": 75
+              },
+              {
+                "type": "084.9715D",
+                "exclusiveAreaM2": 84.9715,
+                "typeSuffix": "D",
+                "supplyAreaM2": 110.098,
+                "general": 7,
+                "special": 0,
+                "total": 7
+              },
+              {
+                "type": "084.9884E",
+                "exclusiveAreaM2": 84.9884,
+                "typeSuffix": "E",
+                "supplyAreaM2": 111.3443,
+                "general": 6,
+                "special": 50,
+                "total": 56
+              },
+              {
+                "type": "084.9789F",
+                "exclusiveAreaM2": 84.9789,
+                "typeSuffix": "F",
+                "supplyAreaM2": 109.9811,
+                "general": 28,
+                "special": 104,
+                "total": 132
+              },
+              {
+                "type": "084.9772G",
+                "exclusiveAreaM2": 84.9772,
+                "typeSuffix": "G",
+                "supplyAreaM2": 110.0045,
+                "general": 6,
+                "special": 0,
+                "total": 6
+              },
+              {
+                "type": "084.9916H",
+                "exclusiveAreaM2": 84.9916,
+                "typeSuffix": "H",
+                "supplyAreaM2": 110.022,
+                "general": 5,
+                "special": 0,
+                "total": 5
+              },
+              {
+                "type": "084.9530J",
+                "exclusiveAreaM2": 84.953,
+                "typeSuffix": "J",
+                "supplyAreaM2": 110.1661,
+                "general": 2,
+                "special": 0,
+                "total": 2
+              },
+              {
+                "type": "084.8606T",
+                "exclusiveAreaM2": 84.8606,
+                "typeSuffix": "T",
+                "supplyAreaM2": 113.2601,
+                "general": 2,
+                "special": 0,
+                "total": 2
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2024000147&pblancNo=2024000147"
+          },
+          {
+            "announcementNo": "2024000146",
+            "round": "힐스테이트 죽림더프라우드 A2BL(민영주택)",
+            "announceDate": "2024-04-12",
+            "supplyScale": "129세대",
+            "moveInMonth": "2027-04",
+            "types": [
+              {
+                "type": "106.1326A",
+                "exclusiveAreaM2": 106.1326,
+                "typeSuffix": "A",
+                "supplyAreaM2": 136.3298,
+                "general": 17,
+                "special": 3,
+                "total": 20
+              },
+              {
+                "type": "106.1708B",
+                "exclusiveAreaM2": 106.1708,
+                "typeSuffix": "B",
+                "supplyAreaM2": 136.6183,
+                "general": 62,
+                "special": 11,
+                "total": 73
+              },
+              {
+                "type": "106.1512C",
+                "exclusiveAreaM2": 106.1512,
+                "typeSuffix": "C",
+                "supplyAreaM2": 136.5284,
+                "general": 11,
+                "special": 0,
+                "total": 11
+              },
+              {
+                "type": "106.1708D",
+                "exclusiveAreaM2": 106.1708,
+                "typeSuffix": "D",
+                "supplyAreaM2": 136.6183,
+                "general": 16,
+                "special": 3,
+                "total": 19
+              },
+              {
+                "type": "106.1512E",
+                "exclusiveAreaM2": 106.1512,
+                "typeSuffix": "E",
+                "supplyAreaM2": 136.5284,
+                "general": 4,
+                "special": 0,
+                "total": 4
+              },
+              {
+                "type": "106.9034T",
+                "exclusiveAreaM2": 106.9034,
+                "typeSuffix": "T",
+                "supplyAreaM2": 141.6806,
+                "general": 2,
+                "special": 0,
+                "total": 2
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2024000146&pblancNo=2024000146"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 18,
+          "supplyAreaRangeM2": [
+            97.1188,
+            141.6806
+          ],
+          "exclusiveAreaRangeM2": [
+            74.9136,
+            106.9034
+          ],
+          "types": [
+            {
+              "type": "074.9136A",
+              "exclusiveAreaM2": 74.9136,
+              "typeSuffix": "A",
+              "supplyAreaM2": 97.2891,
+              "general": 4,
+              "special": 16,
+              "total": 20
+            },
+            {
+              "type": "074.9805B",
+              "exclusiveAreaM2": 74.9805,
+              "typeSuffix": "B",
+              "supplyAreaM2": 97.1188,
+              "general": 6,
+              "special": 16,
+              "total": 22
+            },
+            {
+              "type": "084.9656A",
+              "exclusiveAreaM2": 84.9656,
+              "typeSuffix": "A",
+              "supplyAreaM2": 110.1775,
+              "general": 87,
+              "special": 255,
+              "total": 342
+            },
+            {
+              "type": "084.9819B",
+              "exclusiveAreaM2": 84.9819,
+              "typeSuffix": "B",
+              "supplyAreaM2": 110.2439,
+              "general": 29,
+              "special": 104,
+              "total": 133
+            },
+            {
+              "type": "084.9723C",
+              "exclusiveAreaM2": 84.9723,
+              "typeSuffix": "C",
+              "supplyAreaM2": 110.2303,
+              "general": 20,
+              "special": 55,
+              "total": 75
+            },
+            {
+              "type": "084.9715D",
+              "exclusiveAreaM2": 84.9715,
+              "typeSuffix": "D",
+              "supplyAreaM2": 110.098,
+              "general": 7,
+              "special": 0,
+              "total": 7
+            },
+            {
+              "type": "084.9884E",
+              "exclusiveAreaM2": 84.9884,
+              "typeSuffix": "E",
+              "supplyAreaM2": 111.3443,
+              "general": 6,
+              "special": 50,
+              "total": 56
+            },
+            {
+              "type": "084.9789F",
+              "exclusiveAreaM2": 84.9789,
+              "typeSuffix": "F",
+              "supplyAreaM2": 109.9811,
+              "general": 28,
+              "special": 104,
+              "total": 132
+            },
+            {
+              "type": "084.9772G",
+              "exclusiveAreaM2": 84.9772,
+              "typeSuffix": "G",
+              "supplyAreaM2": 110.0045,
+              "general": 6,
+              "special": 0,
+              "total": 6
+            },
+            {
+              "type": "084.9916H",
+              "exclusiveAreaM2": 84.9916,
+              "typeSuffix": "H",
+              "supplyAreaM2": 110.022,
+              "general": 5,
+              "special": 0,
+              "total": 5
+            },
+            {
+              "type": "084.9530J",
+              "exclusiveAreaM2": 84.953,
+              "typeSuffix": "J",
+              "supplyAreaM2": 110.1661,
+              "general": 2,
+              "special": 0,
+              "total": 2
+            },
+            {
+              "type": "084.8606T",
+              "exclusiveAreaM2": 84.8606,
+              "typeSuffix": "T",
+              "supplyAreaM2": 113.2601,
+              "general": 2,
+              "special": 0,
+              "total": 2
+            },
+            {
+              "type": "106.1326A",
+              "exclusiveAreaM2": 106.1326,
+              "typeSuffix": "A",
+              "supplyAreaM2": 136.3298,
+              "general": 17,
+              "special": 3,
+              "total": 20
+            },
+            {
+              "type": "106.1708B",
+              "exclusiveAreaM2": 106.1708,
+              "typeSuffix": "B",
+              "supplyAreaM2": 136.6183,
+              "general": 62,
+              "special": 11,
+              "total": 73
+            },
+            {
+              "type": "106.1512C",
+              "exclusiveAreaM2": 106.1512,
+              "typeSuffix": "C",
+              "supplyAreaM2": 136.5284,
+              "general": 11,
+              "special": 0,
+              "total": 11
+            },
+            {
+              "type": "106.1708D",
+              "exclusiveAreaM2": 106.1708,
+              "typeSuffix": "D",
+              "supplyAreaM2": 136.6183,
+              "general": 16,
+              "special": 3,
+              "total": 19
+            },
+            {
+              "type": "106.1512E",
+              "exclusiveAreaM2": 106.1512,
+              "typeSuffix": "E",
+              "supplyAreaM2": 136.5284,
+              "general": 4,
+              "special": 0,
+              "total": 4
+            },
+            {
+              "type": "106.9034T",
+              "exclusiveAreaM2": 106.9034,
+              "typeSuffix": "T",
+              "supplyAreaM2": 141.6806,
+              "general": 2,
+              "special": 0,
+              "total": 2
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주예정물량: 2027-04 · 931세대 일치(주소: 여수시 소라면 죽림리 262-0).",
+          "공공분양 802세대(모집공고 2024-04-12) + 민영 129세대(모집공고 2024-04-12) = 931세대.",
+          "여수시 2026 인구정책 시행계획에는 \"죽림1지구 A6블록(15개동·최고 23층·931세대, 2023.6, 공사중)\"으로 기재 — 블록 표기(A2BL ↔ A6블록)가 자료마다 다름, 세대수 931로 동일."
+        ],
+        "moveInInfoListMatch": "2027-04 / 931세대 일치"
+      },
+      {
+        "id": "movein-ys-03",
+        "city": "여수",
+        "name": "e편한세상 여수 글렌츠",
+        "block": null,
+        "address": "전라남도 여수시 신기동 3번지 일원",
+        "dong": "신기동",
+        "households": 81,
+        "totalHouseholds": 1365,
+        "moveInMonth": "2027-06",
+        "moveInMonthText": "2027년 6월",
+        "supplyType": "분양",
+        "developer": "신기주공지역주택조합",
+        "builder": "디엘이앤씨(주)",
+        "announcements": [
+          {
+            "announcementNo": "2026000036",
+            "round": "e편한세상 여수 글렌츠",
+            "announceDate": "2026-03-06",
+            "supplyScale": "81세대",
+            "moveInMonth": "2027-06",
+            "types": [
+              {
+                "type": "059.8613A",
+                "exclusiveAreaM2": 59.8613,
+                "typeSuffix": "A",
+                "supplyAreaM2": 83.361,
+                "general": 8,
+                "special": 10,
+                "total": 18
+              },
+              {
+                "type": "059.9815B",
+                "exclusiveAreaM2": 59.9815,
+                "typeSuffix": "B",
+                "supplyAreaM2": 83.3885,
+                "general": 1,
+                "special": 2,
+                "total": 3
+              },
+              {
+                "type": "084.9516A",
+                "exclusiveAreaM2": 84.9516,
+                "typeSuffix": "A",
+                "supplyAreaM2": 110.1275,
+                "general": 13,
+                "special": 15,
+                "total": 28
+              },
+              {
+                "type": "084.9992B",
+                "exclusiveAreaM2": 84.9992,
+                "typeSuffix": "B",
+                "supplyAreaM2": 110.9411,
+                "general": 9,
+                "special": 6,
+                "total": 15
+              },
+              {
+                "type": "084.9603C",
+                "exclusiveAreaM2": 84.9603,
+                "typeSuffix": "C",
+                "supplyAreaM2": 110.3447,
+                "general": 3,
+                "special": 4,
+                "total": 7
+              },
+              {
+                "type": "129.8429A",
+                "exclusiveAreaM2": 129.8429,
+                "typeSuffix": "A",
+                "supplyAreaM2": 160.6519,
+                "general": 5,
+                "special": 2,
+                "total": 7
+              },
+              {
+                "type": "129.9586B",
+                "exclusiveAreaM2": 129.9586,
+                "typeSuffix": "B",
+                "supplyAreaM2": 161.4384,
+                "general": 2,
+                "special": 1,
+                "total": 3
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000036&pblancNo=2026000036"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 7,
+          "supplyAreaRangeM2": [
+            83.361,
+            161.4384
+          ],
+          "exclusiveAreaRangeM2": [
+            59.8613,
+            129.9586
+          ],
+          "types": [
+            {
+              "type": "059.8613A",
+              "exclusiveAreaM2": 59.8613,
+              "typeSuffix": "A",
+              "supplyAreaM2": 83.361,
+              "general": 8,
+              "special": 10,
+              "total": 18
+            },
+            {
+              "type": "059.9815B",
+              "exclusiveAreaM2": 59.9815,
+              "typeSuffix": "B",
+              "supplyAreaM2": 83.3885,
+              "general": 1,
+              "special": 2,
+              "total": 3
+            },
+            {
+              "type": "084.9516A",
+              "exclusiveAreaM2": 84.9516,
+              "typeSuffix": "A",
+              "supplyAreaM2": 110.1275,
+              "general": 13,
+              "special": 15,
+              "total": 28
+            },
+            {
+              "type": "084.9992B",
+              "exclusiveAreaM2": 84.9992,
+              "typeSuffix": "B",
+              "supplyAreaM2": 110.9411,
+              "general": 9,
+              "special": 6,
+              "total": 15
+            },
+            {
+              "type": "084.9603C",
+              "exclusiveAreaM2": 84.9603,
+              "typeSuffix": "C",
+              "supplyAreaM2": 110.3447,
+              "general": 3,
+              "special": 4,
+              "total": 7
+            },
+            {
+              "type": "129.8429A",
+              "exclusiveAreaM2": 129.8429,
+              "typeSuffix": "A",
+              "supplyAreaM2": 160.6519,
+              "general": 5,
+              "special": 2,
+              "total": 7
+            },
+            {
+              "type": "129.9586B",
+              "exclusiveAreaM2": 129.9586,
+              "typeSuffix": "B",
+              "supplyAreaM2": 161.4384,
+              "general": 2,
+              "special": 1,
+              "total": 3
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주예정물량: 2027-06 · 1,365세대(주소: 여수시 신기동 3-0).",
+          "청약홈 입주자모집공고는 81세대(2026-03-06)만 공급 — 지역주택조합 전체 규모 1,365세대(여수시 2026 인구정책 시행계획: 신기주공 지역주택조합 15개동·최고 28층·1,365세대, 2022.5 승인, 공사중) 중 일반분양분.",
+          "청약홈 입주예정물량은 2027-03에서 2027-06으로 변경된 이력이 있음(기준 2026-06 말 파일 기준 2027-06)."
+        ],
+        "moveInInfoListMatch": "2027-06 / 1,365세대(전체) 일치"
+      },
+      {
+        "id": "movein-sc-01",
+        "city": "순천",
+        "name": "순천그랜드파크자이",
+        "block": "풍덕지구 2BL",
+        "address": "전라남도 순천시 풍덕동 327-3번지 일원",
+        "dong": "풍덕동",
+        "households": 997,
+        "totalHouseholds": 997,
+        "moveInMonth": "2027-07",
+        "moveInMonthText": "2027년 7월",
+        "supplyType": "분양",
+        "developer": "한국투자부동산신탁 주식회사",
+        "builder": "GS건설(주)",
+        "announcements": [
+          {
+            "announcementNo": "2024000244",
+            "round": "순천그랜드파크자이",
+            "announceDate": "2024-06-14",
+            "supplyScale": "997세대",
+            "moveInMonth": "2027-07",
+            "types": [
+              {
+                "type": "084.9518A",
+                "exclusiveAreaM2": 84.9518,
+                "typeSuffix": "A",
+                "supplyAreaM2": 109.6246,
+                "general": 222,
+                "special": 223,
+                "total": 445
+              },
+              {
+                "type": "084.9077B",
+                "exclusiveAreaM2": 84.9077,
+                "typeSuffix": "B",
+                "supplyAreaM2": 110.8311,
+                "general": 66,
+                "special": 70,
+                "total": 136
+              },
+              {
+                "type": "102.3573",
+                "exclusiveAreaM2": 102.3573,
+                "typeSuffix": null,
+                "supplyAreaM2": 131.9609,
+                "general": 74,
+                "special": 12,
+                "total": 86
+              },
+              {
+                "type": "110.9820",
+                "exclusiveAreaM2": 110.982,
+                "typeSuffix": null,
+                "supplyAreaM2": 144.293,
+                "general": 92,
+                "special": 14,
+                "total": 106
+              },
+              {
+                "type": "115.2710",
+                "exclusiveAreaM2": 115.271,
+                "typeSuffix": null,
+                "supplyAreaM2": 148.8854,
+                "general": 50,
+                "special": 8,
+                "total": 58
+              },
+              {
+                "type": "130.0770A",
+                "exclusiveAreaM2": 130.077,
+                "typeSuffix": "A",
+                "supplyAreaM2": 166.6201,
+                "general": 98,
+                "special": 12,
+                "total": 110
+              },
+              {
+                "type": "130.2887B",
+                "exclusiveAreaM2": 130.2887,
+                "typeSuffix": "B",
+                "supplyAreaM2": 169.2023,
+                "general": 46,
+                "special": 8,
+                "total": 54
+              },
+              {
+                "type": "206.4981",
+                "exclusiveAreaM2": 206.4981,
+                "typeSuffix": null,
+                "supplyAreaM2": 268.9593,
+                "general": 2,
+                "special": 0,
+                "total": 2
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2024000244&pblancNo=2024000244"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 8,
+          "supplyAreaRangeM2": [
+            109.6246,
+            268.9593
+          ],
+          "exclusiveAreaRangeM2": [
+            84.9077,
+            206.4981
+          ],
+          "types": [
+            {
+              "type": "084.9518A",
+              "exclusiveAreaM2": 84.9518,
+              "typeSuffix": "A",
+              "supplyAreaM2": 109.6246,
+              "general": 222,
+              "special": 223,
+              "total": 445
+            },
+            {
+              "type": "084.9077B",
+              "exclusiveAreaM2": 84.9077,
+              "typeSuffix": "B",
+              "supplyAreaM2": 110.8311,
+              "general": 66,
+              "special": 70,
+              "total": 136
+            },
+            {
+              "type": "102.3573",
+              "exclusiveAreaM2": 102.3573,
+              "typeSuffix": null,
+              "supplyAreaM2": 131.9609,
+              "general": 74,
+              "special": 12,
+              "total": 86
+            },
+            {
+              "type": "110.9820",
+              "exclusiveAreaM2": 110.982,
+              "typeSuffix": null,
+              "supplyAreaM2": 144.293,
+              "general": 92,
+              "special": 14,
+              "total": 106
+            },
+            {
+              "type": "115.2710",
+              "exclusiveAreaM2": 115.271,
+              "typeSuffix": null,
+              "supplyAreaM2": 148.8854,
+              "general": 50,
+              "special": 8,
+              "total": 58
+            },
+            {
+              "type": "130.0770A",
+              "exclusiveAreaM2": 130.077,
+              "typeSuffix": "A",
+              "supplyAreaM2": 166.6201,
+              "general": 98,
+              "special": 12,
+              "total": 110
+            },
+            {
+              "type": "130.2887B",
+              "exclusiveAreaM2": 130.2887,
+              "typeSuffix": "B",
+              "supplyAreaM2": 169.2023,
+              "general": 46,
+              "special": 8,
+              "total": 54
+            },
+            {
+              "type": "206.4981",
+              "exclusiveAreaM2": 206.4981,
+              "typeSuffix": null,
+              "supplyAreaM2": 268.9593,
+              "general": 2,
+              "special": 0,
+              "total": 2
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주예정물량: 2027-07 · 997세대 일치.",
+          "순천시 공동주택 사업계획승인 현황: 풍덕지구 도시개발사업 2BL — 2023-10-24 승인, 9개동, 997세대, 착공."
+        ],
+        "moveInInfoListMatch": "2027-07 / 997세대 일치"
+      },
+      {
+        "id": "movein-sc-02",
+        "city": "순천",
+        "name": "순천 지에이그린웰 하이드원",
+        "block": "덕암동",
+        "address": "전라남도 순천시 덕암동 45번지 일원",
+        "dong": "덕암동",
+        "households": 475,
+        "totalHouseholds": 481,
+        "moveInMonth": "2027-09",
+        "moveInMonthText": "2027년 9월",
+        "supplyType": "분양",
+        "developer": "그린웰산업 주식회사",
+        "builder": "(주)지에이건설, (주)그린웰건설",
+        "announcements": [
+          {
+            "announcementNo": "2024000698",
+            "round": "순천 지에이그린웰 하이드원",
+            "announceDate": "2024-12-10",
+            "supplyScale": "475세대",
+            "moveInMonth": "2027-09",
+            "types": [
+              {
+                "type": "059.6311",
+                "exclusiveAreaM2": 59.6311,
+                "typeSuffix": null,
+                "supplyAreaM2": 78.4758,
+                "general": 33,
+                "special": 29,
+                "total": 62
+              },
+              {
+                "type": "076.7810",
+                "exclusiveAreaM2": 76.781,
+                "typeSuffix": null,
+                "supplyAreaM2": 99.7745,
+                "general": 22,
+                "special": 16,
+                "total": 38
+              },
+              {
+                "type": "084.4218A",
+                "exclusiveAreaM2": 84.4218,
+                "typeSuffix": "A",
+                "supplyAreaM2": 110.0739,
+                "general": 71,
+                "special": 69,
+                "total": 140
+              },
+              {
+                "type": "084.6382B",
+                "exclusiveAreaM2": 84.6382,
+                "typeSuffix": "B",
+                "supplyAreaM2": 110.7685,
+                "general": 72,
+                "special": 69,
+                "total": 141
+              },
+              {
+                "type": "112.4310",
+                "exclusiveAreaM2": 112.431,
+                "typeSuffix": null,
+                "supplyAreaM2": 144.455,
+                "general": 83,
+                "special": 11,
+                "total": 94
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2024000698&pblancNo=2024000698"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 5,
+          "supplyAreaRangeM2": [
+            78.4758,
+            144.455
+          ],
+          "exclusiveAreaRangeM2": [
+            59.6311,
+            112.431
+          ],
+          "types": [
+            {
+              "type": "059.6311",
+              "exclusiveAreaM2": 59.6311,
+              "typeSuffix": null,
+              "supplyAreaM2": 78.4758,
+              "general": 33,
+              "special": 29,
+              "total": 62
+            },
+            {
+              "type": "076.7810",
+              "exclusiveAreaM2": 76.781,
+              "typeSuffix": null,
+              "supplyAreaM2": 99.7745,
+              "general": 22,
+              "special": 16,
+              "total": 38
+            },
+            {
+              "type": "084.4218A",
+              "exclusiveAreaM2": 84.4218,
+              "typeSuffix": "A",
+              "supplyAreaM2": 110.0739,
+              "general": 71,
+              "special": 69,
+              "total": 140
+            },
+            {
+              "type": "084.6382B",
+              "exclusiveAreaM2": 84.6382,
+              "typeSuffix": "B",
+              "supplyAreaM2": 110.7685,
+              "general": 72,
+              "special": 69,
+              "total": 141
+            },
+            {
+              "type": "112.4310",
+              "exclusiveAreaM2": 112.431,
+              "typeSuffix": null,
+              "supplyAreaM2": 144.455,
+              "general": 83,
+              "special": 11,
+              "total": 94
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주예정물량: 2027-09 · 475세대 일치.",
+          "순천시 사업계획승인 현황: 덕암동 지에이 그린웰 — 2021-10-15 승인, 8개동, 481세대, 착공. 공고 세대수 475와 차이 6세대."
+        ],
+        "moveInInfoListMatch": "2027-09 / 475세대 일치"
+      },
+      {
+        "id": "movein-sc-03",
+        "city": "순천",
+        "name": "순천 한양립스 파크포레",
+        "block": "용당 더숲",
+        "address": "전라남도 순천시 용당동 288-1 일원",
+        "dong": "용당동",
+        "households": 209,
+        "totalHouseholds": 463,
+        "moveInMonth": "2027-10",
+        "moveInMonthText": "2027년 10월",
+        "supplyType": "분양(지역주택조합)",
+        "developer": "용당더숲지역주택조합",
+        "builder": "(주)한양건설",
+        "announcements": [
+          {
+            "announcementNo": "2024000710",
+            "round": "순천 한양립스 파크포레",
+            "announceDate": "2024-12-06",
+            "supplyScale": "209세대",
+            "moveInMonth": "2027-10",
+            "types": [
+              {
+                "type": "059.9945A",
+                "exclusiveAreaM2": 59.9945,
+                "typeSuffix": "A",
+                "supplyAreaM2": 78.842,
+                "general": 12,
+                "special": 11,
+                "total": 23
+              },
+              {
+                "type": "059.7603B",
+                "exclusiveAreaM2": 59.7603,
+                "typeSuffix": "B",
+                "supplyAreaM2": 78.6591,
+                "general": 20,
+                "special": 25,
+                "total": 45
+              },
+              {
+                "type": "084.9764A",
+                "exclusiveAreaM2": 84.9764,
+                "typeSuffix": "A",
+                "supplyAreaM2": 109.628,
+                "general": 38,
+                "special": 39,
+                "total": 77
+              },
+              {
+                "type": "084.9779B",
+                "exclusiveAreaM2": 84.9779,
+                "typeSuffix": "B",
+                "supplyAreaM2": 110.5696,
+                "general": 14,
+                "special": 10,
+                "total": 24
+              },
+              {
+                "type": "084.9861C",
+                "exclusiveAreaM2": 84.9861,
+                "typeSuffix": "C",
+                "supplyAreaM2": 110.1356,
+                "general": 21,
+                "special": 19,
+                "total": 40
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2024000710&pblancNo=2024000710"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 5,
+          "supplyAreaRangeM2": [
+            78.6591,
+            110.5696
+          ],
+          "exclusiveAreaRangeM2": [
+            59.7603,
+            84.9861
+          ],
+          "types": [
+            {
+              "type": "059.9945A",
+              "exclusiveAreaM2": 59.9945,
+              "typeSuffix": "A",
+              "supplyAreaM2": 78.842,
+              "general": 12,
+              "special": 11,
+              "total": 23
+            },
+            {
+              "type": "059.7603B",
+              "exclusiveAreaM2": 59.7603,
+              "typeSuffix": "B",
+              "supplyAreaM2": 78.6591,
+              "general": 20,
+              "special": 25,
+              "total": 45
+            },
+            {
+              "type": "084.9764A",
+              "exclusiveAreaM2": 84.9764,
+              "typeSuffix": "A",
+              "supplyAreaM2": 109.628,
+              "general": 38,
+              "special": 39,
+              "total": 77
+            },
+            {
+              "type": "084.9779B",
+              "exclusiveAreaM2": 84.9779,
+              "typeSuffix": "B",
+              "supplyAreaM2": 110.5696,
+              "general": 14,
+              "special": 10,
+              "total": 24
+            },
+            {
+              "type": "084.9861C",
+              "exclusiveAreaM2": 84.9861,
+              "typeSuffix": "C",
+              "supplyAreaM2": 110.1356,
+              "general": 21,
+              "special": 19,
+              "total": 40
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주예정물량: 2027-10 · 463세대(주소: 순천시 용당동 288-1).",
+          "청약홈 입주자모집공고는 209세대(2024-12-06)만 공급 — 순천시 사업계획승인 현황의 \"용당 더숲 지역주택조합 13개동 463세대(2022-07-19 승인, 착공)\" 중 조합원분을 제외한 일반분양분.",
+          "공고상 시공사는 (주)한양건설(표기), 순천시 현황 사업주체는 용당더숲지역주택조합."
+        ],
+        "moveInInfoListMatch": "2027-10 / 463세대(전체) 일치"
+      },
+      {
+        "id": "movein-gy-02",
+        "city": "광양",
+        "name": "두산위브 시그니처 광양",
+        "block": "중마주공 지역주택조합",
+        "address": "전남광주통합특별시 광양시 중동 1294, 1294-1번지",
+        "dong": "중동",
+        "households": 120,
+        "totalHouseholds": 120,
+        "moveInMonth": "2028-08",
+        "moveInMonthText": "2028년 8월",
+        "supplyType": "분양(지역주택조합)",
+        "developer": "광양중마주공지역주택조합",
+        "builder": "두산건설 주식회사",
+        "announcements": [
+          {
+            "announcementNo": "2026000590",
+            "round": "두산위브 시그니처 광양",
+            "announceDate": "2026-11-20",
+            "supplyScale": "120세대",
+            "moveInMonth": "2028-08",
+            "types": [
+              {
+                "type": "066.8577A",
+                "exclusiveAreaM2": 66.8577,
+                "typeSuffix": "A",
+                "supplyAreaM2": 87.8721,
+                "general": 1,
+                "special": 0,
+                "total": 1
+              },
+              {
+                "type": "066.8147B",
+                "exclusiveAreaM2": 66.8147,
+                "typeSuffix": "B",
+                "supplyAreaM2": 89.0944,
+                "general": 1,
+                "special": 0,
+                "total": 1
+              },
+              {
+                "type": "084.8557A",
+                "exclusiveAreaM2": 84.8557,
+                "typeSuffix": "A",
+                "supplyAreaM2": 110.9672,
+                "general": 8,
+                "special": 1,
+                "total": 9
+              },
+              {
+                "type": "084.8862B",
+                "exclusiveAreaM2": 84.8862,
+                "typeSuffix": "B",
+                "supplyAreaM2": 112.168,
+                "general": 1,
+                "special": 0,
+                "total": 1
+              },
+              {
+                "type": "084.7406C",
+                "exclusiveAreaM2": 84.7406,
+                "typeSuffix": "C",
+                "supplyAreaM2": 109.8286,
+                "general": 16,
+                "special": 10,
+                "total": 26
+              },
+              {
+                "type": "084.9311D",
+                "exclusiveAreaM2": 84.9311,
+                "typeSuffix": "D",
+                "supplyAreaM2": 110.1125,
+                "general": 6,
+                "special": 4,
+                "total": 10
+              },
+              {
+                "type": "110.6731A",
+                "exclusiveAreaM2": 110.6731,
+                "typeSuffix": "A",
+                "supplyAreaM2": 142.8132,
+                "general": 54,
+                "special": 7,
+                "total": 61
+              },
+              {
+                "type": "110.8802B",
+                "exclusiveAreaM2": 110.8802,
+                "typeSuffix": "B",
+                "supplyAreaM2": 143.4137,
+                "general": 10,
+                "special": 1,
+                "total": 11
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000590&pblancNo=2026000590"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 8,
+          "supplyAreaRangeM2": [
+            87.8721,
+            143.4137
+          ],
+          "exclusiveAreaRangeM2": [
+            66.8147,
+            110.8802
+          ],
+          "types": [
+            {
+              "type": "066.8577A",
+              "exclusiveAreaM2": 66.8577,
+              "typeSuffix": "A",
+              "supplyAreaM2": 87.8721,
+              "general": 1,
+              "special": 0,
+              "total": 1
+            },
+            {
+              "type": "066.8147B",
+              "exclusiveAreaM2": 66.8147,
+              "typeSuffix": "B",
+              "supplyAreaM2": 89.0944,
+              "general": 1,
+              "special": 0,
+              "total": 1
+            },
+            {
+              "type": "084.8557A",
+              "exclusiveAreaM2": 84.8557,
+              "typeSuffix": "A",
+              "supplyAreaM2": 110.9672,
+              "general": 8,
+              "special": 1,
+              "total": 9
+            },
+            {
+              "type": "084.8862B",
+              "exclusiveAreaM2": 84.8862,
+              "typeSuffix": "B",
+              "supplyAreaM2": 112.168,
+              "general": 1,
+              "special": 0,
+              "total": 1
+            },
+            {
+              "type": "084.7406C",
+              "exclusiveAreaM2": 84.7406,
+              "typeSuffix": "C",
+              "supplyAreaM2": 109.8286,
+              "general": 16,
+              "special": 10,
+              "total": 26
+            },
+            {
+              "type": "084.9311D",
+              "exclusiveAreaM2": 84.9311,
+              "typeSuffix": "D",
+              "supplyAreaM2": 110.1125,
+              "general": 6,
+              "special": 4,
+              "total": 10
+            },
+            {
+              "type": "110.6731A",
+              "exclusiveAreaM2": 110.6731,
+              "typeSuffix": "A",
+              "supplyAreaM2": 142.8132,
+              "general": 54,
+              "special": 7,
+              "total": 61
+            },
+            {
+              "type": "110.8802B",
+              "exclusiveAreaM2": 110.8802,
+              "typeSuffix": "B",
+              "supplyAreaM2": 143.4137,
+              "general": 10,
+              "special": 1,
+              "total": 11
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주자모집공고 2026-11-20(청약 2026-11-30~12-02, 당첨 2026-12-08, 계약 2026-12-21~23), 입주예정월 2028.08 — 청약홈 입주예정물량 파일(기준 2026-06 말)에는 아직 없음.",
+          "광양시 고시 제2026-190호(2026-07-14)로 광양 중동 1294번지 일원 광양 중마주공지역주택조합 아파트 신축공사 주택건설사업계획 변경(2차) 승인."
+        ],
+        "moveInInfoListMatch": null
+      },
+      {
+        "id": "movein-ys-04",
+        "city": "여수",
+        "name": "소제지구 A4BL 중흥S-클래스 우미린",
+        "block": "소제지구 A4BL",
+        "address": "전라남도 여수시 소호동 828번지 일원 여수소제지구 A4블록",
+        "dong": "소호동",
+        "households": 584,
+        "totalHouseholds": 584,
+        "moveInMonth": "2029-04",
+        "moveInMonthText": "2029년 4월",
+        "supplyType": "분양(민영)",
+        "developer": "여수소제피에프브이 주식회사",
+        "builder": "중흥토건(주)",
+        "announcements": [
+          {
+            "announcementNo": "2026000091",
+            "round": "소제지구 A4BL 중흥S-클래스 우미린",
+            "announceDate": "2026-04-24",
+            "supplyScale": "584세대",
+            "moveInMonth": "2029-04",
+            "types": [
+              {
+                "type": "084.9587A",
+                "exclusiveAreaM2": 84.9587,
+                "typeSuffix": "A",
+                "supplyAreaM2": 112.2159,
+                "general": 74,
+                "special": 211,
+                "total": 285
+              },
+              {
+                "type": "084.9965B",
+                "exclusiveAreaM2": 84.9965,
+                "typeSuffix": "B",
+                "supplyAreaM2": 111.8326,
+                "general": 35,
+                "special": 96,
+                "total": 131
+              },
+              {
+                "type": "084.9625C",
+                "exclusiveAreaM2": 84.9625,
+                "typeSuffix": "C",
+                "supplyAreaM2": 112.6864,
+                "general": 25,
+                "special": 66,
+                "total": 91
+              },
+              {
+                "type": "084.9538D",
+                "exclusiveAreaM2": 84.9538,
+                "typeSuffix": "D",
+                "supplyAreaM2": 111.9577,
+                "general": 13,
+                "special": 30,
+                "total": 43
+              },
+              {
+                "type": "084.9531E",
+                "exclusiveAreaM2": 84.9531,
+                "typeSuffix": "E",
+                "supplyAreaM2": 112.6162,
+                "general": 8,
+                "special": 9,
+                "total": 17
+              },
+              {
+                "type": "084.9923F",
+                "exclusiveAreaM2": 84.9923,
+                "typeSuffix": "F",
+                "supplyAreaM2": 113.2776,
+                "general": 8,
+                "special": 9,
+                "total": 17
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000091&pblancNo=2026000091"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 6,
+          "supplyAreaRangeM2": [
+            111.8326,
+            113.2776
+          ],
+          "exclusiveAreaRangeM2": [
+            84.9531,
+            84.9965
+          ],
+          "types": [
+            {
+              "type": "084.9587A",
+              "exclusiveAreaM2": 84.9587,
+              "typeSuffix": "A",
+              "supplyAreaM2": 112.2159,
+              "general": 74,
+              "special": 211,
+              "total": 285
+            },
+            {
+              "type": "084.9965B",
+              "exclusiveAreaM2": 84.9965,
+              "typeSuffix": "B",
+              "supplyAreaM2": 111.8326,
+              "general": 35,
+              "special": 96,
+              "total": 131
+            },
+            {
+              "type": "084.9625C",
+              "exclusiveAreaM2": 84.9625,
+              "typeSuffix": "C",
+              "supplyAreaM2": 112.6864,
+              "general": 25,
+              "special": 66,
+              "total": 91
+            },
+            {
+              "type": "084.9538D",
+              "exclusiveAreaM2": 84.9538,
+              "typeSuffix": "D",
+              "supplyAreaM2": 111.9577,
+              "general": 13,
+              "special": 30,
+              "total": 43
+            },
+            {
+              "type": "084.9531E",
+              "exclusiveAreaM2": 84.9531,
+              "typeSuffix": "E",
+              "supplyAreaM2": 112.6162,
+              "general": 8,
+              "special": 9,
+              "total": 17
+            },
+            {
+              "type": "084.9923F",
+              "exclusiveAreaM2": 84.9923,
+              "typeSuffix": "F",
+              "supplyAreaM2": 113.2776,
+              "general": 8,
+              "special": 9,
+              "total": 17
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주자모집공고 2026-04-24, 입주예정월 2029.04. 청약홈 입주예정물량 파일(2028-06까지) 범위 밖.",
+          "여수시 소제지구 A4블록(지하3~지상25층, 7개동, 584세대)."
+        ],
+        "moveInInfoListMatch": null
+      },
+      {
+        "id": "movein-ys-05",
+        "city": "여수",
+        "name": "소제지구 A3BL 중흥S-클래스 우미린",
+        "block": "소제지구 A3BL",
+        "address": "전라남도 여수시 소호동 828번지 일원 여수소제지구 A3블록",
+        "dong": "소호동",
+        "households": 1095,
+        "totalHouseholds": 1095,
+        "moveInMonth": "2029-06",
+        "moveInMonthText": "2029년 6월",
+        "supplyType": "분양(민영)",
+        "developer": "여수소제피에프브이 주식회사",
+        "builder": "중흥토건(주)",
+        "announcements": [
+          {
+            "announcementNo": "2026000090",
+            "round": "소제지구 A3BL 중흥S-클래스 우미린",
+            "announceDate": "2026-04-24",
+            "supplyScale": "1095세대",
+            "moveInMonth": "2029-06",
+            "types": [
+              {
+                "type": "084.9587A",
+                "exclusiveAreaM2": 84.9587,
+                "typeSuffix": "A",
+                "supplyAreaM2": 110.5145,
+                "general": 118,
+                "special": 339,
+                "total": 457
+              },
+              {
+                "type": "084.9965B",
+                "exclusiveAreaM2": 84.9965,
+                "typeSuffix": "B",
+                "supplyAreaM2": 110.1306,
+                "general": 28,
+                "special": 69,
+                "total": 97
+              },
+              {
+                "type": "084.9625C",
+                "exclusiveAreaM2": 84.9625,
+                "typeSuffix": "C",
+                "supplyAreaM2": 110.985,
+                "general": 52,
+                "special": 142,
+                "total": 194
+              },
+              {
+                "type": "084.9538D",
+                "exclusiveAreaM2": 84.9538,
+                "typeSuffix": "D",
+                "supplyAreaM2": 110.2565,
+                "general": 25,
+                "special": 75,
+                "total": 100
+              },
+              {
+                "type": "084.9531E",
+                "exclusiveAreaM2": 84.9531,
+                "typeSuffix": "E",
+                "supplyAreaM2": 110.9149,
+                "general": 7,
+                "special": 8,
+                "total": 15
+              },
+              {
+                "type": "084.9923F",
+                "exclusiveAreaM2": 84.9923,
+                "typeSuffix": "F",
+                "supplyAreaM2": 111.5756,
+                "general": 7,
+                "special": 8,
+                "total": 15
+              },
+              {
+                "type": "109.9697A",
+                "exclusiveAreaM2": 109.9697,
+                "typeSuffix": "A",
+                "supplyAreaM2": 141.2052,
+                "general": 37,
+                "special": 9,
+                "total": 46
+              },
+              {
+                "type": "109.9474B",
+                "exclusiveAreaM2": 109.9474,
+                "typeSuffix": "B",
+                "supplyAreaM2": 141.3858,
+                "general": 105,
+                "special": 30,
+                "total": 135
+              },
+              {
+                "type": "135.9436A",
+                "exclusiveAreaM2": 135.9436,
+                "typeSuffix": "A",
+                "supplyAreaM2": 174.6906,
+                "general": 24,
+                "special": 6,
+                "total": 30
+              },
+              {
+                "type": "135.9282T",
+                "exclusiveAreaM2": 135.9282,
+                "typeSuffix": "T",
+                "supplyAreaM2": 174.234,
+                "general": 6,
+                "special": 0,
+                "total": 6
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000090&pblancNo=2026000090"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 10,
+          "supplyAreaRangeM2": [
+            110.1306,
+            174.6906
+          ],
+          "exclusiveAreaRangeM2": [
+            84.9531,
+            135.9436
+          ],
+          "types": [
+            {
+              "type": "084.9587A",
+              "exclusiveAreaM2": 84.9587,
+              "typeSuffix": "A",
+              "supplyAreaM2": 110.5145,
+              "general": 118,
+              "special": 339,
+              "total": 457
+            },
+            {
+              "type": "084.9965B",
+              "exclusiveAreaM2": 84.9965,
+              "typeSuffix": "B",
+              "supplyAreaM2": 110.1306,
+              "general": 28,
+              "special": 69,
+              "total": 97
+            },
+            {
+              "type": "084.9625C",
+              "exclusiveAreaM2": 84.9625,
+              "typeSuffix": "C",
+              "supplyAreaM2": 110.985,
+              "general": 52,
+              "special": 142,
+              "total": 194
+            },
+            {
+              "type": "084.9538D",
+              "exclusiveAreaM2": 84.9538,
+              "typeSuffix": "D",
+              "supplyAreaM2": 110.2565,
+              "general": 25,
+              "special": 75,
+              "total": 100
+            },
+            {
+              "type": "084.9531E",
+              "exclusiveAreaM2": 84.9531,
+              "typeSuffix": "E",
+              "supplyAreaM2": 110.9149,
+              "general": 7,
+              "special": 8,
+              "total": 15
+            },
+            {
+              "type": "084.9923F",
+              "exclusiveAreaM2": 84.9923,
+              "typeSuffix": "F",
+              "supplyAreaM2": 111.5756,
+              "general": 7,
+              "special": 8,
+              "total": 15
+            },
+            {
+              "type": "109.9697A",
+              "exclusiveAreaM2": 109.9697,
+              "typeSuffix": "A",
+              "supplyAreaM2": 141.2052,
+              "general": 37,
+              "special": 9,
+              "total": 46
+            },
+            {
+              "type": "109.9474B",
+              "exclusiveAreaM2": 109.9474,
+              "typeSuffix": "B",
+              "supplyAreaM2": 141.3858,
+              "general": 105,
+              "special": 30,
+              "total": 135
+            },
+            {
+              "type": "135.9436A",
+              "exclusiveAreaM2": 135.9436,
+              "typeSuffix": "A",
+              "supplyAreaM2": 174.6906,
+              "general": 24,
+              "special": 6,
+              "total": 30
+            },
+            {
+              "type": "135.9282T",
+              "exclusiveAreaM2": 135.9282,
+              "typeSuffix": "T",
+              "supplyAreaM2": 174.234,
+              "general": 6,
+              "special": 0,
+              "total": 6
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주자모집공고 2026-04-24, 입주예정월 2029.06. 청약홈 입주예정물량 파일(2028-06까지) 범위 밖.",
+          "여수시 소제지구 A3블록(지하5~지상25층, 14개동, 1,095세대)."
+        ],
+        "moveInInfoListMatch": null
+      },
+      {
+        "id": "movein-ys-06",
+        "city": "여수",
+        "name": "효성해링턴 플레이스 여수",
+        "block": "학동",
+        "address": "전라남도 여수시 학동 75-2, 75-3, 75-5, 76-4번지",
+        "dong": "학동",
+        "households": 278,
+        "totalHouseholds": 278,
+        "moveInMonth": "2029-08",
+        "moveInMonthText": "2029년 8월",
+        "supplyType": "분양",
+        "developer": "(주)한국토지신탁",
+        "builder": "진흥기업 주식회사",
+        "announcements": [
+          {
+            "announcementNo": "2025000457",
+            "round": "효성해링턴 플레이스 여수",
+            "announceDate": "2025-10-28",
+            "supplyScale": "278세대",
+            "moveInMonth": "2029-08",
+            "types": [
+              {
+                "type": "084.8815A",
+                "exclusiveAreaM2": 84.8815,
+                "typeSuffix": "A",
+                "supplyAreaM2": 115.904,
+                "general": 17,
+                "special": 17,
+                "total": 34
+              },
+              {
+                "type": "084.7689B",
+                "exclusiveAreaM2": 84.7689,
+                "typeSuffix": "B",
+                "supplyAreaM2": 115.6885,
+                "general": 17,
+                "special": 18,
+                "total": 35
+              },
+              {
+                "type": "084.5654C",
+                "exclusiveAreaM2": 84.5654,
+                "typeSuffix": "C",
+                "supplyAreaM2": 115.4852,
+                "general": 17,
+                "special": 17,
+                "total": 34
+              },
+              {
+                "type": "084.8284D",
+                "exclusiveAreaM2": 84.8284,
+                "typeSuffix": "D",
+                "supplyAreaM2": 116.0974,
+                "general": 32,
+                "special": 38,
+                "total": 70
+              },
+              {
+                "type": "103.7368",
+                "exclusiveAreaM2": 103.7368,
+                "typeSuffix": null,
+                "supplyAreaM2": 139.5713,
+                "general": 61,
+                "special": 9,
+                "total": 70
+              },
+              {
+                "type": "114.9805",
+                "exclusiveAreaM2": 114.9805,
+                "typeSuffix": null,
+                "supplyAreaM2": 154.3766,
+                "general": 31,
+                "special": 4,
+                "total": 35
+              }
+            ],
+            "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2025000457&pblancNo=2025000457"
+          }
+        ],
+        "typeSummary": {
+          "typeCount": 6,
+          "supplyAreaRangeM2": [
+            115.4852,
+            154.3766
+          ],
+          "exclusiveAreaRangeM2": [
+            84.5654,
+            114.9805
+          ],
+          "types": [
+            {
+              "type": "084.8815A",
+              "exclusiveAreaM2": 84.8815,
+              "typeSuffix": "A",
+              "supplyAreaM2": 115.904,
+              "general": 17,
+              "special": 17,
+              "total": 34
+            },
+            {
+              "type": "084.7689B",
+              "exclusiveAreaM2": 84.7689,
+              "typeSuffix": "B",
+              "supplyAreaM2": 115.6885,
+              "general": 17,
+              "special": 18,
+              "total": 35
+            },
+            {
+              "type": "084.5654C",
+              "exclusiveAreaM2": 84.5654,
+              "typeSuffix": "C",
+              "supplyAreaM2": 115.4852,
+              "general": 17,
+              "special": 17,
+              "total": 34
+            },
+            {
+              "type": "084.8284D",
+              "exclusiveAreaM2": 84.8284,
+              "typeSuffix": "D",
+              "supplyAreaM2": 116.0974,
+              "general": 32,
+              "special": 38,
+              "total": 70
+            },
+            {
+              "type": "103.7368",
+              "exclusiveAreaM2": 103.7368,
+              "typeSuffix": null,
+              "supplyAreaM2": 139.5713,
+              "general": 61,
+              "special": 9,
+              "total": 70
+            },
+            {
+              "type": "114.9805",
+              "exclusiveAreaM2": 114.9805,
+              "typeSuffix": null,
+              "supplyAreaM2": 154.3766,
+              "general": 31,
+              "special": 4,
+              "total": 35
+            }
+          ]
+        },
+        "lat": null,
+        "lng": null,
+        "coordNote": "공식 좌표 미확인 — 청약홈 공고의 공급위치(지번) 주소만 확인됨. 추정 좌표로 핀을 표시하지 말 것(주소 기반 외부 지도 링크 사용 권장).",
+        "sourceIds": [
+          "applyhome-announcements",
+          "applyhome-movein-info"
+        ],
+        "asOf": "2026-12-21",
+        "notes": [
+          "청약홈 입주자모집공고 2025-10-28, 입주예정월 2029.08. 청약홈 입주예정물량 파일(2028-06까지) 범위 밖."
+        ],
+        "moveInInfoListMatch": null
+      }
+    ],
+    "excludedPast": [
+      {
+        "name": "광양중동센텀유블레스",
+        "city": "광양",
+        "address": "전라남도 광양시 중동 1322-1",
+        "households": 376,
+        "moveInMonth": "2026-09",
+        "supplyType": "임대",
+        "reason": "청약홈 입주예정물량상 입주예정월 2026-09로 2026-12 이전 — \"현재(2026년 12월) 이후 입주 예정\" 조건에서 제외",
+        "sourceId": "applyhome-movein-info"
+      },
+      {
+        "name": "순천 푸르지오 더 퍼스트",
+        "city": "순천",
+        "address": "전라남도 순천시 덕암동 142번지 일원",
+        "households": 560,
+        "moveInMonth": "2025-07",
+        "supplyType": "분양",
+        "reason": "청약홈 입주자모집공고(2024-12-19) 입주예정월 2025.07 — 2026-12 이전",
+        "sourceId": "applyhome-announcements"
+      },
+      {
+        "name": "광양만권경제자유구역 신대배후단지 B-6BL 중흥S-클래스 5단지",
+        "city": "순천",
+        "address": "전라남도 순천시 해룡면 신대로 97",
+        "households": 25,
+        "moveInMonth": "2025-08",
+        "supplyType": "분양",
+        "reason": "청약홈 입주자모집공고(2025-07-22) 입주예정월 2025.08 — 2026-12 이전(잔여세대 25세대 공고)",
+        "sourceId": "applyhome-announcements"
+      }
+    ]
+  },
+  "upcoming": {
+    "basis": "지자체 주택건설사업계획승인 고시공고(광양시·순천시·여수시) + 청약홈 입주자모집공고. 단계 구분: 사업승인 / 착공 / 분양(청약홈 공고)",
+    "asOf": "2026-12-21 (조회일)",
+    "criteria": "여수·순천·광양에서 2020년 이후 주택건설사업계획 승인(또는 착공·분양)된 아파트형 공동주택 중 아직 준공 전이거나 2026-12-21 기준 진행 중인 사업",
+    "sourceIds": [
+      "gy-gosi-2026-281",
+      "gy-gosi-2026-197",
+      "gy-gosi-2024-202",
+      "gy-gosi-2026-190",
+      "sc-apt-approval-status",
+      "sc-gosi-2025-94",
+      "ys-population-plan-2026",
+      "ys-workplan-2026",
+      "applyhome-announcements",
+      "dealsite-158559"
+    ],
+    "note": "지자체 공개 현황의 기준일이 서로 다름(광양 고시 원문 각 일자, 순천시 2026-06-19, 여수시 2026년 계획안). 단지명이 공식 자료에 없는 경우 사업명으로 표기하고 이름이 확인된 청약홈 단지명을 함께 적었음. 좌표는 공식 자료에 없어 null.",
+    "projects": [
+      {
+        "id": "upcoming-gy-01",
+        "city": "광양",
+        "name": "광양 성황1지구 도시개발사업 공동주택 신축공사",
+        "projectName": "광양 성황1지구 도시개발사업 공동주택 신축공사",
+        "address": "전라남도 광양시 성황1지구 성황동 산68번지 일원",
+        "dong": "성황동",
+        "expectedHouseholds": 641,
+        "stage": "사업승인",
+        "approvalDate": "2026-10-30",
+        "approvalNo": "광양시 고시 제2026-281호",
+        "developer": "(주)윈랜드컴퍼니",
+        "builder": null,
+        "businessPeriod": "2027.2 ~ 2030.2",
+        "unitTypes": [
+          {
+            "type": "84㎡A",
+            "households": 290
+          },
+          {
+            "type": "84㎡B",
+            "households": 183
+          },
+          {
+            "type": "84㎡C",
+            "households": 40
+          },
+          {
+            "type": "124㎡A",
+            "households": 74
+          },
+          {
+            "type": "124㎡B",
+            "households": 52
+          },
+          {
+            "type": "194㎡A",
+            "households": 2
+          }
+        ],
+        "linkedMoveInId": null,
+        "sourceId": "gy-gosi-2026-281",
+        "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a11005010000&act=view&type_code=&seq=62479&nPage=1",
+        "asOf": "2026-12-21",
+        "notes": [
+          "공급방식: 민간분양(고시문). 대지면적 32,603㎡.",
+          "단지명(브랜드명)은 고시문에 없음 — 사업명 기준 표기."
+        ]
+      },
+      {
+        "id": "upcoming-gy-02",
+        "city": "광양",
+        "name": "광양 목성지구 B-1블록 공동주택 신축사업(㈜부영주택)",
+        "projectName": "광양 목성지구 B-1블록 공동주택 신축사업",
+        "address": "전라남도 광양시 광양읍 목성지구 B-1블록",
+        "dong": "광양읍 목성지구",
+        "expectedHouseholds": 1514,
+        "stage": "사업승인",
+        "approvalDate": "2026-07-24",
+        "approvalNo": "광양시 고시 제2026-197호",
+        "developer": "(주)부영주택",
+        "builder": null,
+        "businessPeriod": "2027.8 ~ 2030.6",
+        "unitTypes": [
+          {
+            "type": "84㎡",
+            "households": 890
+          },
+          {
+            "type": "99㎡",
+            "households": 624
+          }
+        ],
+        "linkedMoveInId": null,
+        "sourceId": "gy-gosi-2026-197",
+        "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a11005010000&act=view&type_code=&seq=61673&nPage=8",
+        "asOf": "2026-12-21",
+        "notes": [
+          "공급방식: 민간분양(고시문). 대지면적 77,921㎡.",
+          "본문 고시번호(제2026-197호)와 첨부 고시문 내부 표기(제2026-179호)가 다름 — 원문 그대로 기록."
+        ]
+      },
+      {
+        "id": "upcoming-gy-03",
+        "city": "광양",
+        "name": "광양시 광양읍 덕례2지구 공동주택 신축사업(㈜지엔개발)",
+        "projectName": "광양시 광양읍 덕례2지구 공동주택 신축사업",
+        "address": "전라남도 광양시 광양읍 덕례리 산242-2번지 일원",
+        "dong": "광양읍 덕례2지구",
+        "expectedHouseholds": 791,
+        "stage": "사업승인",
+        "approvalDate": "2024-07-26",
+        "approvalNo": "광양시 고시 제2024-202호",
+        "developer": "(주)지엔개발",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": [
+          {
+            "type": "84㎡",
+            "households": 673
+          },
+          {
+            "type": "114㎡",
+            "households": 118
+          }
+        ],
+        "linkedMoveInId": null,
+        "sourceId": "gy-gosi-2024-202",
+        "url": "https://gwangyang.go.kr/saeol/gosi.es?mid=a11005010000&act=view&type_code=&seq=53688&nPage=1",
+        "asOf": "2026-12-21",
+        "notes": [
+          "공급방식: 민간분양(고시문). 대지면적 39,570㎡.",
+          "2026-12-21 기준 청약홈 분양 공고(2024-01~2026-12 전남 조회)와 광양시 고시공고 검색에서 착공·분양 공고가 확인되지 않음 — 사업승인 단계로 표기."
+        ]
+      },
+      {
+        "id": "upcoming-sc-01",
+        "city": "순천",
+        "name": "풍덕지구 도시개발사업 1BL",
+        "projectName": "풍덕지구 도시개발사업 1BL",
+        "address": "전라남도 순천시 풍덕동 (풍덕지구 도시개발사업 1BL)",
+        "dong": "풍덕동",
+        "expectedHouseholds": 362,
+        "stage": "착공",
+        "approvalDate": "2023-10-24",
+        "approvalNo": null,
+        "developer": "(주)삼덕건설",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": null,
+        "sourceId": "sc-apt-approval-status",
+        "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+        "asOf": "2026-12-21",
+        "notes": [
+          "순천시 표: 지하2~지상21, 6개동, 362세대, 비고 \"착공\".",
+          "청약홈 분양 공고(2024-01~2026-12)에서 이 블록의 공고는 확인되지 않음(분양·임대 방식 미확인)."
+        ]
+      },
+      {
+        "id": "upcoming-sc-02",
+        "city": "순천",
+        "name": "풍덕지구 도시개발사업 3BL",
+        "projectName": "풍덕지구 도시개발사업 3BL",
+        "address": "전라남도 순천시 풍덕동 (풍덕지구 도시개발사업 3BL)",
+        "dong": "풍덕동",
+        "expectedHouseholds": 850,
+        "stage": "사업승인(미착공)",
+        "approvalDate": "2023-12-29",
+        "approvalNo": null,
+        "developer": "동심개발(주)",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": null,
+        "sourceId": "sc-apt-approval-status",
+        "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+        "asOf": "2026-12-21",
+        "notes": [
+          "순천시 표: 지하2~지상29, 8개동, 850세대, 비고 \"미착공\"."
+        ]
+      },
+      {
+        "id": "upcoming-sc-03",
+        "city": "순천",
+        "name": "조례동 주상복합",
+        "projectName": "조례동 주상복합",
+        "address": "전라남도 순천시 조례동 1003번지 일원",
+        "dong": "조례동",
+        "expectedHouseholds": 839,
+        "stage": "사업승인(미착공)",
+        "approvalDate": "2025-04-25",
+        "approvalNo": "전라남도 순천시 고시 제2025-94호",
+        "developer": "(주)디케이하우징",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": null,
+        "sourceId": "sc-apt-approval-status",
+        "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+        "asOf": "2026-12-21",
+        "notes": [
+          "순천시 표: 지하4~지상36, 7개동, 839세대, 비고 \"미착공\".",
+          "토지이음 고시정보(제2025-94호, 2025-04-28): 조례동 1003번지 일원 주상복합(아파트, 상가) 신축을 위한 주택건설 사업계획 승인."
+        ]
+      },
+      {
+        "id": "upcoming-sc-04",
+        "city": "순천",
+        "name": "조례동 공동주택",
+        "projectName": "조례동 공동주택",
+        "address": "전라남도 순천시 조례동",
+        "dong": "조례동",
+        "expectedHouseholds": 683,
+        "stage": "사업승인(미착공)",
+        "approvalDate": "2025-07-02",
+        "approvalNo": null,
+        "developer": "(주)하나자산신탁",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": null,
+        "sourceId": "sc-apt-approval-status",
+        "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+        "asOf": "2026-12-21",
+        "notes": [
+          "순천시 표: 지하4~지상22, 11개동, 683세대, 비고 \"미착공\"."
+        ]
+      },
+      {
+        "id": "upcoming-sc-05",
+        "city": "순천",
+        "name": "서면 선평리 공동주택",
+        "projectName": "서면 선평리 공동주택",
+        "address": "전라남도 순천시 서면 선평리",
+        "dong": "서면",
+        "expectedHouseholds": 494,
+        "stage": "사업승인(미착공)",
+        "approvalDate": "2022-12-28",
+        "approvalNo": null,
+        "developer": "(주)엔탑주택건설",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": null,
+        "sourceId": "sc-apt-approval-status",
+        "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+        "asOf": "2026-12-21",
+        "notes": [
+          "순천시 표: 지하2~지상18, 6개동, 494세대, 비고 \"미착공\"."
+        ]
+      },
+      {
+        "id": "upcoming-sc-06",
+        "city": "순천",
+        "name": "덕암동 지에이 그린웰",
+        "projectName": "덕암동 지에이 그린웰",
+        "address": "전라남도 순천시 덕암동 45번지 일원",
+        "dong": "덕암동",
+        "expectedHouseholds": 481,
+        "stage": "착공",
+        "approvalDate": "2021-10-15",
+        "approvalNo": null,
+        "developer": "그린웰산업㈜",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": "movein-sc-02",
+        "sourceId": "sc-apt-approval-status",
+        "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+        "asOf": "2026-12-21",
+        "notes": [
+          "순천시 표: 지하4~지상20, 8개동, 481세대, 비고 \"착공\".",
+          "청약홈 입주자모집공고 \"순천 지에이그린웰 하이드원\"(2024-12-10, 475세대, 입주예정 2027.09)과 같은 사업."
+        ]
+      },
+      {
+        "id": "upcoming-sc-07",
+        "city": "순천",
+        "name": "용당 더숲 지역주택조합",
+        "projectName": "용당 더숲 지역주택조합",
+        "address": "전라남도 순천시 용당동 288-1번지 일원",
+        "dong": "용당동",
+        "expectedHouseholds": 463,
+        "stage": "착공",
+        "approvalDate": "2022-07-19",
+        "approvalNo": null,
+        "developer": "용당더숲지역주택조합",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": "movein-sc-03",
+        "sourceId": "sc-apt-approval-status",
+        "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+        "asOf": "2026-12-21",
+        "notes": [
+          "순천시 표: 지하2~지상15, 13개동, 463세대, 비고 \"착공\".",
+          "청약홈 입주자모집공고 \"순천 한양립스 파크포레\"(2024-12-06, 공급 209세대, 입주예정 2027.10)와 같은 사업."
+        ]
+      },
+      {
+        "id": "upcoming-sc-08",
+        "city": "순천",
+        "name": "풍덕지구 도시개발사업 2BL (순천그랜드파크자이)",
+        "projectName": "풍덕지구 도시개발사업 2BL",
+        "address": "전라남도 순천시 풍덕동 327-3번지 일원",
+        "dong": "풍덕동",
+        "expectedHouseholds": 997,
+        "stage": "착공",
+        "approvalDate": "2023-10-24",
+        "approvalNo": null,
+        "developer": "한국투자부동산신탁(주)",
+        "builder": "(주)GS건설",
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": "movein-sc-01",
+        "sourceId": "sc-apt-approval-status",
+        "url": "https://www.suncheon.go.kr/kr/town/0004/0013/",
+        "asOf": "2026-12-21",
+        "notes": [
+          "순천시 표: 지하2~지상29, 9개동, 997세대, 비고 \"착공\".",
+          "청약홈 입주자모집공고 \"순천그랜드파크자이\"(2024-06-14, 997세대, 입주예정 2027.07)로 분양 완료."
+        ]
+      },
+      {
+        "id": "upcoming-ys-01",
+        "city": "여수",
+        "name": "신기주공 지역주택조합 (e편한세상 여수 글렌츠)",
+        "projectName": "신기주공 지역주택조합",
+        "address": "전라남도 여수시 신기동 3 외",
+        "dong": "신기동",
+        "expectedHouseholds": 1365,
+        "stage": "착공",
+        "approvalDate": "2022.5",
+        "approvalNo": null,
+        "developer": "신기주공지역주택조합",
+        "builder": "디엘이앤씨(주)",
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": "movein-ys-03",
+        "sourceId": "ys-population-plan-2026",
+        "url": "https://www.yeosu.go.kr/contents/2860/population_2026.pdf",
+        "asOf": "2026-12-21",
+        "notes": [
+          "여수시 \"2025년 공동주택 사업승인현황\": 15개동, 최고 28층, 1,365세대, 승인 2022.5, 비고 공사중.",
+          "청약홈 입주자모집공고 \"e편한세상 여수 글렌츠\"(2026-03-06, 공급 81세대, 입주예정 2027.06)로 분양."
+        ]
+      },
+      {
+        "id": "upcoming-ys-02",
+        "city": "여수",
+        "name": "죽림1지구 A4블록 (힐스테이트 죽림더프라우드 A4BL)",
+        "projectName": "죽림1지구 A4블록",
+        "address": "전라남도 여수시 소라면 죽림리 1313 외",
+        "dong": "소라면 죽림리",
+        "expectedHouseholds": 341,
+        "stage": "착공",
+        "approvalDate": "2023.6",
+        "approvalNo": null,
+        "developer": "전남개발공사, 현대건설(주), (주)길축산업개발",
+        "builder": "현대건설(주), (주)길축산업개발",
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": "movein-ys-01",
+        "sourceId": "ys-population-plan-2026",
+        "url": "https://www.yeosu.go.kr/contents/2860/population_2026.pdf",
+        "asOf": "2026-12-21",
+        "notes": [
+          "여수시 \"2025년 공동주택 사업승인현황\": 5개동, 최고 23층, 341세대, 승인 2023.6, 비고 공사중.",
+          "청약홈 입주자모집공고 \"힐스테이트 죽림더프라우드 A4BL(공공분양주택)\"(2024-04-12, 341세대, 입주예정 2027.04)."
+        ]
+      },
+      {
+        "id": "upcoming-ys-03",
+        "city": "여수",
+        "name": "죽림1지구 A6블록 (힐스테이트 죽림더프라우드 A2BL)",
+        "projectName": "죽림1지구 A6블록",
+        "address": "전라남도 여수시 소라면 죽림리 1313 외",
+        "dong": "소라면 죽림리",
+        "expectedHouseholds": 931,
+        "stage": "착공",
+        "approvalDate": "2023.6",
+        "approvalNo": null,
+        "developer": "전남개발공사, 현대건설(주), (주)길축산업개발",
+        "builder": "현대건설(주), (주)길축산업개발",
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": "movein-ys-02",
+        "sourceId": "ys-population-plan-2026",
+        "url": "https://www.yeosu.go.kr/contents/2860/population_2026.pdf",
+        "asOf": "2026-12-21",
+        "notes": [
+          "여수시 \"2025년 공동주택 사업승인현황\": 15개동, 최고 23층, 931세대, 승인 2023.6, 비고 공사중.",
+          "청약홈 공고는 같은 931세대를 \"죽림1지구 내 A2BL\"(공공분양 802 + 민영 129, 입주예정 2027.04)로 표기 — 블록 표기가 자료마다 다름."
+        ]
+      },
+      {
+        "id": "upcoming-ys-04",
+        "city": "여수",
+        "name": "여수온천리조트 지역주택조합",
+        "projectName": "여수온천리조트 지역주택조합",
+        "address": "전라남도 여수시 봉계동 산129번지 외 5필지",
+        "dong": "봉계동",
+        "expectedHouseholds": 115,
+        "stage": "사업승인",
+        "approvalDate": "2020.3",
+        "approvalNo": null,
+        "developer": "여수온천리조트지역주택조합, (주)우경건설",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": null,
+        "sourceId": "ys-population-plan-2026",
+        "url": "https://www.yeosu.go.kr/contents/2860/population_2026.pdf",
+        "asOf": "2026-12-21",
+        "notes": [
+          "여수시 \"2025년 공동주택 사업승인현황\": 3개동, 최고 15층, 115세대, 승인 2020.3. 비고(공사 상태) 표기 없음.",
+          "여수시 고시 제2024-50호(2024-02-02)로 사업계획 변경승인(3차) 고시 이력(토지이음 seq=581758)."
+        ]
+      },
+      {
+        "id": "upcoming-ys-05",
+        "city": "여수",
+        "name": "여수온천리조트 지역주택조합 2단지",
+        "projectName": "여수온천리조트 지역주택조합 2단지",
+        "address": "전라남도 여수시 봉계동 산129-9번지 외 2필지",
+        "dong": "봉계동",
+        "expectedHouseholds": 64,
+        "stage": "사업승인",
+        "approvalDate": "2019.12",
+        "approvalNo": null,
+        "developer": "여수온천리조트지역주택조합2단지, (주)우경건설",
+        "builder": null,
+        "businessPeriod": null,
+        "unitTypes": null,
+        "linkedMoveInId": null,
+        "sourceId": "ys-population-plan-2026",
+        "url": "https://www.yeosu.go.kr/contents/2860/population_2026.pdf",
+        "asOf": "2026-12-21",
+        "notes": [
+          "여수시 \"2025년 공동주택 사업승인현황\": 5개동, 최고 4층, 64세대, 승인 2019.12. 비고 표기 없음."
+        ]
+      },
+      {
+        "id": "upcoming-ys-06",
+        "city": "여수",
+        "name": "소제지구 A3BL 중흥S-클래스 우미린",
+        "projectName": "여수소제지구 A3BL 공동주택 신축공사",
+        "address": "전라남도 여수시 소호동 828번지 일원 여수소제지구 A3블록",
+        "dong": "소호동",
+        "expectedHouseholds": 1095,
+        "stage": "분양·착공(청약홈 공고 2026-04-24)",
+        "approvalDate": "2025-12-12(2차 출처)",
+        "approvalNo": null,
+        "developer": "여수소제피에프브이 주식회사",
+        "builder": "중흥토건(주)",
+        "businessPeriod": "2026.3 착공 ~ 2029.5 준공 목표(보도)",
+        "unitTypes": null,
+        "linkedMoveInId": "movein-ys-05",
+        "sourceId": "dealsite-158559",
+        "url": "https://dealsite.co.kr/articles/158559",
+        "asOf": "2026-12-21",
+        "notes": [
+          "규모: 지하5~지상25층, 14개동, 1,095세대, 전용 84·109·135㎡대(보도·분양 홈페이지).",
+          "청약홈 입주자모집공고 2026-04-24(입주예정 2029.06)로 분양 완료 — 입주예정 탭의 movein-ys-05와 같은 단지.",
+          "사업계획 승인일 2025-12-12 및 2026-03 착공은 언론 보도·2차 집계 기준(공식 고시 원문은 이번 조회에서 미확보)."
+        ]
+      },
+      {
+        "id": "upcoming-ys-07",
+        "city": "여수",
+        "name": "소제지구 A4BL 중흥S-클래스 우미린",
+        "projectName": "여수소제지구 A-4BL 공동주택 신축공사",
+        "address": "전라남도 여수시 소호동 828번지 일원 여수소제지구 A4블록",
+        "dong": "소호동",
+        "expectedHouseholds": 584,
+        "stage": "분양·착공(청약홈 공고 2026-04-24)",
+        "approvalDate": "2025-12-12(2차 출처)",
+        "approvalNo": null,
+        "developer": "여수소제피에프브이 주식회사",
+        "builder": "중흥토건(주)",
+        "businessPeriod": "2026.3 착공 ~ 2029.3 준공 목표(보도)",
+        "unitTypes": null,
+        "linkedMoveInId": "movein-ys-04",
+        "sourceId": "dealsite-158559",
+        "url": "https://dealsite.co.kr/articles/158559",
+        "asOf": "2026-12-21",
+        "notes": [
+          "규모: 지하3~지상25층, 7개동, 584세대, 전용 84㎡대(보도·청약홈).",
+          "청약홈 입주자모집공고 2026-04-24(입주예정 2029.04)로 분양 완료 — 입주예정 탭의 movein-ys-04와 같은 단지.",
+          "사업계획 승인일 2025-12-12 및 2026-03 착공은 언론 보도·2차 집계 기준(공식 고시 원문은 이번 조회에서 미확보)."
+        ]
+      }
+    ],
+    "districtPlans": [
+      {
+        "id": "plan-ys-soje",
+        "city": "여수",
+        "name": "소제지구 택지개발사업",
+        "location": "여수시 소호동 일원(소호동 647번지 일원, 418천㎡)",
+        "plannedHouseholds": 3084,
+        "plannedPopulation": 7711,
+        "period": "2016 ~ 2026",
+        "developer": "여수시",
+        "stage": "택지조성(2026년 준공 계획)",
+        "sourceId": "ys-population-plan-2026",
+        "note": "지구 전체 계획 3,084세대(계획인구 7,711명). A3·A4블록은 중흥S-클래스 우미린으로 분양, A1·A2블록은 공동주택용지 공급계획(여수시 2026 주요업무계획)."
+      },
+      {
+        "id": "plan-ys-jukrim1",
+        "city": "여수",
+        "name": "죽림1지구 택지개발사업",
+        "location": "여수시 소라면 죽림리 685번지 일원(983천㎡)",
+        "plannedHouseholds": null,
+        "plannedPopulation": 13864,
+        "period": "2018 ~ 2025",
+        "developer": "전남개발공사",
+        "stage": "사업 준공(2025-10-30)",
+        "sourceId": "ys-population-plan-2026",
+        "note": "계획인구 13,864명. A2BL·A4BL은 힐스테이트 죽림더프라우드로 분양(2027-04 입주 예정)."
+      },
+      {
+        "id": "plan-ys-manheung",
+        "city": "여수",
+        "name": "만흥지구 택지개발사업",
+        "location": "여수시 만흥동 평촌마을 일원(406천㎡)",
+        "plannedHouseholds": 2888,
+        "plannedPopulation": 6225,
+        "period": "2019 ~ 2032",
+        "developer": "한국토지주택공사(LH)",
+        "stage": "지구계획 승인·보상 준비(공사 2029.1~2032.12)",
+        "sourceId": "ys-workplan-2026",
+        "note": "계획인구 6,225명(2,888세대). 공공지원 민간임대 공급촉진지구. 단지 아님(택지지구 계획)."
+      },
+      {
+        "id": "plan-ys-yulchon",
+        "city": "여수",
+        "name": "율촌지구 택지개발사업",
+        "location": "여수시 율촌면 산수리 일원(641천㎡)",
+        "plannedHouseholds": 2390,
+        "plannedPopulation": 5351,
+        "period": "2025 ~ 2033",
+        "developer": "여수시",
+        "stage": "실시설계·사업승인·공사(2026.7~2033.12) 계획",
+        "sourceId": "ys-workplan-2026",
+        "note": "계획인구 5,351명(2,390세대). 단지 아님(택지지구 계획)."
+      }
+    ],
+    "excludedCanceled": [
+      {
+        "name": "광영 의암지구 C1블록 공동주택",
+        "city": "광양",
+        "approvalDate": "2022-09-19",
+        "cancelDate": "2026-10-02",
+        "approvalNo": "광양시 고시 제2022-294호",
+        "cancelNo": "광양시 고시 제2026-256호",
+        "reason": "주택건설사업계획승인 취소(광양시 고시 제2026-256호, 2026-10-02)"
+      },
+      {
+        "name": "광양 중동 1913 외 1필지 주택건설사업",
+        "city": "광양",
+        "approvalDate": "2023-01-02",
+        "cancelDate": "2025-05-21",
+        "approvalNo": "광양시 고시 제2023-3호",
+        "cancelNo": "광양시 고시 제2025-155호",
+        "reason": "주택건설사업계획승인 취소(광양시 고시 제2025-155호, 2025-05-21)"
+      }
+    ],
+    "nonApartments": [
+      {
+        "name": "왕지동 연립주택",
+        "city": "순천",
+        "location": "조례동",
+        "households": 224,
+        "stage": "미착공",
+        "approvalDate": "2021-12-09",
+        "developer": "신하건설㈜",
+        "sourceId": "sc-apt-approval-status",
+        "note": "구분 \"연립주택\" — 아파트 목록에서 제외."
+      },
+      {
+        "name": "서면 동산리 연립주택",
+        "city": "순천",
+        "location": "서면",
+        "households": 80,
+        "stage": "공사중지",
+        "approvalDate": "2021-12-23",
+        "developer": "(유)담아",
+        "sourceId": "sc-apt-approval-status",
+        "note": "구분 \"연립주택\" — 아파트 목록에서 제외."
+      }
+    ]
+  }
+}

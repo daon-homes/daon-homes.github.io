@@ -1,6 +1,6 @@
 /* ⓒ 마영철(다온홈즈) All Rights Reserved. 본 앱 및 소스 코드의 무단 복제·변형·재배포를 금합니다. */
 /* ==========================================================================
-   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.4.1
+   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.5.0
    --------------------------------------------------------------------------
    · 이 파일이 있으면 안드로이드 크롬의 "홈 화면에 추가"가 브라우저 바로가기가
      아니라 앱 로고로만 된 정식 앱(WebAPK · 주소창 없는 standalone)으로 설치된다.
@@ -14,13 +14,17 @@
      캐시를 대신 보여 준다.
    · 전체 단지 데이터(data/*.json)는 캐시 우선 — 8MB가 넘는 JSON을 매번 다시
      받지 않는다.
+   · v2.5.0: 새 아파트 공식 데이터(data/new-apts.json)는 설치 시 미리 받아
+     선캐시(precache)해 두고, 오프라인에서도 새 아파트 탭이 그대로 열린다.
    · 다른 사이트(Supabase · Google Fonts · jsDelivr 미러 등) 요청은 서비스
      워커가 가로채지 않는다 — 항상 최신 네트워크.
    ========================================================================== */
-var CACHE = 'daon-note-static-v2.4.1';
+var CACHE = 'daon-note-static-v2.5.0';
+var SW_VERSION = '2.5.0';
 var CACHE_PREFIX = 'daon-note-static-';
 var APP_PATH = '/daon-note/';
 var SHELL_KEY = APP_PATH + '__shell__';
+var PRECACHE = [APP_PATH + 'data/new-apts.json?v=' + SW_VERSION];
 var OFFLINE_HTML =
   '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">' +
@@ -45,11 +49,24 @@ function loadShell(){
   }).catch(function () { return null; });
 }
 
+function precache(){
+  return caches.open(CACHE).then(function (c) {
+    return Promise.all(PRECACHE.map(function (url) {
+      return fetch(new Request(url, { cache: 'no-cache' }))
+        .then(function (res) {
+          if (res && res.ok && res.type === 'basic') return c.put(new Request(url), res);
+        })
+        .catch(function () {});
+    }));
+  }).catch(function () {});
+}
+
 self.addEventListener('install', function (e) {
   e.waitUntil(
     fetch(APP_PATH, { cache: 'no-store' })
       .then(function (res) { return saveShell(res).then(function () { return res; }); })
       .catch(function () {})
+      .then(function () { return precache(); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -118,7 +135,7 @@ self.addEventListener('fetch', function (e) {
   if ((u.pathname.indexOf(APP_PATH + 'data/') === 0 && /\.json$/i.test(u.pathname)) ||
       u.pathname === APP_PATH + 'buildings-3d.json') {
     e.respondWith(
-      caches.match(req).then(function (hit) {
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;
         return fetch(req).then(function (res) {
           if (res && res.ok && res.type === 'basic') {
