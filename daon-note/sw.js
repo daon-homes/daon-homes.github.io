@@ -1,6 +1,6 @@
 /* ⓒ 마영철(다온홈즈) All Rights Reserved. 본 앱 및 소스 코드의 무단 복제·변형·재배포를 금합니다. */
 /* ==========================================================================
-   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.3.3
+   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.4.0
    --------------------------------------------------------------------------
    · 이 파일이 있으면 안드로이드 크롬의 "홈 화면에 추가"가 브라우저 바로가기가
      아니라 앱 로고로만 된 정식 앱(WebAPK · 주소창 없는 standalone)으로 설치된다.
@@ -17,7 +17,7 @@
    · 다른 사이트(Supabase · Google Fonts · jsDelivr 미러 등) 요청은 서비스
      워커가 가로채지 않는다 — 항상 최신 네트워크.
    ========================================================================== */
-var CACHE = 'daon-note-static-v2.3.3';
+var CACHE = 'daon-note-static-v2.4.0';
 var CACHE_PREFIX = 'daon-note-static-';
 var APP_PATH = '/daon-note/';
 var SHELL_KEY = APP_PATH + '__shell__';
@@ -25,7 +25,7 @@ var OFFLINE_HTML =
   '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">' +
   '<title>오프라인</title></head>' +
-  '<body style="margin:0;padding:32px 20px;font-family:sans-serif;text-align:center;color:#182230;background:#f4f6fa">' +
+  '<body style="margin:0;padding:32px 20px;font-family:sans-serif;text-align:center;color:#0F172A;background:#F5F7FA">' +
   '<h3 style="margin:32px 0 8px;font-size:18px">인터넷 연결을 확인해 주세요</h3>' +
   '<p style="color:#64748b;font-size:14px;line-height:1.6">연결된 뒤 새로고침하면<br>최신 실거래가와 메모를 그대로 불러옵니다.</p>' +
   '</body></html>';
