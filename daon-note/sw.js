@@ -76,6 +76,23 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
+  // 4-2) 전체 단지 데이터(JSON, 버전 쿼리 포함)는 캐시 우선 — 8.3MB를 매번 다시 받지 않도록
+  if (u.pathname.indexOf(APP_PATH + 'data/') === 0 && /\.json$/i.test(u.pathname)) {
+    e.respondWith(
+      caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && res.ok && res.type === 'basic') {
+            var cp = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(req, cp); }).catch(function () {});
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   // 5) 그 밖의 정적 자산(아이콘·매니페스트·이미지)만 network-first + 오프라인 대비 캐시
   e.respondWith(
     fetch(req).then(function (res) {
