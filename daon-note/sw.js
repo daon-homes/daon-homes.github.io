@@ -1,6 +1,6 @@
 /* ⓒ 마영철(다온홈즈) All Rights Reserved. 본 앱 및 소스 코드의 무단 복제·변형·재배포를 금합니다. */
 /* ==========================================================================
-   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.7.3
+   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.7.4
    --------------------------------------------------------------------------
    · 이 파일이 있으면 안드로이드 크롬의 "홈 화면에 추가"가 브라우저 바로가기가
      아니라 앱 로고로만 된 정식 앱(WebAPK · 주소창 없는 standalone)으로 설치된다.
@@ -54,15 +54,21 @@
      캐시 이름을 v2.7.2로 올려 새 화면을 바로 받는다.
    · v2.7.3: 평면도가 비어 있던 단지 14곳(여수 한신·금성휴먼터치빌·주공3단지·죽림휴먼시아 1·2단지·웅천포레스트부영2단지·우평 원더라움 더힐, 순천 청미래1차·골드클래스·선평빛찬들·가곡 영무예다음, 광양 수하임1차·계원·초원아파트) 27장 평면도를 새로 넣었다 —
      캐시 이름을 v2.7.3으로 올려 새 화면을 바로 받는다.
+   · v2.7.4: 매매·자금 계산기 > 매수 시나리오 — 최종 결과 카드(실투자금·원리금·대출금/LTV·총 매수 비용)를 위로 올리고
+     '부대비용 직접 입력'을 그 아래로 내렸다. 1달·1년 원리금 박스를 딥 네이비·블루 그라데이션 + 골드 포인트 강조 카드로 바꾸고
+     평소 은은한 광택·숨쉬기 애니메이션, 금액·금리·기간 입력 시 톡 튀는(pop) 애니메이션(prefers-reduced-motion 대응).
+     단지 상세 ① 단지배치도 · 전체 화면 3D 지도에 '🚁 3D 드론 투어'(하늘에서 360° 자동 회전·비행, 다시 누르거나 지도 터치 시 정지) 추가.
+     실제 유튜브 드론·임장 영상 192개 단지 278개 영상(data/drone-videos.json 선캐시)을 상세 '실제 드론 · 임장 영상' 카드 + 인앱 유튜브 플레이어로 연결 —
+     캐시 이름을 v2.7.4로 올려 새 화면을 바로 받는다.
    · 다른 사이트(Supabase · Google Fonts · jsDelivr 미러 등) 요청은 서비스
      워커가 가로채지 않는다 — 항상 최신 네트워크.
    ========================================================================== */
-var CACHE = 'daon-note-static-v2.7.3-d20261222';
-var SW_VERSION = '2.7.3';
+var CACHE = 'daon-note-static-v2.7.4-d20261222';
+var SW_VERSION = '2.7.4';
 var CACHE_PREFIX = 'daon-note-static-';
 var APP_PATH = '/daon-note/';
 var SHELL_KEY = APP_PATH + '__shell__';
-var PRECACHE = [APP_PATH + 'data/new-apts.json?v=' + SW_VERSION];
+var PRECACHE = [APP_PATH + 'data/new-apts.json?v=' + SW_VERSION, APP_PATH + 'data/drone-videos.json?v=' + SW_VERSION];
 var OFFLINE_HTML =
   '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">' +
