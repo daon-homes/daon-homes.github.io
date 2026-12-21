@@ -1,6 +1,6 @@
 /* ⓒ 마영철(다온홈즈) All Rights Reserved. 본 앱 및 소스 코드의 무단 복제·변형·재배포를 금합니다. */
 /* ==========================================================================
-   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.2.2
+   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.3.0
    --------------------------------------------------------------------------
    · 이 파일이 있으면 안드로이드 크롬의 "홈 화면에 추가"가 브라우저 바로가기가
      아니라 앱 로고로만 된 정식 앱(WebAPK · 주소창 없는 standalone)으로 설치된다.
@@ -17,7 +17,7 @@
    · 다른 사이트(Supabase · Google Fonts · jsDelivr 미러 등) 요청은 서비스
      워커가 가로채지 않는다 — 항상 최신 네트워크.
    ========================================================================== */
-var CACHE = 'daon-note-static-v2.2.2';
+var CACHE = 'daon-note-static-v2.3.0';
 var CACHE_PREFIX = 'daon-note-static-';
 var APP_PATH = '/daon-note/';
 var SHELL_KEY = APP_PATH + '__shell__';
@@ -113,8 +113,10 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // 4-2) 전체 단지 데이터(JSON, 버전 쿼리 포함)는 캐시 우선 — 8.3MB를 매번 다시 받지 않도록
-  if (u.pathname.indexOf(APP_PATH + 'data/') === 0 && /\.json$/i.test(u.pathname)) {
+  // 4-2) 전체 단지 데이터(data/*.json)와 3D 건물 데이터(buildings-3d.json)는 캐시 우선
+  //      — 8.3MB·1MB JSON을 매번 다시 받지 않도록
+  if ((u.pathname.indexOf(APP_PATH + 'data/') === 0 && /\.json$/i.test(u.pathname)) ||
+      u.pathname === APP_PATH + 'buildings-3d.json') {
     e.respondWith(
       caches.match(req).then(function (hit) {
         if (hit) return hit;
