@@ -10,7 +10,7 @@
      성공했을 때만 캐시에 저장하고, 오프라인일 때만 그 캐시를 대신 보여 준다.
    · 다른 사이트(Google Fonts · 공정거래위원회 링크 등) 요청은 가로채지 않는다.
    ========================================================================== */
-var CACHE = 'daon-commercial-static-v1.0.0';
+var CACHE = 'daon-commercial-static-v1.1.0';
 var CACHE_PREFIX = 'daon-commercial-static-';
 var APP_PATH = '/daon-commercial/';
 var OFFLINE_HTML =
