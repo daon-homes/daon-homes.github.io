@@ -2,7 +2,7 @@
   "id": "./",
   "name": "다온홈즈 | 여순광 모든 아파트",
   "short_name": "여순광 모든 아파트",
-  "description": "여수·순천·광양 468개 단지의 매매·전월세 실거래와 K-apt 단지정보, 단지배치도·평형, 주변 학교·인프라, 산단 출퇴근 안내, 도구(계산기·임장 노트·매물 등록 검토본)",
+  "description": "여수·순천·광양 468개 단지의 매매·전월세 실거래와 K-apt 단지정보, 단지배치도·평형, 주변 학교·인프라, 산단 출퇴근 안내, 도구(계산기·임장 노트·매물 등록)",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -12,19 +12,19 @@
   "theme_color": "#182230",
   "icons": [
     {
-      "src": "./assets/icon-192.png?v=2.2.0",
+      "src": "./assets/icon-192.png?v=2.2.1",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-512.png?v=2.2.0",
+      "src": "./assets/icon-512.png?v=2.2.1",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-512.png?v=2.2.0",
+      "src": "./assets/icon-512.png?v=2.2.1",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
