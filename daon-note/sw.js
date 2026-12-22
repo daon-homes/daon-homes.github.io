@@ -1,6 +1,6 @@
 /* ⓒ 마영철(다온홈즈) All Rights Reserved. 본 앱 및 소스 코드의 무단 복제·변형·재배포를 금합니다. */
 /* ==========================================================================
-   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.7.6
+   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.7.7
    --------------------------------------------------------------------------
    · 이 파일이 있으면 안드로이드 크롬의 "홈 화면에 추가"가 브라우저 바로가기가
      아니라 앱 로고로만 된 정식 앱(WebAPK · 주소창 없는 standalone)으로 설치된다.
@@ -71,15 +71,19 @@
      지역 구분 비조정/조정대상 · 보유 기간 · 거주 기간 · 필요경비(선택) 입력 → 장기보유특별공제 % 실시간 표시 · 양도세 12단계 계산 내역표 ·
      2026년 소득세법 기준). 단지 찾기 상단에 드론뷰 토글 필터(유튜브 드론·임장 영상이 있는 192개 단지만) + 목록 카드 드론뷰 배지 —
      캐시 이름을 v2.7.6으로 올려 새 화면을 바로 받는다.
+   · v2.7.7: 드론뷰 영상 항목 삭제 — 단지 찾기 드론뷰 토글·카드 배지 · 상세 '실제 드론 · 임장 영상' 카드 · 인앱 유튜브 플레이어 모달 ·
+     data/drone-videos.json 선캐시를 제거했다(3D 단지 지도의 3D 드론 투어는 유지). 매물 등록(접수) 개편 — 홈 시장 대시보드 매물 접수 배너 ·
+     하단 매물등록 탭 기본 서브탭 = 매물 등록 · 상세 매물 정보(평형·층·방향·입주일·옵션 칩·접수자 성함/연락처) + 사진(최대 5장)·영상 첨부 +
+     관리자(PIN 0707) 승인 패널에서 사진·상세 확인 — 캐시 이름을 v2.7.7로 올려 새 화면을 바로 받는다.
    · 다른 사이트(Supabase · Google Fonts · jsDelivr 미러 등) 요청은 서비스
      워커가 가로채지 않는다 — 항상 최신 네트워크.
    ========================================================================== */
-var CACHE = 'daon-note-static-v2.7.6-d20261222';
-var SW_VERSION = '2.7.6';
+var CACHE = 'daon-note-static-v2.7.7-d20261222';
+var SW_VERSION = '2.7.7';
 var CACHE_PREFIX = 'daon-note-static-';
 var APP_PATH = '/daon-note/';
 var SHELL_KEY = APP_PATH + '__shell__';
-var PRECACHE = [APP_PATH + 'data/new-apts.json?v=' + SW_VERSION, APP_PATH + 'data/drone-videos.json?v=' + SW_VERSION];
+var PRECACHE = [APP_PATH + 'data/new-apts.json?v=' + SW_VERSION];
 var OFFLINE_HTML =
   '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">' +
