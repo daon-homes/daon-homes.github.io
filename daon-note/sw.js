@@ -1,6 +1,6 @@
 /* ⓒ 마영철(다온홈즈) All Rights Reserved. 본 앱 및 소스 코드의 무단 복제·변형·재배포를 금합니다. */
 /* ==========================================================================
-   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.7.25
+   다온홈즈 | 여순광 모든 아파트 · 서비스 워커 (PWA 설치용) v2.7.26
    --------------------------------------------------------------------------
    · 이 파일이 있으면 안드로이드 크롬의 "홈 화면에 추가"가 브라우저 바로가기가
      아니라 앱 로고로만 된 정식 앱(WebAPK · 주소창 없는 standalone)으로 설치된다.
@@ -129,6 +129,11 @@
      새로고침 버튼을 누르면 reg.update() · 대기 SW SKIP_WAITING 메시지 · Supabase pullOnce() · 캐시 비우기 뒤
      캐시 우회(_r 타임스탬프) 최신 페이지로 다시 연다(등록 게이트 3중 저장 · 관리자 상태 유지) —
      캐시 이름을 v2.7.21-d20261223 로 올려 새 화면을 바로 받는다.
+   · v2.7.26: 🏛️ 여순광 법원 경매 물건 연동 + ⚖️ 두 단지 1:1 비교 —
+     대법원 법원경매정보(광주지방법원 순천지원 · 2026-12-23 조회) 아파트 경매 32건을 data/auctions.json 으로 탑재(선캐시 추가) ·
+     단지 찾기 [🏛️ 경매 진행] 배지 · [경매 물건만 보기] 필터 · 단지 상세 [다온홈즈 경매 정보 · 일반 시세와 비교] 카드 ·
+     단지 목록·찜·상세 [⚖️ 비교하기] → 비교함 플로팅 바 → 1:1 비교 화면 · 매물등록 관리자(PIN) 경매 물건 직접 등록·수정·삭제(state.auctions) —
+     캐시 이름을 v2.7.26-d20261223 로 올려 새 화면·새 데이터를 바로 받는다.
    · v2.7.25: 홈 화면 최상단의 중복 '바로 가기 4칸'(단지 찾기·지도에서 찾기·내 조건 맞춤 추천·새 아파트)을
      완전히 삭제 — 홈은 '여순광 아파트 시장 대시보드'부터 바로 시작(하단 5개 탭·단지 찾기 3단 세그먼트는 그대로) —
      캐시 이름을 v2.7.25-d20261223 로 올려 새 화면을 바로 받는다.
@@ -146,12 +151,12 @@
    · 다른 사이트(Supabase · Google Fonts · jsDelivr 미러 등) 요청은 서비스
      워커가 가로채지 않는다 — 항상 최신 네트워크.
    ========================================================================== */
-var CACHE = 'daon-note-static-v2.7.25-d20261223';
-var SW_VERSION = '2.7.25';
+var CACHE = 'daon-note-static-v2.7.26-d20261223';
+var SW_VERSION = '2.7.26';
 var CACHE_PREFIX = 'daon-note-static-';
 var APP_PATH = '/daon-note/';
 var SHELL_KEY = APP_PATH + '__shell__';
-var PRECACHE = [APP_PATH + 'data/new-apts.json?v=' + SW_VERSION];
+var PRECACHE = [APP_PATH + 'data/new-apts.json?v=' + SW_VERSION, APP_PATH + 'data/auctions.json?v=' + SW_VERSION];
 var OFFLINE_HTML =
   '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">' +
