@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <clipPath id="awn"><path d="M42 108 L64 56 H192 L214 108 Z"/></clipPath>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="206" cy="50" r="72" fill="#fff" opacity=".08"/>
+  <!-- shop body -->
+  <rect x="58" y="92" width="140" height="112" rx="12" fill="#ffffff"/>
+  <!-- door & windows -->
+  <rect x="108" y="142" width="40" height="62" rx="6" fill="#1d4ed8"/>
+  <circle cx="139" cy="174" r="4" fill="#bfdbfe"/>
+  <rect x="74" y="142" width="26" height="26" rx="4" fill="#93c5fd"/>
+  <rect x="156" y="142" width="26" height="26" rx="4" fill="#93c5fd"/>
+  <!-- awning -->
+  <g clip-path="url(#awn)">
+    <rect x="40" y="52" width="180" height="60" fill="#ffffff"/>
+    <rect x="76" y="52" width="24" height="60" fill="#bfdbfe"/>
+    <rect x="124" y="52" width="24" height="60" fill="#bfdbfe"/>
+    <rect x="172" y="52" width="24" height="60" fill="#bfdbfe"/>
+  </g>
+  <!-- scalloped awning edge -->
+  <path d="M44 108h30a15 15 0 0 1-30 0zM74 108h32a16 16 0 0 1-32 0zM106 108h32a16 16 0 0 1-32 0zM138 108h32a16 16 0 0 1-32 0zM170 108h32a16 16 0 0 1-32 0zM202 108h10a15 15 0 0 1-10 0z" fill="#ffffff"/>
+</svg>

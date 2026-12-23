@@ -85,9 +85,11 @@
   @media (prefers-color-scheme: dark){ .card.empty{background:linear-gradient(180deg,rgba(245,158,11,.13),transparent 70%)} }
   .flag{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;color:#8a4a06;background:#fde9c4;border-radius:999px;padding:3px 9px}
   @media (prefers-color-scheme: dark){ .flag{background:#5a3a09;color:#ffe0a8} }
-  .card-top{display:flex;gap:11px;align-items:flex-start;padding-right:60px}
+  .card-top{display:flex;gap:11px;align-items:center;padding-right:60px}
   .card:not(.empty) .card-top{padding-right:0}
-  .ico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--c,#2563eb);color:#fff;font-weight:800;font-size:16px}
+  .ico{flex:0 0 auto;position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--c,#2563eb);color:#fff;font-weight:800;font-size:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 2px 8px rgba(18,42,71,.14)}
+  .ico .ic-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+  @media (prefers-color-scheme: dark){ .ico{border-color:#33475f;box-shadow:0 2px 10px rgba(0,0,0,.5)} }
   .tt{min-width:0}
   h3{margin:0;font-size:16px;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
   .cat{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
@@ -237,6 +239,9 @@
     <label for="fUrl">앱 주소 <span style="font-weight:600">(비워 두어도 돼요)</span></label>
     <input id="fUrl" type="text" inputmode="url" autocomplete="off" placeholder="https://daon-homes.github.io/..." />
     <p class="help">주소를 모르면 비워 두세요. 나중에 카드에서 <b>주소 등록하기</b>를 누르면 돼요.</p>
+    <label for="fLogo">로고 이미지 주소 <span style="font-weight:600">(비워 두어도 돼요)</span></label>
+    <input id="fLogo" type="text" inputmode="url" autocomplete="off" placeholder="icons/bk-travel.png" />
+    <p class="help">비워 두면 앱에 맞는 기본 로고가 자동으로 나와요.</p>
     <div class="dlg-actions">
       <button class="btn save" type="submit">저장</button>
       <button class="btn" type="button" id="cancelBtn">취소</button>
@@ -294,29 +299,34 @@
   var COLOR = {'분양·부동산':'#2563eb','동호회·단체':'#7c3aed','여행·생활':'#0d9488','사업·업무':'#475569','홍보·수익 채널':'#db2777'};
   var KEY = 'my-app-center-v1';
   var LOCK_KEY = 'app-center-lock-v1';
-  var MIGRATE_KEY = 'app-center-migrate-v10';
+  var MIGRATE_KEY = 'app-center-migrate-v11';
   var LOCK_SALT = 'daon-app-center';
   var DEFAULT_HASH = '27f5ded776c456f829516f7dc1dac2ee62f20f47a77861557cb85333190251da';
   var HOUR24 = 24 * 60 * 60 * 1000;
   var DEFAULT = [
-    // [앱이름, 카테고리, 대표주소, 부가설명, 보조링크/버튼목록]
-    ['센텀유블레스 분양현황 (본부장 전용)','분양·부동산','https://utop-unit-manager.springaura6.chatgpt.site/','동·호수 현황, 워킹·대표콜 순번, 1본부 계약자·방문예정자 관리',[['📄 계약 필요서류','https://daon-homes.github.io/centum-sales/']]],
-    ['센텀유블레스 공식 홈페이지','분양·부동산','https://daon-homes.github.io/gwangyang-centum-ublesse/','구글·네이버 검색 노출용 공식 웹페이지 (1666-2553 · 관심고객 폼)',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/gwangyang-centum-ublesse']]],
-    ['광양 센텀유블레스 홍보 모바일웹','분양·부동산','https://gwangyang-centum-ublesse.springaura6.chatgpt.site/','모바일 전용 1분 타입 찾기 및 분양 상담 사이트'],
-    ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/','호실별 공실·임대 현황, 보증금/월세 합계 집계, 평↔㎡ 자동 환산',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/sangga-manager']]],
-    ['여순광 모든 아파트 (다온홈즈)','분양·부동산','https://daon-homes.github.io/daon-note/','정식판 v2.2.1 · 여수·순천·광양 468개 아파트 실거래(매매·전월세)·K-apt 단지정보·배치도·평형·학군/인프라·산단 출퇴근·계산기·임장노트·매물등록(관리자 0707)',[['📲 앱 설치 안내','https://daon-homes.github.io/app/daon-note.html'],['🔒 개인정보 처리방침','https://daon-homes.github.io/daon-note/privacy.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/daon-note']]],
-    ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/','147명 회원명부, 월간 행사 달력, 회비 수납표, 광양 한 바퀴',[['📲 앱 설치 안내','https://daon-homes.github.io/app/jc.html'],['💻 소스코드','https://github.com/daon-homes/donggwangyang-jc-src']]],
-    ['굿브라더스 골프동호회','동호회·단체','https://goodbrothers-club-shared.springaura6.chatgpt.site/club','회원 27명 명부·연회비·수입지출 장부·라운딩·갤러리·28곳 잔여티 (예전 운영 앱 + 수정용 새 앱 연결)',[['🛠️ 수정용 새 앱','https://daon-homes.github.io/good-brothers-golf/'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/good-brothers-golf']]],
-    ['BK TRAVEL (쉬운 여행 플래너)','여행·생활','https://daon-homes.github.io/easy-trip/','국내·해외 5권역, 여행짜기 6단계, 만능도구, 단독투어 가이드맨 연동',[['📲 앱 설치 안내','https://daon-homes.github.io/app/bktravel.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/easy-trip']]],
-    ['나만의 경조사 기록장','여행·생활','https://daon-homes.github.io/gyeongjosa/','경조사 입금·출금·답례·봉투/계좌이체·참석 여부·전화·초대장 사진까지 간편 기록 (광고 없음, PIN 잠금)',[['🔒 개인정보 처리방침','https://daon-homes.github.io/gyeongjosa/privacy.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/gyeongjosa']]],
-    ['남원 하림 축산물','사업·업무','https://daon-homes.github.io/namwon-harim/','오늘의 특가 할인 팝업 · 하림 닭고기·한돈·한우·캠핑세트 간편 주문(전화·문자) · 사장님 관리자(PIN 0707)',[['📲 앱 설치 안내','https://daon-homes.github.io/app/harim.html'],['🔒 개인정보 처리방침','https://daon-homes.github.io/namwon-harim/privacy.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/namwon-harim']]],
-    ['여순광 상권노트 (다온홈즈)','사업·업무','https://daon-homes.github.io/daon-commercial/','여순광 상권분석·입지/업종·프랜차이즈 추천·건물주 적정 임대가 역산기 (검토본, 관리자 PIN 0707)',[['🔒 개인정보 처리방침','https://daon-homes.github.io/daon-commercial/privacy.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/daon-commercial']]],
-    ['다온홈즈 공식 홈페이지','사업·업무','https://daon-homes.github.io/','아파트 경매 매매 전문 다온홈즈 공식 포털',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io']]],
-    ['광양 센텀유블레스 공식 유튜브','홍보·수익 채널','https://www.youtube.com/channel/UCyG8kPMNksX-58V_iwt0PCA','센텀유블레스 분양 쇼츠 전문 공식 채널'],
-    ['광양 센텀유블레스 공식 인스타그램','홍보·수익 채널','https://www.instagram.com/gwangyang_centum/','@gwangyang_centum 릴스 홍보'],
-    ['처리07 쇼핑 유튜브','홍보·수익 채널','https://www.youtube.com/@cheori07','골프용품 & 가성비 생활용품 쇼핑쇼츠 채널'],
-    ['처리07 쇼핑 인스타그램','홍보·수익 채널','https://www.instagram.com/cheori07_pick/','@cheori07_pick 쇼핑 릴스']
+    // [앱이름, 카테고리, 대표주소, 부가설명, 보조링크/버튼목록, 로고(icons/…)]
+    ['센텀유블레스 분양현황 (본부장 전용)','분양·부동산','https://utop-unit-manager.springaura6.chatgpt.site/','동·호수 현황, 워킹·대표콜 순번, 1본부 계약자·방문예정자 관리',[['📄 계약 필요서류','https://daon-homes.github.io/centum-sales/']],'icons/centum-sales.svg'],
+    ['센텀유블레스 공식 홈페이지','분양·부동산','https://daon-homes.github.io/gwangyang-centum-ublesse/','구글·네이버 검색 노출용 공식 웹페이지 (1666-2553 · 관심고객 폼)',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/gwangyang-centum-ublesse']],'icons/centum-homepage.png'],
+    ['광양 센텀유블레스 홍보 모바일웹','분양·부동산','https://gwangyang-centum-ublesse.springaura6.chatgpt.site/','모바일 전용 1분 타입 찾기 및 분양 상담 사이트','','icons/centum-mobile.svg'],
+    ['상가 분양·임대 관리','분양·부동산','https://daon-homes.github.io/sangga-manager/','호실별 공실·임대 현황, 보증금/월세 합계 집계, 평↔㎡ 자동 환산',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/sangga-manager']],'icons/sangga-manager.svg'],
+    ['여순광 모든 아파트 (다온홈즈)','분양·부동산','https://daon-homes.github.io/daon-note/','정식판 v2.2.1 · 여수·순천·광양 468개 아파트 실거래(매매·전월세)·K-apt 단지정보·배치도·평형·학군/인프라·산단 출퇴근·계산기·임장노트·매물등록(관리자 0707)',[['📲 앱 설치 안내','https://daon-homes.github.io/app/daon-note.html'],['🔒 개인정보 처리방침','https://daon-homes.github.io/daon-note/privacy.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/daon-note']],'icons/daon-note.png'],
+    ['동광양청년회의소 (JC) 회원수첩','동호회·단체','https://daon-homes.github.io/donggwangyang-jc/','147명 회원명부, 월간 행사 달력, 회비 수납표, 광양 한 바퀴',[['📲 앱 설치 안내','https://daon-homes.github.io/app/jc.html'],['💻 소스코드','https://github.com/daon-homes/donggwangyang-jc-src']],'icons/jc.png'],
+    ['굿브라더스 골프동호회','동호회·단체','https://goodbrothers-club-shared.springaura6.chatgpt.site/club','회원 27명 명부·연회비·수입지출 장부·라운딩·갤러리·28곳 잔여티 (예전 운영 앱 + 수정용 새 앱 연결)',[['🛠️ 수정용 새 앱','https://daon-homes.github.io/good-brothers-golf/'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/good-brothers-golf']],'icons/good-brothers.png'],
+    ['BK TRAVEL (쉬운 여행 플래너)','여행·생활','https://daon-homes.github.io/easy-trip/','국내·해외 5권역, 여행짜기 6단계, 만능도구, 단독투어 가이드맨 연동',[['📲 앱 설치 안내','https://daon-homes.github.io/app/bktravel.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/easy-trip']],'icons/bk-travel.png'],
+    ['나만의 경조사 기록장','여행·생활','https://daon-homes.github.io/gyeongjosa/','경조사 입금·출금·답례·봉투/계좌이체·참석 여부·전화·초대장 사진까지 간편 기록 (광고 없음, PIN 잠금)',[['🔒 개인정보 처리방침','https://daon-homes.github.io/gyeongjosa/privacy.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/gyeongjosa']],'icons/gyeongjosa.png'],
+    ['남원 하림 축산물','사업·업무','https://daon-homes.github.io/namwon-harim/','오늘의 특가 할인 팝업 · 하림 닭고기·한돈·한우·캠핑세트 간편 주문(전화·문자) · 사장님 관리자(PIN 0707)',[['📲 앱 설치 안내','https://daon-homes.github.io/app/harim.html'],['🔒 개인정보 처리방침','https://daon-homes.github.io/namwon-harim/privacy.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/namwon-harim']],'icons/namwon-harim.png'],
+    ['여순광 상권노트 (다온홈즈)','사업·업무','https://daon-homes.github.io/daon-commercial/','여순광 상권분석·입지/업종·프랜차이즈 추천·건물주 적정 임대가 역산기 (검토본, 관리자 PIN 0707)',[['🔒 개인정보 처리방침','https://daon-homes.github.io/daon-commercial/privacy.html'],['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io/tree/main/daon-commercial']],'icons/daon-commercial.png'],
+    ['다온홈즈 공식 홈페이지','사업·업무','https://daon-homes.github.io/','아파트 경매 매매 전문 다온홈즈 공식 포털',[['💻 소스코드','https://github.com/daon-homes/daon-homes.github.io']],'icons/daon-homes.png'],
+    ['광양 센텀유블레스 공식 유튜브','홍보·수익 채널','https://www.youtube.com/channel/UCyG8kPMNksX-58V_iwt0PCA','센텀유블레스 분양 쇼츠 전문 공식 채널','','icons/centum-youtube.svg'],
+    ['광양 센텀유블레스 공식 인스타그램','홍보·수익 채널','https://www.instagram.com/gwangyang_centum/','@gwangyang_centum 릴스 홍보','','icons/centum-instagram.svg'],
+    ['처리07 쇼핑 유튜브','홍보·수익 채널','https://www.youtube.com/@cheori07','골프용품 & 가성비 생활용품 쇼핑쇼츠 채널','','icons/cheori07-youtube.svg'],
+    ['처리07 쇼핑 인스타그램','홍보·수익 채널','https://www.instagram.com/cheori07_pick/','@cheori07_pick 쇼핑 릴스','','icons/cheori07-instagram.svg']
   ];
+  // 주소 기준 기본 로고 (기존 저장 목록에 로고가 없거나 새 기본 항목과 합칠 때도 같은 로고가 붙는다)
+  var ICON_BY_URL = {};
+  DEFAULT.forEach(function(d){ if(d[5]) ICON_BY_URL[String(d[2] || '').replace(/\/+$/,'')] = d[5]; });
+  var ICON_BY_NAME = {};
+  DEFAULT.forEach(function(d){ if(d[5]) ICON_BY_NAME[String(d[0] || '')] = d[5]; });
 
   var $ = function(id){ return document.getElementById(id); };
   var apps = load();
@@ -384,6 +394,46 @@
     if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(t)) t = 'https://' + t;
     return t;
   }
+  /* ---------------- 앱 로고 (2026-12-23 추가) ----------------
+     · 기본 로고는 이 사이트 안의 icons/ 폴더에 있는 같은 주소(daon-homes.github.io)의 그림
+     · 주소가 비어 있는 목록에는 ICON_BY_URL / ICON_BY_NAME 으로 기본 로고를 자동으로 찾아 준다
+     · 직접 넣은 로고(상대 경로·https 주소·data:image URI)는 그대로 유지 */
+  function normLogo(v){
+    var t = String(v || '').trim();
+    if(!t) return '';
+    if(/^data:image\//i.test(t)) return t;
+    if(/^\/\//.test(t)) return 'https:' + t;
+    if(/^https?:\/\//i.test(t)) return t;
+    if(/^icons\//i.test(t)) return t;
+    if(/^(?:\.\/)?[\w./-]+\.(?:png|svg|jpe?g|webp|gif)(?:\?[^ ]*)?$/i.test(t)) return t.replace(/^\.\//,'');
+    return 'https://' + t;
+  }
+  function okLogo(u){
+    if(!u) return false;
+    var t = String(u).trim();
+    if(/^data:image\//i.test(t)) return t.length > 22;
+    if(/^icons\//i.test(t)) return !/\s/.test(t);
+    if(/^[\w./-]+\.(?:png|svg|jpe?g|webp|gif)$/i.test(t)) return true;
+    try{ var p = new URL(t).protocol; return p === 'https:' || p === 'http:'; }catch(e){ return false; }
+  }
+  function setLogo(r, lg){
+    if(!r || !lg) return;
+    while(r.length < 5) r.push(r.length === 3 ? '' : []);
+    r[5] = lg;
+  }
+  function defaultLogoFor(a){
+    if(!a) return '';
+    var u = String(a[2] || '').replace(/\/+$/,'');
+    if(u && ICON_BY_URL[u]) return ICON_BY_URL[u];
+    var n = String(a[0] || '');
+    if(n && ICON_BY_NAME[n]) return ICON_BY_NAME[n];
+    return '';
+  }
+  function logoFor(a){
+    var lg = a && typeof a[5] === 'string' ? a[5].trim() : '';
+    if(!lg) lg = defaultLogoFor(a);
+    return okLogo(lg) ? lg : '';
+  }
   function color(c){ return COLOR[c] || '#334155'; }
   function pretty(u){
     return String(u).replace(/^https?:\/\//,'').replace(/\/$/,'');
@@ -412,39 +462,62 @@
       def.forEach(function(d){
         var k = d[2].replace(/\/+$/,'');
         var byName = rows.filter(function(r){ return r[0] === d[0]; })[0];
+        var dLogo = d[5] || '';
         if(byName){
           var dSub = JSON.stringify(d[4] || []);
           var bSub = JSON.stringify(byName[4] || []);
-          if(byName[2] !== d[2] || byName[3] !== d[3] || bSub !== dSub){
+          var needLogo = !!(dLogo && !byName[5]);
+          if(byName[2] !== d[2] || byName[3] !== d[3] || bSub !== dSub || needLogo){
             byName[2] = d[2];
             byName[3] = d[3];
-            if(d[4]) byName[4] = d[4];
-            else if(byName.length > 4) byName.length = 4;
+            if(d[4] && Array.isArray(d[4]) && d[4].length) byName[4] = d[4];
+            else if(byName.length > 4 && !needLogo) byName.length = 4;
+            if(needLogo) setLogo(byName, dLogo);   // 직접 바꾼 로고(byName[5])는 그대로 둔다
             changed = true;
           }
         } else if(!byUrl[k]){
           rows.push(d);
           changed = true;
+        } else if(dLogo && !byUrl[k][5]){
+          setLogo(byUrl[k], dLogo);
+          changed = true;
         }
       });
-      if(localStorage.getItem(MIGRATE_KEY) !== '10' || changed){
+      // 기본 목록에 없는 내가 추가한 앱에도 주소·이름이 같으면 기본 로고를 붙인다
+      rows.forEach(function(r){
+        if(!r[5]){
+          var lg = defaultLogoFor(r);
+          if(lg){ setLogo(r, lg); changed = true; }
+        }
+      });
+      if(localStorage.getItem(MIGRATE_KEY) !== '11' || changed){
         localStorage.setItem(KEY, JSON.stringify(rows));
-        localStorage.setItem(MIGRATE_KEY, '10');
+        localStorage.setItem(MIGRATE_KEY, '11');
       }
     }catch(e){}
     return rows;
   }
   function cleanRow(r){
+    // 예전·바깥(백업/Supabase 등) 형식도 받아 준다: {name, category, url, desc, subLinks, logoUrl|iconUrl|logo}
+    if(r && typeof r === 'object' && !Array.isArray(r)){
+      r = [r.name || r.title || '', r.category || r.cat || '', r.url || r.link || '', r.desc || r.description || '', r.subLinks || r.links || r.sub || [], r.logoUrl || r.iconUrl || r.logo || ''];
+    }
     if(!Array.isArray(r) || r.length < 3) return null;
     var n = typeof r[0] === 'string' ? r[0].trim() : '';
     var c = typeof r[1] === 'string' ? r[1].trim() : '';
     var u = typeof r[2] === 'string' ? r[2].trim() : '';
     if(!n) return null;
     if(u){ u = normalize(u); if(!ok(u)) return null; }
+    var desc = typeof r[3] === 'string' ? r[3].trim() : '';
+    var subs = Array.isArray(r[4]) && r[4].length ? r[4] : null;
+    var lg = typeof r[5] === 'string' ? normLogo(r[5]) : '';
+    if(lg && !okLogo(lg)) lg = '';
     var out = [n, c || CATS[0], u];
-    if(typeof r[3] === 'string' && r[3].trim()) out.push(r[3].trim());
-    else if(Array.isArray(r[4]) && r[4].length) out.push('');
-    if(Array.isArray(r[4]) && r[4].length) out.push(r[4]);
+    if(desc) out.push(desc);
+    else if(subs || lg) out.push('');
+    if(subs) out.push(subs);
+    else if(lg) out.push([]);
+    if(lg) out.push(lg);
     return out;
   }
   function catsInUse(){
@@ -461,8 +534,9 @@
   }
 
   function card(a, i){
-    var name = a[0], cat = a[1], url = a[2], desc = a[3] || '', subLinks = a[4] || [];
+    var name = a[0], cat = a[1], url = a[2], desc = a[3] || '', subLinks = Array.isArray(a[4]) ? a[4] : [];
     var has = ok(url);
+    var lg = logoFor(a);
 
     var subButtons = '';
     if(subLinks && subLinks.length){
@@ -474,7 +548,9 @@
     var div = '<article class="card' + (has ? '' : ' empty') + '">'
       + (has ? '' : '<span class="flag">주소 없음</span>')
       + '<div class="card-top">'
-      + '<span class="ico" style="--c:' + color(cat) + '" aria-hidden="true">' + esc(cat.slice(0,1)) + '</span>'
+      + '<span class="ico" style="--c:' + color(cat) + '" aria-hidden="true">' + esc(cat.slice(0,1))
+      + (lg ? '<img class="ic-img" src="' + esc(lg) + '" alt="" decoding="async" onerror="this.remove()">' : '')
+      + '</span>'
       + '<div class="tt"><h3>' + esc(name) + '</h3><span class="cat">' + esc(cat) + '</span></div>'
       + '</div>'
       + (desc ? '<p style="margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45;">' + esc(desc) + '</p>' : '')
@@ -581,6 +657,7 @@
     $('fName').value = a[0];
     $('fCat').value = CATS.indexOf(a[1]) >= 0 ? a[1] : CATS[0];
     $('fUrl').value = a[2];
+    $('fLogo').value = kind === 'add' ? '' : (logoFor(a) || '');
     openWithHistory('dlg');
     setTimeout(function(){ (kind === 'url' ? $('fUrl') : (a[0] ? $('fUrl') : $('fName'))).focus(); }, 60);
   }
@@ -635,9 +712,19 @@
     var name = $('fName').value.trim();
     var rawUrl = $('fUrl').value.trim();
     var url = normalize(rawUrl);
+    var logo = normLogo($('fLogo').value);
     if(!name){ toast('앱 이름을 적어 주세요.'); $('fName').focus(); return; }
     if(url && !ok(url)){ toast('주소를 다시 확인해 주세요. (https:// 로 시작)'); $('fUrl').focus(); return; }
+    if(logo && !okLogo(logo)){ toast('로고 주소를 다시 확인해 주세요.'); $('fLogo').focus(); return; }
+    var prev = (mode !== 'add' && apps[editing]) ? apps[editing] : null;
+    var prevDesc = prev && typeof prev[3] === 'string' ? prev[3] : '';
+    var prevSubs = prev && Array.isArray(prev[4]) && prev[4].length ? prev[4] : null;
     var row = [name, $('fCat').value, url];
+    if(prevDesc) row.push(prevDesc);
+    else if(prevSubs || logo) row.push('');
+    if(prevSubs) row.push(prevSubs);
+    else if(logo) row.push([]);
+    if(logo) row.push(logo);
     if(mode === 'add'){ apps.push(row); } else { apps[editing] = row; }
     save();
     $('dlg').close();
