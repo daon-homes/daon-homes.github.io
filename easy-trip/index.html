@@ -24,8 +24,8 @@
 <meta name="rights" content="Copyright ⓒ 마영철(다온홈즈). Unauthorized copying, modification, or imitation is prohibited." />
 
   <!-- ⛔ 저작권 보호 · 도메인 잠금 · 빌드 정보 (build_protected.py가 자동 삽입 · 직접 고치지 마세요) -->
-  <meta name="build-id" content="20261224-222215" />
-  <meta name="app-version" content="191" />
+  <meta name="build-id" content="20261224-224651" />
+  <meta name="app-version" content="192" />
   <style id="bk-lock-style">
     html[data-bk-locked] body { display: none !important; }
   </style>
@@ -94,13 +94,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/bk-logo-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/bk-logo-192.png" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=191" />
-<link rel="stylesheet" href="overseas.css?v=191" />
-<link rel="stylesheet" href="translator.css?v=191" />
-<link rel="stylesheet" href="official-maps.css?v=191" />
-<link rel="stylesheet" href="airport.css?v=191" />
-<link rel="stylesheet" href="airport-guide.css?v=191" />
-<link rel="stylesheet" href="package-tour.css?v=191" />
+<link rel="stylesheet" href="style.css?v=192" />
+<link rel="stylesheet" href="overseas.css?v=192" />
+<link rel="stylesheet" href="translator.css?v=192" />
+<link rel="stylesheet" href="official-maps.css?v=192" />
+<link rel="stylesheet" href="airport.css?v=192" />
+<link rel="stylesheet" href="airport-guide.css?v=192" />
+<link rel="stylesheet" href="package-tour.css?v=192" />
 </head>
 <body>
 
@@ -255,32 +255,26 @@
       <div class="wz-page" data-wz="2" hidden>
         <div class="card wz-card">
           <h2 class="wz-q">어떻게 이동하시나요?</h2>
-          <p class="wz-lead" id="modeLead">이동수단을 하나 고르세요</p>
 
           <!-- 국내: 어떻게 가는지 네 가지 중 하나를 여기서 바로 정한다 -->
           <div class="mode-block" id="modeBox">
-            <p class="sub-label">어떻게 가나요? <span class="opt" id="modePickHint">누르면 바로 정해져요</span></p>
             <div class="mode-pick" id="modeRow" role="group" aria-label="이동수단"></div>
             <p class="mode-note" id="modeNote"></p>
             <div id="modeBook" class="bko-step2-deal" hidden></div>
           </div>
 
-          <!-- 출발지·공항은 기본값으로 두고, 필요할 때만 펼쳐요 -->
+          <!-- 출발지·공항은 기본값으로 두고, 필요할 때만 펼쳐요 (v192 — 한 줄 요약으로 접힘) -->
           <details class="wz-more" id="departBox">
-            <summary><span id="departSum">출발지 바꾸기</span><i aria-hidden="true">▾</i></summary>
+            <summary><span id="departSum">📍 출발지: 광양·순천</span><i aria-hidden="true">▾</i></summary>
             <div class="wz-more-body">
-              <p class="wz-mini-title" id="departTitle">어디서, 어떻게 가나요?</p>
-              <p class="wz-mini-sub" id="departSub">출발 도시와 이동수단을 고르면 가는 방법을 맞춰 드려요</p>
-
               <!-- 국내여행: 출발 도시 + 이동수단 -->
               <div id="orgWrap" hidden>
                 <div class="loc-row">
                   <button class="btn-loc" type="button" data-act="loc"><span aria-hidden="true">📍</span> 현재 위치 쓰기</button>
-                  <span class="loc-note">한 번만 확인하고 저장해요</span>
                 </div>
                 <div class="chip-row org-chips" id="originRow" role="group" aria-label="출발 도시"></div>
                 <div class="custom-row">
-                  <input id="originInput" type="text" placeholder="다른 곳을 직접 적어도 돼요 (예: 인천)" maxlength="20" autocomplete="off" />
+                  <input id="originInput" type="text" placeholder="다른 곳 직접 입력 (예: 인천)" maxlength="20" autocomplete="off" />
                   <button class="btn-ghost" type="button" data-act="originadd">넣기</button>
                 </div>
                 <p class="air-hint" id="originHint" aria-live="polite"></p>
@@ -305,7 +299,6 @@
       <div class="wz-page" data-wz="3" hidden>
         <div class="card wz-card">
           <h2 class="wz-q">어디에 묵으실까요?</h2>
-          <p class="wz-lead">마음에 드는 숙소를 고르세요</p>
           <div id="stayBody"></div>
           <button class="wz-mapfood" type="button" data-act="staymap"><span aria-hidden="true">🗺️</span> 지도에서 숙소 보기</button>
           <div class="wz-nav">
@@ -319,7 +312,6 @@
       <div class="wz-page" data-wz="4" hidden>
         <div class="card wz-card">
           <h2 class="wz-q">어떤 코스로 다니실까요?</h2>
-          <p class="wz-lead" id="courseLead">테마 코스 중에서 고르세요</p>
           <div id="courseBody"></div>
           <div class="wz-nav">
             <button class="wz-back" type="button" data-act="wzback"><span aria-hidden="true">←</span> 이전</button>
@@ -344,7 +336,6 @@
       <div class="wz-page" data-wz="6" hidden>
         <div class="card wz-card" id="mealCard">
           <h2 class="wz-q">🍽️ 맛집을 골라요</h2>
-          <p class="wz-lead">예약·맛집 앱에서 고르고, 마음에 들면 일정에 넣어요</p>
           <!-- v183 — 코스·현지 이동을 정한 뒤(6단계)에만 권역 맛집·예약 앱 + (국내)네이버 지도 맛집 카드 -->
           <div class="food-host" id="mealFood" hidden></div>
           <button class="wz-mapfood" type="button" data-act="mealmap"><span aria-hidden="true">🗺️</span> 주변 맛집 지도 보기</button>
@@ -378,8 +369,6 @@
         <span>다온홈즈</span>
         <span class="dot">·</span>
         <span>v1.1</span>
-        <br />
-        <span>여행 정보 안내 앱 · 결제는 예약 사이트에서</span>
       </footer>
     </div>
   </section>
@@ -705,16 +694,16 @@
   </div>
 </div>
 
-<script src="i18n.js?v=191"></script>
-<script src="courses-data.js?v=191"></script>
-<script src="weather-wear.js?v=191"></script>
-<script src="app.js?v=191"></script>
-<script src="overseas.js?v=191"></script>
-<script src="room.js?v=191"></script>
-<script src="translator.js?v=191"></script>
-<script src="official-maps.js?v=191"></script>
-<script src="airport-guide.js?v=191"></script>
-<script src="airport.js?v=191"></script>
-<script src="package-tour.js?v=191"></script>
+<script src="i18n.js?v=192"></script>
+<script src="courses-data.js?v=192"></script>
+<script src="weather-wear.js?v=192"></script>
+<script src="app.js?v=192"></script>
+<script src="overseas.js?v=192"></script>
+<script src="room.js?v=192"></script>
+<script src="translator.js?v=192"></script>
+<script src="official-maps.js?v=192"></script>
+<script src="airport-guide.js?v=192"></script>
+<script src="airport.js?v=192"></script>
+<script src="package-tour.js?v=192"></script>
 </body>
 </html>

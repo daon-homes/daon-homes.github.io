@@ -1033,3 +1033,24 @@ button.pkg-btn.main {
 @supports (padding: max(0px)) {
   button.pkg-btn.main { -webkit-appearance: none; appearance: none; }
 }
+
+/* ==========================================================================
+   BK TRAVEL · v192 — 🧳 패키지 카드 초심플
+   · 🏆 최저가 1순위 · 제목 · 가격 · 핵심 태그 3개 · [🤖 최저가 찾기] · [🗓️ 일정 짜기]
+   ========================================================================== */
+.pkg-card { padding: 12px 12px 11px; }
+.pkg-card-top { margin-bottom: 2px; }
+.pkg-card .pkg-title { margin: 2px 0 1px; }
+.pkg-card .pkg-price { margin: 0 0 7px; font-size: 16px; }
+.pkg-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 9px; }
+.pkg-tag {
+  display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 7px;
+  background: var(--line-2, #eff2f5); border: 1px solid var(--line, #e3e7ec);
+  color: var(--ink-2, #37485c); font-size: 11.5px; font-weight: 700; line-height: 1.3;
+  letter-spacing: -0.01em; word-break: keep-all;
+}
+.pkg-card .pkg-acts { flex-direction: row; gap: 6px; }
+.pkg-card .pkg-btn { flex: 1 1 0; min-height: 44px; padding: 8px 6px; }
+.pkg-card button.pkg-btn.main { width: auto; }
+.pkg-card .pkg-btn-t { font-size: 13.5px; white-space: nowrap; }
+.pkg-card .pkg-btn.trip { font-size: 13.5px; white-space: nowrap; }
