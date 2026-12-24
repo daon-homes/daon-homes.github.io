@@ -494,6 +494,10 @@ body.card-open .scene-dim{ opacity: 1; }
   color: #8a6116; text-align: center; word-break: keep-all;
 }
 .gift-stock[hidden]{ display: none; }
+.composer-note.share-notice{
+  margin-top: 6px;
+  color: #8a6116; font-weight: 600;
+}
 .fortune-box[hidden]{ display: none; }
 .fortune-box.pop{ animation: fortunePop .55s cubic-bezier(.16,.86,.24,1.02) both; }
 @keyframes fortunePop{

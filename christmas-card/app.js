@@ -139,6 +139,7 @@
       return win;
     }
     async function tryClaim() {
+      if (!OWNER_CARD) return null; // 다른 사람이 만든 공유 카드에는 커피 쿠폰 이벤트가 열리지 않음 (운세만)
       const rec = readRecord();
       if (rec && rec.won) {
         // 이미 이 기기에서 당첨됨 → 다시 시도하지 않고, 그 슬롯 1장의 기프티콘만 다시 불러옴
@@ -172,6 +173,22 @@
 
   const params = new URLSearchParams(location.search);
   const IS_OG = params.has('og');
+
+  /* 마영철님 전용 커피 쿠폰 이벤트는 '마영철님이 보낸 원본 카드'(from=마영철 또는 from 없음, 재공유 플래그 없음)에서만 동작.
+     다른 사람이 자기 이름으로 새 공유 카드를 만들면(from=다른이름 / shared=1 / mode=card) 운세·덕담만 열립니다. */
+  const CARD_OWNER = '마영철';
+  const RESHARE_KEYS = ['shared', 'reshare', 'repost'];
+  function hasReshareFlag() {
+    for (const k of RESHARE_KEYS) {
+      const v = params.get(k);
+      if (v === '1' || v === 'true') return true;
+    }
+    return params.get('mode') === 'card';
+  }
+  const OWNER_CARD = (function () {
+    const fromParam = (params.get('from') || '').trim();
+    return (fromParam === '' || fromParam === CARD_OWNER) && !hasReshareFlag();
+  })();
 
   const state = {
     from: params.get('from') || '마영철',
@@ -688,12 +705,16 @@
   }
   function buildShareUrl() {
     const p = new URLSearchParams();
-    p.set('from', (state.from || '').trim() || '마영철');
+    const fromName = (state.from || '').trim() || CARD_OWNER;
+    p.set('from', fromName);
     const to = (state.to || '').trim();
     if (to) p.set('to', to);
     const msg = displayMsg();
     if (msg !== PRESETS.friends) p.set('msg', msg);
     if (state.theme !== 'midnight') p.set('theme', state.theme);
+    // 다른 사람이 자기 이름으로 만든 카드(또는 이미 재공유된 카드)에서 공유하면 재공유 플래그를 붙여
+    // 받는 사람에게는 커피 쿠폰 이벤트가 열리지 않게 합니다.
+    if (fromName !== CARD_OWNER || !OWNER_CARD) p.set('shared', '1');
     let base;
     try {
       base = (location.origin && location.origin !== 'null') ? location.origin + location.pathname : location.href.split('?')[0];
@@ -871,7 +892,7 @@
     });
   }
   function updateGiftStock() {
-    if (!giftStock || IS_OG) return;
+    if (!giftStock || IS_OG || !OWNER_CARD) { if (giftStock) giftStock.hidden = true; return; }
     Gift.fetchSlots().then(function (slots) {
       const free = slots.filter(function (s) { return s.data && s.data.status === 'ready' && !s.data.claimed; }).length;
       giftStock.textContent = '☕ 메가MGC커피 기프티콘 총 ' + GIFT_CFG.total + '잔 한정 · ' + (free > 0 ? '남은 수량 ' + free + '잔' : '선착순 마감');
@@ -880,6 +901,7 @@
   }
   let claimBusy = false, drawSeq = 0;
   function afterFortuneDraw() {
+    if (!OWNER_CARD) { showPrize(null); return; } // 재공유 카드: 운세·행운 숫자만
     const seq = ++drawSeq;
     const rec = Gift.readRecord();
     if (rec && rec.won) {
