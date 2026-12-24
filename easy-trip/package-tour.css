@@ -1019,3 +1019,17 @@
   .pkg-copybtn { font-size: 12.5px; }
   .pkg-allnames { font-size: 10.5px; }
 }
+
+/* ==========================================================================
+   BK TRAVEL · v191 — 🤖 오버에게 최저가 찾아달라고 하기 (외부 여행사 링크 제거)
+   · 카드마다 [🤖 이 패키지 전 여행사 최저가 찾아달라고 하기] 버튼 하나 (button 태그)
+   ========================================================================== */
+button.pkg-btn.main {
+  border: 0;
+  font-family: inherit;
+  width: 100%;
+  cursor: pointer;
+}
+@supports (padding: max(0px)) {
+  button.pkg-btn.main { -webkit-appearance: none; appearance: none; }
+}

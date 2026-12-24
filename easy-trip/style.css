@@ -13864,15 +13864,20 @@ img.brand-mark {
 .best-deal .bd-note { margin-top: 5px; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: #7a5a14; word-break: keep-all; }
 .best-deal .bd-caveat { margin-top: 10px; font-size: 12px; font-weight: 600; line-height: 1.55; color: #4b6b85; word-break: keep-all; }
 .best-deal .bd-caveat b { color: var(--sky-deep); }
-.best-deal .bd-go {
+.best-deal .bd-go,
+.air-alt .bd-go {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  margin-top: 11px; min-height: 54px; padding: 10px 12px; border-radius: 15px;
-  background: linear-gradient(180deg, #2e9be8, #1b7fc7); color: #fff; text-decoration: none; text-align: center;
+  width: 100%; margin-top: 11px; min-height: 54px; padding: 10px 12px; border-radius: 15px;
+  border: 0; background: linear-gradient(180deg, #2e9be8, #1b7fc7); color: #fff; text-decoration: none; text-align: center;
+  font-family: inherit; cursor: pointer;
   box-shadow: 0 12px 22px -14px rgba(27, 127, 199, 0.9);
 }
-.best-deal .bd-go-t { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
-.best-deal .bd-go-s { font-size: 11.5px; font-weight: 600; line-height: 1.4; color: #e3f3ff; word-break: keep-all; }
-.best-deal .bd-go:active { filter: brightness(0.96); }
+.best-deal .bd-go-t,
+.air-alt .bd-go-t { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+.best-deal .bd-go-s,
+.air-alt .bd-go-s { font-size: 11.5px; font-weight: 600; line-height: 1.4; color: #e3f3ff; word-break: keep-all; }
+.best-deal .bd-go:active,
+.air-alt .bd-go:active { filter: brightness(0.96); }
 .best-deal .bd-copy {
   display: block; width: 100%; margin-top: 8px; min-height: 42px; padding: 8px 10px;
   border: 1.5px solid #cfe8fa; border-radius: 13px; background: #fff;
@@ -13894,14 +13899,11 @@ img.brand-mark {
 .best-deal .st-facts i { font-style: normal; font-size: 11px; font-weight: 600; color: #8a9bad; }
 .best-deal .st-go {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 6px;
-  margin-top: 9px; min-height: 46px; padding: 9px 10px; border-radius: 13px;
+  width: 100%; margin-top: 9px; min-height: 46px; padding: 9px 10px; border-radius: 13px;
   border: 1.5px solid #bfe3fa; background: #f2faff; color: var(--sky-deep);
+  font-family: inherit; cursor: pointer;
   font-size: 14px; font-weight: 800; text-decoration: none; text-align: center;
 }
 .best-deal .st-go .out { font-size: 12px; }
 .best-deal .st-go small { flex: 1 1 100%; font-size: 11px; font-weight: 600; color: #6a839c; }
 .best-deal.is-none .bd-note { color: #7a5a14; }
-
-/* v191 : one verified result only; old estimates are not live prices. */
-.best-deal.air:not(.is-none) .bd-opt,.best-deal.air:not(.is-none) .bd-go,.best-deal.air:not(.is-none) .bd-copy,.best-deal:not(.is-none) .bd-caveat,.best-deal:not(.is-none) .bd-chip,.best-deal.stay .st-list,.best-deal.stay .bd-copy,#bkoDeal .bko-chip-time{display:none!important}
-.bk-live-card{padding:12px 0 0}.bk-live-note{font-size:.9rem;color:#4c687e}.bk-live-btn{display:block;width:100%;box-sizing:border-box;background:#177bb3;color:white;border:0;border-radius:13px;padding:14px;font:inherit;font-weight:800;text-align:center;text-decoration:none;margin:12px 0}.bk-live-price{font-size:clamp(1.8rem,7vw,2.8rem);color:#076898;display:block;margin:10px 0}.bk-live-result p{margin:6px 0}.bk-live-result small{color:#4b6475}

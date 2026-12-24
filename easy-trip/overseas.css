@@ -224,6 +224,19 @@
 .bko-deal-row.four .bko-deal-btn { font-size: 12.5px; padding: 8px 2px; }
 .bko-deal-row.four .bko-deal-btn small { font-size: 10.5px; }
 
+/* v191 — 🤖 오버에게 최저가 찾아달라고 하기 (숙소 상세 팝업: 외부 예약 사이트 버튼 대체) */
+.bko-deal-row.one { grid-template-columns: minmax(0, 1fr); }
+.bko-deal-btn.over {
+  background: linear-gradient(180deg, #2e9be8, #1b7fc7);
+  border-color: transparent;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 10px 20px -14px rgba(27, 127, 199, 0.9);
+}
+.bko-deal-btn.over small { color: #e3f3ff; }
+.bko-deal-btn.over:active { filter: brightness(0.96); }
+
 /* ---- v114 · 유럽 교통 패스 · 도시 간 기차 카드 ---- */
 .bko-eu { border-color: #d9edda; background: linear-gradient(165deg, #f7fdf8 0%, #ffffff 60%); }
 .bko-pass {
