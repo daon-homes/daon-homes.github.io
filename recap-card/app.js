@@ -46,6 +46,8 @@
   var sheetBody = $('sheetBody');
   var makeBtn = $('makeBtn');
   var shareBtn = $('shareBtn');
+  var topPhotoBtn = $('topPhotoBtn');
+  var step2NameVal = $('step2NameVal');
 
   /* ---------------- 상태 ---------------- */
   var S = {
@@ -430,6 +432,9 @@
     $('s5name').textContent = d.name || '마영철';
     $('s5phrase').textContent = '“' + (d.phrase || DEFAULT_PHRASE) + '”';
 
+    // 만들기 패널: 예시(데모) 카드에서는 보낸 사람 이름 기본값을 미리 채워 둔다
+    if (S.mode === 'demo' && d.name && !$('inName').value) $('inName').value = d.name;
+
     var title = (d.name ? d.name + '님의 ' : '') + '2026 RECAP — 나의 2026년 돌아보기';
     document.title = title;
   }
@@ -798,18 +803,51 @@
       var s = parseInt(el.getAttribute('data-s'), 10);
       el.classList.toggle('on', s === n);
       el.classList.toggle('done', s < n);
+      if (s === n) el.setAttribute('aria-selected', 'true');
+      else el.setAttribute('aria-selected', 'false');
     });
+    if (step2NameVal) {
+      var nm = readName();
+      step2NameVal.textContent = nm || '아직 안 적었어요';
+      var note = step2NameVal.parentNode;
+      if (note) note.classList.toggle('empty', !nm);
+    }
     if (n === 4) renderSummary();
     sheetBody.scrollTop = 0;
   }
 
-  function openCreate() {
+  function prefillName() {
+    // 예시(데모)에서 시작할 때는 보낸 사람 이름 기본값을 미리 채워 둠 (사용자가 바꿀 수 있음)
+    if (!$('inName').value && S.mode === 'demo' && currentData && currentData.name) {
+      $('inName').value = currentData.name;
+    }
+  }
+
+  // 단계 탭·다음 버튼 공통: 조건이 안 되면 필요한 단계로 안내하고 막는다
+  function tryGotoStep(n) {
+    n = Math.max(1, Math.min(4, n | 0));
+    if (n >= 2 && !readName()) {
+      toast('1단계에서 보낸 사람 이름을 먼저 적어 주세요!');
+      gotoStep(1); $('inName').focus();
+      return false;
+    }
+    if (n >= 3 && F.photos.length < 3) {
+      toast('사진을 3장 이상 골라 주세요');
+      gotoStep(2);
+      return false;
+    }
+    gotoStep(n);
+    return true;
+  }
+
+  function openCreate(startStep) {
+    prefillName();
     overlay.hidden = false;
     S.panelOpen = true;
-    if (!F.photos.length && $('inName').value === '' && currentData && currentData.name && S.mode === 'demo') {
-      // 데모에서 시작할 때는 이름만 미리 채워 둠 (사용자가 바꿀 수 있음)
-    }
-    gotoStep(F.step);
+    var target = parseInt(startStep, 10) || F.step || 1;
+    // '📷 내 사진 넣기'로 열면 사진(2단계)부터 — 이름이 비어 있으면 1단계(이름)부터
+    if (target === 2 && !readName()) target = 1;
+    gotoStep(target);
   }
   function closeCreate() {
     overlay.hidden = true;
@@ -955,6 +993,7 @@
 
   function doCreate() {
     if (F.busy) return;
+    if (!readName()) { toast('보낸 사람 이름을 먼저 적어 주세요!'); gotoStep(1); $('inName').focus(); return; }
     if (F.photos.length < 3) { toast('사진을 3장 이상 골라 주세요'); gotoStep(2); return; }
     if (F.photos.length > 20) { toast('사진은 20장까지 넣을 수 있어요'); gotoStep(2); return; }
     var statusEl = $('createStatus');
@@ -1004,7 +1043,8 @@
     prevBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); prev(); });
     nextBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); next(); });
     pauseBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); togglePause(); });
-    makeBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); openCreate(); });
+    makeBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); openCreate(1); });
+    topPhotoBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); openCreate(2); });
     shareBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); shareCard(); });
 
     segs.forEach(function (seg, k) {
@@ -1026,14 +1066,12 @@
 
     Array.prototype.forEach.call(document.querySelectorAll('.step-next'), function (b) {
       b.addEventListener('click', function () {
-        var to = parseInt(b.getAttribute('data-to'), 10);
-        if (to === 2) {
-          if (!readName()) { toast('보낸 사람 이름을 먼저 적어 주세요!'); $('inName').focus(); return; }
-          gotoStep(2);
-        } else if (to === 3) {
-          if (F.photos.length < 3) { toast('사진을 3장 이상 골라 주세요'); return; }
-          gotoStep(3);
-        } else gotoStep(to);
+        tryGotoStep(parseInt(b.getAttribute('data-to'), 10));
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.step-dot'), function (dot) {
+      dot.addEventListener('click', function () {
+        tryGotoStep(parseInt(dot.getAttribute('data-s'), 10));
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('.step-prev'), function (b) {

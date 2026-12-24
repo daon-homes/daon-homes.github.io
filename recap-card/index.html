@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:wght@800;900&family=Noto+Sans+KR:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:wght@800;900&family=Noto+Sans+KR:wght@500;700;800;900&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=20261224b">
+<link rel="stylesheet" href="styles.css?v=20261224c">
 </head>
 <body>
 <div id="stage" class="stage" aria-label="2026 RECAP 스토리 카드">
@@ -47,10 +47,16 @@
       <div class="seg"><i></i></div>
     </div>
   </div>
-  <button id="soundBtn" class="round-btn sound-btn" type="button" aria-label="배경음악 끄기" aria-pressed="true" title="배경음악 켜기/끄기">
-    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.8 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-  </button>
+  <!-- 상단 우측: 내 사진 넣기 + 사운드 -->
+  <div class="top-actions" id="topActions">
+    <button id="topPhotoBtn" class="photo-pill" type="button" aria-label="내 사진 넣고 나만의 리캡 카드 만들기">
+      <span class="photo-pill-ico" aria-hidden="true">📷</span><span>내 사진 넣기</span>
+    </button>
+    <button id="soundBtn" class="round-btn sound-btn" type="button" aria-label="배경음악 끄기" aria-pressed="true" title="배경음악 켜기/끄기">
+      <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.8 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
 
   <main id="scenes" class="scenes">
 
@@ -226,22 +232,22 @@
         <button id="sheetClose" class="sheet-close" type="button" aria-label="닫기">✕</button>
       </header>
 
-      <div class="steps-bar" id="stepsBar" aria-hidden="true">
-        <span class="step-dot on" data-s="1"><b>1</b> 이름</span>
-        <span class="step-dot" data-s="2"><b>2</b> 사진</span>
-        <span class="step-dot" data-s="3"><b>3</b> 날짜</span>
-        <span class="step-dot" data-s="4"><b>4</b> 링크</span>
+      <div class="steps-bar" id="stepsBar" role="tablist" aria-label="만들기 단계 (누르면 바로 이동)">
+        <button class="step-dot on" type="button" role="tab" aria-selected="true" data-s="1"><b>1</b> 이름</button>
+        <button class="step-dot" type="button" role="tab" aria-selected="false" data-s="2"><b>2</b> 사진</button>
+        <button class="step-dot" type="button" role="tab" aria-selected="false" data-s="3"><b>3</b> 날짜</button>
+        <button class="step-dot" type="button" role="tab" aria-selected="false" data-s="4"><b>4</b> 링크</button>
       </div>
 
       <div class="sheet-body" id="sheetBody">
 
         <!-- 1단계 -->
         <section class="fstep on" data-step="1">
-          <p class="fstep-lead">먼저, 카드에 보여 줄 <b>이름</b>을 알려 주세요.</p>
+          <p class="fstep-lead">먼저, 카드에 보여 줄 <b>이름</b>을 확인해 주세요.</p>
           <div class="field">
             <label for="inName">보낸 사람 이름 <em>(필수)</em></label>
             <input id="inName" type="text" maxlength="16" placeholder="예: 마영철" autocomplete="name" inputmode="text">
-            <p class="helper">카드 끝에 “from. 이름” 으로 표시돼요.</p>
+            <p class="helper">카드 끝에 “from. 이름”으로 표시돼요. 미리 적힌 기본 이름 그대로도 괜찮고, 바꾸려면 이 칸을 고쳐 주세요.</p>
           </div>
           <div class="field">
             <label for="inTitle">카드 제목 <em>(선택)</em></label>
@@ -256,6 +262,7 @@
         <!-- 2단계 -->
         <section class="fstep" data-step="2">
           <p class="fstep-lead">추억 사진을 <b>3장 ~ 20장</b> 골라 주세요.</p>
+          <p class="step-note" id="step2NameNote">보낸 사람: <b id="step2NameVal">마영철</b> · 바꾸려면 위 <b>1 이름</b> 탭을 눌러요</p>
           <label class="file-drop" for="fileInput">
             <span class="file-drop-ico" aria-hidden="true">📷</span>
             <span>사진 고르기</span>
@@ -320,6 +327,6 @@
   </div>
 
 </div>
-<script src="app.js?v=20261224b"></script>
+<script src="app.js?v=20261224c"></script>
 </body>
 </html>
