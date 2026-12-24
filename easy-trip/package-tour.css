@@ -990,40 +990,19 @@
   word-break: keep-all;
 }
 
-/* 조건 복사 요청 버튼 */
-.pkg-copybtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 46px;
-  margin: 0 0 10px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  border: 1px solid #cfe2f4;
-  background: var(--sky-soft, #edf3f9);
-  color: var(--sky-deep, #145b96);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
-  text-align: center;
-  word-break: keep-all;
-  cursor: pointer;
-}
-.pkg-copybtn:active { transform: scale(0.995); }
-
+/* 조건 복사 버튼 */
+/* v193 — 복사 버튼 제거: 카드의 [🧳 최저가 보고 예약하기] 링크(a.pkg-btn.main)가 바로 열린다 */
 @media (max-width: 340px) {
   .pkg-btn-t { font-size: 13px; }
   .pkg-btn-s { font-size: 10.5px; }
-  .pkg-copybtn { font-size: 12.5px; }
   .pkg-allnames { font-size: 10.5px; }
 }
 
 /* ==========================================================================
-   BK TRAVEL · v191 — 🤖 오버에게 최저가 찾아달라고 하기 (외부 여행사 링크 제거)
-   · 카드마다 [🤖 이 패키지 전 여행사 최저가 찾아달라고 하기] 버튼 하나 (button 태그)
+   BK TRAVEL · v193 — 🧳 최저가 보고 예약하기 (조건이 채워진 하나투어 검색 바로 열기)
+   · 카드마다 [🧳 최저가 보고 예약하기] 링크 하나 (a 태그 · 새 창)
    ========================================================================== */
+a.pkg-btn.main,
 button.pkg-btn.main {
   border: 0;
   font-family: inherit;
@@ -1050,7 +1029,7 @@ button.pkg-btn.main {
   letter-spacing: -0.01em; word-break: keep-all;
 }
 .pkg-card .pkg-acts { flex-direction: row; gap: 6px; }
-.pkg-card .pkg-btn { flex: 1 1 0; min-height: 44px; padding: 8px 6px; }
-.pkg-card button.pkg-btn.main { width: auto; }
+.pkg-card .pkg-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 6px; }
+.pkg-card a.pkg-btn.main { width: auto; }
 .pkg-card .pkg-btn-t { font-size: 13.5px; white-space: nowrap; }
 .pkg-card .pkg-btn.trip { font-size: 13.5px; white-space: nowrap; }
