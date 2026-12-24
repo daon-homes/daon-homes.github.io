@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>2026 RECAP — 나의 2026년 돌아보기</title>
+<meta name="description" content="2026년의 순간들을 움직이는 스토리 카드로 돌아보세요. 내 사진으로 나만의 2026 리캡 카드를 만들어 친구에게 보낼 수 있어요.">
+<meta name="theme-color" content="#111111">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="index, follow">
+
+<!-- Open Graph (카카오톡·SNS 링크 미리보기) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="2026 RECAP">
+<meta property="og:title" content="2026 RECAP — 나의 2026년 돌아보기 🎬">
+<meta property="og:description" content="2026년의 특별한 순간들을 움직이는 스토리 카드로 돌아보세요. 나도 내 사진으로 리캡 카드를 만들 수 있어요!">
+<meta property="og:url" content="https://daon-homes.github.io/recap-card/">
+<meta property="og:image" content="https://daon-homes.github.io/recap-card/assets/og-recap.png">
+<meta property="og:image:secure_url" content="https://daon-homes.github.io/recap-card/assets/og-recap.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="네온 옐로우와 핑크로 빛나는 2026 RECAP 카드">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2026 RECAP — 나의 2026년 돌아보기 🎬">
+<meta name="twitter:description" content="2026년의 특별한 순간들을 움직이는 스토리 카드로 돌아보세요.">
+<meta name="twitter:image" content="https://daon-homes.github.io/recap-card/assets/og-recap.png">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='28' fill='%23F5FF6E'%3E26%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:wght@800;900&family=Noto+Sans+KR:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:wght@800;900&family=Noto+Sans+KR:wght@500;700;800;900&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css?v=20261224a">
+</head>
+<body>
+<div id="stage" class="stage" aria-label="2026 RECAP 스토리 카드">
+
+  <!-- 상단 프로그레스 + 사운드 -->
+  <div class="topbar">
+    <div class="progress" id="progress" role="progressbar" aria-label="스토리 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="seg"><i></i></div>
+      <div class="seg"><i></i></div>
+      <div class="seg"><i></i></div>
+      <div class="seg"><i></i></div>
+      <div class="seg"><i></i></div>
+    </div>
+  </div>
+  <button id="soundBtn" class="round-btn sound-btn" type="button" aria-label="배경음악 끄기" aria-pressed="true" title="배경음악 켜기/끄기">
+    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.8 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+
+  <main id="scenes" class="scenes">
+
+    <!-- ================= 씬 1 · 2026 RECAP 오프닝 ================= -->
+    <section class="scene s1" id="s1" data-scene="0" aria-label="2026 RECAP 오프닝">
+      <div class="s1-burst" aria-hidden="true">
+        <img class="s1-cover" id="s1cover" alt="" src="assets/demo/demo_01.jpg" decoding="async">
+        <div class="s1-words">
+          <div class="s1-row r1"><span>2026</span><span>RECAP</span><span>2026</span><span>RECAP</span></div>
+          <div class="s1-row r2"><span>RECAP</span><span>2026</span><span>RECAP</span><span>2026</span></div>
+          <div class="s1-row r3"><span>2026</span><span>RECAP</span><span>2026</span><span>RECAP</span></div>
+          <div class="s1-row r4"><span>RECAP</span><span>2026</span><span>RECAP</span><span>2026</span></div>
+          <div class="s1-row r5"><span>2026</span><span>RECAP</span><span>2026</span><span>RECAP</span></div>
+        </div>
+        <div class="s1-flash"></div>
+      </div>
+      <div class="s1-frame">
+        <div class="s1-num top" aria-hidden="true">20</div>
+        <div class="s1-num bottom" aria-hidden="true">26</div>
+        <div class="s1-side left" aria-hidden="true">RECAP</div>
+        <div class="s1-side right" aria-hidden="true">RECAP</div>
+        <div class="s1-photo">
+          <img id="s1img" alt="2026 대표 사진" src="assets/demo/demo_01.jpg" decoding="async">
+          <span class="s1-photo-name" id="s1name">마영철</span>
+          <span class="s1-photo-tag">RECAP</span>
+        </div>
+        <svg class="s1-flower" viewBox="0 0 100 100" aria-hidden="true">
+          <g fill="#111111" stroke="#F5FF6E" stroke-width="3.2">
+            <circle cx="50" cy="26" r="21"/><circle cx="74" cy="50" r="21"/><circle cx="50" cy="74" r="21"/><circle cx="26" cy="50" r="21"/>
+          </g>
+          <circle cx="50" cy="50" r="13" fill="#F5FF6E"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ================= 씬 2 · 사진 스택 & 올해의 숫자 ================= -->
+    <section class="scene s2" id="s2" data-scene="1" aria-label="올해의 숫자와 사진 스택">
+      <div class="s2-bg" aria-hidden="true"></div>
+      <div class="s2-big" aria-hidden="true">2026</div>
+      <div class="s2-stack" id="s2stack"></div>
+      <div class="s2-caption">
+        <div class="s2-pill" id="s2pill">
+          <span class="s2-line1">올 한 해,</span>
+          <span class="s2-line2"><b id="s2num">12</b>개의 특별한 순간을</span>
+          <span class="s2-line3">남겼어요</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 씬 3 · 특별한 날 하이라이트 ================= -->
+    <section class="scene s3" id="s3" data-scene="2" aria-label="특별한 날 하이라이트">
+      <div class="s3-glow" aria-hidden="true"></div>
+      <div class="s3-photo"><img id="s3img" alt="특별한 날 하이라이트 사진" src="assets/demo/demo_10.jpg" decoding="async"></div>
+      <div class="s3-badge">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <g fill="#ffffff">
+            <circle cx="100" cy="50" r="50"/><circle cx="100" cy="150" r="50"/>
+            <circle cx="50" cy="100" r="50"/><circle cx="150" cy="100" r="50"/>
+            <circle cx="100" cy="100" r="56"/>
+          </g>
+        </svg>
+        <span class="s3-date" id="s3date"><i>10월</i><i>14일</i></span>
+      </div>
+      <span class="s3-spark sp1" aria-hidden="true">✦</span>
+      <span class="s3-spark sp2" aria-hidden="true">✦</span>
+      <span class="s3-spark sp3" aria-hidden="true">✦</span>
+    </section>
+
+    <!-- ================= 씬 4 · 숫자로 보는 2026년 & 그리드 몽타주 ================= -->
+    <section class="scene s4" id="s4" data-scene="3" aria-label="숫자로 보는 2026년">
+      <div class="s4-a">
+        <svg class="s4-lines" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g fill="none" stroke="#FF6F9E" stroke-width="1.7" opacity="0.9" font-family="Montserrat, 'Arial Black', Arial, sans-serif" font-weight="900">
+            <text x="26" y="250" font-size="250" transform="rotate(-11 90 150)">2</text>
+            <text x="252" y="205" font-size="215" transform="rotate(13 300 110)">0</text>
+            <text x="18" y="520" font-size="265" transform="rotate(8 80 430)">2</text>
+            <text x="255" y="585" font-size="255" transform="rotate(-9 310 480)">6</text>
+            <text x="300" y="760" font-size="230" transform="rotate(6 350 680)">2</text>
+            <text x="-40" y="790" font-size="230" transform="rotate(-7 20 710)">6</text>
+          </g>
+          <path d="M0 340 L400 300" stroke="#FF6F9E" stroke-width="1.2" opacity="0.35"/>
+          <path d="M40 70 L360 640" stroke="#FF6F9E" stroke-width="1.2" opacity="0.25"/>
+        </svg>
+        <h2 class="s4-title">숫자로 보는 <b>2026년</b></h2>
+      </div>
+      <div class="s4-b">
+        <div class="s4-grid" id="s4grid" aria-hidden="true"></div>
+        <div class="s4-shade" aria-hidden="true"></div>
+        <div class="s4-ticker"><div class="s4-ticker-track" id="s4ticker"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= 씬 5 · 나의 2026년 돌아보기 엔딩 ================= -->
+    <section class="scene s5" id="s5" data-scene="4" aria-label="나의 2026년 돌아보기">
+      <div class="s5-bg" aria-hidden="true">
+        <svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="s5grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FF8EC2"/><stop offset="0.55" stop-color="#FFA9D2"/><stop offset="1" stop-color="#FFD0E6"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="720" fill="url(#s5grad)"/>
+          <!-- 팝 그래픽: 큰 꽃잎/리본 모양 -->
+          <g fill="#FFFFFF" opacity="0.5">
+            <path d="M200 -40 C120 80 118 230 200 330 C282 230 280 80 200 -40 Z"/>
+            <path d="M-60 330 C70 250 160 300 200 400 C120 470 -10 470 -60 330 Z"/>
+            <path d="M460 330 C330 250 240 300 200 400 C280 470 410 470 460 330 Z"/>
+            <path d="M200 470 C130 570 130 690 200 780 C270 690 270 570 200 470 Z"/>
+          </g>
+          <g fill="#FF5C9A" opacity="0.75">
+            <circle cx="36" cy="64" r="42"/><circle cx="372" cy="640" r="70"/><circle cx="352" cy="120" r="26"/>
+          </g>
+          <g fill="#FFFFFF" opacity="0.32">
+            <circle cx="60" cy="640" r="54"/><circle cx="340" cy="330" r="30"/><circle cx="80" cy="290" r="20"/>
+            <rect x="300" y="20" width="14" height="70" rx="7" transform="rotate(24 307 55)"/>
+            <rect x="20" y="430" width="14" height="70" rx="7" transform="rotate(-28 27 465)"/>
+          </g>
+          <!-- 작은 반짝이 -->
+          <g fill="#FFFFFF" opacity="0.85">
+            <path d="M74 150 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+            <path d="M330 250 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/>
+            <path d="M54 560 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z"/>
+            <path d="M346 500 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="s5-collage" id="s5collage"></div>
+      <h2 class="s5-title">나의 <span>2026</span>년<br>돌아보기</h2>
+      <div class="s5-info">
+        <div class="s5-from">from. <b id="s5name">마영철</b></div>
+        <div class="s5-phrase" id="s5phrase">“올 한 해, 참 수고 많았어요!”</div>
+      </div>
+      <div class="s5-actions">
+        <button class="btn-make" id="makeBtn" type="button"><span aria-hidden="true">✨</span> 나도 내 사진으로 2026 리캡 카드 만들기</button>
+        <button class="btn-share" id="shareBtn" type="button"><span aria-hidden="true">🔗</span> 이 카드 공유하기</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 하단 컨트롤 -->
+  <div class="controls" id="controls">
+    <button class="ctrl-btn" id="prevBtn" type="button" aria-label="이전 씬">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="ctrl-btn ctrl-main" id="pauseBtn" type="button" aria-label="일시정지">
+      <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg>
+      <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
+      <svg class="ico-replay" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4.5 5.5v4.8h4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="ctrl-btn" id="nextBtn" type="button" aria-label="다음 씬">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div id="pauseBadge" class="pause-badge" hidden><span aria-hidden="true">⏸</span> 일시정지됨 · 가운데를 탭하면 계속</div>
+  <div id="hint" class="hint"><span aria-hidden="true">👆</span> 화면을 탭하면 음악이 나와요</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 로딩 -->
+  <div id="loading" class="loading">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loadingTxt">2026 리캡 카드를 준비하고 있어요…</p>
+  </div>
+
+  <!-- ================= 만들기 패널 ================= -->
+  <div id="createOverlay" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <header class="sheet-head">
+        <div>
+          <p class="sheet-kicker">2026 RECAP MAKER</p>
+          <h2 class="sheet-title" id="sheetTitle">✨ 나만의 리캡 카드 만들기</h2>
+        </div>
+        <button id="sheetClose" class="sheet-close" type="button" aria-label="닫기">✕</button>
+      </header>
+
+      <div class="steps-bar" id="stepsBar" aria-hidden="true">
+        <span class="step-dot on" data-s="1"><b>1</b> 이름</span>
+        <span class="step-dot" data-s="2"><b>2</b> 사진</span>
+        <span class="step-dot" data-s="3"><b>3</b> 날짜</span>
+        <span class="step-dot" data-s="4"><b>4</b> 링크</span>
+      </div>
+
+      <div class="sheet-body" id="sheetBody">
+
+        <!-- 1단계 -->
+        <section class="fstep on" data-step="1">
+          <p class="fstep-lead">먼저, 카드에 보여 줄 <b>이름</b>을 알려 주세요.</p>
+          <div class="field">
+            <label for="inName">보낸 사람 이름 <em>(필수)</em></label>
+            <input id="inName" type="text" maxlength="16" placeholder="예: 마영철" autocomplete="name" inputmode="text">
+            <p class="helper">카드 끝에 “from. 이름” 으로 표시돼요.</p>
+          </div>
+          <div class="field">
+            <label for="inTitle">카드 제목 <em>(선택)</em></label>
+            <input id="inTitle" type="text" maxlength="24" placeholder="예: 2026 RECAP">
+            <p class="helper">비워 두면 “2026 RECAP”으로 보여요.</p>
+          </div>
+          <div class="step-actions">
+            <button class="btn-next step-next" type="button" data-to="2">다음 →</button>
+          </div>
+        </section>
+
+        <!-- 2단계 -->
+        <section class="fstep" data-step="2">
+          <p class="fstep-lead">추억 사진을 <b>3장 ~ 20장</b> 골라 주세요.</p>
+          <label class="file-drop" for="fileInput">
+            <span class="file-drop-ico" aria-hidden="true">📷</span>
+            <span>사진 고르기</span>
+            <small>눌러서 사진을 고르면 자동으로 가볍게 줄여 드려요</small>
+          </label>
+          <input id="fileInput" type="file" accept="image/*" multiple hidden>
+          <p class="pick-count" id="pickCount">아직 고른 사진이 없어요 (0 / 20장)</p>
+          <div class="thumbs" id="thumbs"></div>
+          <p class="helper center">첫 번째 사진이 대표 사진! ◀ ▶ 로 순서를 바꾸고 ✕ 로 지울 수 있어요.</p>
+          <div class="step-actions">
+            <button class="btn-prev step-prev" type="button" data-to="1">← 이전</button>
+            <button class="btn-next step-next" type="button" data-to="3" id="toStep3" disabled>다음 →</button>
+          </div>
+        </section>
+
+        <!-- 3단계 -->
+        <section class="fstep" data-step="3">
+          <p class="fstep-lead">올해의 <b>특별한 날</b>과 <b>한마디</b>를 넣어 보세요. <small>(선택)</small></p>
+          <div class="field">
+            <label for="inDate">올해의 특별한 날짜 <em>(선택)</em></label>
+            <input id="inDate" type="date" min="2026-01-01" max="2026-12-31">
+            <p class="helper">비워 두면 “10월 14일”로 보여요.</p>
+          </div>
+          <div class="field">
+            <label for="inPhrase">올해의 한마디 <em>(선택)</em></label>
+            <input id="inPhrase" type="text" maxlength="60" placeholder="예: 올 한 해, 참 수고 많았어요!">
+            <div class="chips" id="phraseChips">
+              <button type="button" class="chip">올 한 해, 참 수고 많았어요!</button>
+              <button type="button" class="chip">잊지 못할 한 해였어요</button>
+              <button type="button" class="chip">함께라서 더 빛난 2026년</button>
+              <button type="button" class="chip">내년에도 좋은 일만 가득하길!</button>
+            </div>
+            <p class="helper">비워 두면 “올 한 해, 참 수고 많았어요!”로 보여요.</p>
+          </div>
+          <div class="field">
+            <label for="inCount">올해 남긴 순간 수 <em>(선택)</em></label>
+            <input id="inCount" type="number" min="1" max="99999" placeholder="예: 3124" inputmode="numeric">
+            <p class="helper">비워 두면 고른 사진 수로 보여요.</p>
+          </div>
+          <div class="step-actions">
+            <button class="btn-prev step-prev" type="button" data-to="2">← 이전</button>
+            <button class="btn-next step-next" type="button" data-to="4">다음 →</button>
+          </div>
+        </section>
+
+        <!-- 4단계 -->
+        <section class="fstep" data-step="4">
+          <p class="fstep-lead">거의 다 됐어요! 내용을 확인하고 <b>링크 만들기</b>를 눌러 주세요.</p>
+          <div class="summary" id="summary"></div>
+          <button class="btn-create" id="createBtn" type="button">🎬 내 2026 리캡 카드 링크 만들기</button>
+          <div class="create-status" id="createStatus" role="status" aria-live="polite"></div>
+          <div class="link-box" id="linkBox" hidden>
+            <input id="linkInput" type="text" readonly aria-label="만들어진 카드 링크">
+            <button class="btn-open-link" id="openLinkBtn" type="button">바로 열기</button>
+          </div>
+          <div class="step-actions">
+            <button class="btn-prev step-prev" type="button" data-to="3" id="toStep3Back">← 이전</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="app.js?v=20261224a"></script>
+</body>
+</html>
