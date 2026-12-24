@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F1E8">
+<title>미분양 · 분양예정 단지 안내 | 여순광 모든 아파트</title>
+<meta name="description" content="여수·순천·광양 미분양 · 분양예정 단지의 위치, 세대수, 평형, 일정을 확인하고 관심고객 등록으로 분양 상담을 신청하세요. 다온홈즈 1666-2553">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/leaflet/leaflet.css?v=2.8.2">
+<style>
+  :root{
+    --paper:#F5F1E8; --card:#FFFFFF; --ink:#15171C; --sub:#5E6470; --line:#E4DED0; --line-soft:#EFEAE0;
+    --gold:#9A7B43; --gold-soft:#F3EBDD;
+    --unsold:#B45309; --unsold-bg:#FEF3C7; --unsold-line:#FCD34D;
+    --presale:#3730A3; --presale-bg:#EEF2FF; --presale-line:#C7D2FE;
+    --city-ys:#0284C7; --city-sc:#059669; --city-gy:#EA580C;
+    --ok:#047857; --err:#B91C1C;
+    --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    --serif:'Hahmlet','Noto Serif KR','Nanum Myeongjo','Apple SD Gothic Neo',serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.62;letter-spacing:-.2px;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  img{max-width:100%;display:block}
+  [hidden]{display:none !important}
+
+  /* ── 상단 바 ── */
+  .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:rgba(245,241,232,.94);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+  .brand img{width:26px;height:26px;border-radius:8px}
+  .brand small{display:block;font-size:10px;font-weight:600;color:var(--sub);letter-spacing:.02em;line-height:1.2}
+  .brand b{font-size:13.5px;line-height:1.15}
+  .top-back{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:999px;
+    background:rgba(255,255,255,.7);font-size:11.5px;font-weight:800;color:#334155;white-space:nowrap}
+  .top-back:active{transform:scale(.96)}
+
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 120px}
+  .loading{padding:64px 0;text-align:center;color:var(--sub);font-size:13.5px;font-weight:600}
+
+  /* ── 히어로 ── */
+  .hero{padding:30px 2px 6px}
+  .hero-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .badge{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.04em;border:1px solid transparent}
+  .badge.unsold{background:var(--unsold-bg);color:var(--unsold);border-color:var(--unsold-line)}
+  .badge.presale{background:var(--presale-bg);color:var(--presale);border-color:var(--presale-line)}
+  .city-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:900;color:#fff;background:var(--city-ys)}
+  .city-tag.sc{background:var(--city-sc)} .city-tag.gy{background:var(--city-gy)}
+  .status-sub{font-size:12px;font-weight:700;color:var(--sub)}
+  .eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin:0 0 8px}
+  h1.title{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(28px,7.6vw,40px);line-height:1.25;letter-spacing:-.03em}
+  .addr{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--sub);line-height:1.5}
+  .ref-note{margin:8px 0 0;font-size:12px;font-weight:700;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:7px 10px}
+
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px 12px;min-width:0}
+  .stat small{display:block;font-size:10.5px;font-weight:800;color:var(--sub);letter-spacing:.02em}
+  .stat b{display:block;margin-top:3px;font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-.02em;word-break:keep-all}
+  .stat b em{font-style:normal;font-family:var(--sans);font-size:11.5px;font-weight:800;color:var(--sub);margin-left:3px;letter-spacing:0}
+  .stat.hl{background:#FFFBF2;border-color:#F1D9A8}
+  .stat.hl b{color:#92400E}
+  .stat i{display:block;font-style:normal;margin-top:4px;font-size:11px;font-weight:700;color:var(--sub)}
+  .stat b.big-str{font-size:17px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero-cta{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:13px;font-size:13.5px;font-weight:900;letter-spacing:-.3px;border:1px solid transparent;white-space:nowrap}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--ink);color:#fff;flex:1 1 160px}
+  .btn.call{background:#fff;border-color:var(--line);color:var(--ink);flex:0 0 auto}
+  .btn.ghost{background:transparent;border-color:var(--line);color:#334155;flex:0 0 auto;font-size:12.5px}
+  .hero-cta .btn.ghost{flex:1 1 100%;min-height:42px;font-size:12.5px}
+  .btn.line{background:#fff;border-color:var(--line);color:var(--ink)}
+
+  /* ── 섹션 ── */
+  section.sec{margin-top:26px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px}
+  .sec-no{flex:0 0 auto;font-family:var(--serif);font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.12em}
+  .sec-head h2{margin:0;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+  .sec-head span.sub{margin-left:auto;font-size:11px;font-weight:700;color:var(--sub);text-align:right}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 15px}
+  .card + .card{margin-top:10px}
+
+  /* 지도 */
+  .map-box{position:relative;height:236px;border-radius:14px;overflow:hidden;border:1px solid var(--line-soft);background:#E7EEF5}
+  .map-box .leaflet-container{font-family:var(--sans)}
+  .map-fail{display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:12.5px;font-weight:700;color:var(--sub);background:repeating-linear-gradient(45deg,#F1F4F8,#F1F4F8 10px,#E9EEF4 10px,#E9EEF4 20px);height:100%}
+  .dn-pin{position:relative;width:34px;height:34px}
+  .dn-pin .dot{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--ink);border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  .dn-pin.unsold .dot{background:var(--unsold)} .dn-pin.presale .dot{background:var(--presale)}
+  .dn-pin .pulse{position:absolute;left:1px;top:1px;width:32px;height:32px;border-radius:50%;background:rgba(21,23,28,.22);animation:dnpulse 2s ease-out infinite}
+  .dn-pin.unsold .pulse{background:rgba(180,83,9,.3)} .dn-pin.presale .pulse{background:rgba(55,48,163,.28)}
+  @keyframes dnpulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.dn-pin .pulse{animation:none;opacity:.35}}
+  .dn-pin .lbl{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;background:#15171C;color:#fff;font-size:11px;font-weight:800;line-height:1;padding:6px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.28);letter-spacing:-.2px}
+  .dn-pin .lbl:after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border:4px solid transparent;border-top-color:#15171C;border-bottom:0}
+  .dn-pin .lbl.long{font-size:10px;max-width:180px;white-space:normal;text-align:center;line-height:1.25}
+  .map-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .map-addr{font-size:12px;font-weight:700;color:#334155;flex:1 1 160px;min-width:0}
+  .map-links{display:flex;gap:6px;flex:0 0 auto}
+  .map-link{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);font-size:11.5px;font-weight:800;color:#334155;background:#fff}
+  .map-link.nv{color:#03C75A;border-color:#bbe8cf}
+  .map-link.kk{color:#3A1D1D;border-color:#e2cfcf}
+  .coord-note{margin-top:6px;font-size:10.5px;font-weight:600;color:#8A8F98}
+
+  /* 정보 표 */
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:13px;line-height:1.55}
+  .row:last-child{border-bottom:0;padding-bottom:0}
+  .row:first-child{padding-top:0}
+  .row span{flex:0 0 96px;font-weight:800;color:var(--sub);font-size:12px}
+  .row b{flex:1;min-width:0;font-weight:700;color:#1F2937;word-break:break-word}
+
+  /* 표 */
+  .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tbl th{font-size:11px;font-weight:800;color:var(--sub);text-align:left;padding:0 6px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .tbl td{padding:9px 6px;border-bottom:1px solid var(--line-soft);font-weight:700;color:#1F2937;vertical-align:top}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl th:first-child,.tbl td:first-child{padding-left:0}
+  .tbl th:last-child,.tbl td:last-child{padding-right:0;text-align:right}
+  .tbl .num{font-variant-numeric:tabular-nums}
+  .tbl td em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--sub)}
+  .tbl td.hl{color:var(--unsold)}
+  .tbl td.off{color:#8A8F98;font-weight:700}
+  .note-line{margin-top:9px;font-size:11px;font-weight:600;color:#7A808A;line-height:1.55}
+  .price-line{margin-top:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#FFFBF2;border:1px solid #F1D9A8;border-radius:12px;padding:10px 12px}
+  .price-line small{font-size:11px;font-weight:800;color:#92400E}
+  .price-line b{font-family:var(--serif);font-size:17px;font-weight:700;color:#78350F;letter-spacing:-.02em}
+
+  /* 분양 공고 */
+  .ann{border:1px solid var(--line-soft);border-radius:13px;padding:12px 13px;background:#FCFBF8}
+  .ann + .ann{margin-top:8px}
+  .ann-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ann-top b{font-size:13.5px;font-weight:900}
+  .ann-top span{font-size:11.5px;font-weight:800;color:var(--sub)}
+  .ann-meta{margin-top:5px;font-size:12px;font-weight:700;color:#334155;line-height:1.55}
+  .ann-meta em{font-style:normal;color:var(--sub);font-weight:700}
+  .ann-types{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+  .ann-types span{display:inline-flex;gap:4px;align-items:center;font-size:10.5px;font-weight:700;background:#fff;border:1px solid var(--line-soft);border-radius:7px;padding:2px 6px;color:#334155}
+  .ann-types span b{font-weight:900;color:#1F2937}
+  .ann-link{display:inline-flex;margin-top:8px;font-size:11.5px;font-weight:900;color:#2563EB}
+
+  /* 평면도 */
+  .fp-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .fp{flex:0 0 132px;scroll-snap-align:start;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden;text-align:left;padding:0}
+  .fp img{width:100%;height:92px;object-fit:cover;background:#F1F3F6}
+  .fp .fp-t{padding:7px 8px 8px}
+  .fp .fp-t b{display:block;font-size:11.5px;font-weight:900;color:#1F2937;line-height:1.3}
+  .fp .fp-t small{display:block;margin-top:2px;font-size:10px;font-weight:600;color:var(--sub);line-height:1.35}
+  .fp-hint{margin-top:2px;font-size:11px;font-weight:600;color:#7A808A}
+  .fp-group-cap{font-size:11px;font-weight:900;color:var(--gold);letter-spacing:.04em;margin:12px 2px 5px}
+  .fp-group-cap:first-child{margin-top:0}
+  .type-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .type-chip{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;color:#1F2937}
+  .type-chip em{font-style:normal;font-weight:800;color:var(--sub);font-size:11px}
+
+  /* 주변 */
+  .near-grid{display:grid;grid-template-columns:1fr;gap:6px}
+  .near-row{display:flex;align-items:baseline;gap:8px;font-size:12.5px}
+  .near-row small{flex:0 0 74px;font-size:10.5px;font-weight:800;color:var(--sub)}
+  .near-row b{font-weight:800;color:#1F2937}
+  .near-row em{font-style:normal;font-weight:800;color:#2563EB;font-size:11.5px;margin-left:auto;white-space:nowrap}
+
+  /* 주요 포인트 */
+  .points{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .points li{position:relative;padding-left:17px;font-size:13px;font-weight:700;color:#1F2937;line-height:1.55}
+  .points li:before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+  .notes{margin:10px 0 0;padding:10px 12px;background:#F8F7F3;border-radius:12px;font-size:11.5px;font-weight:600;color:#5E6470;line-height:1.6}
+  .notes p{margin:0}
+  .notes p + p{margin-top:4px}
+
+  /* 관심고객 폼 */
+  .interest{scroll-margin-top:70px}
+  .interest .lede{margin:0 0 12px;font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.55}
+  .fld{display:block;margin-bottom:10px}
+  .fld > span{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px}
+  .fld > span i{font-style:normal;color:var(--unsold)}
+  .fld input[type=text],.fld input[type=tel],.fld select,.fld textarea{width:100%;min-height:46px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#FCFBF8;font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+  .fld textarea{min-height:84px;resize:vertical;line-height:1.5;font-weight:600}
+  .fld select{background-image:linear-gradient(45deg,transparent 50%,#64748B 50%),linear-gradient(135deg,#64748B 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink);background:#fff}
+  .fld input.err,.fld select.err{border-color:var(--err);background:#FEF2F2}
+  .agree{display:flex;align-items:flex-start;gap:9px;margin:12px 0 0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#FCFBF8;cursor:pointer}
+  .agree input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:#15171C}
+  .agree span{font-size:12px;font-weight:800;color:#1F2937;line-height:1.45}
+  .agree span i{font-style:normal;color:var(--unsold)}
+  .agree small{display:block;margin-top:3px;font-size:10.5px;font-weight:600;color:var(--sub);line-height:1.5}
+  .agree.err{border-color:var(--err);background:#FEF2F2}
+  .form-msg{margin:10px 0 0;font-size:12px;font-weight:800;color:var(--err);line-height:1.5}
+  #fSubmit{width:100%;margin-top:12px;min-height:52px;font-size:15px;border-radius:14px}
+  #fSubmit[disabled]{opacity:.6}
+  .form-alt{margin:8px 0 0;font-size:11px;font-weight:600;color:#8A8F98;text-align:center}
+  .done{padding:4px 0}
+  .done .done-ic{width:46px;height:46px;border-radius:50%;background:#ECFDF5;color:#047857;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;margin-bottom:10px}
+  .done h3{margin:0;font-family:var(--serif);font-size:20px;font-weight:700}
+  .done p{margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.55}
+  .done dl{margin:12px 0 0;border-top:1px solid var(--line-soft)}
+  .done dl div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px}
+  .done dl dt{flex:0 0 76px;color:var(--sub);font-weight:800}
+  .done dl dd{margin:0;flex:1;font-weight:700;color:#1F2937}
+  .done .btn{margin-top:12px;width:100%}
+
+  /* 출처 */
+  .src-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .src-list li{font-size:11.5px;font-weight:600;color:var(--sub);line-height:1.5}
+  .src-list a{color:#2563EB;font-weight:800}
+  .src-list b{display:block;color:#334155;font-weight:800}
+
+  /* 돌아가기 카드 */
+  .back-card{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .back-card .btn{width:100%}
+  .disclaimer{margin-top:14px;font-size:10.5px;font-weight:600;color:#8A8F98;line-height:1.6;padding:0 2px}
+
+  footer.foot{margin-top:28px;padding:18px 16px calc(96px + env(safe-area-inset-bottom));text-align:center;font-size:10.5px;font-weight:600;color:#8A8F98;line-height:1.7}
+  footer.foot b{color:#5E6470;font-weight:800}
+
+  /* 하단 고정 CTA */
+  .cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+    background:rgba(245,241,232,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .cta-bar .inner{display:flex;gap:8px;width:100%;max-width:680px;margin:0 auto}
+  .cta-bar .btn{min-height:50px;border-radius:14px;font-size:14px}
+  .cta-bar .btn.call{flex:0 0 auto;padding:0 14px}
+  .cta-bar .btn.primary{flex:1 1 auto}
+
+  /* 평면도 시트 */
+  .sheet{position:fixed;inset:0;z-index:100;background:rgba(15,17,22,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+  .sheet-inner{width:100%;max-width:680px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .sheet img{max-height:74vh;width:auto;max-width:100%;border-radius:12px;background:#fff}
+  .sheet-cap{text-align:center;color:#fff;font-size:12.5px;font-weight:800;line-height:1.5}
+  .sheet-cap small{display:block;font-weight:600;opacity:.8;font-size:11px;margin-top:2px}
+  .sheet-close{position:absolute;top:14px;right:14px;top:calc(14px + env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:800}
+
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);z-index:120;background:#15171C;color:#fff;border-radius:12px;padding:10px 15px;font-size:12.5px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:calc(100% - 32px);text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ── 목록(디렉터리) 화면 ── */
+  .dir-head{padding:26px 2px 4px}
+  .dir-head h1{margin:0;font-family:var(--serif);font-size:clamp(26px,7vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.25}
+  .dir-head p{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--sub);line-height:1.6}
+  .dir-sec{margin-top:24px}
+  .dir-sec-head{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+  .dir-sec-head h2{margin:0;font-family:var(--serif);font-size:19px;font-weight:700}
+  .dir-sec-head .dir-count{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--sub)}
+  .dir-list{display:flex;flex-direction:column;gap:8px}
+  .dir-card{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 13px}
+  .dir-card:active{transform:scale(.99)}
+  .dir-card .d-main{flex:1;min-width:0}
+  .dir-card .d-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .dir-card .d-name{font-size:14px;font-weight:900;line-height:1.35;letter-spacing:-.25px}
+  .dir-card .d-sub{margin-top:4px;font-size:11px;font-weight:600;color:var(--sub);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dir-card .d-go{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#F3EFE4;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:14px;font-weight:900}
+
+  @media (min-width:560px){
+    .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .stat b{font-size:19px}
+    .near-grid{grid-template-columns:1fr 1fr;column-gap:16px}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" aria-label="여순광 모든 아파트 앱으로 돌아가기">
+    <img src="../assets/icon-192.png" alt="다온홈즈">
+    <span><small>다온홈즈</small><b>여순광 모든 아파트</b></span>
+  </a>
+  <a class="top-back" id="topBack" href="../">← 앱으로 돌아가기</a>
+</header>
+
+<main class="wrap" id="app">
+  <div class="loading" id="loading">단지 정보를 불러오는 중…</div>
+</main>
+
+<footer class="foot" id="foot">
+  <b>다온홈즈</b> · 여수 · 순천 · 광양 아파트 분양 상담 ☎ 1666-2553<br>
+  ⓒ 마영철(다온홈즈) · 여순광 모든 아파트 미니 홈페이지
+</footer>
+
+<div class="cta-bar" id="ctaBar" hidden>
+  <div class="inner">
+    <a class="btn call" id="ctaCall" href="tel:16662553">☎ 1666-2553</a>
+    <a class="btn primary" id="ctaInterest" href="#interest">관심고객 등록하기</a>
+  </div>
+</div>
+
+<div class="sheet" id="fpSheet" hidden role="dialog" aria-modal="true" aria-label="평면도 크게 보기">
+  <button type="button" class="sheet-close" id="fpClose" aria-label="닫기">✕</button>
+  <div class="sheet-inner">
+    <img id="fpImg" alt="평면도">
+    <div class="sheet-cap" id="fpCap"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/leaflet/leaflet.js?v=2.8.2"></script>
+<script>
+(function(){
+  'use strict';
+
+  var SUPA_URL = 'https://oqzutbnktgqsfunapanu.supabase.co';
+  var SUPA_KEY = 'sb_publishable_Y96Wvi8Wom6BHNKGd4idnQ_rDImlVyK';
+  var TABLE = 'bk_rooms';
+  var ROW_ID = 'DAON_MARKET_NOTE_STATE';
+  var PHONE = '1666-2553';
+
+  var S = { data: null, item: null, map: null, toastTimer: null, saving: false, seq: 0 };
+  function nextNo(){ S.seq++; return (S.seq < 10 ? '0' : '') + S.seq; }
+  var $ = function(id){ return document.getElementById(id); };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function toast(msg){
+    var t = $('toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('on');
+    if (S.toastTimer) clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+  }
+  function cityCls(city){ return city === '여수' ? 'ys' : (city === '순천' ? 'sc' : (city === '광양' ? 'gy' : '')); }
+  function qs(name){
+    try { return new URLSearchParams(location.search).get(name) || ''; } catch (e) { return ''; }
+  }
+  function appHome(){ return '../'; }
+  function appDeepLink(it){
+    if (it && it.entryKey && it.entryName){
+      var nm = String(it.entryName);
+      var q = nm.indexOf(String(it.city || '')) === 0 ? nm : (it.city + ' ' + nm);
+      return '../?apt=' + encodeURIComponent(q);
+    }
+    return '../';
+  }
+
+  /* ───────────── 데이터 불러오기 ───────────── */
+  function loadData(){
+    return fetch('./data.json?v=' + Date.now(), { cache: 'no-store' }).then(function(r){
+      if (!r.ok) throw new Error('data ' + r.status);
+      return r.json();
+    });
+  }
+
+  function resolveItem(data, rawId){
+    var id = String(rawId || '').trim();
+    if (!id) return null;
+    var i, it;
+    for (i = 0; i < data.items.length; i++){ if (data.items[i].slug === id) return data.items[i]; }
+    if (data.aliases && data.aliases[id]){
+      var slug = data.aliases[id];
+      for (i = 0; i < data.items.length; i++){ if (data.items[i].slug === slug) return data.items[i]; }
+    }
+    for (i = 0; i < data.items.length; i++){
+      it = data.items[i];
+      if (it.pid === id || it.name === id) return it;
+    }
+    return null;
+  }
+
+  /* ───────────── 히어로 · 섹션 HTML ───────────── */
+  function statHtml(s){
+    var val = String(s.value == null ? '—' : s.value);
+    var longCls = val.length >= 7 ? ' big-str' : '';
+    return '<div class="stat' + (s.hl ? ' hl' : '') + '">'
+      + '<small>' + esc(s.label) + '</small>'
+      + '<b class="' + longCls.trim() + '">' + esc(val) + (s.unit ? '<em>' + esc(s.unit) + '</em>' : '') + '</b>'
+      + (s.sub ? '<i>' + esc(s.sub) + '</i>' : '')
+      + '</div>';
+  }
+
+  function heroHtml(it){
+    var badgeCls = it.kind === 'unsold' ? 'unsold' : 'presale';
+    var h = '<section class="hero">'
+      + '<div class="hero-top">'
+      + '<span class="badge ' + badgeCls + '">' + esc(it.badge) + '</span>'
+      + '<span class="city-tag ' + cityCls(it.city) + '">' + esc(it.city) + '</span>'
+      + '<span class="status-sub">' + esc(it.statusLabel) + '</span>'
+      + '</div>'
+      + '<p class="eyebrow">' + (it.kind === 'unsold' ? 'UNSOLD · 미분양' : 'PRESALE · 분양예정') + '</p>'
+      + '<h1 class="title">' + esc(it.name) + '</h1>'
+      + (it.address ? '<p class="addr">' + esc(it.address) + '</p>' : '')
+      + (it.isRef ? '<p class="ref-note">참고 목록 · 공식 고시·공개 자료로 확인된 분양 예정 사업입니다 (세부 일정은 공고 전)</p>' : '')
+      + '<div class="stats">' + (it.hero || []).map(statHtml).join('') + '</div>'
+      + '<div class="hero-cta">'
+      +   '<a class="btn primary" href="#interest">관심고객 등록하기</a>'
+      +   '<a class="btn call" href="tel:16662553">☎ ' + esc(PHONE) + ' 전화</a>'
+      +   '<button type="button" class="btn ghost" id="shareBtn">🔗 이 단지 홈피 링크 복사</button>'
+      + '</div>'
+      + '</section>';
+    return h;
+  }
+
+  function mapSectionHtml(it){
+    var hasCoord = (it.lat != null && it.lng != null);
+    var h = '<section class="sec" id="secMap">'
+      + '<div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>위치</h2><span class="sub">한국어 지도</span></div>'
+      + '<div class="card">'
+      + '<div class="map-box" id="map">' + (hasCoord ? '' : '<div class="map-fail">좌표가 확인되지 않아 지도를 표시할 수 없어요.<br>주소로 지도를 확인해 주세요.</div>') + '</div>'
+      + '<div class="map-foot">'
+      +   '<div class="map-addr">' + esc(it.address || '') + '</div>'
+      +   '<div class="map-links">'
+      +     '<a class="map-link nv" target="_blank" rel="noopener noreferrer" href="https://map.naver.com/p/search/' + encodeURIComponent(it.address || it.name) + '">네이버지도</a>'
+      +     '<a class="map-link kk" target="_blank" rel="noopener noreferrer" href="https://map.kakao.com/link/search/' + encodeURIComponent(it.address || it.name) + '">카카오맵</a>'
+      +   '</div>'
+      + '</div>'
+      + (hasCoord && it.coordNote ? '<div class="coord-note">※ ' + esc(it.coordNote) + ' 기준 위치' + (it.coordSrc ? ' · ' + esc(it.coordSrc) : '') + '</div>' : '')
+      + '</div></section>';
+    return h;
+  }
+
+  function rowsHtml(rows){
+    if (!rows || !rows.length) return '';
+    return '<div class="rows">' + rows.map(function(r){
+      return '<div class="row"><span>' + esc(r.k) + '</span><b>' + esc(r.v) + '</b></div>';
+    }).join('') + '</div>';
+  }
+
+  function infoSectionHtml(it){
+    return '<section class="sec" id="secInfo">'
+      + '<div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>' + (it.kind === 'unsold' ? '단지 정보' : '사업 정보') + '</h2></div>'
+      + '<div class="card">' + rowsHtml(it.rows) + '</div></section>';
+  }
+
+  function unitsTableHtml(it){
+    if (!it.units || !it.units.length) return '';
+    var anyHidden = it.units.some(function(u){ return u.hidden; });
+    var h = '<section class="sec" id="secUnsold"><div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>미분양 현황</h2>'
+      + '<span class="sub">' + esc(it.updatedNote || '') + '</span></div><div class="card">';
+    h += '<table class="tbl"><thead><tr><th>전용면적</th><th>총 세대</th><th>미분양</th></tr></thead><tbody>';
+    it.units.forEach(function(u){
+      h += '<tr><td class="num">' + esc(u.area) + '</td><td class="num">' + esc(u.total) + '</td>'
+        + '<td class="num ' + (u.hidden ? 'off' : 'hl') + '">' + esc(u.unsold)
+        + (!u.hidden && u.prev && u.prev !== u.unsold ? '<em>전월 ' + esc(u.prev) + '</em>' : '')
+        + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    if (it.unitsNote) h += '<p class="note-line">' + esc(it.unitsNote) + '</p>';
+    if (anyHidden) h += '<p class="note-line">“업체비공개”는 전남광주통합특별시 공개 자료에 세대수가 비공개로 적힌 형(타입)입니다. 정확한 잔여 세대는 상담으로 확인해 드려요.</p>';
+    h += '</div></section>';
+    return h;
+  }
+
+  function unitsTableHtmlPresale(it){
+    if (!it.unitTypes || !it.unitTypes.length) return '';
+    var h = '<section class="sec" id="secTypes"><div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>타입 · 세대수</h2><span class="sub">사업승인 자료 기준</span></div>'
+      + '<div class="card"><div class="type-chips">' + it.unitTypes.map(function(t){
+        return '<span class="type-chip"><b>' + esc(t.type) + '</b><em>' + esc(t.households) + '</em></span>';
+      }).join('') + '</div>'
+      + '<p class="note-line">공고 전 사업승인(허가) 자료에 표기된 타입·세대수입니다. 실제 분양 타입·물량은 입주자모집공고에서 달라질 수 있어요.</p></div></section>';
+    return h;
+  }
+
+  function saleNewsHtml(it){
+    if (!it.announcements || !it.announcements.length) return '';
+    var h = '<section class="sec" id="secSaleNews"><div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>분양 공고 · 분양가</h2><span class="sub">청약홈 공고 기준</span></div><div class="card">';
+    if (it.priceText) h += '<div class="price-line" style="margin-top:0;margin-bottom:10px"><small>분양가 범위(청약홈 공고 공급금액)</small><b>' + esc(it.priceText) + '</b></div>';
+    it.announcements.forEach(function(a){
+      var meta = [];
+      if (a.announceDate) meta.push('공고 ' + a.announceDate);
+      if (a.supplyScale) meta.push('공급 ' + a.supplyScale);
+      if (a.contract) meta.push('계약 ' + a.contract);
+      if (a.moveIn) meta.push('입주 ' + a.moveIn);
+      h += '<div class="ann">'
+        + '<div class="ann-top"><b>' + esc(a.round) + '</b><span>' + esc(a.announceDate || '') + '</span></div>'
+        + (meta.length ? '<div class="ann-meta">' + meta.map(esc).join(' · ') + '</div>' : '')
+        + (a.price ? '<div class="ann-meta"><em>공고 분양가</em> ' + esc(a.price) + '</div>' : '')
+        + (a.types && a.types.length ? '<div class="ann-types">' + a.types.map(function(t){
+            return '<span><b>' + esc(t.type) + '</b> ' + esc(t.price) + '</span>';
+          }).join('') + '</div>' : '')
+        + (a.url ? '<a class="ann-link" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">청약홈 공고 보기 ↗</a>' : '')
+        + '</div>';
+    });
+    h += '<p class="note-line">공고 당시의 분양가·일정입니다. 현재 남은 세대·분양 조건은 상담으로 확인해 주세요.</p></div></section>';
+    return h;
+  }
+
+  function floorplanHtml(it){
+    if (!it.floorplans || !it.floorplans.length) return '';
+    var groups = {}, order = [];
+    it.floorplans.forEach(function(f, idx){
+      var key = f.pyeong != null ? (f.pyeong + '평형') : '평면도';
+      if (!groups[key]){ groups[key] = []; order.push(key); }
+      var copy = Object.assign({}, f, { _idx: idx });
+      groups[key].push(copy);
+    });
+    var h = '<section class="sec" id="secFloor">'
+      + '<div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>타입 · 평형 정보</h2><span class="sub">평면도 ' + it.floorplans.length + '장</span></div>'
+      + '<div class="card">';
+    order.forEach(function(key){
+      h += '<div class="fp-group-cap">' + esc(key) + '</div><div class="fp-strip">';
+      groups[key].forEach(function(f){
+        h += '<button type="button" class="fp" data-fp="' + f._idx + '">'
+          + '<img src="' + esc(f.img) + '" alt="' + esc(key + ' ' + f.label + ' 평면도') + '" loading="lazy">'
+          + '<span class="fp-t"><b>' + esc(f.label || key) + '</b><small>' + esc(f.desc) + '</small></span>'
+          + '</button>';
+      });
+      h += '</div>';
+    });
+    h += '<p class="fp-hint">평면도를 누르면 크게 볼 수 있어요.</p></div></section>';
+    return h;
+  }
+
+  function nearbyHtml(it){
+    var nb = it.nearby;
+    if (!nb || ((!nb.schools || !nb.schools.length) && (!nb.infra || !nb.infra.length))) return '';
+    var h = '<section class="sec" id="secNear">'
+      + '<div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>주변 환경</h2><span class="sub">단지 좌표에서 가까운 순</span></div><div class="card"><div class="near-grid">';
+    (nb.schools || []).forEach(function(s){
+      h += '<div class="near-row"><small>' + esc(s.level) + '</small><b>' + esc(s.name) + '</b><em>' + esc(s.dist) + '</em></div>';
+    });
+    (nb.infra || []).forEach(function(x){
+      h += '<div class="near-row"><small>' + esc(x.label) + '</small><b>' + esc(x.name) + '</b><em>' + esc(x.dist) + '</em></div>';
+    });
+    h += '</div><p class="note-line">단지 좌표에서 직선거리 기준입니다.</p></div></section>';
+    return h;
+  }
+
+  function pointsHtml(it){
+    if (!it.points || !it.points.length) return '';
+    var h = '<section class="sec" id="secPoints">'
+      + '<div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>주요 포인트</h2></div><div class="card">'
+      + '<ul class="points">' + it.points.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+    if (it.notes && it.notes.length){
+      h += '<div class="notes">' + it.notes.map(function(n){ return '<p>· ' + esc(n) + '</p>'; }).join('') + '</div>';
+    }
+    h += '</div></section>';
+    return h;
+  }
+
+  function interestHtml(it){
+    var opts = ['<option value="">선택 안 함 (상담으로 안내받기)</option>'];
+    (it.pyeongOptions || []).forEach(function(p){ opts.push('<option value="' + esc(p) + '">' + esc(p) + '</option>'); });
+    opts.push('<option value="기타(상담)">기타 (상담)</option>');
+    return '<section class="sec card interest" id="interest">'
+      + '<div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>관심고객 등록</h2><span class="sub">분양 상담 신청</span></div>'
+      + '<p class="lede">이름과 연락처만 남겨 주시면 <b>다온홈즈</b>에서 이 단지의 분양 조건·남은 세대·방문 가능 일정을 안내해 드려요. 남겨 주신 내용은 <b>' + esc(it.name) + '</b> 관심고객으로 접수됩니다.</p>'
+      + '<form id="interestForm" novalidate autocomplete="on">'
+      +   '<label class="fld"><span>이름 <i>*</i></span><input id="fName" name="name" type="text" autocomplete="name" maxlength="40" placeholder="성함을 적어 주세요" required></label>'
+      +   '<label class="fld"><span>휴대폰 번호 <i>*</i></span><input id="fPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" required></label>'
+      +   '<label class="fld"><span>관심 평형</span><select id="fPyeong" name="pyeong">' + opts.join('') + '</select></label>'
+      +   '<label class="fld"><span>문의사항</span><textarea id="fMemo" name="memo" rows="3" maxlength="300" placeholder="예: 84㎡ 분양가·남은 세대, 방문 가능 시간, 대출 상담"></textarea></label>'
+      +   '<label class="agree" id="fAgreeWrap"><input type="checkbox" id="fAgree"><span><b>개인정보 수집·이용에 동의합니다</b> <i>*</i><small>성함·연락처·관심 평형·문의사항을 분양 상담 목적으로만 사용하며, 상담 완료 후 파기합니다.</small></span></label>'
+      +   '<p class="form-msg" id="fMsg" role="alert" hidden></p>'
+      +   '<button type="submit" class="btn primary" id="fSubmit">관심고객 등록하기</button>'
+      +   '<p class="form-alt">급한 문의는 ☎ <a href="tel:16662553" style="font-weight:900;color:#1F2937">' + esc(PHONE) + '</a> 로 전화 주세요.</p>'
+      + '</form>'
+      + '<div class="done" id="fDone" hidden></div>'
+      + '</section>';
+  }
+
+  function sourcesHtml(it, data){
+    var h = '';
+    if (it.sources && it.sources.length){
+      h += '<section class="sec" id="secSrc"><div class="sec-head"><span class="sec-no">' + nextNo() + '</span><h2>자료 출처</h2></div><div class="card"><ul class="src-list">';
+      it.sources.forEach(function(s){
+        var title = esc(s.title || s.org || '출처');
+        var org = s.org ? esc(s.org) + (s.publishedOn ? ' · ' + esc(s.publishedOn) : '') : '';
+        h += '<li>' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer"><b>' + title + '</b></a>' : '<b>' + title + '</b>')
+          + (org ? '<span>' + org + '</span>' : '') + '</li>';
+      });
+      h += '</ul></div></section>';
+    }
+    return h;
+  }
+
+  function backCardHtml(it){
+    return '<div class="back-card">'
+      + '<a class="btn line" href="' + esc(appDeepLink(it)) + '">여순광 모든 아파트 앱으로 돌아가기</a>'
+      + '<a class="btn ghost" href="./">다른 미분양 · 분양예정 단지 보기</a>'
+      + '</div>'
+      + '<p class="disclaimer" id="disc"></p>';
+  }
+
+  /* ───────────── 지도 ───────────── */
+  function initMap(it){
+    var el = $('map');
+    if (!el || it.lat == null || it.lng == null) return;
+    if (!window.L){ el.innerHTML = '<div class="map-fail">지도를 불러오지 못했어요. 아래 주소·지도 링크를 이용해 주세요.</div>'; return; }
+    try {
+      var map = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
+      map.setView([it.lat, it.lng], 16, { animate: false });
+      map.panBy([0, 16], { animate: false });
+      var tiers = [
+        { url: 'https://mt{s}.google.com/vt/lyrs=m&hl=ko&scale=2&x={x}&y={y}&z={z}', sub: ['0', '1', '2', '3'], attr: '&copy; Google' },
+        { url: 'https://mt{s}.google.com/vt/lyrs=m&hl=ko&scale=1&x={x}&y={y}&z={z}', sub: ['0', '1', '2', '3'], attr: '&copy; Google' },
+        { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', sub: null, attr: '&copy; OpenStreetMap' },
+        { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', sub: 'abcd', attr: '&copy; OpenStreetMap &copy; CARTO' }
+      ];
+      var layer = null;
+      function mount(i){
+        if (i >= tiers.length) return;
+        if (layer){ try { map.removeLayer(layer); } catch (e) {} }
+        var t = tiers[i];
+        var opt = { maxZoom: 20, attribution: t.attr, keepBuffer: 1 };
+        if (t.sub) opt.subdomains = t.sub;
+        layer = L.tileLayer(t.url, opt);
+        var loaded = 0, errs = 0;
+        layer.on('tileload', function(){ loaded++; });
+        layer.on('tileerror', function(){
+          errs++;
+          if (loaded === 0 && errs >= 3) mount(i + 1);
+        });
+        layer.addTo(map);
+      }
+      mount(0);
+      var pinCls = it.kind === 'unsold' ? 'unsold' : 'presale';
+      var nm = String(it.name || '');
+      var ico = L.divIcon({
+        className: '',
+        html: '<div class="dn-pin ' + pinCls + '"><span class="pulse"></span><span class="dot"></span>'
+            + '<span class="lbl' + (nm.length > 11 ? ' long' : '') + '">' + esc(nm) + '</span></div>',
+        iconSize: [34, 34], iconAnchor: [17, 17]
+      });
+      L.marker([it.lat, it.lng], { icon: ico, interactive: false, keyboard: false }).addTo(map);
+      S.map = map;
+    } catch (e) {
+      el.innerHTML = '<div class="map-fail">지도를 표시하지 못했어요. 주소와 지도 링크를 확인해 주세요.</div>';
+    }
+  }
+
+  /* ───────────── Supabase — DAON_MARKET_NOTE_STATE.state.reservations 에 저장 ───────────── */
+  function cloudHeaders(extra){
+    var h = { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY };
+    if (extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+    return h;
+  }
+  function pullState(){
+    return fetch(SUPA_URL + '/rest/v1/' + TABLE + '?select=code,data,updated_at&code=eq.' + encodeURIComponent(ROW_ID),
+      { headers: cloudHeaders(), cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('pull ' + r.status); return r.json(); })
+      .then(function(rows){ return (rows && rows[0] && rows[0].data) ? rows[0].data : null; });
+  }
+  function emptyState(){ return { v: 1, notes: {}, listings: [], brokers: [], reservations: [], appUsers: [], partnerBrokers: [], auctions: [], updatedAt: '' }; }
+  function nowIso(){ return new Date().toISOString(); }
+  function newId(){ return 'R' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36); }
+  function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+
+  function saveReservation(it, rec){
+    var tries = 0;
+    function verify(){
+      return pullState().then(function(data){
+        var ok = !!(data && Array.isArray(data.reservations) && data.reservations.some(function(x){ return x && x.id === rec.id; }));
+        if (ok) return true;
+        if (tries < 3){ return attempt(); }
+        throw new Error('verify failed');
+      });
+    }
+    function attempt(){
+      tries++;
+      return pullState().then(function(data){
+        data = (data && typeof data === 'object') ? data : emptyState();
+        if (!Array.isArray(data.reservations)) data.reservations = [];
+        if (!data.reservations.some(function(x){ return x && x.id === rec.id; })) data.reservations.push(rec);
+        data.updatedAt = nowIso();
+        var stamp = nowIso();
+        return fetch(SUPA_URL + '/rest/v1/' + TABLE + '?on_conflict=code', {
+          method: 'POST',
+          headers: cloudHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify([{ code: ROW_ID, data: data, updated_at: stamp }])
+        }).then(function(res){ if (!res.ok) throw new Error('push ' + res.status); return verify(); });
+      }).catch(function(err){
+        if (tries < 3) return sleep(500 + tries * 400).then(attempt);
+        throw err;
+      });
+    }
+    return attempt();
+  }
+
+  function phoneDigits(v){ return String(v || '').replace(/[^0-9]/g, ''); }
+  function phoneValid(v){ return /^0\d{8,10}$/.test(phoneDigits(v)); }
+
+  function bindForm(it){
+    var form = $('interestForm'); if (!form) return;
+    var nameEl = $('fName'), phoneEl = $('fPhone'), pyEl = $('fPyeong'), memoEl = $('fMemo'), agreeEl = $('fAgree'), agreeWrap = $('fAgreeWrap'), msgEl = $('fMsg'), btn = $('fSubmit');
+    var pending = null;
+
+    function showErr(msg, focusEl){
+      if (msgEl){ msgEl.textContent = msg; msgEl.hidden = !msg; }
+      if (focusEl && focusEl.focus){ try { focusEl.focus(); } catch (e) {} }
+    }
+    [nameEl, phoneEl].forEach(function(el){ if (el) el.addEventListener('input', function(){ el.classList.remove('err'); if (msgEl) msgEl.hidden = true; }); });
+    if (agreeEl) agreeEl.addEventListener('change', function(){ agreeWrap.classList.remove('err'); if (msgEl) msgEl.hidden = true; });
+
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      if (S.saving) return;
+      var name = String(nameEl.value || '').trim();
+      var phone = String(phoneEl.value || '').trim();
+      var pyeong = pyEl ? String(pyEl.value || '') : '';
+      var memo = memoEl ? String(memoEl.value || '').trim().slice(0, 300) : '';
+      nameEl.classList.remove('err'); phoneEl.classList.remove('err'); agreeWrap.classList.remove('err');
+      if (!name){ nameEl.classList.add('err'); showErr('성함을 입력해 주세요.', nameEl); return; }
+      if (!phone){ phoneEl.classList.add('err'); showErr('휴대폰 번호를 입력해 주세요.', phoneEl); return; }
+      if (!phoneValid(phone)){ phoneEl.classList.add('err'); showErr('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)', phoneEl); return; }
+      if (!agreeEl.checked){ agreeWrap.classList.add('err'); showErr('개인정보 수집·이용에 동의해 주세요.'); return; }
+
+      var fireAt = nowIso();
+      if (!pending) pending = newId();
+      var memoLine = '🌐 미니홈피 관심고객' + (memo ? ' · ' + memo : '');
+      var rec = {
+        id: pending, key: it.entryKey || '', aptName: it.name || '', city: it.city || '',
+        kind: 'sale', partnerId: '', partnerOffice: '', partnerPhone: '',
+        pyeong: pyeong || '', name: name, phone: phone,
+        visitDate: '', timeSlot: '',
+        memo: memoLine.slice(0, 300), agree: true,
+        status: '접수대기', deleted: false, createdAt: fireAt, updatedAt: fireAt
+      };
+
+      S.saving = true;
+      btn.disabled = true; btn.textContent = '접수 중…';
+      showErr('');
+      saveReservation(it, rec).then(function(){
+        S.saving = false;
+        try { localStorage.setItem('daonMiniLast', JSON.stringify({ name: name, phone: phone })); } catch (e) {}
+        pending = null;
+        showDone(it, rec);
+        toast('관심고객 등록이 접수됐어요.');
+      }).catch(function(){
+        S.saving = false;
+        btn.disabled = false; btn.textContent = '관심고객 등록하기';
+        showErr('지금은 접수가 잘 안 돼요. 잠시 후 다시 눌러 주시거나 ☎ ' + PHONE + ' 로 전화 주세요.');
+      });
+    });
+  }
+
+  function showDone(it, rec){
+    var form = $('interestForm'), done = $('fDone');
+    if (!form || !done) return;
+    form.hidden = true;
+    done.hidden = false;
+    var ctaI = $('ctaInterest'); if (ctaI){ ctaI.setAttribute('href', 'tel:16662553'); ctaI.textContent = '☎ ' + PHONE + ' 전화하기'; }
+    done.innerHTML = '<div class="done-ic">✓</div>'
+      + '<h3>관심고객 등록이 접수됐어요</h3>'
+      + '<p>다온홈즈에서 곧 연락드려 <b>' + esc(it.name) + '</b> 의 분양 조건과 방문 일정을 안내해 드릴게요.</p>'
+      + '<dl>'
+      +   '<div><dt>단지</dt><dd>' + esc(it.name) + '</dd></div>'
+      +   '<div><dt>이름</dt><dd>' + esc(rec.name) + '</dd></div>'
+      +   '<div><dt>연락처</dt><dd>' + esc(rec.phone) + '</dd></div>'
+      +   '<div><dt>관심 평형</dt><dd>' + esc(rec.pyeong || '상담으로 안내') + '</dd></div>'
+      + '</dl>'
+      + '<a class="btn primary" href="tel:16662553">☎ ' + esc(PHONE) + ' 바로 전화하기</a>'
+      + '<button type="button" class="btn line" id="fAgain">다른 분 관심고객 등록하기</button>';
+    var again = $('fAgain');
+    if (again) again.addEventListener('click', function(){
+      form.reset(); form.hidden = false; done.hidden = true;
+      var ctaI = $('ctaInterest'); if (ctaI){ ctaI.setAttribute('href', '#interest'); ctaI.textContent = '관심고객 등록하기'; }
+      var btn = $('fSubmit'); if (btn){ btn.disabled = false; btn.textContent = '관심고객 등록하기'; }
+      try { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    });
+    try { done.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+
+  /* ───────────── 평면도 시트 ───────────── */
+  function openSheet(it, idx){
+    var f = it.floorplans[idx]; if (!f) return;
+    $('fpImg').src = f.img;
+    $('fpImg').alt = (f.label || '') + ' 평면도';
+    $('fpCap').innerHTML = '<b>' + esc((f.pyeong != null ? f.pyeong + '평형 ' : '') + (f.label || '')) + '</b><small>' + esc(f.desc) + '</small>';
+    $('fpSheet').hidden = false;
+  }
+  function closeSheet(){ $('fpSheet').hidden = true; $('fpImg').removeAttribute('src'); }
+
+  /* ───────────── 공유(링크 복사) ───────────── */
+  function copyLink(){
+    var url = location.href;
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast(ok ? '링크를 복사했어요.' : '링크를 길게 눌러 복사해 주세요.');
+      } catch (e) { toast('링크를 길게 눌러 복사해 주세요.'); }
+    }
+    if (navigator.share){
+      navigator.share({ title: document.title, url: url }).catch(function(){});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){ toast('링크를 복사했어요.'); }).catch(fallback);
+    } else fallback();
+  }
+
+  /* ───────────── 단지 상세 화면 ───────────── */
+  function renderItem(data, it){
+    S.item = it;
+    document.title = it.name + ' · ' + it.badge + ' | 여순광 모든 아파트';
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', it.city + ' ' + it.name + ' ' + it.badge + ' 안내 — 위치, 세대수, 평형, 일정 확인 후 관심고객 등록. 다온홈즈 1666-2553');
+
+    S.seq = 0;
+    var html = '';
+    html += heroHtml(it);
+    html += mapSectionHtml(it);
+    html += infoSectionHtml(it);
+    if (it.kind === 'unsold') html += unitsTableHtml(it);
+    else html += unitsTableHtmlPresale(it);
+    html += saleNewsHtml(it);
+    html += floorplanHtml(it);
+    html += nearbyHtml(it);
+    html += pointsHtml(it);
+    html += interestHtml(it);
+    html += sourcesHtml(it, data);
+    html += backCardHtml(it);
+    $('app').innerHTML = html;
+
+    // 디스클레이머
+    var disc = $('disc');
+    if (disc && data.disclaimer) disc.textContent = '※ ' + data.disclaimer;
+
+    // 앱으로 돌아가기
+    var bk = appDeepLink(it);
+    var topBack = $('topBack'); if (topBack) topBack.href = bk;
+    var brand = document.querySelector('.brand'); if (brand) brand.href = bk;
+
+    // 지도
+    initMap(it);
+
+    // 폼
+    bindForm(it);
+
+    // 평면도 클릭
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fp]'), function(b){
+      b.addEventListener('click', function(){ openSheet(it, Number(b.getAttribute('data-fp'))); });
+    });
+    var fpClose = $('fpClose'); if (fpClose) fpClose.addEventListener('click', closeSheet);
+    var sheet = $('fpSheet'); if (sheet) sheet.addEventListener('click', function(e){ if (e.target === sheet) closeSheet(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sheet && !sheet.hidden) closeSheet(); });
+
+    var shareBtn = $('shareBtn'); if (shareBtn) shareBtn.addEventListener('click', copyLink);
+
+    // 하단 고정 CTA
+    var cta = $('ctaBar'); if (cta){ cta.hidden = false; }
+    $('ctaCall').href = 'tel:16662553';
+
+    // 이전에 입력한 이름·연락처가 있으면 미리 채워 준다
+    try {
+      var last = JSON.parse(localStorage.getItem('daonMiniLast') || 'null');
+      if (last && last.name && $('fName') && !$('fName').value){ $('fName').value = last.name; }
+      if (last && last.phone && $('fPhone') && !$('fPhone').value){ $('fPhone').value = last.phone; }
+    } catch (e) {}
+  }
+
+  /* ───────────── 목록(디렉터리) 화면 ───────────── */
+  function renderIndex(data){
+    document.title = '미분양 · 분양예정 단지 안내 | 여순광 모든 아파트';
+    var unsold = data.items.filter(function(x){ return x.kind === 'unsold'; });
+    var presale = data.items.filter(function(x){ return x.kind !== 'unsold'; });
+    function card(it){
+      var badgeCls = it.kind === 'unsold' ? 'unsold' : 'presale';
+      var sub = (it.points && it.points[0]) ? it.points[0] : (it.address || '');
+      return '<a class="dir-card" href="?id=' + encodeURIComponent(it.slug) + '">'
+        + '<span class="d-main">'
+        +   '<span class="d-top"><span class="badge ' + badgeCls + '">' + esc(it.badge) + '</span>'
+        +     '<span class="city-tag ' + cityCls(it.city) + '">' + esc(it.city) + '</span>'
+        +     (it.isRef ? '<span class="status-sub">참고</span>' : '')
+        +   '</span>'
+        +   '<span class="d-name" style="display:block;margin-top:5px">' + esc(it.name) + '</span>'
+        +   '<span class="d-sub">' + esc(sub) + '</span>'
+        + '</span>'
+        + '<span class="d-go" aria-hidden="true">›</span>'
+        + '</a>';
+    }
+    var html = '<div class="dir-head">'
+      + '<p class="eyebrow">DAONHOMES · YEOSU / SUNCHEON / GWANGYANG</p>'
+      + '<h1>여순광 미분양 · 분양예정 단지</h1>'
+      + '<p>단지를 누르면 그 단지의 <b>전용 미니 홈페이지</b>가 열려요. 위치·세대수·평형·일정을 보고 <b>관심고객 등록</b>으로 분양 상담을 신청할 수 있어요.</p>'
+      + '</div>'
+      + '<div class="dir-sec"><div class="dir-sec-head"><span class="badge unsold">미분양</span><h2>미분양 단지</h2><span class="dir-count">' + unsold.length + '곳</span></div>'
+      + '<div class="dir-list">' + unsold.map(card).join('') + '</div></div>'
+      + '<div class="dir-sec"><div class="dir-sec-head"><span class="badge presale">분양예정</span><h2>분양 예정 단지</h2><span class="dir-count">' + presale.length + '곳</span></div>'
+      + '<div class="dir-list">' + presale.map(card).join('') + '</div></div>'
+      + '<div class="back-card"><a class="btn line" href="../">여순광 모든 아파트 앱으로 돌아가기</a></div>'
+      + '<p class="disclaimer">※ ' + esc(data.disclaimer || '') + '</p>';
+    $('app').innerHTML = html;
+  }
+
+  function renderNotFound(data, rawId){
+    var html = '<div class="dir-head"><p class="eyebrow">NOT FOUND</p><h1>단지 정보를 찾을 수 없어요</h1>'
+      + '<p style="margin-top:12px">“' + esc(rawId) + '” 에 해당하는 미분양 · 분양예정 단지를 찾지 못했어요.</p></div>'
+      + '<div class="back-card"><a class="btn primary" href="./">미분양 · 분양예정 단지 목록 보기</a>'
+      + '<a class="btn line" href="../">여순광 모든 아파트 앱으로 돌아가기</a></div>';
+    $('app').innerHTML = html;
+  }
+
+  /* ───────────── 시작 ───────────── */
+  function boot(){
+    loadData().then(function(data){
+      S.data = data;
+      var id = qs('id');
+      if (!id){ renderIndex(data); return; }
+      var it = resolveItem(data, id);
+      if (!it){ renderNotFound(data, id); return; }
+      renderItem(data, it);
+    }).catch(function(err){
+      var app = $('app');
+      app.innerHTML = '<div class="dir-head"><p class="eyebrow">ERROR</p><h1>정보를 불러오지 못했어요</h1>'
+        + '<p style="margin-top:12px">인터넷 연결을 확인하고 다시 열어 주세요. 급한 문의는 ☎ <a href="tel:16662553" style="font-weight:900">' + PHONE + '</a></p></div>'
+        + '<div class="back-card"><button type="button" class="btn primary" onclick="location.reload()">다시 시도</button>'
+        + '<a class="btn line" href="../">여순광 모든 아파트 앱으로 돌아가기</a></div>';
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
