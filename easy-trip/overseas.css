@@ -341,6 +341,19 @@
   padding: 2px 6px; white-space: nowrap;
 }
 .bko-pin-tip.leaflet-tooltip::before { border-right-color: #cfe8fa; }
+/* ---- v188 · 🚗 동선을 순서대로 달리는 모형차 ---- */
+.bko-carbox { background: transparent; border: 0; pointer-events: none; }
+.bko-car {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.97);
+  border: 2px solid #0f4c81;
+  box-shadow: 0 3px 9px rgba(16, 60, 93, 0.38), 0 0 0 3px rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.bko-car-ic { display: block; font-size: 17px; line-height: 1; transition: transform 0.16s ease; }
+/* 🚗 이모지는 왼쪽을 본다 — 오른쪽으로 갈 때만 좌우반전 */
+.bko-car-ic.is-right { transform: scaleX(-1); }
 .bko-mp { width: 100%; }
 .bko-mp-b { padding: 6px 2px 2px; }
 .bko-mp-b b { display: block; font-size: 14px; color: var(--ink); }
