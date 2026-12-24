@@ -50,7 +50,35 @@
     return pool.slice(0, 6).sort((a, b) => a - b);
   }
 
-  /* ---------------- 🎁 메가커피 기프티콘 10잔 한정 이벤트 (Supabase bk_rooms 공용 저장소) ---------------- */
+  /* ---------------- URL params & card ownership ---------------- */
+  const params = new URLSearchParams(location.search);
+  const IS_OG = params.has('og');
+
+  /* 마영철님 전용 커피 쿠폰 이벤트는 '마영철님이 보낸 원본 카드'(from=마영철 또는 from 없음, 재공유 플래그 없음)에서만 동작.
+     다른 사람이 자기 이름으로 새 공유 카드를 만들면(from=다른이름 / shared=1 / mode=card) 운세·덕담만 열립니다.
+     단, 누군가 기프티콘을 직접 등록해 만든 카드(?from=이름&cid=xxxxxxxx)는 그 cid 전용 쿠폰 이벤트가 열립니다. */
+  const CARD_OWNER = '마영철';
+  const RESHARE_KEYS = ['shared', 'reshare', 'repost'];
+  function hasReshareFlag() {
+    for (const k of RESHARE_KEYS) {
+      const v = params.get(k);
+      if (v === '1' || v === 'true') return true;
+    }
+    return params.get('mode') === 'card';
+  }
+  const CID_RE = /^[a-z0-9]{6,16}$/;
+  const CID_CAMPAIGN = (function () {
+    const raw = (params.get('cid') || '').trim().toLowerCase();
+    return CID_RE.test(raw) ? raw : '';
+  })();
+  const OWNER_CARD = (function () {
+    if (CID_CAMPAIGN) return false;
+    const fromParam = (params.get('from') || '').trim();
+    return (fromParam === '' || fromParam === CARD_OWNER) && !hasReshareFlag();
+  })();
+  const HAS_COUPON = !!(CID_CAMPAIGN || OWNER_CARD); // 이 카드에 열려 있는 기프티콘 추첨 이벤트가 있는지
+
+  /* ---------------- 🎁 크리스마스 기프티콘 추첨 이벤트 (Supabase bk_rooms 공용 저장소) ---------------- */
   const GIFT_CFG = {
     url: 'https://oqzutbnktgqsfunapanu.supabase.co',
     key: 'sb_publishable_Y96Wvi8Wom6BHNKGd4idnQ_rDImlVyK',
@@ -61,8 +89,33 @@
     value: '2,000원 이하',
     prizePrefix: 'XMAS_CARD_2026_GIFT_PRIZE_',
     localKey: 'xmas_card_2026_gift_v1',
-    deviceKey: 'xmas_card_2026_device'
+    deviceKey: 'xmas_card_2026_device',
+    defaultPrize: '메가MGC커피 (ICE)아메리카노'
   };
+  /* 현재 카드의 이벤트 설정 — cid 카드면 그 cid 전용 SLOT/PRIZE 행을, 아니면 마영철님 원본 10잔 이벤트를 씁니다. */
+  const campaign = CID_CAMPAIGN ? {
+    kind: 'cid',
+    cid: CID_CAMPAIGN,
+    prefix: 'XMAS_GIFT_' + CID_CAMPAIGN + '_SLOT_',
+    prizePrefix: 'XMAS_GIFT_' + CID_CAMPAIGN + '_PRIZE_',
+    localKey: 'xmas2026_gift_' + CID_CAMPAIGN,
+    winRate: 1,                                 // 직접 등록한 쿠폰 카드는 남은 쿠폰이 있으면 먼저 뽑은 사람이 바로 받아요 (선착순)
+    prize: GIFT_CFG.defaultPrize,
+    value: '',
+    total: 0                                    // fetchSlots 로 확인
+  } : {
+    kind: 'owner',
+    cid: '',
+    prefix: GIFT_CFG.prefix,
+    prizePrefix: GIFT_CFG.prizePrefix,
+    localKey: GIFT_CFG.localKey,
+    winRate: GIFT_CFG.winRate,                  // 45% 확률 (10잔 소진 시 자동 0%)
+    prize: GIFT_CFG.prize,
+    value: GIFT_CFG.value,
+    total: GIFT_CFG.total
+  };
+  const campaignMeta = { total: campaign.total, name: campaign.kind === 'owner' ? GIFT_CFG.prize : '' };
+
   const Gift = (function () {
     let deviceId = '';
     try {
@@ -74,20 +127,42 @@
     } catch (e) { deviceId = 'dev-' + Math.random().toString(36).slice(2, 10); }
 
     function readRecord() {
-      try { return JSON.parse(localStorage.getItem(GIFT_CFG.localKey) || 'null'); } catch (e) { return null; }
+      try { return JSON.parse(localStorage.getItem(campaign.localKey) || 'null'); } catch (e) { return null; }
     }
     function writeRecord(rec) {
-      try { localStorage.setItem(GIFT_CFG.localKey, JSON.stringify(rec)); } catch (e) {}
+      try { localStorage.setItem(campaign.localKey, JSON.stringify(rec)); } catch (e) {}
     }
     function headers(extra) {
       const h = { apikey: GIFT_CFG.key, Authorization: 'Bearer ' + GIFT_CFG.key, 'Content-Type': 'application/json' };
       if (extra) for (const k in extra) h[k] = extra[k];
       return h;
     }
-    function slotCode(n) { return GIFT_CFG.prefix + n; }
-    function prizeCode(n) { return GIFT_CFG.prizePrefix + n; }
+    function slotCode(n) { return campaign.prefix + n; }
+    function prizeCode(n) { return campaign.prizePrefix + n; }
+    function slotNoFromCode(code) {
+      const m = /_SLOT_(\d+)$/.exec(code || '');
+      return m ? parseInt(m[1], 10) : 0;
+    }
     // 슬롯 현황(메타)만 읽음 — 기프티콘 이미지·바코드는 포함되지 않음
     async function fetchSlots() {
+      if (campaign.kind === 'cid') {
+        const url = GIFT_CFG.url + '/rest/v1/bk_rooms?select=code,data&code=like.' + campaign.prefix + '*';
+        const r = await fetch(url, { headers: headers(), cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const rows = await r.json();
+        const out = [];
+        for (const row of rows) {
+          const n = slotNoFromCode(row.code);
+          if (n > 0) out.push({ slot: n, code: row.code, data: row.data || null });
+        }
+        out.sort(function (a, b) { return a.slot - b.slot; });
+        if (out.length) {
+          campaignMeta.total = out.length;
+          const named = out.find(function (s) { return s.data && s.data.prize; });
+          if (named) campaignMeta.name = named.data.prize;
+        }
+        return out;
+      }
       const codes = [];
       for (let i = 1; i <= GIFT_CFG.total; i++) codes.push(slotCode(i));
       const url = GIFT_CFG.url + '/rest/v1/bk_rooms?select=code,data&code=in.(' + codes.join(',') + ')';
@@ -113,10 +188,10 @@
       const base = slot.data || {};
       const next = Object.assign({}, base, {
         slot: slot.slot,
-        prize: base.prize || GIFT_CFG.prize,
-        value: base.value || GIFT_CFG.value,
+        prize: base.prize || campaignMeta.name || campaign.prize || GIFT_CFG.defaultPrize,
         claimed: { at: new Date().toISOString(), device: deviceId }
       });
+      if (campaign.kind === 'owner') next.value = base.value || GIFT_CFG.value;
       // 조건부 PATCH: claimed 가 비어 있을 때만 원자적으로 성공 (한 장은 한 사람만)
       const url = GIFT_CFG.url + '/rest/v1/bk_rooms?code=eq.' + encodeURIComponent(slot.code) + '&data->>claimed=is.null';
       const r = await fetch(url, {
@@ -134,60 +209,81 @@
       if (win.status !== 'ready') return win;
       try {
         const pz = await fetchPrize(win.slot);
-        if (pz && pz.image) { win.image = pz.image; win.barcode = pz.barcode || ''; }
+        if (pz) {
+          if (pz.name) win.prize = pz.name;
+          if (typeof pz.barcode === 'string') win.barcode = pz.barcode;
+          if (pz.image) win.image = pz.image;
+        }
       } catch (e) {}
       return win;
     }
     async function tryClaim() {
-      if (!OWNER_CARD) return null; // 다른 사람이 만든 공유 카드에는 커피 쿠폰 이벤트가 열리지 않음 (운세만)
+      if (!HAS_COUPON) return null; // 쿠폰 이벤트가 없는 공유 카드: 운세·행운 숫자만
       const rec = readRecord();
       if (rec && rec.won) {
         // 이미 이 기기에서 당첨됨 → 다시 시도하지 않고, 그 슬롯 1장의 기프티콘만 다시 불러옴
-        let win = { slot: rec.slot, prize: GIFT_CFG.prize, value: GIFT_CFG.value, status: 'pending_upload' };
+        let win = { slot: rec.slot, prize: rec.prize || campaign.prize, value: rec.value || campaign.value, status: 'pending_upload', total: rec.total || campaignMeta.total };
         try {
           const slots = await fetchSlots();
           const mine = slots.find(function (s) { return s.slot === rec.slot; });
-          if (mine && mine.data) win = Object.assign({ slot: rec.slot }, mine.data);
+          if (mine && mine.data) win = Object.assign({ slot: rec.slot, total: campaignMeta.total }, mine.data);
         } catch (e) {}
+        win.total = campaignMeta.total || rec.total || win.total;
         return await attachPrize(win);
       }
-      if (Math.random() >= GIFT_CFG.winRate) return null; // 45% 확률 (10잔 소진 시 아래에서 자동 0%)
+      if (campaign.winRate < 1 && Math.random() >= campaign.winRate) return null; // 마영철님 원본 카드: 45% 확률
       let slots;
       try { slots = await fetchSlots(); } catch (e) { return null; }
       const free = slots.filter(function (s) { return s.data && s.data.status === 'ready' && !s.data.claimed; });
-      if (!free.length) return null;
+      if (!free.length) return null; // 선착순 마감
       for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = free[i]; free[i] = free[j]; free[j] = t; }
       for (const s of free) {
         try {
           const win = await claimSlot(s);
           if (win) {
-            writeRecord({ won: true, slot: s.slot, at: new Date().toISOString(), device: deviceId });
-            return await attachPrize(win);
+            writeRecord({ won: true, slot: s.slot, at: new Date().toISOString(), device: deviceId, prize: win.prize || campaign.prize, value: win.value || '', total: campaignMeta.total || campaign.total });
+            const out = await attachPrize(win);
+            out.total = campaignMeta.total || campaign.total;
+            return out;
           }
         } catch (e) { /* 다음 슬롯 시도 */ }
       }
       return null;
     }
-    return { tryClaim: tryClaim, readRecord: readRecord, fetchSlots: fetchSlots, fetchPrize: fetchPrize, slotCode: slotCode, prizeCode: prizeCode };
-  })();
-
-  const params = new URLSearchParams(location.search);
-  const IS_OG = params.has('og');
-
-  /* 마영철님 전용 커피 쿠폰 이벤트는 '마영철님이 보낸 원본 카드'(from=마영철 또는 from 없음, 재공유 플래그 없음)에서만 동작.
-     다른 사람이 자기 이름으로 새 공유 카드를 만들면(from=다른이름 / shared=1 / mode=card) 운세·덕담만 열립니다. */
-  const CARD_OWNER = '마영철';
-  const RESHARE_KEYS = ['shared', 'reshare', 'repost'];
-  function hasReshareFlag() {
-    for (const k of RESHARE_KEYS) {
-      const v = params.get(k);
-      if (v === '1' || v === 'true') return true;
+    /* ----- 내가 산 기프티콘을 카드에 등록하기 위한 저장 도우미 (bk_rooms 공용 저장소) ----- */
+    async function codeExists(code) {
+      const url = GIFT_CFG.url + '/rest/v1/bk_rooms?select=code&code=eq.' + encodeURIComponent(code);
+      const r = await fetch(url, { headers: headers(), cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json();
+      return rows.length > 0;
     }
-    return params.get('mode') === 'card';
-  }
-  const OWNER_CARD = (function () {
-    const fromParam = (params.get('from') || '').trim();
-    return (fromParam === '' || fromParam === CARD_OWNER) && !hasReshareFlag();
+    async function insertRows(rows) {
+      const r = await fetch(GIFT_CFG.url + '/rest/v1/bk_rooms', {
+        method: 'POST',
+        headers: headers({ Prefer: 'return=minimal' }),
+        body: JSON.stringify(rows)
+      });
+      if (!r.ok) {
+        let detail = '';
+        try { detail = (await r.text()).slice(0, 200); } catch (e) {}
+        throw new Error('HTTP ' + r.status + (detail ? ' ' + detail : ''));
+      }
+      return true;
+    }
+    async function insertRow(code, data) {
+      return insertRows([{ code: code, data: data, updated_at: new Date().toISOString() }]);
+    }
+    async function removeByPrefix(pfx) { // 실패 시 방금 만든 임시 행 정리 (XMAS_GIFT_{cid}_*)
+      const r = await fetch(GIFT_CFG.url + '/rest/v1/bk_rooms?code=like.' + pfx + '*', { method: 'DELETE', headers: headers() });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return true;
+    }
+    return {
+      tryClaim: tryClaim, readRecord: readRecord, writeRecord: writeRecord,
+      fetchSlots: fetchSlots, fetchPrize: fetchPrize, slotCode: slotCode, prizeCode: prizeCode,
+      codeExists: codeExists, insertRow: insertRow, insertRows: insertRows, removeByPrefix: removeByPrefix
+    };
   })();
 
   const state = {
@@ -245,6 +341,7 @@
   const prizeCode = $('prizeCode');
   const prizeBarcode = $('prizeBarcode');
   const prizeCopyBtn = $('prizeCopyBtn');
+  const prizeNote = $('prizeNote');
   const giftStock = $('giftStock');
 
   /* ---------------- toast ---------------- */
@@ -703,7 +800,8 @@
     app.dataset.theme = state.theme;
     if (!IS_OG) updateUrl();
   }
-  function buildShareUrl() {
+  function buildShareUrl(opts) {
+    opts = opts || {};
     const p = new URLSearchParams();
     const fromName = (state.from || '').trim() || CARD_OWNER;
     p.set('from', fromName);
@@ -712,9 +810,14 @@
     const msg = displayMsg();
     if (msg !== PRESETS.friends) p.set('msg', msg);
     if (state.theme !== 'midnight') p.set('theme', state.theme);
-    // 다른 사람이 자기 이름으로 만든 카드(또는 이미 재공유된 카드)에서 공유하면 재공유 플래그를 붙여
-    // 받는 사람에게는 커피 쿠폰 이벤트가 열리지 않게 합니다.
-    if (fromName !== CARD_OWNER || !OWNER_CARD) p.set('shared', '1');
+    if (opts.keepCid && CID_CAMPAIGN) {
+      // 기프티콘을 직접 등록해 만든 카드(?cid=...)는 주소창에서도 그 쿠폰 카드 그대로 유지
+      p.set('cid', CID_CAMPAIGN);
+    } else if (fromName !== CARD_OWNER || !OWNER_CARD) {
+      // 다른 사람이 자기 이름으로 만든 카드(또는 이미 재공유된 카드)에서 공유하면 재공유 플래그를 붙여
+      // 받는 사람에게는 커피 쿠폰 이벤트가 열리지 않게 합니다. (공유 링크 복사 = 쿠폰 없는 일반 운세·덕담 카드)
+      p.set('shared', '1');
+    }
     let base;
     try {
       base = (location.origin && location.origin !== 'null') ? location.origin + location.pathname : location.href.split('?')[0];
@@ -722,7 +825,7 @@
     return base + '?' + p.toString().replace(/\+/g, '%20');
   }
   function updateUrl() {
-    try { history.replaceState(null, '', buildShareUrl()); } catch (e) {}
+    try { history.replaceState(null, '', buildShareUrl({ keepCid: true })); } catch (e) {}
   }
 
   fromInput.addEventListener('input', () => { state.from = fromInput.value.slice(0, 20); syncUI(); });
@@ -790,6 +893,273 @@
     }
   });
 
+  /* ---------------- 🎁 나도 기프티콘 넣어 선물하기 (내가 산 쿠폰 등록 → 내 카드 링크 만들기) ---------------- */
+  const giftToggleBtn = $('giftToggleBtn');
+  const giftPanel = $('giftPanel');
+  const giftNameInput = $('giftNameInput');
+  const giftFileInput = $('giftFileInput');
+  const giftPreviewList = $('giftPreviewList');
+  const giftPreviewCount = $('giftPreviewCount');
+  const giftBarcodeInput = $('giftBarcodeInput');
+  const giftCreateBtn = $('giftCreateBtn');
+  const giftCreateStatus = $('giftCreateStatus');
+  const giftResult = $('giftResult');
+  const giftResultCount = $('giftResultCount');
+  const giftLinkInput = $('giftLinkInput');
+  const giftCopyBtn = $('giftCopyBtn');
+  const giftShareBtn = $('giftShareBtn');
+  const giftOpenLink = $('giftOpenLink');
+
+  const REG_MAX = 20;
+  const REG_DEFAULT_NAME = '메가MGC커피 (ICE)아메리카노';
+  const REG_CID_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const regImages = []; // [{ dataUrl, w, h }]
+  let regBusy = false;
+
+  function makeCampaignCid() { // 9자 소문자 영숫자 캠페인 ID
+    let out = '';
+    try {
+      const arr = new Uint32Array(9);
+      const cr = window.crypto || window.msCrypto;
+      if (cr && cr.getRandomValues) cr.getRandomValues(arr);
+      else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 4294967296);
+      for (let i = 0; i < arr.length; i++) out += REG_CID_CHARS.charAt(arr[i] % REG_CID_CHARS.length);
+    } catch (e) {
+      for (let i = 0; i < 9; i++) out += REG_CID_CHARS.charAt(Math.floor(Math.random() * REG_CID_CHARS.length));
+    }
+    return out;
+  }
+  function buildCampaignUrl(cid) {
+    const p = new URLSearchParams();
+    const fromName = (state.from || '').trim() || CARD_OWNER;
+    p.set('from', fromName);
+    const to = (state.to || '').trim();
+    if (to) p.set('to', to);
+    const msg = displayMsg();
+    if (msg !== PRESETS.friends) p.set('msg', msg);
+    if (state.theme !== 'midnight') p.set('theme', state.theme);
+    p.set('cid', cid);
+    let base;
+    try {
+      base = (location.origin && location.origin !== 'null') ? location.origin + location.pathname : location.href.split('?')[0];
+    } catch (e) { base = location.href.split('?')[0]; }
+    return base + '?' + p.toString().replace(/\+/g, '%20');
+  }
+  function regSizeText(bytes) {
+    if (bytes < 1024) return bytes + 'B';
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + 'KB';
+    return (bytes / 1024 / 1024).toFixed(1) + 'MB';
+  }
+  function compressGiftImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || '')) { reject(new Error('not-image')); return; }
+      const reader = new FileReader();
+      reader.onerror = function () { reject(new Error('read-failed')); };
+      reader.onload = function () {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const MAX_W = 900, MAX_H = 1600; // 가로 최대 900px (세로는 너무 길지 않게)
+            const nw = img.naturalWidth || img.width || 1;
+            const nh = img.naturalHeight || img.height || 1;
+            const scale = Math.min(1, MAX_W / nw, MAX_H / nh);
+            const cw = Math.max(1, Math.round(nw * scale));
+            const ch = Math.max(1, Math.round(nh * scale));
+            const cv = document.createElement('canvas');
+            cv.width = cw; cv.height = ch;
+            const g = cv.getContext('2d');
+            g.fillStyle = '#ffffff'; g.fillRect(0, 0, cw, ch);
+            g.drawImage(img, 0, 0, cw, ch);
+            let dataUrl = '';
+            try { dataUrl = cv.toDataURL('image/jpeg', 0.82); } catch (e) {}
+            if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) dataUrl = String(reader.result || '');
+            if (!dataUrl) { reject(new Error('convert-failed')); return; }
+            resolve({ dataUrl: dataUrl, w: cw, h: ch });
+          } catch (e) { reject(e); }
+        };
+        img.onerror = function () { reject(new Error('decode-failed')); };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function renderRegPreview() {
+    if (!giftPreviewList) return;
+    giftPreviewList.innerHTML = '';
+    regImages.forEach(function (it, idx) {
+      const li = document.createElement('li');
+      li.className = 'gift-thumb';
+      const im = document.createElement('img');
+      im.src = it.dataUrl;
+      im.alt = '고른 기프티콘 사진 ' + (idx + 1);
+      im.loading = 'lazy';
+      const no = document.createElement('span');
+      no.className = 'gift-thumb-no';
+      no.textContent = String(idx + 1);
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'gift-thumb-del';
+      del.setAttribute('aria-label', (idx + 1) + '번째 사진 빼기');
+      del.title = '이 사진 빼기';
+      del.textContent = '✕';
+      del.addEventListener('click', function () {
+        regImages.splice(idx, 1);
+        renderRegPreview();
+      });
+      li.appendChild(im); li.appendChild(no); li.appendChild(del);
+      giftPreviewList.appendChild(li);
+    });
+    if (giftPreviewCount) {
+      if (regImages.length) {
+        const totalB = regImages.reduce(function (a, it) { return a + Math.round(it.dataUrl.length * 0.75); }, 0);
+        giftPreviewCount.textContent = '🎁 ' + regImages.length + '장 골랐어요 (사진 합계 약 ' + regSizeText(totalB) + ') · 최대 ' + REG_MAX + '장';
+      } else {
+        giftPreviewCount.textContent = '아직 고른 사진이 없어요. 위 버튼을 눌러 기프티콘 사진을 골라 주세요.';
+      }
+    }
+  }
+  function setCreateStatus(text) {
+    if (!giftCreateStatus) return;
+    if (!text) { giftCreateStatus.hidden = true; giftCreateStatus.textContent = ''; return; }
+    giftCreateStatus.textContent = text;
+    giftCreateStatus.hidden = false;
+  }
+
+  if (giftToggleBtn && giftPanel) {
+    giftToggleBtn.addEventListener('click', function () {
+      const open = giftPanel.hidden;
+      giftPanel.hidden = !open;
+      giftToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      giftToggleBtn.classList.toggle('open', open);
+      if (open) {
+        setTimeout(function () { try { giftPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 60);
+      }
+    });
+  }
+  if (giftFileInput) {
+    giftFileInput.addEventListener('change', async function () {
+      const files = Array.prototype.slice.call(giftFileInput.files || []);
+      giftFileInput.value = '';
+      if (!files.length) return;
+      const room = REG_MAX - regImages.length;
+      if (room <= 0) { toast('사진은 최대 ' + REG_MAX + '장까지 넣을 수 있어요 📷', 2800); return; }
+      const take = files.slice(0, room);
+      if (files.length > room) toast('사진은 최대 ' + REG_MAX + '장까지라서 앞의 ' + room + '장만 넣을게요.', 3200);
+      let failed = 0;
+      for (const f of take) {
+        if (giftPreviewCount) giftPreviewCount.textContent = '사진을 작게 줄여서 준비하고 있어요… (' + (regImages.length + 1) + ' / ' + (regImages.length + take.length) + ')';
+        try {
+          const p = await compressGiftImage(f);
+          regImages.push(p);
+        } catch (e) { failed++; }
+        renderRegPreview();
+      }
+      if (!regImages.length) toast('사진을 열지 못했어요. 다른 사진으로 다시 골라 주세요 📷', 3200);
+      else if (failed) toast(failed + '장은 사진이 아니라서 넣지 못했어요.', 3000);
+    });
+  }
+
+  if (giftCreateBtn) {
+    giftCreateBtn.addEventListener('click', async function () {
+      if (regBusy) return;
+      if (!regImages.length) { toast('기프티콘 사진을 먼저 1장 이상 골라 주세요 📷', 3000); return; }
+      regBusy = true;
+      giftCreateBtn.disabled = true;
+      const oldLabel = giftCreateBtn.innerHTML;
+      giftCreateBtn.innerHTML = '<span aria-hidden="true">⏳</span> 쿠폰 등록하는 중이에요…';
+      if (giftResult) giftResult.hidden = true;
+      let cidTried = '';
+      try {
+        const productName = ((giftNameInput && giftNameInput.value) || '').trim().slice(0, 40) || REG_DEFAULT_NAME;
+        const barcode = ((giftBarcodeInput && giftBarcodeInput.value) || '').trim().slice(0, 40);
+        setCreateStatus('나만의 카드 주소를 만들고 있어요…');
+        let cid = '';
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const cand = makeCampaignCid();
+          let exists = false;
+          try { exists = await Gift.codeExists('XMAS_GIFT_' + cand + '_SLOT_1'); } catch (e) { exists = false; }
+          if (!exists) { cid = cand; break; }
+        }
+        if (!cid) throw new Error('cid-failed');
+        cidTried = cid;
+        const nowIso = new Date().toISOString();
+        // 1) 슬롯(상태) 행 — XMAS_GIFT_{cid}_SLOT_1..N : { status:'ready', claimed:null }
+        const slotRows = [];
+        for (let i = 1; i <= regImages.length; i++) {
+          slotRows.push({
+            code: 'XMAS_GIFT_' + cid + '_SLOT_' + i,
+            data: { slot: i, status: 'ready', claimed: null, prize: productName, createdAt: nowIso },
+            updated_at: nowIso
+          });
+        }
+        await Gift.insertRows(slotRows);
+        // 2) 당첨 기프티콘 행 — XMAS_GIFT_{cid}_PRIZE_1..N : { name, barcode, image } (이미지가 커서 한 장씩 저장)
+        for (let i = 1; i <= regImages.length; i++) {
+          setCreateStatus('기프티콘 사진을 저장하고 있어요… (' + i + ' / ' + regImages.length + ')');
+          await Gift.insertRow('XMAS_GIFT_' + cid + '_PRIZE_' + i, {
+            slot: i,
+            name: productName,
+            barcode: barcode,
+            image: regImages[i - 1].dataUrl,
+            uploadedAt: nowIso
+          });
+        }
+        // 3) 내 카드 링크 만들기 + 클립보드 복사 + 화면 표시
+        const link = buildCampaignUrl(cid);
+        if (giftLinkInput) giftLinkInput.value = link;
+        if (giftResultCount) giftResultCount.textContent = '총 ' + regImages.length + '장';
+        if (giftOpenLink) giftOpenLink.href = link;
+        if (giftResult) giftResult.hidden = false;
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(link); copied = true; } catch (e) { copied = false; }
+        }
+        if (!copied) copied = legacyCopy(link);
+        setCreateStatus('');
+        toast('총 ' + regImages.length + '장의 쿠폰이 등록된 나만의 카드가 만들어졌어요!' + (copied ? ' 링크도 복사했어요 🎁' : ' 아래 링크를 복사해 보내세요 🎁'), 4600);
+        try { FX.sparkle(window.innerWidth / 2, window.innerHeight * 0.3, 22); } catch (e) {}
+        AudioBox.chime();
+        setTimeout(function () { try { giftResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 80);
+      } catch (err) {
+        // 중간에 실패하면 방금 만든 이 cid의 임시 행만 정리합니다 (다른 카드·원본 데이터는 건드리지 않음)
+        if (cidTried) { try { await Gift.removeByPrefix('XMAS_GIFT_' + cidTried + '_'); } catch (e) {} }
+        setCreateStatus('');
+        toast('저장을 못 했어요. 인터넷 연결을 확인하고 다시 한 번 눌러 주세요 🙏', 3800);
+      } finally {
+        regBusy = false;
+        giftCreateBtn.disabled = false;
+        giftCreateBtn.innerHTML = oldLabel;
+      }
+    });
+  }
+
+  if (giftCopyBtn) {
+    giftCopyBtn.addEventListener('click', async function () {
+      const link = (giftLinkInput && giftLinkInput.value) || '';
+      if (!link) return;
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(link); ok = true; } catch (e) { ok = false; }
+      }
+      if (!ok) ok = legacyCopy(link);
+      giftCopyBtn.textContent = ok ? '✅ 복사됨!' : '길게 눌러 복사';
+      toast(ok ? '내 카드 링크를 복사했어요! 카카오톡에 붙여넣어 보내 보세요 🎄' : '복사가 막혀 있어요. 링크를 길게 눌러 복사해 주세요.', 3200);
+      setTimeout(function () { giftCopyBtn.textContent = '🔗 링크 복사'; }, 2200);
+    });
+  }
+  if (giftShareBtn) {
+    if (typeof navigator.share === 'function') giftShareBtn.hidden = false;
+    giftShareBtn.addEventListener('click', async function () {
+      const link = (giftLinkInput && giftLinkInput.value) || '';
+      if (!link) return;
+      try {
+        await navigator.share({ title: '크리스마스 깜짝 선물이 도착했어요 🎄', text: displayMsg(), url: link });
+      } catch (e) {
+        if (!e || e.name !== 'AbortError') { if (legacyCopy(link)) toast('링크를 복사했어요!', 2200); }
+      }
+    });
+  }
+
   /* ---------------- open / close card ---------------- */
   let openedOnce = false, cardVisible = false, openingTimer = null;
   function openCard() {
@@ -854,26 +1224,39 @@
     void fortuneBox.offsetWidth;
     fortuneBox.classList.add('pop');
   }
-  /* ---------------- prize banner (메가커피 기프티콘 10잔 한정) ---------------- */
+  /* ---------------- prize banner (기프티콘 추첨 — 마영철님 원본 10잔 / 내가 등록한 cid 카드 공용) ---------------- */
   function showPrize(win) {
     if (!prizeBox) return;
     if (!win) { prizeBox.hidden = true; return; }
-    if (prizeBanner) prizeBanner.textContent = '🎉 축하합니다! ' + (win.prize || GIFT_CFG.prize) + ' 당첨!';
-    if (prizeSub) prizeSub.textContent = '메가MGC커피 기프티콘 ' + (win.value || GIFT_CFG.value) + ' · 총 ' + GIFT_CFG.total + '잔 한정 이벤트 · ' + win.slot + '번째 당첨';
+    const isCid = !!CID_CAMPAIGN;
+    const prizeName = win.prize || campaignMeta.name || GIFT_CFG.prize;
+    if (prizeBanner) prizeBanner.textContent = '🎉 축하합니다! ' + prizeName + ' 당첨!';
+    if (prizeSub) {
+      if (isCid) {
+        const total = win.total || campaignMeta.total || 0;
+        prizeSub.textContent = '총 ' + total + '장 한정 이벤트 · ' + win.slot + '번째 당첨';
+      } else {
+        prizeSub.textContent = '메가MGC커피 기프티콘 ' + (win.value || GIFT_CFG.value) + ' · 총 ' + GIFT_CFG.total + '잔 한정 이벤트 · ' + win.slot + '번째 당첨';
+      }
+    }
     const img = typeof win.image === 'string' ? win.image : '';
+    const bc = typeof win.barcode === 'string' ? win.barcode.trim() : '';
     if (win.status === 'ready' && img) {
       if (prizeImg) prizeImg.src = img;
       if (prizeImgWrap) prizeImgWrap.hidden = false;
       if (prizePending) prizePending.hidden = true;
-      const bc = typeof win.barcode === 'string' ? win.barcode : '';
       if (prizeBarcode) prizeBarcode.textContent = bc;
-      if (prizeCode) prizeCode.hidden = !bc;
+      if (prizeCode) prizeCode.hidden = !bc; // 바코드 번호를 안 적었으면 이미지와 안내만 표시
       if (prizeCopyBtn) { prizeCopyBtn.dataset.code = bc.replace(/\D/g, ''); prizeCopyBtn.textContent = '📋 번호 복사'; }
     } else {
       if (prizeImg) prizeImg.removeAttribute('src');
       if (prizeImgWrap) prizeImgWrap.hidden = true;
       if (prizeCode) prizeCode.hidden = true;
       if (prizePending) prizePending.hidden = false;
+    }
+    if (prizeNote) {
+      if (isCid) prizeNote.textContent = bc ? '바코드 번호를 복사해 사용하거나, 당첨 화면을 캡처해 보관해 주세요.' : '위 기프티콘 이미지를 길게 눌러 저장한 뒤 사용해 주세요.';
+      else prizeNote.textContent = '당첨 화면을 캡처해서 보낸 분에게 보여 주세요.';
     }
     prizeBox.hidden = false;
   }
@@ -887,25 +1270,36 @@
       }
       if (!ok) ok = legacyCopy(code);
       prizeCopyBtn.textContent = ok ? '✅ 복사됨!' : '길게 눌러 복사';
-      toast(ok ? '바코드 번호를 복사했어요! 메가MGC커피 앱에 붙여넣어 사용하세요 ☕' : '복사가 막혀 있어요. 번호를 길게 눌러 복사해 주세요.', 3200);
+      toast(ok ? ('바코드 번호를 복사했어요! ' + (CID_CAMPAIGN ? '기프티콘 앱' : '메가MGC커피 앱') + '에 붙여넣어 사용하세요 ☕') : '복사가 막혀 있어요. 번호를 길게 눌러 복사해 주세요.', 3200);
       setTimeout(function () { prizeCopyBtn.textContent = '📋 번호 복사'; }, 2400);
     });
   }
   function updateGiftStock() {
-    if (!giftStock || IS_OG || !OWNER_CARD) { if (giftStock) giftStock.hidden = true; return; }
+    if (!giftStock) return;
+    if (IS_OG || !HAS_COUPON) { giftStock.hidden = true; return; }
     Gift.fetchSlots().then(function (slots) {
       const free = slots.filter(function (s) { return s.data && s.data.status === 'ready' && !s.data.claimed; }).length;
-      giftStock.textContent = '☕ 메가MGC커피 기프티콘 총 ' + GIFT_CFG.total + '잔 한정 · ' + (free > 0 ? '남은 수량 ' + free + '잔' : '선착순 마감');
+      if (CID_CAMPAIGN) {
+        if (!slots.length) {
+          giftStock.textContent = '🎁 이 카드의 기프티콘 이벤트가 마감되었어요';
+          giftStock.hidden = false;
+          return;
+        }
+        const name = campaignMeta.name || REG_DEFAULT_NAME;
+        giftStock.textContent = '🎁 ' + name + ' 총 ' + slots.length + '장 한정 · ' + (free > 0 ? '남은 수량 ' + free + '장' : '선착순 마감');
+      } else {
+        giftStock.textContent = '☕ 메가MGC커피 기프티콘 총 ' + GIFT_CFG.total + '잔 한정 · ' + (free > 0 ? '남은 수량 ' + free + '잔' : '선착순 마감');
+      }
       giftStock.hidden = false;
     }).catch(function () {});
   }
   let claimBusy = false, drawSeq = 0;
   function afterFortuneDraw() {
-    if (!OWNER_CARD) { showPrize(null); return; } // 재공유 카드: 운세·행운 숫자만
+    if (!HAS_COUPON) { showPrize(null); return; } // 쿠폰 이벤트가 없는 공유 카드: 운세·행운 숫자만
     const seq = ++drawSeq;
     const rec = Gift.readRecord();
     if (rec && rec.won) {
-      showPrize({ slot: rec.slot, prize: GIFT_CFG.prize, value: GIFT_CFG.value, status: 'pending_upload' });
+      showPrize({ slot: rec.slot, prize: rec.prize || campaign.prize, value: rec.value || campaign.value, status: 'pending_upload', total: rec.total || campaignMeta.total });
       Gift.tryClaim().then(function (win) {
         if (seq === drawSeq && win) showPrize(win);
         updateGiftStock();
