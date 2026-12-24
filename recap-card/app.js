@@ -1110,7 +1110,7 @@
       S.lastTs = 0;
       requestAnimationFrame(tick);
       if (missing) toast('카드를 찾을 수 없어서 예시 카드로 보여드려요', 3200);
-      setTimeout(function () { hideHint(); }, 7000);
+      setTimeout(function () { hideHint(); }, 6000);
     });
   }
 
