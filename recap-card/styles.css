@@ -66,9 +66,10 @@ img { -webkit-user-drag: none; user-select: none; }
   line-height: 1; white-space: nowrap;
   box-shadow: 0 .6cqw 2cqw rgba(0, 0, 0, .35);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  transition: transform .15s ease, background .2s ease;
+  transition: transform .15s ease, background .2s ease, opacity .28s ease;
   animation: pillGlow 2.8s ease-in-out infinite;
 }
+.photo-pill[hidden] { display: none !important; }
 .photo-pill:active { transform: scale(.95); background: #111; }
 .photo-pill-ico { font-size: 1.12em; line-height: 1; }
 @keyframes pillGlow {
@@ -488,6 +489,8 @@ img { -webkit-user-drag: none; user-select: none; }
 .ctrl-main .ico-play, .ctrl-main .ico-replay { display: none; }
 .stage.paused .ctrl-main .ico-pause { display: none; }
 .stage.paused .ctrl-main .ico-play { display: block; }
+.stage.standby .ctrl-main .ico-pause { display: none; }
+.stage.standby .ctrl-main .ico-play { display: block; }
 .stage.finished .ctrl-main svg { display: none; }
 .stage.finished .ctrl-main .ico-replay { display: block; }
 
@@ -550,6 +553,8 @@ img { -webkit-user-drag: none; user-select: none; }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 2cqw; padding: 4.4cqw 5cqw 1.6cqw; flex: none; }
 .sheet-kicker { margin: 0; font-family: 'Montserrat', 'Arial Black', sans-serif; font-weight: 900; font-size: 2.9cqw; letter-spacing: .14em; color: #FF4F7B; }
 .sheet-title { margin: .5cqw 0 0; font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif; font-weight: 400; font-size: 6.5cqw; line-height: 1.15; letter-spacing: -0.01em; }
+.sheet-sub { margin: 1.2cqw 0 0; font-size: clamp(11.5px, 3.2cqw, 14px); font-weight: 700; color: #E23E76; line-height: 1.4; word-break: keep-all; }
+.sheet-sub[hidden] { display: none; }
 .sheet-close { flex: none; width: 9cqw; height: 9cqw; min-width: 32px; min-height: 32px; border-radius: 50%; border: none; background: #F3EDE1; color: #444; font-size: 4.2cqw; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0; }
 .steps-bar { display: flex; gap: 1.2cqw; padding: .6cqw 5cqw 2cqw; flex: none; }
 .step-dot {

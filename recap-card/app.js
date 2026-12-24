@@ -16,6 +16,8 @@
   var DEFAULT_PHRASE = '올 한 해, 참 수고 많았어요!';
   var DEFAULT_DATE = '10월 14일';
   var DEMO_COUNT = 12;
+  var MIN_PHOTOS = 3;
+  var MAX_PHOTOS = 30;
   var DEMO_PHOTOS = [];
   for (var di = 1; di <= 12; di++) DEMO_PHOTOS.push('assets/demo/demo_' + (di < 10 ? '0' + di : di) + '.jpg');
 
@@ -53,6 +55,7 @@
   var S = {
     ready: false,
     mode: 'demo',
+    started: false,
     cid: '',
     scene: 0,
     elapsed: 0,
@@ -64,11 +67,12 @@
     running: false,
     s1Frame: false,
     s4Phase: false,
-    s2: { els: [], deck: [], photos: [], dealPos: 0, nextDealAt: 0, shuffleAt: 0, nextPhoto: 0, fly: null, built: false }
+    s2: { els: [], deck: [], photos: [], order: [], dealPos: 0, nextDealAt: 0, shuffleAt: 0, nextPhoto: 0, fly: null, built: false }
   };
   var currentData = null;
   var gestureSeen = false;
   var toastTimer = null;
+  var pillShown = null;
 
   /* ============================================================
      유틸
@@ -180,13 +184,13 @@
           dateLabel: (m.dateLabel || DEFAULT_DATE).toString().slice(0, 20),
           phrase: (m.phrase || DEFAULT_PHRASE).toString().slice(0, 80),
           count: parseInt(m.count, 10) > 0 ? parseInt(m.count, 10) : photos.length,
-          photos: photos.slice(0, 20)
+          photos: photos.slice(0, MAX_PHOTOS)
         };
       });
     });
   }
 
-  function saveCard(meta) {
+  function saveCard(meta, onProgress) {
     var photos = meta.photos;
     var chunks = [], cur = [], curLen = 0;
     for (var i = 0; i < photos.length; i++) {
@@ -210,13 +214,21 @@
         updated_at: now
       };
       return SB.insertRows([metaRow]).then(function () {
-        var p = Promise.resolve();
-        chunks.forEach(function (c, idx) {
-          p = p.then(function () {
-            return SB.insertRows([{ code: base + '_P' + (idx + 1), data: { i: idx + 1, n: chunks.length, photos: c }, updated_at: now }]);
+        // 사진 청크는 4개씩 묶어서 저장 — 30장(청크 30개)이어도 왕복 횟수를 줄여 빠르고 안정적으로 올린다
+        var idx = 0, sentPhotos = 0;
+        function nextBatch() {
+          if (idx >= chunks.length) return Promise.resolve();
+          var batch = [];
+          for (var b = 0; b < 4 && idx < chunks.length; b++, idx++) {
+            batch.push({ code: base + '_P' + (idx + 1), data: { i: idx + 1, n: chunks.length, photos: chunks[idx] }, updated_at: now });
+          }
+          return SB.insertRows(batch).then(function () {
+            for (var q = 0; q < batch.length; q++) sentPhotos += batch[q].data.photos.length;
+            if (onProgress) onProgress(sentPhotos, photos.length);
+            return nextBatch();
           });
-        });
-        return p;
+        }
+        return nextBatch();
       }).then(function () {
         return cid;
       }).catch(function (err) {
@@ -451,19 +463,37 @@
   }
 
   /* ---------- 씬 2 · 사진 스택 ---------- */
+  // 씬 2는 8장 스택 + 약 7장 교체로 최대 15장만 보여 줄 수 있어서,
+  // 사진이 많을 때(30장)도 골고루 보이도록 황금비 간격으로 전체 사진을 고루 훑는 순서를 만든다.
+  function spreadOrder(n) {
+    var out = [];
+    if (n <= 14) {
+      for (var i = 0; i < n; i++) out.push(i);
+      return out;
+    }
+    var used = {}, k, idx;
+    for (k = 0; k < n; k++) {
+      idx = Math.floor(((k * 0.6180339887) % 1) * n);
+      while (used[idx]) idx = (idx + 1) % n;
+      used[idx] = true; out.push(idx);
+    }
+    return out;
+  }
   function buildS2(photos) {
     var stackEl = $('s2stack');
     stackEl.innerHTML = '';
     var n = photos.length;
     var m = Math.min(8, n);
+    var order = spreadOrder(n);
     S.s2.els = [];
     S.s2.photos = photos.slice();
+    S.s2.order = order;
     S.s2.built = true;
     for (var i = 0; i < m; i++) {
       var card = document.createElement('div');
       card.className = 's2-card';
       var img = document.createElement('img');
-      img.src = photos[i % n]; img.alt = ''; img.draggable = false;
+      img.src = photos[order[i % n]]; img.alt = ''; img.draggable = false;
       card.appendChild(img);
       stackEl.appendChild(card);
       S.s2.els.push(card);
@@ -525,7 +555,7 @@
         f.style.transform = 'translate(-50%,-50%) translate(' + (8 + deck.length * 1.3) + 'cqw,' + (13 + deck.length * 1.9) + 'cqw) rotate(' + (11 + deck.length * 2.6) + 'deg) scale(.72)';
         f.style.opacity = '0';
         var img = f.firstChild;
-        img.src = s.photos[s.nextPhoto % s.photos.length];
+        img.src = s.photos[s.order[s.nextPhoto % s.photos.length]];
         s.nextPhoto++;
         void f.offsetWidth;
         s.fly = null;
@@ -551,15 +581,17 @@
     var gridEl = $('s4grid');
     gridEl.innerHTML = '';
     var COLS = 5, PER_HALF = 10;
+    // 전체 사진을 한 번 섞은 뒤, 열마다 다른 위치에서 10장씩 가져가 사진이 많아도(30장) 모든 사진이 고루 보이게 한다
+    var baseOrder = shuffled(Array.from({ length: n }, function (_, i) { return i; }), 71);
     for (var c = 0; c < COLS; c++) {
       var col = document.createElement('div');
       col.className = 's4-col ' + (c % 2 ? 'down' : 'up');
       col.style.setProperty('--dur', (20 + ((c * 3.7) % 9)).toFixed(1) + 's');
       var track = document.createElement('div');
       track.className = 's4-track';
-      var order = shuffled(Array.from({ length: n }, function (_, i) { return i; }), 71 + c * 13);
+      var start = Math.floor(c * n / COLS);
       var seq = [];
-      for (var k = 0; k < PER_HALF; k++) seq.push(photos[order[k % n]]);
+      for (var k = 0; k < PER_HALF; k++) seq.push(photos[baseOrder[(start + k) % n]]);
       for (var h = 0; h < 2; h++) {
         var half = document.createElement('div');
         half.className = 's4-half';
@@ -627,7 +659,9 @@
       inner.style.animationDelay = (i * 0.37) + 's';
       inner.style.animationDuration = (4.4 + (i % 4) * 0.45) + 's';
       var im = document.createElement('img');
-      im.src = photos[i % n]; im.alt = ''; im.draggable = false; im.decoding = 'async';
+      // 사진이 슬롯(10개)보다 많으면 전체에서 고르게 10장을 고른다
+      var pick = n >= S5_SLOTS.length ? Math.floor(i * n / S5_SLOTS.length) : i % n;
+      im.src = photos[pick]; im.alt = ''; im.draggable = false; im.decoding = 'async';
       inner.appendChild(im);
       item.appendChild(inner);
       box.appendChild(item);
@@ -655,6 +689,31 @@
     }
   }
 
+  /* 상단 사진 넣기 알약 버튼: 데모 첫 화면(재생 전)에만 보이고, 재생이 시작되면 끝까지 숨김 */
+  function updateTopPill() {
+    var show = (S.mode === 'demo' && !S.started);
+    if (show === pillShown) return;
+    pillShown = show;
+    topPhotoBtn.hidden = !show;
+    topPhotoBtn.setAttribute('aria-hidden', show ? 'false' : 'true');
+    topPhotoBtn.tabIndex = show ? 0 : -1;
+  }
+  /* 모드별 문구: 공유받은 카드(?cid=)에서는 '내 카드 만들기'라는 점과 새 카드임을 안내 */
+  function applyModeUI() {
+    var shared = S.mode === 'cid';
+    var ico = $('topPhotoIco'), txt = $('topPhotoTxt');
+    if (ico) ico.textContent = shared ? '✨' : '📷';
+    if (txt) txt.textContent = shared ? '내 카드 만들기' : '내 사진 넣기';
+    topPhotoBtn.setAttribute('aria-label', shared ? '이 카드와 따로 내 사진으로 새 리캡 카드 만들기' : '내 사진 넣고 나만의 리캡 카드 만들기');
+    if ($('sheetSub')) $('sheetSub').hidden = !shared;
+    if ($('nameHelper')) $('nameHelper').textContent = shared
+      ? '카드 끝에 “from. 이름”으로 표시돼요. 이 카드를 받은 사람에게 보여 줄 내 이름을 적어 주세요.'
+      : '카드 끝에 “from. 이름”으로 표시돼요. 미리 적힌 기본 이름 그대로도 괜찮고, 바꾸려면 이 칸을 고쳐 주세요.';
+    if ($('step1Lead')) $('step1Lead').innerHTML = shared
+      ? '새로 만드는 <b>내 카드</b>예요. 받은 카드는 그대로 두고, 먼저 <b>내 이름</b>부터 적어 주세요.'
+      : '먼저, 카드에 보여 줄 <b>이름</b>을 확인해 주세요.';
+  }
+
   function gotoScene(i) {
     i = Math.max(0, Math.min(scenes.length - 1, i | 0));
     for (var k = 0; k < scenes.length; k++) scenes[k].classList.toggle('active', k === i);
@@ -668,6 +727,7 @@
     $('s4').classList.remove('phase-b');
     if (i === 1) s2Enter();
     updateProgressUI(true);
+    updateTopPill();
   }
   function next() {
     if (S.scene < scenes.length - 1) gotoScene(S.scene + 1);
@@ -676,17 +736,36 @@
     if (S.scene > 0) gotoScene(S.scene - 1);
     else gotoScene(0);
   }
+  function setPauseBadge(mode) {
+    // mode: 'standby' | 'paused'
+    pauseBadge.innerHTML = mode === 'standby'
+      ? '<span aria-hidden="true">▶</span> 재생을 누르거나 화면을 탭하면 시작해요'
+      : '<span aria-hidden="true">⏸</span> 일시정지됨 · 가운데를 탭하면 계속';
+  }
+  function startPlayback() {
+    if (S.started) return;
+    S.started = true;
+    S.paused = false;
+    stage.classList.remove('paused', 'standby');
+    pauseBadge.hidden = true;
+    S.lastTs = 0;
+    updateTopPill();
+  }
   function togglePause() {
     if (S.finished) { gotoScene(0); return; }
+    if (!S.started) { startPlayback(); return; }
     S.paused = !S.paused;
     stage.classList.toggle('paused', S.paused);
+    if (S.paused) setPauseBadge('paused');
     pauseBadge.hidden = !S.paused;
+    updateTopPill();
   }
   function finishStory() {
     S.elapsed = DURATIONS[S.scene];
     S.finished = true;
     stage.classList.add('finished');
     updateProgressUI(true);
+    updateTopPill();
   }
 
   function tick(ts) {
@@ -697,7 +776,7 @@
     S.lastTs = ts;
     if (dt < 0) dt = 0;
     if (dt > 120) dt = 120;
-    if (S.paused || S.finished || S.panelOpen) { return; }
+    if (!S.started || S.paused || S.finished || S.panelOpen) { updateTopPill(); return; }
 
     S.elapsed += dt;
     var dur = DURATIONS[S.scene];
@@ -749,6 +828,8 @@
     var dt = Date.now() - ptr.t;
     ptr = null;
     if (!overlay.hidden) return;
+    // 데모 모드 첫 화면(재생 전): 화면을 탭하면 어느 위치든 재생을 시작한다
+    if (!S.started) { startPlayback(); return; }
     if (Math.max(adx, ady) > 34) {
       if (adx >= ady) { if (dx < 0) next(); else prev(); }
       else { if (dy < 0) next(); else prev(); }
@@ -831,8 +912,8 @@
       gotoStep(1); $('inName').focus();
       return false;
     }
-    if (n >= 3 && F.photos.length < 3) {
-      toast('사진을 3장 이상 골라 주세요');
+    if (n >= 3 && F.photos.length < MIN_PHOTOS) {
+      toast('사진을 ' + MIN_PHOTOS + '장 이상 골라 주세요');
       gotoStep(2);
       return false;
     }
@@ -867,10 +948,10 @@
   function updatePickUI() {
     var n = F.photos.length;
     var pc = $('pickCount');
-    pc.textContent = n === 0 ? '아직 고른 사진이 없어요 (0 / 20장)' : n + '장 골랐어요 (' + n + ' / 20장)';
-    pc.classList.toggle('ok', n >= 3 && n <= 20);
-    pc.classList.toggle('bad', n > 0 && n < 3);
-    $('toStep3').disabled = !(n >= 3 && n <= 20);
+    pc.textContent = n === 0 ? '아직 고른 사진이 없어요 (0 / ' + MAX_PHOTOS + '장)' : n + '장 골랐어요 (' + n + ' / ' + MAX_PHOTOS + '장)';
+    pc.classList.toggle('ok', n >= MIN_PHOTOS && n <= MAX_PHOTOS);
+    pc.classList.toggle('bad', n > 0 && n < MIN_PHOTOS);
+    $('toStep3').disabled = !(n >= MIN_PHOTOS && n <= MAX_PHOTOS);
   }
 
   function mkTBtn(sym, label, fn, disabled, extraCls) {
@@ -949,24 +1030,24 @@
       return /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(f.name || '');
     });
     if (!files.length) { toast('사진 파일을 골라 주세요'); return; }
-    var room = 20 - F.photos.length;
+    var room = MAX_PHOTOS - F.photos.length;
     var take = files.slice(0, Math.max(0, room));
     var skipped = files.length - take.length;
-    if (!take.length) { toast('사진은 최대 20장까지 고를 수 있어요'); return; }
+    if (!take.length) { toast('사진은 최대 ' + MAX_PHOTOS + '장까지 고를 수 있어요'); return; }
     var pc = $('pickCount');
     pc.textContent = '사진을 가볍게 줄이고 있어요… (' + take.length + '장)';
     var chain = Promise.resolve();
     take.forEach(function (f) {
       chain = chain.then(function () {
         return compressImage(f).then(function (dataUrl) {
-          if (F.photos.length < 20) F.photos.push(dataUrl);
+          if (F.photos.length < MAX_PHOTOS) F.photos.push(dataUrl);
         }).catch(function () { skipped++; }).then(function () {
           renderThumbs();
         });
       });
     });
     chain.then(function () {
-      if (skipped > 0) toast(skipped + '장은 읽지 못했거나 20장을 넘어 넣지 못했어요', 2800);
+      if (skipped > 0) toast(skipped + '장은 읽지 못했거나 ' + MAX_PHOTOS + '장을 넘어 넣지 못했어요', 2800);
       updatePickUI();
     });
   }
@@ -994,8 +1075,8 @@
   function doCreate() {
     if (F.busy) return;
     if (!readName()) { toast('보낸 사람 이름을 먼저 적어 주세요!'); gotoStep(1); $('inName').focus(); return; }
-    if (F.photos.length < 3) { toast('사진을 3장 이상 골라 주세요'); gotoStep(2); return; }
-    if (F.photos.length > 20) { toast('사진은 20장까지 넣을 수 있어요'); gotoStep(2); return; }
+    if (F.photos.length < MIN_PHOTOS) { toast('사진을 ' + MIN_PHOTOS + '장 이상 골라 주세요'); gotoStep(2); return; }
+    if (F.photos.length > MAX_PHOTOS) { toast('사진은 ' + MAX_PHOTOS + '장까지 넣을 수 있어요'); gotoStep(2); return; }
     var statusEl = $('createStatus');
     var linkBox = $('linkBox');
     var btn = $('createBtn');
@@ -1011,7 +1092,9 @@
       count: readCount(),
       photos: F.photos.slice()
     };
-    saveCard(meta).then(function (cid) {
+    saveCard(meta, function (done, total) {
+      statusEl.textContent = '카드를 만들고 있어요… 사진 ' + done + '/' + total + '장 저장됨';
+    }).then(function (cid) {
       var url = location.origin + location.pathname + '?cid=' + cid;
       F.createdUrl = url;
       $('linkInput').value = url;
@@ -1040,22 +1123,22 @@
     stage.addEventListener('pointerup', onPointerUp);
     stage.addEventListener('pointercancel', function () { ptr = null; });
     soundBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); toggleSound(); });
-    prevBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); prev(); });
-    nextBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); next(); });
+    prevBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); if (!S.started) { startPlayback(); return; } prev(); });
+    nextBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); if (!S.started) { startPlayback(); return; } next(); });
     pauseBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); togglePause(); });
     makeBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); openCreate(1); });
     topPhotoBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); openCreate(2); });
     shareBtn.addEventListener('click', function (e) { e.stopPropagation(); onFirstGesture(); shareCard(); });
 
     segs.forEach(function (seg, k) {
-      seg.addEventListener('click', function (e) { e.stopPropagation(); gotoScene(k); });
+      seg.addEventListener('click', function (e) { e.stopPropagation(); if (!S.started) { startPlayback(); return; } gotoScene(k); });
     });
 
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !overlay.hidden) { closeCreate(); return; }
       if (!overlay.hidden) return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); onFirstGesture(); next(); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); onFirstGesture(); prev(); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); onFirstGesture(); if (!S.started) { startPlayback(); return; } next(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); onFirstGesture(); if (!S.started) { startPlayback(); return; } prev(); }
       else if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); onFirstGesture(); togglePause(); }
       else if (e.key === 'm' || e.key === 'M') { onFirstGesture(); toggleSound(); }
     });
@@ -1130,12 +1213,13 @@
       p = loadCard(CID).catch(function () { return null; });
     }
     p.then(function (data) {
-      if (CID && data) { S.mode = 'cid'; S.cid = CID; }
+      if (CID && data) { S.mode = 'cid'; S.started = true; S.cid = CID; }
       else {
         S.mode = 'demo'; S.cid = '';
         if (CID) missing = true;
         data = demoData();
       }
+      applyModeUI();
       applyData(data);
       return preloadFirst(data.photos);
     }).then(function () {
@@ -1143,12 +1227,21 @@
       setTimeout(function () { loadingEl.hidden = true; }, 520);
       S.ready = true;
       window.__recap.ready = true;
+      if (S.mode === 'demo' && !S.started) {
+        // 처음 연 데모 화면: 바로 재생하지 않고, 상단 '📷 내 사진 넣기'로 사진을 먼저 고를 수 있게 둔다
+        S.paused = true;
+        stage.classList.add('standby');
+        setPauseBadge('standby');
+        pauseBadge.hidden = false;
+        hintEl.classList.add('hide');
+      }
       gotoScene(0);
+      updateTopPill();
       S.running = true;
       S.lastTs = 0;
       requestAnimationFrame(tick);
       if (missing) toast('카드를 찾을 수 없어서 예시 카드로 보여드려요', 3200);
-      setTimeout(function () { hideHint(); }, 6000);
+      if (S.started) setTimeout(function () { hideHint(); }, 6000);
     });
   }
 
@@ -1157,7 +1250,7 @@
     state: function () {
       return {
         scene: S.scene, elapsed: Math.round(S.elapsed), paused: S.paused, finished: S.finished,
-        mode: S.mode, cid: S.cid, panelOpen: !overlay.hidden, soundOn: S.soundOn,
+        mode: S.mode, started: S.started, topPillHidden: topPhotoBtn.hidden, cid: S.cid, panelOpen: !overlay.hidden, soundOn: S.soundOn,
         audioStarted: Sound.isStarted(),
         photos: currentData ? currentData.photos.length : 0,
         name: currentData ? currentData.name : '',
@@ -1166,7 +1259,7 @@
         phrase: currentData ? currentData.phrase : ''
       };
     },
-    goto: gotoScene, next: next, prev: prev, togglePause: togglePause,
+    goto: gotoScene, next: next, prev: prev, togglePause: togglePause, start: startPlayback,
     openCreate: openCreate, closeCreate: closeCreate
   };
 
