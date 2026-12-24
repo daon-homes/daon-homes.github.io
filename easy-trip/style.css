@@ -13198,6 +13198,82 @@ img.brand-mark {
   word-break: keep-all;
 }
 
+
+/* ==========================================================================
+   v195 · 추천 맛집 지도(앱 안 지도)로 여는 단추 — food-card 안 큰 단추 + 작은 예약 앱 단추
+   ========================================================================== */
+.food-btn.fm {
+  width: 100%;
+  margin-top: 10px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.food-btn.fm .food-inapp {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.food-btns.food-more {
+  margin-top: 7px;
+  gap: 6px;
+}
+.food-btns.food-more .food-btn {
+  min-height: 38px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+.food-note.food-none {
+  margin-top: 6px;
+  color: #9a4a12;
+  font-weight: 700;
+}
+.mt-food {
+  width: 100%;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mt-food .food-inapp {
+  flex: 0 0 auto;
+  margin-left: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(180, 83, 9, 0.14);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.kf-hours {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5f7690;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.kf-btn.map {
+  border-color: #ffd0b8;
+  background: #fff5ee;
+  color: #b45309;
+  cursor: pointer;
+  font-family: inherit;
+}
+.kf-btns .kf-btn {
+  font-size: 12.5px;
+  padding: 5px 4px;
+}
+.kf-btn {
+  cursor: pointer;
+  font-family: inherit;
+}
+
 /* 📋 내 여행 목록 — 한 줄 밑에 붙는 맛집 앱 바로가기 */
 .mt-item {
   display: flex;
