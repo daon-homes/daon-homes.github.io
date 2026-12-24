@@ -27,6 +27,149 @@
   };
   const THEME_NAMES = ['midnight', 'rose', 'aurora'];
 
+  /* ---------------- 2027 fortune draws ---------------- */
+  const FORTUNES = [
+    { title: '💎 2027 재물 대박운', line: '지갑이 웃으면 얼굴도 웃어요! 새해엔 들어오는 돈은 굵게, 나가는 돈은 얇게 — 통장에 봄꽃이 피는 한 해예요.' },
+    { title: '🌟 귀인 상봉운', line: '길을 가다 바람이 데려다준 귀인을 만나요. 인사 한마디가 큰 기회로 돌아오니, 오늘도 미소를 아껴 두지 마세요.' },
+    { title: '🍀 만사형통 건강운', line: '밥 잘 먹고 잠 잘 자면 만사형통! 계단 한 층이 가볍게 느껴질 만큼 몸이 튼튼해지는 복이 함께 와요.' },
+    { title: '🚀 승승장구 성공운', line: '하던 일이 슬슬 풀리기 시작해요. 한 걸음 내디딜 때마다 바람이 등 뒤에서 밀어 주는, 승승장구의 한 해!' },
+    { title: '💖 가족 행복 만점운', line: '가족끼리 웃음소리가 끊이지 않아요. 저녁 밥상이 꿀처럼 달콤해지는, 집안에 복이 가득 차는 한 해예요.' },
+    { title: '🎯 소원 성취 대운', line: '작년에 미뤄 둔 그 소원, 올해는 꼭 이뤄져요. 손가락 걸고 약속한 일이 하나둘 현실이 되는 대운이 찾아와요.' },
+    { title: '💰 횡재수 깜짝운', line: '외투 주머니에서 천 원이 나오는 정도가 아니라, 생각지 못한 곳에서 반가운 소식이 짠 하고 온다니까요!' },
+    { title: '🧭 새로운 도전 출발운', line: '새해엔 새로운 문이 열려요. 겁내지 말고 문을 톡톡 두드려 보세요 — 그 안에 기회와 멋진 풍경이 같이 있어요.' },
+    { title: '🌸 인연과 사랑 충만운', line: '마음이 따뜻해지는 인연이 가까이에 있어요. 먼저 건넨 인사 한마디에 봄꽃 같은 관계가 활짝 피어나요.' },
+    { title: '🏆 명예와 인정 상승운', line: '수고한 만큼 박수 받는 한 해예요. 이름이 오르내릴수록 웃음도 커지니, 당당하게 앞으로 나와 보세요!' }
+  ];
+  function pickLuckyNumbers() {
+    const pool = [];
+    for (let i = 1; i <= 45; i++) pool.push(i);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    return pool.slice(0, 6).sort((a, b) => a - b);
+  }
+
+  /* ---------------- 🎁 메가커피 기프티콘 5장 한정 이벤트 (Supabase bk_rooms 공용 저장소) ---------------- */
+  const GIFT_CFG = {
+    url: 'https://oqzutbnktgqsfunapanu.supabase.co',
+    key: 'sb_publishable_Y96Wvi8Wom6BHNKGd4idnQ_rDImlVyK',
+    prefix: 'XMAS_CARD_2026_GIFT_SLOT_',
+    total: 5,
+    winRate: 0.45,
+    prize: '메가MGC커피 (ICE)아메리카노',
+    value: '2,000원 이하',
+    prizePrefix: 'XMAS_CARD_2026_GIFT_PRIZE_',
+    localKey: 'xmas_card_2026_gift_v1',
+    deviceKey: 'xmas_card_2026_device'
+  };
+  const Gift = (function () {
+    let deviceId = '';
+    try {
+      deviceId = localStorage.getItem(GIFT_CFG.deviceKey) || '';
+      if (!deviceId) {
+        deviceId = 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(GIFT_CFG.deviceKey, deviceId);
+      }
+    } catch (e) { deviceId = 'dev-' + Math.random().toString(36).slice(2, 10); }
+
+    function readRecord() {
+      try { return JSON.parse(localStorage.getItem(GIFT_CFG.localKey) || 'null'); } catch (e) { return null; }
+    }
+    function writeRecord(rec) {
+      try { localStorage.setItem(GIFT_CFG.localKey, JSON.stringify(rec)); } catch (e) {}
+    }
+    function headers(extra) {
+      const h = { apikey: GIFT_CFG.key, Authorization: 'Bearer ' + GIFT_CFG.key, 'Content-Type': 'application/json' };
+      if (extra) for (const k in extra) h[k] = extra[k];
+      return h;
+    }
+    function slotCode(n) { return GIFT_CFG.prefix + n; }
+    function prizeCode(n) { return GIFT_CFG.prizePrefix + n; }
+    // 슬롯 현황(메타)만 읽음 — 기프티콘 이미지·바코드는 포함되지 않음
+    async function fetchSlots() {
+      const codes = [];
+      for (let i = 1; i <= GIFT_CFG.total; i++) codes.push(slotCode(i));
+      const url = GIFT_CFG.url + '/rest/v1/bk_rooms?select=code,data&code=in.(' + codes.join(',') + ')';
+      const r = await fetch(url, { headers: headers(), cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json();
+      const out = [];
+      for (let i = 1; i <= GIFT_CFG.total; i++) {
+        const row = rows.find(function (x) { return x.code === slotCode(i); });
+        out.push({ slot: i, code: slotCode(i), data: (row && row.data) || null });
+      }
+      return out;
+    }
+    // 당첨된 그 1장의 기프티콘(이미지 + 바코드 번호)만 가져옴
+    async function fetchPrize(n) {
+      const url = GIFT_CFG.url + '/rest/v1/bk_rooms?select=code,data&code=eq.' + encodeURIComponent(prizeCode(n));
+      const r = await fetch(url, { headers: headers(), cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json();
+      return (rows[0] && rows[0].data) || null;
+    }
+    async function claimSlot(slot) {
+      const base = slot.data || {};
+      const next = Object.assign({}, base, {
+        slot: slot.slot,
+        prize: base.prize || GIFT_CFG.prize,
+        value: base.value || GIFT_CFG.value,
+        claimed: { at: new Date().toISOString(), device: deviceId }
+      });
+      // 조건부 PATCH: claimed 가 비어 있을 때만 원자적으로 성공 (한 장은 한 사람만)
+      const url = GIFT_CFG.url + '/rest/v1/bk_rooms?code=eq.' + encodeURIComponent(slot.code) + '&data->>claimed=is.null';
+      const r = await fetch(url, {
+        method: 'PATCH',
+        headers: headers({ Prefer: 'return=representation' }),
+        body: JSON.stringify({ data: next, updated_at: new Date().toISOString() })
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json();
+      if (rows && rows.length) return Object.assign({}, next, { slot: slot.slot, code: slot.code });
+      return null;
+    }
+    async function attachPrize(win) {
+      if (!win) return win;
+      if (win.status !== 'ready') return win;
+      try {
+        const pz = await fetchPrize(win.slot);
+        if (pz && pz.image) { win.image = pz.image; win.barcode = pz.barcode || ''; }
+      } catch (e) {}
+      return win;
+    }
+    async function tryClaim() {
+      const rec = readRecord();
+      if (rec && rec.won) {
+        // 이미 이 기기에서 당첨됨 → 다시 시도하지 않고, 그 슬롯 1장의 기프티콘만 다시 불러옴
+        let win = { slot: rec.slot, prize: GIFT_CFG.prize, value: GIFT_CFG.value, status: 'pending_upload' };
+        try {
+          const slots = await fetchSlots();
+          const mine = slots.find(function (s) { return s.slot === rec.slot; });
+          if (mine && mine.data) win = Object.assign({ slot: rec.slot }, mine.data);
+        } catch (e) {}
+        return await attachPrize(win);
+      }
+      if (Math.random() >= GIFT_CFG.winRate) return null; // 45% 확률 (5장 소진 시 아래에서 자동 0%)
+      let slots;
+      try { slots = await fetchSlots(); } catch (e) { return null; }
+      const free = slots.filter(function (s) { return s.data && s.data.status === 'ready' && !s.data.claimed; });
+      if (!free.length) return null;
+      for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = free[i]; free[i] = free[j]; free[j] = t; }
+      for (const s of free) {
+        try {
+          const win = await claimSlot(s);
+          if (win) {
+            writeRecord({ won: true, slot: s.slot, at: new Date().toISOString(), device: deviceId });
+            return await attachPrize(win);
+          }
+        } catch (e) { /* 다음 슬롯 시도 */ }
+      }
+      return null;
+    }
+    return { tryClaim: tryClaim, readRecord: readRecord, fetchSlots: fetchSlots, fetchPrize: fetchPrize, slotCode: slotCode, prizeCode: prizeCode };
+  })();
+
   const params = new URLSearchParams(location.search);
   const IS_OG = params.has('og');
 
@@ -69,6 +212,22 @@
   const soundIcon = $('soundIcon');
   const toastEl = $('toast');
   const loader = $('loader');
+  const brandEl = $('brand');
+  const fortuneBtn = $('fortuneBtn');
+  const fortuneBox = $('fortuneBox');
+  const fortuneTitle = $('fortuneTitle');
+  const fortuneLine = $('fortuneLine');
+  const lottoRow = $('lottoRow');
+  const fortuneAgain = $('fortuneAgain');
+  const prizeBox = $('prizeBox');
+  const prizeBanner = $('prizeBanner');
+  const prizeSub = $('prizeSub');
+  const prizeImg = $('prizeImg');
+  const prizeImgWrap = $('prizeImgWrap');
+  const prizePending = $('prizePending');
+  const prizeCode = $('prizeCode');
+  const prizeBarcode = $('prizeBarcode');
+  const prizeCopyBtn = $('prizeCopyBtn');
 
   /* ---------------- toast ---------------- */
   let toastTimer = null;
@@ -78,6 +237,273 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 3200);
   }
+
+  /* ---------------- FX overlay: confetti · fireworks · shooting stars · sparkles · snow ---------------- */
+  const FX = (function () {
+    const fxCanvas = document.getElementById('fx');
+    let fc = null;
+    try { fc = fxCanvas ? fxCanvas.getContext('2d') : null; } catch (e) { fc = null; }
+    let W = 0, H = 0, DPR = 1;
+    const parts = [], shooters = [];
+    let timers = [], running = false, lastT = 0;
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function resize() {
+      if (!fxCanvas) return;
+      W = window.innerWidth; H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = Math.max(1, Math.round(W * DPR));
+      fxCanvas.height = Math.max(1, Math.round(H * DPR));
+    }
+    if (fxCanvas) { resize(); window.addEventListener('resize', resize); }
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function ensureLoop() {
+      if (running || !fc) return;
+      running = true; lastT = performance.now();
+      requestAnimationFrame(tick);
+    }
+    function later(ms, fn) {
+      const id = setTimeout(function () { timers = timers.filter(function (t) { return t !== id; }); if (fc) fn(); }, ms);
+      timers.push(id);
+    }
+
+    const CONFETTI_COLS = ['#ffd166', '#ffe9a8', '#f0b033', '#d22b3f', '#e85a6a', '#1faa7c', '#63d6a8', '#ffffff'];
+    const FIRE_COLS = ['255,176,46', '255,120,80', '232,48,74', '30,180,130', '255,214,120', '255,90,140'];
+
+    function addConfetti(cx, cy, n, power) {
+      if (!fc) return;
+      const k = reduce ? Math.round(n * 0.45) : n;
+      for (let i = 0; i < k; i++) {
+        const a = rand(-Math.PI * 0.94, -Math.PI * 0.06);
+        const sp = rand(260, 760) * (power || 1);
+        parts.push({
+          kind: 'confetti', x: cx + rand(-40, 40), y: cy + rand(-14, 14),
+          vx: Math.cos(a) * sp * rand(.5, 1), vy: Math.sin(a) * sp * rand(.6, 1),
+          w: rand(5, 11), h: rand(8, 16), rot: rand(0, 6.28), vr: rand(-9, 9),
+          col: CONFETTI_COLS[(Math.random() * CONFETTI_COLS.length) | 0],
+          life: 0, max: rand(2.3, 3.9), ph: rand(0, 6.28), sway: rand(25, 85),
+          shape: Math.random() < 0.35 ? 'circle' : 'rect'
+        });
+      }
+      ensureLoop();
+    }
+
+    function addFirework(x, y, opts) {
+      if (!fc) return;
+      opts = opts || {};
+      const n = reduce ? 30 : (opts.n || 70);
+      const cs = opts.cols || FIRE_COLS;
+      const power = opts.power || 320;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283 + rand(-0.06, 0.06);
+        const sp = rand(60, power) * (Math.random() < 0.5 ? 1 : 0.7);
+        const c = cs[(Math.random() * cs.length) | 0];
+        parts.push({ kind: 'firework', x: x, y: y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: rand(0.95, 1.75), col: c, size: rand(1.6, 3.3) });
+      }
+      parts.push({ kind: 'flash', x: x, y: y, life: 0, max: 0.3, size: opts.flash || 92, col: '255,236,180' });
+      ensureLoop();
+    }
+
+    function addShootingStar(x0, y0, dir) {
+      if (!fc) return;
+      shooters.push({
+        x: x0, y: y0, vx: dir * rand(540, 780), vy: rand(190, 290),
+        life: 0, max: rand(0.8, 1.15), len: rand(120, 210),
+        col: Math.random() < 0.5 ? '255,170,40' : '255,120,100'
+      });
+      ensureLoop();
+    }
+
+    function addSparkle(x, y, n) {
+      if (!fc) return;
+      const k = reduce ? Math.round(n * 0.5) : n;
+      for (let i = 0; i < k; i++) {
+        const a = rand(0, 6.283), sp = rand(60, 260);
+        parts.push({ kind: 'spark', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: 0, max: rand(.45, .95), size: rand(2, 5), col: Math.random() < .7 ? '255,215,130' : '160,255,220', tw: rand(0, 6.28) });
+      }
+      ensureLoop();
+    }
+
+    function addSnowFlurry(x, y) {
+      if (!fc) return;
+      const k = reduce ? 24 : 58;
+      for (let i = 0; i < k; i++) {
+        parts.push({ kind: 'snow', x: rand(0, W), y: rand(-30, H * 0.12), vx: rand(-18, 30), vy: rand(60, 190), life: 0, max: rand(1.6, 3.0), r: rand(1.5, 4.2), ph: rand(0, 6.28), flake: Math.random() < 0.35 });
+      }
+      const p = reduce ? 10 : 24;
+      for (let i = 0; i < p; i++) {
+        const a = rand(0, 6.283), sp = rand(30, 190);
+        parts.push({ kind: 'snow', x: x + rand(-14, 14), y: y + rand(-10, 10), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: 0, max: rand(1.1, 2.3), r: rand(1.4, 3.6), ph: rand(0, 6.28), flake: Math.random() < 0.3 });
+      }
+      ensureLoop();
+    }
+
+    function tick(now) {
+      if (!fc) { running = false; return; }
+      const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      fc.setTransform(DPR, 0, 0, DPR, 0, 0);
+      fc.clearRect(0, 0, W, H);
+
+      // confetti
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        if (p.kind === 'confetti') {
+          p.life += dt;
+          if (p.life >= p.max || p.y > H + 40) { parts.splice(i, 1); continue; }
+          p.vy += 620 * dt; if (p.vy > 190) p.vy = 190;
+          p.vx *= (1 - 1.4 * dt);
+          p.x += (p.vx + Math.sin(p.life * 5 + p.ph) * p.sway) * dt;
+          p.y += p.vy * dt; p.rot += p.vr * dt;
+          const a = Math.min(1, p.life * 14) * Math.min(1, (p.max - p.life) / 0.55);
+          fc.save(); fc.globalAlpha = Math.max(0, a);
+          fc.translate(p.x, p.y); fc.rotate(p.rot);
+          fc.fillStyle = p.col;
+          if (p.shape === 'circle') { fc.beginPath(); fc.arc(0, 0, p.w * 0.55, 0, 6.283); fc.fill(); }
+          else { fc.fillRect(-p.w / 2, -p.h / 2 * (0.5 + 0.5 * Math.abs(Math.sin(p.life * 7 + p.ph))), p.w, p.h); }
+          fc.restore();
+        }
+      }
+      // glowing kinds
+      fc.save(); fc.globalCompositeOperation = 'lighter';
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        if (p.kind === 'firework') {
+          p.life += dt;
+          if (p.life >= p.max) { parts.splice(i, 1); continue; }
+          p.px = p.x; p.py = p.y;
+          p.vy += 150 * dt;
+          const drag = Math.max(0, 1 - 1.5 * dt); p.vx *= drag; p.vy *= drag;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          const f = p.life / p.max;
+          const a = Math.pow(1 - f, 1.4) * Math.min(1, p.life * 18);
+          fc.strokeStyle = 'rgba(' + p.col + ',' + (a * 0.85).toFixed(3) + ')';
+          fc.lineWidth = p.size; fc.lineCap = 'round';
+          fc.beginPath(); fc.moveTo(p.px, p.py); fc.lineTo(p.x, p.y); fc.stroke();
+          fc.fillStyle = 'rgba(255,250,235,' + (a * 0.9).toFixed(3) + ')';
+          fc.beginPath(); fc.arc(p.x, p.y, p.size * 0.55, 0, 6.283); fc.fill();
+        } else if (p.kind === 'flash') {
+          p.life += dt;
+          if (p.life >= p.max) { parts.splice(i, 1); continue; }
+          const f = p.life / p.max;
+          const r = p.size * (0.35 + f * 0.9);
+          const g = fc.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          g.addColorStop(0, 'rgba(' + p.col + ',' + (0.5 * (1 - f)).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(' + p.col + ',0)');
+          fc.fillStyle = g; fc.beginPath(); fc.arc(p.x, p.y, r, 0, 6.283); fc.fill();
+        } else if (p.kind === 'spark') {
+          p.life += dt;
+          if (p.life >= p.max) { parts.splice(i, 1); continue; }
+          p.vy += 140 * dt; p.vx *= (1 - 2.2 * dt); p.vy *= (1 - 2.2 * dt);
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          const f = p.life / p.max;
+          const tw = 0.55 + 0.45 * Math.sin(p.life * 26 + p.tw);
+          const a = Math.sin(f * Math.PI) * tw;
+          const s = p.size * (0.6 + (1 - f) * 0.9);
+          fc.strokeStyle = 'rgba(' + p.col + ',' + a.toFixed(3) + ')';
+          fc.lineWidth = 1.4; fc.lineCap = 'round';
+          fc.beginPath();
+          fc.moveTo(p.x - s * 2.4, p.y); fc.lineTo(p.x + s * 2.4, p.y);
+          fc.moveTo(p.x, p.y - s * 2.4); fc.lineTo(p.x, p.y + s * 2.4);
+          fc.moveTo(p.x - s * 1.2, p.y - s * 1.2); fc.lineTo(p.x + s * 1.2, p.y + s * 1.2);
+          fc.moveTo(p.x - s * 1.2, p.y + s * 1.2); fc.lineTo(p.x + s * 1.2, p.y - s * 1.2);
+          fc.stroke();
+          const gl = fc.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * 2.6);
+          gl.addColorStop(0, 'rgba(255,246,220,' + (a * 0.85).toFixed(3) + ')');
+          gl.addColorStop(1, 'rgba(255,215,130,0)');
+          fc.fillStyle = gl; fc.beginPath(); fc.arc(p.x, p.y, s * 2.6, 0, 6.283); fc.fill();
+        }
+      }
+      fc.restore();
+      // snow (normal blend, bright white)
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        if (p.kind !== 'snow') continue;
+        p.life += dt;
+        if (p.life >= p.max) { parts.splice(i, 1); continue; }
+        p.vy += 40 * dt;
+        p.x += (p.vx + Math.sin(p.life * 3.2 + p.ph) * 34) * dt; p.y += p.vy * dt;
+        const a = Math.min(1, p.life * 8) * Math.min(1, (p.max - p.life) / 0.6);
+        fc.fillStyle = 'rgba(242,249,255,' + (a * 0.92).toFixed(3) + ')';
+        if (p.flake) {
+          fc.save(); fc.translate(p.x, p.y); fc.rotate(p.life * 1.6 + p.ph);
+          fc.strokeStyle = fc.fillStyle; fc.lineWidth = 1.1; fc.lineCap = 'round';
+          fc.beginPath();
+          for (let k = 0; k < 3; k++) { const an = (k / 3) * Math.PI; const dx = Math.cos(an) * p.r * 1.7, dy = Math.sin(an) * p.r * 1.7; fc.moveTo(-dx, -dy); fc.lineTo(dx, dy); }
+          fc.stroke(); fc.restore();
+        } else {
+          fc.beginPath(); fc.arc(p.x, p.y, p.r, 0, 6.283); fc.fill();
+        }
+      }
+      // shooting stars
+      for (let i = shooters.length - 1; i >= 0; i--) {
+        const s = shooters[i];
+        s.life += dt;
+        if (s.life >= s.max) { shooters.splice(i, 1); continue; }
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        const f = s.life / s.max;
+        const a = Math.sin(f * Math.PI);
+        const mag = Math.hypot(s.vx, s.vy) || 1;
+        const tx = s.x - (s.vx / mag) * s.len, ty = s.y - (s.vy / mag) * s.len;
+        fc.save(); fc.globalCompositeOperation = 'lighter';
+        const g = fc.createLinearGradient(s.x, s.y, tx, ty);
+        g.addColorStop(0, 'rgba(' + s.col + ',' + (0.95 * a).toFixed(3) + ')');
+        g.addColorStop(0.4, 'rgba(' + s.col + ',' + (0.35 * a).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(' + s.col + ',0)');
+        fc.strokeStyle = g; fc.lineWidth = 2.6; fc.lineCap = 'round';
+        fc.beginPath(); fc.moveTo(s.x, s.y); fc.lineTo(tx, ty); fc.stroke();
+        const gl = fc.createRadialGradient(s.x, s.y, 0, s.x, s.y, 16);
+        gl.addColorStop(0, 'rgba(255,252,240,' + (a).toFixed(3) + ')');
+        gl.addColorStop(0.3, 'rgba(' + s.col + ',' + (0.6 * a).toFixed(3) + ')');
+        gl.addColorStop(1, 'rgba(' + s.col + ',0)');
+        fc.fillStyle = gl; fc.beginPath(); fc.arc(s.x, s.y, 16, 0, 6.283); fc.fill();
+        fc.restore();
+      }
+
+      if (parts.length || shooters.length) requestAnimationFrame(tick);
+      else { running = false; fc.clearRect(0, 0, W, H); }
+    }
+
+    function openCelebration() {
+      if (!fc) return;
+      const w = W || window.innerWidth, h = H || window.innerHeight;
+      // shooting stars (3)
+      later(120, function () { addShootingStar(w * rand(0.04, 0.32), h * rand(0.04, 0.15), 1); });
+      later(520, function () { addShootingStar(w * rand(0.56, 0.94), h * rand(0.03, 0.12), -1); });
+      later(900, function () { addShootingStar(w * rand(0.10, 0.50), h * rand(0.06, 0.2), 1); });
+      // golden firework bursts in the night sky
+      later(220, function () { addFirework(w * rand(0.2, 0.8), h * rand(0.14, 0.3), { n: 70, power: 300, cols: ['255,176,46', '255,214,120', '232,48,74', '255,120,80'] }); });
+      later(560, function () { addFirework(w * rand(0.15, 0.85), h * rand(0.10, 0.26), { n: 60, power: 260, cols: ['232,48,74', '255,120,140', '255,176,46', '30,180,130'] }); });
+      later(880, function () { addFirework(w * rand(0.25, 0.75), h * rand(0.12, 0.28), { n: 80, power: 330, cols: ['255,176,46', '255,214,120', '30,180,130', '232,48,74'] }); });
+      // light confetti wave rising from the gift
+      later(150, function () { addConfetti(w * 0.5, h * 0.74, reduce ? 30 : 64, 1); });
+    }
+
+    function celebrateFortune(el) {
+      if (!fc) return;
+      const w = W || window.innerWidth, h = H || window.innerHeight;
+      let cx = w / 2, cy = h * 0.42;
+      try {
+        if (el && el.getBoundingClientRect) {
+          const r = el.getBoundingClientRect();
+          cx = r.left + r.width / 2;
+          cy = r.top + Math.min(r.height * 0.3, 150);
+        }
+      } catch (e) {}
+      addConfetti(w / 2, h * 0.62, 130, 1.15);
+      addConfetti(w / 2, h * 0.5, 56, 0.85);
+      addFirework(w * rand(0.18, 0.82), h * rand(0.12, 0.3), { n: 70, power: 320, cols: ['255,176,46', '232,48,74', '255,214,120', '30,180,130'] });
+      later(220, function () { addFirework(w * rand(0.2, 0.8), h * rand(0.1, 0.26), { n: 60, power: 260, cols: ['232,48,74', '255,120,140', '255,176,46', '255,120,80'] }); });
+      addSparkle(cx, cy, 26);
+    }
+
+    function skyTouch(x, y) {
+      addSparkle(x, y, 18);
+      addSnowFlurry(x, y);
+    }
+
+    return { openCelebration: openCelebration, celebrateFortune: celebrateFortune, skyTouch: skyTouch, sparkle: addSparkle, firework: addFirework };
+  })();
 
   /* ---------------- sound (Web Audio music box) ---------------- */
   let soundOn = true;
@@ -202,7 +628,16 @@
         }
       }, 550);
     }
-    return { start, stop, isPlaying: () => playing, isReady: () => !!ctx };
+    // short sparkly ding-dong for the fortune draw (follows the music-box on/off switch)
+    function chime() {
+      const c = ensure();
+      if (!c || !playing) return;
+      try { if (c.state === 'suspended') c.resume(); } catch (e) {}
+      const t0 = c.currentTime + 0.03;
+      const seq = [[84, 0], [88, 0.11], [91, 0.22], [96, 0.36], [91, 0.52], [96, 0.64], [100, 0.80], [96, 1.0]];
+      for (const it of seq) playNote(freq(it[0]), t0 + it[1], 0.55, it[1] === 0 || it[1] === 0.36 || it[1] === 0.8 ? 0.8 : 0.62);
+    }
+    return { start, stop, chime, isPlaying: () => playing, isReady: () => !!ctx };
   })();
 
   function renderSound() {
@@ -343,6 +778,7 @@
       document.body.classList.add('opened', 'opening');
       if (soundOn) AudioBox.start();
       if (sceneCtl && sceneCtl.open) sceneCtl.open();
+      FX.openCelebration();
       clearTimeout(openingTimer);
       openingTimer = setTimeout(() => {
         document.body.classList.remove('opening');
@@ -373,11 +809,133 @@
     if (e.key === 'Escape' && cardVisible) closeCard();
   });
 
+  /* ---------------- fortune draw (🎁 크리스마스 행운 뽑기) ---------------- */
+  let fortuneIdx = -1;
+  function drawFortune() {
+    let i = Math.floor(Math.random() * FORTUNES.length);
+    if (i === fortuneIdx) i = (i + 1 + Math.floor(Math.random() * (FORTUNES.length - 1))) % FORTUNES.length;
+    fortuneIdx = i;
+    const f = FORTUNES[i];
+    fortuneTitle.textContent = f.title;
+    fortuneLine.textContent = f.line;
+    const nums = pickLuckyNumbers();
+    lottoRow.innerHTML = '';
+    nums.forEach(function (n, k) {
+      const b = document.createElement('span');
+      b.className = 'lotto-ball';
+      b.setAttribute('role', 'listitem');
+      b.textContent = String(n);
+      b.style.animationDelay = (0.08 + k * 0.09).toFixed(2) + 's';
+      lottoRow.appendChild(b);
+    });
+    fortuneBox.classList.remove('pop');
+    void fortuneBox.offsetWidth;
+    fortuneBox.classList.add('pop');
+  }
+  /* ---------------- prize banner (메가커피 기프티콘 5장 한정) ---------------- */
+  function showPrize(win) {
+    if (!prizeBox) return;
+    if (!win) { prizeBox.hidden = true; return; }
+    if (prizeBanner) prizeBanner.textContent = '🎉 축하합니다! ' + (win.prize || GIFT_CFG.prize) + ' 당첨!';
+    if (prizeSub) prizeSub.textContent = '메가MGC커피 기프티콘 ' + (win.value || GIFT_CFG.value) + ' · 총 ' + GIFT_CFG.total + '장 한정 이벤트 · ' + win.slot + '번째 당첨';
+    const img = typeof win.image === 'string' ? win.image : '';
+    if (win.status === 'ready' && img) {
+      if (prizeImg) prizeImg.src = img;
+      if (prizeImgWrap) prizeImgWrap.hidden = false;
+      if (prizePending) prizePending.hidden = true;
+      const bc = typeof win.barcode === 'string' ? win.barcode : '';
+      if (prizeBarcode) prizeBarcode.textContent = bc;
+      if (prizeCode) prizeCode.hidden = !bc;
+      if (prizeCopyBtn) { prizeCopyBtn.dataset.code = bc.replace(/\D/g, ''); prizeCopyBtn.textContent = '📋 번호 복사'; }
+    } else {
+      if (prizeImg) prizeImg.removeAttribute('src');
+      if (prizeImgWrap) prizeImgWrap.hidden = true;
+      if (prizeCode) prizeCode.hidden = true;
+      if (prizePending) prizePending.hidden = false;
+    }
+    prizeBox.hidden = false;
+  }
+  if (prizeCopyBtn) {
+    prizeCopyBtn.addEventListener('click', async function () {
+      const code = (prizeCopyBtn.dataset.code || '').replace(/\D/g, '');
+      if (!code) return;
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { ok = false; }
+      }
+      if (!ok) ok = legacyCopy(code);
+      prizeCopyBtn.textContent = ok ? '✅ 복사됨!' : '길게 눌러 복사';
+      toast(ok ? '바코드 번호를 복사했어요! 메가MGC커피 앱에 붙여넣어 사용하세요 ☕' : '복사가 막혀 있어요. 번호를 길게 눌러 복사해 주세요.', 3200);
+      setTimeout(function () { prizeCopyBtn.textContent = '📋 번호 복사'; }, 2400);
+    });
+  }
+  let claimBusy = false, drawSeq = 0;
+  function afterFortuneDraw() {
+    const seq = ++drawSeq;
+    const rec = Gift.readRecord();
+    if (rec && rec.won) {
+      showPrize({ slot: rec.slot, prize: GIFT_CFG.prize, value: GIFT_CFG.value, status: 'pending_upload' });
+      Gift.tryClaim().then(function (win) {
+        if (seq === drawSeq && win) showPrize(win);
+      }).catch(function () {});
+      return;
+    }
+    showPrize(null);
+    if (claimBusy) return;
+    claimBusy = true;
+    Gift.tryClaim().then(function (win) {
+      claimBusy = false;
+      if (!win) return;
+      showPrize(win);
+      if (fortuneBox && !fortuneBox.hidden) {
+        FX.celebrateFortune(fortuneBox);
+        AudioBox.chime();
+        try { fortuneBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }
+    }).catch(function () { claimBusy = false; });
+  }
+  if (fortuneBtn && fortuneBox) {
+    fortuneBtn.addEventListener('click', function () {
+      fortuneBtn.setAttribute('aria-expanded', 'true');
+      fortuneBtn.hidden = true;
+      fortuneBox.hidden = false;
+      drawFortune();
+      FX.celebrateFortune(fortuneBox);
+      AudioBox.chime();
+      afterFortuneDraw();
+      setTimeout(function () {
+        try { fortuneBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }, 120);
+    });
+    fortuneAgain.addEventListener('click', function () {
+      drawFortune();
+      FX.celebrateFortune(fortuneBox);
+      AudioBox.chime();
+      afterFortuneDraw();
+    });
+  }
+
+  /* ---------------- sky touch events (NOËL 2026 · backdrop tap) ---------------- */
+  if (brandEl) {
+    brandEl.addEventListener('click', function () {
+      const r = brandEl.getBoundingClientRect();
+      FX.skyTouch(r.left + r.width / 2, r.bottom + 20);
+    });
+    brandEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); brandEl.click(); }
+    });
+  }
+  cardWrap.addEventListener('click', function (e) {
+    if (e.target === cardWrap) FX.skyTouch(e.clientX, e.clientY);
+  });
+
   /* ---------------- scene hooks ---------------- */
   let sceneCtl = null;
   let anchorSet = false;
   const hooks = {
     onGiftTap() { openCard(); },
+    onTreeTap(x, y) { FX.sparkle(x, y, 22); },
+    onSkyTap(x, y) { FX.skyTouch(x, y); },
     updateAnchor(x, y) {
       if (IS_OG) return;
       const cx = clamp(x, 74, window.innerWidth - 74);
@@ -402,22 +960,31 @@
 
     const THEMES2D = {
       midnight: {
-        skyTop: '#01070f', skyMid: '#052420', skyHor: '#0e3f34',
-        gold: '#e8c26a', goldHi: '#fff1c9', goldDeep: '#a9772f', emerald: '#2fd09a',
-        giftA: '#12604a', giftB: '#072e22', star: '#ffd77a',
-        aurora: ['rgba(46,227,163,', 'rgba(63,199,255,', 'rgba(255,224,138,']
+        skyTop: '#a8d4f2', skyMid: '#d9edfb', skyHor: '#fffaf2',
+        gold: '#d9a441', goldHi: '#fff1c9', goldDeep: '#9a6b22', emerald: '#2f9e76', ruby: '#d22b3f',
+        giftA: '#e2495a', giftB: '#a91c2e', star: '#f2c14e',
+        halo: '255,250,238', starCol: 'rgba(255,255,255,', starWarm: 'rgba(255,234,175,',
+        ground0: 'rgba(255,255,255,0)', ground1: 'rgba(214,231,245,0.6)', ground2: 'rgba(176,202,226,0.92)',
+        tier: ['#2aa673', '#3cbf88', '#17724f'], trunk: '#7a4b2c', ped: '#e6eef5',
+        aurora: ['rgba(255,255,255,', 'rgba(255,224,160,', 'rgba(255,186,196,']
       },
       rose: {
-        skyTop: '#0b0307', skyMid: '#260b15', skyHor: '#491729',
-        gold: '#f0b2a2', goldHi: '#ffe9e1', goldDeep: '#9b4a4a', emerald: '#ff7aa2',
-        giftA: '#6a2038', giftB: '#300a17', star: '#ffd0c4',
-        aurora: ['rgba(255,122,162,', 'rgba(255,192,138,', 'rgba(255,230,239,']
+        skyTop: '#f4bfca', skyMid: '#fde2df', skyHor: '#fff8f2',
+        gold: '#d09a45', goldHi: '#fbe6ba', goldDeep: '#8f5f1f', emerald: '#c2566f', ruby: '#c92a4b',
+        giftA: '#d63b5a', giftB: '#9b1f3a', star: '#f4c66a',
+        halo: '255,246,236', starCol: 'rgba(255,255,255,', starWarm: 'rgba(255,222,196,',
+        ground0: 'rgba(255,250,248,0)', ground1: 'rgba(248,214,214,0.6)', ground2: 'rgba(230,184,192,0.92)',
+        tier: ['#1f8f6b', '#34ab80', '#147452'], trunk: '#7a4b32', ped: '#f6e9e6',
+        aurora: ['rgba(255,236,240,', 'rgba(255,214,170,', 'rgba(255,190,200,']
       },
       aurora: {
-        skyTop: '#010712', skyMid: '#062033', skyHor: '#0c3c55',
-        gold: '#bfe0f7', goldHi: '#f2fbff', goldDeep: '#4a7fa8', emerald: '#55f0d8',
-        giftA: '#144d6b', giftB: '#062436', star: '#d6f0ff',
-        aurora: ['rgba(85,240,216,', 'rgba(127,184,255,', 'rgba(232,247,255,']
+        skyTop: '#aee1ec', skyMid: '#dff5f8', skyHor: '#ffffff',
+        gold: '#8fb4cf', goldHi: '#eef9ff', goldDeep: '#4a7196', emerald: '#3fb6b0', ruby: '#2f86a8',
+        giftA: '#3c9ec4', giftB: '#1f6f96', star: '#d8ecff',
+        halo: '245,252,255', starCol: 'rgba(255,255,255,', starWarm: 'rgba(214,244,255,',
+        ground0: 'rgba(255,255,255,0)', ground1: 'rgba(206,238,246,0.6)', ground2: 'rgba(166,212,226,0.92)',
+        tier: ['#2a9aa0', '#45bcc0', '#176e78'], trunk: '#6b4a3c', ped: '#e6f2f6',
+        aurora: ['rgba(255,255,255,', 'rgba(170,235,255,', 'rgba(220,246,255,']
       }
     };
 
@@ -474,16 +1041,26 @@
       const g = c.getContext('2d'); fn(g, size); return c;
     }
     function getSprites(pal) {
-      const key = pal.gold + pal.goldHi + pal.goldDeep;
+      const key = pal.gold + pal.goldHi + pal.goldDeep + pal.ruby;
       if (spriteCache[key]) return spriteCache[key];
       const orn = makeSprite(128, function (g, s) {
         const c = s / 2;
         const gl = g.createRadialGradient(c, c, 0, c, c, c);
-        gl.addColorStop(0, hexA(pal.gold, 0.34)); gl.addColorStop(1, hexA(pal.gold, 0));
+        gl.addColorStop(0, hexA(pal.gold, 0.30)); gl.addColorStop(1, hexA(pal.gold, 0));
         g.fillStyle = gl; g.fillRect(0, 0, s, s);
         const r = s * 0.17;
         const bg = g.createRadialGradient(c - r * 0.35, c - r * 0.35, r * 0.08, c, c, r);
         bg.addColorStop(0, '#fffbe9'); bg.addColorStop(0.5, pal.gold); bg.addColorStop(1, pal.goldDeep);
+        g.fillStyle = bg; g.beginPath(); g.arc(c, c, r, 0, 6.283); g.fill();
+      });
+      const ornR = makeSprite(128, function (g, s) {
+        const c = s / 2;
+        const gl = g.createRadialGradient(c, c, 0, c, c, c);
+        gl.addColorStop(0, hexA(pal.ruby, 0.28)); gl.addColorStop(1, hexA(pal.ruby, 0));
+        g.fillStyle = gl; g.fillRect(0, 0, s, s);
+        const r = s * 0.17;
+        const bg = g.createRadialGradient(c - r * 0.35, c - r * 0.35, r * 0.08, c, c, r);
+        bg.addColorStop(0, '#fff0f0'); bg.addColorStop(0.45, pal.ruby); bg.addColorStop(1, '#6d1020');
         g.fillStyle = bg; g.beginPath(); g.arc(c, c, r, 0, 6.283); g.fill();
       });
       const light = makeSprite(64, function (g, s) {
@@ -498,7 +1075,7 @@
         gl.addColorStop(0, hexA(pal.goldHi, 0.55)); gl.addColorStop(0.35, hexA(pal.gold, 0.22)); gl.addColorStop(1, hexA(pal.gold, 0));
         g.fillStyle = gl; g.fillRect(0, 0, s, s);
       });
-      const out = { orn: orn, light: light, glow: glow };
+      const out = { orn: orn, ornR: ornR, light: light, glow: glow };
       spriteCache[key] = out; return out;
     }
 
@@ -531,10 +1108,10 @@
       g.addColorStop(0, pal.skyTop); g.addColorStop(0.46, pal.skyMid);
       g.addColorStop(0.84, pal.skyHor); g.addColorStop(1, pal.skyTop);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      // moon halo
-      const mx = W * 0.16, my = H * 0.14, mr = Math.max(W, H) * 0.34;
+      // soft winter sun glow
+      const mx = W * 0.16, my = H * 0.14, mr = Math.max(W, H) * 0.42;
       const mg = ctx.createRadialGradient(mx, my, 0, mx, my, mr);
-      mg.addColorStop(0, 'rgba(255,244,214,0.16)'); mg.addColorStop(0.4, 'rgba(255,244,214,0.05)'); mg.addColorStop(1, 'rgba(255,244,214,0)');
+      mg.addColorStop(0, 'rgba(' + pal.halo + ',0.95)'); mg.addColorStop(0.28, 'rgba(' + pal.halo + ',0.5)'); mg.addColorStop(1, 'rgba(' + pal.halo + ',0)');
       ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
     }
 
@@ -542,9 +1119,9 @@
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const ribbons = [
-        { y: 0.14, amp: 0.032, th: 0.13, sp: 0.22, col: pal.aurora[0], a: 0.17, f: 1.0 },
-        { y: 0.19, amp: 0.028, th: 0.10, sp: -0.17, col: pal.aurora[1], a: 0.13, f: 0.8 },
-        { y: 0.10, amp: 0.026, th: 0.08, sp: 0.13, col: pal.aurora[2], a: 0.08, f: 1.4 }
+        { y: 0.14, amp: 0.032, th: 0.13, sp: 0.22, col: pal.aurora[0], a: 0.30, f: 1.0 },
+        { y: 0.19, amp: 0.028, th: 0.10, sp: -0.17, col: pal.aurora[1], a: 0.26, f: 0.8 },
+        { y: 0.10, amp: 0.026, th: 0.08, sp: 0.13, col: pal.aurora[2], a: 0.20, f: 1.4 }
       ];
       for (const r of ribbons) {
         const topY = H * r.y - H * r.th * 0.2;
@@ -573,15 +1150,15 @@
       ctx.save();
       for (const s of milky) {
         const tw = 0.6 + 0.4 * Math.sin(t * 1.2 + s.ph);
-        ctx.fillStyle = 'rgba(215,235,255,' + (s.a * tw).toFixed(3) + ')';
+        ctx.fillStyle = pal.starCol + Math.min(0.9, s.a * tw * 1.6).toFixed(3) + ')';
         ctx.fillRect(s.x, s.y, s.r, s.r);
       }
       for (const s of stars) {
         const tw = 0.55 + 0.45 * Math.sin(t * s.sp + s.ph);
-        ctx.fillStyle = s.warm ? 'rgba(255,230,180,' + (s.a * tw).toFixed(3) + ')' : 'rgba(225,240,255,' + (s.a * tw).toFixed(3) + ')';
+        ctx.fillStyle = (s.warm ? pal.starWarm : pal.starCol) + Math.min(1, s.a * tw * 1.9).toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (0.8 + tw * 0.4), 0, 6.283); ctx.fill();
         if (s.r > 1.25 && tw > 0.72) {
-          ctx.strokeStyle = 'rgba(255,244,214,' + (0.22 * tw).toFixed(3) + ')';
+          ctx.strokeStyle = (s.warm ? pal.starWarm : pal.starCol) + (0.5 * tw).toFixed(3) + ')';
           ctx.lineWidth = 0.8;
           ctx.beginPath(); ctx.moveTo(s.x - s.r * 3, s.y); ctx.lineTo(s.x + s.r * 3, s.y);
           ctx.moveTo(s.x, s.y - s.r * 3); ctx.lineTo(s.x, s.y + s.r * 3); ctx.stroke();
@@ -600,7 +1177,7 @@
       ctx.fillStyle = gg;
       ctx.fillRect(0, gy - H * 0.1, W, H);
       const dg = ctx.createLinearGradient(0, gy, 0, H);
-      dg.addColorStop(0, 'rgba(0,8,8,0)'); dg.addColorStop(0.35, 'rgba(0,7,7,0.55)'); dg.addColorStop(1, 'rgba(0,4,5,0.94)');
+      dg.addColorStop(0, pal.ground0); dg.addColorStop(0.38, pal.ground1); dg.addColorStop(1, pal.ground2);
       ctx.fillStyle = dg; ctx.fillRect(0, gy - 2, W, H - gy + 2);
     }
 
@@ -630,8 +1207,9 @@
       ctx.strokeStyle = hexA(pal.goldHi, 0.6); ctx.lineWidth = Math.max(0.7, r * 0.05); ctx.stroke();
     }
 
-    function drawOrnament(x, y, r, pal) {
-      const spr = getSprites(pal).orn;
+    function drawOrnament(x, y, r, pal, ruby) {
+      const sp = getSprites(pal);
+      const spr = ruby ? sp.ornR : sp.orn;
       const sz = r * 6;
       ctx.drawImage(spr, x - sz / 2, y - sz / 2, sz, sz);
     }
@@ -639,11 +1217,13 @@
     function drawTree(t, pal, G) {
       const px = view.rot * W * 0.055;
       const cx = G.treeX + px, base = G.treeBase, th = G.treeH;
+      const tf = treeFlash > 0 ? clamp(treeFlash, 0, 1) : 0;
+      const tint = TREE_TINTS[treeTapIdx];
       const bg = ctx.createRadialGradient(cx, base - th * 0.42, 0, cx, base - th * 0.42, th * 0.78);
       bg.addColorStop(0, hexA(pal.emerald, 0.16)); bg.addColorStop(1, hexA(pal.emerald, 0));
       ctx.fillStyle = bg; ctx.fillRect(cx - th, base - th * 1.25, th * 2, th * 1.5);
       // trunk
-      ctx.fillStyle = '#20120a';
+      ctx.fillStyle = pal.trunk;
       ctx.fillRect(cx - th * 0.032, base - th * 0.05, th * 0.064, th * 0.1);
       // tiers
       for (let i = 0; i < 6; i++) {
@@ -652,38 +1232,42 @@
         const thh = th * (0.31 - f * 0.07);
         const hw = th * (0.305 - f * 0.047);
         const grd = ctx.createLinearGradient(cx - hw, by - thh, cx + hw, by);
-        grd.addColorStop(0, '#0c4232'); grd.addColorStop(0.45, '#11634a'); grd.addColorStop(1, '#072a20');
+        grd.addColorStop(0, pal.tier[1]); grd.addColorStop(0.45, pal.tier[0]); grd.addColorStop(1, pal.tier[2]);
         ctx.fillStyle = grd;
         ctx.beginPath(); ctx.moveTo(cx - hw, by); ctx.lineTo(cx + hw, by); ctx.lineTo(cx, by - thh); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = hexA(pal.gold, 0.26); ctx.lineWidth = 1;
+        ctx.strokeStyle = hexA(pal.gold, 0.5); ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(cx - hw, by); ctx.lineTo(cx, by - thh); ctx.lineTo(cx + hw, by); ctx.stroke();
         // rim line
-        ctx.strokeStyle = hexA(pal.gold, 0.18);
+        ctx.strokeStyle = hexA(pal.gold, 0.34);
         ctx.beginPath(); ctx.moveTo(cx - hw, by); ctx.lineTo(cx + hw, by); ctx.stroke();
         const deco = TREE_ORNS[i];
-        for (const o of deco.orns) {
+        deco.orns.forEach(function (o, oi) {
           const oy = by - thh * 0.12 - o.y * thh * 0.56;
           const wHere = hw * (1 - (by - oy) / thh);
           const ox = cx + (o.x * 2 - 1) * wHere * 0.82;
-          drawOrnament(ox, oy, th * (0.011 + o.r * 0.009), pal);
-        }
+          drawOrnament(ox, oy, th * (0.011 + o.r * 0.009), pal, oi % 3 === 1);
+        });
         for (const l of deco.lights) {
           const oy = by - thh * 0.08 - l.y * thh * 0.62;
           const wHere = hw * (1 - (by - oy) / thh);
           const ox = cx + (l.x * 2 - 1) * wHere * 0.86;
           const tw = 0.45 + 0.55 * Math.sin(t * (1.4 + l.r * 1.8) + l.x * 22);
-          const rr = th * 0.006 + tw * th * 0.0045;
-          const ls = rr * 14;
-          ctx.globalAlpha = 0.35 + 0.65 * (0.4 + 0.6 * tw);
+          const rr = th * (0.006 + tf * 0.004) + tw * th * 0.0045;
+          const ls = rr * (14 + tf * 6);
+          ctx.globalAlpha = 0.35 + 0.65 * (0.4 + 0.6 * tw) + tf * 0.2;
           ctx.drawImage(getSprites(pal).light, ox - ls / 2, oy - ls / 2, ls, ls);
           ctx.globalAlpha = 1;
-          ctx.fillStyle = 'rgba(255,244,214,' + (0.45 + 0.5 * tw).toFixed(3) + ')';
+          const lr = Math.round(255 + (tint[0] - 255) * tf), lg2 = Math.round(244 + (tint[1] - 244) * tf), lb = Math.round(214 + (tint[2] - 214) * tf);
+          ctx.fillStyle = 'rgba(' + lr + ',' + lg2 + ',' + lb + ',' + Math.min(1, 0.45 + 0.5 * tw + tf * 0.35).toFixed(3) + ')';
           ctx.beginPath(); ctx.arc(ox, oy, rr, 0, 6.283); ctx.fill();
         }
       }
       const sx = cx, sy = base - th * 0.925;
-      drawSparkStar(sx, sy, th * 0.043, pal, t, 1);
-      return { sx: sx, sy: sy, sr: th * 0.085 };
+      drawSparkStar(sx, sy, th * 0.043, pal, t, 1 + tf * 0.85);
+      return {
+        sx: sx, sy: sy, sr: th * 0.085,
+        tree: { x: cx - th * 0.33, y: base - th * 0.99, w: th * 0.66, h: th * 0.99 }
+      };
     }
 
     function drawGift(t, pal, G, openP) {
@@ -694,7 +1278,7 @@
       const pg = ctx.createRadialGradient(cx, baseY + s * 0.03, 0, cx, baseY + s * 0.03, s * 1.55);
       pg.addColorStop(0, hexA(pal.emerald, 0.34)); pg.addColorStop(1, hexA(pal.emerald, 0));
       ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(cx, baseY + s * 0.03, s * 1.55, s * 0.44, 0, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#071d18'; ctx.beginPath(); ctx.ellipse(cx, baseY + s * 0.03, s * 0.88, s * 0.21, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = pal.ped; ctx.beginPath(); ctx.ellipse(cx, baseY + s * 0.03, s * 0.88, s * 0.21, 0, 0, 6.283); ctx.fill();
       ctx.strokeStyle = hexA(pal.gold, 0.75); ctx.lineWidth = Math.max(1.2, s * 0.013);
       ctx.beginPath(); ctx.ellipse(cx, baseY + s * 0.03, s * 0.88, s * 0.21, 0, 0, 6.283); ctx.stroke();
       ctx.strokeStyle = hexA(pal.gold, 0.32); ctx.lineWidth = 1;
@@ -739,10 +1323,10 @@
       ctx.fillStyle = hg; ctx.fillRect(x0, ry, bw, rh);
       // badge
       const bc = y0 + bh * 0.58;
-      ctx.fillStyle = 'rgba(2,14,12,0.88)'; ctx.beginPath(); ctx.arc(cx, bc, s * 0.12, 0, 6.283); ctx.fill();
-      ctx.strokeStyle = pal.gold; ctx.lineWidth = Math.max(1, s * 0.012); ctx.beginPath(); ctx.arc(cx, bc, s * 0.12, 0, 6.283); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,253,246,0.94)'; ctx.beginPath(); ctx.arc(cx, bc, s * 0.12, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = pal.goldDeep; ctx.lineWidth = Math.max(1, s * 0.012); ctx.beginPath(); ctx.arc(cx, bc, s * 0.12, 0, 6.283); ctx.stroke();
       ctx.lineWidth = Math.max(0.6, s * 0.005); ctx.beginPath(); ctx.arc(cx, bc, s * 0.098, 0, 6.283); ctx.stroke();
-      ctx.fillStyle = pal.goldHi; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.goldDeep; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = '700 ' + Math.round(s * 0.085) + 'px Georgia, serif';
       ctx.fillText('2026', cx, bc + s * 0.008);
 
@@ -788,13 +1372,13 @@
       for (let i = 0; i < n; i++) {
         const a = Math.random() * 6.283;
         const sp = 40 + Math.pow(Math.random(), 1.4) * 190;
-        const em = Math.random() < 0.14;
+        const em = Math.random() < 0.18;
         burst.push({
           x: x + (Math.random() - 0.5) * 40, y: y + (Math.random() - 0.5) * 8,
           vx: Math.cos(a) * sp * 0.75, vy: -40 - Math.random() * 190 + Math.sin(a) * sp * 0.4,
           life: 0, max: 1.2 + Math.random() * 1.8,
           size: 1.4 + Math.random() * 3.4,
-          col: em ? '120,255,205' : (Math.random() < 0.3 ? '255,246,222' : '255,214,130')
+          col: em ? '235,70,90' : (Math.random() < 0.35 ? '255,250,240' : '230,168,60')
         });
       }
     }
@@ -846,6 +1430,12 @@
     /* pointer interaction */
     const view = { rot: 0, target: 0, dragging: false, lastX: 0, downX: 0, downY: 0, downT: 0, moved: false };
     let hit = null;
+    const TREE_TINTS = [[255, 205, 90], [120, 255, 205], [150, 200, 255], [255, 165, 210], [210, 175, 255]];
+    let treeFlash = 0, treeTapIdx = 0;
+    function triggerTreeTap2D() {
+      treeTapIdx = (treeTapIdx + 1) % TREE_TINTS.length;
+      treeFlash = 1;
+    }
     function pointerDown(e) {
       view.dragging = true; view.moved = false;
       view.lastX = view.downX = e.clientX; view.downY = e.clientY; view.downT = performance.now();
@@ -861,13 +1451,21 @@
       if (!view.dragging) return;
       view.dragging = false;
       if (!view.moved && performance.now() - view.downT < 650) {
+        const x = e.clientX, y = e.clientY;
+        let kind = '';
         if (hit) {
-          const x = e.clientX, y = e.clientY;
-          const g = hit.gift, s = hit.star;
+          const g = hit.gift, s = hit.star, tr = hit.tree;
           const inGift = x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h;
           const inStar = Math.hypot(x - s.x, y - s.y) <= s.r;
-          if (inGift || inStar) hooks.onGiftTap();
+          if (inGift || inStar) kind = 'gift';
+          else if (tr && y >= tr.y && y <= tr.y + tr.h) {
+            const half = ((y - tr.y) / tr.h) * (tr.w * 0.48) + 10;
+            if (Math.abs(x - (tr.x + tr.w / 2)) <= half) kind = 'tree';
+          }
         }
+        if (kind === 'gift') hooks.onGiftTap();
+        else if (kind === 'tree') { triggerTreeTap2D(); if (hooks.onTreeTap) hooks.onTreeTap(x, y); }
+        else if (hooks.onSkyTap) hooks.onSkyTap(x, y);
       }
     }
     cv.addEventListener('pointerdown', pointerDown);
@@ -881,6 +1479,7 @@
       const t = (now - t0) / 1000;
       const pal = THEMES2D[hooks.getTheme()] || THEMES2D.midnight;
       view.rot += (view.target - view.rot) * Math.min(1, dt * 5);
+      if (treeFlash > 0) treeFlash = Math.max(0, treeFlash - dt * 1.35);
       const openP = openStart >= 0 ? clamp((now - openStart) / 1200, 0, 1) : 0;
       const G = geom();
 
@@ -897,7 +1496,8 @@
       drawSparkStar(sky.x, sky.y - lift * G.giftS * 1.05 + Math.sin(t * 1.3) * G.giftS * 0.04, G.giftS * 0.2, pal, t, 1 + lift * 0.6);
       hit = {
         gift: giftHit.box,
-        star: { x: sky.x, y: sky.y - lift * G.giftS * 1.05, r: G.giftS * 0.46 }
+        star: { x: sky.x, y: sky.y - lift * G.giftS * 1.05, r: G.giftS * 0.46 },
+        tree: treeHit.tree
       };
       drawBurst(dt);
       drawSnow(dt, t);
@@ -957,23 +1557,23 @@
 
   async function createScene3D(THREE, cv, hooks) {
     const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setClearColor(0x020a0c, 1);
+    renderer.setClearColor(0xe8f3fb, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x1c7f62, 0.02);
+    scene.fog = new THREE.FogExp2(0xeaf4fb, 0.018);
 
     // subtle environment map so gold foil & emerald velvet catch warm reflections
     try {
       const ec = document.createElement('canvas'); ec.width = 512; ec.height = 256;
       const eg = ec.getContext('2d');
       const gr = eg.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, '#0a2e2a'); gr.addColorStop(0.40, '#1a6a55'); gr.addColorStop(0.50, '#e0ae55');
-      gr.addColorStop(0.58, '#1f4a3d'); gr.addColorStop(1, '#04100e');
+      gr.addColorStop(0, '#eaf6ff'); gr.addColorStop(0.40, '#ffffff'); gr.addColorStop(0.50, '#ffdc8e');
+      gr.addColorStop(0.58, '#ffe9e2'); gr.addColorStop(1, '#f4f9fe');
       eg.fillStyle = gr; eg.fillRect(0, 0, 512, 256);
-      const spots = [[90, 80, 34, 'rgba(255,238,190,0.95)'], [210, 60, 22, 'rgba(255,215,150,0.8)'], [360, 95, 30, 'rgba(255,240,210,0.9)'], [460, 70, 16, 'rgba(180,255,225,0.7)']];
+      const spots = [[90, 80, 34, 'rgba(255,255,255,1)'], [210, 60, 22, 'rgba(255,230,170,0.95)'], [360, 95, 30, 'rgba(255,150,160,0.85)'], [460, 70, 16, 'rgba(200,240,255,0.9)']];
       for (const s of spots) {
         const rg = eg.createRadialGradient(s[0], s[1], 0, s[0], s[1], s[2] * 2.2);
         rg.addColorStop(0, s[3]); rg.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1001,22 +1601,22 @@
     /* ---------- themes ---------- */
     const THEMES3D = {
       midnight: {
-        skyTop: [0.004, 0.024, 0.055], skyMid: [0.018, 0.115, 0.105], skyHor: [0.045, 0.215, 0.18], glow: [0.14, 0.78, 0.58],
-        aurA: [0.10, 0.90, 0.62], aurB: [0.22, 0.70, 1.0], aurC: [1.0, 0.86, 0.52],
-        gold: 0xf0c873, goldHi: 0xfff1c9, gift: 0x0d5138, sheen: 0x8fe6c4,
-        warm: 0xffd28a, cool: 0x3fe0b0, star: 0xffc94f, starEm: 0xff9d22, fog: 0x1c7f62, mist: 0x2a8a74
+        skyTop: [0.60, 0.81, 0.95], skyMid: [0.83, 0.92, 0.99], skyHor: [0.995, 0.975, 0.94], glow: [1.0, 0.88, 0.68],
+        aurA: [1.0, 0.95, 0.85], aurB: [1.0, 0.82, 0.86], aurC: [0.92, 0.98, 1.0],
+        gold: 0xdc9c2e, goldHi: 0xfff1c9, gift: 0xd42b40, sheen: 0xffc9c9,
+        warm: 0xfff0d4, cool: 0xbfe3ff, star: 0xffbe2e, starEm: 0xff8a00, fog: 0xeaf4fb, mist: 0xffffff
       },
       rose: {
-        skyTop: [0.045, 0.012, 0.025], skyMid: [0.16, 0.045, 0.085], skyHor: [0.27, 0.085, 0.15], glow: [0.9, 0.36, 0.5],
-        aurA: [1.0, 0.45, 0.62], aurB: [1.0, 0.72, 0.52], aurC: [1.0, 0.9, 0.94],
-        gold: 0xf0b2a2, goldHi: 0xffe9e1, gift: 0x631c33, sheen: 0xffb6c8,
-        warm: 0xffc0a0, cool: 0xff7aa2, star: 0xffd0b0, starEm: 0xff7e96, fog: 0x803352, mist: 0x8a3048
+        skyTop: [0.95, 0.76, 0.82], skyMid: [1.0, 0.90, 0.89], skyHor: [1.0, 0.97, 0.94], glow: [1.0, 0.78, 0.74],
+        aurA: [1.0, 0.88, 0.9], aurB: [1.0, 0.82, 0.72], aurC: [1.0, 0.95, 0.93],
+        gold: 0xd09a48, goldHi: 0xfbe6ba, gift: 0xc92f52, sheen: 0xffc6d2,
+        warm: 0xffe8d8, cool: 0xffcfd8, star: 0xf7b83a, starEm: 0xff7a52, fog: 0xfdf0f0, mist: 0xffffff
       },
       aurora: {
-        skyTop: [0.008, 0.03, 0.08], skyMid: [0.02, 0.12, 0.2], skyHor: [0.05, 0.21, 0.32], glow: [0.3, 0.85, 0.95],
-        aurA: [0.30, 0.95, 0.86], aurB: [0.45, 0.70, 1.0], aurC: [0.92, 0.97, 1.0],
-        gold: 0xbfe0f7, goldHi: 0xf2fbff, gift: 0x0f3f5f, sheen: 0x9fe6ff,
-        warm: 0xbfe4ff, cool: 0x55f0d8, star: 0xdcefff, starEm: 0x5fa8ff, fog: 0x1a7a9e, mist: 0x2f7a9a
+        skyTop: [0.68, 0.88, 0.94], skyMid: [0.86, 0.96, 0.98], skyHor: [0.99, 1.0, 1.0], glow: [0.82, 0.96, 1.0],
+        aurA: [0.86, 0.98, 1.0], aurB: [0.68, 0.86, 1.0], aurC: [1.0, 1.0, 1.0],
+        gold: 0x9dbdd6, goldHi: 0xeef9ff, gift: 0x3c93ba, sheen: 0xc6ecff,
+        warm: 0xe8f5ff, cool: 0xa9dcf0, star: 0xdcf0ff, starEm: 0x6fb6ff, fog: 0xe6f6fa, mist: 0xffffff
       }
     };
     let pal = THEMES3D[state.theme] || THEMES3D.midnight;
@@ -1197,9 +1797,9 @@
         '}'
       ].join('\n');
       const defs = [
-        { x: -9, y: 9.8, z: -40, rot: 0.12, op: 0.80, seed: 1.3, w: 46, h: 15 },
-        { x: 2, y: 10.8, z: -44, rot: -0.08, op: 0.95, seed: 5.1, w: 52, h: 16 },
-        { x: 12, y: 9.2, z: -38, rot: -0.2, op: 0.62, seed: 9.4, w: 40, h: 14 }
+        { x: -9, y: 9.8, z: -40, rot: 0.12, op: 0.45, seed: 1.3, w: 46, h: 15 },
+        { x: 2, y: 10.8, z: -44, rot: -0.08, op: 0.55, seed: 5.1, w: 52, h: 16 },
+        { x: 12, y: 9.2, z: -38, rot: -0.2, op: 0.36, seed: 9.4, w: 40, h: 14 }
       ];
       for (const d of defs) {
         const m = new THREE.ShaderMaterial({
@@ -1219,39 +1819,39 @@
     }
 
     /* ---------- moon halo ---------- */
-    const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xd8f0e4, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
-    moon.position.set(-34, 40, -75); moon.scale.set(42, 42, 1);
+    const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+    moon.position.set(-34, 40, -75); moon.scale.set(54, 54, 1);
     skyGroup.add(moon);
 
     /* ---------- horizon mist (blends ground edge into the sky) ---------- */
-    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x2a8a74, transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
     mist.position.set(0, 1.4, -26); mist.scale.set(140, 24, 1);
     skyGroup.add(mist);
 
-    /* ---------- lights ---------- */
-    const hemi = new THREE.HemisphereLight(0x8fe9cf, 0x020a0a, 0.55);
+    /* ---------- lights (bright winter daylight) ---------- */
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xffe9dc, 0.98);
     scene.add(hemi);
-    const keyLight = new THREE.DirectionalLight(0xffe2b0, 1.9);
+    const keyLight = new THREE.DirectionalLight(0xfff2dc, 2.1);
     keyLight.position.set(4.5, 8.5, 6.5);
     scene.add(keyLight);
-    const frontLight = new THREE.DirectionalLight(0xfff0d8, 0.75);
+    const frontLight = new THREE.DirectionalLight(0xffffff, 0.95);
     frontLight.position.set(-2.5, 3.5, 9);
     scene.add(frontLight);
-    const rimLight = new THREE.SpotLight(0x3fe0b0, 26, 40, 0.75, 1.0, 1.6);
+    const rimLight = new THREE.SpotLight(0xffd68a, 16, 40, 0.75, 1.0, 1.6);
     rimLight.position.set(-6, 8, -7);
     rimLight.target.position.set(0, 2, 0);
     scene.add(rimLight, rimLight.target);
-    const fillLight = new THREE.PointLight(0xffcf80, 10, 16, 2);
+    const fillLight = new THREE.PointLight(0xffe1b0, 6, 16, 2);
     fillLight.position.set(2.6, 3.2, 2.8);
     scene.add(fillLight);
 
-    /* ---------- ground ---------- */
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x051a17, roughness: 0.42, metalness: 0.52 });
+    /* ---------- ground (snowfield) ---------- */
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0xf6fafe, roughness: 0.86, metalness: 0.04 });
     const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 72), groundMat);
     ground.rotation.x = -Math.PI / 2;
     world.add(ground);
     const poolTex = makeRadialTexture('rgba(255,255,255,0.5)', 'rgba(255,255,255,0)');
-    const pool = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ map: poolTex, color: 0x2fd09a, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ map: poolTex, color: 0xffd27a, transparent: true, opacity: 0.3, blending: THREE.NormalBlending, depthWrite: false, toneMapped: false }));
     pool.rotation.x = -Math.PI / 2; pool.position.set(-0.4, 0.012, -0.6);
     world.add(pool);
     themeFns.push((p) => { pool.material.color.setHex(p.cool); });
@@ -1261,19 +1861,19 @@
     const velvetMats = [];
     const starMats = [];
     function makeGoldMat() {
-      const m = new THREE.MeshStandardMaterial({ color: pal.gold, metalness: 1, roughness: 0.2, emissive: 0x7a5618, emissiveIntensity: 0.42, envMapIntensity: 1.65 });
+      const m = new THREE.MeshStandardMaterial({ color: pal.gold, metalness: 1, roughness: 0.22, emissive: 0x9a6a1e, emissiveIntensity: 0.3, envMapIntensity: 1.5 });
       goldMats.push(m); return m;
     }
     function makeVelvetMat() {
       const m = new THREE.MeshPhysicalMaterial({
-        color: pal.gift, roughness: 0.48, metalness: 0.05,
-        clearcoat: 0.55, clearcoatRoughness: 0.4,
-        sheen: 1.0, sheenColor: new THREE.Color(pal.sheen), sheenRoughness: 0.45, envMapIntensity: 0.8
+        color: pal.gift, roughness: 0.42, metalness: 0.08,
+        clearcoat: 0.6, clearcoatRoughness: 0.35,
+        sheen: 0.7, sheenColor: new THREE.Color(pal.sheen), sheenRoughness: 0.4, envMapIntensity: 0.9
       });
       velvetMats.push(m); return m;
     }
     function makeStarMat() {
-      const m = new THREE.MeshStandardMaterial({ color: pal.star, metalness: 0.85, roughness: 0.22, emissive: pal.starEm, emissiveIntensity: 1.15, envMapIntensity: 1.2 });
+      const m = new THREE.MeshStandardMaterial({ color: pal.star, metalness: 0.8, roughness: 0.24, emissive: pal.starEm, emissiveIntensity: 1.25, envMapIntensity: 1.2 });
       starMats.push(m); return m;
     }
 
@@ -1305,12 +1905,20 @@
     /* ---------- tree ---------- */
     const tree = new THREE.Group();
     const treeDecor = { topper: null, topperGlow: null, lightMat: null };
+    const TREE_TAP_TINTS = [[1.0, 0.84, 0.56], [1.0, 0.32, 0.38], [0.55, 1.0, 0.82], [1.0, 0.9, 0.98], [0.62, 0.84, 1.0]];
+    let treeTapIdx = 0, treeFlash = 0;
+    function triggerTreeTap() {
+      treeTapIdx = (treeTapIdx + 1) % TREE_TAP_TINTS.length;
+      const c = TREE_TAP_TINTS[treeTapIdx];
+      if (treeDecor.lightMat) treeDecor.lightMat.uniforms.uTapColor.value.set(c[0], c[1], c[2]);
+      treeFlash = 1;
+    }
     {
       const rnd = mulberry32(20261225);
-      const matA = new THREE.MeshStandardMaterial({ color: 0x0b4331, roughness: 0.76, metalness: 0.14 });
-      const matB = new THREE.MeshStandardMaterial({ color: 0x062d22, roughness: 0.84, metalness: 0.10 });
+      const matA = new THREE.MeshStandardMaterial({ color: 0x157a4f, roughness: 0.72, metalness: 0.1 });
+      const matB = new THREE.MeshStandardMaterial({ color: 0x0e6040, roughness: 0.78, metalness: 0.08 });
       const goldMat = makeGoldMat();
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.8, metalness: 0.2 });
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7a4a2b, roughness: 0.8, metalness: 0.15 });
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 0.95, 14), trunkMat);
       trunk.position.y = 0.47; tree.add(trunk);
 
@@ -1322,7 +1930,7 @@
         { y: 3.82, r: 0.63, h: 1.26 },
         { y: 4.52, r: 0.43, h: 1.16 }
       ];
-      const goldPos = [], pearlPos = [], lightPos = [], lightCol = [], lightSize = [], lightPhase = [];
+      const goldPos = [], pearlPos = [], rubyPos = [], lightPos = [], lightCol = [], lightSize = [], lightPhase = [];
       tiers.forEach((tr, i) => {
         const geo = new THREE.ConeGeometry(tr.r, tr.h, 26, 1, false);
         const pa = geo.attributes.position;
@@ -1352,14 +1960,20 @@
           const rr = tr.r * (1 - f) * 1.04 + 0.03;
           pearlPos.push([rr * Math.cos(th), tr.y + f * tr.h + 0.02, rr * Math.sin(th), 0.045 + rnd() * 0.03]);
         }
+        for (let k = 0; k < 7; k++) {
+          const f = 0.08 + rnd() * 0.52, th = rnd() * Math.PI * 2;
+          const rr = tr.r * (1 - f) * 1.04 + 0.04;
+          rubyPos.push([rr * Math.cos(th), tr.y + f * tr.h + 0.03, rr * Math.sin(th), 0.075 + rnd() * 0.055]);
+        }
         for (let k = 0; k < 20; k++) {
           const f = 0.03 + rnd() * 0.72, th = rnd() * Math.PI * 2;
           const rr = tr.r * (1 - f) * 1.04 + 0.035;
           lightPos.push(rr * Math.cos(th), tr.y + f * tr.h + 0.02, rr * Math.sin(th));
           const w = rnd();
-          if (w < 0.68) lightCol.push(1.0, 0.82, 0.5);
-          else if (w < 0.88) lightCol.push(1.0, 0.95, 0.82);
-          else lightCol.push(0.55, 1.0, 0.82);
+          if (w < 0.5) lightCol.push(1.0, 0.84, 0.56);
+          else if (w < 0.78) lightCol.push(1.0, 0.32, 0.38);
+          else if (w < 0.92) lightCol.push(1.0, 0.97, 0.9);
+          else lightCol.push(0.6, 1.0, 0.82);
           lightSize.push(0.15 + rnd() * 0.22);
           lightPhase.push(rnd());
         }
@@ -1373,6 +1987,10 @@
       const pearlInst = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), pearlMat, pearlPos.length);
       pearlPos.forEach((p, i) => { dummy.position.set(p[0], p[1], p[2]); dummy.scale.setScalar(p[3]); dummy.updateMatrix(); pearlInst.setMatrixAt(i, dummy.matrix); });
       tree.add(pearlInst);
+      const rubyMat = new THREE.MeshStandardMaterial({ color: 0xc92036, metalness: 0.65, roughness: 0.22, emissive: 0x6a0d18, emissiveIntensity: 0.45, envMapIntensity: 1.3 });
+      const rubyInst = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), rubyMat, rubyPos.length);
+      rubyPos.forEach((p, i) => { dummy.position.set(p[0], p[1], p[2]); dummy.scale.setScalar(p[3]); dummy.updateMatrix(); rubyInst.setMatrixAt(i, dummy.matrix); });
+      tree.add(rubyInst);
 
       const lg = new THREE.BufferGeometry();
       lg.setAttribute('position', new THREE.Float32BufferAttribute(lightPos, 3));
@@ -1380,14 +1998,14 @@
       lg.setAttribute('aSize', new THREE.Float32BufferAttribute(lightSize, 1));
       lg.setAttribute('aPhase', new THREE.Float32BufferAttribute(lightPhase, 1));
       const lightMat = new THREE.ShaderMaterial({
-        uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uBoost: { value: 1 } },
+        uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uBoost: { value: 1 }, uTapColor: { value: new THREE.Vector3(1.0, 0.84, 0.56) }, uTapMix: { value: 0 } },
         vertexShader: [
           'attribute vec3 aColor; attribute float aSize; attribute float aPhase;',
-          'varying vec3 vC; varying float vA; uniform float uTime; uniform float uScale; uniform float uBoost;',
+          'varying vec3 vC; varying float vA; uniform float uTime; uniform float uScale; uniform float uBoost; uniform vec3 uTapColor; uniform float uTapMix;',
           'void main(){',
-          '  vC = aColor;',
+          '  vC = mix(aColor, uTapColor, uTapMix);',
           '  float tw = 0.55 + 0.45 * sin(uTime * 1.7 + aPhase * 6.2831);',
-          '  vA = 0.45 + 0.55 * tw;',
+          '  vA = min(1.0, (0.45 + 0.55 * tw) * (1.0 + uTapMix * 0.8));',
           '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
           '  gl_Position = projectionMatrix * mv;',
           '  gl_PointSize = aSize * uScale * uBoost * (480.0 / max(2.0, -mv.z)) * (0.75 + 0.35 * tw);',
@@ -1398,11 +2016,11 @@
           'void main(){',
           '  vec2 p = gl_PointCoord - 0.5; float d = length(p);',
           '  float core = smoothstep(0.5, 0.0, d);',
-          '  float a = pow(core, 2.4) * vA;',
-          '  gl_FragColor = vec4(vC * (1.0 + core * 0.9), a);',
+          '  float a = pow(core, 1.6) * vA;',
+          '  gl_FragColor = vec4(vC * (0.9 + core * 0.4), a);',
           '}'
         ].join('\n'),
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
+        transparent: true, depthWrite: false, blending: THREE.NormalBlending, toneMapped: false
       });
       scaleMats.push(lightMat);
       tree.add(new THREE.Points(lg, lightMat));
@@ -1426,11 +2044,11 @@
     {
       const goldMat = makeGoldMat();
       const velvet = makeVelvetMat();
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0a1f1a, roughness: 0.32, metalness: 0.7 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0xf0f5fa, roughness: 0.5, metalness: 0.15 });
 
       const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.42, 0.34, 72), darkMat);
       ped.position.y = 0.17; giftRig.add(ped);
-      const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.04, 72), new THREE.MeshStandardMaterial({ color: 0x122e27, roughness: 0.25, metalness: 0.8 }));
+      const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.04, 72), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.2 }));
       pedTop.position.y = 0.35; giftRig.add(pedTop);
       const pedRim = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.035, 12, 96), goldMat);
       pedRim.rotation.x = Math.PI / 2; pedRim.position.y = 0.345; giftRig.add(pedRim);
@@ -1638,7 +2256,7 @@
           '  gl_FragColor = vec4(vC, a);',
           '}'
         ].join('\n'),
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
+        transparent: true, depthWrite: false, blending: THREE.NormalBlending, toneMapped: false
       });
       scaleMats.push(dustMat);
       world.add(new THREE.Points(geo, dustMat));
@@ -1675,7 +2293,7 @@
           '  gl_FragColor = vec4(vC * (1.0 + core * 0.45), a);',
           '}'
         ].join('\n'),
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
+        transparent: true, depthWrite: false, blending: THREE.NormalBlending, toneMapped: false
       });
       scaleMats.push(mat);
       const pts = new THREE.Points(geo, mat);
@@ -1687,7 +2305,7 @@
     function spawnBurst(count) {
       giftState.burstAnchor.getWorldPosition(_burstVec);
       const cx = _burstVec.x, cy = _burstVec.y + 0.15, cz = _burstVec.z;
-      const cols = [[1.0, 0.84, 0.5], [1.0, 0.95, 0.84], [0.6, 1.0, 0.84], [0.75, 0.9, 1.0]];
+      const cols = [[1.0, 0.80, 0.42], [1.0, 0.97, 0.9], [0.95, 0.32, 0.38], [0.62, 0.9, 1.0]];
       let made = 0;
       for (let i = 0; i < BURST_N && made < count; i++) {
         if (burstState.life[i] > 0 && burstState.life[i] < burstState.max[i]) continue;
@@ -1766,6 +2384,7 @@
       renderer.setClearColor(pal.fog, 1);
       moon.material.color.setHex(pal.star);
       mist.material.color.setHex(pal.mist);
+      for (const fn of themeFns) { try { fn(pal); } catch (e) {} }
     }
 
     /* ---------- layout ---------- */
@@ -1822,11 +2441,15 @@
       const r = cv.getBoundingClientRect();
       pointerNdc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
       raycaster.setFromCamera(pointerNdc, camera);
-      const hits = raycaster.intersectObjects([giftRig, starRig, tree], true);
-      for (const h of hits) {
-        if (h.object && h.object.isMesh) return true;
+      const gh = raycaster.intersectObjects([giftRig, starRig], true);
+      for (const h of gh) {
+        if (h.object && h.object.isMesh && h.object.visible !== false) return 'gift';
       }
-      return false;
+      const th = raycaster.intersectObject(tree, true);
+      for (const h of th) {
+        if (h.object && h.object.isMesh) return 'tree';
+      }
+      return '';
     }
     cv.addEventListener('pointerdown', (e) => {
       dragging = true; moved = false;
@@ -1849,7 +2472,10 @@
       if (!dragging) return;
       dragging = false;
       if (!moved && performance.now() - downT < 650) {
-        if (hitTest(e.clientX, e.clientY)) hooks.onGiftTap();
+        const kind = hitTest(e.clientX, e.clientY);
+        if (kind === 'gift') hooks.onGiftTap();
+        else if (kind === 'tree') { triggerTreeTap(); if (hooks.onTreeTap) hooks.onTreeTap(e.clientX, e.clientY); }
+        else if (hooks.onSkyTap) hooks.onSkyTap(e.clientX, e.clientY);
       }
     }
     cv.addEventListener('pointerup', endDrag);
@@ -1895,18 +2521,21 @@
 
       // uniforms
       skyGroup.traverse((o) => { if (o.material && o.material.uniforms && o.material.uniforms.uTime && o !== undefined) { o.material.uniforms.uTime.value = t; } });
+      if (treeFlash > 0) treeFlash = Math.max(0, treeFlash - dt * 1.35);
+      const tflash = clamp(treeFlash, 0, 1);
       if (treeDecor.lightMat) {
         treeDecor.lightMat.uniforms.uTime.value = t;
-        treeDecor.lightMat.uniforms.uBoost.value = 1 + 0.45 * openE;
+        treeDecor.lightMat.uniforms.uTapMix.value = clamp(tflash * 1.4, 0, 1);
+        treeDecor.lightMat.uniforms.uBoost.value = 1 + 0.45 * openE + tflash * 1.1;
       }
       if (dustMat) dustMat.uniforms.uTime.value = t;
 
       // topper star
       if (treeDecor.topper) {
         treeDecor.topper.rotation.y = t * 0.5;
-        const tp = 1 + 0.08 * Math.sin(t * 2.2) + 0.25 * openE;
+        const tp = 1 + 0.08 * Math.sin(t * 2.2) + 0.25 * openE + tflash * 0.6;
         treeDecor.topperGlow.scale.set(1.9 * tp, 1.9 * tp, 1);
-        treeDecor.topper.scale.setScalar(1 + 0.12 * openE);
+        treeDecor.topper.scale.setScalar(1 + 0.12 * openE + tflash * 0.22);
       }
 
       // floating star above gift
