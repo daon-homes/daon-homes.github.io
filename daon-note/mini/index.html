@@ -100,9 +100,9 @@
   .dn-pin.unsold .pulse{background:rgba(180,83,9,.3)} .dn-pin.presale .pulse{background:rgba(55,48,163,.28)}
   @keyframes dnpulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.8);opacity:0}}
   @media (prefers-reduced-motion:reduce){.dn-pin .pulse{animation:none;opacity:.35}}
-  .dn-pin .lbl{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;background:#15171C;color:#fff;font-size:11px;font-weight:800;line-height:1;padding:6px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.28);letter-spacing:-.2px}
+  .dn-pin .lbl{position:absolute;left:50%;top:-30px;transform:translateX(-50%);width:max-content;max-width:220px;white-space:nowrap;background:#15171C;color:#fff;font-size:11px;font-weight:800;line-height:1;padding:6px 9px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.28);letter-spacing:-.2px}
   .dn-pin .lbl:after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);border:4px solid transparent;border-top-color:#15171C;border-bottom:0}
-  .dn-pin .lbl.long{font-size:10px;max-width:180px;white-space:normal;text-align:center;line-height:1.25}
+  .dn-pin .lbl.long{font-size:10px;max-width:172px;white-space:normal;text-align:center;line-height:1.3;padding:5px 8px}
   .map-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
   .map-addr{font-size:12px;font-weight:700;color:#334155;flex:1 1 160px;min-width:0}
   .map-links{display:flex;gap:6px;flex:0 0 auto}
