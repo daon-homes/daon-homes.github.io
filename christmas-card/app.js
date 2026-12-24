@@ -1242,7 +1242,7 @@
     const img = typeof win.image === 'string' ? win.image : '';
     const bc = typeof win.barcode === 'string' ? win.barcode.trim() : '';
     if (win.status === 'ready' && img) {
-      if (prizeImg) prizeImg.src = img;
+      if (prizeImg) { prizeImg.src = img; prizeImg.alt = prizeName + ' 기프티콘'; }
       if (prizeImgWrap) prizeImgWrap.hidden = false;
       if (prizePending) prizePending.hidden = true;
       if (prizeBarcode) prizeBarcode.textContent = bc;
