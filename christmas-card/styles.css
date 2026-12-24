@@ -488,6 +488,12 @@ body.card-open .scene-dim{ opacity: 1; }
   text-align: center;
   overflow: hidden;
 }
+.gift-stock{
+  margin: 9px 0 0;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  color: #8a6116; text-align: center; word-break: keep-all;
+}
+.gift-stock[hidden]{ display: none; }
 .fortune-box[hidden]{ display: none; }
 .fortune-box.pop{ animation: fortunePop .55s cubic-bezier(.16,.86,.24,1.02) both; }
 @keyframes fortunePop{

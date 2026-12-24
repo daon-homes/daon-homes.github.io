@@ -50,12 +50,12 @@
     return pool.slice(0, 6).sort((a, b) => a - b);
   }
 
-  /* ---------------- 🎁 메가커피 기프티콘 5장 한정 이벤트 (Supabase bk_rooms 공용 저장소) ---------------- */
+  /* ---------------- 🎁 메가커피 기프티콘 10잔 한정 이벤트 (Supabase bk_rooms 공용 저장소) ---------------- */
   const GIFT_CFG = {
     url: 'https://oqzutbnktgqsfunapanu.supabase.co',
     key: 'sb_publishable_Y96Wvi8Wom6BHNKGd4idnQ_rDImlVyK',
     prefix: 'XMAS_CARD_2026_GIFT_SLOT_',
-    total: 5,
+    total: 10,
     winRate: 0.45,
     prize: '메가MGC커피 (ICE)아메리카노',
     value: '2,000원 이하',
@@ -150,7 +150,7 @@
         } catch (e) {}
         return await attachPrize(win);
       }
-      if (Math.random() >= GIFT_CFG.winRate) return null; // 45% 확률 (5장 소진 시 아래에서 자동 0%)
+      if (Math.random() >= GIFT_CFG.winRate) return null; // 45% 확률 (10잔 소진 시 아래에서 자동 0%)
       let slots;
       try { slots = await fetchSlots(); } catch (e) { return null; }
       const free = slots.filter(function (s) { return s.data && s.data.status === 'ready' && !s.data.claimed; });
@@ -228,6 +228,7 @@
   const prizeCode = $('prizeCode');
   const prizeBarcode = $('prizeBarcode');
   const prizeCopyBtn = $('prizeCopyBtn');
+  const giftStock = $('giftStock');
 
   /* ---------------- toast ---------------- */
   let toastTimer = null;
@@ -832,12 +833,12 @@
     void fortuneBox.offsetWidth;
     fortuneBox.classList.add('pop');
   }
-  /* ---------------- prize banner (메가커피 기프티콘 5장 한정) ---------------- */
+  /* ---------------- prize banner (메가커피 기프티콘 10잔 한정) ---------------- */
   function showPrize(win) {
     if (!prizeBox) return;
     if (!win) { prizeBox.hidden = true; return; }
     if (prizeBanner) prizeBanner.textContent = '🎉 축하합니다! ' + (win.prize || GIFT_CFG.prize) + ' 당첨!';
-    if (prizeSub) prizeSub.textContent = '메가MGC커피 기프티콘 ' + (win.value || GIFT_CFG.value) + ' · 총 ' + GIFT_CFG.total + '장 한정 이벤트 · ' + win.slot + '번째 당첨';
+    if (prizeSub) prizeSub.textContent = '메가MGC커피 기프티콘 ' + (win.value || GIFT_CFG.value) + ' · 총 ' + GIFT_CFG.total + '잔 한정 이벤트 · ' + win.slot + '번째 당첨';
     const img = typeof win.image === 'string' ? win.image : '';
     if (win.status === 'ready' && img) {
       if (prizeImg) prizeImg.src = img;
@@ -869,6 +870,14 @@
       setTimeout(function () { prizeCopyBtn.textContent = '📋 번호 복사'; }, 2400);
     });
   }
+  function updateGiftStock() {
+    if (!giftStock || IS_OG) return;
+    Gift.fetchSlots().then(function (slots) {
+      const free = slots.filter(function (s) { return s.data && s.data.status === 'ready' && !s.data.claimed; }).length;
+      giftStock.textContent = '☕ 메가MGC커피 기프티콘 총 ' + GIFT_CFG.total + '잔 한정 · ' + (free > 0 ? '남은 수량 ' + free + '잔' : '선착순 마감');
+      giftStock.hidden = false;
+    }).catch(function () {});
+  }
   let claimBusy = false, drawSeq = 0;
   function afterFortuneDraw() {
     const seq = ++drawSeq;
@@ -877,6 +886,7 @@
       showPrize({ slot: rec.slot, prize: GIFT_CFG.prize, value: GIFT_CFG.value, status: 'pending_upload' });
       Gift.tryClaim().then(function (win) {
         if (seq === drawSeq && win) showPrize(win);
+        updateGiftStock();
       }).catch(function () {});
       return;
     }
@@ -885,6 +895,7 @@
     claimBusy = true;
     Gift.tryClaim().then(function (win) {
       claimBusy = false;
+      updateGiftStock();
       if (!win) return;
       showPrize(win);
       if (fortuneBox && !fortuneBox.hidden) {
@@ -914,6 +925,7 @@
       afterFortuneDraw();
     });
   }
+  updateGiftStock();
 
   /* ---------------- sky touch events (NOËL 2026 · backdrop tap) ---------------- */
   if (brandEl) {
