@@ -13824,3 +13824,80 @@ img.brand-mark {
   color: #b4552c;
   font-weight: 700;
 }
+
+/* ==========================================================================
+   v187 — ✈️🏨 통합 최저가 추천 카드 (항공권 직항/경유 · 숙소 종류별)
+   · 사이트를 고르게 하지 않고, 한 카드에서 추천과 단일 예약 단추만 보여 준다.
+   ========================================================================== */
+.best-deal {
+  margin-top: 12px;
+  padding: 13px 13px 14px;
+  border: 1.5px solid #cfe8fa;
+  border-radius: 16px;
+  background: linear-gradient(165deg, #f5fbff 0%, #ffffff 70%);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.best-deal .bd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.best-deal .bd-head b { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.best-deal .bd-chip {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px;
+  border-radius: 999px; background: #e6f4ff; color: #1b6a9e; font-size: 11px; font-weight: 800;
+  white-space: nowrap;
+}
+.best-deal .bd-sub { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+.best-deal .bd-opt { margin-top: 9px; padding: 10px 11px; border-radius: 13px; border: 1px solid var(--line); background: #fff; }
+.best-deal .bd-opt.is-main { border-color: #bfe3fa; background: #f7fcff; }
+.best-deal .bd-opt.is-alt { border-style: dashed; background: #fffdf7; border-color: #f1e2b8; }
+.best-deal .bd-opt-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.best-deal .bd-opt-t b { font-size: 14px; font-weight: 800; color: var(--ink); word-break: keep-all; }
+.best-deal .bd-badge {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 7px;
+  background: #1b7fc7; color: #fff; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.best-deal .bd-badge.alt { background: #c58a12; }
+.best-deal .bd-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 6px; }
+.best-deal .bd-price b { font-size: 17px; font-weight: 800; color: var(--sky-deep); letter-spacing: -0.02em; }
+.best-deal .bd-price span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.best-deal .bd-points { margin-top: 6px; display: grid; gap: 2px; }
+.best-deal .bd-points li { font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.best-deal .bd-note { margin-top: 5px; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: #7a5a14; word-break: keep-all; }
+.best-deal .bd-caveat { margin-top: 10px; font-size: 12px; font-weight: 600; line-height: 1.55; color: #4b6b85; word-break: keep-all; }
+.best-deal .bd-caveat b { color: var(--sky-deep); }
+.best-deal .bd-go {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  margin-top: 11px; min-height: 54px; padding: 10px 12px; border-radius: 15px;
+  background: linear-gradient(180deg, #2e9be8, #1b7fc7); color: #fff; text-decoration: none; text-align: center;
+  box-shadow: 0 12px 22px -14px rgba(27, 127, 199, 0.9);
+}
+.best-deal .bd-go-t { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+.best-deal .bd-go-s { font-size: 11.5px; font-weight: 600; line-height: 1.4; color: #e3f3ff; word-break: keep-all; }
+.best-deal .bd-go:active { filter: brightness(0.96); }
+.best-deal .bd-copy {
+  display: block; width: 100%; margin-top: 8px; min-height: 42px; padding: 8px 10px;
+  border: 1.5px solid #cfe8fa; border-radius: 13px; background: #fff;
+  color: #1f6f9e; font-size: 13px; font-weight: 800; word-break: keep-all;
+}
+.best-deal .bd-copy:active { background: var(--sky-soft); }
+.best-deal .st-list { display: grid; gap: 8px; margin-top: 10px; }
+.best-deal .st-card { padding: 11px 11px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.best-deal .st-head { display: flex; align-items: flex-start; gap: 8px; }
+.best-deal .st-ic { flex: 0 0 auto; font-size: 22px; line-height: 1.1; }
+.best-deal .st-tt { min-width: 0; }
+.best-deal .st-tt b { display: block; font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.best-deal .st-tt small { display: block; margin-top: 1px; font-size: 12px; font-weight: 600; color: var(--muted); word-break: keep-all; }
+.best-deal .st-feat { margin-top: 6px; font-size: 12.5px; font-weight: 600; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.best-deal .st-facts { margin-top: 7px; display: grid; gap: 4px; }
+.best-deal .st-facts li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; font-size: 12.5px; line-height: 1.45; }
+.best-deal .st-facts span { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: #6a839c; }
+.best-deal .st-facts b { font-weight: 800; color: var(--ink); word-break: keep-all; }
+.best-deal .st-facts i { font-style: normal; font-size: 11px; font-weight: 600; color: #8a9bad; }
+.best-deal .st-go {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 6px;
+  margin-top: 9px; min-height: 46px; padding: 9px 10px; border-radius: 13px;
+  border: 1.5px solid #bfe3fa; background: #f2faff; color: var(--sky-deep);
+  font-size: 14px; font-weight: 800; text-decoration: none; text-align: center;
+}
+.best-deal .st-go .out { font-size: 12px; }
+.best-deal .st-go small { flex: 1 1 100%; font-size: 11px; font-weight: 600; color: #6a839c; }
+.best-deal.is-none .bd-note { color: #7a5a14; }

@@ -1236,3 +1236,7 @@ body.bko-lock { overflow: hidden; }
 }
 #bkoDgSheet .bko-x { flex: 0 0 auto; white-space: nowrap; }
 #bkoDgSheet .bko-sheet-head b { min-width: 0; }
+
+/* v187 — 해외 예약하기 「항공권·숙소 최저가 추천」 카드 안의 통합 최저가 카드 */
+.bko-deal .best-deal { margin-top: 8px; background: #fff; }
+.bko-step2-deal .best-deal { margin-top: 0; }
