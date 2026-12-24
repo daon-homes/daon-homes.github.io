@@ -13901,3 +13901,7 @@ img.brand-mark {
 .best-deal .st-go .out { font-size: 12px; }
 .best-deal .st-go small { flex: 1 1 100%; font-size: 11px; font-weight: 600; color: #6a839c; }
 .best-deal.is-none .bd-note { color: #7a5a14; }
+
+/* v191 : one verified result only; old estimates are not live prices. */
+.best-deal.air:not(.is-none) .bd-opt,.best-deal.air:not(.is-none) .bd-go,.best-deal.air:not(.is-none) .bd-copy,.best-deal:not(.is-none) .bd-caveat,.best-deal:not(.is-none) .bd-chip,.best-deal.stay .st-list,.best-deal.stay .bd-copy,#bkoDeal .bko-chip-time{display:none!important}
+.bk-live-card{padding:12px 0 0}.bk-live-note{font-size:.9rem;color:#4c687e}.bk-live-btn{display:block;width:100%;box-sizing:border-box;background:#177bb3;color:white;border:0;border-radius:13px;padding:14px;font:inherit;font-weight:800;text-align:center;text-decoration:none;margin:12px 0}.bk-live-price{font-size:clamp(1.8rem,7vw,2.8rem);color:#076898;display:block;margin:10px 0}.bk-live-result p{margin:6px 0}.bk-live-result small{color:#4b6475}
