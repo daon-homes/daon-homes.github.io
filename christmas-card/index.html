@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎄 크리스마스 깜짝 선물이 도착했어요 — From. 마영철</title>
+<meta name="description" content="별과 선물을 눌러 따뜻한 크리스마스 메시지를 확인해 보세요.">
+<meta name="theme-color" content="#03100f">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow">
+
+<!-- Open Graph (카카오톡·SNS 링크 미리보기) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="마영철의 크리스마스 카드">
+<meta property="og:title" content="크리스마스 깜짝 선물이 도착했어요 🎄">
+<meta property="og:description" content="별과 선물을 눌러 따뜻한 크리스마스 메시지를 확인해 보세요.">
+<meta property="og:url" content="https://daon-homes.github.io/christmas-card/">
+<meta property="og:image" content="https://daon-homes.github.io/christmas-card/assets/og-christmas.png">
+<meta property="og:image:secure_url" content="https://daon-homes.github.io/christmas-card/assets/og-christmas.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="황금빛 크리스마스 트리와 리본 선물상자 — Merry Christmas">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="크리스마스 깜짝 선물이 도착했어요 🎄">
+<meta name="twitter:description" content="별과 선물을 눌러 따뜻한 크리스마스 메시지를 확인해 보세요.">
+<meta name="twitter:image" content="https://daon-homes.github.io/christmas-card/assets/og-christmas.png">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306201c'/%3E%3Cpath d='M32 8l4.6 14.4L51 24l-11.4 8.2L42 47 32 38.4 22 47l2.4-14.8L13 24l14.4-1.6z' fill='%23e8c26a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Noto+Serif+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" data-theme="midnight">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" aria-label="Noel 2026"><span class="brand-star">✦</span><span>NOËL <em>2026</em></span></div>
+    <button id="soundBtn" class="icon-btn" type="button" aria-label="오르골 소리 끄기" aria-pressed="true" title="오르골 소리">
+      <span id="soundIcon" aria-hidden="true">🔊</span>
+    </button>
+  </header>
+
+  <div id="nameplate" class="nameplate" aria-hidden="true">
+    <span class="np-label">보낸 사람</span>
+    <span class="np-name" id="npName">마영철</span>
+  </div>
+
+  <div id="landing" class="landing">
+    <p class="landing-kicker">A LITTLE GIFT FOR YOU</p>
+    <button id="openBtn" class="btn-open" type="button">
+      <span class="btn-open-shine" aria-hidden="true"></span>
+      <span class="btn-open-text">선물 열기 <span class="spark" aria-hidden="true">✨</span></span>
+    </button>
+    <p class="landing-hint">선물상자나 별을 눌러도 열려요 · 화면을 드래그해 둘러보세요</p>
+  </div>
+
+  <div class="scene-dim" aria-hidden="true"></div>
+
+  <main id="cardWrap" class="card-wrap" aria-hidden="true">
+    <article class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cardScript">
+      <div class="card-inner-line" aria-hidden="true"></div>
+      <span class="corner c-tl" aria-hidden="true">✦</span>
+      <span class="corner c-tr" aria-hidden="true">✦</span>
+      <span class="corner c-bl" aria-hidden="true">✦</span>
+      <span class="corner c-br" aria-hidden="true">✦</span>
+
+      <div class="card-head">
+        <p class="card-kicker">✦ 2026 CHRISTMAS ✦</p>
+        <h1 class="card-script" id="cardScript">Merry Christmas</h1>
+        <p class="card-to" id="cardTo">소중한 분께</p>
+      </div>
+
+      <div class="card-divider" aria-hidden="true"><span></span><b>✦</b><span></span></div>
+
+      <p class="card-msg" id="cardMsg"></p>
+      <p class="card-sign">— <span id="signName">마영철</span> 드림</p>
+
+      <section class="composer" aria-label="내 이름으로 선물 보내기">
+        <h2 class="composer-title"><span aria-hidden="true">✦</span> 내 이름으로 선물 보내기</h2>
+        <div class="field-row">
+          <label class="field">
+            <span>보낸 사람</span>
+            <input id="fromInput" type="text" maxlength="20" autocomplete="name" value="마영철" placeholder="보낸 사람">
+          </label>
+          <label class="field">
+            <span>받는 분 (선택)</span>
+            <input id="toInput" type="text" maxlength="20" autocomplete="off" placeholder="예: 김철수">
+          </label>
+        </div>
+        <div class="chips" role="group" aria-label="인사말 종류">
+          <button type="button" class="chip active" data-style="friends" aria-pressed="true">지인·친구용</button>
+          <button type="button" class="chip" data-style="business" aria-pressed="false">고객·거래처용</button>
+          <button type="button" class="chip" data-style="custom" aria-pressed="false">직접 쓰기</button>
+        </div>
+        <textarea id="msgInput" class="msg-input" rows="3" maxlength="260" placeholder="따뜻한 인사말을 적어 주세요" aria-label="인사말 직접 쓰기"></textarea>
+        <button id="copyBtn" class="btn-gold" type="button">🔗 공유 링크 복사</button>
+        <button id="shareBtn" class="btn-ghost" type="button" hidden>📤 카카오톡·다른 앱으로 공유</button>
+        <p class="composer-note">복사한 링크를 카카오톡에 붙여넣어 보내 보세요. 받는 분에게는 위 이름과 인사말이 그대로 담긴 카드가 열려요.</p>
+      </section>
+
+      <button id="closeBtn" class="btn-close" type="button">← 장면으로 돌아가기</button>
+    </article>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="loader" class="loader" aria-hidden="true">
+    <div class="loader-inner"><span class="loader-star">✦</span><span class="loader-text">선물을 준비하고 있어요…</span></div>
+  </div>
+
+  <noscript>
+    <div class="noscript">메리 크리스마스! 🎄 자바스크립트를 켜면 3D 카드가 열립니다. — 마영철 드림</div>
+  </noscript>
+</div>
+<script src="app.js" defer></script>
+</body>
+</html>
