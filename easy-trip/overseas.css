@@ -304,13 +304,21 @@
 .bko-mapbox { height: 44vh; min-height: 240px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #eef5fb; margin-bottom: 10px; }
 .bko-map-load, .bko-map-fail { display: flex; align-items: center; justify-content: center; height: 100%; padding: 16px; text-align: center; font-size: 13.5px; color: #7b8da3; line-height: 1.5; }
 .bko-pinbox { background: transparent; border: 0; }
-.bko-pin { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.bko-pin { position: relative; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .bko-pin i {
-  font-style: normal; font-size: 10.5px; font-weight: 700; color: #1f4f70;
-  background: rgba(255, 255, 255, 0.94); border: 1px solid #cfe8fa; border-radius: 7px;
-  padding: 1px 4px; max-width: 96px; overflow: hidden; text-overflow: ellipsis;
+  position: absolute; left: 28px; top: 50%; transform: translateY(-50%);
+  font-style: normal; font-size: 10.5px; font-weight: 800; color: #123a57;
+  background: rgba(255, 255, 255, 0.95); border: 1px solid #cfe8fa; border-radius: 7px;
+  padding: 1px 5px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   box-shadow: 0 1px 4px rgba(16, 60, 93, 0.18);
 }
+/* v194 — 라벨이 핀·다른 라벨과 겹치면 왼쪽·아래·위 자리로 옮기고, 다 안 되면 그때만 숨긴다 */
+.bko-pin i.is-left { left: auto; right: 28px; }
+.bko-pin i.is-bottom { left: 50%; top: 28px; transform: translateX(-50%); }
+.bko-pin i.is-top { left: 50%; top: auto; bottom: 28px; transform: translateX(-50%); }
+.bko-pin i.is-hid { visibility: hidden; }
+/* v194 — 장소가 9곳 넘어도 이름은 다 보인다. 겹침을 줄이려 조금 작고 짧게 */
+.bko-pin.is-many i { font-size: 9.5px; padding: 0 4px; max-width: 78px; border-radius: 6px; }
 .bko-pin b {
   display: inline-flex; align-items: center; justify-content: center;
   width: 24px; height: 24px; border-radius: 50%; background: #2e9be8; color: #fff;
@@ -354,6 +362,34 @@
   padding: 2px 6px; white-space: nowrap;
 }
 .bko-pin-tip.leaflet-tooltip::before { border-right-color: #cfe8fa; }
+/* ---- v194 · 🚗 정류장 도착 자동 이름 팝업 ---- */
+.bko-autopop .leaflet-popup-content-wrapper {
+  padding: 0; border-radius: 12px; border: 2px solid #0f4c81; background: #fff;
+  box-shadow: 0 6px 18px rgba(16, 60, 93, 0.34);
+  animation: bkoApopIn 0.22s ease-out;
+}
+.bko-autopop .leaflet-popup-content { margin: 7px 10px; min-width: 0; }
+.bko-autopop .leaflet-popup-tip { background: #0f4c81; box-shadow: none; }
+.bko-autopop a.leaflet-popup-close-button { display: none; }
+.bko-apop { display: flex; flex-direction: column; gap: 1px; }
+.bko-apop b {
+  display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 900;
+  color: #0f3a5f; white-space: nowrap; line-height: 1.3;
+}
+.bko-apop-no {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 18px; height: 18px; border-radius: 50%; background: #2e9be8; color: #fff;
+  font-style: normal; font-size: 11px; font-weight: 900;
+}
+.bko-apop small { font-size: 11px; color: #5f7690; font-weight: 600; white-space: nowrap; line-height: 1.35; }
+@keyframes bkoApopIn {
+  0% { transform: scale(0.72); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bko-autopop .leaflet-popup-content-wrapper { animation: none; }
+}
 /* ---- v188 · 🚗 동선을 순서대로 달리는 모형차 ---- */
 .bko-carbox { background: transparent; border: 0; pointer-events: none; }
 .bko-car {
@@ -703,6 +739,19 @@ body.bko-lock { overflow: hidden; }
   background: none;
   border: 0;
 }
+/* v194 — 숙소 핀 옆에 늘 보이는 숙소 이름 */
+.bko-staywrap { position: relative; width: 30px; height: 30px; }
+.bko-staynm {
+  position: absolute; left: 34px; top: 50%; transform: translateY(-50%);
+  font-style: normal; font-size: 10px; font-weight: 800; color: #8a5a10;
+  background: rgba(255, 255, 255, 0.95); border: 1px solid #f0d6ab; border-radius: 7px;
+  padding: 1px 5px; max-width: 124px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 1px 4px rgba(150, 96, 26, 0.18);
+}
+.bko-staynm.is-left { left: auto; right: 34px; }
+.bko-staynm.is-bottom { left: 50%; top: 32px; transform: translateX(-50%); }
+.bko-staynm.is-top { left: 50%; top: auto; bottom: 32px; transform: translateX(-50%); }
+.bko-staynm.is-hid { visibility: hidden; }
 
 .bko-staypin {
   display: grid;
