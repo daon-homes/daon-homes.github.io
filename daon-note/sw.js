@@ -168,7 +168,7 @@
    · 다른 사이트(Supabase · Google Fonts · jsDelivr 미러 등) 요청은 서비스
      워커가 가로채지 않는다 — 항상 최신 네트워크.
    ========================================================================== */
-var CACHE = 'daon-note-static-v2.8.5-d20261225c';
+var CACHE = 'daon-note-static-v2.8.5-d20261225d';
 var SW_VERSION = '2.8.5';
 var CACHE_PREFIX = 'daon-note-static-';
 var APP_PATH = '/daon-note/';
