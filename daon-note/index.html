@@ -3340,6 +3340,8 @@
           <p>올린 매물은 바로 공개되지 않고 <b>관리자 승인과 중개업소 등록번호 확인</b> 뒤에 공개돼요. 다온홈즈는 중개사무소가 아니라 중개·거래를 대신하지 않아요.</p>
           <button class="dbtn" type="button" id="dsOpenListing">매물 등록 열기 (검토용 · 관리자 승인 후 공개)</button>
         </div>
+        <button id="dnDeleteMine" class="dbtn danger" type="button">내 정보·내 노트 삭제하기</button>
+        <p class="ds-help">이 기기에 저장된 내 정보와 노트를 지웁니다. 서버에 저장된 상담·등록 기록 삭제는 <a href="privacy.html#delete" target="_blank" rel="noopener">삭제 요청 안내</a>를 확인해 주세요.</p>
         <a class="ds-priv" href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 보기</a>
         <div class="ds-ver" id="dsVer"></div>
       </div>
@@ -3362,7 +3364,7 @@
           <button class="btn-primary slim" id="isCopyLink" type="button">링크 복사</button>
           <button class="btn-ghost" id="isClose2" type="button">닫기</button>
         </div>
-        <p class="copy-hint">안드로이드 설치 파일(APK)은 <a href="https://daon-homes.github.io/app/daon-note.html" target="_blank" rel="noopener noreferrer">다운로드 페이지</a>에서 바로 받을 수 있어요.</p>
+        
       </div>
     </div>
   </section>
@@ -3497,10 +3499,10 @@
   <!-- ══════════ v2.8.0: 웹 맛보기 — 잠긴 기능을 누를 때만 뜨는 한 장짜리 무료 등록 안내 ══════════ -->
   <section id="gatePrompt" class="overlay sheet" hidden role="dialog" aria-modal="true" aria-labelledby="gpTitle">
     <div class="sheet-card gp-card">
-      <div class="sheet-head"><h2 id="gpTitle">무료 등록하고 바로 보기</h2><button id="gpClose" class="icon-btn" type="button" aria-label="닫기">✕</button></div>
+      <div class="sheet-head"><h2 id="gpTitle">상담·내 노트 저장하기</h2><button id="gpClose" class="icon-btn" type="button" aria-label="닫기">✕</button></div>
       <div class="sheet-body gp-body">
-        <p class="gp-desc" id="gpDesc">이 기능은 무료 등록하면 바로 볼 수 있어요.</p>
-        <button type="button" class="gp-primary" id="gpRegister">무료 등록하고 바로 보기</button>
+        <p class="gp-desc" id="gpDesc">단지 정보는 등록 없이 볼 수 있어요. 상담 신청과 내 노트 저장·동기화에는 한 번만 등록이 필요해요.</p>
+        <button type="button" class="gp-primary" id="gpRegister">등록하고 계속하기</button>
         <button type="button" class="gp-already" id="gpAlready">이미 등록했어요</button>
         <a class="gp-install" href="https://daon-homes.github.io/app/daon-note.html" target="_blank" rel="noopener noreferrer">앱으로 설치해서 보기</a>
         <p class="gp-note">이름·전화번호만 쓰면 돼요 · 같은 기기에서는 다시 묻지 않아요</p>
@@ -3518,13 +3520,9 @@
 
       <!-- 1단계: 앱 설치 안내 (일반 웹 브라우저) -->
       <section id="gateInstall" class="gate-card">
-        <div class="gate-badge-lock">🔒 정보 열람 잠금</div>
-        <h1 class="gate-title">처음 1번만 등록하면<br>모든 아파트 정보를 볼 수 있어요</h1>
-        <p class="gate-desc">여수·순천·광양 <b>588개 단지</b>(2026-12-26 기준)의 실거래가·평면도·배치도·분양 정보를 앱에서 바로 보실 수 있어요. <b>처음 1번만</b> 간단히 입력하시면 돼요.</p>
-        <a id="gateApkBtn" class="gate-btn primary" href="https://daon-homes.github.io/app/daon-note.apk" download="여순광모든아파트.apk" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-          <span><b>안드로이드 앱 받기</b><small>설치 파일 · 누르면 바로 다운로드돼요</small></span>
-        </a>
+        <div class="gate-badge-lock">등록 없이 바로 보기</div>
+        <h1 class="gate-title">등록 없이 바로<br>아파트 정보를 볼 수 있어요</h1>
+        <p class="gate-desc">여수·순천·광양 <b>588개 단지</b>(2026-12-26 기준)의 실거래가·평면도·배치도·분양 정보를 바로 보실 수 있어요. 이름·전화번호는 <b>상담 신청이나 내 노트 저장</b> 때만 필요해요.</p>
         <a id="gateInstallPage" class="gate-link" href="https://daon-homes.github.io/app/daon-note.html" target="_blank" rel="noopener noreferrer">설치 안내 페이지에서 자세히 보기 ›</a>
         <button type="button" id="gatePwaBtn" class="gate-btn ghost">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/><path d="M12 7v5"/><path d="M9.8 10l2.2 2.2 2.2-2.2"/></svg>
@@ -3535,19 +3533,19 @@
           <ol>
             <li><b>안드로이드 크롬</b> — 주소창 오른쪽 <b>⋮</b> → <b>홈 화면에 추가</b> → <b>설치</b></li>
             <li><b>아이폰 사파리</b> — 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b> → <b>추가</b></li>
-            <li>홈 화면에 생긴 <b>여순광 모든 아파트</b> 아이콘으로 다시 열면 정보 등록 화면이 나와요.</li>
+            <li>홈 화면에 생긴 <b>여순광 모든 아파트</b> 아이콘으로 열면 바로 단지 정보를 볼 수 있어요.</li>
           </ol>
         </div>
         <div class="gate-note">📱 이미 앱(여순광 모든 아파트)으로 여셨는데 이 화면이 보이나요?
-          <button type="button" id="gateImAppBtn" class="gate-inline-btn">정보 등록하러 가기 ›</button>
+          <button type="button" id="gateImAppBtn" class="gate-inline-btn">상담·노트 등록하러 가기 ›</button>
         </div>
       </section>
 
       <!-- 2단계: 방문자 정보 등록 (앱으로 실행 중) -->
       <section id="gateRegister" class="gate-card" hidden>
         <div class="gate-badge-ok" id="gateEnvBadge">✓ 앱으로 실행 중</div>
-        <h1 class="gate-title">처음 1번만 입력하시면<br>바로 모든 정보를 보실 수 있어요</h1>
-        <p class="gate-desc">이름 · 전화번호 · 거주지만 쓰시면 돼요.<br>같은 기기에서는 다시 묻지 않아요.</p>
+        <h1 class="gate-title">상담·내 노트 저장을 위해<br>한 번만 입력해 주세요</h1>
+        <p class="gate-desc">단지 정보는 등록 없이 볼 수 있어요.<br>상담 신청과 내 노트 저장·동기화에만 이름·전화번호·거주지가 필요해요.</p>
         <form id="gateForm" novalidate autocomplete="on">
           <label class="gate-fld"><span>이름 <i>*</i></span>
             <input id="gateName" type="text" autocomplete="name" placeholder="예: 홍길동" maxlength="40" />
@@ -3566,21 +3564,21 @@
               <input id="gateCityOther" type="text" maxlength="20" autocomplete="address-level2" placeholder="도시 이름 (예: 서울)" aria-label="여순광 외 거주 도시 이름" />
             </div>
           </div>
-          <label class="gate-agree"><input id="gateAgree" type="checkbox" /> <span><b>개인정보 수집·이용에 동의합니다</b> <i>*</i><br><small>이름·전화번호·거주지역 — 정보 열람 관리 및 상담 안내 목적으로만 사용</small></span></label>
+          <label class="gate-agree"><input id="gateAgree" type="checkbox" /> <span><b>개인정보 수집·이용에 동의합니다</b> <i>*</i><br><small>이름·전화번호·거주지역 — 정보 열람 관리 및 분양·매매 상담 안내 목적으로만 사용</small></span></label>
           <button type="button" id="gateAgreeMore" class="gate-more" aria-expanded="false">개인정보 수집·이용 내용 자세히 보기 ▾</button>
           <div id="gateAgreeBox" class="gate-agree-box" hidden>
             <ul>
               <li><b>수집 항목</b> 이름, 전화번호, 거주지역(여수/순천/광양 또는 직접 입력한 도시명)</li>
               <li><b>수집 목적</b> 정보 열람 관리 및 아파트 분양·매매 상담 안내</li>
               <li><b>보유 기간</b> 동의 철회 또는 이용 종료 후 1년까지 보관 뒤 파기</li>
-              <li><b>동의 거부 권리</b> 동의하지 않으실 수 있으나, 이 경우 앱의 아파트 정보 열람이 제한됩니다.</li>
+              <li><b>동의 거부 권리</b> 동의하지 않으셔도 단지·실거래 정보는 볼 수 있습니다. 다만 상담 신청과 내 노트 저장·동기화는 제한됩니다.</li>
               <li><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 보기 ›</a></li>
             </ul>
           </div>
           <p id="gateErr" class="gate-err" role="alert" hidden></p>
-          <button type="submit" id="gateSubmit" class="gate-btn primary submit">등록하고 바로 보기 ›</button>
+          <button type="submit" id="gateSubmit" class="gate-btn primary submit">등록하고 계속하기 ›</button>
         </form>
-        <button type="button" id="gateBackBrowse" class="gate-link gate-back" hidden>← 등록 없이 그냥 구경하기</button>
+        <button type="button" id="gateBackBrowse" class="gate-link gate-back">← 등록 없이 단지 정보 보기</button>
         <div class="gate-note">🔒 입력하신 정보는 다온홈즈 앱 서버에 안전하게 저장되며, 정보 열람 관리 및 분양·매매 상담 안내 목적으로만 사용해요.</div>
       </section>
 
@@ -3630,6 +3628,70 @@
     if (standalone) { badge.textContent = '✓ 홈 화면 앱으로 실행 중'; }
     else { badge.hidden = true; badge.style.display = 'none'; }
   }
+})();
+</script>
+
+<style id="dn-v289-style">
+#dnSimpleHome{margin:14px 14px 4px;padding:22px 18px;background:#fff;border-radius:20px;box-shadow:0 4px 18px rgba(20,40,80,.08);text-align:center}
+#dnSimpleHome h2{margin:0 0 6px;font-size:26px;line-height:1.3}
+#dnSimpleHome p{margin:0 0 16px;font-size:16px;color:#4a5568}
+#dnSimpleSearch{display:flex;gap:8px}
+#dnSimpleQ{flex:1;min-width:0;height:56px;padding:0 16px;font-size:18px;border:2px solid #1b4f9c;border-radius:14px}
+#dnSimpleGo{flex:0 0 84px;height:56px;font-size:18px;font-weight:700;color:#fff;background:#1b4f9c;border:0;border-radius:14px}
+.dn-cities{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.dn-cities button{height:56px;font-size:19px;font-weight:700;border:0;border-radius:14px;background:#eaf1fb;color:#123a73}
+.dn-cities button:active,#dnSimpleGo:active{transform:scale(.98)}
+@media(max-width:380px){#dnSimpleHome h2{font-size:23px}.dn-cities button{font-size:17px}}
+</style>
+<script>
+/* v2.8.9: 등록 없이 둘러보기 + 첫 화면 단순화 + 내 정보 삭제 */
+(function(){
+  var allowGate=/[?&]admin=1(?:&|$)/.test(location.search);
+  var gate=document.getElementById('appGate');
+  function hideGate(){ if(gate && !allowGate){ gate.hidden=true; gate.style.display='none'; } }
+  hideGate();
+  if(gate && window.MutationObserver){
+    new MutationObserver(function(){ if(!allowGate && (!gate.hidden || gate.style.display!=='none')) hideGate(); })
+      .observe(gate,{attributes:true,attributeFilter:['hidden','style','class']});
+  }
+  var gp=document.getElementById('gpRegister');
+  if(gp) gp.addEventListener('click',function(){ allowGate=true; if(gate){gate.hidden=false;gate.style.display='';} },true);
+  var back=document.getElementById('gateBackBrowse');
+  if(back){ back.hidden=false; back.addEventListener('click',function(){ allowGate=false; hideGate(); }); }
+  var imApp=document.getElementById('gateImAppBtn');
+  if(imApp) imApp.addEventListener('click',function(){ allowGate=true; },true);
+
+  /* 첫 화면: 큰 검색 + 지역 버튼 */
+  var home=document.getElementById('screen-home');
+  if(home && !document.getElementById('dnSimpleHome')){
+    var box=document.createElement('section'); box.id='dnSimpleHome';
+    box.innerHTML='<h2>여수·순천·광양 아파트<br>등록 없이 바로 보세요</h2>'
+      +'<p>588개 단지 실거래가 · 2026-12-26 기준</p>'
+      +'<form id="dnSimpleSearch"><input id="dnSimpleQ" type="search" placeholder="단지 이름 검색 (예: 센텀유블레스)" aria-label="단지 이름 검색"><button id="dnSimpleGo" type="submit">검색</button></form>'
+      +'<div class="dn-cities"><button type="button" data-dn-city="여수">여수</button><button type="button" data-dn-city="순천">순천</button><button type="button" data-dn-city="광양">광양</button></div>';
+    home.insertBefore(box,home.firstChild);
+    function goFind(q,city){
+      var nav=document.querySelector('[data-screen="find"]'); if(nav) nav.click();
+      setTimeout(function(){
+        if(city){ var tabs=document.querySelectorAll('#cityTabs button, #cityTabs [role="tab"]');
+          for(var i=0;i<tabs.length;i++){ if(tabs[i].textContent.trim().indexOf(city)>-1){ tabs[i].click(); break; } } }
+        if(q){ var fq=document.getElementById('fq'); if(fq){ fq.value=q; fq.dispatchEvent(new Event('input',{bubbles:true})); fq.dispatchEvent(new Event('change',{bubbles:true})); } }
+      },60);
+    }
+    box.querySelector('#dnSimpleSearch').addEventListener('submit',function(e){ e.preventDefault(); goFind(document.getElementById('dnSimpleQ').value.trim(),''); });
+    var btns=box.querySelectorAll('[data-dn-city]');
+    for(var i=0;i<btns.length;i++) btns[i].addEventListener('click',function(){ goFind('',this.getAttribute('data-dn-city')); });
+  }
+
+  /* 내 정보·노트 삭제 (이 기기) */
+  var del=document.getElementById('dnDeleteMine');
+  if(del) del.addEventListener('click',function(){
+    if(!confirm('이 기기에 저장된 내 정보와 노트를 모두 지울까요?\n지운 뒤에는 되돌릴 수 없어요.')) return;
+    try{ localStorage.clear(); }catch(e){}
+    try{ sessionStorage.clear(); }catch(e){}
+    alert('이 기기의 내 정보와 노트를 지웠어요.\n서버에 저장된 상담·등록 기록은 삭제 요청 안내(개인정보 처리방침)에서 신청해 주세요.');
+    location.reload();
+  });
 })();
 </script>
 </body>
