@@ -3383,8 +3383,8 @@
   <section id="adminPin" class="overlay confirm-wrap" hidden role="dialog" aria-modal="true" aria-labelledby="apTitle">
     <div class="confirm-card">
       <h3 id="apTitle">관리자 확인</h3>
-      <p>관리자 메뉴(매물 승인·방문예약 현황)는 비밀번호 4자리를 입력해야 열려요.</p>
-      <input id="adminPinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="관리자 비밀번호 4자리" aria-label="관리자 비밀번호 4자리" />
+      <p>관리자 메뉴(매물 승인·방문예약 현황)는 비밀번호를 입력해야 열려요.</p>
+      <input id="adminPinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="비밀번호" aria-label="관리자 비밀번호" />
       <p id="adminPinErr" class="pin-err" hidden>비밀번호가 맞지 않습니다.</p>
       <div class="cbtns">
         <button class="cbtn cancel" id="apCancel" type="button">취소</button>
@@ -3501,7 +3501,7 @@
       <div class="sheet-body gp-body">
         <p class="gp-desc" id="gpDesc">이 기능은 무료 등록하면 바로 볼 수 있어요.</p>
         <button type="button" class="gp-primary" id="gpRegister">무료 등록하고 바로 보기</button>
-        <button type="button" class="gp-already" id="gpAlready">이미 등록했어요 · 관리자</button>
+        <button type="button" class="gp-already" id="gpAlready">이미 등록했어요</button>
         <a class="gp-install" href="https://daon-homes.github.io/app/daon-note.html" target="_blank" rel="noopener noreferrer">앱으로 설치해서 보기</a>
         <p class="gp-note">이름·전화번호만 쓰면 돼요 · 같은 기기에서는 다시 묻지 않아요</p>
       </div>
@@ -3520,7 +3520,7 @@
       <section id="gateInstall" class="gate-card">
         <div class="gate-badge-lock">🔒 정보 열람 잠금</div>
         <h1 class="gate-title">처음 1번만 등록하면<br>모든 아파트 정보를 볼 수 있어요</h1>
-        <p class="gate-desc">여수·순천·광양 <b>588개 단지</b>의 실거래가·평면도·배치도·분양 정보를 앱에서 바로 보실 수 있어요. <b>처음 1번만</b> 간단히 입력하시면 돼요.</p>
+        <p class="gate-desc">여수·순천·광양 <b>588개 단지</b>(2026-12-26 기준)의 실거래가·평면도·배치도·분양 정보를 앱에서 바로 보실 수 있어요. <b>처음 1번만</b> 간단히 입력하시면 돼요.</p>
         <a id="gateApkBtn" class="gate-btn primary" href="https://daon-homes.github.io/app/daon-note.apk" download="여순광모든아파트.apk" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
           <span><b>안드로이드 앱 받기</b><small>설치 파일 · 누르면 바로 다운로드돼요</small></span>
@@ -3563,7 +3563,7 @@
               <button type="button" class="gate-region wide" data-gate-region="기타" aria-pressed="false">기타(직접 입력) · 여순광 외 지역</button>
             </div>
             <div id="gateOtherWrap" class="gate-other" hidden>
-              <input id="gateCityOther" type="text" maxlength="20" autocomplete="address-level2" placeholder="도시 이름만 입력 (예: 서울, 광주, 부산, 진주)" aria-label="여순광 외 거주 도시 이름" />
+              <input id="gateCityOther" type="text" maxlength="20" autocomplete="address-level2" placeholder="도시 이름 (예: 서울)" aria-label="여순광 외 거주 도시 이름" />
             </div>
           </div>
           <label class="gate-agree"><input id="gateAgree" type="checkbox" /> <span><b>개인정보 수집·이용에 동의합니다</b> <i>*</i><br><small>이름·전화번호·거주지역 — 정보 열람 관리 및 상담 안내 목적으로만 사용</small></span></label>
@@ -3571,7 +3571,7 @@
           <div id="gateAgreeBox" class="gate-agree-box" hidden>
             <ul>
               <li><b>수집 항목</b> 이름, 전화번호, 거주지역(여수/순천/광양 또는 직접 입력한 도시명)</li>
-              <li><b>수집 목적</b> 앱 정보 열람 관리 · 아파트 분양·매매 상담 안내</li>
+              <li><b>수집 목적</b> 정보 열람 관리 및 아파트 분양·매매 상담 안내</li>
               <li><b>보유 기간</b> 동의 철회 또는 이용 종료 후 1년까지 보관 뒤 파기</li>
               <li><b>동의 거부 권리</b> 동의하지 않으실 수 있으나, 이 경우 앱의 아파트 정보 열람이 제한됩니다.</li>
               <li><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 보기 ›</a></li>
@@ -3581,7 +3581,7 @@
           <button type="submit" id="gateSubmit" class="gate-btn primary submit">등록하고 바로 보기 ›</button>
         </form>
         <button type="button" id="gateBackBrowse" class="gate-link gate-back" hidden>← 등록 없이 그냥 구경하기</button>
-        <div class="gate-note">🔒 입력하신 정보는 다온홈즈 앱 서버에 안전하게 저장되며, 정보 열람 관리 목적으로만 사용해요.</div>
+        <div class="gate-note">🔒 입력하신 정보는 다온홈즈 앱 서버에 안전하게 저장되며, 정보 열람 관리 및 분양·매매 상담 안내 목적으로만 사용해요.</div>
       </section>
 
       <div class="gate-foot">
@@ -3596,7 +3596,7 @@
         </div>
         <button type="button" id="gateAdminBtn" class="gate-admin-btn">관리자</button>
         <div id="gateAdminBox" class="gate-admin-box" hidden>
-          <input id="gateAdminPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="관리자 비밀번호 4자리" aria-label="관리자 비밀번호 4자리" />
+          <input id="gateAdminPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="비밀번호" aria-label="관리자 비밀번호" />
           <button type="button" id="gateAdminOk" class="gate-admin-ok">확인</button>
         </div>
         <p id="gateAdminErr" class="gate-err" hidden>비밀번호가 맞지 않습니다.</p>
@@ -3617,6 +3617,20 @@
 </script>
   <script>
 (function(_0x638736,_0x54c498){function _0x212583(_0x5a4e9c,_0x39d861){return dn02_0_0x3205(_0x5a4e9c-0xd9,_0x39d861);}var _0x53888d=_0x638736();while(!![]){try{var _0x4a65d3=-parseInt(_0x212583(0x203,0x216))/0x1+parseInt(_0x212583(0x1f8,0x1ea))/0x2+-parseInt(_0x212583(0x21d,0x231))/0x3+parseInt(_0x212583(0x1f3,0x1df))/0x4*(-parseInt(_0x212583(0x214,0x215))/0x5)+parseInt(_0x212583(0x20f,0x1fb))/0x6+-parseInt(_0x212583(0x213,0x208))/0x7*(-parseInt(_0x212583(0x20a,0x204))/0x8)+parseInt(_0x212583(0x1f6,0x1fc))/0x9;if(_0x4a65d3===_0x54c498)break;else _0x53888d['push'](_0x53888d['shift']());}catch(_0x3c5db2){_0x53888d['push'](_0x53888d['shift']());}}}(dn02_0_0xfa6c,0xb14c1));function dn02_0_0x3205(_0x1cdc84,_0x391f71){_0x1cdc84=_0x1cdc84-0x117;var _0xfa6ce1=dn02_0_0xfa6c();var _0x320563=_0xfa6ce1[_0x1cdc84];if(dn02_0_0x3205['ZUTuQf']===undefined){var _0xd07721=function(_0x3e40ff){var _0x158098='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0xc07be7='',_0x309c08='';for(var _0xd4617c=0x0,_0x226bad,_0x297ab5,_0x24908b=0x0;_0x297ab5=_0x3e40ff['charAt'](_0x24908b++);~_0x297ab5&&(_0x226bad=_0xd4617c%0x4?_0x226bad*0x40+_0x297ab5:_0x297ab5,_0xd4617c++%0x4)?_0xc07be7+=String['fromCharCode'](0xff&_0x226bad>>(-0x2*_0xd4617c&0x6)):0x0){_0x297ab5=_0x158098['indexOf'](_0x297ab5);}for(var _0x5c7186=0x0,_0x442424=_0xc07be7['length'];_0x5c7186<_0x442424;_0x5c7186++){_0x309c08+='%'+('00'+_0xc07be7['charCodeAt'](_0x5c7186)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x309c08);};dn02_0_0x3205['ZUsfBK']=_0xd07721,dn02_0_0x3205['KWUCnG']={},dn02_0_0x3205['ZUTuQf']=!![];}var _0x2b0544=_0xfa6ce1[0x0],_0x3d1cf4=_0x1cdc84+_0x2b0544,_0x441d9b=dn02_0_0x3205['KWUCnG'][_0x3d1cf4];return!_0x441d9b?(_0x320563=dn02_0_0x3205['ZUsfBK'](_0x320563),dn02_0_0x3205['KWUCnG'][_0x3d1cf4]=_0x320563):_0x320563=_0x441d9b,_0x320563;}if(window[dn02_0_0x16de41(0xaf,0x9c)]||window[dn02_0_0x16de41(0xa6,0x98)]!==window[dn02_0_0x16de41(0x97,0x9d)])throw new Error(dn02_0_0x16de41(0x96,0x81));if(!window[dn02_0_0x16de41(0x99,0x89)]){window[dn02_0_0x16de41(0x93,0x89)]=!![];try{var de=document[dn02_0_0x16de41(0x8a,0x74)];if(de)de[dn02_0_0x16de41(0xab,0x99)](dn02_0_0x16de41(0x87,0x7c),'1');function dnEditable(_0xc07be7){function _0x27536f(_0x1aca2e,_0x5e30ac){return dn02_0_0x3205(_0x1aca2e- -0x19,_0x5e30ac);}if(!_0xc07be7)return![];var _0x309c08=_0xc07be7[_0x27536f(0x127,0x12a)]?String(_0xc07be7[_0x27536f(0x127,0x134)])[_0x27536f(0x11f,0x12e)]():'';if(_0x309c08===_0x27536f(0x114,0x10a)||_0x309c08===_0x27536f(0x108,0x113)||_0x309c08===_0x27536f(0x10c,0x11c))return!![];if(_0xc07be7[_0x27536f(0x10e,0x105)])return!![];try{return!!(_0xc07be7[_0x27536f(0x110,0x115)]&&_0xc07be7[_0x27536f(0x110,0x113)](_0x27536f(0x11c,0x128)));}catch(_0xd4617c){return![];}}document[dn02_0_0x16de41(0x59,0x6d)](dn02_0_0x16de41(0x67,0x6e),function(_0x226bad){if(dnEditable(_0x226bad[_0x570d5f(0x359,0x367)]))return;_0x226bad[_0x570d5f(0x35a,0x36f)]();function _0x570d5f(_0x31a909,_0x24456c){return dn02_0_0x3205(_0x24456c-0x23f,_0x31a909);}return![];},!![]),[dn02_0_0x16de41(0x87,0x7a),dn02_0_0x16de41(0x6d,0x82),dn02_0_0x16de41(0xab,0x94),dn02_0_0x16de41(0x78,0x6f)][dn02_0_0x16de41(0x87,0x8d)](function(_0x297ab5){function _0x34a1e4(_0x4a2083,_0x204221){return dn02_0_0x3205(_0x4a2083-0x38b,_0x204221);}document[_0x34a1e4(0x4a2,0x492)](_0x297ab5,function(_0x24908b){function _0x17e8dd(_0xdd6b43,_0xec849e){return dn02_0_0x3205(_0xdd6b43-0x365,_0xec849e);}if(dnEditable(_0x24908b[_0x17e8dd(0x48d,0x478)]))return;return _0x24908b[_0x17e8dd(0x495,0x49b)](),![];},!![]);}),document[dn02_0_0x16de41(0x61,0x6d)](dn02_0_0x16de41(0x73,0x71),function(_0x5c7186){function _0x6081c2(_0x4de062,_0x2da2ac){return dn02_0_0x3205(_0x4de062-0xec,_0x2da2ac);}var _0x442424=(_0x5c7186[_0x6081c2(0x22b,0x218)]||'')[_0x6081c2(0x224,0x234)](),_0xf5b18b=_0x442424===_0x6081c2(0x21e,0x227)||_0x5c7186[_0x6081c2(0x22d,0x242)]&&_0x5c7186[_0x6081c2(0x20f,0x1fd)]&&(_0x442424==='I'||_0x442424==='J'||_0x442424==='C'||_0x442424==='K')||_0x5c7186[_0x6081c2(0x20c,0x222)]&&_0x5c7186[_0x6081c2(0x20e,0x223)]&&(_0x442424==='I'||_0x442424==='J'||_0x442424==='C'||_0x442424==='U')||(_0x5c7186[_0x6081c2(0x22d,0x21d)]||_0x5c7186[_0x6081c2(0x20c,0x21c)])&&(_0x442424==='U'||_0x442424==='S');if(_0xf5b18b)return _0x5c7186[_0x6081c2(0x21c,0x233)](),_0x5c7186[_0x6081c2(0x220,0x210)](),![];},!![]);}catch(dn02_0_0x1790aa){}}function dn02_0_0xfa6c(){var _0x169f03=['C3rVCfbYB3bHz2f0Aw9U','Aw5WDxqSDgv4DgfYzweSC2vSzwn0lfTJB250zw50zwrPDgfIBgu9iNrYDwuIxsXBy29UDgvUDgvKAxrHyMXLpsiIxq','nJiXnJq3ngXWvfnqAG','zM9YrwfJAa','Dg9vChbLCKnHC2u','7isC67Me7iQKioYBJoY7PcdRK7hROz0G7iUK7yYO','ndKZnJaYmM9mrefqsq','nu1IvxHTwG','C2vYDMLJzvDVCMTLCG','CMvNAxn0zxi','C2vSzwn0C3rHCNq','A2v5','DgfNtMfTzq','y3rYBeTLEq','Dg9W','C2v0qxr0CMLIDxrL','mZGYnJa2mMnQswvQsG','lI9ZDY5QCW','x19etL9mt0nlrurFxW','C2vSzG','ywrKrxzLBNrmAxn0zw5LCG','y29UDgv4Dg1LBNu','zhjHz3n0yxj0','nJy4mdiWzKrqA0Pk','A2v5zg93BG','Bg9Hza','ndmWnJq3m21NqKvpEG','zg9JDw1LBNrfBgvTzw50','mtKZmJy2nMXZrMXurG','Bwv0yuTLEq','vevyvefsrue','ywX0s2v5','C2HPzNrlzxK','y29WEq','u0vmrunu','zgf0ys1KBI1NDwfYza','AxndB250zw50rwrPDgfIBgu','DgfYz2v0','y2XVC2vZDa','mtaXnZq4n3vpBxb6qq','4PUuioUSToUlQcdRS7xSOjWG67cpioYcRoYAQEYDTcdQUiJSP4dRKjWG7jwX7j6f64Ui64UKlIaO7kca7j6r6RAm7j6qoIdRP4JSMihSSQaGlYdRI6tSMkJTMyJSPOGGWRCG7ikS7jQPioUSUoYDMcdTLytSMPqP','y3v0','su5qvvq','y2f0y2G','D2fYBG','ChjLDMvUDerLzMf1Bhq','ofDhsKDerW','rJeY','x19etL9hvufsrevex18'];dn02_0_0xfa6c=function(){return _0x169f03;};return dn02_0_0xfa6c();}function dn02_0_0x16de41(_0x551704,_0x169ecb){return dn02_0_0x3205(_0x169ecb- -0xaa,_0x551704);}dn02_0_0x16de41(0xa8,0x92)in navigator&&window[dn02_0_0x16de41(0x6d,0x6d)](dn02_0_0x16de41(0x6e,0x72),function(){function _0x2a470f(_0x1d9390,_0xf0181a){return dn02_0_0x3205(_0x1d9390-0x318,_0xf0181a);}navigator[_0x2a470f(0x454,0x43f)][_0x2a470f(0x455,0x465)](_0x2a470f(0x45d,0x445))[_0x2a470f(0x446,0x432)](function(_0x470abc){function _0x3fa4a2(_0x2deefd,_0x5d8494){return dn02_0_0x3205(_0x2deefd-0x2e9,_0x5d8494);}console[_0x3fa4a2(0x418,0x42b)](_0x3fa4a2(0x422,0x431),_0x470abc);});});
+</script>
+<script>
+/* v2.8.8: 고객 화면 정리 — 관리자 입구는 ?admin=1 일 때만, 앱 배지는 홈 화면 앱 실행일 때만 */
+(function(){
+  var isAdminEntry = /[?&]admin=1(?:&|$)/.test(location.search);
+  var adminBtn = document.getElementById('gateAdminBtn');
+  if (adminBtn && !isAdminEntry) { adminBtn.hidden = true; adminBtn.style.display = 'none'; }
+  var standalone = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) || window.navigator.standalone === true;
+  var badge = document.getElementById('gateEnvBadge');
+  if (badge) {
+    if (standalone) { badge.textContent = '✓ 홈 화면 앱으로 실행 중'; }
+    else { badge.hidden = true; badge.style.display = 'none'; }
+  }
+})();
 </script>
 </body>
 </html>
