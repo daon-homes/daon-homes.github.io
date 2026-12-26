@@ -21,7 +21,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>다온홈즈 | 여순광 모든 아파트</title>
-  <meta name="description" content="여수·순천·광양 588개 단지의 매매·전월세 실거래와 공식 관리정보, 단지배치도·평면도, 주변 학교·편의시설, 산단 출퇴근 안내, 매물등록(돈 계산기·현장 메모·매물 등록)" />
+  <meta name="description" content="여수·순천·광양 584개 단지의 매매·전월세 실거래와 공식 관리정보, 단지배치도·평면도, 주변 학교·편의시설, 산단 출퇴근 안내, 매물등록(돈 계산기·현장 메모·매물 등록)" />
   <meta name="author" content="마영철 (다온홈즈)" />
   <meta name="copyright" content="ⓒ 마영철(다온홈즈) All Rights Reserved. 무단 복제·변형·재배포 금지." />
   <meta name="rights" content="Copyright ⓒ 마영철(다온홈즈). Unauthorized copying, modification, or imitation is prohibited." />
@@ -2694,7 +2694,7 @@
     .cmp-foot-btn{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 6px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:#334155;font-size:11.5px;font-weight:900;white-space:nowrap;cursor:pointer;font-family:inherit;letter-spacing:-.3px}
     .cmp-foot-btn.danger{color:#B91C1C;border-color:#FCA5A5;background:#FEF2F2}
 
-    /* 다른 단지로 바꾸기 — 588개 단지 검색 선택 시트 */
+    /* 다른 단지로 바꾸기 — 584개 단지 검색 선택 시트 */
     .cmp-psheet-search{flex:0 0 auto;display:flex;align-items:center;gap:6px;margin:10px 12px 6px;padding:0 10px;min-height:44px;border:1px solid #CBD5E1;border-radius:13px;background:#fff}
     .cmp-psheet-search:focus-within{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
     .cmp-psheet-sico{display:inline-flex;color:#94A3B8;flex:0 0 auto}
@@ -3471,11 +3471,11 @@
     </div>
   </section>
 
-  <!-- ══════════ v2.7.27: ⚖️ 비교 화면 — A/B 다른 단지로 바로 바꾸기 (588개 단지 검색 선택) ══════════ -->
+  <!-- ══════════ v2.7.27: ⚖️ 비교 화면 — A/B 다른 단지로 바로 바꾸기 (584개 단지 검색 선택) ══════════ -->
   <section id="cmpPickSheet" class="overlay cmp-psheet" hidden role="dialog" aria-modal="true" aria-labelledby="cmpPickTitle">
     <div class="cmp-psheet-card">
       <div class="cmp-psheet-h">
-        <div class="cmp-psheet-ht"><h2 id="cmpPickTitle">다른 단지로 바꾸기</h2><span>여수·순천·광양 588개 단지에서 찾아 바로 바꿔요</span></div>
+        <div class="cmp-psheet-ht"><h2 id="cmpPickTitle">다른 단지로 바꾸기</h2><span>여수·순천·광양 584개 단지에서 찾아 바로 바꿔요</span></div>
         <button type="button" class="cmp-bsheet-x" id="cmpPickClose" aria-label="닫기">✕</button>
       </div>
       <div class="cmp-psheet-search"><span class="cmp-psheet-sico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.4" y2="16.4"></line></svg></span><input id="cmpPickQ" type="search" placeholder="단지 이름 · 주소 · 동 이름 검색" autocomplete="off" aria-label="바꿀 단지 검색" /></div>
@@ -3522,7 +3522,7 @@
       <section id="gateInstall" class="gate-card">
         <div class="gate-badge-lock">등록 없이 바로 보기</div>
         <h1 class="gate-title">등록 없이 바로<br>아파트 정보를 볼 수 있어요</h1>
-        <p class="gate-desc">여수·순천·광양 <b>588개 단지</b>(2026-12-26 기준)의 실거래가·평면도·배치도·분양 정보를 바로 보실 수 있어요. 이름·전화번호는 <b>상담 신청이나 내 노트 저장</b> 때만 필요해요.</p>
+        <p class="gate-desc">여수·순천·광양 <b>584개 단지</b>(2026-12-26 기준)의 실거래가·평면도·배치도·분양 정보를 바로 보실 수 있어요. 이름·전화번호는 <b>상담 신청이나 내 노트 저장</b> 때만 필요해요.</p>
         <a id="gateInstallPage" class="gate-link" href="https://daon-homes.github.io/app/daon-note.html" target="_blank" rel="noopener noreferrer">설치 안내 페이지에서 자세히 보기 ›</a>
         <button type="button" id="gatePwaBtn" class="gate-btn ghost">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/><path d="M12 7v5"/><path d="M9.8 10l2.2 2.2 2.2-2.2"/></svg>
@@ -3648,10 +3648,10 @@
 (function(){
   var allowGate=/[?&]admin=1(?:&|$)/.test(location.search);
   var gate=document.getElementById('appGate');
-  function hideGate(){ if(gate && !allowGate){ gate.hidden=true; gate.style.display='none'; } }
+  function hideGate(){ if(!allowGate){ document.documentElement.classList.remove('dn-gate-locked'); if(gate){ gate.hidden=true; gate.style.display='none'; } } }
   hideGate();
   if(gate && window.MutationObserver){
-    new MutationObserver(function(){ if(!allowGate && (!gate.hidden || gate.style.display!=='none')) hideGate(); })
+    new MutationObserver(function(){ if(!allowGate && (!gate.hidden || gate.style.display!=='none' || document.documentElement.classList.contains('dn-gate-locked'))) hideGate(); })
       .observe(gate,{attributes:true,attributeFilter:['hidden','style','class']});
   }
   var gp=document.getElementById('gpRegister');
@@ -3666,7 +3666,7 @@
   if(home && !document.getElementById('dnSimpleHome')){
     var box=document.createElement('section'); box.id='dnSimpleHome';
     box.innerHTML='<h2>여수·순천·광양 아파트<br>등록 없이 바로 보세요</h2>'
-      +'<p>588개 단지 실거래가 · 2026-12-26 기준</p>'
+      +'<p>584개 단지 실거래가 · 2026-12-26 기준</p>'
       +'<form id="dnSimpleSearch"><input id="dnSimpleQ" type="search" placeholder="단지 이름 검색 (예: 센텀유블레스)" aria-label="단지 이름 검색"><button id="dnSimpleGo" type="submit">검색</button></form>'
       +'<div class="dn-cities"><button type="button" data-dn-city="여수">여수</button><button type="button" data-dn-city="순천">순천</button><button type="button" data-dn-city="광양">광양</button></div>';
     home.insertBefore(box,home.firstChild);
@@ -3692,6 +3692,120 @@
     alert('이 기기의 내 정보와 노트를 지웠어요.\n서버에 저장된 상담·등록 기록은 삭제 요청 안내(개인정보 처리방침)에서 신청해 주세요.');
     location.reload();
   });
+})();
+</script>
+
+<style id="dn-feature-style">
+.dn-feat-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dn-feat-btns button{min-height:60px;font-size:18px;font-weight:800;border:0;border-radius:14px;color:#fff;background:#0f766e}
+.dn-feat-btns button:last-child{background:#b45309}
+#dnFeatPanel{margin-top:14px;text-align:left}
+#dnFeatPanel[hidden]{display:none}
+.dn-feat-card{background:#f8fafc;border:1px solid #dbe4f0;border-radius:16px;padding:16px}
+.dn-feat-card h3{margin:0 0 10px;font-size:22px;text-align:center}
+.dn-feat-card select,.dn-feat-card input{width:100%;height:54px;font-size:17px;padding:0 12px;border:2px solid #cbd5e1;border-radius:12px;margin-bottom:8px;background:#fff}
+.dn-feat-add{width:100%;height:54px;font-size:18px;font-weight:800;border:0;border-radius:12px;background:#1b4f9c;color:#fff}
+.dn-new{display:inline-block;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:6px;font-size:14px}
+.dn-fav-item,.dn-tx{padding:10px 0;border-bottom:1px solid #e2e8f0;font-size:16px}
+.dn-big{font-size:34px;font-weight:900;text-align:center;color:#123a73;margin:8px 0}
+.dn-bar-row{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
+.dn-bar{height:16px;background:#1b4f9c;border-radius:8px;min-width:4px}
+.dn-note{font-size:14px;color:#64748b;text-align:center}
+</style>
+<script>
+/* 관심단지 실거래 알림 + 내 집 가격 확인 (등록 없이, 이 기기에 저장) */
+(function(){
+ var tries=0;
+ function ready(){
+  var box=document.getElementById('dnSimpleHome');
+  if(!box){ if(++tries<40) setTimeout(ready,250); return; }
+  if(document.getElementById('dnFeatBtns')) return;
+  var wrap=document.createElement('div');
+  wrap.innerHTML='<div class="dn-feat-btns" id="dnFeatBtns"><button type="button" id="dnBtnAlert">🔔 관심단지<br>실거래 알림</button><button type="button" id="dnBtnPrice">🏠 내 집<br>가격 확인</button></div><div id="dnFeatPanel" hidden></div>';
+  box.appendChild(wrap);
+  var panel=document.getElementById('dnFeatPanel'), entries=null;
+  function fmt(m){ if(m==null) return '미공개'; m=+m; return m>=10000? (Math.floor(m/10000)+'억'+(m%10000?' '+(m%10000).toLocaleString()+'만':'')+'원') : m.toLocaleString()+'만원'; }
+  function load(cb){ if(entries) return cb(entries);
+    fetch('data/market-full.json').then(function(r){return r.json();}).then(function(d){ entries=d.entries||[]; cb(entries); })
+    .catch(function(){ panel.innerHTML='<div class="dn-feat-card">데이터를 불러오지 못했어요. 새로고침해 주세요.</div>'; }); }
+  function options(listId){ return '<datalist id="'+listId+'">'+entries.map(function(e){return '<option value="'+e.city+' '+e.name+'">';}).join('')+'</datalist>'; }
+  function findEntry(v){ v=(v||'').trim(); return entries.filter(function(e){return (e.city+' '+e.name)===v || e.name===v;})[0]; }
+  function latest(e){ var t=(e.transactions||[]).slice().sort(function(a,b){return b.date<a.date?-1:1;}); return t[0]; }
+  function favs(){ try{return JSON.parse(localStorage.getItem('dnFavAlerts')||'[]');}catch(e){return[];} }
+  function saveFavs(f){ try{localStorage.setItem('dnFavAlerts',JSON.stringify(f));}catch(e){} }
+  function showAlert(){
+    panel.hidden=false; panel.innerHTML='<div class="dn-feat-card">불러오는 중…</div>';
+    load(function(){
+      var f=favs(), html='<div class="dn-feat-card"><h3>🔔 관심단지 실거래 알림</h3>'
+        +'<input id="dnFavQ" list="dnFavList" placeholder="단지 이름 입력 (예: 광양 센텀유블레스)" aria-label="관심단지 이름">'+options('dnFavList')
+        +'<button class="dn-feat-add" id="dnFavAdd" type="button">관심단지로 등록</button>';
+      if(!f.length) html+='<p class="dn-note">등록한 관심단지가 없어요. 단지를 등록하면 앱을 열 때 새 실거래를 알려드려요.</p>';
+      f.forEach(function(x,i){
+        var e=findEntry(x.key), t=e&&latest(e), isNew=t&&x.seen&&t.date>x.seen;
+        html+='<div class="dn-fav-item"><b>'+x.key+'</b>'+(isNew?'<span class="dn-new">새 거래</span>':'')
+          +'<br>'+(t?('최근 매매 '+t.date+' · 전용 '+Math.round(t.area)+'㎡ · <b>'+fmt(t.priceManwon)+'</b>'):'최근 매매 거래 미공개')
+          +' <button type="button" data-dn-del="'+i+'" style="float:right">삭제</button></div>';
+      });
+      html+='<p class="dn-note">앱을 열 때 새 거래를 확인해 보여드려요. 휴대폰 푸시 알림은 아직 지원하지 않아요.</p></div>';
+      panel.innerHTML=html;
+      document.getElementById('dnFavAdd').onclick=function(){
+        var e=findEntry(document.getElementById('dnFavQ').value);
+        if(!e){ alert('목록에서 단지를 골라 주세요.'); return; }
+        var key=e.city+' '+e.name, f2=favs();
+        if(!f2.some(function(x){return x.key===key;})){ var t=latest(e); f2.push({key:key,seen:t?t.date:''}); saveFavs(f2); }
+        showAlert();
+      };
+      panel.querySelectorAll('[data-dn-del]').forEach(function(b){ b.onclick=function(){ var f2=favs(); f2.splice(+b.getAttribute('data-dn-del'),1); saveFavs(f2); showAlert(); }; });
+      /* 새 거래를 본 것으로 기록 */
+      var f3=favs(), changed=false;
+      f3.forEach(function(x){ var e=findEntry(x.key), t=e&&latest(e); if(t&&x.seen&&t.date>x.seen){ x.seen=t.date; changed=true; } });
+      if(changed) saveFavs(f3);
+    });
+  }
+  function showPrice(){
+    panel.hidden=false; panel.innerHTML='<div class="dn-feat-card">불러오는 중…</div>';
+    load(function(){
+      panel.innerHTML='<div class="dn-feat-card"><h3>🏠 내 집 가격 확인</h3>'
+        +'<input id="dnPriceQ" list="dnPriceList" placeholder="단지 이름 입력" aria-label="단지 이름">'+options('dnPriceList')
+        +'<select id="dnPriceArea" aria-label="평형 선택"><option value="">단지를 먼저 골라 주세요</option></select>'
+        +'<div id="dnPriceOut"><p class="dn-note">단지와 평형을 고르면 최근 실거래가를 보여드려요.</p></div></div>';
+      var q=document.getElementById('dnPriceQ'), sel=document.getElementById('dnPriceArea'), out=document.getElementById('dnPriceOut'), cur=null;
+      function render(){
+        if(!cur) return;
+        var area=sel.value, tx=(cur.transactions||[]).filter(function(t){return !area||Math.round(t.area)===+area;})
+          .sort(function(a,b){return b.date<a.date?-1:1;});
+        if(!tx.length){ out.innerHTML='<p class="dn-note">이 평형의 최근 매매 거래는 미공개예요.</p>'; return; }
+        var t=tx[0], html='<div class="dn-big">'+fmt(t.priceManwon)+'</div><p class="dn-note">최근 매매 '+t.date+' · 전용 '+Math.round(t.area)+'㎡'+(t.floor?' · '+t.floor+'층':'')+'</p>';
+        /* 월별 평균 흐름 */
+        var by={}; tx.forEach(function(x){ var m=x.date.slice(0,7); (by[m]=by[m]||[]).push(x.priceManwon); });
+        var months=Object.keys(by).sort().slice(-6), max=0;
+        months.forEach(function(m){ var a=by[m].reduce(function(s,v){return s+v;},0)/by[m].length; by[m]=a; if(a>max)max=a; });
+        html+='<h4>가격 흐름 (월 평균)</h4>'+months.map(function(m){
+          return '<div class="dn-bar-row"><span style="flex:0 0 62px">'+m+'</span><span class="dn-bar" style="width:'+Math.max(4,Math.round(by[m]/max*45))+'%"></span><b>'+fmt(Math.round(by[m]))+'</b></div>';}).join('');
+        html+='<h4>같은 평형 거래</h4>'+tx.slice(0,8).map(function(x){
+          return '<div class="dn-tx">'+x.date+' · 전용 '+Math.round(x.area)+'㎡'+(x.floor?' · '+x.floor+'층':'')+' · <b>'+fmt(x.priceManwon)+'</b></div>';}).join('');
+        out.innerHTML=html;
+      }
+      q.addEventListener('change',function(){
+        cur=findEntry(q.value);
+        if(!cur){ out.innerHTML='<p class="dn-note">목록에서 단지를 골라 주세요.</p>'; return; }
+        var areas=[]; (cur.transactions||[]).forEach(function(t){ var a=Math.round(t.area); if(areas.indexOf(a)<0)areas.push(a); });
+        areas.sort(function(a,b){return a-b;});
+        sel.innerHTML='<option value="">전체 평형</option>'+areas.map(function(a){return '<option value="'+a+'">전용 '+a+'㎡</option>';}).join('');
+        render();
+      });
+      sel.addEventListener('change',render);
+    });
+  }
+  document.getElementById('dnBtnAlert').onclick=showAlert;
+  document.getElementById('dnBtnPrice').onclick=showPrice;
+  /* 관심단지에 새 거래가 있으면 버튼에 배지 */
+  load(function(){
+    var n=favs().filter(function(x){ var e=findEntry(x.key), t=e&&latest(e); return t&&x.seen&&t.date>x.seen; }).length;
+    if(n) document.getElementById('dnBtnAlert').innerHTML='🔔 관심단지<br>실거래 알림 <span class="dn-new">새 거래 '+n+'</span>';
+  });
+ }
+ ready();
 })();
 </script>
 </body>
