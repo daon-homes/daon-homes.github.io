@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission.common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.daonhomes.daonnote",
+      "sha256_cert_fingerprints": [
+        "5A:78:88:CE:A4:DC:E7:A9:FC:4D:10:9F:CA:A4:E0:57:F1:3A:F8:21:53:16:71:95:DE:81:0C:22:D5:AB:27:33"
+      ]
+    }
+  }
+]
