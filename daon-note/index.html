@@ -2900,6 +2900,48 @@
     .auc-sh-foot{margin-top:10px;font-size:11px;font-weight:600;color:#64748B;line-height:1.55;word-break:keep-all}
     .auc-sh-foot a{color:#4338CA;font-weight:800}
   </style>
+
+<script id="dn-dedup-patch">
+/* 중복 단지 병합·세대수 수정 (데이터 파일 교체 전까지 로딩 시 적용) */
+(function(){
+  var origFetch=window.fetch;
+  if(!origFetch) return;
+  function mergeTx(dst,src){ ['transactions','rentTransactions'].forEach(function(k){
+    var seen={},out=[];
+    (dst[k]||[]).concat(src[k]||[]).forEach(function(t){
+      var key=t.transactionId||[t.date,t.priceManwon,t.depositManwon,t.monthlyManwon,t.area,t.floor].join('|');
+      if(seen[key])return; seen[key]=1; out.push(t); });
+    out.sort(function(a,b){return b.date<a.date?-1:1;}); dst[k]=out; }); }
+  function fix(d){
+    if(!d||!Array.isArray(d.entries)) return d;
+    var E=d.entries;
+    function find(n){ return E.filter(function(e){return e.name===n;})[0]; }
+    function merge(keepName,dupName,newName){
+      var k=find(keepName),x=find(dupName); if(!k||!x)return;
+      if(newName)k.name=newName;
+      if(!k.kaptCode&&x.kaptCode){k.kaptCode=x.kaptCode;k.kaptName=x.kaptName;}
+      mergeTx(k,x); E.splice(E.indexOf(x),1); }
+    merge('용당동 대주피오레','용당피오레','용당피오레');
+    merge('매곡주공2','매곡동 주공2');
+    merge('중우아팰리스 더힐','순천 더포레스트 마루힐 테라스하우스');
+    merge('주공칠성1','주공칠성2','칠성주공1,2단지');
+    var hh={'웅천지웰1차(1블럭)':482,'웅천지웰1차(2블럭)':602,'웅천더힐2단지':446,'신매곡서한이다음2단지':203,'e편한세상순천2단지':34};
+    Object.keys(hh).forEach(function(n){ var e=find(n); if(e)e.households=hh[n]; });
+    if(d.summary&&d.summary.total)d.summary.total.entries=E.length;
+    return d;
+  }
+  window.fetch=function(input,init){
+    var url=typeof input==='string'?input:(input&&input.url)||'';
+    var p=origFetch.apply(this,arguments);
+    if(url.indexOf('market-full.json')<0) return p;
+    return p.then(function(r){
+      return r.clone().json().then(function(d){
+        return new Response(JSON.stringify(fix(d)),{status:r.status,headers:{'Content-Type':'application/json'}});
+      }).catch(function(){ return r; });
+    });
+  };
+})();
+</script>
 </head>
 <body class="dn-gate-booting">
   <div class="app" id="app">
