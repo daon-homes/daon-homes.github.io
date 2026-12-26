@@ -174,13 +174,13 @@
   @keyframes ribbon{from{transform:translateX(0);}to{transform:translateX(-50%);}}
 
   /* ============ Section base ============ */
-  .sec{position:relative;padding:clamp(76px,9vw,128px) 0;}
+  .sec{position:relative;padding:clamp(52px,6vw,88px) 0;}
   .sec-light{background:var(--ivory);color:var(--ink);}
   .sec-light.alt{background:linear-gradient(180deg,#F8F5F0 0%,#F2ECE3 100%);}
   .sec-dark{background:var(--obsidian);color:#fff;overflow:hidden;}
   .sec-dark::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 520px at 100% 0%,rgba(216,166,108,.09),transparent 60%),radial-gradient(700px 520px at 0% 100%,rgba(197,139,75,.06),transparent 62%);}
   .sec-dark > .wrap{position:relative;z-index:1;}
-  .sec-head{text-align:center;margin-bottom:clamp(36px,5vw,62px);}
+  .sec-head{text-align:center;margin-bottom:clamp(22px,3.2vw,40px);}
   .sec-label{display:inline-flex;align-items:center;gap:12px;font-family:var(--serif-en);font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-deep);font-weight:600;}
   .sec-label::before,.sec-label::after{content:"";width:28px;height:1px;background:currentColor;opacity:.55;}
   .sec-label b{font-style:italic;font-size:20px;letter-spacing:.02em;font-weight:500;}
@@ -192,7 +192,7 @@
   .sec-desc strong{color:var(--ink);font-weight:700;}
   .sec-dark .sec-desc{color:var(--muted-dark);}
   .sec-dark .sec-desc strong{color:#fff;}
-  .sub-head{text-align:center;max-width:760px;margin:0 auto clamp(26px,3.4vw,40px);}
+  .sub-head{text-align:center;max-width:760px;margin:0 auto clamp(18px,2.4vw,28px);}
   .sub-head h3{font-family:var(--serif);font-size:clamp(24px,3vw,38px);font-weight:600;line-height:1.32;letter-spacing:-.02em;margin-top:12px;}
   .sub-head p{font-size:14.5px;color:var(--muted);line-height:1.75;margin-top:12px;}
   .sec-dark .sub-head p{color:var(--muted-dark);}
@@ -528,8 +528,8 @@
   .faq-a{padding:0 22px 20px;font-size:14px;color:var(--muted-dark);line-height:1.8;}
 
   /* ============ Footer ============ */
-  .site-footer{background:#0A0F15;color:#8E9AA7;padding:clamp(36px,4vw,56px) 0 44px;border-top:1px solid rgba(216,166,108,.22);}
-  .ft-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--hair-dark);margin-bottom:22px;}
+  .site-footer{background:#0A0F15;color:#8E9AA7;padding:30px 0 32px;border-top:1px solid rgba(216,166,108,.22);}
+  .ft-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--hair-dark);margin-bottom:14px;}
   .ft-brand{display:flex;align-items:center;gap:12px;color:#fff;}
   .ft-brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(216,166,108,.55);}
   .ft-brand strong{display:block;font-family:var(--serif);font-size:17px;font-weight:600;}
@@ -634,7 +634,7 @@
     .hero-actions .btn{flex:1 1 140px;padding:15px 14px;font-size:14px;}
     .hero-statbar{position:relative;}
     .stat b{font-size:28px;}
-    .sec{padding:64px 0;}
+    .sec{padding:42px 0;}
     .sec-head h2{font-size:clamp(26px,7.6vw,36px);}
     .docs-grid{grid-template-columns:1fr;}
     .doc-media{aspect-ratio:4/4.4;}
@@ -697,8 +697,222 @@
     .ribbon-track{animation:none !important;}
     *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important;}
   }
+
+  /* ============ Compact layout (2026-12-26 중복 제거·압축) ============ */
+  .sec{padding:clamp(52px,6vw,88px) 0;}
+  .sec-head{margin-bottom:clamp(22px,3.2vw,40px);}
+  .hero-statbar{padding-bottom:96px;}
+  .sec-desc{margin-top:12px;}
+  .sub-head{margin:0 auto clamp(18px,2.4vw,28px);}
+  .site-footer{padding:30px 0 32px;}
+  .ft-top{padding-bottom:14px;margin-bottom:14px;}
+  .ft-info{margin-bottom:8px;}
+
+  .blk-head{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;margin:0 0 10px;}
+  .blk-head h3{font-family:var(--serif);font-size:clamp(18px,2.1vw,24px);font-weight:600;line-height:1.3;letter-spacing:-.015em;margin:0;}
+  .sub-block{margin-top:20px;padding-top:18px;border-top:1px solid var(--hair-ink);}
+  .sec-dark .sub-block{border-top-color:var(--hair-dark);}
+
+  /* 선택형 특별조건 3가지 – 컴팩트 카드 */
+  .cc-list{display:grid;gap:9px;}
+  .cc{position:relative;background:#fff;border:1px solid var(--hair-ink);border-radius:18px;padding:13px 16px 12px;box-shadow:0 10px 26px rgba(26,33,43,.05);min-width:0;}
+  .cc::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .cc-head{display:flex;align-items:center;gap:10px;}
+  .cc-no{font-family:var(--serif-en);font-style:italic;font-size:22px;line-height:1;color:rgba(197,139,75,.6);font-weight:500;}
+  .cc-head h3{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.25;letter-spacing:-.015em;}
+  .cc-tag{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--gold-deep);border:1px solid rgba(197,139,75,.4);padding:2px 9px;border-radius:999px;background:rgba(197,139,75,.06);white-space:nowrap;}
+  .cc-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;margin-top:7px;padding-top:7px;border-top:1px solid var(--hair-ink);}
+  .cc-row span{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;}
+  .cc-row b{font-family:var(--serif);font-size:clamp(17px,1.9vw,21px);font-weight:700;color:var(--ink);letter-spacing:-.01em;margin-left:5px;}
+  .cc-row small{font-family:var(--sans);font-size:11px;font-weight:700;color:var(--gold-deep);margin-left:4px;}
+  .cc-cta{display:flex;justify-content:center;margin-top:12px;}
+
+  /* 허그 보증 – 컴팩트 스트립 */
+  .trust-strip{display:flex;align-items:center;gap:13px;margin-top:12px;padding:13px 14px;border-radius:18px;border:1px solid rgba(197,139,75,.42);background:linear-gradient(120deg,#FBF6EE,#F3E9DA);}
+  .trust-strip .seal{width:54px;height:54px;}
+  .trust-strip .seal span{font-size:11px;}
+  .trust-strip .seal b{font-size:13px;}
+  .ts-copy{flex:1 1 auto;min-width:0;}
+  .ts-copy h3{font-family:var(--serif);font-size:clamp(14.5px,1.7vw,19px);font-weight:600;line-height:1.4;letter-spacing:-.01em;}
+  .ts-copy p{font-size:11px;color:#7A6147;line-height:1.55;margin-top:3px;}
+  .doc-mini{position:relative;flex:none;width:54px;margin:0;border-radius:8px;overflow:hidden;border:1px solid rgba(197,139,75,.45);background:#fff;cursor:zoom-in;}
+  .doc-mini img{width:100%;height:auto;display:block;}
+  .doc-mini span{position:absolute;left:0;right:0;bottom:0;background:rgba(13,19,26,.62);color:#fff;font-size:9.5px;font-weight:700;text-align:center;padding:2px 0;letter-spacing:.04em;}
+
+  /* 홍보 이미지 컴팩트 3열 썸네일 */
+  .doc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px;max-width:880px;margin-left:auto;margin-right:auto;}
+  .doc-thumb{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--hair-ink);cursor:zoom-in;box-shadow:0 8px 20px rgba(26,33,43,.06);min-width:0;display:flex;flex-direction:column;transition:transform .3s var(--ease),box-shadow .3s var(--ease);}
+  .doc-thumb:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(26,33,43,.12);}
+  .doc-thumb .dt-media{aspect-ratio:4/5;background:linear-gradient(160deg,#F3EEE5,#E8E0D3);display:flex;align-items:center;justify-content:center;padding:7px;}
+  .doc-thumb .dt-media img{width:100%;height:100%;object-fit:contain;display:block;border-radius:4px;}
+  .doc-thumb figcaption{padding:8px 6px 9px;border-top:1px solid var(--hair-ink);font-family:var(--serif);font-size:11.5px;font-weight:600;color:var(--ink);text-align:center;line-height:1.3;}
+  .doc-thumb .zoom-chip{right:6px;bottom:auto;top:6px;font-size:9.5px;padding:3px 7px;}
+
+  /* 하이라이트 2x2 카드 */
+  .hl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .hl-card{min-width:0;border-radius:16px;padding:13px 14px 12px;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--hair-dark);}
+  .hl-no{font-family:var(--serif-en);font-style:italic;font-size:13px;font-weight:600;color:var(--gold-2);letter-spacing:.08em;display:block;line-height:1;}
+  .hl-card h3{font-family:var(--serif);font-size:clamp(15px,1.6vw,19px);font-weight:600;line-height:1.32;letter-spacing:-.01em;margin:5px 0 4px;}
+  .hl-card p{font-size:12px;color:var(--muted-dark);line-height:1.55;}
+  .hl-card p strong{color:#fff;font-weight:600;}
+
+  /* 이미지 + 텍스트 컴팩트 행 */
+  .split-row{display:grid;grid-template-columns:minmax(0,.66fr) 1.34fr;gap:14px;align-items:center;margin-top:12px;padding:12px;border-radius:18px;border:1px solid var(--hair-ink);background:#fff;box-shadow:0 10px 26px rgba(26,33,43,.05);}
+  .sec-dark .split-row{background:linear-gradient(120deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border-color:var(--hair-dark);box-shadow:none;}
+  .split-media{position:relative;margin:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:#F8F5F0;border:1px solid rgba(197,139,75,.3);min-width:0;align-self:center;}
+  .split-media img{width:100%;height:auto;display:block;}
+  .split-media.tall-fit img{aspect-ratio:4/5;object-fit:contain;background:#F3EEE5;}
+  .split-media .zoom-chip{right:6px;bottom:6px;font-size:9.5px;padding:3px 7px;}
+  .split-copy{min-width:0;}
+  .split-copy .sec-label{margin-bottom:3px;flex-wrap:nowrap;white-space:nowrap;font-size:10px;letter-spacing:.16em;gap:7px;}
+  .split-copy .sec-label::before,.split-copy .sec-label::after{display:none;}
+  .split-copy .sec-label b{font-size:12.5px;}
+  .split-copy .sec-label span{overflow:hidden;text-overflow:ellipsis;}
+  .split-copy h3{font-family:var(--serif);font-size:clamp(16.5px,1.9vw,23px);font-weight:600;line-height:1.33;letter-spacing:-.015em;}
+  .split-copy p{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:5px;}
+  .sec-dark .split-copy p{color:var(--muted-dark);}
+  .sec-dark .split-copy p strong{color:#fff;}
+  .chip-row{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+  .chip-row li{font-size:11.5px;font-weight:600;color:var(--gold-deep);border:1px solid rgba(197,139,75,.35);background:rgba(197,139,75,.07);padding:4px 9px;border-radius:999px;white-space:nowrap;}
+  .sec-dark .chip-row li{color:var(--gold-3);border-color:rgba(216,166,108,.35);background:rgba(216,166,108,.08);}
+
+  /* 갤러리 4컷 + 컨시어지 6종 압축 */
+  .gal-grid.gal-4{grid-template-columns:repeat(4,1fr);gap:11px;}
+  .gal-4 .gal-item{border-radius:16px;box-shadow:0 8px 20px rgba(26,33,43,.06);}
+  .gal-4 .gal-item img{aspect-ratio:4/5;}
+  .gal-4 .gal-item figcaption{font-size:12.5px;padding:8px 10px 9px;gap:5px;}
+  .gal-4 .gal-item figcaption span{font-size:12.5px;}
+  .prem-grid.compact{margin-top:0;gap:7px;grid-template-columns:repeat(2,1fr);}
+  .prem-grid.compact .prem-item{border-radius:13px;padding:10px 12px 9px;}
+  .prem-grid.compact .prem-no{font-size:9.5px;letter-spacing:.16em;}
+  .prem-grid.compact h4{font-size:14px;margin:2px 0 1px;}
+  .prem-grid.compact p{font-size:11px;line-height:1.45;}
+  .prem-grid.compact small{margin-top:4px;font-size:9.5px;padding:2px 7px;}
+
+  /* 사업개요 컴팩트 테이블 */
+  .overview.compact{margin-top:18px;padding-top:16px;}
+  .overview.compact .blk-head{margin-bottom:6px;}
+  .info-table.compact th,.info-table.compact td{padding:8px 4px;font-size:12.5px;line-height:1.55;}
+  .info-table.compact th{width:78px;}
+
+  /* 평면도 컴팩트 */
+  .unit-tabs.compact{grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:0 auto 12px;}
+  .unit-tabs.compact .utab{padding:9px 4px;border-radius:13px;}
+  .unit-tabs.compact .utab b{font-size:19px;}
+  .unit-tabs.compact .utab span{font-size:10.5px;}
+  .unit-card.compact{padding:13px;border-radius:22px;}
+  .unit-card.compact .unit-grid{gap:14px;}
+  .unit-card.compact .unit-info h3{margin:3px 0 9px;font-size:clamp(18px,2.1vw,26px);}
+  .unit-card.compact .unit-kicker{font-size:11.5px;}
+  .area-list.grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--gold);margin-bottom:11px;}
+  .area-list.grid > div{display:block;padding:7px 4px 7px 2px;border-bottom:1px solid var(--hair-dark);}
+  .area-list.grid dt{font-size:10.5px;color:var(--muted-dark);}
+  .area-list.grid dd{font-size:12.5px;font-weight:600;text-align:left;margin-top:1px;}
+  .area-list.grid dd span{display:block;font-size:10.5px;font-weight:400;}
+  .unit-card.compact .btn{padding:13px 18px;font-size:14px;}
+  .siteplan-mini{margin-top:12px;padding:12px 13px;border-radius:18px;border:1px solid var(--hair-dark);background:rgba(255,255,255,.035);}
+  .sm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+  .sm-head h3{font-family:var(--serif);font-size:clamp(14.5px,1.6vw,18px);font-weight:600;line-height:1.3;}
+  .sm-head .btn{padding:8px 13px;font-size:11.5px;flex:none;}
+  .sm-media{position:relative;margin:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:#F8F5F0;border:1px solid rgba(216,166,108,.25);}
+  .sm-media img{width:100%;height:auto;display:block;}
+  .sm-media .zoom-chip{right:8px;bottom:8px;font-size:10px;padding:4px 8px;}
+
+  /* 입주 자금 컴팩트 */
+  .finance.compact{margin-top:24px;padding-top:20px;}
+  .finance-grid.compact{gap:10px;}
+  .finance-stack.compact{gap:8px;}
+  .support-card.compact{padding:13px 15px 12px;border-radius:16px;}
+  .support-card.compact h4{font-size:16.5px;margin:3px 0 4px;}
+  .support-card.compact p{font-size:12px;line-height:1.6;}
+  .loan-card.compact{padding:11px;border-radius:16px;gap:12px;grid-template-columns:minmax(0,.5fr) 1fr;}
+  .loan-card.compact img{border-radius:9px;}
+  .loan-card.compact figcaption strong{font-size:clamp(14.5px,1.6vw,19px);margin-top:2px;}
+  .loan-card.compact figcaption p{margin-top:5px;font-size:11.5px;}
+  .loan-card.compact figcaption small{margin-top:7px;font-size:10.5px;padding:4px 9px;}
+
+  /* 방문예약 컴팩트 */
+  .visit-grid{gap:14px;}
+  .visit-info{min-width:0;}
+  .call-card.compact{padding:16px 16px 14px;border-radius:20px;}
+  .call-card.compact .call-num{font-size:clamp(28px,3.4vw,40px);margin:4px 0 5px;}
+  .call-card.compact p{font-size:12px;margin-bottom:11px;}
+  .call-card.compact .btn{padding:13px 14px;font-size:13.5px;}
+  .visit-info .visit-block{padding:13px 15px;margin-bottom:10px;border-radius:16px;}
+  .visit-info .visit-block h3{font-size:15px;margin:4px 0 8px;line-height:1.4;}
+  .visit-info .visit-block .map-links{margin-top:0;}
+  .visit-info .visit-block .map-link{padding:9px 14px;font-size:12.5px;}
+  .reserve-card.compact{padding:18px 15px 16px;border-radius:22px;}
+  .reserve-head{margin-bottom:11px;}
+  .reserve-head h3{font-size:clamp(19px,2.1vw,25px);}
+  .reserve-head p{font-size:12px;}
+  .reserve-gift{display:flex;align-items:center;gap:8px;margin-bottom:11px;padding:8px 11px;border-radius:12px;background:linear-gradient(100deg,#141E2A,#0D131A);border:1px solid rgba(216,166,108,.45);color:#C8D1DB;font-size:11px;line-height:1.45;}
+  .reserve-gift .ev-ic{width:21px;height:21px;flex:none;}
+  .reserve-gift .ev-ic svg{width:12px;height:12px;}
+  .reserve-gift strong{color:var(--gold-3);font-weight:700;}
+  .rf-field{margin-bottom:9px;}
+  .rf-label{margin-bottom:4px;font-size:12.5px;}
+  .rf-input,.rf-textarea{padding:10px 12px;font-size:15px;}
+  .rf-textarea{min-height:58px;}
+  .rf-hint{margin-top:3px;font-size:11px;}
+  .rf-chips{gap:6px;}
+  .rf-chip span{padding:9px 3px;font-size:12.5px;}
+  .rf-agree{padding:9px 10px;font-size:11.5px;}
+  .rf-submit{margin-top:9px;padding:14px 10px;font-size:15px;}
+  .reserve-alt{margin-top:8px;font-size:11.5px;}
+
+  .faq{margin-top:30px;}
+  .faq-head{margin-bottom:12px;}
+  .faq-list .faq-item{border-radius:13px;margin-bottom:7px;}
+  .faq-item summary{padding:13px 40px 13px 15px;font-size:13.5px;}
+  .faq-item summary::after{right:15px;font-size:21px;}
+  .faq-a{padding:0 15px 13px;font-size:12.5px;line-height:1.7;}
+
+  @media (min-width:900px){
+    .cc-list{grid-template-columns:repeat(3,1fr);}
+    .hl-grid{grid-template-columns:repeat(4,1fr);}
+    .prem-grid.compact{grid-template-columns:repeat(3,1fr);}
+    .doc-row{gap:14px;}
+  }
+  @media (max-width:980px){
+    .prem-grid.compact .prem-item p{display:none;}
+    .gal-grid.gal-4{grid-template-columns:repeat(2,1fr);gap:9px;}
+  }
+  @media (max-width:720px){
+    .sec{padding:42px 0;}
+    .sec-head h2{font-size:clamp(23px,6.6vw,32px);}
+    .blk-head h3{font-size:18px;}
+    .split-row{grid-template-columns:minmax(0,.62fr) 1.38fr;gap:12px;padding:10px;}
+    .doc-thumb figcaption{font-size:10.5px;padding:7px 4px 8px;}
+    .doc-thumb .dt-media{padding:5px;}
+    .hl-card{padding:11px 12px 10px;border-radius:14px;}
+    .hl-card p{font-size:11.5px;}
+    .trust-strip{gap:10px;padding:11px 12px;}
+    .trust-strip .seal{width:46px;height:46px;}
+    .trust-strip .seal span{font-size:10px;}
+    .trust-strip .seal b{font-size:11.5px;}
+    .doc-mini{width:46px;}
+  }
+  @media (max-width:480px){
+    .loan-card.compact{grid-template-columns:minmax(0,.56fr) 1fr;gap:10px;}
+    .loan-card.compact img{max-width:none;margin:0;}
+    .loan-card.compact figcaption p{display:none;}
+  }
+  @media (max-width:980px){
+    .hero-stats{grid-template-columns:repeat(4,1fr);}
+    .stat{padding:11px 8px 11px 10px;border-left:1px solid rgba(255,255,255,.1);border-top:none;min-width:0;}
+    .stat:nth-child(odd){border-left:1px solid rgba(255,255,255,.1);padding-left:10px;}
+    .stat:first-child{border-left:none;padding-left:0;}
+    .stat:nth-child(n+3){border-top:none;}
+    .stat:last-child{grid-column:auto;}
+    .stat-extra{display:none !important;}
+    .stat b{font-size:21px;}
+    .stat .unit{font-size:10px;margin-left:2px;}
+    .stat small{font-size:9.5px;margin-top:3px;line-height:1.35;}
+    .hero-statbar{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
+  }
+
 </style>
-</head>
 <body>
 
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -717,9 +931,8 @@
       <a href="#special">특별조건</a>
       <a href="#residence">랜드마크</a>
       <a href="#gallery">갤러리</a>
-      <a href="#concierge">컨시어지</a>
       <a href="#units">평면도</a>
-      <a href="#location">입지</a>
+      <a href="#location">입지·자금</a>
       <a href="#visit">방문예약</a>
     </nav>
     <a class="hd-tel" href="tel:1666-2553" aria-label="전화 상담 1666-2553">
@@ -749,7 +962,7 @@
       <a href="#special"><b>01</b> 특별조건 <small>OFFER</small></a>
       <a href="#residence"><b>02</b> 랜드마크·설계 <small>DESIGN</small></a>
       <a href="#gallery"><b>03</b> 갤러리·컨시어지 <small>GALLERY</small></a>
-      <a href="#units"><b>04</b> 평면도·타입찾기 <small>PLANS</small></a>
+      <a href="#units"><b>04</b> 평면도 <small>PLANS</small></a>
       <a href="#location"><b>05</b> 입지·입주자금 <small>LOCATION</small></a>
       <a href="#visit"><b>06</b> 방문예약·FAQ <small>VISIT</small></a>
     </nav>
@@ -788,22 +1001,14 @@
   </div>
   <div class="hero-statbar">
     <div class="wrap hero-stats">
-      <div class="stat"><b data-count="40">40</b><span class="unit">층</span><small>지하 3층 ~ 지상 40층</small></div>
-      <div class="stat"><b data-count="3">3</b><span class="unit">개 동</span><small>남향 위주 동 배치</small></div>
+      <div class="stat"><b data-count="40">40</b><span class="unit">층</span><small>지하 3층~지상 40층</small></div>
+      <div class="stat"><b data-count="3">3</b><span class="unit">개 동</span><small>남향 위주 3개 동</small></div>
       <div class="stat"><b data-count="376">376</b><span class="unit">세대</span><small>전 세대 전용 84㎡</small></div>
       <div class="stat"><b data-count="511">511</b><span class="unit">대</span><small>주차 · 세대당 1.36대</small></div>
-      <div class="stat"><b>84</b><span class="unit">㎡ · 4타입</span><small>84A~84D · 4-Bay</small></div>
+      <div class="stat stat-extra"><b>84</b><span class="unit">㎡ · 4타입</span><small>84A~84D · 4-Bay</small></div>
     </div>
   </div>
 </section>
-
-<!-- ================= RIBBON ================= -->
-<div class="ribbon" aria-label="핵심 안내">
-  <div class="ribbon-track" aria-hidden="true">
-    <span>10년 민간임대 아파트</span><i>◆</i><span>방문예약·상담 고객 상품권 증정 (1인 1매)</span><i>◆</i><span>즉시입주 · 최대 3개월 입주유예</span><i>◆</i><span>허그 주택도시보증공사 100% 보증</span><i>◆</i><span>약 650만 원 상당 무상옵션</span><i>◆</i><span>주차 511대 · 세대당 1.36대</span><i>◆</i><span>전 세대 84㎡ 4-Bay</span><i>◆</i>
-    <span>10년 민간임대 아파트</span><i>◆</i><span>방문예약·상담 고객 상품권 증정 (1인 1매)</span><i>◆</i><span>즉시입주 · 최대 3개월 입주유예</span><i>◆</i><span>허그 주택도시보증공사 100% 보증</span><i>◆</i><span>약 650만 원 상당 무상옵션</span><i>◆</i><span>주차 511대 · 세대당 1.36대</span><i>◆</i><span>전 세대 84㎡ 4-Bay</span><i>◆</i>
-  </div>
-</div>
 
 <main>
 
@@ -813,141 +1018,62 @@
     <header class="sec-head" data-reveal>
       <div class="sec-label"><b>01</b><span>Special Offer</span></div>
       <h2>내 형편에 맞게 고르는<br><em class="gold-text">선택형 특별조건 3가지</em></h2>
-      <p class="sec-desc">세 가지 조건 모두 <strong>입주지원비 200만 원</strong>이 함께 지급됩니다. 실입주금은 <strong>2,000만 원대~</strong>입니다.</p>
+      <p class="sec-desc">세 조건 모두 <strong>입주지원비 200만 원</strong> 지급 · 실입주금은 <strong>2,000만 원대~</strong> (대출 활용 예시 기준)</p>
     </header>
 
-    <div class="offer-top" data-reveal>
-      <div class="offer-main">
-        <span class="k">MONTHLY RENTAL · 실입주금</span>
-        <strong>2,000만 원대<em>~</em></strong>
-        <p>대출 활용 예시 기준 · 동·호수와 개인 심사 조건에 따라 달라질 수 있습니다.</p>
-        <i class="ring" aria-hidden="true"></i>
-      </div>
-      <div class="offer-side">
-        <div class="offer-side-row">
-          <span class="k">COMMON BENEFIT</span>
-          <h3>입주지원비 <em>200만 원</em> 지급</h3>
-          <p>즉시입주 가능 · 최대 3개월 입주유예</p>
-        </div>
-        <div class="offer-side-row">
-          <span class="k">DEPOSIT GUARANTEE</span>
-          <h3>허그 주택도시보증공사 <em>100% 보증</em></h3>
-          <p>내가 맡긴 보증금은 허그 주택도시보증공사에서 100% 보장됩니다.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="cond-grid">
-      <article class="cond-card" data-reveal>
-        <div class="cond-top"><span class="cond-no">01</span><span class="cond-tag">선택 1</span></div>
-        <h3>부담없는 반전세</h3>
-        <p class="cond-lead">초기 자금 부담을 가장 낮춘 반전세 조건</p>
-        <dl class="cond-list">
-          <div><dt>보증금</dt><dd>2억 원</dd></div>
-          <div><dt>월세</dt><dd>25만 원</dd></div>
-        </dl>
-        <p class="cond-note">보증금을 2억 원으로 낮추고 전 타입 월세 25만 원으로 거주하는 조건입니다.</p>
-        <a class="cond-link" href="#reserve">이 조건으로 상담 신청 <span aria-hidden="true">→</span></a>
+    <div class="cc-list">
+      <article class="cc" data-reveal>
+        <div class="cc-head"><span class="cc-no">01</span><h3>부담없는 반전세</h3><span class="cc-tag">선택 1</span></div>
+        <div class="cc-row"><span>보증금<b>2억 원</b></span><span>월세<b>25만 원</b></span></div>
       </article>
-      <article class="cond-card" data-reveal>
-        <div class="cond-top"><span class="cond-no">02</span><span class="cond-tag">선택 2</span></div>
-        <h3>입주혜택</h3>
-        <p class="cond-lead">4년 동안 조건 걱정 없이 거주하는 조건</p>
-        <dl class="cond-list">
-          <div><dt>보증금</dt><dd>2억 5,000만 원</dd></div>
-          <div><dt>혜택</dt><dd>4년간 동결<small>일부 세대 한정</small></dd></div>
-        </dl>
-        <p class="cond-note">일부 세대에만 적용되므로 잔여 세대를 먼저 확인해 주세요.</p>
-        <a class="cond-link" href="#reserve">이 조건으로 상담 신청 <span aria-hidden="true">→</span></a>
+      <article class="cc" data-reveal>
+        <div class="cc-head"><span class="cc-no">02</span><h3>입주혜택</h3><span class="cc-tag">선택 2</span></div>
+        <div class="cc-row"><span>보증금<b>2억 5,000만 원</b></span><span><b>4년간 동결</b><small>일부 세대 한정</small></span></div>
       </article>
-      <article class="cond-card" data-reveal>
-        <div class="cond-top"><span class="cond-no">03</span><span class="cond-tag">선택 3</span></div>
-        <h3>이자 지원</h3>
-        <p class="cond-lead">월세 없이 전세처럼 거주하는 조건</p>
-        <dl class="cond-list">
-          <div><dt>보증금</dt><dd>2억 9,000만 원<small>100%</small></dd></div>
-          <div><dt>혜택</dt><dd>연 300만 원 이자 지원<small>2년간</small></dd></div>
-        </dl>
-        <p class="cond-note">2년간 매년 300만 원(총 600만 원)의 이자 지원을 받는 조건입니다.</p>
-        <a class="cond-link" href="#reserve">이 조건으로 상담 신청 <span aria-hidden="true">→</span></a>
+      <article class="cc" data-reveal>
+        <div class="cc-head"><span class="cc-no">03</span><h3>이자 지원</h3><span class="cc-tag">선택 3</span></div>
+        <div class="cc-row"><span>보증금<b>2억 9,000만 원</b><small>100%</small></span><span><b>연 300만 원 이자 지원</b><small>2년간</small></span></div>
       </article>
     </div>
-
-    <div class="common-band" data-reveal>
-      <span class="k">ALL CONDITIONS</span>
-      <strong>모든 조건 공통 · 입주지원비 200만 원 지급</strong>
-      <span>즉시입주 · 최대 3개월 입주유예</span>
+    <div class="cc-cta" data-reveal>
+      <a class="btn btn-gold btn-sm" href="#reserve">내 조건으로 상담 신청 <span class="arr" aria-hidden="true">→</span></a>
     </div>
 
-    <div class="event-band" data-reveal>
-      <div class="event-gift" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3-5-1s3.5 1 5 1zM12 8c1.5-3 5-3 5-1s-3.5 1-5 1z"/></svg></div>
-      <div class="event-copy">
-        <span class="k">VISIT GIFT EVENT</span>
-        <h3>모델하우스 방문예약 &amp; 상담 고객 <em>상품권 증정 이벤트</em></h3>
-        <p>방문예약을 남기고 주택전시관에서 상담을 받으신 고객께 상품권을 드립니다. 1인 1매 · 조기 소진 시 종료될 수 있습니다.</p>
-      </div>
-      <a class="btn btn-gold btn-sm" href="#reserve">방문예약 신청 <span class="arr" aria-hidden="true">→</span></a>
-    </div>
-
-    <div class="trust-head" data-reveal>
+    <div class="trust-strip" data-reveal>
       <div class="seal" aria-hidden="true"><span>허그</span><b>100%</b></div>
-      <div>
+      <div class="ts-copy">
         <h3>내가 맡긴 보증금은 허그 주택도시보증공사에서 100% 보장됩니다.</h3>
-        <p>임대보증금보증(일괄) 보증서 · 보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급 · 해당 세대 보증서상 보증금액 기준</p>
+        <p>임대보증금보증(일괄) · 보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급 · 해당 세대 보증서상 보증금액 기준</p>
       </div>
-    </div>
-
-    <div class="docs-grid">
-      <figure class="doc-card" data-zoom="assets/special_conditions_poster.jpg" data-cap="광양 센텀유블레스 선택형 특별조건 3가지 공식 포스터" tabindex="0" role="button" aria-label="선택형 특별조건 공식 포스터 크게 보기" data-reveal>
-        <div class="doc-media"><img src="assets/special_conditions_poster.jpg" alt="광양 센텀유블레스 선택형 특별조건 3가지 공식 포스터" width="1564" height="2048" loading="lazy"></div>
-        <figcaption>
-          <span class="doc-k">OFFICIAL POSTER</span>
-          <strong>선택형 특별조건 3가지 공식 포스터</strong>
-          <small>선택 1·2·3 조건과 입주지원비 200만 원 안내 · 클릭하여 크게 보기 ＋</small>
-        </figcaption>
-      </figure>
-      <figure class="doc-card" data-zoom="assets/hug_guarantee.jpg" data-cap="주택도시보증공사 임대보증금보증(일괄) 보증서 사본 · 보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급" tabindex="0" role="button" aria-label="허그 주택도시보증공사 보증서 크게 보기" data-reveal>
-        <div class="doc-media"><img src="assets/hug_guarantee.jpg" alt="주택도시보증공사 임대보증금보증(일괄) 보증서 사본" width="1066" height="1508" loading="lazy"></div>
-        <figcaption>
-          <span class="doc-k">HUG GUARANTEE</span>
-          <strong>임대보증금보증(일괄) 보증서</strong>
-          <small>보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급 · 클릭하여 크게 보기 ＋</small>
-        </figcaption>
+      <figure class="doc-mini" data-zoom="assets/hug_guarantee.jpg" data-cap="주택도시보증공사 임대보증금보증(일괄) 보증서 사본 · 보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급" tabindex="0" role="button" aria-label="허그 주택도시보증공사 보증서 크게 보기">
+        <img src="assets/hug_guarantee.jpg" alt="주택도시보증공사 임대보증금보증(일괄) 보증서 사본" width="1066" height="1508" loading="lazy">
+        <span>보증서 보기</span>
       </figure>
     </div>
-    <p class="footnote center">※ 보증서는 사본 기준이며, 세부 내용은 보증서 원본과 해당 세대 보증서상 보증금액 기준입니다.</p>
 
-    <div class="match" data-reveal>
-      <div class="match-head">
-        <div class="sec-label small"><b>Quick Match</b></div>
-        <h3>1분 내 조건 맞춤 추천</h3>
-        <p>가장 중요하게 생각하시는 기준을 하나만 눌러보세요.</p>
+    <div class="sub-block" data-reveal>
+      <div class="blk-head">
+        <div class="sec-label small"><b>10-Year Lease</b><span>10년 민간임대 · 홍보자료</span></div>
+        <h3>세금·건보료 부담 없는 10년 민간임대</h3>
       </div>
-      <div class="match-opts" role="group" aria-label="조건 추천 기준 선택">
-        <button type="button" class="match-opt is-active" data-match="0" aria-pressed="true">초기 보증금 부담을 가장 낮추고 싶어요</button>
-        <button type="button" class="match-opt" data-match="1" aria-pressed="false">매달 나가는 월세·이자 부담을 줄이고 싶어요</button>
-        <button type="button" class="match-opt" data-match="2" aria-pressed="false">4년 동안 조건 걱정 없이 오래 살고 싶어요</button>
-      </div>
-      <div class="match-result" id="matchResult" aria-live="polite"></div>
-    </div>
-
-    <div class="rental-block">
-      <div class="sub-head" data-reveal>
-        <div class="sec-label"><b>10-Year Lease</b><span>10년 민간임대 프리미엄</span></div>
-        <h3>세금·건강보험료 부담 없는 <em class="gold-text">10년 민간임대</em></h3>
-        <p>취득세·재산세 같은 보유세 부담 없이, 내 집처럼 편안하게 10년 동안 안정적으로 거주하는 주거 계획을 제안합니다.</p>
-      </div>
-      <div class="duo-grid">
-        <figure class="duo-card" data-zoom="assets/rental_era.jpg" data-cap="이제 집도 렌탈 시대! · 10년 민간임대 아파트" tabindex="0" role="button" aria-label="이제 집도 렌탈 시대 이미지 크게 보기" data-reveal>
-          <img src="assets/rental_era.jpg" alt="광양 센텀유블레스 10년 민간임대 아파트. 이제 집도 렌탈 시대! 세금·건강보험료가 고민이라면 임대로 시작하는 주거계획" width="1254" height="1254" loading="lazy">
-          <figcaption>이제 집도 렌탈 시대! <small>10년 민간임대 · 클릭하여 확대 ＋</small></figcaption>
+      <div class="doc-row">
+        <figure class="doc-thumb" data-zoom="assets/special_conditions_poster.jpg" data-cap="광양 센텀유블레스 선택형 특별조건 3가지 공식 포스터" tabindex="0" role="button" aria-label="선택형 특별조건 공식 포스터 크게 보기">
+          <div class="dt-media"><img src="assets/special_conditions_poster.jpg" alt="광양 센텀유블레스 선택형 특별조건 3가지 공식 포스터" width="1564" height="2048" loading="lazy"></div>
+          <span class="zoom-chip">확대 ＋</span>
+          <figcaption>특별조건 포스터</figcaption>
         </figure>
-        <figure class="duo-card" data-zoom="assets/tax_benefit.jpg" data-cap="내 집 마련의 진실! · 세금·건보료 부담 없는 안정적 주거" tabindex="0" role="button" aria-label="내 집 마련의 진실 이미지 크게 보기" data-reveal>
-          <img src="assets/tax_benefit.jpg" alt="내 집 마련의 진실! 세금·건보료 폭탄 현실과 부담 없는 임대 아파트 안정적 주거 해법 안내" width="2048" height="2048" loading="lazy">
-          <figcaption>내 집 마련의 진실! <small>세금·건보료 부담 없는 주거 · 클릭하여 확대 ＋</small></figcaption>
+        <figure class="doc-thumb" data-zoom="assets/rental_era.jpg" data-cap="이제 집도 렌탈 시대! · 10년 민간임대 아파트" tabindex="0" role="button" aria-label="이제 집도 렌탈 시대 이미지 크게 보기">
+          <div class="dt-media"><img src="assets/rental_era.jpg" alt="이제 집도 렌탈 시대! 10년 민간임대 아파트 안내 이미지" width="1254" height="1254" loading="lazy"></div>
+          <span class="zoom-chip">확대 ＋</span>
+          <figcaption>이제 집도 렌탈 시대!</figcaption>
+        </figure>
+        <figure class="doc-thumb" data-zoom="assets/tax_benefit.jpg" data-cap="내 집 마련의 진실! · 세금·건보료 부담 없는 안정적 주거" tabindex="0" role="button" aria-label="세금·건보료 안내 이미지 크게 보기">
+          <div class="dt-media"><img src="assets/tax_benefit.jpg" alt="내 집 마련의 진실! 세금·건보료 부담 없는 안정적 주거 안내 이미지" width="2048" height="2048" loading="lazy"></div>
+          <span class="zoom-chip">확대 ＋</span>
+          <figcaption>세금·건보료 안내</figcaption>
         </figure>
       </div>
-      <p class="footnote center">※ 건강보험료는 가입 유형·소득·재산·임대보증금 등에 따라 달라집니다. 세부 조건은 상담 시 안내해 드립니다.</p>
+      <p class="footnote center">※ 취득세·재산세 등 보유세 부담 없는 10년 민간임대 · 건강보험료는 가입 유형·소득·재산 등에 따라 다릅니다. 이미지를 누르면 크게 볼 수 있습니다.</p>
     </div>
   </div>
 </section>
@@ -958,125 +1084,57 @@
     <header class="sec-head" data-reveal>
       <div class="sec-label"><b>02</b><span>Landmark &amp; Design</span></div>
       <h2>40층 커튼월 랜드마크,<br>살기 좋은 이유를 설계했습니다</h2>
-      <p class="sec-desc">층간소음에 유리한 구조 설계와 내부 비내력벽, 약 650만 원 상당 무상옵션까지. 살아보며 느끼는 차이를 먼저 생각했습니다.</p>
+      <p class="sec-desc">전 세대 <strong>전용 84㎡</strong> · <strong>3개 동 376세대</strong> · 주차 <strong>511대</strong>(세대당 1.36대)</p>
     </header>
 
-    <div class="res-split">
-      <div class="res-visual" data-reveal>
-        <figure class="frame tall" data-zoom="assets/design_tower.jpg" data-cap="광양 센텀유블레스 40층 타워 (드론 촬영)" tabindex="0" role="button" aria-label="40층 타워 사진 크게 보기">
-          <img src="assets/design_tower.jpg" alt="광양 센텀유블레스 40층 커튼월 타워 (드론 촬영)" width="540" height="956" loading="lazy">
-          <span class="frame-tag">40F CURTAIN WALL</span>
-          <span class="zoom-chip">확대 보기 ＋</span>
-        </figure>
-        <p class="media-cap">실제 단지 전경 · 드론 촬영</p>
-      </div>
-
-      <div class="res-list">
-        <div class="res-item" data-reveal>
-          <span class="d-num">01</span>
-          <div>
-            <h3>남향 위주 동 배치</h3>
-            <p>채광과 통풍을 고려한 <strong>남향 위주 3개 동 배치</strong>. 전 세대가 4-Bay 판상 구조로 설계되어 거실과 침실의 햇살이 오래 머뭅니다.</p>
-          </div>
-        </div>
-        <div class="res-item" data-reveal>
-          <span class="d-num">02</span>
-          <div>
-            <h3>라멘·무량판 + 전이층·코어월 공법</h3>
-            <p><strong>층간소음에 유리한 구조</strong>로 설계했습니다. 내부 <strong>비내력벽 구조</strong>라 서재·취미방·가족 맞춤 공간으로 자유롭게 활용할 수 있습니다.</p>
-          </div>
-        </div>
-        <div class="res-item" data-reveal>
-          <span class="d-num">03</span>
-          <div>
-            <h3>약 650만 원 상당 무상옵션</h3>
-            <p><strong>시스템 에어컨 2대 · 인덕션 · 전기오븐 · 한샘 주방가구</strong>를 무상으로 제공합니다. 이사 오실 때 따로 장만하실 부담을 덜어드립니다.</p>
-            <ul class="opt-chips">
-              <li>시스템 에어컨 2대</li>
-              <li>인덕션</li>
-              <li>전기오븐</li>
-              <li>한샘 주방가구</li>
-            </ul>
-          </div>
-        </div>
-        <div class="res-item" data-reveal>
-          <span class="d-num">04</span>
-          <div>
-            <h3>1~3층 스트리트형 상가</h3>
-            <p><strong>내과 · 피부과 · 약국 · 편의점 · 헬스장 · 조식 서비스</strong> 입점 예정으로 단지 아래에서 생활 편의를 한 번에 해결합니다.</p>
-          </div>
-        </div>
-      </div>
+    <div class="hl-grid">
+      <article class="hl-card" data-reveal>
+        <span class="hl-no">01</span>
+        <h3>남향 위주 3개 동 배치</h3>
+        <p>전 세대 <strong>4-Bay 판상 구조</strong>로 채광과 통풍이 좋습니다.</p>
+      </article>
+      <article class="hl-card" data-reveal>
+        <span class="hl-no">02</span>
+        <h3>라멘·무량판 + 전이층·코어월</h3>
+        <p><strong>층간소음에 유리한 구조</strong> · 내부 <strong>비내력벽</strong>으로 자유로운 공간 활용</p>
+      </article>
+      <article class="hl-card" data-reveal>
+        <span class="hl-no">03</span>
+        <h3>약 650만 원 상당 무상옵션</h3>
+        <p>시스템 에어컨 2대 · 인덕션 · 전기오븐 · 한샘 주방가구</p>
+      </article>
+      <article class="hl-card" data-reveal>
+        <span class="hl-no">04</span>
+        <h3>1~3층 스트리트형 상가</h3>
+        <p>피부과·내과·약국·편의점·헬스장·조식 서비스 입점 예정</p>
+      </article>
     </div>
 
-    <div class="construct-row" data-reveal>
-      <figure class="construct-media" data-zoom="assets/construction_method.jpg" data-cap="일반아파트 vs 주상복합아파트 시공 공법 차이 (라멘·무량판 구조 · 층간소음 우수 · 커튼월 공법)" tabindex="0" role="button" aria-label="시공 공법 차이 이미지 크게 보기">
+    <div class="split-row" data-reveal>
+      <figure class="split-media tall-fit" data-zoom="assets/construction_method.jpg" data-cap="일반아파트 vs 주상복합아파트 시공 공법 차이 (라멘·무량판 구조 · 층간소음 우수 · 커튼월 공법)" tabindex="0" role="button" aria-label="시공 공법 차이 이미지 크게 보기">
         <img src="assets/construction_method.jpg" alt="일반아파트와 주상복합아파트의 시공 공법 차이 비교 이미지" width="286" height="512" loading="lazy">
         <span class="zoom-chip">확대 ＋</span>
       </figure>
-      <div class="construct-copy">
-        <div class="sec-label small"><b>Structure</b><span>건축 공법 비교</span></div>
+      <div class="split-copy">
+        <div class="sec-label small"><b>Structure</b><span>시공 공법 비교</span></div>
         <h3>일반 아파트와 다른,<br>주상복합 시공 공법</h3>
-        <ul class="struct-points">
-          <li><b>라멘·무량판 구조</b><span>기둥과 보가 하중을 지지해 공간 활용이 자유롭고 내부 비내력벽 변경이 가능합니다.</span></li>
-          <li><b>층간소음 우수</b><span>전이층·코어월 공법으로 층간소음을 줄였습니다.</span></li>
-          <li><b>커튼월 공법</b><span>40층 랜드마크의 고급스러운 외관과 채광을 완성합니다.</span></li>
-        </ul>
+        <p>기둥·보가 하중을 지지하는 <strong>라멘·무량판 구조</strong>와 <strong>커튼월 공법</strong>으로 40층 랜드마크 외관과 채광을 완성했습니다.</p>
       </div>
     </div>
 
     <!-- OVERVIEW -->
-    <div class="overview" id="overview">
-      <div class="overview-head" data-reveal>
-        <div class="sec-label"><b>Project</b><span>사업개요</span></div>
-        <h3>광양 중동 1322-1, 3개 동 376세대</h3>
-        <div class="tabs" role="tablist" aria-label="사업개요 탭" data-tabs="overview">
-          <button type="button" class="tab is-active" role="tab" aria-selected="true">사업개요</button>
-          <button type="button" class="tab" role="tab" aria-selected="false">층별 구성</button>
-        </div>
-      </div>
-
-      <div class="overview-panel" data-panel="overview">
-        <figure class="frame wide" data-zoom="assets/aerial_view.jpg" data-cap="광양 센텀유블레스 단지 전경 (드론 촬영)" tabindex="0" role="button" aria-label="단지 전경 크게 보기">
-          <img src="assets/aerial_view.jpg" alt="광양 센텀유블레스 단지 전경 (드론 촬영)" width="540" height="675" loading="lazy">
-          <span class="zoom-chip">확대 보기 ＋</span>
-        </figure>
-        <div>
-          <table class="info-table">
-            <tbody>
-              <tr><th scope="row">사업 위치</th><td>전라남도 광양시 중동 1322-1번지 일원 (도로명: 광양시 행정3길 23)</td></tr>
-              <tr><th scope="row">공급 규모</th><td>지하 3층 ~ 지상 40층 · 3개 동 376세대</td></tr>
-              <tr><th scope="row">세대 구성</th><td>전용 84㎡ 84A~84D · 전 세대 4-Bay (최상층 옥탑 84E~84H 포함)</td></tr>
-              <tr><th scope="row">주차</th><td>총 511대 (세대당 약 1.36대)</td></tr>
-              <tr><th scope="row">사업 방식</th><td>10년 민간임대 아파트</td></tr>
-              <tr><th scope="row">층별 용도</th><td>1~3F 상가 · 7F 커뮤니티 · 20F 피난구역</td></tr>
-              <tr><th scope="row">구조·설계</th><td>라멘·무량판 + 전이층·코어월 공법(층간소음 우수) · 내부 비내력벽 구조</td></tr>
-              <tr><th scope="row">입주</th><td>즉시입주 가능 · 최대 3개월 입주유예</td></tr>
-            </tbody>
-          </table>
-          <p class="media-cap">단지 전경 · 드론 촬영 (실제 단지)</p>
-        </div>
-      </div>
-
-      <div class="overview-panel" data-panel="overview" hidden>
-        <figure class="frame wide" data-zoom="assets/siteplan.jpg" data-cap="층별 배치도 · 84A~84D 타입별 방향" tabindex="0" role="button" aria-label="층별 배치도 크게 보기">
-          <img src="assets/siteplan.jpg" alt="광양 센텀유블레스 84A~84D 타입별 층별 배치도" width="1200" height="389" loading="lazy">
-          <span class="zoom-chip">확대 보기 ＋</span>
-        </figure>
-        <div>
-          <table class="info-table">
-            <tbody>
-              <tr><th scope="row">최상층</th><td>40층 커튼월 랜드마크 · 옥탑 84E~84H</td></tr>
-              <tr><th scope="row">주거층</th><td>전용 84㎡ 84A~84D (전 세대 4-Bay)</td></tr>
-              <tr><th scope="row">20층</th><td>피난구역 (대피공간)</td></tr>
-              <tr><th scope="row">7층</th><td>호텔식 컨시어지 커뮤니티 PREMIUM 6</td></tr>
-              <tr><th scope="row">1~3층</th><td>스트리트형 상가 (내과·피부과·약국·편의점 예정)</td></tr>
-              <tr><th scope="row">지하 3~1층</th><td>주차장 (총 511대 · 세대당 약 1.36대)</td></tr>
-            </tbody>
-          </table>
-          <p class="floor-note footnote">※ 상가 입점 업종과 커뮤니티 운영 방식은 사업 진행에 따라 바뀔 수 있습니다.</p>
-        </div>
-      </div>
+    <div class="overview compact" id="overview" data-reveal>
+      <div class="blk-head"><div class="sec-label small"><b>Project</b><span>사업개요</span></div></div>
+      <table class="info-table compact">
+        <tbody>
+          <tr><th scope="row">사업 위치</th><td>광양시 중동 1322-1번지 일원 (도로명: 행정3길 23)</td></tr>
+          <tr><th scope="row">공급 규모</th><td>지하 3층 ~ 지상 40층 · 3개 동 376세대</td></tr>
+          <tr><th scope="row">세대 구성</th><td>전용 84㎡ 84A~84D · 전 세대 4-Bay (최상층 옥탑 84E~84H)</td></tr>
+          <tr><th scope="row">주차</th><td>총 511대 (세대당 약 1.36대)</td></tr>
+          <tr><th scope="row">사업 방식</th><td>10년 민간임대 · 즉시입주(최대 3개월 입주유예)</td></tr>
+          <tr><th scope="row">층별 용도</th><td>1~3F 상가 · 7F 커뮤니티 · 20F 피난구역</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -1086,119 +1144,61 @@
   <div class="wrap">
     <header class="sec-head" data-reveal>
       <div class="sec-label"><b>03</b><span>Gallery &amp; Concierge</span></div>
-      <h2>수납과 동선을 먼저 생각한 84㎡,<br>호텔식 컨시어지</h2>
-      <p class="sec-desc">남향 거실과 4-Bay 구조, 비내력벽으로 내 생활에 맞게 바꿀 수 있는 공간. 40층 스카이뷰와 7층 조식 컨시어지까지 한눈에 담았습니다. 이미지를 누르면 크게 볼 수 있습니다.</p>
+      <h2>84㎡ 인테리어와<br>호텔식 컨시어지</h2>
+      <p class="sec-desc">이미지를 누르면 크게 볼 수 있습니다.</p>
     </header>
 
-    <div class="gal-grid">
+    <div class="gal-grid gal-4">
       <figure class="gal-item" data-zoom="assets/interior_01_living.jpg" data-cap="남향 거실 (연출 이미지)" tabindex="0" role="button" aria-label="남향 거실 이미지 크게 보기" data-reveal>
         <img src="assets/interior_01_living.jpg" alt="광양 센텀유블레스 84A 남향 거실 (연출 이미지)" width="506" height="899" loading="lazy">
-        <figcaption><span>01</span> 남향 거실 <small>84A 정남향</small></figcaption>
+        <figcaption><span>01</span> 남향 거실</figcaption>
       </figure>
-      <figure class="gal-item" data-zoom="assets/interior_03_bedroom.jpg" data-cap="침실 (연출 이미지)" tabindex="0" role="button" aria-label="침실 이미지 크게 보기" data-reveal>
-        <img src="assets/interior_03_bedroom.jpg" alt="광양 센텀유블레스 침실 (연출 이미지)" width="506" height="899" loading="lazy">
-        <figcaption><span>03</span> 침실 <small>수납 중심 설계</small></figcaption>
+      <figure class="gal-item" data-zoom="assets/interior_02_kitchen.jpg" data-cap="주방·다이닝 (연출 이미지) · 한샘 주방가구" tabindex="0" role="button" aria-label="주방·다이닝 이미지 크게 보기" data-reveal>
+        <img src="assets/interior_02_kitchen.jpg" alt="광양 센텀유블레스 주방·다이닝 (연출 이미지)" width="1000" height="562" loading="lazy">
+        <figcaption><span>02</span> 주방·다이닝</figcaption>
       </figure>
       <figure class="gal-item" data-zoom="assets/interior_05_view.jpg" data-cap="선셋 뷰 (연출 이미지) · 40층 커튼월" tabindex="0" role="button" aria-label="선셋 뷰 이미지 크게 보기" data-reveal>
         <img src="assets/interior_05_view.jpg" alt="광양 센텀유블레스 40층 선셋 뷰 (연출 이미지)" width="506" height="899" loading="lazy">
-        <figcaption><span>05</span> 선셋 뷰 <small>40층 커튼월</small></figcaption>
+        <figcaption><span>05</span> 선셋 뷰</figcaption>
       </figure>
-      <figure class="gal-item wide" data-zoom="assets/interior_02_kitchen.jpg" data-cap="주방·다이닝 (연출 이미지) · 한샘 주방가구" tabindex="0" role="button" aria-label="주방·다이닝 이미지 크게 보기" data-reveal>
-        <img src="assets/interior_02_kitchen.jpg" alt="광양 센텀유블레스 주방·다이닝 (연출 이미지)" width="1000" height="562" loading="lazy">
-        <figcaption><span>02</span> 주방·다이닝 <small>한샘 주방가구</small></figcaption>
+      <figure class="gal-item" data-zoom="assets/interior_03_bedroom.jpg" data-cap="침실 (연출 이미지)" tabindex="0" role="button" aria-label="침실 이미지 크게 보기" data-reveal>
+        <img src="assets/interior_03_bedroom.jpg" alt="광양 센텀유블레스 침실 (연출 이미지)" width="506" height="899" loading="lazy">
+        <figcaption><span>03</span> 침실</figcaption>
       </figure>
-      <figure class="gal-item" data-zoom="assets/interior_04_flex.jpg" data-cap="유연한 공간 (연출 이미지) · 비내력벽 구조" tabindex="0" role="button" aria-label="유연한 공간 이미지 크게 보기" data-reveal>
-        <img src="assets/interior_04_flex.jpg" alt="광양 센텀유블레스 유연한 공간 (연출 이미지)" width="506" height="899" loading="lazy">
-        <figcaption><span>04</span> 유연한 공간 <small>비내력벽 구조</small></figcaption>
-      </figure>
-      <figure class="gal-item" data-zoom="assets/interior_06_winter.jpg" data-cap="겨울 거실 (연출 이미지) · 따뜻한 남향 채광" tabindex="0" role="button" aria-label="겨울 거실 이미지 크게 보기" data-reveal>
-        <img src="assets/interior_06_winter.jpg" alt="광양 센텀유블레스 겨울 거실 (연출 이미지)" width="506" height="899" loading="lazy">
-        <figcaption><span>06</span> 겨울 거실 <small>따뜻한 남향 채광</small></figcaption>
-      </figure>
-      <div class="gal-quote" data-reveal>
-        <span class="q-k">40F SKY VIEW · 7F CONCIERGE</span>
-        <blockquote>40층에서 완성되는 <em>광양의 스카이뷰</em>,<br>7층에서 누리는 호텔식 아침</blockquote>
-        <p>수납과 동선을 먼저 생각한 84㎡ 실내, 그리고 조식·파티룸·북카페·게스트하우스까지. 센텀유블레스의 일상을 미리 만나보세요.</p>
-        <a class="btn btn-gold btn-sm" href="#concierge">컨시어지 PREMIUM 6 보기 <span class="arr" aria-hidden="true">→</span></a>
-      </div>
     </div>
     <p class="footnote center">※ 연출 이미지 · 가구·소품·마감은 실제 시공과 다를 수 있습니다.</p>
 
     <!-- CONCIERGE -->
-    <div class="concierge-split" id="concierge">
-      <div class="concierge-visual" data-reveal>
-        <figure class="frame tall" data-zoom="assets/concierge_breakfast.jpg" data-cap="7층 조식 라운지 (연출 이미지)" tabindex="0" role="button" aria-label="7층 조식 라운지 이미지 크게 보기">
-          <img src="assets/concierge_breakfast.jpg" alt="광양 센텀유블레스 7층 조식 라운지 (연출 이미지)" width="825" height="1100" loading="lazy">
-          <span class="frame-tag">7F COMMUNITY</span>
-          <span class="zoom-chip">확대 보기 ＋</span>
-        </figure>
-        <p class="media-cap">연출 이미지 · 실제 시설과 다를 수 있습니다.</p>
+    <div class="sub-block" id="concierge" data-reveal>
+      <div class="blk-head">
+        <div class="sec-label small"><b>Concierge</b><span>7층 커뮤니티 · PREMIUM 6</span></div>
+        <h3>호텔식 컨시어지</h3>
       </div>
-      <div class="concierge-list" data-reveal>
-        <div class="sec-label small"><b>Concierge</b><span>호텔식 컨시어지 · PREMIUM 6</span></div>
-        <h3>7층 커뮤니티에서 누리는<br>품격 있는 일상 편의 서비스</h3>
-        <div class="prem-grid">
-          <div class="prem-item">
-            <span class="prem-no">PREMIUM 01</span>
-            <h4>조식 서비스</h4>
-            <p>입주민을 위한 여유로운 아침</p>
-            <small>공간제공</small>
-          </div>
-          <div class="prem-item">
-            <span class="prem-no">PREMIUM 02</span>
-            <h4>프라이빗 파티룸</h4>
-            <p>가족·지인 모임과 기념일을 위한 공간</p>
-            <small>공간제공</small>
-          </div>
-          <div class="prem-item">
-            <span class="prem-no">PREMIUM 03</span>
-            <h4>북카페</h4>
-            <p>아이 교육과 휴식을 함께하는 쉼터</p>
-            <small>공간제공</small>
-          </div>
-          <div class="prem-item">
-            <span class="prem-no">PREMIUM 04</span>
-            <h4>VIP 게스트 하우스</h4>
-            <p>초대받는 순간을 위한 별도 객실</p>
-            <small>공간제공</small>
-          </div>
-          <div class="prem-item">
-            <span class="prem-no">PREMIUM 05</span>
-            <h4>세탁 클리닝 서비스</h4>
-            <p>집 안에서 편하게 누리는 세탁·클리닝</p>
-            <small>공간제공 / 위탁운영 예정</small>
-          </div>
-          <div class="prem-item">
-            <span class="prem-no">PREMIUM 06</span>
-            <h4>프라이빗 차 실내 클리닝</h4>
-            <p>세차 걱정 없는 전용 클리닝 공간</p>
-            <small>공간제공</small>
-          </div>
-        </div>
-        <p class="footnote">※ 사업주체 안내 기준 · ‘공간제공’은 시설 공간을 제공한다는 뜻이며, 운영 방식은 바뀔 수 있습니다.</p>
+      <div class="prem-grid compact">
+        <div class="prem-item"><span class="prem-no">PREMIUM 01</span><h4>조식 서비스</h4><p>입주민을 위한 여유로운 아침</p><small>공간제공</small></div>
+        <div class="prem-item"><span class="prem-no">PREMIUM 02</span><h4>프라이빗 파티룸</h4><p>가족·지인 모임과 기념일을 위한 공간</p><small>공간제공</small></div>
+        <div class="prem-item"><span class="prem-no">PREMIUM 03</span><h4>북카페</h4><p>아이 교육과 휴식을 함께하는 쉼터</p><small>공간제공</small></div>
+        <div class="prem-item"><span class="prem-no">PREMIUM 04</span><h4>VIP 게스트 하우스</h4><p>초대받는 순간을 위한 별도 객실</p><small>공간제공</small></div>
+        <div class="prem-item"><span class="prem-no">PREMIUM 05</span><h4>세탁 클리닝 서비스</h4><p>집 안에서 편하게 누리는 세탁·클리닝</p><small>공간제공 / 위탁운영 예정</small></div>
+        <div class="prem-item"><span class="prem-no">PREMIUM 06</span><h4>프라이빗 차 실내 클리닝</h4><p>세차 걱정 없는 전용 클리닝 공간</p><small>공간제공</small></div>
       </div>
+      <p class="footnote">※ 사업주체 안내 기준 · ‘공간제공’은 시설 공간을 제공한다는 뜻이며, 운영 방식은 바뀔 수 있습니다.</p>
     </div>
 
-    <div class="commercial-split" data-reveal>
-      <figure class="commercial-media" data-zoom="assets/commercial_hub.jpg" data-cap="광양 센텀유블레스 상가 핵심 서비스 입점 예정 (피부과·내과·약국·편의점·헬스장·조식 서비스)" tabindex="0" role="button" aria-label="상가 핵심 서비스 입점 예정 이미지 크게 보기">
+    <div class="split-row" data-reveal>
+      <figure class="split-media" data-zoom="assets/commercial_hub.jpg" data-cap="광양 센텀유블레스 상가 핵심 서비스 입점 예정 (피부과·내과·약국·편의점·헬스장·조식 서비스)" tabindex="0" role="button" aria-label="상가 핵심 서비스 입점 예정 이미지 크게 보기">
         <img src="assets/commercial_hub.jpg" alt="광양 센텀유블레스 상가 핵심 서비스 입점 예정 안내 이미지" width="687" height="1024" loading="lazy">
-        <span class="zoom-chip">확대 보기 ＋</span>
+        <span class="zoom-chip">확대 ＋</span>
       </figure>
-      <div class="commercial-copy">
+      <div class="split-copy">
         <div class="sec-label small"><b>One-stop Lifestyle</b><span>단지 내 상가</span></div>
-        <h3>단지 아래에서 누리는<br><em>원스톱 라이프스타일</em></h3>
-        <p>1~3층 스트리트형 상가에 <strong>피부과 · 내과 · 약국 · 편의점 · 헬스장 · 조식 서비스</strong> 입점이 예정되어 있어, 엘리베이터만 타면 만나는 생활 편의를 단지 안에서 한 번에 해결합니다.</p>
-        <ul class="tenant-chips">
-          <li>피부과</li>
-          <li>내과</li>
-          <li>약국</li>
-          <li>편의점</li>
-          <li>헬스장</li>
-          <li>조식 서비스</li>
+        <h3>단지 아래에서 누리는<br>원스톱 라이프스타일</h3>
+        <ul class="chip-row">
+          <li>피부과</li><li>내과</li><li>약국</li><li>편의점</li><li>헬스장</li><li>조식 서비스</li>
         </ul>
-        <p class="footnote">※ 상가 입점 업종은 사업 진행에 따라 바뀔 수 있습니다. 상가 분양·임대 문의는 이미지 내 번호(1533-2101)를 참고해 주세요. 단지 분양 상담은 1666-2553입니다.</p>
       </div>
     </div>
+    <p class="footnote center">※ 상가 입점 업종은 사업 진행에 따라 바뀔 수 있습니다. 상가 분양·임대 문의 1533-2101 · 단지 분양 상담 1666-2553.</p>
   </div>
 </section>
 
@@ -1211,14 +1211,14 @@
       <p class="sec-desc">타입을 눌러 평면과 면적을 확인하세요. 이미지를 누르면 크게 볼 수 있습니다.</p>
     </header>
 
-    <div class="unit-tabs" role="tablist" aria-label="주택형 선택">
+    <div class="unit-tabs compact" role="tablist" aria-label="주택형 선택">
       <button type="button" class="utab is-active" role="tab" aria-selected="true" data-plan="0"><b>84A</b><span>60세대</span></button>
       <button type="button" class="utab" role="tab" aria-selected="false" data-plan="1"><b>84B</b><span>60세대</span></button>
       <button type="button" class="utab" role="tab" aria-selected="false" data-plan="2"><b>84C</b><span>122세대</span></button>
       <button type="button" class="utab" role="tab" aria-selected="false" data-plan="3"><b>84D</b><span>122세대</span></button>
     </div>
 
-    <div class="unit-card" data-reveal>
+    <div class="unit-card compact" data-reveal>
       <div class="unit-grid">
         <div class="unit-media" id="planMedia" data-zoom="assets/plan_84a.jpg" data-cap="84A TYPE 평면도" tabindex="0" role="button" aria-label="평면도 크게 보기">
           <img id="planImg" src="assets/plan_84a.jpg" alt="광양 센텀유블레스 84A 평면도" width="1200" height="975" loading="lazy">
@@ -1227,7 +1227,7 @@
         <div class="unit-info">
           <div class="unit-kicker" id="planKicker">84A TYPE · 60세대</div>
           <h3 id="planName">판상형 정남향 · 수납 특화 타입</h3>
-          <dl class="area-list">
+          <dl class="area-list grid">
             <div><dt>전용 면적</dt><dd id="planEx">84.8981㎡ <span>(25.68평)</span></dd></div>
             <div><dt>공급 면적</dt><dd id="planSup">121.4886㎡ <span>(36.75평)</span></dd></div>
             <div><dt>계약 면적</dt><dd id="planCon">178.8250㎡ <span>(54.09평)</span></dd></div>
@@ -1239,34 +1239,15 @@
     </div>
     <p class="footnote center">※ 면적과 평면은 이해를 돕기 위한 자료이며, 실제 시공·인허가 과정에서 다를 수 있습니다.</p>
 
-    <div class="siteplan-card" data-reveal>
-      <div class="siteplan-copy">
-        <div class="sec-label small"><b>Site Plan</b><span>단지배치도</span></div>
-        <h3>84A~84D 타입별 향 배치</h3>
-        <p>전 세대 4-Bay 판상 구조. 남향 위주 3개 동 배치로 채광과 통풍을 고려했습니다.</p>
-        <button type="button" class="btn btn-glass btn-sm" id="siteplanZoom">단지배치도 크게 보기 ＋</button>
+    <div class="siteplan-mini" data-reveal>
+      <div class="sm-head">
+        <h3>단지배치도 · 84A~84D 타입별 향 배치</h3>
+        <button type="button" class="btn btn-glass btn-sm" id="siteplanZoom">크게 보기 ＋</button>
       </div>
-      <figure class="siteplan-media" data-zoom="assets/siteplan.jpg" data-cap="단지배치도 · 84A~84D 타입별 방향" tabindex="0" role="button" aria-label="단지배치도 크게 보기">
+      <figure class="sm-media" data-zoom="assets/siteplan.jpg" data-cap="단지배치도 · 84A~84D 타입별 방향" tabindex="0" role="button" aria-label="단지배치도 크게 보기">
         <img src="assets/siteplan.jpg" alt="광양 센텀유블레스 84A~84D 타입별 층별 배치도" width="1200" height="389" loading="lazy">
         <span class="zoom-chip">확대 보기 ＋</span>
       </figure>
-    </div>
-
-    <div class="typefinder" data-reveal>
-      <div class="tf-head">
-        <div class="sec-label small"><b>1 Min Type Finder</b></div>
-        <h3>1분 맞춤 타입 추천</h3>
-        <p>가장 중요하게 생각하시는 주거 기준을 하나 골라 주세요.</p>
-      </div>
-      <div class="tf-opts" role="group" aria-label="주거 기준 선택">
-        <button type="button" class="tf-opt" data-type="0" aria-pressed="false"><span class="tf-no">A</span><b>햇살 가득한 정남향 거실</b><small>판상형 정남향 · 수납 특화</small></button>
-        <button type="button" class="tf-opt" data-type="1" aria-pressed="false"><span class="tf-no">B</span><b>두 방향으로 트인 조망</b><small>타워형 남동·남서향</small></button>
-        <button type="button" class="tf-opt" data-type="2" aria-pressed="false"><span class="tf-no">C</span><b>넓은 거실과 이면창 조망</b><small>더블 조망 · 넓은 거실</small></button>
-        <button type="button" class="tf-opt" data-type="3" aria-pressed="false"><span class="tf-no">D</span><b>탁 트인 오션·마운틴뷰</b><small>넓은 시야각의 조망</small></button>
-      </div>
-      <div class="tf-result" id="tfResult" aria-live="polite">
-        <div class="tf-empty">기준을 선택하시면 가장 어울리는 타입을 안내해 드립니다.</div>
-      </div>
     </div>
   </div>
 </section>
@@ -1280,14 +1261,7 @@
       <p class="sec-desc">중동 1322-1번지 일원 · 광양시청 · 중마시장 · 광양중앙초 · 동광양중 · 중마근린공원 · 백운로 · 동광양IC 인접</p>
     </header>
 
-    <div class="loc-tabs-row" data-reveal>
-      <div class="tabs" role="tablist" aria-label="입지 탭" data-tabs="location">
-        <button type="button" class="tab is-active" role="tab" aria-selected="true">위치도</button>
-        <button type="button" class="tab" role="tab" aria-selected="false">생활 인프라</button>
-      </div>
-    </div>
-
-    <div class="loc-panel" data-panel="location">
+    <div class="loc-panel" data-reveal>
       <figure class="frame wide" data-zoom="assets/map.jpg" data-cap="광양 센텀유블레스 광역 위치도" tabindex="0" role="button" aria-label="광역 위치도 크게 보기">
         <img src="assets/map.jpg" alt="광양 센텀유블레스 광역 위치도" width="1200" height="686" loading="lazy">
         <span class="zoom-chip">확대 보기 ＋</span>
@@ -1315,42 +1289,26 @@
       </div>
     </div>
 
-    <div data-panel="location" hidden>
-      <div class="infra-grid">
-        <div class="infra-card"><span class="i-k">ADMIN</span><h4>광양시청</h4><p>가까운 행정 중심으로 각종 행정·민원 업무가 편리합니다.</p></div>
-        <div class="infra-card"><span class="i-k">MARKET</span><h4>중마시장</h4><p>신선한 먹거리와 생활 상권이 가까운 전통시장입니다.</p></div>
-        <div class="infra-card"><span class="i-k">SCHOOL</span><h4>광양중앙초</h4><p>가까운 초등학교로 아이 키우기 좋은 교육 환경입니다.</p></div>
-        <div class="infra-card"><span class="i-k">SCHOOL</span><h4>동광양중</h4><p>가까운 중학교로 통학 부담이 적습니다.</p></div>
-        <div class="infra-card"><span class="i-k">PARK</span><h4>중마근린공원</h4><p>산책과 운동을 함께 즐길 수 있는 근린공원입니다.</p></div>
-        <div class="infra-card"><span class="i-k">ROAD</span><h4>백운로</h4><p>광양·여수·순천 산단으로 출퇴근하기 편리한 도로입니다.</p></div>
-        <div class="infra-card"><span class="i-k">IC</span><h4>동광양IC</h4><p>고속도로 진입이 수월해 광역 이동이 편리합니다.</p></div>
-        <div class="infra-card"><span class="i-k">LIFE</span><h4>중마동 생활권</h4><p>병원·은행·학원·식당 등 생활 편의 시설이 모여 있습니다.</p></div>
-        <div class="infra-card"><span class="i-k">SCHOOL</span><h4>학군·교육</h4><p>초·중학교가 가까워 학부모님이 안심할 수 있는 환경입니다.</p></div>
-      </div>
-      <p class="footnote">※ 주변 시설과 거리·소요 시간은 실제와 다를 수 있으며, 계획 사항은 관계기관 사정에 따라 바뀔 수 있습니다.</p>
-    </div>
-
     <!-- FINANCE -->
-    <div class="finance" id="finance">
+    <div class="finance compact" id="finance">
       <div class="sub-head" data-reveal>
         <div class="sec-label"><b>Finance</b><span>입주 자금 안내</span></div>
         <h3>정부·광양시 지원으로 <em class="gold-text">실입주금 부담을 낮춥니다</em></h3>
-        <p>아래 제도와 대출 조건은 개인 조건에 따라 달라질 수 있으니 신청 전 해당 기관의 최신 공고를 꼭 확인해 주세요.</p>
       </div>
-      <div class="finance-grid">
-        <div class="finance-stack">
-          <div class="support-card" data-reveal>
+      <div class="finance-grid compact">
+        <div class="finance-stack compact">
+          <div class="support-card compact" data-reveal>
             <span class="k">GOVERNMENT</span>
             <h4>버팀목 전세자금대출</h4>
-            <p>무주택 세대주가 전세보증금 반환보증에 가입해 이용할 수 있는 정책 전세대출입니다. 금리와 한도는 소득·자산·보증금 조건에 따라 달라집니다.</p>
+            <p>무주택 세대주가 전세보증금 반환보증에 가입해 이용하는 정책 전세대출입니다. 금리와 한도는 소득·자산·보증금 조건에 따라 달라집니다.</p>
           </div>
-          <div class="support-card" data-reveal>
+          <div class="support-card compact" data-reveal>
             <span class="k">GWANGYANG CITY</span>
             <h4>청년 주택자금 대출이자 지원</h4>
-            <p>만 19~45세 무주택자, 전용 85㎡ 이하·전세 3억 이하 대상(대출이자 최대 3%, 연 최대 200만 원, 최장 8년)입니다. 잔금일 3~4주 전 사전 신청이 필요합니다.</p>
+            <p>만 19~45세 무주택자, 전용 85㎡ 이하·전세 3억 이하 대상(대출이자 최대 3%, 연 최대 200만 원, 최장 8년). 잔금일 3~4주 전 사전 신청이 필요합니다.</p>
           </div>
         </div>
-        <figure class="loan-card" data-zoom="assets/gov_loan_guide.jpg" data-cap="임대아파트 입주 정부지원 대출 총정리 (참고 이미지)" tabindex="0" role="button" aria-label="정부지원 대출 총정리 이미지 크게 보기" data-reveal>
+        <figure class="loan-card compact" data-zoom="assets/gov_loan_guide.jpg" data-cap="임대아파트 입주 정부지원 대출 총정리 (참고 이미지)" tabindex="0" role="button" aria-label="정부지원 대출 총정리 이미지 크게 보기" data-reveal>
           <img src="assets/gov_loan_guide.jpg" alt="임대아파트 입주 정부지원 대출 총정리 안내 이미지" width="572" height="1024" loading="lazy">
           <figcaption>
             <span class="doc-k" style="color:var(--gold-2);">GUIDE</span>
@@ -1375,25 +1333,11 @@
     </header>
 
     <div class="visit-grid">
-      <div class="visit-left">
-        <div class="visit-block" data-reveal>
-          <span class="vk">현장</span>
-          <h3>전라남도 광양시 중동 1322-1번지 일원</h3>
-          <p>도로명 · 광양시 행정3길 23<br>광양시청 · 중마근린공원 인근</p>
-          <div class="map-links">
-            <a class="map-link" href="https://map.kakao.com/?q=%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">카카오 지도 보기 ↗</a>
-            <a class="map-link" href="https://map.naver.com/p/search/%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">네이버 지도 보기 ↗</a>
-          </div>
-        </div>
-        <div class="visit-block" data-reveal>
-          <span class="vk">방문 예약</span>
-          <h3>주택전시관은 예약제로 운영합니다</h3>
-          <p>관심 등록을 남겨 주시면 담당자가 방문 가능한 위치와 시간을 안내해 드립니다. 전화 예약도 편하게 이용해 주세요.<br><strong style="color:var(--gold-3);font-weight:600;">방문예약·상담 고객 상품권 증정 (1인 1매 · 조기 소진 시 종료 가능)</strong></p>
-        </div>
-        <div class="call-card" data-reveal>
+      <div class="visit-info">
+        <div class="call-card compact" data-reveal>
           <span class="vk">대표 상담</span>
           <a class="call-num" href="tel:1666-2553">1666-2553</a>
-          <p>원하는 타입과 층·향부터 주택전시관 방문까지, 궁금한 이야기를 편하게 들려주세요.</p>
+          <p>관심 타입·층·향부터 방문 가능 시간까지 편하게 문의해 주세요.</p>
           <div class="call-actions">
             <a class="btn btn-gold" href="tel:1666-2553">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
@@ -1405,18 +1349,26 @@
             </button>
           </div>
         </div>
+        <div class="visit-block" data-reveal>
+          <span class="vk">현장</span>
+          <h3>광양시 중동 1322-1번지 일원 (행정3길 23)</h3>
+          <div class="map-links">
+            <a class="map-link" href="https://map.kakao.com/?q=%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">카카오 지도 보기 ↗</a>
+            <a class="map-link" href="https://map.naver.com/p/search/%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">네이버 지도 보기 ↗</a>
+          </div>
+        </div>
       </div>
 
-      <div class="reserve-card" id="reserve" data-reveal>
+      <div class="reserve-card compact" id="reserve" data-reveal>
         <div class="reserve-head">
           <span class="k">INTEREST REGISTRATION</span>
           <h3>전화 없이 관심고객 등록</h3>
           <p>성함과 연락처만 남겨 주시면 담당자가 순서대로 안내드립니다. 통화가 어려우셔도 괜찮습니다.</p>
         </div>
-        <div class="reserve-event">
+        <p class="reserve-gift">
           <span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3-5-1s3.5 1 5 1zM12 8c1.5-3 5-3 5-1s-3.5 1-5 1z"/></svg></span>
-          <span><b>방문예약·상담 고객 상품권 증정</b><small>모델하우스 방문예약 고객 대상 · 1인 1매 · 조기 소진 시 종료 가능</small></span>
-        </div>
+          <span>방문예약·상담 고객 <strong>상품권 증정</strong> · 1인 1매 · 조기 소진 시 종료 가능</span>
+        </p>
         <form id="reserveForm" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSeX9OF9zM8zBe9a2sHfkHofspTJKlu0dw9m7PJ8PCd7B-nsnA/formResponse" target="_blank">
           <div class="rf-field">
             <label class="rf-label" for="rfName">성함 <span class="req">*</span></label>
@@ -1641,22 +1593,6 @@
     });
   })();
 
-  /* ---------- 탭 (사업개요 / 입지) ---------- */
-  (function () {
-    var groups = ['overview', 'location'];
-    groups.forEach(function (group) {
-      var btns = document.querySelectorAll('[data-tabs="' + group + '"] .tab');
-      var panels = document.querySelectorAll('[data-panel="' + group + '"]');
-      btns.forEach(function (b, i) {
-        b.addEventListener('click', function () {
-          btns.forEach(function (x) { x.classList.remove('is-active'); x.setAttribute('aria-selected', 'false'); });
-          b.classList.add('is-active'); b.setAttribute('aria-selected', 'true');
-          panels.forEach(function (p, j) { p.hidden = j !== i; });
-        });
-      });
-    });
-  })();
-
   /* ---------- 주택형 탭 ---------- */
   var plans = [
     { code: '84A', img: 'assets/plan_84a.jpg', kicker: '84A TYPE · 60세대', name: '판상형 정남향 · 수납 특화 타입',
@@ -1763,62 +1699,6 @@
     lbClose.addEventListener('click', close);
     lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lb.classList.contains('open')) close(); });
-  })();
-
-  /* ---------- 1분 조건 맞춤 추천 ---------- */
-  (function () {
-    var result = document.getElementById('matchResult');
-    var opts = document.querySelectorAll('.match-opt');
-    if (!result || !opts.length) return;
-    var data = [
-      { badge: '추천 조건 · 선택 1', title: '부담없는 반전세', sub: '보증금 2억 원 · 월 25만 원', desc: '세 조건 중 보증금이 가장 낮아 시작 자금 부담이 적습니다. 실입주금 2,000만 원대 예시와 입주지원비 200만 원까지 함께 상담받아 보세요.' },
-      { badge: '추천 조건 · 선택 3', title: '이자 지원', sub: '보증금 2억 9,000만 원(100%) · 연 300만 원 이자 지원 (2년간)', desc: '월세 없이 전세처럼 거주하며 2년간 매년 300만 원(총 600만 원)의 이자 지원을 받는 조건입니다.' },
-      { badge: '추천 조건 · 선택 2', title: '입주혜택', sub: '보증금 2억 5,000만 원 · 4년간 동결 (일부 세대 한정)', desc: '4년 동안 조건 걱정 없이 거주하는 조건입니다. 일부 세대 한정으로 운영되므로 잔여 세대를 먼저 확인해 주세요.' }
-    ];
-    function render(i) {
-      var d = data[i];
-      result.innerHTML = '<span class="mr-badge">' + d.badge + '</span><strong>' + d.title + '<em>' + d.sub + '</em></strong><p>' + d.desc + '</p><a class="btn btn-gold btn-sm" href="#reserve">이 조건으로 상담 신청 <span class="arr" aria-hidden="true">→</span></a>';
-    }
-    opts.forEach(function (b) {
-      b.addEventListener('click', function () {
-        opts.forEach(function (x) { x.classList.remove('is-active'); x.setAttribute('aria-pressed', 'false'); });
-        b.classList.add('is-active'); b.setAttribute('aria-pressed', 'true');
-        render(parseInt(b.getAttribute('data-match'), 10));
-      });
-    });
-    render(0);
-  })();
-
-  /* ---------- 1분 맞춤 타입 추천 ---------- */
-  (function () {
-    var opts = document.querySelectorAll('.tf-opt');
-    var res = document.getElementById('tfResult');
-    if (!opts.length || !res) return;
-    var recs = [
-      { code: '84A', name: '판상형 정남향 · 수납 특화 타입', count: '60세대', desc: '정남향 판상형으로 햇살이 오래 머무는 타입입니다. 수납 특화 설계로 실용성을 더했습니다.' },
-      { code: '84B', name: '조망을 고려한 타워형 남동·남서향 타입', count: '60세대', desc: '타워형으로 두 방향의 조망을 살린 타입입니다.' },
-      { code: '84C', name: '넓은 거실과 이면창 더블 조망 타입', count: '122세대', desc: '넓은 거실과 이면창으로 더블 조망을 누리는 타입입니다.' },
-      { code: '84D', name: '넓은 시야각의 탁 트인 오션·마운틴뷰 타입', count: '122세대', desc: '넓은 시야각으로 오션·마운틴뷰를 즐기는 타입입니다.' }
-    ];
-    function render(i) {
-      var r = recs[i];
-      res.innerHTML = '<div class="tf-rec"><span class="rec-type">' + r.code + '</span><div class="rec-info"><span class="rec-k">RECOMMENDED TYPE · ' + r.count + '</span><strong>' + r.name + '</strong><p>' + r.desc + '</p></div><div class="rec-actions"><button type="button" class="btn btn-glass btn-sm" id="tfView">' + r.code + ' 평면 보기</button><button type="button" class="btn btn-gold btn-sm" id="tfReg">관심 등록 →</button></div></div>';
-      var v = document.getElementById('tfView');
-      var g = document.getElementById('tfReg');
-      if (v) v.addEventListener('click', function () {
-        setPlan(i);
-        var card = document.querySelector('.unit-card');
-        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-      if (g) g.addEventListener('click', function () { chooseUnit(r.code); });
-    }
-    opts.forEach(function (b, i) {
-      b.addEventListener('click', function () {
-        opts.forEach(function (x) { x.classList.remove('is-active'); x.setAttribute('aria-pressed', 'false'); });
-        b.classList.add('is-active'); b.setAttribute('aria-pressed', 'true');
-        render(i);
-      });
-    });
   })();
 
   /* ---------- 공유 / 링크 복사 ---------- */
