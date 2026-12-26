@@ -3709,7 +3709,6 @@
     var box=document.createElement('section'); box.id='dnSimpleHome';
     box.innerHTML='<h2>여수·순천·광양 아파트<br>이름만 넣으면 바로 나와요</h2>'
       +'<p>아파트 584곳 · 실제로 팔린 가격 · 2026-12-26 기준</p>'
-      +'<p class="dn-steps">1 아파트 찾기 &nbsp; 2 내 집 가격 보기 &nbsp; 3 찜한 아파트 새 거래 보기</p>'
       +'<form id="dnSimpleSearch"><input id="dnSimpleQ" type="search" placeholder="아파트 이름 입력" aria-label="아파트 이름 입력"><button id="dnSimpleGo" type="submit">찾기</button></form>'
       +'<div class="dn-cities"><button type="button" data-dn-city="여수">여수</button><button type="button" data-dn-city="순천">순천</button><button type="button" data-dn-city="광양">광양</button></div>';
     home.insertBefore(box,home.firstChild);
@@ -3890,11 +3889,11 @@
 .dn-steps{font-size:16px!important;font-weight:800;color:#123a73;background:#eaf1fb;border-radius:12px;padding:10px 8px;margin:0 0 12px!important;line-height:1.6;text-align:center}
 .dn-feat-btns{grid-template-columns:1fr!important}
 .dn-feat-btns button{min-height:68px;font-size:21px!important}
-#dnSimpleHome h2{font-size:28px}
+#dnSimpleHome h2{font-size:25px;word-break:keep-all;line-height:1.35}
 #dnSimpleHome p{font-size:17px}
 .app{padding-bottom:calc(var(--navh) + 70px + env(safe-area-inset-bottom))!important}
 .bnav-btn{height:60px!important;font-size:12px!important}
-.bnav-btn span{white-space:normal!important;text-align:center}
+.bnav-btn span{white-space:nowrap!important;text-align:center;font-size:11px;letter-spacing:-.6px}
 html,body{overflow-x:hidden}
 </style>
 <script id="dn-easy-words">
