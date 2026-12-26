@@ -1373,7 +1373,7 @@
     .calc-more{border:1px dashed rgba(15,23,42,.10);border-radius:14px;background:#F8FAFC}
     .cap-line{background:#F1F5F9;border-radius:12px}
 
-    /* ══════════ 여순광 아파트 시장 대시보드 (v2.6.0) ══════════ */
+    /* ══════════ 여수·순천·광양 아파트 한눈에 보기 (v2.6.0) ══════════ */
     @keyframes dnDashIn{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
     .dash{margin-top:18px}
     .dash-head{display:flex;align-items:center;gap:9px;margin:0 2px}
@@ -2110,7 +2110,7 @@
   <style id="dn-v2715-style">
     /* v2.7.15: 분양 정보 · 학군 카드 · 방문예약 시트 · 단지 찾기 지도 탭 */
     .find-view-seg{margin:6px 0 10px}
-    /* v2.7.20: 단지 찾기 3단 세그먼트 [단지 목록 | 지도에서 단지 찾기 | 맞춤 추천] — 320px 에서도 한 줄에 잘림 없이 */
+    /* v2.7.20: 단지 찾기 3단 세그먼트 [아파트 목록 | 지도에서 단지 찾기 | 맞춤 추천] — 320px 에서도 한 줄에 잘림 없이 */
     #findViews .seg-btn{flex:1 1 auto;padding-left:4px;padding-right:4px;text-align:center;letter-spacing:-.35px}
     @media (max-width:340px){
       #findViews .seg-btn{letter-spacing:-.45px}
@@ -2275,7 +2275,7 @@
     .gate-already-msg.info{color:#334155;background:#F1F5F9;border:1px solid #E2E8F0}
   </style>
   <style id="dn-v2717-style">
-    /* v2.7.17: 단지 찾기 [단지 목록 | 여순광 지도 | 맞춤 추천] 인라인 패널 */
+    /* v2.7.17: 단지 찾기 [아파트 목록 | 여순광 지도 | 맞춤 추천] 인라인 패널 */
     .find-reco-pane{padding-top:2px;padding-bottom:4px}
     .qr-panel{padding:15px 14px 14px}
     .qr-panel > h3{margin-bottom:7px}
@@ -2398,7 +2398,7 @@
     #findViews .seg-btn.on::after{opacity:1}
     #findViews .seg-btn.on .fv-ico{transform:translateY(-1px)}
     #findViews .seg-btn:active{transform:scale(.97)}
-    /* ① 단지 목록 — 딥 블루 · 네이비 */
+    /* ① 아파트 목록 — 딥 블루 · 네이비 */
     #findViews .seg-btn[data-findview="list"]{background:#EEF4FF;border-color:#C9DBFE;color:#1D4ED8}
     #findViews .seg-btn[data-findview="list"] .fv-ico{background:#DBEAFE;color:#1D4ED8}
     #findViews .seg-btn[data-findview="list"].on{background:linear-gradient(140deg,#0B1E4B 0%,#1D4ED8 65%,#3B82F6 100%);border-color:transparent;color:#fff;box-shadow:0 10px 20px -8px rgba(29,78,216,.58),0 2px 5px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.30)}
@@ -2462,7 +2462,7 @@
 
   <style id="dn-v2726-style">
     /* v2.7.26: 🏛️ 여순광 법원 경매 연동 + ⚖️ 두 단지 1:1 비교 */
-    /* v2.8.7c: 앱 단지 목록에 없는 경매 물건 머리글 */
+    /* v2.8.7c: 앱 아파트 목록에 없는 경매 물건 머리글 */
     .auc-extra-head{margin:18px 2px 8px;padding:12px 14px;border-radius:14px;background:#F5F3FF;border:1px solid #DDD6FE;color:#3730A3;display:flex;flex-direction:column;gap:4px}
     .auc-extra-head b{font-size:15px}
     .auc-extra-head span{font-size:12.5px;color:#4C1D95;font-weight:600;line-height:1.5}
@@ -2610,7 +2610,7 @@
     }
   </style>
   <style id="dn-v2727-style">
-    /* v2.7.27: 단지 찾기 상단 색상 카드 4칸 [단지 목록 | 지도에서 단지 찾기 | 맞춤 추천 | 법원 경매]
+    /* v2.7.27: 단지 찾기 상단 색상 카드 4칸 [아파트 목록 | 지도에서 단지 찾기 | 맞춤 추천 | 법원 경매]
        — 경매 물건만 보기 필터 칩(너무 작음)을 4번째 색상 카드로 옮김 · 4개 모두 같은 높이 */
     #findViews.find-view-seg{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch;margin:8px 0 12px}
     #findViews .seg-btn{min-height:74px;padding:9px 3px 8px;font-size:12px;line-height:1.2;letter-spacing:-.45px;justify-content:flex-start}
@@ -2633,7 +2633,7 @@
     }
   </style>
   <style id="dn-v2727b-style">
-    /* v2.7.27: ⭐ 관심단지(별표) 버튼 — 별표 아래 라벨 (단지 카드 · 관심단지 목록 카드 · 단지 상세 상단) */
+    /* v2.7.27: ⭐ 관심단지(별표) 버튼 — 별표 아래 라벨 (단지 카드 · 관심아파트 목록 카드 · 단지 상세 상단) */
     .fav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:50px;height:auto;min-height:44px;padding:5px 3px 4px;border-radius:14px;line-height:1;cursor:pointer}
     .fav-btn .fav-star{font-size:17px;line-height:1}
     .fav-btn .fav-lbl{display:block;font-size:11px;font-weight:800;line-height:1.1;letter-spacing:-.45px;white-space:nowrap;color:#64748B}
@@ -2963,16 +2963,16 @@
     <section id="screen-home" class="screen">
       <!-- v2.7.15: 홈 상단 세그먼트 바 삭제 — 여순광 지도는 단지 찾기로 이동, 최근 실거래는 삭제 -->
       
-      <!-- ① 홈 메인(기본): 여순광 아파트 시장 대시보드 -->
+      <!-- ① 홈 메인(기본): 여수·순천·광양 아파트 한눈에 보기 -->
       <div class="home-pane" id="homePaneDash" role="tabpanel">
       <!-- v2.7.17: 홈 최상단 '내 조건 맞춤 추천' 카드 삭제 — 단지 찾기 > [맞춤 추천] 탭으로 이동 (홈은 시장 대시보드·매물 접수·최근 1년 거래 중심) -->
-      <!-- ══════════ 여순광 아파트 시장 대시보드 (v2.6.0) ══════════ -->
+      <!-- ══════════ 여수·순천·광양 아파트 한눈에 보기 (v2.6.0) ══════════ -->
       <section class="dash" id="homeDash" aria-labelledby="dashTitle">
         <div class="dash-head">
           <span class="dash-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11"></path><path d="M10 20V4"></path><path d="M16 20v-6"></path><path d="M2 20h20"></path></svg></span>
           <div class="dash-head-t">
-            <h2 id="dashTitle">여순광 아파트 시장 대시보드</h2>
-            <p class="dash-sub"><span id="dashSub">정부 실거래 · 공식 관리정보 · 청약 안내</span><span class="dash-asof" id="dashAsOf">기준 2026.12.26</span></p>
+            <h2 id="dashTitle">여수·순천·광양 아파트 한눈에 보기</h2>
+            <p class="dash-sub"><span id="dashSub">실제로 팔린 가격 · 관리비 · 새 아파트 안내</span><span class="dash-asof" id="dashAsOf">기준 2026.12.26</span></p>
           </div>
         </div>
         <div class="dash-cities" id="dashCities" role="tablist" aria-label="대시보드 도시 선택"></div>
@@ -2998,12 +2998,12 @@
 
     <!-- ══════════ 단지 찾기 ══════════ -->
     <section id="screen-find" class="screen" hidden>
-      <!-- v2.7.17: 단지 찾기 안에서 [단지 목록 | 지도에서 단지 찾기 | 맞춤 추천] 전환 (v2.7.20: 가운데 라벨을 '지도에서 단지 찾기'로)
+      <!-- v2.7.17: 단지 찾기 안에서 [아파트 목록 | 지도에서 단지 찾기 | 맞춤 추천] 전환 (v2.7.20: 가운데 라벨을 '지도에서 단지 찾기'로)
            v2.7.25: 밋밋한 회색 알약 → 아이콘·색을 가진 개별 카드로
            v2.7.27: 4번째 색상 카드 [법원 경매] 추가(로열 골드·딥 버건디) — 목록 상단의 작은 경매 필터 칩을 이 카드로 옮김 -->
       <nav class="seg seg-sm find-view-seg" id="findViews" role="tablist" aria-label="단지 찾기 보기 방식">
-        <button class="seg-btn on" type="button" role="tab" data-findview="list" aria-selected="true"><span class="fv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6h11M8.5 12h11M8.5 18h11"></path><circle cx="4.6" cy="6" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="4.6" cy="12" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="4.6" cy="18" r="1.2" fill="currentColor" stroke="none"></circle></svg></span><span class="fv-lbl">단지 목록</span></button>
-        <button class="seg-btn" type="button" role="tab" data-findview="map" aria-selected="false"><span class="fv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"></path><circle cx="12" cy="10" r="2.6"></circle></svg></span><span class="fv-lbl"><span>지도에서</span> <span>단지 찾기</span></span></button>
+        <button class="seg-btn on" type="button" role="tab" data-findview="list" aria-selected="true"><span class="fv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6h11M8.5 12h11M8.5 18h11"></path><circle cx="4.6" cy="6" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="4.6" cy="12" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="4.6" cy="18" r="1.2" fill="currentColor" stroke="none"></circle></svg></span><span class="fv-lbl">아파트 목록</span></button>
+        <button class="seg-btn" type="button" role="tab" data-findview="map" aria-selected="false"><span class="fv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"></path><circle cx="12" cy="10" r="2.6"></circle></svg></span><span class="fv-lbl"><span>지도에서</span> <span>아파트 찾기</span></span></button>
         <button class="seg-btn" type="button" role="tab" data-findview="reco" aria-selected="false"><span class="fv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M11 3.2l2 4.9 4.9 2-4.9 2-2 4.9-2-4.9-4.9-2 4.9-2z"></path><path d="M18.6 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"></path></svg></span><span class="fv-lbl">맞춤 추천</span></button>
         <button class="seg-btn" type="button" role="tab" data-findview="auction" aria-selected="false"><span class="fv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21v-9.4M9.5 21v-9.4M14.5 21v-9.4M19 21v-9.4"></path><path d="M2.8 11.6h18.4L12 4.2 2.8 11.6z"></path><path d="M12 4.2V2.6"></path></svg></span><span class="fv-lbl">법원 경매</span></button>
       </nav>
@@ -3020,7 +3020,7 @@
             <span class="s-ico" aria-hidden="true">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.4" y2="16.4"></line></svg>
             </span>
-            <input id="fq" type="search" placeholder="이름·주소 검색" autocomplete="off" enterkeyhint="search" aria-label="아파트 이름, 도로명주소, 동 이름 검색" />
+            <input id="fq" type="search" placeholder="아파트 이름 입력" autocomplete="off" enterkeyhint="search" aria-label="아파트 이름, 도로명주소, 동 이름 검색" />
             <button id="fqClear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
           </div>
           <button class="find-filter-btn" id="findFilterBtn" type="button" aria-expanded="false" aria-controls="findFilterPanel" aria-label="상세 필터 (평수 · 동네 · 정렬)">
@@ -3181,10 +3181,10 @@
 
     <!-- ══════════ 관심단지 ══════════ -->
     <section id="screen-fav" class="screen" hidden>
-      <div class="sec-head"><h2><svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"></path></svg>관심단지 · 내 메모</h2><span id="favCount"></span></div>
+      <div class="sec-head"><h2><svg class="sec-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"></path></svg>찜한 아파트 · 내 메모</h2><span id="favCount"></span></div>
       <div class="seg" id="favTabs" role="tablist" aria-label="관심단지 보기 방식">
-        <button class="seg-btn on" type="button" role="tab" data-favtab="fav">관심단지</button>
-        <button class="seg-btn" type="button" role="tab" data-favtab="all">메모한 단지</button>
+        <button class="seg-btn on" type="button" role="tab" data-favtab="fav">찜한 아파트</button>
+        <button class="seg-btn" type="button" role="tab" data-favtab="all">메모한 아파트</button>
       </div>
       <div class="meta-line" id="favMeta"></div>
       <div id="favBody"></div>
@@ -3226,7 +3226,7 @@
       </button>
       <button class="bnav-btn" type="button" data-screen="find">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.8-3.8"></path></svg>
-        <span>단지 찾기</span>
+        <span>아파트 찾기</span>
       </button>
       <button class="bnav-btn" type="button" data-screen="new">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l6-3v16"></path><path d="M10 21V10l8 2.5V21"></path><path d="M2.5 21h19"></path><path d="M7 11h1M7 14.5h1M7 18h1M14 14h1M14 17.5h1"></path></svg>
@@ -3234,11 +3234,11 @@
       </button>
       <button class="bnav-btn" type="button" data-screen="fav">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8L12 3.5z"></path></svg>
-        <span>관심단지</span>
+        <span>찜한 아파트</span>
       </button>
       <button class="bnav-btn" type="button" data-screen="tools">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"></rect><path d="M8 7.5h8"></path><path d="M8 12h2M12 12h4M8 16h2M12 16h4"></path></svg>
-        <span>매물등록</span>
+        <span>집 등록</span>
       </button>
     </div>
   </nav>
@@ -3707,9 +3707,10 @@
   var home=document.getElementById('screen-home');
   if(home && !document.getElementById('dnSimpleHome')){
     var box=document.createElement('section'); box.id='dnSimpleHome';
-    box.innerHTML='<h2>여수·순천·광양 아파트<br>등록 없이 바로 보세요</h2>'
-      +'<p>584개 단지 실거래가 · 2026-12-26 기준</p>'
-      +'<form id="dnSimpleSearch"><input id="dnSimpleQ" type="search" placeholder="단지 이름 검색 (예: 센텀유블레스)" aria-label="단지 이름 검색"><button id="dnSimpleGo" type="submit">검색</button></form>'
+    box.innerHTML='<h2>여수·순천·광양 아파트<br>이름만 넣으면 바로 나와요</h2>'
+      +'<p>아파트 584곳 · 실제로 팔린 가격 · 2026-12-26 기준</p>'
+      +'<p class="dn-steps">1 아파트 찾기 &nbsp; 2 내 집 가격 보기 &nbsp; 3 찜한 아파트 새 거래 보기</p>'
+      +'<form id="dnSimpleSearch"><input id="dnSimpleQ" type="search" placeholder="아파트 이름 입력" aria-label="아파트 이름 입력"><button id="dnSimpleGo" type="submit">찾기</button></form>'
       +'<div class="dn-cities"><button type="button" data-dn-city="여수">여수</button><button type="button" data-dn-city="순천">순천</button><button type="button" data-dn-city="광양">광양</button></div>';
     home.insertBefore(box,home.firstChild);
     function goFind(q,city){
@@ -3763,7 +3764,7 @@
   if(!box){ if(++tries<40) setTimeout(ready,250); return; }
   if(document.getElementById('dnFeatBtns')) return;
   var wrap=document.createElement('div');
-  wrap.innerHTML='<div class="dn-feat-btns" id="dnFeatBtns"><button type="button" id="dnBtnAlert">🔔 관심단지<br>실거래 알림</button><button type="button" id="dnBtnPrice">🏠 내 집<br>가격 확인</button></div><div id="dnFeatPanel" hidden></div>';
+  wrap.innerHTML='<div class="dn-feat-btns" id="dnFeatBtns"><button type="button" id="dnBtnPrice">🏠 내 집 가격 보기</button><button type="button" id="dnBtnAlert">⭐ 찜한 아파트 새 거래 보기</button></div><div id="dnFeatPanel" hidden></div>';
   box.appendChild(wrap);
   var panel=document.getElementById('dnFeatPanel'), entries=null;
   function fmt(m){ if(m==null) return '미공개'; m=+m; return m>=10000? (Math.floor(m/10000)+'억'+(m%10000?' '+(m%10000).toLocaleString()+'만':'')+'원') : m.toLocaleString()+'만원'; }
@@ -3778,21 +3779,21 @@
   function showAlert(){
     panel.hidden=false; panel.innerHTML='<div class="dn-feat-card">불러오는 중…</div>';
     load(function(){
-      var f=favs(), html='<div class="dn-feat-card"><h3>🔔 관심단지 실거래 알림</h3>'
-        +'<input id="dnFavQ" list="dnFavList" placeholder="단지 이름 입력 (예: 광양 센텀유블레스)" aria-label="관심단지 이름">'+options('dnFavList')
-        +'<button class="dn-feat-add" id="dnFavAdd" type="button">관심단지로 등록</button>';
-      if(!f.length) html+='<p class="dn-note">등록한 관심단지가 없어요. 단지를 등록하면 앱을 열 때 새 실거래를 알려드려요.</p>';
+      var f=favs(), html='<div class="dn-feat-card"><h3>⭐ 찜한 아파트 새 거래 보기</h3><p class="dn-steps">1 아파트 고르기 &nbsp; 2 찜하기 &nbsp; 3 새 거래 보기</p>'
+        +'<input id="dnFavQ" list="dnFavList" placeholder="아파트 이름 입력" aria-label="찜할 아파트 이름">'+options('dnFavList')
+        +'<button class="dn-feat-add" id="dnFavAdd" type="button">⭐ 이 아파트 찜하기</button>';
+      if(!f.length) html+='<p class="dn-note">아직 찜한 아파트가 없어요. 아파트를 찜하면, 새로 팔린 거래가 있을 때 알려드려요.</p>';
       f.forEach(function(x,i){
         var e=findEntry(x.key), t=e&&latest(e), isNew=t&&x.seen&&t.date>x.seen;
         html+='<div class="dn-fav-item"><b>'+x.key+'</b>'+(isNew?'<span class="dn-new">새 거래</span>':'')
-          +'<br>'+(t?('최근 매매 '+t.date+' · 전용 '+Math.round(t.area)+'㎡ · <b>'+fmt(t.priceManwon)+'</b>'):'최근 매매 거래 미공개')
+          +'<br>'+(t?('가장 최근에 팔린 날 '+t.date+' · 집 크기 '+Math.round(t.area)+'㎡ · <b>'+fmt(t.priceManwon)+'</b>'):'아직 팔린 기록이 없어요')
           +' <button type="button" data-dn-del="'+i+'" style="float:right">삭제</button></div>';
       });
-      html+='<p class="dn-note">앱을 열 때 새 거래를 확인해 보여드려요. 휴대폰 푸시 알림은 아직 지원하지 않아요.</p></div>';
+      html+='<p class="dn-note">앱을 열면 새 거래를 보여드려요. 휴대폰으로 바로 오는 알림은 아직 없어요.</p></div>';
       panel.innerHTML=html;
       document.getElementById('dnFavAdd').onclick=function(){
         var e=findEntry(document.getElementById('dnFavQ').value);
-        if(!e){ alert('목록에서 단지를 골라 주세요.'); return; }
+        if(!e){ alert('목록에서 아파트를 골라 주세요.'); return; }
         var key=e.city+' '+e.name, f2=favs();
         if(!f2.some(function(x){return x.key===key;})){ var t=latest(e); f2.push({key:key,seen:t?t.date:''}); saveFavs(f2); }
         showAlert();
@@ -3807,33 +3808,33 @@
   function showPrice(){
     panel.hidden=false; panel.innerHTML='<div class="dn-feat-card">불러오는 중…</div>';
     load(function(){
-      panel.innerHTML='<div class="dn-feat-card"><h3>🏠 내 집 가격 확인</h3>'
-        +'<input id="dnPriceQ" list="dnPriceList" placeholder="단지 이름 입력" aria-label="단지 이름">'+options('dnPriceList')
-        +'<select id="dnPriceArea" aria-label="평형 선택"><option value="">단지를 먼저 골라 주세요</option></select>'
-        +'<div id="dnPriceOut"><p class="dn-note">단지와 평형을 고르면 최근 실거래가를 보여드려요.</p></div></div>';
+      panel.innerHTML='<div class="dn-feat-card"><h3>🏠 내 집 가격 보기</h3><p class="dn-steps">1 아파트 고르기 &nbsp; 2 집 크기 고르기 &nbsp; 3 가격 보기</p>'
+        +'<input id="dnPriceQ" list="dnPriceList" placeholder="아파트 이름 입력" aria-label="아파트 이름">'+options('dnPriceList')
+        +'<select id="dnPriceArea" aria-label="평형 선택"><option value="">아파트를 먼저 골라 주세요</option></select>'
+        +'<div id="dnPriceOut"><p class="dn-note">아파트와 집 크기를 고르면, 가장 최근에 팔린 가격을 보여드려요.</p></div></div>';
       var q=document.getElementById('dnPriceQ'), sel=document.getElementById('dnPriceArea'), out=document.getElementById('dnPriceOut'), cur=null;
       function render(){
         if(!cur) return;
         var area=sel.value, tx=(cur.transactions||[]).filter(function(t){return !area||Math.round(t.area)===+area;})
           .sort(function(a,b){return b.date<a.date?-1:1;});
-        if(!tx.length){ out.innerHTML='<p class="dn-note">이 평형의 최근 매매 거래는 미공개예요.</p>'; return; }
-        var t=tx[0], html='<div class="dn-big">'+fmt(t.priceManwon)+'</div><p class="dn-note">최근 매매 '+t.date+' · 전용 '+Math.round(t.area)+'㎡'+(t.floor?' · '+t.floor+'층':'')+'</p>';
+        if(!tx.length){ out.innerHTML='<p class="dn-note">이 크기의 집은 아직 팔린 기록이 없어요.</p>'; return; }
+        var t=tx[0], html='<div class="dn-big">'+fmt(t.priceManwon)+'</div><p class="dn-note">가장 최근에 팔린 날 '+t.date+' · 집 크기 '+Math.round(t.area)+'㎡'+(t.floor?' · '+t.floor+'층':'')+'</p>';
         /* 월별 평균 흐름 */
         var by={}; tx.forEach(function(x){ var m=x.date.slice(0,7); (by[m]=by[m]||[]).push(x.priceManwon); });
         var months=Object.keys(by).sort().slice(-6), max=0;
         months.forEach(function(m){ var a=by[m].reduce(function(s,v){return s+v;},0)/by[m].length; by[m]=a; if(a>max)max=a; });
-        html+='<h4>가격 흐름 (월 평균)</h4>'+months.map(function(m){
+        html+='<h4>달마다 평균 가격</h4>'+months.map(function(m){
           return '<div class="dn-bar-row"><span style="flex:0 0 62px">'+m+'</span><span class="dn-bar" style="width:'+Math.max(4,Math.round(by[m]/max*45))+'%"></span><b>'+fmt(Math.round(by[m]))+'</b></div>';}).join('');
-        html+='<h4>같은 평형 거래</h4>'+tx.slice(0,8).map(function(x){
-          return '<div class="dn-tx">'+x.date+' · 전용 '+Math.round(x.area)+'㎡'+(x.floor?' · '+x.floor+'층':'')+' · <b>'+fmt(x.priceManwon)+'</b></div>';}).join('');
+        html+='<h4>같은 크기 집이 팔린 기록</h4>'+tx.slice(0,8).map(function(x){
+          return '<div class="dn-tx">'+x.date+' · 집 크기 '+Math.round(x.area)+'㎡'+(x.floor?' · '+x.floor+'층':'')+' · <b>'+fmt(x.priceManwon)+'</b></div>';}).join('');
         out.innerHTML=html;
       }
       q.addEventListener('change',function(){
         cur=findEntry(q.value);
-        if(!cur){ out.innerHTML='<p class="dn-note">목록에서 단지를 골라 주세요.</p>'; return; }
+        if(!cur){ out.innerHTML='<p class="dn-note">목록에서 아파트를 골라 주세요.</p>'; return; }
         var areas=[]; (cur.transactions||[]).forEach(function(t){ var a=Math.round(t.area); if(areas.indexOf(a)<0)areas.push(a); });
         areas.sort(function(a,b){return a-b;});
-        sel.innerHTML='<option value="">전체 평형</option>'+areas.map(function(a){return '<option value="'+a+'">전용 '+a+'㎡</option>';}).join('');
+        sel.innerHTML='<option value="">모든 크기</option>'+areas.map(function(a){return '<option value="'+a+'">전용 '+a+'㎡</option>';}).join('');
         render();
       });
       sel.addEventListener('change',render);
@@ -3844,10 +3845,44 @@
   /* 관심단지에 새 거래가 있으면 버튼에 배지 */
   load(function(){
     var n=favs().filter(function(x){ var e=findEntry(x.key), t=e&&latest(e); return t&&x.seen&&t.date>x.seen; }).length;
-    if(n) document.getElementById('dnBtnAlert').innerHTML='🔔 관심단지<br>실거래 알림 <span class="dn-new">새 거래 '+n+'</span>';
+    if(n) document.getElementById('dnBtnAlert').innerHTML='⭐ 찜한 아파트 새 거래 보기 <span class="dn-new">새 거래 '+n+'곳</span>';
   });
  }
  ready();
+})();
+</script>
+
+<style id="dn-easy-style">
+.dn-steps{font-size:16px!important;font-weight:800;color:#123a73;background:#eaf1fb;border-radius:12px;padding:10px 8px;margin:0 0 12px!important;line-height:1.6;text-align:center}
+.dn-feat-btns{grid-template-columns:1fr!important}
+.dn-feat-btns button{min-height:68px;font-size:21px!important}
+#dnSimpleHome h2{font-size:28px}
+#dnSimpleHome p{font-size:17px}
+.app{padding-bottom:calc(var(--navh) + 70px + env(safe-area-inset-bottom))!important}
+.bnav-btn{height:60px!important;font-size:12px!important}
+.bnav-btn span{white-space:normal!important;text-align:center}
+html,body{overflow-x:hidden}
+</style>
+<script id="dn-easy-words">
+(function(){
+  var map=[['실거래가','실제로 팔린 가격'],['실거래','실제 거래'],['관심단지','찜한 아파트'],['대시보드','한눈에 보기'],['단지 찾기','아파트 찾기'],['단지 목록','아파트 목록'],['매물등록','집 등록']];
+  function fix(root){
+    if(!root) return;
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      var p=n.parentNode; if(!p) return NodeFilter.FILTER_REJECT;
+      var t=p.nodeName; if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA'||t==='INPUT') return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;}});
+    var nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function(n){ var v=n.nodeValue,o=v;
+      map.forEach(function(m){ if(v.indexOf(m[0])>-1) v=v.split(m[0]).join(m[1]); });
+      if(v!==o) n.nodeValue=v; });
+  }
+  function run(){ fix(document.body);
+    var fq=document.getElementById('fq'); if(fq) fq.placeholder='아파트 이름 입력'; }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run();
+  var timer=null;
+  new MutationObserver(function(){ clearTimeout(timer); timer=setTimeout(run,300); })
+    .observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
