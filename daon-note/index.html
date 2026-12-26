@@ -3764,7 +3764,7 @@
   if(!box){ if(++tries<40) setTimeout(ready,250); return; }
   if(document.getElementById('dnFeatBtns')) return;
   var wrap=document.createElement('div');
-  wrap.innerHTML='<div class="dn-feat-btns" id="dnFeatBtns"><button type="button" id="dnBtnPrice">🏠 내 집 가격 보기</button><button type="button" id="dnBtnAlert">⭐ 찜한 아파트 새 거래 보기</button></div><div id="dnFeatPanel" hidden></div>';
+  wrap.innerHTML='<div class="dn-feat-btns" id="dnFeatBtns"><button type="button" id="dnBtnPrice">🏠 내 집 가격 보기</button><button type="button" id="dnBtnAlert">⭐ 찜한 아파트 새 거래 보기</button><button type="button" id="dnBtnMap">🗺️ 지도에서 우리 동네 가격 보기</button><button type="button" id="dnBtnRank">📈 가격 많이 오른·내린 아파트 순위</button><button type="button" id="dnBtnNew">🏗️ 새 아파트·입주 예정 보기</button></div><div id="dnFeatPanel" hidden></div>';
   box.appendChild(wrap);
   var panel=document.getElementById('dnFeatPanel'), entries=null;
   function fmt(m){ if(m==null) return '미공개'; m=+m; return m>=10000? (Math.floor(m/10000)+'억'+(m%10000?' '+(m%10000).toLocaleString()+'만':'')+'원') : m.toLocaleString()+'만원'; }
@@ -3840,6 +3840,40 @@
       sel.addEventListener('change',render);
     });
   }
+  function median(a){ a=a.slice().sort(function(x,y){return x-y;}); var m=Math.floor(a.length/2); return a.length%2?a[m]:(a[m-1]+a[m])/2; }
+  function showRank(){
+    panel.hidden=false; panel.innerHTML='<div class="dn-feat-card">불러오는 중…</div>';
+    load(function(){
+      var rows=[];
+      entries.forEach(function(e){
+        var tx=e.transactions||[], recent=[], prior=[];
+        tx.forEach(function(t){ if(!t.area||!t.priceManwon) return;
+          if(t.date>='2026-07-01') recent.push(t.priceManwon/t.area);
+          else if(t.date>='2026-01-01') prior.push(t.priceManwon/t.area); });
+        if(recent.length>=3&&prior.length>=3){
+          var r=median(recent), q=median(prior);
+          rows.push({city:e.city,name:e.name,pct:(r-q)/q*100,n:recent.length,m:prior.length});
+        }
+      });
+      rows.sort(function(a,b){return b.pct-a.pct;});
+      function list(arr){ return arr.map(function(x,i){
+        return '<div class="dn-tx"><b>'+(i+1)+'위 '+x.city+' '+x.name+'</b> · '+(x.pct>0?'+':'')+x.pct.toFixed(1)+'%<br><span class="dn-note">최근 거래 '+x.n+'건 · 앞 기간 '+x.m+'건</span></div>'; }).join(''); }
+      panel.innerHTML='<div class="dn-feat-card"><h3>📈 가격 많이 오른·내린 아파트</h3>'
+        +'<p class="dn-note">2026년 7~12월과 2026년 1~6월을 비교했어요.<br>1㎡당 가격의 가운데값을 썼고, 두 기간 모두 거래가 3건 이상인 아파트만 넣었어요. (2026-12-26 기준)</p>'
+        +'<h4>많이 오른 아파트</h4>'+list(rows.slice(0,5))
+        +'<h4>많이 내린 아파트</h4>'+list(rows.slice(-5).reverse())
+        +'<p class="dn-note">거래가 적으면 순위가 크게 바뀔 수 있어요.</p></div>';
+      panel.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  }
+  document.getElementById('dnBtnMap').onclick=function(){
+    var nav=document.querySelector('[data-screen="find"]'); if(nav) nav.click();
+    setTimeout(function(){ var t=document.querySelector('[data-findview="map"]'); if(t) t.click(); },80);
+  };
+  document.getElementById('dnBtnNew').onclick=function(){
+    var nav=document.querySelector('[data-screen="new"]'); if(nav) nav.click();
+  };
+  document.getElementById('dnBtnRank').onclick=showRank;
   document.getElementById('dnBtnAlert').onclick=showAlert;
   document.getElementById('dnBtnPrice').onclick=showPrice;
   /* 관심단지에 새 거래가 있으면 버튼에 배지 */
