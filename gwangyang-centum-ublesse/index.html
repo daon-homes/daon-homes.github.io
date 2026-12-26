@@ -31,7 +31,6 @@
 <meta name="twitter:title" content="광양 센텀유블레스 공식 분양안내 | 모델하우스 방문예약">
 <meta name="twitter:description" content="실입주금 2,000만 원대 · 입주지원비 200만 원 · 특별조건 3가지 · 허그 주택도시보증공사 100% 보증. 상담 1666-2553.">
 <meta name="twitter:image" content="https://daon-homes.github.io/gwangyang-centum-ublesse/assets/og-image.jpg">
-<script>if('IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.documentElement.classList.add('reveal-ready');}</script>
 <style>
   :root{
     --obsidian:#0D131A;
@@ -54,868 +53,408 @@
     --hair-dark:rgba(255,255,255,.10);
     --hair-ink:rgba(26,33,43,.12);
     --serif:'Hahmlet','Noto Serif KR',Georgia,serif;
-    --serif-kr:'Noto Serif KR','Hahmlet',Georgia,serif;
     --serif-en:'Cormorant Garamond',Georgia,serif;
     --sans:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
     --maxw:1240px;
-    --pad:clamp(20px,4vw,40px);
+    --pad:clamp(18px,4vw,40px);
     --ease:cubic-bezier(.22,1,.36,1);
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;}
-  body{
-    font-family:var(--sans);background:var(--ivory);color:var(--ink);line-height:1.7;
-    max-width:100%;overflow-x:hidden;word-break:keep-all;overflow-wrap:break-word;
-    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
-    padding-bottom:104px;font-size:16px;
-  }
+  body{font-family:var(--sans);background:var(--ivory);color:var(--ink);line-height:1.7;max-width:100%;overflow-x:hidden;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;padding-bottom:calc(66px + env(safe-area-inset-bottom));font-size:16px;}
+  html.is-locked,body.is-locked{overflow:hidden;}
   img{max-width:100%;display:block;}
   a{color:inherit;}
   button{font-family:inherit;color:inherit;}
   [hidden]{display:none !important;}
-  [id]{scroll-margin-top:84px;}
+  [id]{scroll-margin-top:74px;}
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);}
-  .gold-text{font-style:normal;background:linear-gradient(100deg,#D8A66C 0%,#C58B4B 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .sec-dark .gold-text{background:linear-gradient(100deg,#EED4AE 0%,#D8A66C 55%,#C58B4B 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .footnote{font-size:12px;color:var(--muted-2);margin-top:14px;line-height:1.7;}
-  .footnote.center{text-align:center;}
-  .sec-dark .footnote{color:#7F8B98;}
-  .media-cap{font-size:12px;color:var(--muted-2);margin-top:12px;line-height:1.6;}
-  .sec-dark .media-cap{color:#8591A0;}
+  .gold-text{font-style:normal;background:linear-gradient(100deg,#B87E3E 0%,#96602A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 
   /* ============ Buttons ============ */
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:16px 30px;border-radius:999px;
-    border:1px solid transparent;font-size:15px;font-weight:700;letter-spacing:.01em;text-decoration:none;cursor:pointer;
-    transition:all .3s var(--ease);white-space:nowrap;line-height:1.2;font-family:inherit;
-  }
-  .btn svg{width:17px;height:17px;flex:none;}
-  .btn .arr{display:inline-block;transition:transform .3s var(--ease);}
-  .btn:hover .arr{transform:translateX(4px);}
-  .btn-gold{background:linear-gradient(120deg,#E7C492 0%,#D8A66C 38%,#C58B4B 100%);color:#12181F;box-shadow:0 14px 32px rgba(197,139,75,.34),inset 0 1px 0 rgba(255,255,255,.4);font-weight:700;}
-  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 20px 42px rgba(197,139,75,.46),inset 0 1px 0 rgba(255,255,255,.45);filter:brightness(1.04);}
-  .btn-glass{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.34);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:999px;border:1px solid transparent;font-size:14px;font-weight:700;letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:all .3s var(--ease);white-space:nowrap;line-height:1.2;font-family:inherit;}
+  .btn svg{width:16px;height:16px;flex:none;}
+  .btn-gold{background:linear-gradient(120deg,#E7C492 0%,#D8A66C 38%,#C58B4B 100%);color:#12181F;box-shadow:0 12px 28px rgba(197,139,75,.32),inset 0 1px 0 rgba(255,255,255,.4);font-weight:700;}
+  .btn-gold:hover{transform:translateY(-2px);filter:brightness(1.04);}
+  .btn-glass{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.3);color:#fff;}
   .btn-glass:hover{border-color:var(--gold-2);color:var(--gold-3);background:rgba(216,166,108,.1);}
-  .btn-sm{padding:12px 22px;font-size:13.5px;}
   .btn-block{display:flex;width:100%;}
 
-  /* ============ Scroll progress ============ */
-  .scroll-progress{position:fixed;top:0;left:0;right:0;height:2px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#E9CDA6,#C58B4B);z-index:140;pointer-events:none;}
-
   /* ============ Header ============ */
-  .site-header{position:fixed;top:0;left:0;right:0;z-index:120;color:#fff;border-bottom:1px solid transparent;transition:background .35s ease,border-color .35s ease,backdrop-filter .35s ease;}
-  .site-header.is-scrolled{background:rgba(13,19,26,.78);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-bottom-color:rgba(255,255,255,.08);}
-  .hd-inner{max-width:1360px;margin:0 auto;padding:0 clamp(18px,3vw,36px);height:78px;display:flex;align-items:center;gap:18px;}
-  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;flex:none;}
-  .brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(216,166,108,.6),0 6px 18px rgba(0,0,0,.35);}
-  .brand strong{display:block;font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;}
-  .brand small{display:block;font-family:var(--serif-en);font-size:11.5px;letter-spacing:.22em;color:var(--gold-2);margin-top:3px;white-space:nowrap;text-transform:uppercase;font-weight:600;}
-  .hd-nav{margin-left:auto;display:flex;align-items:center;gap:2px;}
-  .hd-nav a{position:relative;padding:9px 12px;font-size:14px;font-weight:500;color:#D5DCE4;text-decoration:none;letter-spacing:.02em;transition:color .2s;white-space:nowrap;}
-  .hd-nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:1px;background:var(--gold-2);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease);}
+  .site-header{position:fixed;top:0;left:0;right:0;z-index:120;color:#fff;border-bottom:1px solid transparent;transition:background .35s ease,border-color .35s ease;}
+  .site-header::before{content:"";position:absolute;inset:-1px 0 -1px 0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(9,14,20,.72) 0%,rgba(9,14,20,.38) 62%,rgba(9,14,20,0) 100%);transition:opacity .35s ease;}
+  .site-header.is-scrolled::before{opacity:0;}
+  .site-header.is-scrolled{background:rgba(13,19,26,.84);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom-color:rgba(255,255,255,.08);}
+  .hd-inner{max-width:1360px;margin:0 auto;padding:0 clamp(14px,3vw,36px);height:64px;display:flex;align-items:center;gap:14px;}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;flex:none;min-width:0;}
+  .brand img{width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(216,166,108,.6),0 6px 18px rgba(0,0,0,.35);}
+  .brand strong{display:block;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;}
+  .brand small{display:none;font-family:var(--serif-en);font-size:11px;letter-spacing:.2em;color:var(--gold-2);margin-top:3px;white-space:nowrap;text-transform:uppercase;font-weight:600;}
+  .hd-nav{display:none;margin-left:auto;align-items:center;gap:0;}
+  .hd-nav a{position:relative;padding:9px 10px;font-size:13.5px;font-weight:500;color:#D5DCE4;text-decoration:none;letter-spacing:.01em;transition:color .2s;white-space:nowrap;cursor:pointer;}
   .hd-nav a:hover{color:#fff;}
-  .hd-nav a:hover::after{transform:scaleX(1);}
-  .hd-tel{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;border:1px solid rgba(216,166,108,.55);background:rgba(216,166,108,.08);color:#fff;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap;transition:all .25s ease;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);flex:none;}
+  .hd-tel{display:none;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(216,166,108,.55);background:rgba(216,166,108,.08);color:#fff;text-decoration:none;font-size:13.5px;font-weight:700;white-space:nowrap;transition:all .25s ease;flex:none;}
   .hd-tel:hover{background:var(--gold);color:#10161D;border-color:var(--gold);}
-  .hd-tel svg{width:15px;height:15px;}
-  .hd-mobile{display:none;align-items:center;gap:8px;margin-left:auto;}
-  .hd-round{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(216,166,108,.55);background:rgba(216,166,108,.1);color:var(--gold-3);text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
-  .hd-round svg{width:18px;height:18px;}
+  .hd-tel svg{width:14px;height:14px;}
+  .hd-mobile{display:flex;align-items:center;gap:8px;margin-left:auto;}
+  .hd-round{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(216,166,108,.55);background:rgba(216,166,108,.1);color:var(--gold-3);text-decoration:none;cursor:pointer;}
+  .hd-round svg{width:17px;height:17px;}
   .hd-round:hover{background:var(--gold);color:#12181F;}
   .hd-menu{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.06);color:#fff;}
+  @media (min-width:721px){
+    .hd-inner{height:78px;gap:18px;}
+    .brand{gap:12px;}
+    .brand img{width:42px;height:42px;}
+    .brand strong{font-size:17px;}
+    .brand small{display:block;}
+  }
+  @media (min-width:1081px){
+    .hd-nav{display:flex;}
+    .hd-tel{display:inline-flex;}
+    .hd-mobile{display:none;}
+    .hd-nav{margin-left:auto;}
+    .hd-tel{margin-left:6px;}
+  }
 
   /* ============ Drawer ============ */
-  .drawer{position:fixed;inset:0;z-index:130;display:none;}
+  .drawer{position:fixed;inset:0;z-index:260;display:none;}
   .drawer.open{display:block;}
   .drawer-back{position:absolute;inset:0;background:rgba(6,10,14,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);}
-  .drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(86vw,370px);background:linear-gradient(180deg,#111A24 0%,#0D131A 100%);border-left:1px solid rgba(216,166,108,.28);padding:22px 24px 30px;display:flex;flex-direction:column;color:#fff;overflow-y:auto;box-shadow:-30px 0 70px rgba(0,0,0,.45);}
-  .drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+  .drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(86vw,370px);background:linear-gradient(180deg,#111A24 0%,#0D131A 100%);border-left:1px solid rgba(216,166,108,.28);padding:22px 22px 28px;display:flex;flex-direction:column;color:#fff;overflow-y:auto;box-shadow:-30px 0 70px rgba(0,0,0,.45);}
+  .drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
   .drawer-top span{font-family:var(--serif);font-size:16px;font-weight:600;}
   .drawer-top small{display:block;font-family:var(--serif-en);font-size:11px;letter-spacing:.22em;color:var(--gold-2);margin-top:2px;}
   .drawer-close{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-size:22px;cursor:pointer;line-height:1;}
   .drawer-nav{display:flex;flex-direction:column;}
-  .drawer-nav a{display:flex;align-items:baseline;gap:14px;padding:15px 2px;border-bottom:1px solid rgba(255,255,255,.08);text-decoration:none;color:#E8ECF1;font-family:var(--serif);font-size:18px;font-weight:500;letter-spacing:-.01em;}
+  .drawer-nav a{display:flex;align-items:baseline;gap:12px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.08);text-decoration:none;color:#E8ECF1;font-family:var(--serif);font-size:16.5px;font-weight:500;letter-spacing:-.01em;cursor:pointer;}
   .drawer-nav a b{font-family:var(--serif-en);font-style:italic;font-size:14px;color:var(--gold-2);font-weight:500;}
-  .drawer-nav a small{margin-left:auto;font-family:var(--serif-en);font-size:11px;letter-spacing:.2em;color:#7F8B98;}
-  .drawer-cta{margin-top:auto;display:grid;gap:10px;padding-top:24px;}
+  .drawer-nav a small{margin-left:auto;font-family:var(--serif-en);font-size:11px;letter-spacing:.18em;color:#7F8B98;}
+  .drawer-cta{margin-top:auto;display:grid;gap:10px;padding-top:22px;}
   .drawer-cta .btn{width:100%;}
 
   /* ============ Hero ============ */
-  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;background:var(--obsidian);isolation:isolate;}
-  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;z-index:-3;filter:brightness(1.08) contrast(1.04) saturate(1.1);}
-  .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
-    linear-gradient(180deg,rgba(13,19,26,.58) 0%,rgba(13,19,26,.36) 8%,rgba(13,19,26,.28) 20%,rgba(13,19,26,.28) 54%,rgba(13,19,26,.48) 64%,rgba(13,19,26,.8) 72%,#0D131A 82%);}
-  .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 620px at 82% 30%,rgba(216,166,108,.09),transparent 68%);}
-  .hero-inner{position:relative;width:100%;padding-top:128px;padding-bottom:46px;}
-  .hero-copy{max-width:680px;}
-  .eyebrow{display:inline-flex;align-items:center;gap:12px;font-family:var(--serif-en);font-size:13px;font-weight:600;letter-spacing:.3em;color:var(--gold-2);text-transform:uppercase;margin-bottom:20px;text-shadow:0 1px 2px rgba(0,0,0,.45),0 2px 14px rgba(0,0,0,.45);}
-  .eyebrow::before{content:"";width:34px;height:1px;background:var(--gold-2);}
-  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(40px,7vw,88px);line-height:1.1;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.32),0 6px 34px rgba(0,0,0,.4);}
-  .hero h1 em{font-style:normal;background:linear-gradient(100deg,#F6DFBE 0%,#E4B57C 52%,#D09A57 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)) drop-shadow(0 4px 18px rgba(0,0,0,.4));}
-  .hero-sub{margin-top:22px;font-size:clamp(14.5px,1.3vw,17px);color:#DCE3EA;line-height:1.8;text-shadow:0 1px 3px rgba(0,0,0,.5),0 2px 16px rgba(0,0,0,.45);}
-  .hero-chips{list-style:none;display:flex;flex-wrap:wrap;gap:9px;margin-top:22px;}
-  .hero-chips li{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:9px 16px;border-radius:999px;border:1px solid rgba(216,166,108,.42);color:#EFE6D8;background:rgba(13,19,26,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap;}
-  .hero-chips li span{color:#B9C3CE;}
-  .hero-chips li strong{color:var(--gold-3);font-weight:700;}
-  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;}
-  .hero-actions .btn{padding:17px 32px;font-size:15.5px;}
-  .hero-statbar{position:relative;border-top:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(13,19,26,.42),rgba(13,19,26,.78));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
-  .hero-stats{display:grid;grid-template-columns:repeat(5,1fr);}
-  .stat{padding:20px 18px 20px 22px;border-left:1px solid rgba(255,255,255,.1);min-width:0;}
-  .stat:first-child{border-left:none;padding-left:0;}
-  .stat b{font-family:var(--serif);font-size:clamp(26px,2.7vw,36px);font-weight:600;line-height:1.05;color:#fff;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
-  .stat .unit{font-size:12.5px;color:var(--gold-2);font-weight:600;margin-left:4px;white-space:nowrap;}
-  .stat small{display:block;font-size:11.5px;color:#8D99A6;margin-top:6px;line-height:1.45;}
+  .hero{position:relative;display:flex;min-height:calc(100svh - 66px);color:#fff;overflow:hidden;background:var(--obsidian);isolation:isolate;}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;z-index:-2;filter:brightness(1.05) saturate(1.05);}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+    linear-gradient(180deg,rgba(9,14,20,.62) 0%,rgba(9,14,20,.36) 12%,rgba(9,14,20,0) 28%,rgba(9,14,20,0) 64%,rgba(9,14,20,.5) 80%,rgba(9,14,20,.88) 95%,rgba(9,14,20,.96) 100%);}
+  .hero-inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(64px + 22px);padding-bottom:22px;}
+  .hero-copy{max-width:660px;}
+  .hero h1{font-weight:600;line-height:1.1;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35),0 6px 30px rgba(0,0,0,.4);}
+  .hero h1 .h1-top{display:block;font-family:var(--serif);font-size:clamp(13px,3.5vw,20px);letter-spacing:.16em;font-weight:600;color:#F4F6F8;margin-bottom:5px;text-shadow:0 1px 6px rgba(0,0,0,.6);}
+  .hero h1 em{display:block;font-style:normal;font-family:var(--serif);font-size:clamp(38px,10.6vw,96px);line-height:1.05;background:linear-gradient(100deg,#FBE7C6 0%,#E9BE86 46%,#D49A55 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)) drop-shadow(0 4px 18px rgba(0,0,0,.4));}
+  .hero-foot{margin-top:auto;}
+  .hero-key{font-size:clamp(16px,4.4vw,26px);font-weight:700;line-height:1.42;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6),0 2px 14px rgba(0,0,0,.5);}
+  .hero-key strong{color:var(--gold-3);font-weight:700;white-space:nowrap;}
+  .hero-sub{margin-top:7px;font-size:clamp(11.5px,3.05vw,15px);font-weight:500;color:#D8DEE5;line-height:1.55;letter-spacing:.01em;text-shadow:0 1px 3px rgba(0,0,0,.65);}
+  @media (max-height:740px) and (max-width:980px){
+    .hero-inner{padding-top:calc(64px + 12px);}
+    .hero h1 .h1-top{font-size:12px;margin-bottom:3px;}
+    .hero h1 em{font-size:34px;}
+  }
+  @media (min-width:981px){
+    .hero{min-height:100svh;background:radial-gradient(900px 620px at 74% 42%,rgba(216,166,108,.12),transparent 65%),linear-gradient(180deg,#0D131A 0%,#111B27 100%);}
+    .hero::before{display:none;}
+    .hero-bg{inset:auto 6% auto auto;top:50%;transform:translateY(-50%);width:auto;height:104%;max-width:none;object-fit:cover;
+      -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.28) 7%,rgba(0,0,0,.78) 15%,#000 22%);
+      mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.28) 7%,rgba(0,0,0,.78) 15%,#000 22%);}
+    .hero-inner{justify-content:center;padding-top:104px;padding-bottom:64px;}
+    .hero-copy{max-width:640px;}
+    .hero h1 .h1-top{font-size:clamp(18px,1.8vw,24px);letter-spacing:.2em;margin-bottom:10px;}
+    .hero h1 em{font-size:clamp(60px,7.2vw,100px);}
+    .hero-foot{margin-top:34px;}
+    .hero-key{font-size:clamp(20px,2vw,28px);}
+    .hero-sub{font-size:15px;margin-top:12px;}
+  }
 
-  /* ============ Ribbon ============ */
-  .ribbon{background:#0A0F15;border-top:1px solid rgba(216,166,108,.22);border-bottom:1px solid rgba(216,166,108,.22);overflow:hidden;padding:15px 0;}
-  .ribbon-track{display:inline-flex;align-items:center;gap:34px;white-space:nowrap;animation:ribbon 46s linear infinite;font-size:13px;letter-spacing:.1em;color:#C8B190;font-weight:500;}
-  .ribbon-track i{font-style:normal;font-size:8px;color:var(--gold);}
-  @keyframes ribbon{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  /* ============ Card menu ============ */
+  .menu-sec{background:var(--ivory);padding:32px 0 28px;}
+  .menu-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:14px;}
+  .menu-head h2{font-family:var(--serif);font-size:clamp(20px,5.4vw,30px);font-weight:600;line-height:1.3;letter-spacing:-.02em;}
+  .menu-head span{font-size:12px;color:var(--muted);}
+  .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .menu-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--hair-ink);border-radius:20px;padding:16px 14px 13px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 12px 28px rgba(26,33,43,.05);transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s;min-width:0;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+  .menu-card::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .menu-card:hover,.menu-card:focus-visible{transform:translateY(-4px);border-color:rgba(197,139,75,.55);box-shadow:0 22px 44px rgba(26,33,43,.12);outline:none;}
+  .menu-card:focus-visible{box-shadow:0 0 0 3px rgba(197,139,75,.35),0 22px 44px rgba(26,33,43,.12);}
+  .mc-top{display:flex;width:100%;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .mc-no{font-family:var(--serif-en);font-style:italic;font-size:22px;line-height:1;color:rgba(197,139,75,.7);font-weight:500;}
+  .mc-k{font-family:var(--serif-en);font-size:9.5px;letter-spacing:.18em;color:var(--gold-deep);font-weight:600;text-transform:uppercase;text-align:right;}
+  .mc-title{display:block;font-family:var(--serif);font-size:clamp(16px,4.35vw,22px);font-weight:600;line-height:1.3;letter-spacing:-.02em;}
+  .mc-desc{display:block;margin-top:6px;font-size:11.5px;line-height:1.58;color:var(--muted);flex:1;}
+  .mc-more{margin-top:10px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--gold-deep);letter-spacing:.01em;}
+  .mc-more i{font-style:normal;transition:transform .3s var(--ease);}
+  .menu-card:hover .mc-more i{transform:translateX(3px);}
+  @media (min-width:721px){
+    .menu-sec{padding:56px 0 44px;}
+    .menu-head{margin-bottom:22px;}
+    .menu-head span{font-size:13.5px;}
+    .card-grid{gap:16px;}
+    .menu-card{padding:24px 24px 20px;border-radius:24px;}
+    .mc-top{margin-bottom:14px;}
+    .mc-no{font-size:30px;}
+    .mc-k{font-size:11px;}
+    .mc-title{font-size:23px;}
+    .mc-desc{font-size:13.5px;line-height:1.6;margin-top:8px;}
+    .mc-more{font-size:13px;margin-top:16px;}
+  }
+  @media (min-width:900px){
+    .card-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  }
 
-  /* ============ Section base ============ */
-  .sec{position:relative;padding:clamp(52px,6vw,88px) 0;}
-  .sec-light{background:var(--ivory);color:var(--ink);}
-  .sec-light.alt{background:linear-gradient(180deg,#F8F5F0 0%,#F2ECE3 100%);}
-  .sec-dark{background:var(--obsidian);color:#fff;overflow:hidden;}
-  .sec-dark::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 520px at 100% 0%,rgba(216,166,108,.09),transparent 60%),radial-gradient(700px 520px at 0% 100%,rgba(197,139,75,.06),transparent 62%);}
-  .sec-dark > .wrap{position:relative;z-index:1;}
-  .sec-head{text-align:center;margin-bottom:clamp(22px,3.2vw,40px);}
-  .sec-label{display:inline-flex;align-items:center;gap:12px;font-family:var(--serif-en);font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-deep);font-weight:600;}
-  .sec-label::before,.sec-label::after{content:"";width:28px;height:1px;background:currentColor;opacity:.55;}
-  .sec-label b{font-style:italic;font-size:20px;letter-spacing:.02em;font-weight:500;}
-  .sec-dark .sec-label{color:var(--gold-2);}
-  .sec-label.small{font-size:12px;letter-spacing:.26em;}
-  .sec-label.small b{font-size:15px;}
-  .sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(28px,3.9vw,50px);line-height:1.24;letter-spacing:-.025em;max-width:880px;margin:16px auto 0;}
-  .sec-desc{margin:18px auto 0;max-width:660px;font-size:clamp(14.5px,1.25vw,16.5px);line-height:1.8;color:var(--muted);}
-  .sec-desc strong{color:var(--ink);font-weight:700;}
-  .sec-dark .sec-desc{color:var(--muted-dark);}
-  .sec-dark .sec-desc strong{color:#fff;}
-  .sub-head{text-align:center;max-width:760px;margin:0 auto clamp(18px,2.4vw,28px);}
-  .sub-head h3{font-family:var(--serif);font-size:clamp(24px,3vw,38px);font-weight:600;line-height:1.32;letter-spacing:-.02em;margin-top:12px;}
-  .sub-head p{font-size:14.5px;color:var(--muted);line-height:1.75;margin-top:12px;}
-  .sec-dark .sub-head p{color:var(--muted-dark);}
-
-  /* ============ Zoom frames ============ */
-  .frame{position:relative;margin:0;border-radius:20px;overflow:hidden;cursor:zoom-in;border:1px solid var(--hair);background:var(--navy);}
-  .frame img{width:100%;height:auto;display:block;}
-  .frame.tall img{aspect-ratio:5/6.5;object-fit:cover;object-position:50% 32%;}
-  .frame.wide img{aspect-ratio:625/357;object-fit:cover;}
-  .zoom-chip{position:absolute;right:14px;bottom:14px;z-index:2;background:rgba(13,19,26,.7);color:#F2E9DC;font-size:12px;font-weight:600;letter-spacing:.04em;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;}
-  .frame-tag{position:absolute;left:14px;top:14px;z-index:2;font-family:var(--serif-en);font-size:12px;letter-spacing:.24em;font-weight:600;color:var(--gold-3);background:rgba(13,19,26,.55);border:1px solid rgba(216,166,108,.35);padding:7px 12px;border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;}
-
-  /* ============ Visit gift event ============ */
-  .hero-event{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:9px 18px 9px 10px;border-radius:999px;border:1px solid rgba(216,166,108,.45);background:linear-gradient(100deg,rgba(216,166,108,.2),rgba(13,19,26,.45));color:#F2E7D6;font-size:13px;line-height:1.45;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);max-width:100%;}
-  .ev-ic{flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(120deg,#E7C492,#C58B4B);color:#12181F;display:inline-flex;align-items:center;justify-content:center;}
-  .ev-ic svg{width:14px;height:14px;}
-  .hero-event strong{color:var(--gold-3);font-weight:700;}
-  .hero-event small{color:#B7C1CC;font-size:11.5px;white-space:nowrap;}
-  .event-band{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px;padding:24px 30px;border-radius:26px;background:linear-gradient(120deg,#151F2C 0%,#0D131A 72%);border:1px solid rgba(216,166,108,.42);color:#fff;position:relative;overflow:hidden;}
-  .event-band::after{content:"";position:absolute;right:-50px;top:-80px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(216,166,108,.28);pointer-events:none;}
-  .event-gift{flex:none;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(216,166,108,.55);background:radial-gradient(circle at 30% 30%,rgba(231,196,146,.35),rgba(197,139,75,.12));color:var(--gold-3);}
-  .event-gift svg{width:27px;height:27px;}
-  .event-copy{flex:1 1 320px;min-width:0;}
-  .event-copy .k{font-family:var(--serif-en);font-size:12px;letter-spacing:.26em;color:var(--gold-2);font-weight:600;}
-  .event-copy h3{font-family:var(--serif);font-size:clamp(20px,2.2vw,28px);font-weight:600;margin-top:6px;line-height:1.32;letter-spacing:-.015em;}
-  .event-copy h3 em{font-style:normal;color:var(--gold-2);}
-  .event-copy p{font-size:13px;color:var(--muted-dark);margin-top:6px;line-height:1.65;}
-  .event-band .btn{position:relative;z-index:1;}
-  .reserve-event{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:11px 14px;border-radius:14px;background:linear-gradient(100deg,#141E2A,#0D131A);border:1px solid rgba(216,166,108,.45);color:#F2E9DC;font-size:12.5px;line-height:1.5;}
-  .reserve-event .ev-ic{width:24px;height:24px;}
-  .reserve-event .ev-ic svg{width:13px;height:13px;}
-  .reserve-event b{display:block;color:var(--gold-3);font-weight:700;}
-  .reserve-event small{display:block;color:#9AA6B4;font-size:11.5px;}
-
-  /* ============ Tabs ============ */
-  .tabs{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:#EFE8DC;border:1px solid var(--hair-ink);}
-  .sec-dark .tabs{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);}
-  .tab{border:none;background:transparent;cursor:pointer;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:600;padding:10px 24px;border-radius:999px;white-space:nowrap;transition:all .24s var(--ease);}
-  .sec-dark .tab{color:var(--muted-dark);}
-  .tab.is-active{background:linear-gradient(120deg,#E7C492,#C58B4B);color:#12181F;font-weight:700;box-shadow:0 8px 18px rgba(197,139,75,.3);}
-
-  /* ============ 01 SPECIAL ============ */
-  .offer-top{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;}
-  .offer-main{position:relative;overflow:hidden;border-radius:26px;padding:clamp(28px,3.2vw,44px);background:linear-gradient(135deg,#151F2C 0%,#0D131A 72%);color:#fff;border:1px solid rgba(216,166,108,.32);}
-  .offer-main .k{font-family:var(--serif-en);font-size:13px;letter-spacing:.28em;color:var(--gold-2);font-weight:600;}
-  .offer-main strong{display:block;margin-top:14px;font-family:var(--serif);font-weight:600;font-size:clamp(34px,4.6vw,58px);line-height:1.1;letter-spacing:-.02em;color:#fff;}
-  .offer-main strong em{font-style:normal;color:var(--gold-2);}
-  .offer-main p{margin-top:14px;font-size:13px;color:#98A4B1;line-height:1.7;max-width:430px;}
-  .offer-main .ring{position:absolute;right:-70px;bottom:-110px;width:290px;height:290px;border-radius:50%;border:1px solid rgba(216,166,108,.35);pointer-events:none;}
-  .offer-main .ring::after{content:"";position:absolute;inset:26px;border-radius:50%;border:1px solid rgba(216,166,108,.2);}
-  .offer-side{display:grid;grid-template-rows:1fr 1fr;gap:18px;}
-  .offer-side-row{background:#fff;border:1px solid var(--hair-ink);border-radius:26px;padding:22px 28px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 12px 30px rgba(26,33,43,.04);}
-  .offer-side-row .k{font-family:var(--serif-en);font-size:12px;letter-spacing:.24em;color:var(--gold-deep);font-weight:600;}
-  .offer-side-row h3{font-family:var(--serif);font-size:clamp(19px,2vw,25px);font-weight:600;margin-top:6px;line-height:1.32;letter-spacing:-.015em;}
-  .offer-side-row h3 em{font-style:normal;color:var(--gold-deep);}
-  .offer-side-row p{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.65;}
-
-  .cond-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px;}
-  .cond-card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFFFFF 0%,#FBF8F3 100%);border:1px solid var(--hair-ink);border-radius:26px;padding:30px 28px 26px;box-shadow:0 18px 44px rgba(26,33,43,.06);transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s ease;min-width:0;}
-  .cond-card::before{content:"";position:absolute;left:28px;right:28px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
-  .cond-card:hover{transform:translateY(-6px);border-color:rgba(197,139,75,.5);box-shadow:0 28px 58px rgba(26,33,43,.12);}
-  .cond-top{display:flex;align-items:center;justify-content:space-between;}
-  .cond-no{font-family:var(--serif-en);font-size:36px;font-style:italic;color:rgba(197,139,75,.5);line-height:1;font-weight:500;}
-  .cond-tag{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--gold-deep);border:1px solid rgba(197,139,75,.4);padding:5px 12px;border-radius:999px;background:rgba(197,139,75,.06);}
-  .cond-card h3{font-family:var(--serif);font-size:clamp(21px,2vw,26px);font-weight:600;margin-top:14px;letter-spacing:-.015em;}
-  .cond-lead{font-size:13px;color:var(--muted);margin-top:4px;}
-  .cond-list{margin-top:18px;border-top:1px solid var(--hair-ink);}
-  .cond-list > div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--hair-ink);}
-  .cond-list dt{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;}
-  .cond-list dd{font-family:var(--serif);font-size:clamp(20px,1.9vw,25px);font-weight:700;color:var(--ink);text-align:right;letter-spacing:-.01em;line-height:1.3;}
-  .cond-list dd small{display:block;font-family:var(--sans);font-size:11.5px;font-weight:700;color:var(--gold-deep);margin-top:4px;}
-  .cond-note{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.65;flex:1;}
-  .cond-link{margin-top:16px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--gold-deep);text-decoration:none;letter-spacing:.01em;}
-  .cond-link span{transition:transform .3s var(--ease);}
-  .cond-link:hover span{transform:translateX(4px);}
-
-  .common-band{margin-top:18px;border-radius:20px;padding:22px 30px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;color:#fff;background:linear-gradient(100deg,#18222F 0%,#0D131A 100%);border:1px solid rgba(216,166,108,.2);}
-  .common-band .k{font-family:var(--serif-en);font-size:12px;letter-spacing:.26em;color:var(--gold-2);font-weight:600;}
-  .common-band strong{font-family:var(--serif);font-size:clamp(19px,2vw,26px);font-weight:600;}
-  .common-band > span:last-child{font-size:13px;color:#A5B0BC;}
-
-  .trust-head{margin-top:clamp(40px,5vw,64px);display:flex;align-items:center;gap:22px;padding:26px 30px;border-radius:26px;border:1px solid rgba(197,139,75,.42);background:linear-gradient(120deg,#FBF6EE,#F3E9DA);}
-  .seal{flex:none;width:74px;height:74px;border-radius:50%;border:1.5px solid var(--gold-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);line-height:1.1;color:var(--gold-deep);background:#fff;}
-  .seal span{font-size:14px;font-weight:600;}
-  .seal b{font-size:16px;font-weight:700;}
-  .trust-head h3{font-family:var(--serif);font-size:clamp(19px,2.1vw,26px);font-weight:600;line-height:1.4;}
-  .trust-head p{font-size:13px;color:#7A6147;margin-top:4px;line-height:1.65;}
-
-  .docs-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px;}
-  .doc-card{margin:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--hair-ink);border-radius:26px;overflow:hidden;cursor:zoom-in;box-shadow:0 18px 44px rgba(26,33,43,.07);transition:transform .35s var(--ease),box-shadow .35s var(--ease);min-width:0;}
-  .doc-card:hover{transform:translateY(-4px);box-shadow:0 28px 58px rgba(26,33,43,.13);}
-  .doc-media{position:relative;background:linear-gradient(160deg,#F3EEE5,#E8E0D3);padding:20px;display:flex;align-items:center;justify-content:center;aspect-ratio:4/4.7;overflow:hidden;}
-  .doc-media img{width:100%;height:100%;object-fit:contain;display:block;border-radius:6px;filter:drop-shadow(0 16px 26px rgba(26,33,43,.22));}
-  .doc-card figcaption{padding:20px 24px 22px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--hair-ink);}
-  .doc-k{font-family:var(--serif-en);font-size:12px;letter-spacing:.26em;color:var(--gold-deep);font-weight:600;}
-  .doc-card figcaption strong{font-family:var(--serif);font-size:clamp(17px,1.7vw,21px);font-weight:600;line-height:1.35;}
-  .doc-card figcaption small{font-size:12px;color:var(--muted);line-height:1.6;}
-
-  .match{margin-top:18px;border-radius:26px;padding:clamp(24px,3vw,36px);background:linear-gradient(135deg,#141E2A 0%,#0D131A 100%);color:#fff;border:1px solid rgba(216,166,108,.26);display:grid;grid-template-columns:.9fr 1.1fr;gap:14px 30px;align-items:center;}
-  .match-head h3{font-family:var(--serif);font-size:clamp(21px,2.2vw,28px);font-weight:600;margin-top:10px;line-height:1.3;}
-  .match-head p{font-size:13.5px;color:#9AA6B4;margin-top:6px;}
-  .match-opts{display:flex;flex-direction:column;gap:10px;}
-  .match-opt{text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#E6EAEF;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s var(--ease);font-family:inherit;line-height:1.5;}
-  .match-opt:hover{border-color:rgba(216,166,108,.55);background:rgba(216,166,108,.08);}
-  .match-opt.is-active{border-color:var(--gold-2);background:rgba(216,166,108,.16);color:#fff;}
-  .match-result{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;}
-  .match-result .mr-badge{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#12181F;background:var(--gold-2);padding:5px 13px;border-radius:999px;white-space:nowrap;}
-  .match-result strong{font-family:var(--serif);font-size:clamp(18px,2vw,23px);font-weight:600;line-height:1.35;}
-  .match-result strong em{font-style:normal;color:var(--gold-3);font-family:var(--sans);font-size:.78em;font-weight:500;margin-left:8px;white-space:nowrap;}
-  .match-result p{font-size:13px;color:#A9B4C0;line-height:1.7;flex:1 1 260px;min-width:0;}
-
-  .rental-block{margin-top:clamp(44px,5vw,68px);padding-top:clamp(36px,4vw,52px);border-top:1px solid var(--hair-ink);}
-  .duo-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-  .duo-card{margin:0;cursor:zoom-in;position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--hair-ink);background:#fff;box-shadow:0 18px 44px rgba(26,33,43,.08);transition:transform .35s var(--ease),box-shadow .35s var(--ease);min-width:0;}
-  .duo-card:hover{transform:translateY(-4px);box-shadow:0 28px 58px rgba(26,33,43,.15);}
-  .duo-card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block;}
-  .duo-card figcaption{padding:16px 20px 18px;background:linear-gradient(180deg,#141E2A,#0D131A);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(216,166,108,.28);}
-  .duo-card figcaption small{font-size:11.5px;color:var(--gold-2);letter-spacing:.04em;margin-left:auto;white-space:nowrap;font-weight:500;}
-  .duo-card img{border-radius:0;}
-
-  /* ============ 02 RESIDENCE ============ */
-  .res-split{display:grid;grid-template-columns:.92fr 1.08fr;gap:clamp(28px,4vw,56px);align-items:center;}
-  .res-list{display:flex;flex-direction:column;}
-  .res-item{display:flex;gap:20px;padding:22px 0;border-bottom:1px solid var(--hair-dark);}
-  .res-item:first-child{padding-top:0;}
-  .res-item:last-child{border-bottom:none;padding-bottom:0;}
-  .d-num{flex:none;font-family:var(--serif-en);font-style:italic;font-size:36px;font-weight:500;color:var(--gold-2);line-height:1;min-width:48px;}
-  .res-item h3{font-family:var(--serif);font-size:clamp(19px,1.9vw,23px);font-weight:600;margin-bottom:6px;letter-spacing:-.01em;}
-  .res-item p{font-size:14px;color:var(--muted-dark);line-height:1.75;}
-  .res-item p strong{color:#fff;font-weight:600;}
-  .opt-chips{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
-  .opt-chips li{font-size:12px;font-weight:600;color:var(--gold-3);border:1px solid rgba(216,166,108,.35);background:rgba(216,166,108,.08);padding:5px 11px;border-radius:999px;white-space:nowrap;}
-
-  .construct-row{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(22px,3vw,36px);border-radius:26px;background:linear-gradient(120deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--hair-dark);}
-  .construct-media{position:relative;width:clamp(156px,16vw,210px);margin:0;cursor:zoom-in;border-radius:16px;overflow:hidden;border:1px solid rgba(216,166,108,.3);flex:none;background:#fff;}
-  .construct-media img{width:100%;height:auto;display:block;}
-  .construct-copy h3{font-family:var(--serif);font-size:clamp(22px,2.5vw,32px);font-weight:600;margin-top:10px;line-height:1.32;letter-spacing:-.015em;}
-  .struct-points{list-style:none;margin-top:16px;display:grid;gap:10px;}
-  .struct-points li{display:flex;gap:12px;align-items:baseline;font-size:13.5px;color:var(--muted-dark);line-height:1.65;}
-  .struct-points b{flex:none;min-width:112px;color:var(--gold-3);font-weight:600;font-family:var(--serif);font-size:15px;}
-
-  .overview{margin-top:clamp(48px,6vw,80px);padding-top:clamp(36px,4vw,52px);border-top:1px solid var(--hair-dark);}
-  .overview-head{text-align:center;margin-bottom:clamp(24px,3vw,36px);}
-  .overview-head h3{font-family:var(--serif);font-size:clamp(24px,3vw,38px);font-weight:600;letter-spacing:-.02em;margin-top:12px;line-height:1.3;}
-  .overview-head .tabs{margin-top:18px;}
-  .overview-panel{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(26px,4vw,52px);align-items:center;}
-  .info-table{width:100%;border-collapse:collapse;}
-  .info-table th,.info-table td{padding:14px 4px;border-bottom:1px solid var(--hair-dark);font-size:14px;text-align:left;vertical-align:top;line-height:1.65;}
-  .info-table tr:first-child th,.info-table tr:first-child td{border-top:1px solid var(--gold);}
-  .info-table th{width:106px;font-weight:600;color:var(--gold-2);white-space:nowrap;}
-  .info-table td{color:#E7ECF1;font-weight:400;}
-
-  /* ============ 03 GALLERY & CONCIERGE ============ */
-  .gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch;}
-  .gal-item{position:relative;margin:0;overflow:hidden;border-radius:22px;cursor:zoom-in;background:#fff;border:1px solid var(--hair-ink);min-width:0;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(26,33,43,.06);transition:transform .45s var(--ease),box-shadow .45s var(--ease);}
-  .gal-item:hover{transform:translateY(-4px);box-shadow:0 24px 50px rgba(26,33,43,.11);}
-  .gal-item.wide{grid-column:span 2;}
-  .gal-item img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block;transition:filter .5s var(--ease);}
-  .gal-item.wide img{aspect-ratio:16/10;}
-  .gal-item:hover img{filter:brightness(1.04) saturate(1.05);}
-  .gal-item figcaption{position:relative;z-index:2;padding:15px 18px 16px;color:var(--ink);font-family:var(--serif);font-size:16px;font-weight:600;display:flex;align-items:baseline;gap:8px;line-height:1.3;border-top:1px solid var(--hair-ink);background:#fff;}
-  .gal-item figcaption span{font-family:var(--serif-en);font-style:italic;font-size:16px;color:var(--gold-deep);}
-  .gal-item figcaption small{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted);text-align:right;letter-spacing:.01em;}
-  .gal-quote{grid-column:span 2;position:relative;border-radius:22px;padding:clamp(24px,3vw,40px);background:linear-gradient(135deg,#141E2A 0%,#0D131A 100%);border:1px solid rgba(216,166,108,.3);color:#fff;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden;}
-  .gal-quote::after{content:"";position:absolute;right:-60px;bottom:-90px;width:230px;height:230px;border-radius:50%;border:1px solid rgba(216,166,108,.25);pointer-events:none;}
-  .gal-quote .q-k{font-family:var(--serif-en);font-size:12px;letter-spacing:.28em;color:var(--gold-2);font-weight:600;}
-  .gal-quote blockquote{font-family:var(--serif);font-size:clamp(22px,2.5vw,34px);font-weight:600;line-height:1.35;letter-spacing:-.02em;margin-top:12px;}
-  .gal-quote blockquote em{font-style:normal;color:var(--gold-2);}
-  .gal-quote p{font-size:13px;color:var(--muted-dark);margin-top:12px;line-height:1.7;}
-  .gal-quote a{margin-top:18px;align-self:flex-start;}
-
-  .concierge-split{margin-top:clamp(52px,6vw,84px);padding-top:clamp(40px,5vw,60px);border-top:1px solid var(--hair-ink);display:grid;grid-template-columns:.82fr 1.18fr;gap:clamp(28px,4vw,56px);align-items:center;}
-  .concierge-visual .frame.tall img{aspect-ratio:4/5;object-fit:cover;}
-  .concierge-list h3{font-family:var(--serif);font-size:clamp(24px,2.9vw,36px);font-weight:600;line-height:1.3;letter-spacing:-.02em;margin-top:10px;}
-  .prem-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;}
-  .prem-item{background:#fff;border:1px solid var(--hair-ink);border-radius:18px;padding:18px 18px 16px;transition:all .3s var(--ease);min-width:0;}
-  .prem-item:hover{border-color:rgba(197,139,75,.5);transform:translateY(-3px);box-shadow:0 16px 34px rgba(26,33,43,.08);}
-  .prem-no{font-family:var(--serif-en);font-size:11.5px;letter-spacing:.2em;color:var(--gold-deep);font-weight:600;}
-  .prem-item h4{font-family:var(--serif);font-size:17px;font-weight:600;margin:5px 0 4px;}
-  .prem-item p{font-size:12.5px;color:var(--muted);line-height:1.6;}
-  .prem-item small{display:inline-block;margin-top:9px;font-size:11px;font-weight:600;color:var(--gold-deep);background:rgba(197,139,75,.1);padding:3px 9px;border-radius:999px;}
-
-  .commercial-split{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:.62fr 1.38fr;gap:clamp(26px,4vw,52px);align-items:center;padding:clamp(22px,3vw,32px);border-radius:26px;background:linear-gradient(120deg,#101923,#161F2B);color:#fff;border:1px solid rgba(216,166,108,.22);}
-  .commercial-media{position:relative;margin:0;border-radius:18px;overflow:hidden;cursor:zoom-in;border:1px solid rgba(216,166,108,.3);max-width:330px;width:100%;justify-self:center;}
-  .commercial-media img{width:100%;height:auto;display:block;}
-  .commercial-copy h3{font-family:var(--serif);font-size:clamp(23px,2.7vw,34px);font-weight:600;line-height:1.3;margin-top:10px;letter-spacing:-.02em;}
-  .commercial-copy h3 em{font-style:normal;color:var(--gold-2);}
-  .commercial-copy p{font-size:14px;color:var(--muted-dark);line-height:1.8;margin-top:12px;}
-  .commercial-copy p strong{color:#fff;font-weight:600;}
-  .tenant-chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
-  .tenant-chips li{font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid rgba(216,166,108,.4);color:var(--gold-3);background:rgba(216,166,108,.08);}
-  .commercial-copy .footnote{color:#7F8B98;}
-
-  /* ============ 04 UNITS ============ */
-  .unit-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:780px;margin:0 auto 22px;}
-  .utab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:15px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#DCE3EA;cursor:pointer;transition:all .25s var(--ease);min-width:0;font-family:inherit;}
-  .utab b{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.15;}
-  .utab span{font-size:12px;color:var(--muted-dark);font-weight:500;}
-  .utab:hover{border-color:rgba(216,166,108,.5);}
-  .utab.is-active{background:linear-gradient(120deg,#E7C492,#C58B4B);border-color:transparent;color:#12181F;box-shadow:0 14px 30px rgba(197,139,75,.35);}
-  .utab.is-active span{color:rgba(18,24,31,.75);}
-  .unit-card{border-radius:28px;padding:clamp(18px,2.6vw,30px);background:linear-gradient(150deg,#17222F,#101823);border:1px solid rgba(216,166,108,.24);box-shadow:0 30px 70px rgba(0,0,0,.35);}
-  .unit-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(22px,3vw,42px);align-items:center;}
-  .unit-media{position:relative;border-radius:18px;overflow:hidden;cursor:zoom-in;background:#F8F5F0;border:1px solid rgba(216,166,108,.25);min-width:0;}
-  .unit-media img{width:100%;height:auto;display:block;}
-  .unit-kicker{font-family:var(--serif-en);font-size:13px;letter-spacing:.24em;color:var(--gold-2);font-weight:600;}
-  .unit-info h3{font-family:var(--serif);font-size:clamp(22px,2.4vw,30px);font-weight:600;margin:8px 0 18px;line-height:1.32;letter-spacing:-.015em;}
-  .area-list{border-top:1px solid var(--gold);margin-bottom:22px;}
-  .area-list > div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 2px;border-bottom:1px solid var(--hair-dark);}
-  .area-list dt{font-size:13px;font-weight:500;color:var(--muted-dark);white-space:nowrap;}
-  .area-list dd{font-size:14.5px;font-weight:600;color:#fff;text-align:right;}
-  .area-list dd span{font-weight:400;color:var(--muted-dark);font-size:13px;}
-
-  .siteplan-card{margin-top:22px;display:grid;grid-template-columns:.78fr 1.22fr;gap:clamp(22px,3vw,42px);align-items:center;padding:clamp(20px,2.8vw,32px);border-radius:28px;background:rgba(255,255,255,.035);border:1px solid var(--hair-dark);}
-  .siteplan-copy h3{font-family:var(--serif);font-size:clamp(20px,2.1vw,27px);font-weight:600;margin-top:10px;line-height:1.3;letter-spacing:-.015em;}
-  .siteplan-copy p{font-size:13.5px;color:var(--muted-dark);line-height:1.7;margin:8px 0 16px;}
-  .siteplan-media{position:relative;margin:0;border-radius:16px;overflow:hidden;cursor:zoom-in;background:#F8F5F0;border:1px solid rgba(216,166,108,.25);min-width:0;}
-  .siteplan-media img{width:100%;height:auto;display:block;}
-
-  .typefinder{margin-top:22px;border-radius:28px;padding:clamp(24px,3vw,38px);border:1px solid rgba(216,166,108,.24);background:linear-gradient(140deg,#141E2A,#0D131A);}
-  .tf-head{text-align:center;}
-  .tf-head h3{font-family:var(--serif);font-size:clamp(22px,2.5vw,32px);font-weight:600;margin-top:10px;}
-  .tf-head p{font-size:13.5px;color:var(--muted-dark);margin-top:8px;}
-  .tf-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px;}
-  .tf-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.035);color:#E7ECF1;cursor:pointer;transition:all .25s var(--ease);min-width:0;font-family:inherit;}
-  .tf-opt:hover{border-color:rgba(216,166,108,.5);background:rgba(216,166,108,.07);}
-  .tf-opt.is-active{border-color:var(--gold-2);background:rgba(216,166,108,.14);}
-  .tf-no{font-family:var(--serif-en);font-style:italic;font-size:24px;color:var(--gold-2);line-height:1;font-weight:500;}
-  .tf-opt b{font-size:14.5px;font-weight:600;line-height:1.45;}
-  .tf-opt small{font-size:12px;color:var(--muted-dark);line-height:1.5;}
-  .tf-result{margin-top:18px;}
-  .tf-empty{text-align:center;font-size:13px;color:#7F8B98;padding:16px;border-radius:14px;border:1px dashed rgba(255,255,255,.15);}
-  .tf-rec{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:20px 22px;border-radius:18px;background:rgba(216,166,108,.1);border:1px solid rgba(216,166,108,.4);}
-  .tf-rec .rec-type{font-family:var(--serif);font-size:clamp(26px,3vw,38px);font-weight:700;color:var(--gold-2);line-height:1;white-space:nowrap;}
-  .tf-rec .rec-info{flex:1 1 260px;min-width:0;}
-  .tf-rec .rec-k{font-family:var(--serif-en);font-size:11.5px;letter-spacing:.24em;color:var(--gold-2);font-weight:600;}
-  .tf-rec strong{display:block;font-family:var(--serif);font-size:18px;font-weight:600;margin-top:3px;line-height:1.4;}
-  .tf-rec p{font-size:13px;color:var(--muted-dark);margin-top:4px;line-height:1.65;}
-  .tf-rec .rec-actions{display:flex;flex-wrap:wrap;gap:8px;}
-
-  /* ============ 05 LOCATION ============ */
-  .loc-tabs-row{display:flex;justify-content:center;margin-bottom:clamp(22px,3vw,34px);}
-  .loc-panel{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(26px,4vw,52px);align-items:center;}
-  .loc-addr .k{font-family:var(--serif-en);font-size:12.5px;letter-spacing:.26em;color:var(--gold-deep);font-weight:600;}
-  .loc-addr h3{font-family:var(--serif);font-size:clamp(22px,2.4vw,30px);font-weight:600;margin-top:8px;line-height:1.35;letter-spacing:-.015em;}
-  .loc-addr p{font-size:14px;color:var(--muted);margin-top:6px;}
-  .map-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
-  .map-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:#fff;border:1px solid var(--hair-ink);border-radius:999px;padding:12px 20px;font-size:13.5px;font-weight:600;color:var(--ink);transition:all .25s var(--ease);}
-  .map-link:hover{border-color:var(--gold);color:var(--gold-deep);transform:translateY(-2px);box-shadow:0 10px 22px rgba(26,33,43,.08);}
-  .loc-highlights{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
-  .loc-highlights li{font-size:12.5px;font-weight:600;color:var(--ink-2);background:#fff;border:1px solid var(--hair-ink);padding:6px 13px;border-radius:999px;}
-  .infra-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-  .infra-card{background:#fff;border:1px solid var(--hair-ink);border-radius:18px;padding:20px 20px 18px;min-width:0;transition:all .3s var(--ease);}
-  .infra-card:hover{border-color:rgba(197,139,75,.5);transform:translateY(-3px);box-shadow:0 16px 34px rgba(26,33,43,.07);}
-  .infra-card .i-k{font-family:var(--serif-en);font-size:11.5px;letter-spacing:.22em;color:var(--gold-deep);font-weight:600;}
-  .infra-card h4{font-family:var(--serif);font-size:17px;font-weight:600;margin:6px 0 5px;}
-  .infra-card p{font-size:13px;color:var(--muted);line-height:1.65;}
-
-  .finance{margin-top:clamp(48px,6vw,80px);padding-top:clamp(36px,4vw,52px);border-top:1px solid var(--hair-ink);}
-  .finance-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:18px;align-items:stretch;}
-  .finance-stack{display:grid;gap:14px;}
-  .support-card{background:#fff;border:1px solid var(--hair-ink);border-radius:20px;padding:24px 26px;min-width:0;}
-  .support-card .k{font-family:var(--serif-en);font-size:11.5px;letter-spacing:.22em;color:var(--gold-deep);font-weight:600;}
-  .support-card h4{font-family:var(--serif);font-size:20px;font-weight:600;margin:6px 0 8px;letter-spacing:-.015em;}
-  .support-card p{font-size:13.5px;color:var(--muted);line-height:1.75;}
-  .loan-card{margin:0;display:grid;grid-template-columns:minmax(0,.8fr) 1fr;gap:20px;align-items:center;background:linear-gradient(135deg,#141E2A,#0D131A);color:#fff;border:1px solid rgba(216,166,108,.3);border-radius:20px;padding:18px;cursor:zoom-in;min-width:0;transition:transform .3s var(--ease),box-shadow .3s var(--ease);}
-  .loan-card:hover{transform:translateY(-3px);box-shadow:0 24px 50px rgba(26,33,43,.25);}
-  .loan-card img{width:100%;height:auto;border-radius:12px;display:block;background:#F8F5F0;}
-  .loan-card figcaption strong{display:block;font-family:var(--serif);font-size:clamp(17px,1.8vw,22px);font-weight:600;line-height:1.35;margin-top:6px;}
-  .loan-card figcaption small{display:inline-block;margin-top:14px;font-size:12px;color:var(--gold-3);border:1px solid rgba(216,166,108,.4);border-radius:999px;padding:6px 12px;}
-  .loan-card figcaption p{font-size:12.5px;color:var(--muted-dark);line-height:1.65;margin-top:10px;}
-
-  /* ============ 06 VISIT & RESERVE ============ */
-  .visit-grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:clamp(26px,3.4vw,44px);align-items:start;}
-  .visit-block{background:rgba(255,255,255,.04);border:1px solid var(--hair-dark);border-radius:22px;padding:24px 26px;margin-bottom:14px;}
-  .visit-block .vk{font-family:var(--serif-en);font-size:11.5px;letter-spacing:.24em;color:var(--gold-2);font-weight:600;}
-  .visit-block h3{font-family:var(--serif);font-size:clamp(19px,1.9vw,23px);font-weight:600;margin:8px 0 6px;line-height:1.4;}
-  .visit-block p{font-size:13.5px;color:var(--muted-dark);line-height:1.75;}
-  .visit-block .map-link{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#fff;}
-  .visit-block .map-link:hover{border-color:var(--gold-2);color:var(--gold-3);}
-  .call-card{background:linear-gradient(135deg,#1A2534 0%,#0F1720 100%);border:1px solid rgba(216,166,108,.35);border-radius:22px;padding:26px 26px 24px;color:#fff;}
-  .call-card .vk{font-family:var(--serif-en);font-size:11.5px;letter-spacing:.24em;color:var(--gold-2);font-weight:600;}
-  .call-num{display:block;font-family:var(--serif);font-size:clamp(32px,3.6vw,44px);font-weight:600;color:#fff;text-decoration:none;letter-spacing:.01em;margin:6px 0 8px;line-height:1.15;}
-  .call-card p{font-size:13px;color:var(--muted-dark);line-height:1.65;margin-bottom:16px;}
-  .call-actions{display:flex;flex-wrap:wrap;gap:10px;}
-  .call-actions .btn{flex:1 1 170px;}
-
-  .reserve-card{background:linear-gradient(180deg,#FDFBF8,#F6F1E8);border-radius:28px;padding:clamp(24px,3vw,36px);border:1px solid rgba(216,166,108,.45);box-shadow:0 30px 70px rgba(0,0,0,.35);transition:box-shadow .3s;color:var(--ink);}
-  .reserve-card.flash{box-shadow:0 0 0 4px rgba(216,166,108,.55),0 30px 70px rgba(0,0,0,.35);}
-  .reserve-head{margin-bottom:20px;}
-  .reserve-head .k{font-family:var(--serif-en);font-size:11.5px;letter-spacing:.26em;color:var(--gold-deep);font-weight:600;}
-  .reserve-head h3{font-family:var(--serif);font-size:clamp(22px,2.3vw,28px);font-weight:600;margin-top:6px;line-height:1.3;}
-  .reserve-head p{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.65;}
-  .rf-field{margin-bottom:15px;}
-  .rf-label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+  /* ============ Reserve ============ */
+  .reserve-sec{position:relative;background:var(--obsidian);color:#fff;padding:34px 0 32px;overflow:hidden;}
+  .reserve-sec::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(760px 460px at 100% 0%,rgba(216,166,108,.10),transparent 62%),radial-gradient(600px 460px at 0% 100%,rgba(197,139,75,.06),transparent 62%);}
+  .reserve-sec > .wrap{position:relative;z-index:1;}
+  .sec-label{display:inline-flex;align-items:center;gap:9px;font-family:var(--serif-en);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-2);font-weight:600;line-height:1.2;}
+  .sec-label::before,.sec-label::after{content:"";width:18px;height:1px;background:currentColor;opacity:.55;}
+  .sec-label b{font-style:italic;font-size:14px;letter-spacing:.02em;font-weight:500;}
+  .rs-head{text-align:center;margin-bottom:14px;}
+  .rs-head h2{font-family:var(--serif);font-size:clamp(24px,6.4vw,38px);font-weight:600;letter-spacing:-.02em;margin-top:8px;line-height:1.25;}
+  .rs-head p{font-size:12.5px;color:#A9B5C2;margin-top:6px;line-height:1.6;}
+  .rs-gift{display:flex;align-items:center;gap:9px;margin:0 auto 12px;max-width:720px;padding:10px 13px;border-radius:13px;background:linear-gradient(100deg,#141E2A,#0D131A);border:1px solid rgba(216,166,108,.45);color:#E4EAF0;font-size:12px;line-height:1.5;}
+  .rs-gift strong{color:var(--gold-3);font-weight:700;}
+  .ev-ic{flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(120deg,#E7C492,#C58B4B);color:#12181F;display:inline-flex;align-items:center;justify-content:center;}
+  .ev-ic svg{width:13px;height:13px;}
+  .reserve-card{max-width:720px;margin:0 auto;background:linear-gradient(180deg,#FDFBF8,#F6F1E8);border-radius:24px;padding:18px 15px 16px;border:1px solid rgba(216,166,108,.45);box-shadow:0 26px 60px rgba(0,0,0,.35);transition:box-shadow .3s;color:var(--ink);}
+  .reserve-card.flash{box-shadow:0 0 0 4px rgba(216,166,108,.6),0 26px 60px rgba(0,0,0,.35);}
+  .rf-head{margin-bottom:10px;}
+  .rf-head span{display:block;font-size:11.5px;color:var(--muted);line-height:1.55;}
+  .rf-field{margin-bottom:9px;min-width:0;}
+  .rf-label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:4px;}
   .rf-label .req{color:#B4462F;margin-left:2px;}
   .rf-label .opt{font-weight:400;color:var(--muted);margin-left:3px;}
-  .rf-input,.rf-textarea{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--hair-ink);border-radius:12px;padding:13px 14px;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s;}
-  .rf-textarea{min-height:88px;resize:vertical;line-height:1.55;}
-  .rf-input:focus,.rf-textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(197,139,75,.2);}
+  .rf-input,.rf-textarea{width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--hair-ink);border-radius:11px;padding:10px 12px;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s;}
+  .rf-textarea{min-height:62px;resize:vertical;line-height:1.55;}
+  .rf-input:focus,.rf-textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(197,139,75,.2);}
   .rf-input::placeholder,.rf-textarea::placeholder{color:#A7AEB8;}
-  .rf-hint{font-size:11.5px;color:var(--muted-2);margin-top:5px;}
-  .rf-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-  @media (min-width:720px){.rf-chips{grid-template-columns:repeat(5,1fr);}}
-  .rf-chip{position:relative;}
+  .rf-hint{font-size:10.5px;color:var(--muted-2);margin-top:3px;}
+  .rf-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+  .rf-chip{position:relative;min-width:0;}
   .rf-chip input{position:absolute;opacity:0;width:0;height:0;}
-  .rf-chip span{display:block;text-align:center;padding:11px 4px;border:1px solid var(--hair-ink);border-radius:10px;background:#fff;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:all .2s;white-space:nowrap;}
+  .rf-chip span{display:block;text-align:center;padding:9px 2px;border:1px solid var(--hair-ink);border-radius:9px;background:#fff;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;transition:all .2s;white-space:nowrap;}
   .rf-chip input:checked + span{background:var(--obsidian);color:var(--gold-2);border-color:var(--obsidian);}
   .rf-chip input:focus-visible + span{box-shadow:0 0 0 3px rgba(197,139,75,.35);}
-  .rf-agree{display:flex;align-items:flex-start;gap:8px;background:#fff;border:1px solid var(--hair-ink);border-radius:10px;padding:12px;font-size:12.5px;color:var(--muted);line-height:1.55;cursor:pointer;}
+  .rf-agree{display:flex;align-items:flex-start;gap:8px;background:#fff;border:1px solid var(--hair-ink);border-radius:10px;padding:9px 10px;font-size:11.5px;color:var(--muted);line-height:1.5;cursor:pointer;}
   .rf-agree input{margin-top:2px;width:17px;height:17px;accent-color:var(--gold);flex:none;}
   .rf-agree strong{color:var(--ink);}
-  .rf-submit{display:block;width:100%;margin-top:14px;background:linear-gradient(120deg,#E7C492,#C58B4B);color:#12181F;border:none;border-radius:12px;padding:17px 12px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 12px 26px rgba(197,139,75,.35);transition:filter .2s,transform .2s;letter-spacing:.01em;}
+  .rf-submit{display:block;width:100%;margin-top:9px;background:linear-gradient(120deg,#E7C492,#C58B4B);color:#12181F;border:none;border-radius:12px;padding:15px 12px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 12px 26px rgba(197,139,75,.35);transition:filter .2s,transform .2s;letter-spacing:.01em;}
   .rf-submit:hover{filter:brightness(1.05);transform:translateY(-1px);}
   .rf-submit:disabled{opacity:.6;cursor:default;transform:none;}
-  .rf-msg{display:none;margin-top:12px;padding:14px 16px;border-radius:12px;font-size:13.5px;line-height:1.6;text-align:center;}
+  .rf-msg{display:none;margin-top:10px;padding:13px 14px;border-radius:12px;font-size:13px;line-height:1.6;text-align:center;}
   .rf-msg.ok{display:block;background:var(--obsidian);color:#fff;}
-  .rf-msg.ok strong{display:block;color:var(--gold-2);font-size:15px;margin-bottom:4px;}
+  .rf-msg.ok strong{display:block;color:var(--gold-2);font-size:14.5px;margin-bottom:4px;}
   .rf-msg.err{display:block;background:#FBEDE9;color:#8C3320;border:1px solid #F0C9BE;}
-  .reserve-alt{margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted);}
+  .reserve-alt{margin-top:8px;text-align:center;font-size:11.5px;color:var(--muted);}
   .reserve-alt a{color:var(--gold-deep);font-weight:700;}
-
-  .faq{margin-top:clamp(52px,6vw,84px);}
-  .faq-head{text-align:center;margin-bottom:24px;}
-  .faq-head h3{font-family:var(--serif);font-size:clamp(22px,2.6vw,34px);font-weight:600;margin-top:12px;line-height:1.3;}
-  .faq-list{max-width:900px;margin:0 auto;}
-  .faq-item{border:1px solid var(--hair-dark);border-radius:16px;margin-bottom:10px;overflow:hidden;background:rgba(255,255,255,.03);transition:border-color .25s,background .25s;}
-  .faq-item[open]{border-color:rgba(216,166,108,.4);background:rgba(255,255,255,.05);}
-  .faq-item summary{list-style:none;cursor:pointer;padding:19px 54px 19px 22px;font-size:15px;font-weight:600;color:#F1F4F7;position:relative;line-height:1.55;}
-  .faq-item summary::-webkit-details-marker{display:none;}
-  .faq-item summary::after{content:"+";position:absolute;right:22px;top:50%;transform:translateY(-50%);font-family:var(--serif-en);font-size:26px;font-weight:400;color:var(--gold-2);line-height:1;}
-  .faq-item[open] summary::after{content:"−";}
-  .faq-a{padding:0 22px 20px;font-size:14px;color:var(--muted-dark);line-height:1.8;}
+  @media (min-width:721px){
+    .reserve-sec{padding:60px 0 52px;}
+    .rs-head{margin-bottom:22px;}
+    .rs-head p{font-size:14px;}
+    .rs-gift{font-size:13.5px;padding:12px 16px;margin-bottom:16px;}
+    .reserve-card{padding:26px 26px 22px;border-radius:28px;}
+    .rf-head span{font-size:13px;}
+    .rf-row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;}
+    .rf-field{margin-bottom:12px;}
+    .rf-input,.rf-textarea{font-size:16px;padding:12px 14px;}
+    .rf-textarea{min-height:80px;}
+    .rf-chip span{font-size:13.5px;padding:11px 4px;}
+    .rf-agree{font-size:12.5px;padding:11px 12px;}
+    .rf-submit{padding:16px 12px;font-size:16px;margin-top:12px;}
+  }
 
   /* ============ Footer ============ */
-  .site-footer{background:#0A0F15;color:#8E9AA7;padding:30px 0 32px;border-top:1px solid rgba(216,166,108,.22);}
-  .ft-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--hair-dark);margin-bottom:14px;}
-  .ft-brand{display:flex;align-items:center;gap:12px;color:#fff;}
-  .ft-brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(216,166,108,.55);}
-  .ft-brand strong{display:block;font-family:var(--serif);font-size:17px;font-weight:600;}
-  .ft-brand span{display:block;font-family:var(--serif-en);font-size:11.5px;letter-spacing:.2em;color:var(--gold-2);margin-top:2px;}
-  .ft-actions{display:flex;flex-wrap:wrap;gap:8px;}
-  .ft-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--gold-3);background:transparent;border:1px solid rgba(216,166,108,.4);padding:9px 16px;border-radius:999px;cursor:pointer;transition:all .25s;}
+  .site-footer{background:#0A0F15;color:#8E9AA7;padding:26px 0 30px;border-top:1px solid rgba(216,166,108,.22);}
+  .ft-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding-bottom:13px;border-bottom:1px solid var(--hair-dark);margin-bottom:13px;}
+  .ft-brand{display:flex;align-items:center;gap:11px;color:#fff;}
+  .ft-brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(216,166,108,.55);}
+  .ft-brand strong{display:block;font-family:var(--serif);font-size:16px;font-weight:600;}
+  .ft-brand span{display:block;font-family:var(--serif-en);font-size:11px;letter-spacing:.18em;color:var(--gold-2);margin-top:2px;}
+  .ft-actions{display:flex;flex-wrap:wrap;gap:7px;}
+  .ft-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--gold-3);background:transparent;border:1px solid rgba(216,166,108,.4);padding:8px 13px;border-radius:999px;cursor:pointer;transition:all .25s;}
   .ft-btn:hover{background:var(--gold);color:#12181F;border-color:var(--gold);}
-  .ft-info{font-size:12.5px;color:#B3BDC7;line-height:1.85;margin-bottom:10px;}
-  .ft-note{font-size:11.5px;color:#76828F;line-height:1.8;}
+  .ft-info{font-size:12px;color:#B3BDC7;line-height:1.8;margin-bottom:8px;}
+  .ft-note{font-size:11px;color:#76828F;line-height:1.75;}
 
   /* ============ Quick bar ============ */
-  .quickbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:110;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(13,19,26,.74);border:1px solid rgba(216,166,108,.4);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 18px 44px rgba(0,0,0,.42);max-width:calc(100vw - 24px);}
-  .quickbar a,.quickbar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;border:none;background:transparent;color:#F1F4F7;text-decoration:none;font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:all .22s var(--ease);}
-  .quickbar svg{width:17px;height:17px;flex:none;}
-  .quickbar .qb-tel{background:linear-gradient(120deg,#E7C492,#C58B4B);color:#12181F;font-weight:700;}
-  .quickbar .qb-tel:hover{filter:brightness(1.06);}
-  .quickbar .qb-reserve:hover,.quickbar .qb-share:hover{background:rgba(216,166,108,.14);color:var(--gold-3);}
+  .quickbar{position:fixed;left:0;right:0;bottom:0;z-index:110;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(13,19,26,.93);border-top:1px solid rgba(216,166,108,.35);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
+  .quickbar a,.quickbar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:13px 8px;border-radius:13px;border:none;background:transparent;color:#F1F4F7;text-decoration:none;font-family:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;}
+  .quickbar svg{width:16px;height:16px;flex:none;}
+  .quickbar .qb-tel{background:linear-gradient(120deg,#E7C492,#C58B4B);color:#12181F;}
+  .quickbar .qb-reserve{border:1px solid rgba(216,166,108,.5);background:rgba(216,166,108,.08);color:var(--gold-3);}
+  .quickbar .qb-share{display:none;}
+  @media (min-width:721px){
+    body{padding-bottom:0;}
+    .quickbar{left:50%;right:auto;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;border:1px solid rgba(216,166,108,.4);box-shadow:0 18px 44px rgba(0,0,0,.42);}
+    .quickbar a,.quickbar button{padding:11px 20px;border-radius:999px;font-size:13.5px;}
+    .quickbar .qb-tel{padding:11px 22px;}
+    .quickbar .qb-reserve{border:none;background:transparent;color:#F1F4F7;}
+    .quickbar .qb-reserve:hover,.quickbar .qb-share:hover{background:rgba(216,166,108,.14);color:var(--gold-3);}
+    .quickbar .qb-share{display:inline-flex;}
+    .site-footer{padding-bottom:74px;}
+  }
 
-  /* ============ Toast ============ */
-  .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:150;background:rgba(13,19,26,.95);border:1px solid rgba(216,166,108,.5);color:#F4EEE4;font-size:13.5px;font-weight:600;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap;max-width:calc(100vw - 32px);}
+  /* ============ Toast / Lightbox ============ */
+  .toast{position:fixed;left:50%;bottom:82px;transform:translate(-50%,16px);z-index:500;background:rgba(13,19,26,.95);border:1px solid rgba(216,166,108,.5);color:#F4EEE4;font-size:13px;font-weight:600;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease);white-space:nowrap;max-width:calc(100vw - 32px);}
   .toast.show{opacity:1;transform:translate(-50%,0);}
-
-  /* ============ Lightbox ============ */
-  .lightbox{position:fixed;inset:0;z-index:200;background:rgba(6,10,14,.94);display:none;align-items:center;justify-content:center;padding:20px;}
+  .lightbox{position:fixed;inset:0;z-index:400;background:rgba(6,10,14,.95);display:none;align-items:center;justify-content:center;padding:16px;}
   .lightbox.open{display:flex;}
   .lb-body{display:flex;flex-direction:column;align-items:center;max-width:100%;max-height:100%;margin:0;}
   .lightbox img{max-width:min(1100px,100%);max-height:82vh;width:auto;height:auto;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#fff;object-fit:contain;}
-  .lightbox figcaption{color:#DDE2E8;font-size:13px;text-align:center;margin-top:14px;line-height:1.6;max-width:680px;}
-  .lb-close{position:absolute;top:16px;right:18px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:26px;cursor:pointer;line-height:1;}
+  .lightbox figcaption{color:#DDE2E8;font-size:13px;text-align:center;margin-top:12px;line-height:1.6;max-width:680px;}
+  .lb-close{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:26px;cursor:pointer;line-height:1;}
 
-  /* ============ Reveal ============ */
-  .reveal-ready [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease);}
-  .reveal-ready [data-reveal].is-in{opacity:1;transform:none;}
+  /* ============ Modal ============ */
+  .modal{position:fixed;inset:0;z-index:300;display:none;align-items:flex-end;justify-content:center;}
+  .modal.open{display:flex;}
+  .modal-back{position:absolute;inset:0;background:rgba(6,10,14,.76);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .modal-panel{position:relative;width:100%;max-height:90svh;background:linear-gradient(180deg,#151F2C 0%,#0D131A 100%);color:#fff;border:1px solid rgba(216,166,108,.32);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -20px 60px rgba(0,0,0,.5);animation:sheetUp .34s var(--ease);outline:none;}
+  @keyframes sheetUp{from{transform:translateY(30px);opacity:.6;}to{transform:none;opacity:1;}}
+  @keyframes popIn{from{transform:translateY(14px) scale(.98);opacity:0;}to{transform:none;opacity:1;}}
+  .modal-head{flex:none;display:flex;align-items:flex-start;gap:12px;padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(13,19,26,.55);}
+  .modal-title-wrap{flex:1;min-width:0;}
+  .modal-kicker{font-family:var(--serif-en);font-size:10.5px;letter-spacing:.22em;color:var(--gold-2);font-weight:600;text-transform:uppercase;line-height:1.3;}
+  .modal-title{font-family:var(--serif);font-size:clamp(19px,5.2vw,28px);font-weight:600;line-height:1.3;margin-top:4px;letter-spacing:-.02em;}
+  .modal-close{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:#fff;font-size:22px;line-height:1;cursor:pointer;}
+  .modal-close:hover{background:var(--gold);color:#12181F;border-color:var(--gold);}
+  .modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(22px + env(safe-area-inset-bottom));overscroll-behavior:contain;}
+  .modal-handle{display:block;width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:8px auto 0;}
+  @media (min-width:721px){
+    .modal{align-items:center;padding:24px;}
+    .modal-panel{max-width:760px;max-height:88vh;border-radius:26px;animation:popIn .3s var(--ease);}
+    .modal-head{padding:22px 26px 14px;}
+    .modal-body{padding:18px 26px 26px;}
+    .modal-handle{display:none;}
+    .modal-close{width:42px;height:42px;}
+  }
 
-  /* ============ Responsive ============ */
-  @media (min-width:981px){
-    .hero-bg{left:auto;right:3%;top:-7%;height:114%;width:auto;max-width:none;object-fit:initial;object-position:50% 50%;
-      -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 8%,rgba(0,0,0,.42) 16%,rgba(0,0,0,.8) 24%,#000 32%);
-      mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 8%,rgba(0,0,0,.42) 16%,rgba(0,0,0,.8) 24%,#000 32%);}
-    .hero::before{background:
-      linear-gradient(90deg,rgba(13,19,26,.9) 0%,rgba(13,19,26,.86) 32%,rgba(13,19,26,.62) 44%,rgba(13,19,26,.2) 55%,rgba(13,19,26,0) 64%),
-      linear-gradient(180deg,rgba(13,19,26,.66) 0%,rgba(13,19,26,.48) 7%,rgba(13,19,26,0) 15%,rgba(13,19,26,0) 86%,rgba(13,19,26,.55) 100%);}
+  /* modal content */
+  .m-lead{font-size:13px;color:#B9C4D0;line-height:1.7;margin-bottom:14px;}
+  .m-lead strong{color:#fff;font-weight:600;}
+  .m-block{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);}
+  .m-k{font-family:var(--serif-en);font-size:10.5px;letter-spacing:.22em;color:var(--gold-2);font-weight:600;text-transform:uppercase;}
+  .m-h3{font-family:var(--serif);font-size:clamp(17px,2.2vw,21px);font-weight:600;line-height:1.35;margin:4px 0 7px;letter-spacing:-.015em;}
+  .m-p{font-size:12.5px;color:#A9B5C2;line-height:1.75;}
+  .m-p + .m-p{margin-top:6px;}
+  .m-p strong{color:#fff;font-weight:600;}
+  .m-foot{font-size:11px;color:#8692A0;line-height:1.65;margin-top:10px;}
+  .m-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+  .m-cta .btn{flex:1 1 150px;padding:14px 16px;font-size:14px;}
+  .m-conds{display:grid;gap:8px;}
+  .m-cond{background:rgba(255,255,255,.045);border:1px solid rgba(216,166,108,.28);border-radius:15px;padding:12px 13px;}
+  .m-cond-head{display:flex;align-items:center;gap:8px;}
+  .m-cond-head .no{font-family:var(--serif-en);font-style:italic;font-size:19px;line-height:1;color:var(--gold-2);font-weight:500;}
+  .m-cond-head h4{font-family:var(--serif);font-size:17px;font-weight:600;line-height:1.25;letter-spacing:-.015em;}
+  .m-cond-head .tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--gold-3);border:1px solid rgba(216,166,108,.45);padding:2px 8px;border-radius:999px;background:rgba(197,139,75,.14);white-space:nowrap;}
+  .m-cond-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07);}
+  .m-cond-row:last-child{border-bottom:none;padding-bottom:0;}
+  .m-cond-row:first-of-type{margin-top:8px;border-top:1px solid rgba(255,255,255,.09);}
+  .m-cond-row span{font-size:11px;color:#93A0AE;font-weight:600;white-space:nowrap;}
+  .m-cond-row b{font-family:var(--serif);font-size:clamp(17px,4.7vw,21px);font-weight:700;color:#fff;text-align:right;line-height:1.3;letter-spacing:-.01em;}
+  .m-cond-row b small{font-family:var(--sans);font-size:10.5px;font-weight:700;color:var(--gold-2);margin-left:4px;}
+  .m-fig{position:relative;margin:0;border-radius:15px;overflow:hidden;border:1px solid rgba(216,166,108,.26);background:#F3EEE5;cursor:zoom-in;}
+  .m-fig img{width:100%;height:auto;display:block;}
+  .m-fig.contain img{aspect-ratio:4/5;object-fit:contain;background:linear-gradient(160deg,#F3EEE5,#E8E0D3);padding:8px;}
+  .m-fig.wide-fit img{aspect-ratio:16/9;object-fit:contain;background:linear-gradient(160deg,#F3EEE5,#E8E0D3);padding:6px;}
+  .m-fig figcaption{background:linear-gradient(180deg,#141E2A,#0D131A);color:#E8ECF1;font-size:11.5px;font-weight:600;padding:8px 11px;line-height:1.45;display:flex;gap:8px;align-items:baseline;justify-content:space-between;}
+  .m-fig figcaption small{color:var(--gold-2);font-size:10px;font-weight:600;white-space:nowrap;}
+  .m-fig.solo{margin-top:12px;}
+  .m-hug{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:16px;border:1px solid rgba(216,166,108,.42);background:linear-gradient(120deg,rgba(216,166,108,.16),rgba(216,166,108,.04));margin-bottom:12px;}
+  .seal{flex:none;width:54px;height:54px;border-radius:50%;border:1.5px solid var(--gold-2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);line-height:1.1;color:var(--gold-3);background:rgba(13,19,26,.5);}
+  .seal span{font-size:11px;font-weight:600;}
+  .seal b{font-size:13px;font-weight:700;}
+  .m-hug h3{font-family:var(--serif);font-size:clamp(14.5px,1.7vw,18px);font-weight:600;line-height:1.42;letter-spacing:-.01em;}
+  .m-hug p{font-size:10.5px;color:#A9B5C2;line-height:1.6;margin-top:4px;}
+  .m-figs-2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .m-figs-2 .span2{grid-column:1/-1;}
+  .m-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 6px;}
+  .m-stat{border:1px solid rgba(216,166,108,.28);background:rgba(216,166,108,.07);border-radius:12px;padding:9px 4px;text-align:center;min-width:0;}
+  .m-stat b{display:block;font-family:var(--serif);font-size:clamp(17px,4.8vw,24px);font-weight:600;color:#fff;line-height:1.1;}
+  .m-stat b small{font-family:var(--sans);font-size:10px;color:var(--gold-2);font-weight:600;margin-left:1px;}
+  .m-stat span{display:block;font-size:9.5px;color:#93A0AE;margin-top:3px;line-height:1.3;}
+  .m-stats-note{font-size:11.5px;color:#93A0AE;line-height:1.6;margin-bottom:2px;}
+  .m-table{width:100%;border-collapse:collapse;margin-top:4px;}
+  .m-table th,.m-table td{padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.09);font-size:12px;text-align:left;vertical-align:top;line-height:1.6;}
+  .m-table tr:first-child th,.m-table tr:first-child td{border-top:1px solid var(--gold);}
+  .m-table th{width:76px;color:var(--gold-2);font-weight:600;white-space:nowrap;}
+  .m-table td{color:#E7ECF1;}
+  .m-chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .m-chips li{font-size:11px;font-weight:600;color:var(--gold-3);border:1px solid rgba(216,166,108,.35);background:rgba(216,166,108,.08);padding:5px 10px;border-radius:999px;white-space:nowrap;}
+  .m-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:11px;}
+  .m-tab{padding:8px 1px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#DCE3EA;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;line-height:1.25;}
+  .m-tab span{display:block;font-size:9px;font-weight:500;color:#8E9AA7;margin-top:1px;}
+  .m-tab.is-active{background:linear-gradient(120deg,#E7C492,#C58B4B);border-color:transparent;color:#12181F;}
+  .m-tab.is-active span{color:rgba(18,24,31,.72);}
+  .m-tab.wide{font-size:10.5px;letter-spacing:-.02em;}
+  .m-tab.wide.is-active{font-size:10.5px;}
+  .m-plan-media{position:relative;margin:0;border-radius:15px;overflow:hidden;background:#F8F5F0;border:1px solid rgba(216,166,108,.28);cursor:zoom-in;}
+  .m-plan-media img{width:100%;height:auto;display:block;}
+  .zoom-chip{position:absolute;right:9px;bottom:9px;z-index:2;background:rgba(13,19,26,.72);color:#F2E9DC;font-size:10.5px;font-weight:600;letter-spacing:.03em;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);pointer-events:none;}
+  .m-plan-kicker{font-family:var(--serif-en);font-size:11px;letter-spacing:.22em;color:var(--gold-2);font-weight:600;margin-top:13px;}
+  .m-plan-name{font-family:var(--serif);font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.35;margin:2px 0 9px;letter-spacing:-.015em;}
+  .m-area{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--gold);margin-bottom:12px;}
+  .m-area > div{padding:7px 4px 7px 0;border-bottom:1px solid rgba(255,255,255,.1);min-width:0;}
+  .m-area dt{font-size:10.5px;color:#8E9AA7;}
+  .m-area dd{font-size:12.5px;font-weight:600;color:#fff;line-height:1.4;}
+  .m-area dd span{display:block;font-size:10.5px;font-weight:400;color:#8E9AA7;}
+  .m-gal{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .m-gal .m-fig img{aspect-ratio:4/5;object-fit:cover;}
+  .m-gal .m-fig.kitchen img{object-position:50% 55%;}
+  .m-prem{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .m-prem-item{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:13px;padding:10px 11px;min-width:0;}
+  .m-prem-item .no{font-family:var(--serif-en);font-size:9.5px;letter-spacing:.16em;color:var(--gold-2);font-weight:600;}
+  .m-prem-item h4{font-family:var(--serif);font-size:14.5px;font-weight:600;margin:2px 0;line-height:1.3;}
+  .m-prem-item p{font-size:10.5px;color:#93A0AE;line-height:1.45;}
+  .m-prem-item small{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:600;color:var(--gold-3);background:rgba(197,139,75,.18);padding:2px 7px;border-radius:999px;}
+  .m-addr{border:1px solid rgba(216,166,108,.3);background:rgba(255,255,255,.04);border-radius:16px;padding:13px 14px;margin-top:12px;}
+  .m-addr .k{font-family:var(--serif-en);font-size:10.5px;letter-spacing:.22em;color:var(--gold-2);font-weight:600;}
+  .m-addr h3{font-family:var(--serif);font-size:18px;font-weight:600;margin-top:4px;line-height:1.35;letter-spacing:-.015em;}
+  .m-addr p{font-size:12px;color:#A9B5C2;margin-top:2px;}
+  .m-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .m-link{display:inline-flex;align-items:center;gap:6px;padding:11px 15px;border-radius:999px;border:1px solid rgba(216,166,108,.45);background:rgba(216,166,108,.08);color:#F1E6D6;font-size:12.5px;font-weight:700;text-decoration:none;transition:all .25s;}
+  .m-link:hover{background:var(--gold);color:#12181F;border-color:var(--gold);}
+  .m-faq-q{font-family:var(--serif);font-size:15px;font-weight:600;color:#fff;margin-top:14px;line-height:1.5;letter-spacing:-.01em;}
+  .m-faq-q:first-child{margin-top:0;}
+  .m-faq-a{font-size:12px;color:#A9B5C2;line-height:1.75;margin-top:5px;}
+  @media (min-width:721px){
+    .m-lead{font-size:15px;}
+    .m-p{font-size:14px;}
+    .m-foot{font-size:12px;}
+    .m-conds{grid-template-columns:repeat(3,1fr);gap:10px;}
+    .m-cond{padding:14px 15px 13px;}
+    .m-cond-row{flex-direction:column;align-items:flex-start;gap:1px;padding:7px 0;}
+    .m-cond-row b{font-size:18.5px;text-align:left;}
+    .m-cond-row b small{white-space:nowrap;}
+    .m-prem{grid-template-columns:repeat(3,1fr);}
+    .m-prem-item{padding:12px 13px;}
+    .m-prem-item h4{font-size:16px;}
+    .m-prem-item p{font-size:11.5px;}
+    .m-gal{grid-template-columns:repeat(4,1fr);}
+    .m-figs-2{gap:12px;}
+    .m-table th,.m-table td{font-size:13.5px;padding:10px 4px;}
+    .m-table th{width:92px;}
+    .m-chips li{font-size:12.5px;}
+    .m-tab{font-size:15px;padding:10px 2px;}
+    .m-tab.wide,.m-tab.wide.is-active{font-size:13px;}
+    .m-tab span{font-size:10.5px;}
+    .m-addr h3{font-size:22px;}
+    .m-faq-q{font-size:17px;}
+    .m-faq-a{font-size:14px;}
+    .m-area dd{font-size:14px;}
+    .m-hug{padding:16px 18px;gap:16px;}
+    .m-hug .seal{width:66px;height:66px;}
+    .m-hug .seal span{font-size:13px;}
+    .m-hug .seal b{font-size:15px;}
+    .m-hug h3{font-size:20px;}
+    .m-hug p{font-size:12px;}
   }
-  @media (max-width:1080px){
-    .hd-nav{display:none;}
-    .hd-tel{display:none;}
-    .hd-mobile{display:flex;}
-    .hero-side{display:none;}
-  }
-  @media (max-width:980px){
-    [id]{scroll-margin-top:78px;}
-    .construct-media{width:min(60vw,230px);}
-    .hero-inner{padding-top:118px;padding-bottom:36px;}
-    .hero-copy{max-width:none;}
-    .offer-top{grid-template-columns:1fr;}
-    .offer-side{grid-template-rows:auto;}
-    .cond-grid{grid-template-columns:1fr;}
-    .match{grid-template-columns:1fr;}
-    .res-split{grid-template-columns:1fr;gap:30px;}
-    .res-visual{max-width:460px;margin:0 auto;width:100%;}
-    .construct-row{grid-template-columns:1fr;text-align:left;}
-    .construct-media{margin:0 auto;}
-    .overview-panel{grid-template-columns:1fr;gap:26px;}
-    .overview-panel .frame{max-width:520px;margin:0 auto;}
-    .gal-grid{grid-template-columns:1fr 1fr;gap:12px;}
-    .concierge-split{grid-template-columns:1fr;gap:28px;}
-    .concierge-visual{max-width:420px;margin:0 auto;width:100%;}
-    .commercial-split{grid-template-columns:1fr;gap:24px;}
-    .unit-grid{grid-template-columns:1fr;gap:24px;}
-    .siteplan-card{grid-template-columns:1fr;gap:20px;}
-    .tf-opts{grid-template-columns:1fr 1fr;}
-    .loc-panel{grid-template-columns:1fr;gap:26px;}
-    .infra-grid{grid-template-columns:1fr 1fr;}
-    .finance-grid{grid-template-columns:1fr;}
-    .visit-grid{grid-template-columns:1fr;gap:26px;}
-    .hero-stats{grid-template-columns:repeat(2,1fr);}
-    .stat{padding:16px 14px 16px 16px;border-left:1px solid rgba(255,255,255,.1);}
-    .stat:nth-child(odd){border-left:none;padding-left:0;}
-    .stat:nth-child(n+3){border-top:1px solid rgba(255,255,255,.1);}
-    .stat:last-child{grid-column:span 2;}
-  }
-  @media (max-width:720px){
-    body{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
-    .hd-inner{height:64px;}
-    .brand img{width:36px;height:36px;}
-    .brand strong{font-size:15.5px;}
-    .brand small{font-size:10px;letter-spacing:.16em;}
-    .eyebrow{font-size:11px;letter-spacing:.22em;margin-bottom:14px;gap:9px;}
-    .eyebrow::before{width:22px;}
-    .hero h1{font-size:clamp(36px,10.4vw,54px);}
-    .hero-sub{font-size:14px;line-height:1.7;}
-    .hero-sub br{display:none;}
-    .sec-label{letter-spacing:.16em;font-size:11px;gap:8px;}
-    .sec-label b{font-size:13.5px;}
-    .sec-label::before,.sec-label::after{width:12px;}
-    .sub-head .sec-label span{display:none;}
-    .gal-item.wide{grid-column:auto;}
-    .gal-item.wide img{aspect-ratio:4/5;}
-    .gal-quote{grid-column:span 2;}
-    .hero-chips li{font-size:11.5px;padding:7px 11px;gap:5px;}
-    .hero-actions{gap:9px;margin-top:24px;}
-    .hero-actions .btn{flex:1 1 140px;padding:15px 14px;font-size:14px;}
-    .hero-statbar{position:relative;}
-    .stat b{font-size:28px;}
-    .sec{padding:42px 0;}
-    .sec-head h2{font-size:clamp(26px,7.6vw,36px);}
-    .docs-grid{grid-template-columns:1fr;}
-    .doc-media{aspect-ratio:4/4.4;}
-    .duo-grid{grid-template-columns:1fr;}
-    .rental-block{margin-top:40px;}
-    .trust-head{flex-direction:row;align-items:flex-start;padding:20px;gap:14px;}
-    .seal{width:58px;height:58px;}
-    .seal span{font-size:11.5px;}
-    .seal b{font-size:13px;}
-    .common-band{padding:20px;gap:6px;}
-    .cond-card{padding:24px 20px 22px;}
-    .match-result{padding-top:16px;}
-    .gal-item figcaption{font-size:13px;padding:11px 12px 12px;}
-    .gal-item figcaption span{font-size:13.5px;}
-    .gal-item figcaption small{display:none;}
-    .gal-quote{padding:22px 18px;}
-    .prem-grid{grid-template-columns:1fr 1fr;gap:10px;}
-    .prem-item{padding:15px 14px 13px;}
-    .unit-tabs{grid-template-columns:1fr 1fr;}
-    .tf-opts{grid-template-columns:1fr 1fr;}
-    .tf-rec{padding:18px;}
-    .infra-grid{grid-template-columns:1fr;}
-    .loan-card{grid-template-columns:minmax(0,.62fr) 1fr;gap:14px;}
-    .reserve-card{padding:22px 18px;}
-    .faq-item summary{font-size:14px;padding:16px 44px 16px 16px;}
-    .faq-a{padding:0 16px 16px;font-size:13.5px;}
-    .struct-points li{flex-direction:column;gap:2px;}
-    .struct-points b{min-width:0;}
-    .quickbar{left:0;right:0;bottom:0;transform:none;max-width:none;border-radius:0;border-left:none;border-right:none;border-bottom:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(13,19,26,.92);}
-    .quickbar .qb-share{display:none;}
-    .quickbar a,.quickbar button{padding:14px 8px;font-size:15px;border-radius:14px;}
-    .quickbar .qb-reserve{border:1px solid rgba(216,166,108,.5);background:rgba(216,166,108,.08);color:var(--gold-3);}
-    .hero-event{margin-top:16px;padding:8px 14px 8px 9px;font-size:11.5px;gap:8px;}
-    .hero-event small{display:block;white-space:normal;font-size:10.5px;}
-    .event-band{padding:20px;gap:14px;}
-    .event-band .btn{width:100%;}
-    .event-gift{width:52px;height:52px;}
-    .event-gift svg{width:23px;height:23px;}
-    .toast{bottom:calc(92px + env(safe-area-inset-bottom));}
-    .ft-actions{width:100%;}
-    .lb-close{top:10px;right:10px;}
-  }
-  @media (max-width:480px){
-    .brand small{display:none;}
-    .hero-chips li{padding:7px 11px;font-size:11px;}
-    .hero-stats{grid-template-columns:repeat(2,1fr);}
-    .loan-card{grid-template-columns:1fr;gap:14px;}
-    .loan-card img{max-width:230px;margin:0 auto;}
-    .match-result .btn{width:100%;}
-    .tf-opts{grid-template-columns:1fr;}
-    .tf-opt{flex-direction:row;align-items:baseline;gap:10px;padding:14px 16px;}
-    .tf-opt small{margin-left:auto;text-align:right;}
-    .cond-list dd{font-size:21px;}
-    .gal-grid{grid-template-columns:1fr 1fr;}
-    .prem-grid{grid-template-columns:1fr;}
-  }
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto;}
-    .reveal-ready [data-reveal]{opacity:1 !important;transform:none !important;transition:none !important;}
-    .ribbon-track{animation:none !important;}
     *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important;}
   }
-
-  /* ============ Compact layout (2026-12-26 중복 제거·압축) ============ */
-  .sec{padding:clamp(52px,6vw,88px) 0;}
-  .sec-head{margin-bottom:clamp(22px,3.2vw,40px);}
-  .hero-statbar{padding-bottom:96px;}
-  .sec-desc{margin-top:12px;}
-  .sub-head{margin:0 auto clamp(18px,2.4vw,28px);}
-  .site-footer{padding:30px 0 32px;}
-  .ft-top{padding-bottom:14px;margin-bottom:14px;}
-  .ft-info{margin-bottom:8px;}
-
-  .blk-head{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;margin:0 0 10px;}
-  .blk-head h3{font-family:var(--serif);font-size:clamp(18px,2.1vw,24px);font-weight:600;line-height:1.3;letter-spacing:-.015em;margin:0;}
-  .sub-block{margin-top:20px;padding-top:18px;border-top:1px solid var(--hair-ink);}
-  .sec-dark .sub-block{border-top-color:var(--hair-dark);}
-
-  /* 선택형 특별조건 3가지 – 컴팩트 카드 */
-  .cc-list{display:grid;gap:9px;}
-  .cc{position:relative;background:#fff;border:1px solid var(--hair-ink);border-radius:18px;padding:13px 16px 12px;box-shadow:0 10px 26px rgba(26,33,43,.05);min-width:0;}
-  .cc::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
-  .cc-head{display:flex;align-items:center;gap:10px;}
-  .cc-no{font-family:var(--serif-en);font-style:italic;font-size:22px;line-height:1;color:rgba(197,139,75,.6);font-weight:500;}
-  .cc-head h3{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.25;letter-spacing:-.015em;}
-  .cc-tag{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--gold-deep);border:1px solid rgba(197,139,75,.4);padding:2px 9px;border-radius:999px;background:rgba(197,139,75,.06);white-space:nowrap;}
-  .cc-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;margin-top:7px;padding-top:7px;border-top:1px solid var(--hair-ink);}
-  .cc-row span{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;}
-  .cc-row b{font-family:var(--serif);font-size:clamp(17px,1.9vw,21px);font-weight:700;color:var(--ink);letter-spacing:-.01em;margin-left:5px;}
-  .cc-row small{font-family:var(--sans);font-size:11px;font-weight:700;color:var(--gold-deep);margin-left:4px;}
-  .cc-cta{display:flex;justify-content:center;margin-top:12px;}
-
-  /* 허그 보증 – 컴팩트 스트립 */
-  .trust-strip{display:flex;align-items:center;gap:13px;margin-top:12px;padding:13px 14px;border-radius:18px;border:1px solid rgba(197,139,75,.42);background:linear-gradient(120deg,#FBF6EE,#F3E9DA);}
-  .trust-strip .seal{width:54px;height:54px;}
-  .trust-strip .seal span{font-size:11px;}
-  .trust-strip .seal b{font-size:13px;}
-  .ts-copy{flex:1 1 auto;min-width:0;}
-  .ts-copy h3{font-family:var(--serif);font-size:clamp(14.5px,1.7vw,19px);font-weight:600;line-height:1.4;letter-spacing:-.01em;}
-  .ts-copy p{font-size:11px;color:#7A6147;line-height:1.55;margin-top:3px;}
-  .doc-mini{position:relative;flex:none;width:54px;margin:0;border-radius:8px;overflow:hidden;border:1px solid rgba(197,139,75,.45);background:#fff;cursor:zoom-in;}
-  .doc-mini img{width:100%;height:auto;display:block;}
-  .doc-mini span{position:absolute;left:0;right:0;bottom:0;background:rgba(13,19,26,.62);color:#fff;font-size:9.5px;font-weight:700;text-align:center;padding:2px 0;letter-spacing:.04em;}
-
-  /* 홍보 이미지 컴팩트 3열 썸네일 */
-  .doc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px;max-width:880px;margin-left:auto;margin-right:auto;}
-  .doc-thumb{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--hair-ink);cursor:zoom-in;box-shadow:0 8px 20px rgba(26,33,43,.06);min-width:0;display:flex;flex-direction:column;transition:transform .3s var(--ease),box-shadow .3s var(--ease);}
-  .doc-thumb:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(26,33,43,.12);}
-  .doc-thumb .dt-media{aspect-ratio:4/5;background:linear-gradient(160deg,#F3EEE5,#E8E0D3);display:flex;align-items:center;justify-content:center;padding:7px;}
-  .doc-thumb .dt-media img{width:100%;height:100%;object-fit:contain;display:block;border-radius:4px;}
-  .doc-thumb figcaption{padding:8px 6px 9px;border-top:1px solid var(--hair-ink);font-family:var(--serif);font-size:11.5px;font-weight:600;color:var(--ink);text-align:center;line-height:1.3;}
-  .doc-thumb .zoom-chip{right:6px;bottom:auto;top:6px;font-size:9.5px;padding:3px 7px;}
-
-  /* 하이라이트 2x2 카드 */
-  .hl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
-  .hl-card{min-width:0;border-radius:16px;padding:13px 14px 12px;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--hair-dark);}
-  .hl-no{font-family:var(--serif-en);font-style:italic;font-size:13px;font-weight:600;color:var(--gold-2);letter-spacing:.08em;display:block;line-height:1;}
-  .hl-card h3{font-family:var(--serif);font-size:clamp(15px,1.6vw,19px);font-weight:600;line-height:1.32;letter-spacing:-.01em;margin:5px 0 4px;}
-  .hl-card p{font-size:12px;color:var(--muted-dark);line-height:1.55;}
-  .hl-card p strong{color:#fff;font-weight:600;}
-
-  /* 이미지 + 텍스트 컴팩트 행 */
-  .split-row{display:grid;grid-template-columns:minmax(0,.66fr) 1.34fr;gap:14px;align-items:center;margin-top:12px;padding:12px;border-radius:18px;border:1px solid var(--hair-ink);background:#fff;box-shadow:0 10px 26px rgba(26,33,43,.05);}
-  .sec-dark .split-row{background:linear-gradient(120deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border-color:var(--hair-dark);box-shadow:none;}
-  .split-media{position:relative;margin:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:#F8F5F0;border:1px solid rgba(197,139,75,.3);min-width:0;align-self:center;}
-  .split-media img{width:100%;height:auto;display:block;}
-  .split-media.tall-fit img{aspect-ratio:4/5;object-fit:contain;background:#F3EEE5;}
-  .split-media .zoom-chip{right:6px;bottom:6px;font-size:9.5px;padding:3px 7px;}
-  .split-copy{min-width:0;}
-  .split-copy .sec-label{margin-bottom:3px;flex-wrap:nowrap;white-space:nowrap;font-size:10px;letter-spacing:.16em;gap:7px;}
-  .split-copy .sec-label::before,.split-copy .sec-label::after{display:none;}
-  .split-copy .sec-label b{font-size:12.5px;}
-  .split-copy .sec-label span{overflow:hidden;text-overflow:ellipsis;}
-  .split-copy h3{font-family:var(--serif);font-size:clamp(16.5px,1.9vw,23px);font-weight:600;line-height:1.33;letter-spacing:-.015em;}
-  .split-copy p{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:5px;}
-  .sec-dark .split-copy p{color:var(--muted-dark);}
-  .sec-dark .split-copy p strong{color:#fff;}
-  .chip-row{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
-  .chip-row li{font-size:11.5px;font-weight:600;color:var(--gold-deep);border:1px solid rgba(197,139,75,.35);background:rgba(197,139,75,.07);padding:4px 9px;border-radius:999px;white-space:nowrap;}
-  .sec-dark .chip-row li{color:var(--gold-3);border-color:rgba(216,166,108,.35);background:rgba(216,166,108,.08);}
-
-  /* 갤러리 4컷 + 컨시어지 6종 압축 */
-  .gal-grid.gal-4{grid-template-columns:repeat(4,1fr);gap:11px;}
-  .gal-4 .gal-item{border-radius:16px;box-shadow:0 8px 20px rgba(26,33,43,.06);}
-  .gal-4 .gal-item img{aspect-ratio:4/5;}
-  .gal-4 .gal-item figcaption{font-size:12.5px;padding:8px 10px 9px;gap:5px;}
-  .gal-4 .gal-item figcaption span{font-size:12.5px;}
-  .prem-grid.compact{margin-top:0;gap:7px;grid-template-columns:repeat(2,1fr);}
-  .prem-grid.compact .prem-item{border-radius:13px;padding:10px 12px 9px;}
-  .prem-grid.compact .prem-no{font-size:9.5px;letter-spacing:.16em;}
-  .prem-grid.compact h4{font-size:14px;margin:2px 0 1px;}
-  .prem-grid.compact p{font-size:11px;line-height:1.45;}
-  .prem-grid.compact small{margin-top:4px;font-size:9.5px;padding:2px 7px;}
-
-  /* 사업개요 컴팩트 테이블 */
-  .overview.compact{margin-top:18px;padding-top:16px;}
-  .overview.compact .blk-head{margin-bottom:6px;}
-  .info-table.compact th,.info-table.compact td{padding:8px 4px;font-size:12.5px;line-height:1.55;}
-  .info-table.compact th{width:78px;}
-
-  /* 평면도 컴팩트 */
-  .unit-tabs.compact{grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:0 auto 12px;}
-  .unit-tabs.compact .utab{padding:9px 4px;border-radius:13px;}
-  .unit-tabs.compact .utab b{font-size:19px;}
-  .unit-tabs.compact .utab span{font-size:10.5px;}
-  .unit-card.compact{padding:13px;border-radius:22px;}
-  .unit-card.compact .unit-grid{gap:14px;}
-  .unit-card.compact .unit-info h3{margin:3px 0 9px;font-size:clamp(18px,2.1vw,26px);}
-  .unit-card.compact .unit-kicker{font-size:11.5px;}
-  .area-list.grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--gold);margin-bottom:11px;}
-  .area-list.grid > div{display:block;padding:7px 4px 7px 2px;border-bottom:1px solid var(--hair-dark);}
-  .area-list.grid dt{font-size:10.5px;color:var(--muted-dark);}
-  .area-list.grid dd{font-size:12.5px;font-weight:600;text-align:left;margin-top:1px;}
-  .area-list.grid dd span{display:block;font-size:10.5px;font-weight:400;}
-  .unit-card.compact .btn{padding:13px 18px;font-size:14px;}
-  .siteplan-mini{margin-top:12px;padding:12px 13px;border-radius:18px;border:1px solid var(--hair-dark);background:rgba(255,255,255,.035);}
-  .sm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
-  .sm-head h3{font-family:var(--serif);font-size:clamp(14.5px,1.6vw,18px);font-weight:600;line-height:1.3;}
-  .sm-head .btn{padding:8px 13px;font-size:11.5px;flex:none;}
-  .sm-media{position:relative;margin:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:#F8F5F0;border:1px solid rgba(216,166,108,.25);}
-  .sm-media img{width:100%;height:auto;display:block;}
-  .sm-media .zoom-chip{right:8px;bottom:8px;font-size:10px;padding:4px 8px;}
-
-  /* 입주 자금 컴팩트 */
-  .finance.compact{margin-top:24px;padding-top:20px;}
-  .finance-grid.compact{gap:10px;}
-  .finance-stack.compact{gap:8px;}
-  .support-card.compact{padding:13px 15px 12px;border-radius:16px;}
-  .support-card.compact h4{font-size:16.5px;margin:3px 0 4px;}
-  .support-card.compact p{font-size:12px;line-height:1.6;}
-  .loan-card.compact{padding:11px;border-radius:16px;gap:12px;grid-template-columns:minmax(0,.5fr) 1fr;}
-  .loan-card.compact img{border-radius:9px;}
-  .loan-card.compact figcaption strong{font-size:clamp(14.5px,1.6vw,19px);margin-top:2px;}
-  .loan-card.compact figcaption p{margin-top:5px;font-size:11.5px;}
-  .loan-card.compact figcaption small{margin-top:7px;font-size:10.5px;padding:4px 9px;}
-
-  /* 방문예약 컴팩트 */
-  .visit-grid{gap:14px;}
-  .visit-info{min-width:0;}
-  .call-card.compact{padding:16px 16px 14px;border-radius:20px;}
-  .call-card.compact .call-num{font-size:clamp(28px,3.4vw,40px);margin:4px 0 5px;}
-  .call-card.compact p{font-size:12px;margin-bottom:11px;}
-  .call-card.compact .btn{padding:13px 14px;font-size:13.5px;}
-  .visit-info .visit-block{padding:13px 15px;margin-bottom:10px;border-radius:16px;}
-  .visit-info .visit-block h3{font-size:15px;margin:4px 0 8px;line-height:1.4;}
-  .visit-info .visit-block .map-links{margin-top:0;}
-  .visit-info .visit-block .map-link{padding:9px 14px;font-size:12.5px;}
-  .reserve-card.compact{padding:18px 15px 16px;border-radius:22px;}
-  .reserve-head{margin-bottom:11px;}
-  .reserve-head h3{font-size:clamp(19px,2.1vw,25px);}
-  .reserve-head p{font-size:12px;}
-  .reserve-gift{display:flex;align-items:center;gap:8px;margin-bottom:11px;padding:8px 11px;border-radius:12px;background:linear-gradient(100deg,#141E2A,#0D131A);border:1px solid rgba(216,166,108,.45);color:#C8D1DB;font-size:11px;line-height:1.45;}
-  .reserve-gift .ev-ic{width:21px;height:21px;flex:none;}
-  .reserve-gift .ev-ic svg{width:12px;height:12px;}
-  .reserve-gift strong{color:var(--gold-3);font-weight:700;}
-  .rf-field{margin-bottom:9px;}
-  .rf-label{margin-bottom:4px;font-size:12.5px;}
-  .rf-input,.rf-textarea{padding:10px 12px;font-size:15px;}
-  .rf-textarea{min-height:58px;}
-  .rf-hint{margin-top:3px;font-size:11px;}
-  .rf-chips{gap:6px;}
-  .rf-chip span{padding:9px 3px;font-size:12.5px;}
-  .rf-agree{padding:9px 10px;font-size:11.5px;}
-  .rf-submit{margin-top:9px;padding:14px 10px;font-size:15px;}
-  .reserve-alt{margin-top:8px;font-size:11.5px;}
-
-  .faq{margin-top:30px;}
-  .faq-head{margin-bottom:12px;}
-  .faq-list .faq-item{border-radius:13px;margin-bottom:7px;}
-  .faq-item summary{padding:13px 40px 13px 15px;font-size:13.5px;}
-  .faq-item summary::after{right:15px;font-size:21px;}
-  .faq-a{padding:0 15px 13px;font-size:12.5px;line-height:1.7;}
-
-  @media (min-width:900px){
-    .cc-list{grid-template-columns:repeat(3,1fr);}
-    .hl-grid{grid-template-columns:repeat(4,1fr);}
-    .prem-grid.compact{grid-template-columns:repeat(3,1fr);}
-    .doc-row{gap:14px;}
-  }
-  @media (max-width:980px){
-    .prem-grid.compact .prem-item p{display:none;}
-    .gal-grid.gal-4{grid-template-columns:repeat(2,1fr);gap:9px;}
-  }
-  @media (max-width:720px){
-    .sec{padding:42px 0;}
-    .sec-head h2{font-size:clamp(23px,6.6vw,32px);}
-    .blk-head h3{font-size:18px;}
-    .split-row{grid-template-columns:minmax(0,.62fr) 1.38fr;gap:12px;padding:10px;}
-    .doc-thumb figcaption{font-size:10.5px;padding:7px 4px 8px;}
-    .doc-thumb .dt-media{padding:5px;}
-    .hl-card{padding:11px 12px 10px;border-radius:14px;}
-    .hl-card p{font-size:11.5px;}
-    .trust-strip{gap:10px;padding:11px 12px;}
-    .trust-strip .seal{width:46px;height:46px;}
-    .trust-strip .seal span{font-size:10px;}
-    .trust-strip .seal b{font-size:11.5px;}
-    .doc-mini{width:46px;}
-  }
-  @media (max-width:480px){
-    .loan-card.compact{grid-template-columns:minmax(0,.56fr) 1fr;gap:10px;}
-    .loan-card.compact img{max-width:none;margin:0;}
-    .loan-card.compact figcaption p{display:none;}
-  }
-  @media (max-width:980px){
-    .hero-stats{grid-template-columns:repeat(4,1fr);}
-    .stat{padding:11px 8px 11px 10px;border-left:1px solid rgba(255,255,255,.1);border-top:none;min-width:0;}
-    .stat:nth-child(odd){border-left:1px solid rgba(255,255,255,.1);padding-left:10px;}
-    .stat:first-child{border-left:none;padding-left:0;}
-    .stat:nth-child(n+3){border-top:none;}
-    .stat:last-child{grid-column:auto;}
-    .stat-extra{display:none !important;}
-    .stat b{font-size:21px;}
-    .stat .unit{font-size:10px;margin-left:2px;}
-    .stat small{font-size:9.5px;margin-top:3px;line-height:1.35;}
-    .hero-statbar{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
-  }
-
 </style>
+</head>
 <body>
-
-<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
 <!-- ================= HEADER ================= -->
 <header class="site-header" id="top">
@@ -927,13 +466,14 @@
         <small>Centum Ublesse · Gwangyang</small>
       </span>
     </a>
-    <nav class="hd-nav" aria-label="섹션 바로가기">
-      <a href="#special">특별조건</a>
-      <a href="#residence">랜드마크</a>
-      <a href="#gallery">갤러리</a>
-      <a href="#units">평면도</a>
-      <a href="#location">입지·자금</a>
-      <a href="#visit">방문예약</a>
+    <nav class="hd-nav" aria-label="주요 안내">
+      <a href="#special" data-open="special">특별조건</a>
+      <a href="#hug" data-open="hug">HUG 보증</a>
+      <a href="#design" data-open="design">설계·대출</a>
+      <a href="#plan" data-open="plan">평면도</a>
+      <a href="#gallery" data-open="gallery">인테리어</a>
+      <a href="#location" data-open="location">입지</a>
+      <a href="#reserve">방문예약</a>
     </nav>
     <a class="hd-tel" href="tel:1666-2553" aria-label="전화 상담 1666-2553">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
@@ -959,16 +499,17 @@
       <button type="button" class="drawer-close" id="drawerClose" aria-label="메뉴 닫기">×</button>
     </div>
     <nav class="drawer-nav" aria-label="모바일 메뉴">
-      <a href="#special"><b>01</b> 특별조건 <small>OFFER</small></a>
-      <a href="#residence"><b>02</b> 랜드마크·설계 <small>DESIGN</small></a>
-      <a href="#gallery"><b>03</b> 갤러리·컨시어지 <small>GALLERY</small></a>
-      <a href="#units"><b>04</b> 평면도 <small>PLANS</small></a>
-      <a href="#location"><b>05</b> 입지·입주자금 <small>LOCATION</small></a>
-      <a href="#visit"><b>06</b> 방문예약·FAQ <small>VISIT</small></a>
+      <a href="#special" data-open="special"><b>01</b> 특별조건 3가지 <small>OFFER</small></a>
+      <a href="#hug" data-open="hug"><b>02</b> HUG 보증·세금 0원 <small>HUG</small></a>
+      <a href="#design" data-open="design"><b>03</b> 버팀목 대출·설계 <small>DESIGN</small></a>
+      <a href="#plan" data-open="plan"><b>04</b> 평면도 84A~84D <small>PLANS</small></a>
+      <a href="#gallery" data-open="gallery"><b>05</b> 인테리어·컨시어지 <small>GALLERY</small></a>
+      <a href="#location" data-open="location"><b>06</b> 입지·모델하우스 <small>LOCATION</small></a>
+      <a href="#reserve" data-close-drawer="1"><b>07</b> 방문예약 신청 <small>RESERVE</small></a>
     </nav>
     <div class="drawer-cta">
       <a class="btn btn-gold" href="tel:1666-2553">전화상담 1666-2553</a>
-      <a class="btn btn-glass" href="#reserve">방문예약 신청</a>
+      <a class="btn btn-glass" href="#reserve" data-close-drawer="1">방문예약 신청</a>
     </div>
   </div>
 </div>
@@ -978,398 +519,88 @@
   <img class="hero-bg" src="assets/hero_tower.jpg" alt="광양 센텀유블레스 40층 단지 전경 (드론 촬영)" width="540" height="956" fetchpriority="high">
   <div class="wrap hero-inner">
     <div class="hero-copy">
-      <p class="eyebrow">Gwangyang Jungdong · 40F Landmark Residence</p>
-      <h1>광양 중동 40층<br><em>센텀유블레스</em></h1>
-      <p class="hero-sub">광양시청 인근 중동 중심, 지하 3층~지상 40층 3개 동 376세대.<br>전 세대 전용 84㎡ 10년 민간임대 아파트입니다.</p>
-      <ul class="hero-chips">
-        <li><span>실입주금</span><strong>2,000만 원대~</strong></li>
-        <li><span>입주지원비</span><strong>200만 원</strong></li>
-        <li><span>허그 주택도시보증공사</span><strong>100% 보증</strong></li>
-      </ul>
-      <div class="hero-actions">
-        <a class="btn btn-gold" href="#reserve">방문예약 신청 <span class="arr" aria-hidden="true">→</span></a>
-        <a class="btn btn-glass" href="tel:1666-2553">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
-          전화상담 1666-2553
-        </a>
-      </div>
-      <div class="hero-event">
-        <span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3-5-1s3.5 1 5 1zM12 8c1.5-3 5-3 5-1s-3.5 1-5 1z"/></svg></span>
-        <span>방문예약·상담 고객 <strong>상품권 증정</strong> <small>1인 1매 · 조기 소진 시 종료 가능</small></span>
-      </div>
+      <h1><span class="h1-top">광양 중동 40층</span> <em>센텀유블레스</em></h1>
     </div>
-  </div>
-  <div class="hero-statbar">
-    <div class="wrap hero-stats">
-      <div class="stat"><b data-count="40">40</b><span class="unit">층</span><small>지하 3층~지상 40층</small></div>
-      <div class="stat"><b data-count="3">3</b><span class="unit">개 동</span><small>남향 위주 3개 동</small></div>
-      <div class="stat"><b data-count="376">376</b><span class="unit">세대</span><small>전 세대 전용 84㎡</small></div>
-      <div class="stat"><b data-count="511">511</b><span class="unit">대</span><small>주차 · 세대당 1.36대</small></div>
-      <div class="stat stat-extra"><b>84</b><span class="unit">㎡ · 4타입</span><small>84A~84D · 4-Bay</small></div>
+    <div class="hero-foot">
+      <p class="hero-key">전용 84㎡ 10년 민간임대 · <strong>실입주금 2,000만 원대~</strong></p>
+      <p class="hero-sub">입주지원비 200만 원 · HUG 100% 보증 · 방문 시 상품권 증정</p>
     </div>
   </div>
 </section>
 
 <main>
 
-<!-- ================= 01 SPECIAL ================= -->
-<section class="sec sec-light" id="special">
+<!-- ================= CARD MENU ================= -->
+<section class="menu-sec" id="menu" aria-label="센텀유블레스 한눈에 보기">
   <div class="wrap">
-    <header class="sec-head" data-reveal>
-      <div class="sec-label"><b>01</b><span>Special Offer</span></div>
-      <h2>내 형편에 맞게 고르는<br><em class="gold-text">선택형 특별조건 3가지</em></h2>
-      <p class="sec-desc">세 조건 모두 <strong>입주지원비 200만 원</strong> 지급 · 실입주금은 <strong>2,000만 원대~</strong> (대출 활용 예시 기준)</p>
-    </header>
-
-    <div class="cc-list">
-      <article class="cc" data-reveal>
-        <div class="cc-head"><span class="cc-no">01</span><h3>부담없는 반전세</h3><span class="cc-tag">선택 1</span></div>
-        <div class="cc-row"><span>보증금<b>2억 원</b></span><span>월세<b>25만 원</b></span></div>
-      </article>
-      <article class="cc" data-reveal>
-        <div class="cc-head"><span class="cc-no">02</span><h3>입주혜택</h3><span class="cc-tag">선택 2</span></div>
-        <div class="cc-row"><span>보증금<b>2억 5,000만 원</b></span><span><b>4년간 동결</b><small>일부 세대 한정</small></span></div>
-      </article>
-      <article class="cc" data-reveal>
-        <div class="cc-head"><span class="cc-no">03</span><h3>이자 지원</h3><span class="cc-tag">선택 3</span></div>
-        <div class="cc-row"><span>보증금<b>2억 9,000만 원</b><small>100%</small></span><span><b>연 300만 원 이자 지원</b><small>2년간</small></span></div>
-      </article>
-    </div>
-    <div class="cc-cta" data-reveal>
-      <a class="btn btn-gold btn-sm" href="#reserve">내 조건으로 상담 신청 <span class="arr" aria-hidden="true">→</span></a>
+    <div class="menu-head">
+      <h2>센텀유블레스, <em class="gold-text">한눈에 보기</em></h2>
+      <span>카드를 누르면 자세히 열립니다</span>
     </div>
 
-    <div class="trust-strip" data-reveal>
-      <div class="seal" aria-hidden="true"><span>허그</span><b>100%</b></div>
-      <div class="ts-copy">
-        <h3>내가 맡긴 보증금은 허그 주택도시보증공사에서 100% 보장됩니다.</h3>
-        <p>임대보증금보증(일괄) · 보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급 · 해당 세대 보증서상 보증금액 기준</p>
-      </div>
-      <figure class="doc-mini" data-zoom="assets/hug_guarantee.jpg" data-cap="주택도시보증공사 임대보증금보증(일괄) 보증서 사본 · 보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급" tabindex="0" role="button" aria-label="허그 주택도시보증공사 보증서 크게 보기">
-        <img src="assets/hug_guarantee.jpg" alt="주택도시보증공사 임대보증금보증(일괄) 보증서 사본" width="1066" height="1508" loading="lazy">
-        <span>보증서 보기</span>
-      </figure>
-    </div>
+    <div class="card-grid">
+      <button type="button" class="menu-card" data-open="special" aria-haspopup="dialog">
+        <span class="mc-top"><span class="mc-no">01</span><span class="mc-k">Offer</span></span>
+        <span class="mc-title">특별조건 3가지</span>
+        <span class="mc-desc">반전세 2억·월 25만 / 4년 동결 / 연 300만 지원 + 입주지원비 200만·무상옵션 650만</span>
+        <span class="mc-more">자세히 보기 <i aria-hidden="true">→</i></span>
+      </button>
 
-    <div class="sub-block" data-reveal>
-      <div class="blk-head">
-        <div class="sec-label small"><b>10-Year Lease</b><span>10년 민간임대 · 홍보자료</span></div>
-        <h3>세금·건보료 부담 없는 10년 민간임대</h3>
-      </div>
-      <div class="doc-row">
-        <figure class="doc-thumb" data-zoom="assets/special_conditions_poster.jpg" data-cap="광양 센텀유블레스 선택형 특별조건 3가지 공식 포스터" tabindex="0" role="button" aria-label="선택형 특별조건 공식 포스터 크게 보기">
-          <div class="dt-media"><img src="assets/special_conditions_poster.jpg" alt="광양 센텀유블레스 선택형 특별조건 3가지 공식 포스터" width="1564" height="2048" loading="lazy"></div>
-          <span class="zoom-chip">확대 ＋</span>
-          <figcaption>특별조건 포스터</figcaption>
-        </figure>
-        <figure class="doc-thumb" data-zoom="assets/rental_era.jpg" data-cap="이제 집도 렌탈 시대! · 10년 민간임대 아파트" tabindex="0" role="button" aria-label="이제 집도 렌탈 시대 이미지 크게 보기">
-          <div class="dt-media"><img src="assets/rental_era.jpg" alt="이제 집도 렌탈 시대! 10년 민간임대 아파트 안내 이미지" width="1254" height="1254" loading="lazy"></div>
-          <span class="zoom-chip">확대 ＋</span>
-          <figcaption>이제 집도 렌탈 시대!</figcaption>
-        </figure>
-        <figure class="doc-thumb" data-zoom="assets/tax_benefit.jpg" data-cap="내 집 마련의 진실! · 세금·건보료 부담 없는 안정적 주거" tabindex="0" role="button" aria-label="세금·건보료 안내 이미지 크게 보기">
-          <div class="dt-media"><img src="assets/tax_benefit.jpg" alt="내 집 마련의 진실! 세금·건보료 부담 없는 안정적 주거 안내 이미지" width="2048" height="2048" loading="lazy"></div>
-          <span class="zoom-chip">확대 ＋</span>
-          <figcaption>세금·건보료 안내</figcaption>
-        </figure>
-      </div>
-      <p class="footnote center">※ 취득세·재산세 등 보유세 부담 없는 10년 민간임대 · 건강보험료는 가입 유형·소득·재산 등에 따라 다릅니다. 이미지를 누르면 크게 볼 수 있습니다.</p>
+      <button type="button" class="menu-card" data-open="hug" aria-haspopup="dialog">
+        <span class="mc-top"><span class="mc-no">02</span><span class="mc-k">HUG Guarantee</span></span>
+        <span class="mc-title">HUG 100% 보증 · 세금 0원</span>
+        <span class="mc-desc">취득세·재산세·건보료 걱정 없는 10년 민간임대</span>
+        <span class="mc-more">자세히 보기 <i aria-hidden="true">→</i></span>
+      </button>
+
+      <button type="button" class="menu-card" data-open="design" aria-haspopup="dialog">
+        <span class="mc-top"><span class="mc-no">03</span><span class="mc-k">Finance &amp; Design</span></span>
+        <span class="mc-title">버팀목 대출 · 단지 설계</span>
+        <span class="mc-desc">정부지원 1%대 대출·시공 공법·상가 원스톱</span>
+        <span class="mc-more">자세히 보기 <i aria-hidden="true">→</i></span>
+      </button>
+
+      <button type="button" class="menu-card" data-open="plan" aria-haspopup="dialog">
+        <span class="mc-top"><span class="mc-no">04</span><span class="mc-k">Floor Plans</span></span>
+        <span class="mc-title">평면도 84A~84D</span>
+        <span class="mc-desc">전 세대 전용 84㎡ 4-Bay 판상형·타워형</span>
+        <span class="mc-more">자세히 보기 <i aria-hidden="true">→</i></span>
+      </button>
+
+      <button type="button" class="menu-card" data-open="gallery" aria-haspopup="dialog">
+        <span class="mc-top"><span class="mc-no">05</span><span class="mc-k">Gallery</span></span>
+        <span class="mc-title">인테리어 · 컨시어지</span>
+        <span class="mc-desc">남향 거실·주방·선셋뷰·침실 &amp; 6대 프리미엄 서비스</span>
+        <span class="mc-more">자세히 보기 <i aria-hidden="true">→</i></span>
+      </button>
+
+      <button type="button" class="menu-card" data-open="location" aria-haspopup="dialog">
+        <span class="mc-top"><span class="mc-no">06</span><span class="mc-k">Location</span></span>
+        <span class="mc-title">입지 · 모델하우스 위치</span>
+        <span class="mc-desc">광양시청 인근 중동 1322-1 (행정3길 23)</span>
+        <span class="mc-more">자세히 보기 <i aria-hidden="true">→</i></span>
+      </button>
     </div>
   </div>
 </section>
 
-<!-- ================= 02 RESIDENCE ================= -->
-<section class="sec sec-dark" id="residence">
+<!-- ================= RESERVE ================= -->
+<section class="reserve-sec" id="visit">
   <div class="wrap">
-    <header class="sec-head" data-reveal>
-      <div class="sec-label"><b>02</b><span>Landmark &amp; Design</span></div>
-      <h2>40층 커튼월 랜드마크,<br>살기 좋은 이유를 설계했습니다</h2>
-      <p class="sec-desc">전 세대 <strong>전용 84㎡</strong> · <strong>3개 동 376세대</strong> · 주차 <strong>511대</strong>(세대당 1.36대)</p>
-    </header>
-
-    <div class="hl-grid">
-      <article class="hl-card" data-reveal>
-        <span class="hl-no">01</span>
-        <h3>남향 위주 3개 동 배치</h3>
-        <p>전 세대 <strong>4-Bay 판상 구조</strong>로 채광과 통풍이 좋습니다.</p>
-      </article>
-      <article class="hl-card" data-reveal>
-        <span class="hl-no">02</span>
-        <h3>라멘·무량판 + 전이층·코어월</h3>
-        <p><strong>층간소음에 유리한 구조</strong> · 내부 <strong>비내력벽</strong>으로 자유로운 공간 활용</p>
-      </article>
-      <article class="hl-card" data-reveal>
-        <span class="hl-no">03</span>
-        <h3>약 650만 원 상당 무상옵션</h3>
-        <p>시스템 에어컨 2대 · 인덕션 · 전기오븐 · 한샘 주방가구</p>
-      </article>
-      <article class="hl-card" data-reveal>
-        <span class="hl-no">04</span>
-        <h3>1~3층 스트리트형 상가</h3>
-        <p>피부과·내과·약국·편의점·헬스장·조식 서비스 입점 예정</p>
-      </article>
+    <div class="rs-head">
+      <div class="sec-label"><b>Reservation</b><span>방문예약</span></div>
+      <h2>방문예약 신청</h2>
+      <p>주택전시관은 예약제로 운영합니다. 전화 또는 아래 신청서로 편하게 예약해 주세요.</p>
     </div>
 
-    <div class="split-row" data-reveal>
-      <figure class="split-media tall-fit" data-zoom="assets/construction_method.jpg" data-cap="일반아파트 vs 주상복합아파트 시공 공법 차이 (라멘·무량판 구조 · 층간소음 우수 · 커튼월 공법)" tabindex="0" role="button" aria-label="시공 공법 차이 이미지 크게 보기">
-        <img src="assets/construction_method.jpg" alt="일반아파트와 주상복합아파트의 시공 공법 차이 비교 이미지" width="286" height="512" loading="lazy">
-        <span class="zoom-chip">확대 ＋</span>
-      </figure>
-      <div class="split-copy">
-        <div class="sec-label small"><b>Structure</b><span>시공 공법 비교</span></div>
-        <h3>일반 아파트와 다른,<br>주상복합 시공 공법</h3>
-        <p>기둥·보가 하중을 지지하는 <strong>라멘·무량판 구조</strong>와 <strong>커튼월 공법</strong>으로 40층 랜드마크 외관과 채광을 완성했습니다.</p>
-      </div>
-    </div>
+    <p class="rs-gift">
+      <span>🎁 방문예약·상담 고객 <strong>상품권 증정</strong> · 1인 1매 · 조기 소진 시 종료 가능</span>
+    </p>
 
-    <!-- OVERVIEW -->
-    <div class="overview compact" id="overview" data-reveal>
-      <div class="blk-head"><div class="sec-label small"><b>Project</b><span>사업개요</span></div></div>
-      <table class="info-table compact">
-        <tbody>
-          <tr><th scope="row">사업 위치</th><td>광양시 중동 1322-1번지 일원 (도로명: 행정3길 23)</td></tr>
-          <tr><th scope="row">공급 규모</th><td>지하 3층 ~ 지상 40층 · 3개 동 376세대</td></tr>
-          <tr><th scope="row">세대 구성</th><td>전용 84㎡ 84A~84D · 전 세대 4-Bay (최상층 옥탑 84E~84H)</td></tr>
-          <tr><th scope="row">주차</th><td>총 511대 (세대당 약 1.36대)</td></tr>
-          <tr><th scope="row">사업 방식</th><td>10년 민간임대 · 즉시입주(최대 3개월 입주유예)</td></tr>
-          <tr><th scope="row">층별 용도</th><td>1~3F 상가 · 7F 커뮤니티 · 20F 피난구역</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- ================= 03 GALLERY & CONCIERGE ================= -->
-<section class="sec sec-light" id="gallery">
-  <div class="wrap">
-    <header class="sec-head" data-reveal>
-      <div class="sec-label"><b>03</b><span>Gallery &amp; Concierge</span></div>
-      <h2>84㎡ 인테리어와<br>호텔식 컨시어지</h2>
-      <p class="sec-desc">이미지를 누르면 크게 볼 수 있습니다.</p>
-    </header>
-
-    <div class="gal-grid gal-4">
-      <figure class="gal-item" data-zoom="assets/interior_01_living.jpg" data-cap="남향 거실 (연출 이미지)" tabindex="0" role="button" aria-label="남향 거실 이미지 크게 보기" data-reveal>
-        <img src="assets/interior_01_living.jpg" alt="광양 센텀유블레스 84A 남향 거실 (연출 이미지)" width="506" height="899" loading="lazy">
-        <figcaption><span>01</span> 남향 거실</figcaption>
-      </figure>
-      <figure class="gal-item" data-zoom="assets/interior_02_kitchen.jpg" data-cap="주방·다이닝 (연출 이미지) · 한샘 주방가구" tabindex="0" role="button" aria-label="주방·다이닝 이미지 크게 보기" data-reveal>
-        <img src="assets/interior_02_kitchen.jpg" alt="광양 센텀유블레스 주방·다이닝 (연출 이미지)" width="1000" height="562" loading="lazy">
-        <figcaption><span>02</span> 주방·다이닝</figcaption>
-      </figure>
-      <figure class="gal-item" data-zoom="assets/interior_05_view.jpg" data-cap="선셋 뷰 (연출 이미지) · 40층 커튼월" tabindex="0" role="button" aria-label="선셋 뷰 이미지 크게 보기" data-reveal>
-        <img src="assets/interior_05_view.jpg" alt="광양 센텀유블레스 40층 선셋 뷰 (연출 이미지)" width="506" height="899" loading="lazy">
-        <figcaption><span>05</span> 선셋 뷰</figcaption>
-      </figure>
-      <figure class="gal-item" data-zoom="assets/interior_03_bedroom.jpg" data-cap="침실 (연출 이미지)" tabindex="0" role="button" aria-label="침실 이미지 크게 보기" data-reveal>
-        <img src="assets/interior_03_bedroom.jpg" alt="광양 센텀유블레스 침실 (연출 이미지)" width="506" height="899" loading="lazy">
-        <figcaption><span>03</span> 침실</figcaption>
-      </figure>
-    </div>
-    <p class="footnote center">※ 연출 이미지 · 가구·소품·마감은 실제 시공과 다를 수 있습니다.</p>
-
-    <!-- CONCIERGE -->
-    <div class="sub-block" id="concierge" data-reveal>
-      <div class="blk-head">
-        <div class="sec-label small"><b>Concierge</b><span>7층 커뮤니티 · PREMIUM 6</span></div>
-        <h3>호텔식 컨시어지</h3>
-      </div>
-      <div class="prem-grid compact">
-        <div class="prem-item"><span class="prem-no">PREMIUM 01</span><h4>조식 서비스</h4><p>입주민을 위한 여유로운 아침</p><small>공간제공</small></div>
-        <div class="prem-item"><span class="prem-no">PREMIUM 02</span><h4>프라이빗 파티룸</h4><p>가족·지인 모임과 기념일을 위한 공간</p><small>공간제공</small></div>
-        <div class="prem-item"><span class="prem-no">PREMIUM 03</span><h4>북카페</h4><p>아이 교육과 휴식을 함께하는 쉼터</p><small>공간제공</small></div>
-        <div class="prem-item"><span class="prem-no">PREMIUM 04</span><h4>VIP 게스트 하우스</h4><p>초대받는 순간을 위한 별도 객실</p><small>공간제공</small></div>
-        <div class="prem-item"><span class="prem-no">PREMIUM 05</span><h4>세탁 클리닝 서비스</h4><p>집 안에서 편하게 누리는 세탁·클리닝</p><small>공간제공 / 위탁운영 예정</small></div>
-        <div class="prem-item"><span class="prem-no">PREMIUM 06</span><h4>프라이빗 차 실내 클리닝</h4><p>세차 걱정 없는 전용 클리닝 공간</p><small>공간제공</small></div>
-      </div>
-      <p class="footnote">※ 사업주체 안내 기준 · ‘공간제공’은 시설 공간을 제공한다는 뜻이며, 운영 방식은 바뀔 수 있습니다.</p>
-    </div>
-
-    <div class="split-row" data-reveal>
-      <figure class="split-media" data-zoom="assets/commercial_hub.jpg" data-cap="광양 센텀유블레스 상가 핵심 서비스 입점 예정 (피부과·내과·약국·편의점·헬스장·조식 서비스)" tabindex="0" role="button" aria-label="상가 핵심 서비스 입점 예정 이미지 크게 보기">
-        <img src="assets/commercial_hub.jpg" alt="광양 센텀유블레스 상가 핵심 서비스 입점 예정 안내 이미지" width="687" height="1024" loading="lazy">
-        <span class="zoom-chip">확대 ＋</span>
-      </figure>
-      <div class="split-copy">
-        <div class="sec-label small"><b>One-stop Lifestyle</b><span>단지 내 상가</span></div>
-        <h3>단지 아래에서 누리는<br>원스톱 라이프스타일</h3>
-        <ul class="chip-row">
-          <li>피부과</li><li>내과</li><li>약국</li><li>편의점</li><li>헬스장</li><li>조식 서비스</li>
-        </ul>
-      </div>
-    </div>
-    <p class="footnote center">※ 상가 입점 업종은 사업 진행에 따라 바뀔 수 있습니다. 상가 분양·임대 문의 1533-2101 · 단지 분양 상담 1666-2553.</p>
-  </div>
-</section>
-
-<!-- ================= 04 UNITS ================= -->
-<section class="sec sec-dark" id="units">
-  <div class="wrap">
-    <header class="sec-head" data-reveal>
-      <div class="sec-label"><b>04</b><span>Floor Plans &amp; Site</span></div>
-      <h2>전 세대 84㎡, 4가지 대표 타입</h2>
-      <p class="sec-desc">타입을 눌러 평면과 면적을 확인하세요. 이미지를 누르면 크게 볼 수 있습니다.</p>
-    </header>
-
-    <div class="unit-tabs compact" role="tablist" aria-label="주택형 선택">
-      <button type="button" class="utab is-active" role="tab" aria-selected="true" data-plan="0"><b>84A</b><span>60세대</span></button>
-      <button type="button" class="utab" role="tab" aria-selected="false" data-plan="1"><b>84B</b><span>60세대</span></button>
-      <button type="button" class="utab" role="tab" aria-selected="false" data-plan="2"><b>84C</b><span>122세대</span></button>
-      <button type="button" class="utab" role="tab" aria-selected="false" data-plan="3"><b>84D</b><span>122세대</span></button>
-    </div>
-
-    <div class="unit-card compact" data-reveal>
-      <div class="unit-grid">
-        <div class="unit-media" id="planMedia" data-zoom="assets/plan_84a.jpg" data-cap="84A TYPE 평면도" tabindex="0" role="button" aria-label="평면도 크게 보기">
-          <img id="planImg" src="assets/plan_84a.jpg" alt="광양 센텀유블레스 84A 평면도" width="1200" height="975" loading="lazy">
-          <span class="zoom-chip">크게 보기 ＋</span>
-        </div>
-        <div class="unit-info">
-          <div class="unit-kicker" id="planKicker">84A TYPE · 60세대</div>
-          <h3 id="planName">판상형 정남향 · 수납 특화 타입</h3>
-          <dl class="area-list grid">
-            <div><dt>전용 면적</dt><dd id="planEx">84.8981㎡ <span>(25.68평)</span></dd></div>
-            <div><dt>공급 면적</dt><dd id="planSup">121.4886㎡ <span>(36.75평)</span></dd></div>
-            <div><dt>계약 면적</dt><dd id="planCon">178.8250㎡ <span>(54.09평)</span></dd></div>
-            <div><dt>발코니 확장</dt><dd id="planBal">15.3661㎡ <span>(4.65평)</span></dd></div>
-          </dl>
-          <button type="button" class="btn btn-gold btn-block" id="planCta">84A 타입 관심 등록 →</button>
-        </div>
-      </div>
-    </div>
-    <p class="footnote center">※ 면적과 평면은 이해를 돕기 위한 자료이며, 실제 시공·인허가 과정에서 다를 수 있습니다.</p>
-
-    <div class="siteplan-mini" data-reveal>
-      <div class="sm-head">
-        <h3>단지배치도 · 84A~84D 타입별 향 배치</h3>
-        <button type="button" class="btn btn-glass btn-sm" id="siteplanZoom">크게 보기 ＋</button>
-      </div>
-      <figure class="sm-media" data-zoom="assets/siteplan.jpg" data-cap="단지배치도 · 84A~84D 타입별 방향" tabindex="0" role="button" aria-label="단지배치도 크게 보기">
-        <img src="assets/siteplan.jpg" alt="광양 센텀유블레스 84A~84D 타입별 층별 배치도" width="1200" height="389" loading="lazy">
-        <span class="zoom-chip">확대 보기 ＋</span>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- ================= 05 LOCATION ================= -->
-<section class="sec sec-light alt" id="location">
-  <div class="wrap">
-    <header class="sec-head" data-reveal>
-      <div class="sec-label"><b>05</b><span>Location &amp; Finance</span></div>
-      <h2>광양시청과 중마 생활권,<br>광양의 새 중심</h2>
-      <p class="sec-desc">중동 1322-1번지 일원 · 광양시청 · 중마시장 · 광양중앙초 · 동광양중 · 중마근린공원 · 백운로 · 동광양IC 인접</p>
-    </header>
-
-    <div class="loc-panel" data-reveal>
-      <figure class="frame wide" data-zoom="assets/map.jpg" data-cap="광양 센텀유블레스 광역 위치도" tabindex="0" role="button" aria-label="광역 위치도 크게 보기">
-        <img src="assets/map.jpg" alt="광양 센텀유블레스 광역 위치도" width="1200" height="686" loading="lazy">
-        <span class="zoom-chip">확대 보기 ＋</span>
-      </figure>
-      <div>
-        <div class="loc-addr">
-          <span class="k">ADDRESS</span>
-          <h3>전라남도 광양시 중동 1322-1번지 일원</h3>
-          <p>도로명 주소 · 광양시 행정3길 23</p>
-        </div>
-        <div class="map-links">
-          <a class="map-link" href="https://map.kakao.com/?q=%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">카카오 지도 보기 ↗</a>
-          <a class="map-link" href="https://map.naver.com/p/search/%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">네이버 지도 보기 ↗</a>
-        </div>
-        <ul class="loc-highlights">
-          <li>광양시청</li>
-          <li>중마시장</li>
-          <li>광양중앙초</li>
-          <li>동광양중</li>
-          <li>중마근린공원</li>
-          <li>백운로</li>
-          <li>동광양IC</li>
-        </ul>
-        <p class="media-cap">광역 위치도 · 이미지는 이해를 돕기 위한 자료이며 실제와 다를 수 있습니다.</p>
-      </div>
-    </div>
-
-    <!-- FINANCE -->
-    <div class="finance compact" id="finance">
-      <div class="sub-head" data-reveal>
-        <div class="sec-label"><b>Finance</b><span>입주 자금 안내</span></div>
-        <h3>정부·광양시 지원으로 <em class="gold-text">실입주금 부담을 낮춥니다</em></h3>
-      </div>
-      <div class="finance-grid compact">
-        <div class="finance-stack compact">
-          <div class="support-card compact" data-reveal>
-            <span class="k">GOVERNMENT</span>
-            <h4>버팀목 전세자금대출</h4>
-            <p>무주택 세대주가 전세보증금 반환보증에 가입해 이용하는 정책 전세대출입니다. 금리와 한도는 소득·자산·보증금 조건에 따라 달라집니다.</p>
-          </div>
-          <div class="support-card compact" data-reveal>
-            <span class="k">GWANGYANG CITY</span>
-            <h4>청년 주택자금 대출이자 지원</h4>
-            <p>만 19~45세 무주택자, 전용 85㎡ 이하·전세 3억 이하 대상(대출이자 최대 3%, 연 최대 200만 원, 최장 8년). 잔금일 3~4주 전 사전 신청이 필요합니다.</p>
-          </div>
-        </div>
-        <figure class="loan-card compact" data-zoom="assets/gov_loan_guide.jpg" data-cap="임대아파트 입주 정부지원 대출 총정리 (참고 이미지)" tabindex="0" role="button" aria-label="정부지원 대출 총정리 이미지 크게 보기" data-reveal>
-          <img src="assets/gov_loan_guide.jpg" alt="임대아파트 입주 정부지원 대출 총정리 안내 이미지" width="572" height="1024" loading="lazy">
-          <figcaption>
-            <span class="doc-k" style="color:var(--gold-2);">GUIDE</span>
-            <strong>임대아파트 입주<br>정부지원 대출 총정리</strong>
-            <p>신생아·신혼부부·중소기업취업청년·청년전용·일반 버팀목까지 한눈에.</p>
-            <small>클릭하여 크게 보기 ＋</small>
-          </figcaption>
-        </figure>
-      </div>
-      <p class="footnote">※ 정부·지자체 지원 제도와 대출 금리·한도는 사업 시점과 개인 조건에 따라 달라질 수 있으니 신청 전 해당 기관의 최신 공고를 꼭 확인해 주세요.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= 06 VISIT & RESERVE ================= -->
-<section class="sec sec-dark" id="visit">
-  <div class="wrap">
-    <header class="sec-head" data-reveal>
-      <div class="sec-label"><b>06</b><span>Visit &amp; Reservation</span></div>
-      <h2>현장 방문,<br>예약하고 편하게 오세요</h2>
-      <p class="sec-desc">주택전시관은 예약제로 운영합니다. 전화 또는 관심고객 등록으로 편하게 예약해 주세요.</p>
-    </header>
-
-    <div class="visit-grid">
-      <div class="visit-info">
-        <div class="call-card compact" data-reveal>
-          <span class="vk">대표 상담</span>
-          <a class="call-num" href="tel:1666-2553">1666-2553</a>
-          <p>관심 타입·층·향부터 방문 가능 시간까지 편하게 문의해 주세요.</p>
-          <div class="call-actions">
-            <a class="btn btn-gold" href="tel:1666-2553">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
-              1666-2553 전화 상담
-            </a>
-            <button type="button" class="btn btn-glass" data-share>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-              공유 · 링크 복사
-            </button>
-          </div>
-        </div>
-        <div class="visit-block" data-reveal>
-          <span class="vk">현장</span>
-          <h3>광양시 중동 1322-1번지 일원 (행정3길 23)</h3>
-          <div class="map-links">
-            <a class="map-link" href="https://map.kakao.com/?q=%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">카카오 지도 보기 ↗</a>
-            <a class="map-link" href="https://map.naver.com/p/search/%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">네이버 지도 보기 ↗</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="reserve-card compact" id="reserve" data-reveal>
-        <div class="reserve-head">
-          <span class="k">INTEREST REGISTRATION</span>
-          <h3>전화 없이 관심고객 등록</h3>
-          <p>성함과 연락처만 남겨 주시면 담당자가 순서대로 안내드립니다. 통화가 어려우셔도 괜찮습니다.</p>
-        </div>
-        <p class="reserve-gift">
-          <span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3-5-1s3.5 1 5 1zM12 8c1.5-3 5-3 5-1s-3.5 1-5 1z"/></svg></span>
-          <span>방문예약·상담 고객 <strong>상품권 증정</strong> · 1인 1매 · 조기 소진 시 종료 가능</span>
-        </p>
-        <form id="reserveForm" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSeX9OF9zM8zBe9a2sHfkHofspTJKlu0dw9m7PJ8PCd7B-nsnA/formResponse" target="_blank">
+    <div class="reserve-card" id="reserve">
+      <p class="rf-head"><span>성함과 연락처만 남겨 주시면 담당자가 순서대로 안내드립니다. 통화가 어려우셔도 괜찮습니다.</span></p>
+      <form id="reserveForm" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSeX9OF9zM8zBe9a2sHfkHofspTJKlu0dw9m7PJ8PCd7B-nsnA/formResponse" target="_blank">
+        <div class="rf-row">
           <div class="rf-field">
             <label class="rf-label" for="rfName">성함 <span class="req">*</span></label>
             <input class="rf-input" id="rfName" name="entry.704804686" type="text" required maxlength="30" placeholder="홍길동" autocomplete="name">
@@ -1379,55 +610,29 @@
             <input class="rf-input" id="rfPhone" name="entry.2025326577" type="tel" inputmode="tel" required maxlength="20" placeholder="010-1234-5678" autocomplete="tel">
             <div class="rf-hint">숫자와 하이픈(-)으로 적어 주세요. 예) 010-1234-5678</div>
           </div>
-          <div class="rf-field">
-            <div class="rf-label" id="rfUnitLabel">관심 평형 / 조건 <span class="req">*</span></div>
-            <div class="rf-chips" role="radiogroup" aria-labelledby="rfUnitLabel">
-              <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84A"><span>84A</span></label>
-              <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84B"><span>84B</span></label>
-              <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84C"><span>84C</span></label>
-              <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84D"><span>84D</span></label>
-              <label class="rf-chip"><input type="radio" name="entry.1837837087" value="상담 후 결정" checked><span>상담 후 결정</span></label>
-            </div>
+        </div>
+        <div class="rf-field">
+          <div class="rf-label" id="rfUnitLabel">관심 평형 / 조건 <span class="req">*</span></div>
+          <div class="rf-chips" role="radiogroup" aria-labelledby="rfUnitLabel">
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84A"><span>84A</span></label>
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84B"><span>84B</span></label>
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84C"><span>84C</span></label>
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="84D"><span>84D</span></label>
+            <label class="rf-chip"><input type="radio" name="entry.1837837087" value="상담 후 결정" checked><span>상담 후 결정</span></label>
           </div>
-          <div class="rf-field">
-            <label class="rf-label" for="rfMemo">방문 희망일 또는 문의사항 <span class="opt">(선택)</span></label>
-            <textarea class="rf-textarea" id="rfMemo" name="entry.173220458" maxlength="500" placeholder="예) 12월 27일 토요일 오후 방문 희망합니다. 84C 10층 이상도 가능할까요?"></textarea>
-          </div>
-          <label class="rf-agree" for="rfAgree">
-            <input type="checkbox" id="rfAgree" required>
-            <span><strong>[필수]</strong> 개인정보 수집·이용에 동의합니다. 성함·연락처는 분양 상담 안내 목적으로만 사용하고, 상담 완료 후 파기합니다.</span>
-          </label>
-          <button type="submit" class="rf-submit" id="rfSubmit">관심고객 등록하기</button>
-          <div class="rf-msg" id="rfMsgBox" role="status" aria-live="polite"></div>
-          <div class="reserve-alt">전화 상담이 편하시면 <a href="tel:1666-2553">1666-2553</a>으로 연락 주세요.</div>
-        </form>
-      </div>
-    </div>
-
-    <!-- FAQ -->
-    <div class="faq" id="faq">
-      <div class="faq-head" data-reveal>
-        <div class="sec-label"><b>FAQ</b><span>자주 묻는 질문</span></div>
-        <h3>입주 조건과 방문 예약, 많이 묻는 질문</h3>
-      </div>
-      <div class="faq-list">
-        <details class="faq-item" data-reveal>
-          <summary>Q1. 광양 센텀유블레스의 핵심 입주 조건과 장점은 무엇인가요?</summary>
-          <div class="faq-a">A. 초기 소액 입주금으로 부담 없이 내 집 마련이 가능하며, 최대 10년 동안 보증금 인상 없이 안정적으로 거주할 수 있습니다. 또한 허그(주택도시보증공사) 보증보험 가입으로 보증금을 안전하게 보호받을 수 있습니다.</div>
-        </details>
-        <details class="faq-item" data-reveal>
-          <summary>Q2. 입주 시기와 분양가(임대 조건) 상담은 어떻게 받나요?</summary>
-          <div class="faq-a">A. 층수와 타입별 잔여 세대 및 정확한 초기 자금 조건은 공식 분양 상담사를 통해 1:1 맞춤 안내를 받으실 수 있습니다. 홈페이지 내 상담 예약 폼이나 직통 번호로 문의하시면 대기 없이 즉시 상담이 가능합니다.</div>
-        </details>
-        <details class="faq-item" data-reveal>
-          <summary>Q3. 모델하우스(홍보관) 위치와 방문 예약 방법이 궁금합니다.</summary>
-          <div class="faq-a">A. 쾌적하고 안전한 관람을 위해 사전 방문 예약제로 운영되고 있습니다. 방문 전 전화 또는 온라인 예약을 남겨주시면 정확한 위치 문자 안내와 함께 전담 상담사가 배정됩니다.</div>
-        </details>
-        <details class="faq-item" data-reveal>
-          <summary>Q4. 청약 통장 유무나 주택 수에 제한이 있나요?</summary>
-          <div class="faq-a">A. 청약 통장이 없어도 신청이 가능하며, 거주지 제한이나 까다로운 자격 요건 없이 만 19세 이상이라면 누구나 상담 및 계약 진행이 가능합니다.</div>
-        </details>
-      </div>
+        </div>
+        <div class="rf-field">
+          <label class="rf-label" for="rfMemo">방문 희망일 또는 문의사항 <span class="opt">(선택)</span></label>
+          <textarea class="rf-textarea" id="rfMemo" name="entry.173220458" maxlength="500" placeholder="예) 12월 27일 토요일 오후 방문 희망합니다. 84C 10층 이상도 가능할까요?"></textarea>
+        </div>
+        <label class="rf-agree" for="rfAgree">
+          <input type="checkbox" id="rfAgree" required>
+          <span><strong>[필수]</strong> 개인정보 수집·이용에 동의합니다. 성함·연락처는 분양 상담 안내 목적으로만 사용하고, 상담 완료 후 파기합니다.</span>
+        </label>
+        <button type="submit" class="rf-submit" id="rfSubmit">관심고객 등록하기</button>
+        <div class="rf-msg" id="rfMsgBox" role="status" aria-live="polite"></div>
+        <div class="reserve-alt">전화 상담이 편하시면 <a href="tel:1666-2553">1666-2553</a>으로 연락 주세요.</div>
+      </form>
     </div>
   </div>
 </section>
@@ -1439,7 +644,7 @@
   <div class="wrap">
     <div class="ft-top">
       <div class="ft-brand">
-        <img src="assets/logo.png" alt="광양 센텀유블레스 로고" width="42" height="42">
+        <img src="assets/logo.png" alt="광양 센텀유블레스 로고" width="38" height="38">
         <div>
           <strong>광양 센텀유블레스</strong>
           <span>CENTUM UBLESS · GWANGYANG</span>
@@ -1448,6 +653,7 @@
       <div class="ft-actions">
         <a class="ft-btn" href="tel:1666-2553">전화 1666-2553</a>
         <a class="ft-btn" href="#reserve">방문예약</a>
+        <button type="button" class="ft-btn" data-open="faq">자주 묻는 질문</button>
         <button type="button" class="ft-btn" data-share>공유하기</button>
         <a class="ft-btn" href="#hero">맨 위로 ↑</a>
       </div>
@@ -1483,6 +689,21 @@
 <!-- 토스트 -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- ================= 모달 ================= -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-back" data-modal-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <div class="modal-head">
+      <div class="modal-title-wrap">
+        <div class="modal-kicker" id="modalKicker"></div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+      </div>
+      <button type="button" class="modal-close" data-modal-close aria-label="팝업 닫기">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
 <!-- 이미지 확대 모달 -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="이미지 크게 보기" aria-hidden="true">
   <button type="button" class="lb-close" id="lbClose" aria-label="닫기">×</button>
@@ -1491,6 +712,250 @@
     <figcaption id="lbCap"></figcaption>
   </figure>
 </div>
+
+<!-- ================= 모달 내용 템플릿 ================= -->
+<template id="tpl-special" data-kicker="Special Offer · 선택형 특별조건" data-title="선택형 특별조건 3가지">
+  <p class="m-lead">세 조건 중 <strong>내 형편에 맞는 한 가지</strong>를 고르시면 됩니다. 세 조건 모두 <strong>입주지원비 200만 원</strong> 지급 · 실입주금 <strong>2,000만 원대~</strong>(대출 활용 예시 기준) · <strong>무상옵션 약 650만 원</strong> 상당 포함.</p>
+  <div class="m-conds">
+    <div class="m-cond">
+      <div class="m-cond-head"><span class="no">01</span><h4>부담없는 반전세</h4><span class="tag">선택 1</span></div>
+      <div class="m-cond-row"><span>보증금</span><b>2억 원</b></div>
+      <div class="m-cond-row"><span>월세</span><b>25만 원</b></div>
+    </div>
+    <div class="m-cond">
+      <div class="m-cond-head"><span class="no">02</span><h4>입주혜택</h4><span class="tag">선택 2</span></div>
+      <div class="m-cond-row"><span>보증금</span><b>2억 5,000만 원</b></div>
+      <div class="m-cond-row"><span>동결</span><b>4년간 동결<small>일부 세대 한정</small></b></div>
+    </div>
+    <div class="m-cond">
+      <div class="m-cond-head"><span class="no">03</span><h4>이자 지원</h4><span class="tag">선택 3</span></div>
+      <div class="m-cond-row"><span>보증금</span><b>2억 9,000만 원<small>100%</small></b></div>
+      <div class="m-cond-row"><span>이자</span><b>연 300만 원 지원<small>2년간</small></b></div>
+    </div>
+  </div>
+  <figure class="m-fig contain solo" data-zoom="assets/special_conditions_poster.jpg" data-cap="광양 센텀유블레스 선택형 특별조건 3가지 공식 포스터" tabindex="0" role="button" aria-label="선택형 특별조건 공식 포스터 크게 보기">
+    <img src="assets/special_conditions_poster.jpg" alt="광양 센텀유블레스 선택형 특별조건 3가지 공식 포스터" width="1564" height="2048" loading="lazy">
+    <figcaption><span>선택형 특별조건 3가지 공식 포스터</span><small>눌러서 크게 보기 ＋</small></figcaption>
+  </figure>
+  <p class="m-foot">※ 선택형 특별조건과 입주지원비·무상옵션은 동·호수와 개인 심사 조건에 따라 달라질 수 있습니다. 일부 세대 한정 조건이 있습니다.</p>
+  <div class="m-cta">
+    <button type="button" class="btn btn-gold" data-reserve-cta>이 조건으로 방문예약 →</button>
+    <a class="btn btn-glass" href="tel:1666-2553">전화상담 1666-2553</a>
+  </div>
+</template>
+
+<template id="tpl-hug" data-kicker="HUG Guarantee · 10-Year Lease" data-title="HUG 100% 보증 · 세금 0원">
+  <p class="m-lead">내가 맡긴 보증금은 <strong>허그(HUG) 주택도시보증공사</strong>가 100% 보장합니다. 취득세·재산세·건강보험료 걱정 없는 <strong>10년 민간임대</strong>입니다.</p>
+  <div class="m-hug">
+    <div class="seal" aria-hidden="true"><span>허그</span><b>100%</b></div>
+    <div>
+      <h3>내가 맡긴 보증금은 허그 주택도시보증공사에서 100% 보장됩니다.</h3>
+      <p>임대보증금보증(일괄) · 보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급 · 해당 세대 보증서상 보증금액 기준</p>
+    </div>
+  </div>
+  <div class="m-figs-2">
+    <figure class="m-fig contain" data-zoom="assets/hug_guarantee.jpg" data-cap="주택도시보증공사 임대보증금보증(일괄) 보증서 사본 · 보증금액 1,054억 4,900만 원 · 361세대 · 2026.08.11 발급" tabindex="0" role="button" aria-label="허그 주택도시보증공사 보증서 사본 크게 보기">
+      <img src="assets/hug_guarantee.jpg" alt="주택도시보증공사 임대보증금보증(일괄) 보증서 사본" width="1066" height="1508" loading="lazy">
+      <figcaption><span>HUG 보증서 사본</span><small>확대 ＋</small></figcaption>
+    </figure>
+    <figure class="m-fig contain" data-zoom="assets/tax_benefit.jpg" data-cap="내 집 마련의 진실! · 세금·건보료 부담 없는 안정적 주거" tabindex="0" role="button" aria-label="세금·건보료 안내 이미지 크게 보기">
+      <img src="assets/tax_benefit.jpg" alt="내 집 마련의 진실! 세금·건보료 부담 없는 안정적 주거 안내 이미지" width="2048" height="2048" loading="lazy">
+      <figcaption><span>세금·건보료 안내</span><small>확대 ＋</small></figcaption>
+    </figure>
+    <figure class="m-fig wide-fit span2" data-zoom="assets/rental_era.jpg" data-cap="이제 집도 렌탈 시대! · 10년 민간임대 아파트" tabindex="0" role="button" aria-label="이제 집도 렌탈 시대 이미지 크게 보기">
+      <img src="assets/rental_era.jpg" alt="이제 집도 렌탈 시대! 10년 민간임대 아파트 안내 이미지" width="1254" height="1254" loading="lazy">
+      <figcaption><span>이제 집도 렌탈 시대!</span><small>확대 ＋</small></figcaption>
+    </figure>
+  </div>
+  <p class="m-foot">※ 취득세·재산세 등 보유세 부담 없는 10년 민간임대 · 건강보험료는 가입 유형·소득·재산 등에 따라 다릅니다. 이미지를 누르면 크게 볼 수 있습니다.</p>
+  <div class="m-cta">
+    <button type="button" class="btn btn-gold" data-reserve-cta>방문예약 신청 →</button>
+    <a class="btn btn-glass" href="tel:1666-2553">전화상담 1666-2553</a>
+  </div>
+</template>
+
+<template id="tpl-design" data-kicker="Finance &amp; Design · 입주자금·설계" data-title="버팀목 대출 · 단지 설계">
+  <p class="m-lead">정부·광양시 지원 <strong>1%대 버팀목 대출</strong>부터 <strong>40층 커튼월</strong> 시공 공법, 단지 아래 상가 원스톱까지 한 번에 보세요.</p>
+  <div class="m-stats">
+    <div class="m-stat"><b>40<small>층</small></b><span>지하 3층~지상 40층</span></div>
+    <div class="m-stat"><b>3<small>개 동</small></b><span>남향 위주 3개 동</span></div>
+    <div class="m-stat"><b>376<small>세대</small></b><span>전 세대 전용 84㎡</span></div>
+    <div class="m-stat"><b>511<small>대</small></b><span>주차 · 세대당 1.36대</span></div>
+  </div>
+  <p class="m-stats-note">지하 3층~지상 40층 · 3개 동 376세대 · 주차 511대 · 전 세대 전용 84㎡ 84A~84D 4-Bay</p>
+
+  <div class="m-block">
+    <div class="m-k">Government · Gwangyang City</div>
+    <h3 class="m-h3">입주 자금 — 정부·광양시 지원 대출</h3>
+    <p class="m-p"><strong>버팀목 전세자금대출</strong> — 무주택 세대주가 전세보증금 반환보증에 가입해 이용하는 정책 전세대출입니다. 금리와 한도는 소득·자산·보증금 조건에 따라 달라집니다.</p>
+    <p class="m-p"><strong>청년 주택자금 대출이자 지원</strong> — 만 19~45세 무주택자, 전용 85㎡ 이하·전세 3억 이하 대상(대출이자 최대 3%, 연 최대 200만 원, 최장 8년). 잔금일 3~4주 전 사전 신청이 필요합니다.</p>
+    <figure class="m-fig contain solo" data-zoom="assets/gov_loan_guide.jpg" data-cap="임대아파트 입주 정부지원 대출 총정리 (참고 이미지)" tabindex="0" role="button" aria-label="정부지원 대출 총정리 이미지 크게 보기">
+      <img src="assets/gov_loan_guide.jpg" alt="임대아파트 입주 정부지원 대출 총정리 안내 이미지" width="572" height="1024" loading="lazy">
+      <figcaption><span>임대아파트 입주 정부지원 대출 총정리</span><small>확대 ＋</small></figcaption>
+    </figure>
+  </div>
+
+  <div class="m-block">
+    <div class="m-k">Structure · 시공 공법 비교</div>
+    <h3 class="m-h3">일반 아파트와 다른, 주상복합 시공 공법</h3>
+    <p class="m-p">기둥·보가 하중을 지지하는 <strong>라멘·무량판 구조</strong>와 <strong>커튼월 공법</strong>으로 40층 랜드마크 외관과 채광을 완성했습니다. <strong>층간소음에 유리한 구조</strong>이며 내부 <strong>비내력벽</strong>으로 자유로운 공간 활용이 가능합니다.</p>
+    <figure class="m-fig contain solo" data-zoom="assets/construction_method.jpg" data-cap="일반아파트 vs 주상복합아파트 시공 공법 차이 (라멘·무량판 구조 · 층간소음 우수 · 커튼월 공법)" tabindex="0" role="button" aria-label="시공 공법 차이 이미지 크게 보기">
+      <img src="assets/construction_method.jpg" alt="일반아파트와 주상복합아파트의 시공 공법 차이 비교 이미지" width="286" height="512" loading="lazy">
+      <figcaption><span>일반아파트 vs 주상복합 시공 공법</span><small>확대 ＋</small></figcaption>
+    </figure>
+  </div>
+
+  <div class="m-block">
+    <div class="m-k">One-stop Lifestyle · 단지 내 상가</div>
+    <h3 class="m-h3">단지 아래에서 누리는 원스톱 라이프스타일</h3>
+    <ul class="m-chips">
+      <li>피부과</li><li>내과</li><li>약국</li><li>편의점</li><li>헬스장</li><li>조식 서비스</li>
+    </ul>
+    <figure class="m-fig contain solo" data-zoom="assets/commercial_hub.jpg" data-cap="광양 센텀유블레스 상가 핵심 서비스 입점 예정 (피부과·내과·약국·편의점·헬스장·조식 서비스)" tabindex="0" role="button" aria-label="상가 핵심 서비스 입점 예정 이미지 크게 보기">
+      <img src="assets/commercial_hub.jpg" alt="광양 센텀유블레스 상가 핵심 서비스 입점 예정 안내 이미지" width="687" height="1024" loading="lazy">
+      <figcaption><span>상가 핵심 서비스 입점 예정</span><small>확대 ＋</small></figcaption>
+    </figure>
+    <p class="m-foot">※ 상가 입점 업종은 사업 진행에 따라 바뀔 수 있습니다. 상가 분양·임대 문의 1533-2101 · 단지 분양 상담 1666-2553.</p>
+  </div>
+
+  <div class="m-block">
+    <div class="m-k">Project · 사업개요</div>
+    <h3 class="m-h3">광양 중동 40층, 376세대</h3>
+    <table class="m-table">
+      <tbody>
+        <tr><th scope="row">사업 위치</th><td>광양시 중동 1322-1번지 일원 (도로명: 행정3길 23)</td></tr>
+        <tr><th scope="row">공급 규모</th><td>지하 3층 ~ 지상 40층 · 3개 동 376세대</td></tr>
+        <tr><th scope="row">세대 구성</th><td>전용 84㎡ 84A~84D · 전 세대 4-Bay (최상층 옥탑 84E~84H)</td></tr>
+        <tr><th scope="row">주차</th><td>총 511대 (세대당 약 1.36대)</td></tr>
+        <tr><th scope="row">사업 방식</th><td>10년 민간임대 · 즉시입주(최대 3개월 입주유예)</td></tr>
+        <tr><th scope="row">층별 용도</th><td>1~3F 상가 · 7F 커뮤니티 · 20F 피난구역</td></tr>
+      </tbody>
+    </table>
+    <p class="m-foot">※ 정부·지자체 지원 제도와 대출 금리·한도는 사업 시점과 개인 조건에 따라 달라질 수 있으니 신청 전 해당 기관의 최신 공고를 꼭 확인해 주세요.</p>
+  </div>
+
+  <div class="m-cta">
+    <button type="button" class="btn btn-gold" data-reserve-cta>방문예약 신청 →</button>
+    <a class="btn btn-glass" href="tel:1666-2553">전화상담 1666-2553</a>
+  </div>
+</template>
+
+<template id="tpl-plan" data-kicker="Floor Plans · 84A~84D" data-title="평면도 — 전 세대 전용 84㎡">
+  <p class="m-lead">전 세대 <strong>전용 84㎡ 4-Bay 판상형·타워형</strong>. 타입을 눌러 평면과 면적을 확인하고, 이미지를 누르면 크게 볼 수 있습니다.</p>
+  <div class="m-tabs" role="tablist" aria-label="주택형 선택">
+    <button type="button" class="m-tab is-active" role="tab" data-plan-tab="0" aria-selected="true">84A<span>60세대</span></button>
+    <button type="button" class="m-tab" role="tab" data-plan-tab="1" aria-selected="false">84B<span>60세대</span></button>
+    <button type="button" class="m-tab" role="tab" data-plan-tab="2" aria-selected="false">84C<span>122세대</span></button>
+    <button type="button" class="m-tab" role="tab" data-plan-tab="3" aria-selected="false">84D<span>122세대</span></button>
+    <button type="button" class="m-tab wide" role="tab" data-plan-tab="4" aria-selected="false">단지배치도</button>
+  </div>
+  <figure class="m-plan-media" data-zoom="assets/plan_84a.jpg" data-cap="84A TYPE 평면도" tabindex="0" role="button" aria-label="84A 평면도 크게 보기">
+    <img data-plan-img src="assets/plan_84a.jpg" alt="광양 센텀유블레스 84A 평면도" width="1200" height="975" loading="lazy">
+    <span class="zoom-chip">눌러서 크게 보기 ＋</span>
+  </figure>
+  <div class="m-plan-kicker" data-plan-kicker>84A TYPE · 60세대</div>
+  <h3 class="m-plan-name" data-plan-name>판상형 정남향 · 수납 특화 타입</h3>
+  <dl class="m-area" data-plan-area>
+    <div><dt>전용 면적</dt><dd data-plan-ex>84.8981㎡ <span>(25.68평)</span></dd></div>
+    <div><dt>공급 면적</dt><dd data-plan-sup>121.4886㎡ <span>(36.75평)</span></dd></div>
+    <div><dt>계약 면적</dt><dd data-plan-con>178.8250㎡ <span>(54.09평)</span></dd></div>
+    <div><dt>발코니 확장</dt><dd data-plan-bal>15.3661㎡ <span>(4.65평)</span></dd></div>
+  </dl>
+  <button type="button" class="btn btn-gold btn-block" data-plan-cta data-code="84A">84A 타입으로 방문예약 →</button>
+  <p class="m-foot">※ 면적과 평면은 이해를 돕기 위한 자료이며, 실제 시공·인허가 과정에서 다를 수 있습니다.</p>
+</template>
+
+<template id="tpl-gallery" data-kicker="Gallery &amp; Concierge · 인테리어·컨시어지" data-title="인테리어 · 컨시어지">
+  <p class="m-lead"><strong>전 세대 전용 84㎡</strong> 남향 거실과 주방·다이닝, 40층 선셋 뷰, 침실을 담았습니다. <strong>7층 커뮤니티</strong>에서는 호텔식 <strong>6대 프리미엄 서비스</strong>를 만나보세요.</p>
+  <div class="m-gal">
+    <figure class="m-fig" data-zoom="assets/interior_01_living.jpg" data-cap="남향 거실 (연출 이미지)" tabindex="0" role="button" aria-label="남향 거실 이미지 크게 보기">
+      <img src="assets/interior_01_living.jpg" alt="광양 센텀유블레스 84A 남향 거실 (연출 이미지)" width="506" height="899" loading="lazy">
+      <figcaption><span>01 남향 거실</span><small>확대 ＋</small></figcaption>
+    </figure>
+    <figure class="m-fig kitchen" data-zoom="assets/interior_02_kitchen.jpg" data-cap="주방·다이닝 (연출 이미지) · 한샘 주방가구" tabindex="0" role="button" aria-label="주방·다이닝 이미지 크게 보기">
+      <img src="assets/interior_02_kitchen.jpg" alt="광양 센텀유블레스 주방·다이닝 (연출 이미지)" width="1000" height="562" loading="lazy">
+      <figcaption><span>02 주방·다이닝</span><small>확대 ＋</small></figcaption>
+    </figure>
+    <figure class="m-fig" data-zoom="assets/interior_05_view.jpg" data-cap="선셋 뷰 (연출 이미지) · 40층 커튼월" tabindex="0" role="button" aria-label="선셋 뷰 이미지 크게 보기">
+      <img src="assets/interior_05_view.jpg" alt="광양 센텀유블레스 40층 선셋 뷰 (연출 이미지)" width="506" height="899" loading="lazy">
+      <figcaption><span>05 선셋 뷰</span><small>확대 ＋</small></figcaption>
+    </figure>
+    <figure class="m-fig" data-zoom="assets/interior_03_bedroom.jpg" data-cap="침실 (연출 이미지)" tabindex="0" role="button" aria-label="침실 이미지 크게 보기">
+      <img src="assets/interior_03_bedroom.jpg" alt="광양 센텀유블레스 침실 (연출 이미지)" width="506" height="899" loading="lazy">
+      <figcaption><span>03 침실</span><small>확대 ＋</small></figcaption>
+    </figure>
+  </div>
+  <p class="m-foot">※ 연출 이미지 · 가구·소품·마감은 실제 시공과 다를 수 있습니다.</p>
+
+  <div class="m-block">
+    <div class="m-k">Concierge · 7층 커뮤니티 PREMIUM 6</div>
+    <h3 class="m-h3">호텔식 컨시어지</h3>
+    <div class="m-prem">
+      <div class="m-prem-item"><span class="no">PREMIUM 01</span><h4>조식 서비스</h4><p>입주민을 위한 여유로운 아침</p><small>공간제공</small></div>
+      <div class="m-prem-item"><span class="no">PREMIUM 02</span><h4>프라이빗 파티룸</h4><p>가족·지인 모임과 기념일을 위한 공간</p><small>공간제공</small></div>
+      <div class="m-prem-item"><span class="no">PREMIUM 03</span><h4>북카페</h4><p>아이 교육과 휴식을 함께하는 쉼터</p><small>공간제공</small></div>
+      <div class="m-prem-item"><span class="no">PREMIUM 04</span><h4>VIP 게스트 하우스</h4><p>초대받는 순간을 위한 별도 객실</p><small>공간제공</small></div>
+      <div class="m-prem-item"><span class="no">PREMIUM 05</span><h4>세탁 클리닝 서비스</h4><p>집 안에서 편하게 누리는 세탁·클리닝</p><small>공간제공 / 위탁운영 예정</small></div>
+      <div class="m-prem-item"><span class="no">PREMIUM 06</span><h4>프라이빗 차 실내 클리닝</h4><p>세차 걱정 없는 전용 클리닝 공간</p><small>공간제공</small></div>
+    </div>
+    <p class="m-foot">※ 사업주체 안내 기준 · ‘공간제공’은 시설 공간을 제공한다는 뜻이며, 운영 방식은 바뀔 수 있습니다.</p>
+  </div>
+
+  <div class="m-cta">
+    <button type="button" class="btn btn-gold" data-reserve-cta>방문예약 신청 →</button>
+    <a class="btn btn-glass" href="tel:1666-2553">전화상담 1666-2553</a>
+  </div>
+</template>
+
+<template id="tpl-location" data-kicker="Location · 입지·모델하우스" data-title="입지 · 모델하우스 위치">
+  <p class="m-lead"><strong>광양시청과 중마 생활권</strong>, 광양의 새 중심 중동입니다. 광양시청 · 중마시장 · 광양중앙초 · 동광양중 · 중마근린공원 · 백운로 · 동광양IC가 가깝습니다.</p>
+  <figure class="m-fig" data-zoom="assets/map.jpg" data-cap="광양 센텀유블레스 광역 위치도" tabindex="0" role="button" aria-label="광역 위치도 크게 보기">
+    <img src="assets/map.jpg" alt="광양 센텀유블레스 광역 위치도" width="1200" height="686" loading="lazy">
+    <figcaption><span>광역 위치도</span><small>눌러서 크게 보기 ＋</small></figcaption>
+  </figure>
+  <div class="m-addr">
+    <span class="k">Address · 모델하우스 위치</span>
+    <h3>전라남도 광양시 중동 1322-1번지 일원</h3>
+    <p>도로명 주소 · 광양시 행정3길 23</p>
+  </div>
+  <ul class="m-chips">
+    <li>광양시청</li><li>중마시장</li><li>광양중앙초</li><li>동광양중</li><li>중마근린공원</li><li>백운로</li><li>동광양IC</li>
+  </ul>
+  <div class="m-links">
+    <a class="m-link" href="https://map.kakao.com/?q=%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">카카오 지도 열기 ↗</a>
+    <a class="m-link" href="https://map.naver.com/p/search/%EA%B4%91%EC%96%91%EC%8B%9C%20%EC%A4%91%EB%8F%99%201322-1" target="_blank" rel="noopener">네이버 지도 열기 ↗</a>
+    <a class="m-link" href="tel:1666-2553">1666-2553 전화</a>
+  </div>
+  <p class="m-foot">※ 주택전시관(모델하우스)은 예약제로 운영합니다. 방문 전 전화 또는 방문예약 신청으로 편하게 예약해 주세요. 이미지는 이해를 돕기 위한 자료이며 실제와 다를 수 있습니다.</p>
+  <div class="m-cta">
+    <button type="button" class="btn btn-gold" data-reserve-cta>방문예약 신청 →</button>
+  </div>
+</template>
+
+<template id="tpl-faq" data-kicker="FAQ · 자주 묻는 질문" data-title="입주 조건과 방문 예약, 많이 묻는 질문">
+  <div class="m-faq">
+    <div>
+      <h3 class="m-faq-q">Q1. 광양 센텀유블레스의 핵심 입주 조건과 장점은 무엇인가요?</h3>
+      <p class="m-faq-a">A. 초기 소액 입주금으로 부담 없이 내 집 마련이 가능하며, 최대 10년 동안 보증금 인상 없이 안정적으로 거주할 수 있습니다. 또한 허그(주택도시보증공사) 보증보험 가입으로 보증금을 안전하게 보호받을 수 있습니다.</p>
+    </div>
+    <div>
+      <h3 class="m-faq-q">Q2. 입주 시기와 분양가(임대 조건) 상담은 어떻게 받나요?</h3>
+      <p class="m-faq-a">A. 층수와 타입별 잔여 세대 및 정확한 초기 자금 조건은 공식 분양 상담사를 통해 1:1 맞춤 안내를 받으실 수 있습니다. 홈페이지 내 상담 예약 폼이나 직통 번호로 문의하시면 대기 없이 즉시 상담이 가능합니다.</p>
+    </div>
+    <div>
+      <h3 class="m-faq-q">Q3. 모델하우스(홍보관) 위치와 방문 예약 방법이 궁금합니다.</h3>
+      <p class="m-faq-a">A. 쾌적하고 안전한 관람을 위해 사전 방문 예약제로 운영되고 있습니다. 방문 전 전화 또는 온라인 예약을 남겨주시면 정확한 위치 문자 안내와 함께 전담 상담사가 배정됩니다.</p>
+    </div>
+    <div>
+      <h3 class="m-faq-q">Q4. 청약 통장 유무나 주택 수에 제한이 있나요?</h3>
+      <p class="m-faq-a">A. 청약 통장이 없어도 신청이 가능하며, 거주지 제한이나 까다로운 자격 요건 없이 만 19세 이상이라면 누구나 상담 및 계약 진행이 가능합니다.</p>
+    </div>
+  </div>
+  <div class="m-cta">
+    <button type="button" class="btn btn-gold" data-reserve-cta>방문예약 신청 →</button>
+    <a class="btn btn-glass" href="tel:1666-2553">전화상담 1666-2553</a>
+  </div>
+</template>
 
 <script type="application/ld+json">
 {
@@ -1553,253 +1018,302 @@
 }
 </script>
 <script>
-  /* ---------- 헤더 스크롤 상태 + 진행 바 ---------- */
-  (function () {
-    var header = document.querySelector('.site-header');
-    var progress = document.getElementById('scrollProgress');
-    function onScroll() {
-      var y = window.scrollY || window.pageYOffset || 0;
-      if (header) header.classList.toggle('is-scrolled', y > 30);
-      if (progress) {
-        var h = document.documentElement.scrollHeight - window.innerHeight;
-        progress.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')';
-      }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    onScroll();
-  })();
+(function () {
+  'use strict';
+  var docEl = document.documentElement;
+  var body = document.body;
+
+  /* ---------- 헤더 스크롤 상태 ---------- */
+  var header = document.querySelector('.site-header');
+  function onScroll() {
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (header) header.classList.toggle('is-scrolled', y > 24);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- 스크롤 잠금 (드로어/모달/라이트박스 공용) ---------- */
+  var locks = 0;
+  function lock() {
+    locks++;
+    if (locks === 1) { docEl.classList.add('is-locked'); body.classList.add('is-locked'); }
+  }
+  function unlock() {
+    if (locks > 0) locks--;
+    if (locks === 0) { docEl.classList.remove('is-locked'); body.classList.remove('is-locked'); }
+  }
 
   /* ---------- 모바일 드로어 ---------- */
-  (function () {
-    var drawer = document.getElementById('drawer');
-    var openBtn = document.getElementById('menuBtn');
-    var closeBtn = document.getElementById('drawerClose');
-    var back = document.getElementById('drawerBack');
+  var drawer = document.getElementById('drawer');
+  var menuBtn = document.getElementById('menuBtn');
+  var drawerClose = document.getElementById('drawerClose');
+  var drawerBack = document.getElementById('drawerBack');
+  function setDrawer(open) {
     if (!drawer) return;
-    function setDrawer(open) {
-      drawer.classList.toggle('open', open);
-      drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
-      document.body.style.overflow = open ? 'hidden' : '';
-      if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open && closeBtn) closeBtn.focus();
-    }
-    if (openBtn) openBtn.addEventListener('click', function () { setDrawer(true); });
-    if (closeBtn) closeBtn.addEventListener('click', function () { setDrawer(false); });
-    if (back) back.addEventListener('click', function () { setDrawer(false); });
-    drawer.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setDrawer(false); }); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && drawer.classList.contains('open')) setDrawer(false);
-    });
-  })();
+    var was = drawer.classList.contains('open');
+    if (was === open) return;
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { lock(); if (drawerClose) drawerClose.focus({ preventScroll: true }); }
+    else { unlock(); }
+  }
+  if (menuBtn) menuBtn.addEventListener('click', function () { setDrawer(true); });
+  if (drawerClose) drawerClose.addEventListener('click', function () { setDrawer(false); });
+  if (drawerBack) drawerBack.addEventListener('click', function () { setDrawer(false); });
 
-  /* ---------- 주택형 탭 ---------- */
+  /* ---------- 모달 ---------- */
+  var modal = document.getElementById('modal');
+  var modalKicker = document.getElementById('modalKicker');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalBody = document.getElementById('modalBody');
+  var modalCloseBtn = modal ? modal.querySelector('.modal-close') : null;
+  var lastFocus = null;
+
+  function openModal(id, trigger) {
+    var tpl = document.getElementById('tpl-' + id);
+    if (!tpl || !modal) return;
+    var wasOpen = modal.classList.contains('open');
+    lastFocus = trigger || document.activeElement;
+    modalKicker.textContent = tpl.getAttribute('data-kicker') || '';
+    modalTitle.textContent = tpl.getAttribute('data-title') || '';
+    modalBody.innerHTML = '';
+    modalBody.appendChild(tpl.content.cloneNode(true));
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    modalBody.scrollTop = 0;
+    if (!wasOpen) lock();
+    if (id === 'plan') setPlanTab(0);
+    if (modalCloseBtn) modalCloseBtn.focus({ preventScroll: true });
+  }
+  function closeModal() {
+    if (!modal || !modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    modalBody.innerHTML = '';
+    unlock();
+    if (lastFocus && typeof lastFocus.focus === 'function') {
+      try { lastFocus.focus({ preventScroll: true }); } catch (err) {}
+    }
+    lastFocus = null;
+  }
+
+  /* ---------- 이미지 확대 (라이트박스) ---------- */
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbCap = document.getElementById('lbCap');
+  var lbClose = document.getElementById('lbClose');
+  var lbReturn = null;
+  function openLightbox(el) {
+    var src = el.getAttribute('data-zoom');
+    if (!src || !lb) return;
+    var img = el.querySelector('img');
+    lbImg.src = src;
+    lbImg.alt = img ? img.alt : (el.getAttribute('data-cap') || '확대 이미지');
+    lbCap.textContent = el.getAttribute('data-cap') || '';
+    lbReturn = el;
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    lock();
+    if (lbClose) lbClose.focus({ preventScroll: true });
+  }
+  function closeLightbox() {
+    if (!lb || !lb.classList.contains('open')) return;
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    lbImg.removeAttribute('src');
+    unlock();
+    if (lbReturn && typeof lbReturn.focus === 'function') {
+      try { lbReturn.focus({ preventScroll: true }); } catch (err) {}
+    }
+    lbReturn = null;
+  }
+  if (lb) {
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb || e.target === lbClose) closeLightbox();
+    });
+  }
+
+  /* ---------- 평면도 타입 데이터 ---------- */
   var plans = [
-    { code: '84A', img: 'assets/plan_84a.jpg', kicker: '84A TYPE · 60세대', name: '판상형 정남향 · 수납 특화 타입',
+    { code: '84A', img: 'assets/plan_84a.jpg', seats: '60세대', name: '판상형 정남향 · 수납 특화 타입',
       ex: '84.8981㎡ <span>(25.68평)</span>', sup: '121.4886㎡ <span>(36.75평)</span>', con: '178.8250㎡ <span>(54.09평)</span>', bal: '15.3661㎡ <span>(4.65평)</span>' },
-    { code: '84B', img: 'assets/plan_84b.jpg', kicker: '84B TYPE · 60세대', name: '조망을 고려한 타워형 남동·남서향 타입',
+    { code: '84B', img: 'assets/plan_84b.jpg', seats: '60세대', name: '조망을 고려한 타워형 남동·남서향 타입',
       ex: '84.7579㎡ <span>(25.68평)</span>', sup: '121.2880㎡ <span>(36.68평)</span>', con: '178.5297㎡ <span>(54.01평)</span>', bal: '24.4266㎡ <span>(7.39평)</span>' },
-    { code: '84C', img: 'assets/plan_84c.jpg', kicker: '84C TYPE · 122세대', name: '넓은 거실과 이면창 더블 조망 타입',
+    { code: '84C', img: 'assets/plan_84c.jpg', seats: '122세대', name: '넓은 거실과 이면창 더블 조망 타입',
       ex: '84.9525㎡ <span>(25.70평)</span>', sup: '121.5664㎡ <span>(36.77평)</span>', con: '178.9396㎡ <span>(54.13평)</span>', bal: '22.6425㎡ <span>(6.85평)</span>' },
-    { code: '84D', img: 'assets/plan_84d.jpg', kicker: '84D TYPE · 122세대', name: '넓은 시야각의 탁 트인 오션·마운틴뷰 타입',
+    { code: '84D', img: 'assets/plan_84d.jpg', seats: '122세대', name: '넓은 시야각의 탁 트인 오션·마운틴뷰 타입',
       ex: '84.8162㎡ <span>(25.66평)</span>', sup: '121.3714㎡ <span>(36.71평)</span>', con: '178.6525㎡ <span>(54.04평)</span>', bal: '23.5182㎡ <span>(7.11평)</span>' }
   ];
-  var currentPlan = 0;
+  var siteplan = { code: '상담 후 결정', img: 'assets/siteplan.jpg', kicker: 'SITE PLAN · 단지배치도', name: '84A~84D 타입별 향 배치 · 단지배치도', cap: '단지배치도 · 84A~84D 타입별 방향', alt: '광양 센텀유블레스 84A~84D 타입별 층별 배치도' };
 
-  function setPlan(idx) {
-    currentPlan = idx;
-    var p = plans[idx];
-    var tabs = document.querySelectorAll('.utab');
-    tabs.forEach(function (b, i) {
-      var on = i === idx;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
+  function setPlanTab(idx) {
+    if (!modalBody) return;
+    var tabs = modalBody.querySelectorAll('[data-plan-tab]');
+    if (!tabs.length) return;
+    var img = modalBody.querySelector('[data-plan-img]');
+    var kicker = modalBody.querySelector('[data-plan-kicker]');
+    var nameEl = modalBody.querySelector('[data-plan-name]');
+    var area = modalBody.querySelector('[data-plan-area]');
+    var cta = modalBody.querySelector('[data-plan-cta]');
+    var media = modalBody.querySelector('.m-plan-media');
+    Array.prototype.forEach.call(tabs, function (t) {
+      var on = parseInt(t.getAttribute('data-plan-tab'), 10) === idx;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var img = document.getElementById('planImg');
-    img.src = p.img;
-    img.alt = '광양 센텀유블레스 ' + p.code + ' 평면도';
-    document.getElementById('planKicker').textContent = p.kicker;
-    document.getElementById('planName').textContent = p.name;
-    document.getElementById('planEx').innerHTML = p.ex;
-    document.getElementById('planSup').innerHTML = p.sup;
-    document.getElementById('planCon').innerHTML = p.con;
-    document.getElementById('planBal').innerHTML = p.bal;
-    var cta = document.getElementById('planCta');
-    cta.textContent = p.code + ' 타입 관심 등록 →';
-    cta.setAttribute('data-code', p.code);
-    var media = document.getElementById('planMedia');
-    media.setAttribute('data-zoom', p.img);
-    media.setAttribute('data-cap', p.code + ' TYPE 평면도');
+    if (idx === 4) {
+      img.src = siteplan.img;
+      img.alt = siteplan.alt;
+      img.setAttribute('height', '389');
+      kicker.textContent = siteplan.kicker;
+      nameEl.textContent = siteplan.name;
+      if (area) area.hidden = true;
+      cta.textContent = '상담 후 결정으로 방문예약 →';
+      cta.setAttribute('data-code', siteplan.code);
+      if (media) {
+        media.setAttribute('data-zoom', siteplan.img);
+        media.setAttribute('data-cap', siteplan.cap);
+        media.setAttribute('aria-label', '단지배치도 크게 보기');
+      }
+    } else {
+      var p = plans[idx];
+      img.src = p.img;
+      img.alt = '광양 센텀유블레스 ' + p.code + ' 평면도';
+      img.setAttribute('height', '975');
+      kicker.textContent = p.code + ' TYPE · ' + p.seats;
+      nameEl.textContent = p.name;
+      if (area) area.hidden = false;
+      modalBody.querySelector('[data-plan-ex]').innerHTML = p.ex;
+      modalBody.querySelector('[data-plan-sup]').innerHTML = p.sup;
+      modalBody.querySelector('[data-plan-con]').innerHTML = p.con;
+      modalBody.querySelector('[data-plan-bal]').innerHTML = p.bal;
+      cta.textContent = p.code + ' 타입으로 방문예약 →';
+      cta.setAttribute('data-code', p.code);
+      if (media) {
+        media.setAttribute('data-zoom', p.img);
+        media.setAttribute('data-cap', p.code + ' TYPE 평면도');
+        media.setAttribute('aria-label', p.code + ' 평면도 크게 보기');
+      }
+    }
   }
-  document.querySelectorAll('.utab').forEach(function (b, i) {
-    b.addEventListener('click', function () { setPlan(i); });
-  });
-  setPlan(0);
 
-  /* ---------- 관심 평형 자동 선택 + 폼으로 이동 ---------- */
-  function chooseUnit(code) {
-    var radio = document.querySelector('input[name="entry.1837837087"][value="' + code + '"]');
-    if (radio) { radio.checked = true; }
-    var target = document.getElementById('reserve');
-    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* ---------- 예약 섹션 이동 + 평형 자동 선택 ---------- */
+  function goReserve() {
+    closeModal();
+    var target = document.getElementById('visit');
+    if (target && target.scrollIntoView) {
+      setTimeout(function () { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 70);
+    }
     var card = document.querySelector('.reserve-card');
     if (card) {
+      card.classList.remove('flash');
+      void card.offsetWidth;
       card.classList.add('flash');
-      setTimeout(function () { card.classList.remove('flash'); }, 1800);
+      setTimeout(function () { card.classList.remove('flash'); }, 2000);
     }
   }
-  var planCta = document.getElementById('planCta');
-  if (planCta) {
-    planCta.addEventListener('click', function () {
-      chooseUnit(plans[currentPlan].code);
-    });
+  function chooseUnit(code) {
+    var radio = document.querySelector('#reserveForm input[name="entry.1837837087"][value="' + code + '"]');
+    if (radio) radio.checked = true;
+    goReserve();
   }
-
-  /* ---------- 이미지 확대 모달 ---------- */
-  (function () {
-    var lb = document.getElementById('lightbox');
-    var lbImg = document.getElementById('lbImg');
-    var lbCap = document.getElementById('lbCap');
-    var lbClose = document.getElementById('lbClose');
-    if (!lb) return;
-
-    function open(src, alt, cap) {
-      lbImg.src = src;
-      lbImg.alt = alt || cap || '확대 이미지';
-      lbCap.textContent = cap || '';
-      lb.classList.add('open');
-      lb.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      lbClose.focus();
-    }
-    function close() {
-      lb.classList.remove('open');
-      lb.setAttribute('aria-hidden', 'true');
-      lbImg.removeAttribute('src');
-      document.body.style.overflow = '';
-    }
-    document.querySelectorAll('[data-zoom]').forEach(function (el) {
-      el.addEventListener('click', function () {
-        var img = el.querySelector('img');
-        open(el.getAttribute('data-zoom'), img ? img.alt : '', el.getAttribute('data-cap'));
-      });
-      el.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          el.click();
-        }
-      });
-    });
-    var spz = document.getElementById('siteplanZoom');
-    if (spz) {
-      spz.addEventListener('click', function () {
-        open('assets/siteplan.jpg', '광양 센텀유블레스 84A~84D 타입별 층별 배치도', '단지배치도 · 84A~84D 타입별 방향');
-      });
-    }
-    lbClose.addEventListener('click', close);
-    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lb.classList.contains('open')) close(); });
-  })();
 
   /* ---------- 공유 / 링크 복사 ---------- */
-  (function () {
-    var toast = document.getElementById('toast');
-    var tId;
-    function showToast(msg) {
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(tId);
-      tId = setTimeout(function () { toast.classList.remove('show'); }, 2600);
+  var toast = document.getElementById('toast');
+  var toastId;
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastId);
+    toastId = setTimeout(function () { toast.classList.remove('show'); }, 2600);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
     }
-    function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        return navigator.clipboard.writeText(text);
-      }
-      return new Promise(function (resolve, reject) {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = text; ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          var ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          ok ? resolve() : reject(new Error('copy failed'));
-        } catch (err) { reject(err); }
-      });
-    }
-    function sharePage() {
-      var url = 'https://daon-homes.github.io/gwangyang-centum-ublesse/';
-      var title = '광양 센텀유블레스 공식 분양안내';
-      if (navigator.share) {
-        navigator.share({ title: title, text: '광양 중동 40층 랜드마크 · 실입주금 2,000만 원대~ · 상담 1666-2553', url: url })
-          .then(function () { showToast('공유 창을 열었습니다.'); })
-          .catch(function (err) {
-            if (err && err.name === 'AbortError') return;
-            copyText(url).then(function () { showToast('링크가 복사되었습니다.'); })
-              .catch(function () { showToast('주소창의 링크를 복사해 주세요.'); });
-          });
-        return;
-      }
-      copyText(url).then(function () { showToast('링크가 복사되었습니다.'); })
-        .catch(function () { showToast('주소창의 링크를 복사해 주세요.'); });
-    }
-    document.querySelectorAll('[data-share]').forEach(function (b) {
-      b.addEventListener('click', sharePage);
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (err) { reject(err); }
     });
-  })();
-
-  /* ---------- 스크롤 리빌 (IntersectionObserver) ---------- */
-  (function () {
-    var els = document.querySelectorAll('[data-reveal]');
-    if (!els.length) return;
-    if (!('IntersectionObserver' in window) || !document.documentElement.classList.contains('reveal-ready')) {
-      els.forEach(function (el) { el.classList.add('is-in'); });
+  }
+  function sharePage() {
+    var url = 'https://daon-homes.github.io/gwangyang-centum-ublesse/';
+    var title = '광양 센텀유블레스 공식 분양안내';
+    if (navigator.share) {
+      navigator.share({ title: title, text: '광양 중동 40층 랜드마크 · 실입주금 2,000만 원대~ · 상담 1666-2553', url: url })
+        .then(function () { showToast('공유 창을 열었습니다.'); })
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyText(url).then(function () { showToast('링크가 복사되었습니다.'); })
+            .catch(function () { showToast('주소창의 링크를 복사해 주세요.'); });
+        });
       return;
     }
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add('is-in');
-          io.unobserve(en.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
-    els.forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.top < vh * 0.96) { el.classList.add('is-in'); }
-      else { io.observe(el); }
-    });
-  })();
+    copyText(url).then(function () { showToast('링크가 복사되었습니다.'); })
+      .catch(function () { showToast('주소창의 링크를 복사해 주세요.'); });
+  }
 
-  /* ---------- 숫자 카운터 ---------- */
-  (function () {
-    var counters = document.querySelectorAll('[data-count]');
-    if (!counters.length) return;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target;
-        io.unobserve(el);
-        var target = parseFloat(el.getAttribute('data-count'));
-        var start = null;
-        var dur = 1400;
-        function step(ts) {
-          if (!start) start = ts;
-          var p = Math.min(1, (ts - start) / dur);
-          var eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(target * eased).toLocaleString('ko-KR');
-          if (p < 1) requestAnimationFrame(step);
-          else el.textContent = target.toLocaleString('ko-KR');
-        }
-        requestAnimationFrame(step);
-      });
-    }, { threshold: 0.35 });
-    counters.forEach(function (c) { io.observe(c); });
-  })();
+  /* ---------- 클릭 위임 ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var openEl = t.closest('[data-open]');
+    if (openEl) {
+      e.preventDefault();
+      var id = openEl.getAttribute('data-open');
+      if (drawer && drawer.classList.contains('open')) setDrawer(false);
+      openModal(id, openEl);
+      return;
+    }
+    var closeDrawerEl = t.closest('[data-close-drawer]');
+    if (closeDrawerEl) {
+      setDrawer(false);
+      return; /* href="#reserve" 기본 이동은 그대로 */
+    }
+    var closeEl = t.closest('[data-modal-close]');
+    if (closeEl) { closeModal(); return; }
+
+    var planTab = t.closest('[data-plan-tab]');
+    if (planTab) { setPlanTab(parseInt(planTab.getAttribute('data-plan-tab'), 10)); return; }
+
+    var planCta = t.closest('[data-plan-cta]');
+    if (planCta) { e.preventDefault(); chooseUnit(planCta.getAttribute('data-code')); return; }
+
+    var reserveCta = t.closest('[data-reserve-cta]');
+    if (reserveCta) { e.preventDefault(); goReserve(); return; }
+
+    var shareEl = t.closest('[data-share]');
+    if (shareEl) { e.preventDefault(); sharePage(); return; }
+
+    var zoomEl = t.closest('[data-zoom]');
+    if (zoomEl) { e.preventDefault(); openLightbox(zoomEl); return; }
+  });
+
+  /* ---------- 키보드 ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      if (lb && lb.classList.contains('open')) { closeLightbox(); return; }
+      if (drawer && drawer.classList.contains('open')) { setDrawer(false); return; }
+      if (modal && modal.classList.contains('open')) { closeModal(); return; }
+    }
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      var t = e.target;
+      if (t && t.matches && t.matches('[data-zoom]')) {
+        e.preventDefault();
+        openLightbox(t);
+      }
+    }
+  });
 
   /* ---------- 관심고객 등록 폼 → Google Forms 응답 전송 ---------- */
   (function () {
@@ -1830,21 +1344,11 @@
       var unitEl = form.querySelector('input[name="entry.1837837087"]:checked');
       var unit = unitEl ? unitEl.value : DEFAULT_UNIT;
 
-      if (!name) {
-        showMsg('err', '성함을 적어 주세요.');
-        nameEl.focus();
-        return;
-      }
+      if (!name) { showMsg('err', '성함을 적어 주세요.'); nameEl.focus(); return; }
       if (digits.length < 9 || digits.length > 11) {
-        showMsg('err', '연락처를 정확히 적어 주세요. 예) 010-1234-5678');
-        phoneEl.focus();
-        return;
+        showMsg('err', '연락처를 정확히 적어 주세요. 예) 010-1234-5678'); phoneEl.focus(); return;
       }
-      if (!agreeEl.checked) {
-        showMsg('err', '개인정보 수집·이용에 동의해 주세요.');
-        agreeEl.focus();
-        return;
-      }
+      if (!agreeEl.checked) { showMsg('err', '개인정보 수집·이용에 동의해 주세요.'); agreeEl.focus(); return; }
 
       var data = new FormData();
       data.append('entry.704804686', name);
@@ -1873,6 +1377,7 @@
         });
     });
   })();
+})();
 </script>
 </body>
 </html>
