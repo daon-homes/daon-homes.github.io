@@ -82,7 +82,7 @@
   #errbox{ display:none; padding:16px; color:#b3261e; font-weight:700; }
 
   .steps{
-    position:sticky; top:8px; z-index:30; display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+    position:sticky; top:8px; z-index:30; display:grid; grid-template-columns:repeat(6,1fr); gap:4px;
     margin-top:12px; padding:6px; background:var(--card); border:1px solid var(--line); border-radius:16px;
   }
   .steps a{
@@ -257,15 +257,6 @@
   .resultbox .rlabel{ color:var(--sub); font-weight:800; font-size:15.5px; }
   .resultbox .rvalue{ font-size:clamp(30px,7.5vw,42px); font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; }
   .resultbox .rvalue.good{ color:var(--good); } .resultbox .rvalue.warn{ color:var(--warn); }
-  .resultbox .rdetail{ color:var(--sub); font-weight:700; font-size:15px; margin-top:4px; }
-  .resultrows{ max-width:640px; margin:10px auto 0; padding:0; list-style:none; }
-  .resultrows li{
-    display:flex; justify-content:space-between; gap:14px; padding:10px 6px;
-    border-bottom:1px dashed var(--line); font-size:17px;
-  }
-  .resultrows li:last-child{ border-bottom:none; }
-  .resultrows .k{ color:var(--sub); font-weight:700; }
-  .resultrows .v{ font-weight:900; text-align:right; font-variant-numeric:tabular-nums; }
   .ba-grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
   .ba-box{ background:var(--chip); border-radius:16px; padding:12px 10px; text-align:center; }
   .ba-box h3{ margin:0 0 9px; font-size:18px; }
@@ -291,22 +282,6 @@
     border:2px solid var(--line); background:var(--chip); color:var(--ink);
     font:inherit; font-size:16.5px; font-weight:600; line-height:1.6;
   }
-  .checklist{ display:grid; grid-template-columns:1fr; gap:8px; max-width:640px; margin:0 auto; }
-  @media (min-width:720px){ .checklist{ grid-template-columns:1fr 1fr; } }
-  .checklist button{
-    min-height:60px; padding:8px 14px; border-radius:14px; cursor:pointer; text-align:left;
-    border:2px solid var(--line); background:var(--chip); color:var(--ink);
-    font:inherit; font-size:17px; font-weight:900;
-  }
-  .checklist button .box{
-    display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px;
-    border-radius:8px; border:2px solid var(--sub); margin-right:10px; vertical-align:-7px;
-    color:#fff; font-size:17px; font-weight:900;
-  }
-  .checklist button[aria-pressed="true"]{ border-color:var(--good); }
-  .checklist button[aria-pressed="true"] .box{ background:var(--good); border-color:var(--good); }
-  .checkprog{ text-align:center; font-weight:900; font-size:18px; margin:12px 0 0; }
-  .checkprog b{ color:var(--accent); }
 
   .plan{ background:var(--card); border:1px solid var(--line); border-radius:18px; margin-top:12px; padding:16px 14px; }
   .plan h2{ font-size:21px; margin:0 0 4px; text-align:center; }
@@ -340,7 +315,6 @@
     <a href="#done"><b>4</b>완성</a>
     <a href="#step5"><b>5</b>가구</a>
     <a href="#step6"><b>6</b>매도</a>
-    <a href="#step7"><b>7</b>경매</a>
   </nav>
 
   <section class="panel" aria-label="평면도와 단지 배치도 올리기">
@@ -609,57 +583,6 @@
     </div>
   </section>
 
-  <section class="panel" id="step7" aria-label="7단계 경매 매입 검토">
-    <div class="stephead"><span class="num">7</span><h2>경매 · 매입 검토</h2></div>
-    <p class="stepdesc">경매로 받거나 저렴하게 사서 고쳐 파는 경우의 계산이에요.<br>금액은 직접 넣은 값으로만 계산해요. 단위는 만원입니다.</p>
-
-    <div class="group">
-      <p class="glabel">경매 금액</p>
-      <div class="moneygrid" id="auctionGrid">
-        <div class="moneyrow"><label for="aucAppraisal">감정가</label><input type="number" id="aucAppraisal" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="aucMinimum">최저입찰가</label><input type="number" id="aucMinimum" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="aucBid">입찰가</label><input type="number" id="aucBid" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="aucWin">낙찰가</label><input type="number" id="aucWin" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-      </div>
-    </div>
-
-    <div class="group">
-      <p class="glabel">들어가는 비용</p>
-      <div class="moneygrid">
-        <div class="moneyrow"><label for="aucTax">취득세</label><input type="number" id="aucTax" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="aucBroker">중개보수</label><input type="number" id="aucBroker" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="aucEvict">명도비</label><input type="number" id="aucEvict" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="aucCost">공사비</label><input type="number" id="aucCost" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="aucInterest">보유기간 이자</label><input type="number" id="aucInterest" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="aucSell">목표 매도가</label><input type="number" id="aucSell" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-      </div>
-      <div class="bigbtns" style="grid-template-columns:1fr">
-        <button type="button" id="bringCost">6번 매도 공사비 합계 가져오기</button>
-      </div>
-    </div>
-
-    <div class="group">
-      <p class="glabel">손익분기 · 예상 이익</p>
-      <ul class="resultrows" id="auctionRows"></ul>
-      <div class="resultbox">
-        <div class="rlabel">예상 이익 (목표 매도가 − 총 들어가는 돈)</div>
-        <div class="rvalue" id="auctionProfit">금액을 넣어주세요</div>
-        <div class="rdetail" id="auctionDetail"></div>
-      </div>
-    </div>
-
-    <div class="group">
-      <p class="glabel">입찰 전 체크리스트 <span>— 확인한 항목을 눌러주세요</span></p>
-      <div class="checklist" id="bidChecklist">
-        <button type="button" aria-pressed="false"><span class="box"></span>권리분석 확인</button>
-        <button type="button" aria-pressed="false"><span class="box"></span>점유자 확인</button>
-        <button type="button" aria-pressed="false"><span class="box"></span>관리비 체납 확인</button>
-        <button type="button" aria-pressed="false"><span class="box"></span>대출 가능 여부 확인</button>
-      </div>
-      <p class="checkprog" id="checkProg">4개 중 <b>0개</b> 확인했어요</p>
-    </div>
-    <p class="stepdesc" style="margin:16px 0 0">세금·비용·이익은 넣은 금액 기준의 단순 계산이에요.<br>실제 세금과 비용은 물건과 상황에 따라 달라지니 입찰 전에 꼭 확인하세요.</p>
-  </section>
 
   <section class="plan">
     <h2>원본 84A 평면도</h2>
@@ -1834,7 +1757,7 @@ canvas.addEventListener('pointerup', function(e){
   if (roomHits.length) selectRoom(roomHits[0].object.userData.room, true);
 });
 
-/* ---------- 매도 준비 · 경매 검토 ---------- */
+/* ---------- 매도 준비 ---------- */
 function money(id){
   var v = parseFloat(el(id).value);
   return isNaN(v) || v < 0 ? 0 : v;
@@ -1855,31 +1778,6 @@ function costTotal(){
 }
 function calcSale(){
   el('costTotal').textContent = fmtMoney(costTotal());
-}
-function calcAuction(){
-  var appraisal = money('aucAppraisal'), minimum = money('aucMinimum');
-  var bid = money('aucBid'), win = money('aucWin');
-  var base = win || bid;
-  var extra = money('aucTax') + money('aucBroker') + money('aucEvict') + money('aucCost') + money('aucInterest');
-  var totalIn = base + extra;
-  var sell = money('aucSell');
-  var rows = [];
-  if (appraisal && bid) rows.push(['입찰가 / 감정가', (bid/appraisal*100).toFixed(1) + '%']);
-  if (minimum && bid) rows.push(['입찰가 / 최저입찰가', (bid/minimum*100).toFixed(1) + '%']);
-  rows.push([(win ? '낙찰가' : '입찰가') + ' + 비용 합계', fmtMoney(totalIn)]);
-  rows.push(['손익분기 매도가 (이 가격 이상 팔아야 본전)', fmtMoney(totalIn)]);
-  el('auctionRows').innerHTML = rows.map(function(r){
-    return '<li><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></li>';
-  }).join('');
-  var pv = el('auctionProfit'), pd = el('auctionDetail');
-  if (!base && !sell){
-    pv.textContent = '금액을 넣어주세요'; pv.className = 'rvalue'; pd.textContent = '';
-    return;
-  }
-  var profit = sell - totalIn;
-  pv.textContent = fmtMoney(profit);
-  pv.className = 'rvalue ' + (profit >= 0 ? 'good' : 'warn');
-  pd.textContent = '목표 매도가 ' + fmtMoney(sell) + ' − 총 들어가는 돈 ' + fmtMoney(totalIn);
 }
 /* 공사비 등급 (전용 84㎡ 기준, 2026-12-27 참고 단가) */
 var COST_GRADES = {
@@ -1924,14 +1822,7 @@ el('gradeChips').addEventListener('click', function(e){
       calcSale();
     });
   });
-['aucAppraisal','aucMinimum','aucBid','aucWin','aucTax','aucBroker','aucEvict','aucCost','aucInterest','aucSell']
-  .forEach(function(id){ el(id).addEventListener('input', calcAuction); });
-el('bringCost').addEventListener('click', function(){
-  el('aucCost').value = costTotal() || '';
-  calcAuction();
-  toast('공사비 합계를 가져왔어요');
-});
-calcSale(); calcAuction();
+calcSale();
 
 /* 전/후 비교 */
 var beforeSnapshot = null;
@@ -2012,8 +1903,6 @@ el('makeBuyerText').addEventListener('click', function(){
   if (done.length) lines.push('· 공사한 곳: ' + done.join(', '));
   lines.push('· 거실 햇빛: ' + SEASONS[state.season].name + ' 기준 직접 햇빛 약 ' +
     directHours.toFixed(1) + '시간 (' + dirName() + ', ' + FLOORS[state.floor].label + ')');
-  var sell = money('aucSell');
-  if (sell) lines.push('· 매도가: ' + fmtMoney(sell));
   lines.push('');
   lines.push('직접 보시고 결정하세요. 문의 주시면 자세히 안내해 드립니다.');
   el('buyerText').value = lines.join('\n');
@@ -2031,18 +1920,6 @@ el('copyBuyerText').addEventListener('click', function(){
     el('buyerText').select();
     try { document.execCommand('copy'); done(); } catch(e){ btn.textContent = '복사 실패'; }
   }
-});
-
-/* 입찰 전 체크리스트 */
-el('bidChecklist').addEventListener('click', function(e){
-  var btn = e.target.closest('button'); if (!btn) return;
-  var on = btn.getAttribute('aria-pressed') !== 'true';
-  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  btn.querySelector('.box').textContent = on ? '✓' : '';
-  var total = el('bidChecklist').querySelectorAll('button').length;
-  var checked = el('bidChecklist').querySelectorAll('button[aria-pressed="true"]').length;
-  el('checkProg').innerHTML = total + '개 중 <b>' + checked + '개</b> 확인했어요' +
-    (checked === total ? ' — 입찰 준비 완료!' : '');
 });
 
 /* ---------- 크기 · 시작 · 루프 ---------- */
