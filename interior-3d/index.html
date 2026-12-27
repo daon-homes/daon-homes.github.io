@@ -82,13 +82,17 @@
   #errbox{ display:none; padding:16px; color:#b3261e; font-weight:700; }
 
   .steps{
-    position:sticky; top:8px; z-index:30; display:grid; grid-template-columns:repeat(6,1fr); gap:6px;
+    position:sticky; top:8px; z-index:30; display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
     margin-top:12px; padding:6px; background:var(--card); border:1px solid var(--line); border-radius:16px;
   }
   .steps a{
-    display:flex; align-items:center; justify-content:center; min-height:48px; padding:4px 2px;
+    display:flex; align-items:center; justify-content:center; min-height:48px; padding:4px 1px;
     border-radius:11px; background:var(--chip); color:var(--ink); text-decoration:none;
-    font-weight:900; font-size:14px; text-align:center; word-break:keep-all;
+    font-weight:900; font-size:13px; text-align:center; word-break:keep-all; white-space:nowrap;
+  }
+  @media (min-width:720px){
+    .steps{ gap:6px; }
+    .steps a{ font-size:15px; padding:4px 2px; }
   }
   .steps a b{ color:var(--accent); margin-right:2px; }
   .steps a:active{ transform:scale(.97); }
@@ -336,6 +340,7 @@
     <a href="#done"><b>4</b>완성</a>
     <a href="#step5"><b>5</b>가구</a>
     <a href="#step6"><b>6</b>매도</a>
+    <a href="#step7"><b>7</b>경매</a>
   </nav>
 
   <section class="panel" aria-label="평면도와 단지 배치도 올리기">
@@ -540,7 +545,7 @@
 
   <section class="panel" id="step6" aria-label="6단계 매도 준비">
     <div class="stephead"><span class="num">6</span><h2>매도 준비</h2></div>
-    <p class="stepdesc">오래된 아파트를 고쳐서 다시 팔 때 쓰는 계산이에요.<br>공사비는 등급을 누르면 요즘 단가로 채워지고, 직접 고칠 수도 있어요. 단위는 만원입니다.</p>
+    <p class="stepdesc">고쳐서 다시 팔 때 보여줄 전/후 모습, 공사비, 구매자 설명 문구를 준비해요.<br>공사비는 등급을 누르면 요즘 단가로 채워지고, 직접 고칠 수도 있어요. 단위는 만원입니다.</p>
 
     <div class="group">
       <p class="glabel">인테리어 전 / 후 비교 <span>— 위 완성된 모습이 바뀌어요</span></p>
@@ -595,19 +600,6 @@
     </div>
 
     <div class="group">
-      <p class="glabel">예상 이익 계산</p>
-      <div class="moneygrid">
-        <div class="moneyrow"><label for="buyPrice">매입가</label><input type="number" id="buyPrice" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-        <div class="moneyrow"><label for="sellPrice">목표 매도가</label><input type="number" id="sellPrice" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
-      </div>
-      <div class="resultbox">
-        <div class="rlabel">예상 이익 (목표 매도가 − 매입가 − 공사비)</div>
-        <div class="rvalue" id="profitValue">금액을 넣어주세요</div>
-        <div class="rdetail" id="profitDetail"></div>
-      </div>
-    </div>
-
-    <div class="group">
       <p class="glabel">구매자에게 보여줄 설명 문구</p>
       <textarea id="buyerText" aria-label="구매자용 설명 문구" placeholder="아래 버튼을 누르면 고른 스타일과 공사 내용으로 문구가 만들어져요. 직접 고쳐 쓸 수도 있어요."></textarea>
       <div class="bigbtns" style="grid-template-columns:1fr 1fr">
@@ -617,8 +609,8 @@
     </div>
   </section>
 
-  <section class="panel" id="auction" aria-label="경매 매입 검토">
-    <div class="stephead"><h2>경매 · 매입 검토</h2></div>
+  <section class="panel" id="step7" aria-label="7단계 경매 매입 검토">
+    <div class="stephead"><span class="num">7</span><h2>경매 · 매입 검토</h2></div>
     <p class="stepdesc">경매로 받거나 저렴하게 사서 고쳐 파는 경우의 계산이에요.<br>금액은 직접 넣은 값으로만 계산해요. 단위는 만원입니다.</p>
 
     <div class="group">
@@ -642,8 +634,12 @@
         <div class="moneyrow"><label for="aucSell">목표 매도가</label><input type="number" id="aucSell" inputmode="numeric" min="0" placeholder="0" /><span class="unit">만원</span></div>
       </div>
       <div class="bigbtns" style="grid-template-columns:1fr">
-        <button type="button" id="bringCost">위 공사비 합계 가져오기</button>
+        <button type="button" id="bringCost">6번 매도 공사비 합계 가져오기</button>
       </div>
+    </div>
+
+    <div class="group">
+      <p class="glabel">손익분기 · 예상 이익</p>
       <ul class="resultrows" id="auctionRows"></ul>
       <div class="resultbox">
         <div class="rlabel">예상 이익 (목표 매도가 − 총 들어가는 돈)</div>
@@ -1858,18 +1854,7 @@ function costTotal(){
   return COST_ITEMS.reduce(function(sum, it){ return sum + money(it[0]); }, 0);
 }
 function calcSale(){
-  var total = costTotal();
-  el('costTotal').textContent = fmtMoney(total);
-  var buy = money('buyPrice'), sell = money('sellPrice');
-  var pv = el('profitValue'), pd = el('profitDetail');
-  if (!buy && !sell){
-    pv.textContent = '금액을 넣어주세요'; pv.className = 'rvalue'; pd.textContent = '';
-    return;
-  }
-  var profit = sell - buy - total;
-  pv.textContent = fmtMoney(profit);
-  pv.className = 'rvalue ' + (profit >= 0 ? 'good' : 'warn');
-  pd.textContent = '목표 매도가 ' + fmtMoney(sell) + ' − 매입가 ' + fmtMoney(buy) + ' − 공사비 ' + fmtMoney(total);
+  el('costTotal').textContent = fmtMoney(costTotal());
 }
 function calcAuction(){
   var appraisal = money('aucAppraisal'), minimum = money('aucMinimum');
@@ -1939,8 +1924,6 @@ el('gradeChips').addEventListener('click', function(e){
       calcSale();
     });
   });
-['buyPrice','sellPrice']
-  .forEach(function(id){ el(id).addEventListener('input', calcSale); });
 ['aucAppraisal','aucMinimum','aucBid','aucWin','aucTax','aucBroker','aucEvict','aucCost','aucInterest','aucSell']
   .forEach(function(id){ el(id).addEventListener('input', calcAuction); });
 el('bringCost').addEventListener('click', function(){
@@ -2029,7 +2012,7 @@ el('makeBuyerText').addEventListener('click', function(){
   if (done.length) lines.push('· 공사한 곳: ' + done.join(', '));
   lines.push('· 거실 햇빛: ' + SEASONS[state.season].name + ' 기준 직접 햇빛 약 ' +
     directHours.toFixed(1) + '시간 (' + dirName() + ', ' + FLOORS[state.floor].label + ')');
-  var sell = money('sellPrice') || money('aucSell');
+  var sell = money('aucSell');
   if (sell) lines.push('· 매도가: ' + fmtMoney(sell));
   lines.push('');
   lines.push('직접 보시고 결정하세요. 문의 주시면 자세히 안내해 드립니다.');
