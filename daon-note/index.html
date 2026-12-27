@@ -442,7 +442,7 @@
 
     /* ---------- 하단 플로팅 카드 메뉴 (6탭 · v2.3.1 카드섹션 개편) ---------- */
     .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;pointer-events:none;padding:0 12px calc(10px + env(safe-area-inset-bottom))}
-    .bnav-inner{pointer-events:auto;max-width:576px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(244,248,255,.97) 100%);border:1px solid rgba(203,213,225,.9);border-radius:20px;box-shadow:0 12px 28px rgba(24,34,48,.18),0 4px 10px rgba(24,34,48,.09),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15)}
+    .bnav-inner{pointer-events:auto;max-width:576px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(244,248,255,.97) 100%);border:1px solid rgba(203,213,225,.9);border-radius:20px;box-shadow:0 12px 28px rgba(24,34,48,.18),0 4px 10px rgba(24,34,48,.09),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15)}
     .bnav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;min-width:0;border-radius:14px;background:#eef2f9;border:1px solid #e3e9f2;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(24,34,48,.05);font-size:clamp(9.5px,2.7vw,10.5px);font-weight:800;color:#64748b;letter-spacing:-0.5px;padding:0 1px}
     .bnav-btn svg{width:21px;height:21px;display:block}
     .bnav-btn.on{color:#fff;background:linear-gradient(180deg,#3b82f6 0%,#1D4ED8 100%);border-color:#1D4ED8;box-shadow:0 5px 12px rgba(29,78,216,.34),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -1252,6 +1252,7 @@
     .bnav-btn[data-screen="new"]{--bc:#EA580C;--bd:#C2410C;--bt:#FFF7ED;--bb:#FED7AA;--bi:#C2410C;--bs:rgba(234,88,12,.32)}
     .bnav-btn[data-screen="fav"]{--bc:#D97706;--bd:#B45309;--bt:#FFFBEB;--bb:#FDE68A;--bi:#B45309;--bs:rgba(217,119,6,.32)}
     .bnav-btn[data-screen="tools"]{--bc:#4F46E5;--bd:#4338CA;--bt:#EEF2FF;--bb:#C7D2FE;--bi:#4338CA;--bs:rgba(79,70,229,.34)}
+    .bnav-btn.bnav-interior{--bc:#DB2777;--bd:#BE185D;--bt:#FDF2F8;--bb:#FBCFE8;--bi:#BE185D;--bs:rgba(219,39,119,.34);text-decoration:none}
     .bnav-btn svg{width:21px;height:21px;color:var(--bc);stroke-width:1.9}
     .bnav-btn.on{color:#fff;background-color:var(--bd);background-image:linear-gradient(180deg,var(--bc) 0%,var(--bd) 100%);border-color:var(--bd);box-shadow:0 5px 12px var(--bs),inset 0 1px 0 rgba(255,255,255,.28);font-weight:800}
     .bnav-btn.on svg{color:#fff;stroke-width:2.15}
@@ -2404,7 +2405,7 @@
     .calc-assume summary{font-size:12px;font-weight:800;color:var(--blue);cursor:pointer;padding:6px 0}
     .calc-assume[open] summary{margin-bottom:4px}
     .src-line,.ins-foot,.dtype-hint,.mg-line,.qr-note{line-height:1.55;word-break:keep-all}
-    .bnav-btn{font-size:11px !important;letter-spacing:-.35px}
+    .bnav-btn{font-size:10px !important;letter-spacing:-.5px}
     .home-footnote,.cmp-hl .hl-item small,.cmp-hl .hl-tag,.form-sec h3 em,.out-two small,.out-two.fund-princ .princ-box > small,.band-tag,.sell-tax-pick-h small,.sell-tax-box small,.sell-detail-badge,.sell-steps .sn,.sell-steps .sk small,.map3d-credit,.dl-hint,.dl-tour-btn em,.dl-credit,.napt-sum-city small,.napt-sum-city em,.napt-sum-src,.napt-badge,.napt-tag,.napt-stat small,.napt-stat em,.napt-src,.napt-when-sub,.napt-era,.napt-plans summary span,.dl-expandhint,.dlf-title small,.dlf-hint,.dlf-credit,.pp-zoomhint,.fpv-hint,.cost-row span small,.rent-row .r-kind,.near-item .n-name small,.n-city,.near-count,.near-more,.commute-item .c-name small,.commute-item .c-val small,.st-pill,.feed-foot,.chip-city,.tx-hit,.dash-sub,.dhero-badge,.dhero-note,.dshare-cap,.dshare-num small,.dash-card-meta,.dstat-sub,.drent-legend,.dsup-sub,.dsup-val small,.dtype-note,.dtype-desc,.dtype-val small,.dtype-hint,.dash-foot,.home-map-note,.dtop-sub,.dtop-val small,.dlife-tab span,.dm-badge,.dm-sum-sub,.dm-cell-k,.dm-cell-v small,.dm-delta,.dm-legend,.drate-badge,.drate-sub,.drate-sub2,.dloan-tip,.dloan-tip b,.ddev-city span,.ddev-badge,.ddev-src,.brand-txt span,.dcta-sub,.lf-hero-k,.lf-hero .lf-hero-note,.lf-group-cap span,.lf-privacy,.lf-upload-hint,.lf-video-info span,.lf-submit-note,.lst-ho-mask,.lst-opt,.dcta-go,.dong-lbl span,#homeMiniMap3d .adm-lbl.adm-dong span,#homeMiniMap .adm-lbl.adm-dong span,.qr-cta-main span,.qr-step h3 em,.qr-price-k,.qr-price-sub,.qr-note,.br-entry-t span,.br-hero-k,.br-count span,.br-badge,.br-deal,.br-dt-cell span,.ins-h-t small,.ins-hub-name small,.ins-foot,.ins-park-seg,.ins-park-seg small,.ins-price-cur small,.ins-gauge-ends,.ins-gauge-ends b,.sch-lv,.sch-t small,.sch-bus,.rsv-st,.napt-news-h span,.napt-news-date,.gate-admin-btn,.gate-copy,.au-reg,.au-plat,.napt-presale-tag{font-size:11px !important}
   </style>
 
@@ -3343,6 +3344,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"></rect><path d="M8 7.5h8"></path><path d="M8 12h2M12 12h4M8 16h2M12 16h4"></path></svg>
         <span>매물등록</span>
       </button>
+      <a class="bnav-btn bnav-interior" href="https://muse.ai/s/senteomyubeulreseu-84a-3d-iljoryang-rr6xqwxtxotpbz/fsQGu70_URhnIJfgXAyYhnRoKb_OtNnTBTj6ej3DcS0" target="_blank" rel="noopener noreferrer" aria-label="집 고치기 3D 인테리어 열기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path></svg>
+        <span>집 고치기</span>
+      </a>
     </div>
   </nav>
 
