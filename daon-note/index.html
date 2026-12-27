@@ -3320,7 +3320,36 @@
   </div>
 
   <!-- ══════════ 하단 플로팅 카드 메뉴 5탭 (v2.7.13) ══════════ -->
-  <nav class="bnav" id="bnav" aria-label="주요 메뉴">
+  <section id="futureScore" style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 4px 14px rgba(15,23,42,.06)">
+<h2 style="font-size:20px;margin:0 0 6px;text-align:center">🔮 동네 미래 점수</h2>
+<p style="text-align:center;color:#64748b;font-size:13px;margin:0 0 12px">이 동네 10년 뒤, 인구·학교·개발·실거래로 봅니다</p>
+<input id="fsQ" placeholder="아파트 단지 이름 입력" style="width:100%;box-sizing:border-box;padding:14px;font-size:16px;border:2px solid #cbd5e1;border-radius:12px">
+<div id="fsList"></div><div id="fsResult"></div>
+<p style="font-size:11px;color:#94a3b8;line-height:1.6;margin:12px 0 0">출처: 행정안전부 주민등록인구(2026.11), 국토교통부 실거래·K-apt(2026.12.27 기준 다온노트 데이터), 2040 광양·2040 순천·2035 여수 도시기본계획. 점수는 참고용입니다.</p>
+</section>
+<script>
+(function(){
+var cityInfo={'여수':{pop:'258,922명',trend:-14,plan:'2035 여수도시기본계획 · 국제해양관광도시',dev:'여수국가산단·율촌산단, 2026 여수세계섬박람회'},'순천':{pop:'272,947명',trend:-6,plan:'2040 순천도시기본계획 · 생태수도',dev:'해룡 일반산업단지(2029 준공 목표)'},'광양':{pop:'156,296명',trend:10,plan:'2040 광양도시기본계획 · 계획인구 20만 3천',dev:'세풍산업단지 2단계(2030 준공 목표), 광양항'}};
+var data=null,q=document.getElementById('fsQ'),list=document.getElementById('fsList'),res=document.getElementById('fsResult');
+function load(){if(data)return Promise.resolve(data);return fetch('data/market-full.json').then(function(r){return r.json()}).then(function(d){data=d.entries||[];return data})}
+function score(e){var c=cityInfo[e.city]||{trend:0};var s=55+c.trend;var reasons=[];
+reasons.push('인구: '+e.city+' '+c.pop+' (2026.11 주민등록)'+(c.trend>0?' · 늘어나는 중':c.trend<-10?' · 줄어드는 중':' · 조금 줄어드는 중'));
+if(e.households){s+=Math.min(10,e.households/150);reasons.push('단지 규모: '+e.households.toLocaleString()+'세대')}
+if(e.builtYear){var age=2026-e.builtYear;s+=age<10?10:age<20?5:age>30?-8:0;reasons.push('준공: '+e.builtYear+'년 ('+age+'년차)')}
+var tx=(e.transactions||[]).length;if(tx){s+=Math.min(10,tx/3);reasons.push('최근 1년 매매 실거래: '+tx+'건')}
+var sch=(e.nearbySchools||[]).length;if(sch){s+=Math.min(8,sch);reasons.push('가까운 학교: '+sch+'곳 (5km 이내)')}
+var infra=(e.nearbyInfra||[]).length;if(infra){s+=Math.min(7,infra/2);reasons.push('주변 시설: '+infra+'곳 (병원·마트·역 등 5km 이내)')}
+if(e.parking&&e.parking.perHousehold){s+=e.parking.perHousehold>=1?5:-3;reasons.push('주차: 세대당 '+e.parking.perHousehold+'대')}
+reasons.push('개발 계획: '+c.plan);reasons.push('주변 개발: '+c.dev);
+return{score:Math.max(5,Math.min(98,Math.round(s))),reasons:reasons}}
+q.addEventListener('input',function(){var v=q.value.trim();if(v.length<1){list.innerHTML='';return}
+load().then(function(es){var m=es.filter(function(e){return e.name.indexOf(v)>=0}).slice(0,8);
+list.innerHTML=m.map(function(e,i){return '<button data-i="'+es.indexOf(e)+'" style="display:block;width:100%;text-align:left;padding:12px;margin-top:6px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;font-size:15px;font-weight:700">'+e.city+' '+e.name+'</button>'}).join('')||'<p style="text-align:center;color:#64748b">찾는 단지가 없어요</p>';
+Array.prototype.forEach.call(list.querySelectorAll('button'),function(b){b.onclick=function(){var e=es[+b.dataset.i];var r=score(e);
+res.innerHTML='<div style="text-align:center;margin-top:16px"><div style="font-size:18px;font-weight:800">'+e.city+' '+e.name+'</div><div style="font-size:56px;font-weight:900;color:#1d4ed8">'+r.score+'점</div><div style="font-size:15px;color:#475569">'+(r.score>=75?'10년 뒤가 기대되는 동네예요':r.score>=60?'무난하게 유지될 동네예요':'조심해서 봐야 할 동네예요')+'</div></div><ul style="line-height:1.9;font-size:14px;padding-left:20px">'+r.reasons.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}})})});
+})();
+</script>
+<nav class="bnav" id="bnav" aria-label="주요 메뉴">
     <div class="bnav-inner">
       <button class="bnav-btn on" type="button" data-screen="home" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>
