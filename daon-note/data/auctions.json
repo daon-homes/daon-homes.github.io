@@ -3,9 +3,9 @@
  "title": "여순광 법원 경매 물건 (광주지방법원 순천지원 · 여수·순천·광양 아파트)",
  "court": "광주지방법원 순천지원",
  "dept": "",
- "checkedOn": "2026-12-27",
- "checkedAt": "2026-12-27 05:36 KST",
- "generatedAt": "2026-12-27T05:36:48+09:00",
+ "checkedOn": "2026-12-28",
+ "checkedAt": "2026-12-28 05:41 KST",
+ "generatedAt": "2026-12-28T05:41:48+09:00",
  "query": "광주지방법원 순천지원 · 여수시·순천시·광양시 아파트(주거용건물 > 아파트) · 매각기일이 남은 입찰 예정 물건 전체(신건·유찰·재매각)",
  "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 — 스탁비드(stokbid.com) 공개 목록·사건 상세 기준",
  "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
@@ -31,7 +31,7 @@
   ],
   "totalAppraisalWon": 15111000000,
   "totalMinPriceWon": 8829757000,
-  "updatedAt": "2026-12-27 05:23",
+  "updatedAt": "2026-12-28 05:35",
   "totalOnPage": 69
  },
  "complexSummary": {
@@ -239,7 +239,7 @@
  "items": [
   {
    "id": "auto-2026-50371-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50371-1",
@@ -313,7 +313,7 @@
   },
   {
    "id": "auto-2026-51166-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51166-1",
@@ -365,7 +365,7 @@
   },
   {
    "id": "auto-2026-50721-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50721-1",
@@ -418,7 +418,7 @@
   },
   {
    "id": "auto-2026-51135-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51135-1",
@@ -468,7 +468,7 @@
   },
   {
    "id": "auto-2026-51073-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51073-1",
@@ -519,7 +519,7 @@
   },
   {
    "id": "auto-2026-50877-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50877-1",
@@ -578,7 +578,7 @@
   },
   {
    "id": "auto-2026-50949-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50949-1",
@@ -637,7 +637,7 @@
   },
   {
    "id": "auto-2026-50826-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50826-1",
@@ -704,7 +704,7 @@
   },
   {
    "id": "auto-2026-50523-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50523-1",
@@ -778,7 +778,7 @@
   },
   {
    "id": "auto-2026-50805-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50805-1",
@@ -845,7 +845,7 @@
   },
   {
    "id": "auto-2026-227-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-227-1",
@@ -905,7 +905,7 @@
   },
   {
    "id": "auto-2026-50581-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50581-1",
@@ -979,7 +979,7 @@
   },
   {
    "id": "auto-2026-50517-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50517-1",
@@ -1053,7 +1053,7 @@
   },
   {
    "id": "auto-2026-50561-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50561-1",
@@ -1127,7 +1127,7 @@
   },
   {
    "id": "auto-2026-50537-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50537-1",
@@ -1201,7 +1201,7 @@
   },
   {
    "id": "auto-2026-50465-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50465-1",
@@ -1275,7 +1275,7 @@
   },
   {
    "id": "auto-2026-50505-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50505-1",
@@ -1349,7 +1349,7 @@
   },
   {
    "id": "auto-2026-50529-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50529-1",
@@ -1423,7 +1423,7 @@
   },
   {
    "id": "auto-2026-50555-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50555-1",
@@ -1497,7 +1497,7 @@
   },
   {
    "id": "auto-2026-50492-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50492-1",
@@ -1571,7 +1571,7 @@
   },
   {
    "id": "auto-2026-50736-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50736-1",
@@ -1631,7 +1631,7 @@
   },
   {
    "id": "auto-2026-50299-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50299-1",
@@ -1705,7 +1705,7 @@
   },
   {
    "id": "auto-2026-50567-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50567-1",
@@ -1779,7 +1779,7 @@
   },
   {
    "id": "auto-2026-50871-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50871-1",
@@ -1839,7 +1839,7 @@
   },
   {
    "id": "auto-2026-50999-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50999-1",
@@ -1899,7 +1899,7 @@
   },
   {
    "id": "auto-2026-50813-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50813-1",
@@ -1966,7 +1966,7 @@
   },
   {
    "id": "auto-2026-50820-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50820-1",
@@ -2033,7 +2033,7 @@
   },
   {
    "id": "auto-2026-51243-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51243-1",
@@ -2085,7 +2085,7 @@
   },
   {
    "id": "auto-2026-50831-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50831-1",
@@ -2145,7 +2145,7 @@
   },
   {
    "id": "auto-2026-50884-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50884-1",
@@ -2205,7 +2205,7 @@
   },
   {
    "id": "auto-2026-51109-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51109-1",
@@ -2258,7 +2258,7 @@
   },
   {
    "id": "auto-2026-51033-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51033-1",
@@ -2311,7 +2311,7 @@
   },
   {
    "id": "auto-2025-51847-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-51847-1",
@@ -2404,7 +2404,7 @@
   },
   {
    "id": "auto-2025-52196-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-52196-1",
@@ -2498,7 +2498,7 @@
   },
   {
    "id": "auto-2026-219-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-219-1",
@@ -2558,7 +2558,7 @@
   },
   {
    "id": "auto-2026-50596-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50596-1",
@@ -2630,7 +2630,7 @@
   },
   {
    "id": "auto-2025-52339-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-52339-1",
@@ -2704,7 +2704,7 @@
   },
   {
    "id": "auto-2025-714-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-714-1",
@@ -2771,7 +2771,7 @@
   },
   {
    "id": "auto-2026-50789-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50789-1",
@@ -2837,7 +2837,7 @@
   },
   {
    "id": "auto-2026-185-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-185-1",
@@ -2904,7 +2904,7 @@
   },
   {
    "id": "auto-2026-50844-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50844-1",
@@ -2971,7 +2971,7 @@
   },
   {
    "id": "auto-2026-51042-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51042-1",
@@ -3031,7 +3031,7 @@
   },
   {
    "id": "auto-2026-50375-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50375-1",
@@ -3091,7 +3091,7 @@
   },
   {
    "id": "auto-2025-51841-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-51841-1",
@@ -3191,7 +3191,7 @@
   },
   {
    "id": "auto-2026-51241-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51241-1",
@@ -3231,7 +3231,7 @@
   },
   {
    "id": "auto-2026-50337-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50337-1",
@@ -3312,7 +3312,7 @@
   },
   {
    "id": "auto-2026-50824-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50824-1",
@@ -3379,7 +3379,7 @@
   },
   {
    "id": "auto-2026-50869-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50869-1",
@@ -3446,7 +3446,7 @@
   },
   {
    "id": "auto-2026-50482-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50482-1",
@@ -3520,7 +3520,7 @@
   },
   {
    "id": "auto-2026-50559-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50559-1",
@@ -3594,7 +3594,7 @@
   },
   {
    "id": "auto-2026-50515-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50515-1",
@@ -3668,7 +3668,7 @@
   },
   {
    "id": "auto-2026-50527-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50527-1",
@@ -3742,7 +3742,7 @@
   },
   {
    "id": "auto-2026-50579-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50579-1",
@@ -3816,7 +3816,7 @@
   },
   {
    "id": "auto-2026-50476-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50476-1",
@@ -3890,7 +3890,7 @@
   },
   {
    "id": "auto-2026-50463-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50463-1",
@@ -3964,7 +3964,7 @@
   },
   {
    "id": "auto-2026-50496-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50496-1",
@@ -4038,7 +4038,7 @@
   },
   {
    "id": "auto-2026-50553-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50553-1",
@@ -4112,7 +4112,7 @@
   },
   {
    "id": "auto-2026-50284-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50284-1",
@@ -4193,7 +4193,7 @@
   },
   {
    "id": "auto-2026-50541-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50541-1",
@@ -4267,7 +4267,7 @@
   },
   {
    "id": "auto-2026-50565-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50565-1",
@@ -4341,7 +4341,7 @@
   },
   {
    "id": "auto-2026-50926-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50926-1",
@@ -4381,7 +4381,7 @@
   },
   {
    "id": "auto-2026-269-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-269-1",
@@ -4421,7 +4421,7 @@
   },
   {
    "id": "auto-2026-51048-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51048-1",
@@ -4461,7 +4461,7 @@
   },
   {
    "id": "auto-2026-51123-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51123-1",
@@ -4501,7 +4501,7 @@
   },
   {
    "id": "auto-2024-57026-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2024-57026-1",
@@ -4629,7 +4629,7 @@
   },
   {
    "id": "auto-2026-51205-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51205-1",
@@ -4669,7 +4669,7 @@
   },
   {
    "id": "auto-2026-91-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-91-1",
@@ -4728,7 +4728,7 @@
   },
   {
    "id": "auto-2026-50196-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50196-1",
@@ -4795,7 +4795,7 @@
   },
   {
    "id": "auto-2026-51005-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-27 05:23 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51005-1",
