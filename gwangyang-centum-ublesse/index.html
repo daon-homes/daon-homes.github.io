@@ -303,6 +303,101 @@
   .mat-info p{font-size:14.5px;color:var(--muted);line-height:1.8;margin-top:12px;}
   .mat-info .mat-note{font-size:12.5px;color:var(--muted-2);margin-top:10px;}
   .mat-info .mat-cta{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;}
+  .mat-jump{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--gold-soft);border:1px solid rgba(184,134,11,.3);color:#74540E;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s;}
+  .mat-jump:hover{border-color:var(--gold);background:#F0E4C8;}
+
+  /* ============ 02-B 기금e든든(버팀목) 입주 가이드 ============ */
+  .edu-wrap{margin-top:clamp(46px,5.6vw,80px);padding-top:clamp(38px,4.6vw,62px);border-top:1px solid var(--line);}
+  .edu-head{max-width:880px;}
+  .edu-head .doc-k{letter-spacing:.03em;font-size:12px;color:var(--gold-deep);}
+  .edu-head h3{font-family:var(--serif);font-size:clamp(26px,3.1vw,38px);font-weight:700;color:var(--navy);letter-spacing:-.025em;line-height:1.28;margin-top:10px;}
+  .edu-head h3 em{font-style:normal;color:var(--gold);}
+  .edu-head .edu-lead{font-size:clamp(14.5px,1.4vw,16.5px);color:var(--muted);line-height:1.78;margin-top:12px;}
+  .edu-head .edu-lead strong{color:var(--navy);}
+  .edu-hero{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:14px;margin-top:clamp(22px,3vw,34px);}
+  .edu-principle{position:relative;background:linear-gradient(135deg,#101C33 0%,#1B2B4B 58%,#24365C 100%);color:#fff;border-radius:22px;padding:clamp(22px,2.6vw,34px);border:1px solid rgba(201,162,83,.32);display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+  .edu-principle::after{content:"";position:absolute;right:-50px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,83,.34),rgba(201,162,83,0) 70%);pointer-events:none;}
+  .edu-pk{font-size:11.5px;letter-spacing:.14em;color:var(--gold-3);font-weight:700;}
+  .edu-principle h4{position:relative;font-family:var(--serif);font-size:clamp(20px,2.2vw,27px);font-weight:700;line-height:1.38;letter-spacing:-.02em;margin-top:10px;}
+  .edu-principle h4 em{font-style:normal;color:var(--gold-3);}
+  .edu-principle p{position:relative;font-size:14.5px;color:#C3CDDD;line-height:1.85;margin-top:12px;}
+  .edu-principle p strong{color:#fff;font-weight:700;}
+  .edu-flow{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:6px 7px;margin-top:auto;padding-top:18px;}
+  .edu-flow span{font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;background:rgba(201,162,83,.15);border:1px solid rgba(201,162,83,.42);color:var(--gold-3);white-space:nowrap;}
+  .edu-flow span:not(:last-child)::after{content:"→";margin-left:7px;color:var(--gold-2);font-weight:600;}
+  .edu-qual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .edu-qual li{background:var(--ivory);border:1px solid var(--line);border-radius:18px;padding:19px 20px 17px;min-width:0;}
+  .edu-qk{display:block;font-size:11.5px;font-weight:700;color:var(--gold-deep);letter-spacing:.02em;}
+  .edu-qual b{display:block;font-family:var(--serif);font-size:clamp(17px,1.8vw,21px);color:var(--navy);font-weight:700;margin-top:4px;letter-spacing:-.01em;line-height:1.3;}
+  .edu-qual p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px;}
+  .edu-block{margin-top:clamp(30px,3.8vw,48px);}
+  .edu-bh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .edu-bno{font-family:var(--serif-en);font-size:24px;color:var(--gold);font-weight:600;line-height:1;}
+  .edu-bh h4{font-family:var(--serif);font-size:clamp(20px,2.3vw,27px);font-weight:700;color:var(--navy);letter-spacing:-.02em;line-height:1.3;}
+  .edu-bh small{font-size:12.5px;color:var(--muted-2);font-weight:500;}
+  .edu-tblwrap{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 18px 50px rgba(15,23,42,.05);}
+  .edu-tbl{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .edu-tbl th,.edu-tbl td{padding:14px 12px;text-align:center;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink);line-height:1.5;vertical-align:middle;}
+  .edu-tbl thead th{background:var(--navy);color:#fff;font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:-.01em;border-bottom:0;padding:15px 10px;}
+  .edu-tbl thead th:first-child{width:132px;color:var(--gold-3);font-family:var(--sans);font-size:12.5px;font-weight:700;letter-spacing:.1em;}
+  .edu-tbl tbody th{background:#F6F1E8;font-size:13px;font-weight:700;color:var(--navy);width:132px;letter-spacing:.01em;}
+  .edu-tbl tbody td{font-size:13.5px;}
+  .edu-tbl tbody tr:last-child th,.edu-tbl tbody tr:last-child td{border-bottom:0;}
+  .edu-tbl td b{color:var(--navy);font-weight:700;}
+  .edu-tbl td b.is-gold{color:var(--gold-deep);}
+  .edu-tbl td small{display:block;font-size:11.5px;color:var(--muted-2);font-weight:500;margin-top:2px;line-height:1.45;}
+  .edu-match{margin-top:14px;background:#F4F0E7;border:1px solid rgba(184,134,11,.26);border-radius:18px;padding:clamp(18px,2.2vw,26px);}
+  .edu-match-t{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:clamp(16px,1.8vw,20px);font-weight:700;color:var(--navy);letter-spacing:-.01em;line-height:1.4;}
+  .edu-match-t i{font-style:normal;font-size:16px;}
+  .edu-match ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;}
+  .edu-match li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:13px;color:var(--muted);line-height:1.62;min-width:0;}
+  .edu-match li strong{display:block;font-size:14px;color:var(--navy);font-weight:700;margin-bottom:2px;}
+  .edu-match li b{color:var(--navy);font-weight:700;}
+  .edu-chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--navy);color:var(--gold-3);margin-right:4px;vertical-align:1px;}
+  .edu-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;}
+  .edu-step{background:var(--ivory);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;min-width:0;display:flex;flex-direction:column;}
+  .edu-step-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .edu-step-no{display:inline-flex;align-items:center;justify-content:center;padding:4px 11px;border-radius:999px;background:var(--navy);color:var(--gold-3);font-size:11.5px;font-weight:700;letter-spacing:.03em;}
+  .edu-step-where{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted-2);}
+  .edu-step h5{font-family:var(--serif);font-size:clamp(17px,1.8vw,20px);font-weight:700;color:var(--navy);letter-spacing:-.015em;line-height:1.35;margin-top:11px;}
+  .edu-step p{font-size:13.5px;color:var(--muted);line-height:1.68;margin-top:6px;}
+  .edu-step p strong{color:var(--navy);}
+  .edu-step.is-dark{background:var(--navy);border-color:var(--navy);}
+  .edu-step.is-dark .edu-step-no{background:rgba(201,162,83,.2);border:1px solid rgba(201,162,83,.5);color:var(--gold-3);}
+  .edu-step.is-dark .edu-step-where{color:#9AA7BA;}
+  .edu-step.is-dark h5{color:#fff;}
+  .edu-step.is-dark p{color:#B9C5D6;}
+  .edu-step.is-dark p strong{color:var(--gold-3);}
+  .edu-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .edu-note{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,2.2vw,28px);box-shadow:0 18px 50px rgba(15,23,42,.05);min-width:0;}
+  .edu-note h5{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--serif);font-size:clamp(18px,2vw,22px);font-weight:700;color:var(--navy);letter-spacing:-.015em;line-height:1.35;margin-top:4px;}
+  .edu-note h5 span{font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--muted-2);letter-spacing:0;margin-left:auto;white-space:nowrap;}
+  .edu-note ul{margin-top:12px;display:flex;flex-direction:column;gap:7px;}
+  .edu-note li{position:relative;padding-left:13px;font-size:13.5px;color:var(--muted);line-height:1.65;}
+  .edu-note li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--gold-2);}
+  .edu-note li b{color:var(--navy);font-weight:700;}
+  .edu-note li a{color:var(--gold-deep);font-weight:700;text-decoration:none;}
+  .edu-note.is-warn{background:#FDF5F2;border-color:#F0CFC4;}
+  .edu-note.is-warn .doc-k{color:#B0573F;}
+  .edu-note.is-warn li::before{background:#D98B76;}
+  .edu-note.is-warn h5{color:#9B3A29;}
+  .edu-note.is-dark{background:linear-gradient(135deg,#101C33 0%,#1B2B4B 60%,#24365C 100%);border-color:var(--navy);color:#fff;}
+  .edu-note.is-dark h5{color:#fff;}
+  .edu-note.is-dark h5 span{color:var(--gold-3);}
+  .edu-note.is-dark li{color:#C3CDDD;}
+  .edu-note.is-dark li::before{background:var(--gold-3);}
+  .edu-note.is-dark li b{color:var(--gold-3);}
+  .edu-note.is-dark li a{color:var(--gold-3);}
+  .edu-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+  .edu-stats span{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(201,162,83,.16);border:1px solid rgba(201,162,83,.42);color:var(--gold-3);}
+  .edu-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,22px);}
+  .edu-fig{position:relative;margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;cursor:zoom-in;box-shadow:0 18px 46px rgba(15,23,42,.09);min-width:0;transition:transform .3s var(--ease),box-shadow .3s var(--ease);}
+  .edu-fig:hover{transform:translateY(-3px);box-shadow:0 24px 56px rgba(15,23,42,.14);}
+  .edu-fig img{width:100%;height:auto;display:block;}
+  .edu-fig figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;font-size:13.5px;font-weight:700;color:var(--navy);background:#fff;border-top:1px solid var(--line);}
+  .edu-fig figcaption small{color:var(--gold-deep);font-weight:700;white-space:nowrap;font-size:12px;}
+  .edu-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
+  .edu-foot{margin-top:16px;font-size:12.5px;color:var(--muted-2);line-height:1.75;}
 
   /* ============ 03 Location ============ */
   .loc-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(20px,3vw,36px);align-items:center;}
@@ -507,6 +602,9 @@
     .quickbar{display:flex;}
     .toast{bottom:calc(76px + env(safe-area-inset-bottom));}
     .doc-grid,.mat-stage,.loc-grid,.shop-block,.comm-split,.plan-panel,.visit-grid{grid-template-columns:1fr;}
+    .edu-hero{grid-template-columns:1fr;}
+    .edu-steps{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .edu-match ul{grid-template-columns:1fr;}
     .prem-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
     .mat-fig{max-width:520px;}
     .comm-photo{max-width:380px;}
@@ -546,6 +644,22 @@
     .board-cap{font-size:11.5px;}
     .doc-fig{max-width:300px;}
     .hero-cta .btn{flex:1 1 40%;}
+    .mat-jump{margin-left:0;}
+    .edu-qual{gap:10px;}
+    .edu-qual li{padding:16px 14px 14px;}
+    .edu-qual p{font-size:12px;}
+    .edu-steps{grid-template-columns:1fr;}
+    .edu-notes{grid-template-columns:1fr;}
+    .edu-tbl thead th:first-child{width:70px;font-size:11px;letter-spacing:0;}
+    .edu-tbl tbody th{width:70px;font-size:11.5px;padding:10px 4px;}
+    .edu-tbl thead th{font-size:12px;padding:11px 4px;}
+    .edu-tbl tbody td{font-size:11.5px;padding:10px 4px;}
+    .edu-tbl tbody td small{font-size:10.5px;}
+    .edu-fig figcaption{padding:11px 14px;font-size:13px;}
+    .edu-fig figcaption small{font-size:11.5px;}
+    .edu-gallery{grid-template-columns:1fr;}
+    .edu-cta .btn{flex:1 1 100%;}
+    .edu-bh small{flex-basis:100%;}
   }
   @media (max-width:380px){
     .brand strong{font-size:13.5px;}
@@ -771,6 +885,7 @@
       <div class="mat-subhead">
         <h3>분양 핵심 안내 자료 4종</h3>
         <span>탭을 눌러 자료를 바꿔 보시고, 이미지를 누르면 크게 볼 수 있습니다.</span>
+        <a class="mat-jump" href="#edeundeun">🏦 기금e든든 입주 가이드 ↓</a>
       </div>
       <div class="mat-tabs" role="tablist" aria-label="분양 핵심 안내 자료 선택">
         <button type="button" class="mat-tab is-active" role="tab" aria-selected="true" data-mat="0"><i>01</i> 선택형 특별조건 포스터</button>
@@ -793,6 +908,228 @@
             <a class="btn btn-line" href="tel:1666-2553">전화상담 1666-2553</a>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- ===== 기금e든든(버팀목) 입주 가이드 ===== -->
+    <div class="edu-wrap" id="edeundeun">
+      <header class="edu-head">
+        <p class="doc-k">🏦 기금e든든(버팀목) 입주 가이드 · GOVERNMENT LOAN GUIDE</p>
+        <h3>기금e든든으로 <em>광양 센텀유블레스</em> 입주하기</h3>
+        <p class="edu-lead">나라(주택도시기금)가 일반 은행보다 훨씬 싼 이자(<strong>연 1.9~3.5%</strong>)로 전세 보증금을 빌려주는 <strong>버팀목 전세자금대출</strong>로 입주하는 방법을 초등학생도 이해할 수 있게 정리했습니다.</p>
+      </header>
+
+      <div class="edu-hero">
+        <div class="edu-principle">
+          <span class="edu-pk">초등학생도 1분 만에 이해하는 원리</span>
+          <h4>내가 <em>계약금 5%</em>만 먼저 내고 신청하면, 입주날 은행이 <em>집주인에게 직접</em> 보내줘요!</h4>
+          <p>집에 들어갈 때 내는 큰돈(보증금)을 나라가 맡아 일반 은행보다 훨씬 싼 이자로 빌려주는 제도예요. 입주하는 날 은행이 나머지 돈을 <strong>집주인(임대인) 계좌로 바로</strong> 보내줍니다.</p>
+          <div class="edu-flow" aria-label="기금e든든 진행 흐름">
+            <span>계약금 5%</span><span>기금e든든 신청</span><span>HUG 심사</span><span>잔금일 임대인 송금</span>
+          </div>
+        </div>
+        <ul class="edu-qual" aria-label="기본 4가지 자격">
+          <li>
+            <span class="edu-qk">집이 없어야 해요</span>
+            <b>무주택 세대주</b>
+            <p>나와 함께 사는 가족 모두 집이 없어야 해요 (입주하면서 세대주가 될 예비 세대주도 가능)</p>
+          </li>
+          <li>
+            <span class="edu-qk">재산 기준 (2026년)</span>
+            <b>순자산 3억 4,500만 원 이하</b>
+            <p>부부 재산에서 빚을 뺀 순자산이 3억 4,500만 원 이하여야 해요</p>
+          </li>
+          <li>
+            <span class="edu-qk">계약금 먼저 납부</span>
+            <b>보증금 5% 이상</b>
+            <p>계약 후 보증금의 5% 이상을 먼저 내고 확정일자를 받아야 해요</p>
+          </li>
+          <li>
+            <span class="edu-qk">중복 대출 금지</span>
+            <b>기존 전세대출 X</b>
+            <p>다른 기금대출·은행 전세대출·집담보대출이 있으면 안 돼요</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="edu-block">
+        <div class="edu-bh">
+          <span class="edu-bno">01</span>
+          <h4>나에게 맞는 상품은? 3대 상품 비교</h4>
+          <small>광양·지방 기준 · 2026년 12월</small>
+        </div>
+        <div class="edu-tblwrap">
+          <table class="edu-tbl">
+            <caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">기금e든든 버팀목 전세자금대출 3대 상품 비교 (광양·지방 기준)</caption>
+            <thead>
+              <tr>
+                <th scope="col">구분</th>
+                <th scope="col">일반 버팀목</th>
+                <th scope="col">청년전용 버팀목</th>
+                <th scope="col">신혼·2자녀+</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">대상</th>
+                <td>성년 무주택 세대주<small>단독 세대주는 만 25세 이상</small></td>
+                <td>만 19~34세<small>병역 이행 시 최대 39세</small></td>
+                <td>혼인 7년 이내<small>예비 신혼·2자녀 이상 포함</small></td>
+              </tr>
+              <tr>
+                <th scope="row">부부 연소득</th>
+                <td><b>5,000만 원 이하</b><small>2자녀 등 6,000만 원</small></td>
+                <td><b>5,000만 원 이하</b></td>
+                <td><b>7,500만 원 이하</b><small>본인 5,000만 원 예외 가능</small></td>
+              </tr>
+              <tr>
+                <th scope="row">보증금 상한</th>
+                <td><b>2억 원 이하</b></td>
+                <td><b class="is-gold">3억 원 이하</b></td>
+                <td><b class="is-gold">3억 원 이하</b></td>
+              </tr>
+              <tr>
+                <th scope="row">최대 한도</th>
+                <td><b>8,000만 원</b><small>보증금의 70%</small></td>
+                <td><b class="is-gold">1억 5,000만 원</b><small>보증금의 80%</small></td>
+                <td><b class="is-gold">1억 6,000만 원</b><small>보증금의 80%</small></td>
+              </tr>
+              <tr>
+                <th scope="row">금리 (변동)</th>
+                <td><b>연 2.5 ~ 3.5%</b></td>
+                <td><b class="is-gold">연 2.2 ~ 3.3%</b></td>
+                <td><b class="is-gold">연 1.9 ~ 3.3%</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="edu-match">
+          <p class="edu-match-t"><i aria-hidden="true">🏢</i> 광양 센텀유블레스(전용 84㎡) 선택 조건별 딱 맞는 매칭</p>
+          <ul>
+            <li><strong>전용 84㎡, 기금 기준 통과!</strong>기금 기준 <b>85㎡ 이하</b>에 해당해요. 단, 만 25세 미만 단독세대주 청년전용은 60㎡ 이하 제한.</li>
+            <li><strong><span class="edu-chip">선택 1</span>일반·청년·신혼 모두 가능</strong>보증금 2억 원 + 월세 25만 원 → 세 상품 모두 보증금 상한 통과!</li>
+            <li><strong><span class="edu-chip">선택 2</span><span class="edu-chip">선택 3</span>청년·신혼·2자녀 상품 가능</strong>선택 2(보증금 2억 5,000만 원·4년 동결), 선택 3(보증금 2억 9,000만 원·이자 지원) 모두 보증금 3억 원 이하!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="edu-block">
+        <div class="edu-bh">
+          <span class="edu-bno">02</span>
+          <h4>신청부터 입주까지 딱 6단계</h4>
+          <small>온라인 기금e든든(enhuf.molit.go.kr) 또는 수탁은행</small>
+        </div>
+        <ol class="edu-steps">
+          <li class="edu-step">
+            <div class="edu-step-top"><span class="edu-step-no">1단계</span><span class="edu-step-where">수탁은행 상담</span></div>
+            <h5>은행 먼저 물어보기</h5>
+            <p>계약 전에 수탁은행(국민·우리·신한·농협·하나·기업 등)에 가서 <strong>내 소득으로 대출이 얼마 나오는지</strong> 먼저 확인해요.</p>
+          </li>
+          <li class="edu-step">
+            <div class="edu-step-top"><span class="edu-step-no">2단계</span><span class="edu-step-where">모델하우스 · 주민센터</span></div>
+            <h5>계약금 5% &amp; 확정일자</h5>
+            <p>모델하우스 계약 후 <strong>보증금 5% 이상</strong>을 내고, 주민센터나 인터넷등기소에서 <strong>확정일자</strong>를 받아요.</p>
+          </li>
+          <li class="edu-step is-dark">
+            <div class="edu-step-top"><span class="edu-step-no">3단계</span><span class="edu-step-where">enhuf.molit.go.kr</span></div>
+            <h5>기금e든든 온라인 신청</h5>
+            <p><strong>enhuf.molit.go.kr</strong>에 로그인해 신청해요. 배우자 동의가 필요하고, <strong>대출 희망일 최소 30일 전</strong>에 미리 신청하는 게 좋아요.</p>
+          </li>
+          <li class="edu-step">
+            <div class="edu-step-top"><span class="edu-step-no">4단계</span><span class="edu-step-where">HUG 주택도시보증공사</span></div>
+            <h5>HUG 자산심사 결과 문자</h5>
+            <p>주택도시보증공사(HUG)가 재산(순자산 3억 4,500만 원 이하)을 심사하고, 신청 때 적은 <strong>휴대폰으로 결과 문자(SMS)</strong>를 보내줘요.</p>
+          </li>
+          <li class="edu-step">
+            <div class="edu-step-top"><span class="edu-step-no">5단계</span><span class="edu-step-where">선택한 수탁은행 지점</span></div>
+            <h5>은행에 서류 내기</h5>
+            <p>문자를 받으면 선택한 은행 지점에 서류를 내고, <strong>소득·집 심사</strong>를 거쳐 최종 승인을 받아요.</p>
+          </li>
+          <li class="edu-step">
+            <div class="edu-step-top"><span class="edu-step-no">6단계</span><span class="edu-step-where">잔금일 · 전입신고</span></div>
+            <h5>잔금 송금 &amp; 전입신고</h5>
+            <p>입주날 은행이 <strong>임대인 계좌로 돈을 바로 보내줘요</strong>. 입주 후 전입신고까지 하면 끝!</p>
+          </li>
+        </ol>
+      </div>
+
+      <div class="edu-block">
+        <div class="edu-bh">
+          <span class="edu-bno">03</span>
+          <h4>준비 서류 · 주의사항 · 추가 혜택</h4>
+          <small>빠짐없이 체크하세요</small>
+        </div>
+        <div class="edu-notes">
+          <article class="edu-note">
+            <span class="doc-k">DOCUMENTS</span>
+            <h5>📋 미리 챙길 서류 <span>1개월 내 발급</span></h5>
+            <ul>
+              <li>신분증 · <b>주민등록등본</b> (필요 시 가족관계증명서)</li>
+              <li><b>확정일자</b> 받은 임대차계약서 사본</li>
+              <li>보증금 5% 이상 낸 <b>영수증(이체내역)</b></li>
+              <li>재직자: <b>건강보험자격득실확인서</b> (사업자는 사업자등록증)</li>
+              <li>소득: <b>원천징수영수증</b> 또는 소득금액증명원</li>
+              <li>예비 신혼: 청첩장 또는 예식장 계약서</li>
+            </ul>
+          </article>
+
+          <article class="edu-note">
+            <span class="doc-k">APPLY · CONTACT</span>
+            <h5>✅ 신청하는 곳 &amp; 문의처</h5>
+            <ul>
+              <li><b>온라인</b> · 기금e든든 <a href="https://enhuf.molit.go.kr" target="_blank" rel="noopener">enhuf.molit.go.kr ↗</a></li>
+              <li><b>수탁은행</b> · 우리 · 국민 · 신한 · 농협 · 하나 · 기업 · iM · 부산은행</li>
+              <li><b>기금 콜센터</b> · <a href="tel:1566-9009">1566-9009</a> (주택도시보증공사)</li>
+              <li><b>센텀유블레스 입주 상담</b> · <a href="tel:1666-2553">1666-2553</a></li>
+            </ul>
+          </article>
+
+          <article class="edu-note is-warn">
+            <span class="doc-k">CAUTION</span>
+            <h5>⚠️ 꼭 주의하세요</h5>
+            <ul>
+              <li><b>신청 기한</b> · 잔금일과 전입일 중 빠른 날부터 <b>3개월 이내</b> 신청 필수! 잔금일에 맞추려면 최소 3~4주 전에 신청하세요.</li>
+              <li><b>명의·한도</b> · 대출받는 본인 명의로 계약해야 하며, HUG·HF 보증 심사 결과에 따라 한도가 달라질 수 있어요.</li>
+              <li><b>금리·한도</b> · 개인 심사 및 국토교통부 고시에 따라 달라질 수 있어요.</li>
+            </ul>
+          </article>
+
+          <article class="edu-note is-dark">
+            <span class="doc-k">EXTRA BENEFIT</span>
+            <h5>🎁 센텀유블레스 + 광양청년 추가 혜택</h5>
+            <ul>
+              <li><b>센텀유블레스</b> · 입주지원비 200만 원 + 무상옵션 약 650만 원 + HUG 100% 보증 + 취득·재산·종부세 0원</li>
+              <li><b>광양청년 이자지원</b> · 만 19~45세 무주택자 대출이자 최대 3% (연 최대 200만 원 · 최장 8년), 잔금 3~4주 전 광양시청 청년일자리과(<a href="tel:061-797-1994">061-797-1994</a>) 사전 신청</li>
+            </ul>
+            <div class="edu-stats" aria-label="추가 혜택 요약"><span>입주지원비 200만 원</span><span>무상옵션 약 650만 원</span><span>HUG 100% 보증</span><span>광양청년 이자 최대 3%</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="edu-block">
+        <div class="edu-bh">
+          <span class="edu-bno">04</span>
+          <h4>한눈에 보는 카드뉴스 2장</h4>
+          <small>이미지를 누르면 크게 볼 수 있어요</small>
+        </div>
+        <div class="edu-gallery">
+          <figure class="edu-fig" data-zoom="assets/guide_edeundeun_1.png" data-cap="기금e든든 입주 가이드 1편 — 쉬운 원리 &amp; 내 조건 찾기" tabindex="0" role="button" aria-label="기금e든든 입주 가이드 1편 크게 보기">
+            <img src="assets/guide_edeundeun_1.png" alt="기금e든든 입주 가이드 1편 — 원리와 기본 4가지 자격, 3대 상품 비교표" width="1080" height="1740" loading="lazy" decoding="async">
+            <span class="zoom-chip">＋ 크게 보기</span>
+            <figcaption><span>1편 · 쉬운 원리 &amp; 내 조건 찾기</span><small>눌러서 확대</small></figcaption>
+          </figure>
+          <figure class="edu-fig" data-zoom="assets/guide_edeundeun_2.png" data-cap="기금e든든 입주 가이드 2편 — 따라하기 순서 &amp; 준비 서류" tabindex="0" role="button" aria-label="기금e든든 입주 가이드 2편 크게 보기">
+            <img src="assets/guide_edeundeun_2.png" alt="기금e든든 입주 가이드 2편 — 신청부터 입주까지 6단계, 준비 서류, 주의사항" width="1080" height="1720" loading="lazy" decoding="async">
+            <span class="zoom-chip">＋ 크게 보기</span>
+            <figcaption><span>2편 · 따라하기 순서 &amp; 준비 서류</span><small>눌러서 확대</small></figcaption>
+          </figure>
+        </div>
+        <div class="edu-cta">
+          <a class="btn btn-gold" href="#reserve">기금e든든 상담 신청</a>
+          <a class="btn btn-line" href="tel:1666-2553">전화상담 1666-2553</a>
+          <a class="btn btn-line" href="https://enhuf.molit.go.kr" target="_blank" rel="noopener">기금e든든 홈페이지 ↗</a>
+        </div>
+        <p class="edu-foot">※ 위 안내는 2026년 12월 기준이며, 대출 조건·금리·한도는 개인 소득·자산 심사와 국토교통부 고시에 따라 달라질 수 있습니다. 광양청년 이자지원은 광양시 공고와 예산에 따라 달라질 수 있으니 신청 전 기금e든든(enhuf.molit.go.kr)과 수탁은행·광양시청의 최신 공고를 꼭 확인해 주세요.</p>
       </div>
     </div>
   </div>
