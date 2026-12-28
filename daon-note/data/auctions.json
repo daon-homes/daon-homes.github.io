@@ -4,8 +4,8 @@
  "court": "광주지방법원 순천지원",
  "dept": "",
  "checkedOn": "2026-12-28",
- "checkedAt": "2026-12-28 05:41 KST",
- "generatedAt": "2026-12-28T05:41:48+09:00",
+ "checkedAt": "2026-12-28 12:27 KST",
+ "generatedAt": "2026-12-28T12:27:19+09:00",
  "query": "광주지방법원 순천지원 · 여수시·순천시·광양시 아파트(주거용건물 > 아파트) · 매각기일이 남은 입찰 예정 물건 전체(신건·유찰·재매각)",
  "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 — 스탁비드(stokbid.com) 공개 목록·사건 상세 기준",
  "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
@@ -31,7 +31,7 @@
   ],
   "totalAppraisalWon": 15111000000,
   "totalMinPriceWon": 8829757000,
-  "updatedAt": "2026-12-28 05:35",
+  "updatedAt": "2026-12-28 12:22",
   "totalOnPage": 69
  },
  "complexSummary": {
@@ -239,7 +239,7 @@
  "items": [
   {
    "id": "auto-2026-50371-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50371-1",
@@ -309,11 +309,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "삼익아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 서남서향 · 6라인"
   },
   {
    "id": "auto-2026-51166-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51166-1",
@@ -361,11 +365,15 @@
     }
    ],
    "complexNameInAuction": "성호2차아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 동향 · 임장크루 동별 향 남향 · 23라인"
   },
   {
    "id": "auto-2026-50721-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50721-1",
@@ -414,11 +422,15 @@
    ],
    "specDate": "2026-12-15",
    "complexNameInAuction": "시대아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서 원문",
+   "directionNote": "2026타경50721 감정평가서: \"102동 4층 414호(남향, 복도식)\""
   },
   {
    "id": "auto-2026-51135-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51135-1",
@@ -464,11 +476,14 @@
      "ratio": "100%",
      "result": "예정"
     }
-   ]
+   ],
+   "direction": "미확인",
+   "directionBasis": "거실 기준",
+   "directionNote": "공개 자료에서 확인되지 않음"
   },
   {
    "id": "auto-2026-51073-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51073-1",
@@ -515,11 +530,15 @@
     }
    ],
    "complexNameInAuction": "성호2차아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남향 · 임장크루 동별 향 남향 · 12라인"
   },
   {
    "id": "auto-2026-50877-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50877-1",
@@ -574,11 +593,15 @@
     }
    ],
    "complexNameInAuction": "신동아아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 6라인"
   },
   {
    "id": "auto-2026-50949-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50949-1",
@@ -633,11 +656,15 @@
     }
    ],
    "complexNameInAuction": "원앙파크맨션",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남향 · 남향 1건"
   },
   {
    "id": "auto-2026-50826-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50826-1",
@@ -700,11 +727,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임1차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 6라인"
   },
   {
    "id": "auto-2026-50523-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50523-1",
@@ -774,11 +805,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 4라인"
   },
   {
    "id": "auto-2026-50805-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50805-1",
@@ -841,11 +876,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임1차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 6라인"
   },
   {
    "id": "auto-2026-227-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-227-1",
@@ -901,11 +940,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "광양송보파인빌7차아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남동향 · 임장크루 동별 향 남남서향 · 6라인"
   },
   {
    "id": "auto-2026-50581-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50581-1",
@@ -975,11 +1018,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50517-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50517-1",
@@ -1049,11 +1096,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 201동 02호 라인 감정평가서 2건(1502·1802호) 동향"
   },
   {
    "id": "auto-2026-50561-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50561-1",
@@ -1123,11 +1174,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50537-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50537-1",
@@ -1197,11 +1252,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50465-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50465-1",
@@ -1271,11 +1330,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 201동 02호 라인 감정평가서 2건(1502·1802호) 동향"
   },
   {
    "id": "auto-2026-50505-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50505-1",
@@ -1345,11 +1408,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서 원문",
+   "directionNote": "2026타경50505 감정평가서: \"201동 14층 1404호(84.107㎡/남향/타워형)\""
   },
   {
    "id": "auto-2026-50529-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50529-1",
@@ -1419,11 +1486,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 201동 04호 라인 감정평가서 2건(1404·2104호) 남향"
   },
   {
    "id": "auto-2026-50555-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50555-1",
@@ -1493,11 +1564,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50492-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50492-1",
@@ -1567,11 +1642,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 4라인"
   },
   {
    "id": "auto-2026-50736-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50736-1",
@@ -1627,11 +1706,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "흥한에르가",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남향 · 임장크루 동별 향 남남서향 · 4라인"
   },
   {
    "id": "auto-2026-50299-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50299-1",
@@ -1701,11 +1784,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 201동 02호 라인 감정평가서 2건(1502·1802호) 동향"
   },
   {
    "id": "auto-2026-50567-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50567-1",
@@ -1775,11 +1862,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서 원문",
+   "directionNote": "2026타경50567 감정평가서: \"201동 18층 1802호(동향, 계단식)\""
   },
   {
    "id": "auto-2026-50871-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50871-1",
@@ -1835,11 +1926,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임1차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 6라인"
   },
   {
    "id": "auto-2026-50999-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50999-1",
@@ -1895,11 +1990,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "문수그린",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 6라인"
   },
   {
    "id": "auto-2026-50813-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50813-1",
@@ -1962,11 +2061,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서 원문",
+   "directionNote": "2026타경50813 감정평가서: \"201동 15층 1502호(동향, 계단식)\""
   },
   {
    "id": "auto-2026-50820-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50820-1",
@@ -2029,11 +2132,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-51243-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51243-1",
@@ -2081,11 +2188,15 @@
     }
    ],
    "complexNameInAuction": "삼성아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남향 · 남향 1건"
   },
   {
    "id": "auto-2026-50831-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50831-1",
@@ -2141,11 +2252,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50884-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50884-1",
@@ -2201,11 +2316,15 @@
    ],
    "specDate": "2026-12-18",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서 원문",
+   "directionNote": "2026타경50884 감정평가서: \"202동 17층 1701호(계단식, 남동향)\""
   },
   {
    "id": "auto-2026-51109-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51109-1",
@@ -2254,11 +2373,15 @@
    ],
    "specDate": "2026-12-14",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-51033-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51033-1",
@@ -2307,11 +2430,15 @@
    ],
    "specDate": "2026-12-16",
    "complexNameInAuction": "피오레아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남향 · 남향 1건"
   },
   {
    "id": "auto-2025-51847-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-51847-1",
@@ -2400,11 +2527,15 @@
      "result": "예정"
     }
    ],
-   "specDate": "2026-12-01"
+   "specDate": "2026-12-01",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남향 · 남향 4건"
   },
   {
    "id": "auto-2025-52196-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-52196-1",
@@ -2494,11 +2625,15 @@
     }
    ],
    "complexNameInAuction": "시대아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남향 · 남향 2건"
   },
   {
    "id": "auto-2026-219-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-219-1",
@@ -2554,11 +2689,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "선미태인하이츠아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남동향 · 임장크루 동별 향 서남서향 · 10라인"
   },
   {
    "id": "auto-2026-50596-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50596-1",
@@ -2626,11 +2765,14 @@
      "result": "예정"
     }
    ],
-   "specDate": "2026-12-23"
+   "specDate": "2026-12-23",
+   "direction": "미확인",
+   "directionBasis": "거실 기준",
+   "directionNote": "공개 자료에서 확인되지 않음"
   },
   {
    "id": "auto-2025-52339-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-52339-1",
@@ -2700,11 +2842,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "성호아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "건축물대장·건물 배치(동호 라인)",
+   "directionNote": "102동은 ㄱ자형(남측 동서 날개+동측 남북 날개). 1502호(2호 라인)는 남측 날개(임장크루 일조모델 1502호 동지 일조 9.0시간). 리치고는 102동 동향으로 추정"
   },
   {
    "id": "auto-2025-714-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-714-1",
@@ -2767,11 +2913,15 @@
    ],
    "specDate": "2026-12-21",
    "complexNameInAuction": "시대아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남향 · 임장크루 동별 향 남향 · 20라인"
   },
   {
    "id": "auto-2026-50789-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50789-1",
@@ -2833,11 +2983,15 @@
     }
    ],
    "complexNameInAuction": "시대아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남향 · 남향 2건"
   },
   {
    "id": "auto-2026-185-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-185-1",
@@ -2900,11 +3054,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "신보아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서 원문",
+   "directionNote": "2026타경185 감정평가서: \"가동 8층 810호(동향, 복도식)\""
   },
   {
    "id": "auto-2026-50844-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50844-1",
@@ -2967,11 +3125,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남향 · 남향 1건"
   },
   {
    "id": "auto-2026-51042-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51042-1",
@@ -3027,11 +3189,14 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "성호2차아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "미확인",
+   "directionBasis": "거실 기준",
+   "directionNote": "공개 자료에서 확인되지 않음"
   },
   {
    "id": "auto-2026-50375-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50375-1",
@@ -3087,11 +3252,15 @@
    ],
    "specDate": "2026-12-08",
    "complexNameInAuction": "성호2차아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서 원문",
+   "directionNote": "2026타경50375 감정평가서: \"209동 6층 608호(복도식, 남향)\""
   },
   {
    "id": "auto-2025-51841-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2025-51841-1",
@@ -3187,11 +3356,14 @@
      "result": "예정"
     }
    ],
-   "specDate": "2026-08-10"
+   "specDate": "2026-08-10",
+   "direction": "미확인",
+   "directionBasis": "거실 기준",
+   "directionNote": "공개 자료에서 확인되지 않음"
   },
   {
    "id": "auto-2026-51241-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51241-1",
@@ -3227,11 +3399,15 @@
    "depositText": "780만원 (최저가의 10%)",
    "areaText": "59.94㎡",
    "complexNameInAuction": "아주타운",
-   "matchBy": "name"
+   "matchBy": "road",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남동향 · 남동향 1건"
   },
   {
    "id": "auto-2026-50337-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50337-1",
@@ -3308,11 +3484,15 @@
    ],
    "specDate": "2026-11-26",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 4라인"
   },
   {
    "id": "auto-2026-50824-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50824-1",
@@ -3375,11 +3555,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임1차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 6라인"
   },
   {
    "id": "auto-2026-50869-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50869-1",
@@ -3442,11 +3626,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임1차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 6라인"
   },
   {
    "id": "auto-2026-50482-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50482-1",
@@ -3516,11 +3704,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50559-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50559-1",
@@ -3590,11 +3782,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 201동 04호 라인 감정평가서 2건(1404·2104호) 남향"
   },
   {
    "id": "auto-2026-50515-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50515-1",
@@ -3664,11 +3860,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서 원문",
+   "directionNote": "2026타경50515 감정평가서: \"201동 21층 2104호(84.107㎡/남향/타워형)\""
   },
   {
    "id": "auto-2026-50527-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50527-1",
@@ -3738,11 +3938,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 202동 01호 라인 감정평가서(1701호) 남동향"
   },
   {
    "id": "auto-2026-50579-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50579-1",
@@ -3812,11 +4016,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50476-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50476-1",
@@ -3886,11 +4094,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 202동 01호 라인 감정평가서(1701호) 남동향"
   },
   {
    "id": "auto-2026-50463-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50463-1",
@@ -3960,11 +4172,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50496-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50496-1",
@@ -4034,11 +4250,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 202동 01호 라인 감정평가서(1701호) 남동향"
   },
   {
    "id": "auto-2026-50553-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50553-1",
@@ -4108,11 +4328,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 4라인"
   },
   {
    "id": "auto-2026-50284-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50284-1",
@@ -4189,11 +4413,15 @@
    ],
    "specDate": "2026-12-08",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "감정평가서(같은 동·호 라인)",
+   "directionNote": "같은 201동 02호 라인 감정평가서 2건(1502·1802호) 동향"
   },
   {
    "id": "auto-2026-50541-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50541-1",
@@ -4263,11 +4491,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50565-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50565-1",
@@ -4337,11 +4569,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "수하임2차",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남서향 · 4라인"
   },
   {
    "id": "auto-2026-50926-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50926-1",
@@ -4377,11 +4613,15 @@
    "depositText": "1,420만원 (최저가의 10%)",
    "areaText": "84.91㎡",
    "complexNameInAuction": "금광블루빌아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남향 · 임장크루 동별 향 남향 · 4라인"
   },
   {
    "id": "auto-2026-269-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-269-1",
@@ -4417,11 +4657,15 @@
    "depositText": "1,470만원 (최저가의 10%)",
    "areaText": "84.84㎡",
    "complexNameInAuction": "봉화그린빌아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "임장크루 건물 배치(동별 향)",
+   "directionNote": "임장크루 동별 향 남향 · 4라인"
   },
   {
    "id": "auto-2026-51048-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51048-1",
@@ -4457,11 +4701,15 @@
    "depositText": "1,590만원 (최저가의 10%)",
    "areaText": "74.54㎡",
    "complexNameInAuction": "대주아파트",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남동향 · 임장크루 동별 향 남서향 · 8라인"
   },
   {
    "id": "auto-2026-51123-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51123-1",
@@ -4497,11 +4745,15 @@
    "depositText": "1,590만원 (최저가의 10%)",
    "areaText": "59.97㎡",
    "complexNameInAuction": "흥한에르가",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남향 · 임장크루 동별 향 남남서향 · 4라인"
   },
   {
    "id": "auto-2024-57026-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2024-57026-1",
@@ -4625,11 +4877,14 @@
      "result": "예정"
     }
    ],
-   "specDate": "2026-11-02"
+   "specDate": "2026-11-02",
+   "direction": "미확인",
+   "directionBasis": "거실 기준",
+   "directionNote": "공개 자료에서 확인되지 않음"
   },
   {
    "id": "auto-2026-51205-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51205-1",
@@ -4665,11 +4920,15 @@
    "depositText": "2,360만원 (최저가의 10%)",
    "areaText": "59.99㎡",
    "complexNameInAuction": "세미존서희스타힐스",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남향"
   },
   {
    "id": "auto-2026-91-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-91-1",
@@ -4724,11 +4983,15 @@
     }
    ],
    "complexNameInAuction": "엑스포힐스테이트1단지",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남서향",
+   "directionBasis": "거실 기준",
+   "directionSource": "직방 매물(거실 기준)",
+   "directionNote": "직방 매물 거실기준 향 남서향 · 남서향 1건"
   },
   {
    "id": "auto-2026-50196-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-50196-1",
@@ -4791,11 +5054,15 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "여수웅천포레나2단지",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "남동향",
+   "directionBasis": "거실 기준",
+   "directionSource": "리치고 단지 자료(동별 향)",
+   "directionNote": "리치고 동별 향 남동향 · 임장크루 동별 향 남서향 · 5라인"
   },
   {
    "id": "auto-2026-51005-1",
-   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 05:35 기준",
+   "source": "대법원 법원경매정보(courtauction.go.kr) 공개 자료 · 스탁비드(stokbid.com) 정리 목록 2026-12-28 12:22 기준",
    "sourceName": "대법원 법원경매정보",
    "sourceUrl": "https://www.courtauction.go.kr/pgj/index.on?w2xPath=/pgj/ui/pgj100/PGJ151F00.xml",
    "detailUrl": "https://stokbid.com/auction/case/b000513-2026-51005-1",
@@ -4851,7 +5118,10 @@
    ],
    "specDate": "2026-11-02",
    "complexNameInAuction": "황금푸르지오더센트럴",
-   "matchBy": "jibeon"
+   "matchBy": "jibeon",
+   "direction": "미확인",
+   "directionBasis": "거실 기준",
+   "directionNote": "공개 자료에서 확인되지 않음"
   }
  ]
 }
