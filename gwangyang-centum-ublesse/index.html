@@ -103,34 +103,80 @@
  #special .perk-options li{font-size:12px}
 }
 
-/* Keep the original three card sizes; align amounts and units on the same optical centerline. */
-#special .offer .amount{align-items:center;text-align:center}
-#special .offer .amount .deposit-compact{position:relative;white-space:nowrap;display:block;line-height:1.13;height:1.13em;width:100%}
-#special .offer .amount .deposit-layout{visibility:hidden;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;margin:0}
-#special .offer .amount .deposit-ink{
- position:absolute;left:50%;top:50%;right:auto;display:inline-flex;align-items:center;justify-content:center;
- gap:.075em;width:max-content;max-width:none;white-space:nowrap;font-size:inherit;font-weight:inherit;
- line-height:.88;letter-spacing:normal;margin:0;transform-origin:center;transform:translate(-50%,-50%) scaleX(var(--deposit-fit,.8))
-}
-#special .offer .amount .deposit-ink b{font-size:1.36em;font-weight:950;line-height:.87;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-#special .offer .amount .deposit-unit{font-size:clamp(18px,1.8vw,23px);font-weight:800;letter-spacing:-.025em;margin:0;line-height:1;flex-shrink:0}
-#special .offer .amount .deposit-eok{margin-right:.14em}
+/* Gold-and-forest poster layout supplied as the visual reference. */
+#special{background:linear-gradient(180deg,#faf6eb 0,#f5f4ee 100%)}
+#special .special-head{display:block;text-align:center;margin-bottom:14px}
+#special .special-head .section-k{display:block;color:#12382d;font-size:clamp(17px,4.8vw,26px);font-weight:950;letter-spacing:-.05em}
+#special .special-head h2{font-size:clamp(26px,6.8vw,43px);font-weight:950;line-height:1.2;color:#9e650a;letter-spacing:-.055em}
+#special .special-head p{font-size:13px;margin-top:5px;color:#52675c}
+#special .offers{grid-template-columns:1fr;gap:9px;max-width:810px;margin:0 auto}
+#special .offer{height:168px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:36px minmax(0,1fr);gap:0;border:2px solid #dca22d;padding:0;border-radius:16px;overflow:hidden;background:#fffdf7;box-shadow:0 3px 8px #6d4b1926;color:#142d25}
+#special .offer::after{display:none}
+#special .offer-head{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:center;padding:3px 8px;background:linear-gradient(115deg,#92600c 0,#c48b1a 42%,#b57c16 65%,#96630c 100%);color:white;text-align:center}
+#special .offer-fixed .offer-head{background:linear-gradient(115deg,#0a4934,#277654 53%,#074531)}
+#special .offer-head h3{font-size:clamp(17px,4.6vw,22px);color:white;font-weight:900;line-height:1.25;margin:0}
+#special .offer-body{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;padding:9px 6px;background:linear-gradient(180deg,#fff 0,#fffdf7 100%);color:#142d25}
+#special .offer-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;padding:1px 6px;gap:3px}
+#special .offer-cell+ .offer-cell{border-left:1px solid #e0ce9c}
+#special .offer-cell .amount-kicker{color:#183c2c;font-weight:900;font-size:clamp(17px,4.7vw,22px);line-height:1.2}
+#special .offer-cell .amount{display:block;min-width:0;line-height:1.15;letter-spacing:-.045em;text-align:center;color:#9b5f06;white-space:nowrap}
+#special .offer-cell .amount strong{font-size:clamp(34px,8.8vw,52px);font-weight:950;line-height:1.08;letter-spacing:-.055em}
+#special .offer-cell .amount strong span{font-size:.76em;line-height:1;font-weight:950;color:inherit;letter-spacing:-.065em;margin:0}
+#special .offer-cell .long-amount strong{font-size:clamp(24px,6.6vw,43px)}
+#special .offer-cell .long-amount strong span{font-size:.72em}
+#special .benefit-emphasis{display:block;width:100%;max-width:260px;color:#123a27;background:#e5efdb;border-radius:9px;padding:5px 3px;font-size:clamp(18px,4.9vw,29px);line-height:1.13;font-weight:950;letter-spacing:-.045em}
+#special .benefit-sub{color:#143c2a;font-size:clamp(14px,3.7vw,20px);font-weight:850;line-height:1.15}
+#special .perks{max-width:810px;margin:12px auto 0;padding:5px;background:linear-gradient(120deg,#a46a0b,#f5ce66,#ba7e13);gap:5px;border:1px solid #d0a34c;border-radius:14px}
+#special .poster-perk{min-height:82px;background:linear-gradient(110deg,#0a3f2c,#226448,#0d422f);border:1px solid #d6af4b;color:#fff2c0;gap:3px;padding:10px 5px}
+#special .poster-perk .perk-label{font-size:clamp(15px,3.8vw,20px);font-weight:900;color:#fff2c0}
+#special .poster-perk .perk-value{font-size:clamp(36px,8.6vw,58px);color:#f7d77b;letter-spacing:-.05em;line-height:1.1}
+#special .poster-perk .perk-value span{font-size:.46em;white-space:nowrap;color:#f7d77b}
+#special .poster-perk .perk-value small{font-size:.34em;color:#f7d77b}
+#special .perk-option-value{background:linear-gradient(135deg,#fff9e9,#f5e8bf)}
+#special .perk-option-value .perk-label{color:#163b2a}
+#special .perk-option-value .perk-value,#special .perk-option-value .perk-value small,#special .perk-option-value .perk-value span{color:#925609}
+#special .perk-options{border-radius:9px}
+#special .note{max-width:810px;margin:9px auto 0}
 @media(max-width:760px){
- #special .offer .amount .deposit-ink b{font-size:1.5em}
- #special .offer .amount .deposit-unit{font-size:clamp(16px,4.5vw,21px)}
+ #special .offer{height:138px;grid-template-rows:31px minmax(0,1fr);border-radius:13px}
+ #special .offer-head h3{font-size:clamp(15px,4.45vw,19px)}
+ #special .offer-body{padding:7px 3px}
+ #special .offer-cell{padding:2px 4px}
+ #special .offer-cell .amount strong{font-size:clamp(30px,8.6vw,42px)}
+ #special .offer-cell .long-amount strong{font-size:clamp(22px,6.3vw,32px)}
+ #special .offer-cell .amount strong span{font-size:.74em}
+ #special .offer-cell .long-amount strong span{font-size:.71em}
+ #special .benefit-emphasis{font-size:clamp(17px,4.8vw,24px)}
+ #special .poster-perk .perk-value{font-size:clamp(29px,7.4vw,42px)}
+ #special .poster-perk .perk-value span{font-size:.45em}
 }
+@media(max-width:340px){
+ #special .offer-head h3{font-size:15px}
+ #special .offer-cell .long-amount strong{font-size:20px}
+ #special .offer-cell .amount-kicker{font-size:15px}
+ #special .benefit-emphasis{font-size:16px}
+}
+
+/* Wide green-gold benefit strip in the reference, with the previously requested option total below. */
+#special .perks{grid-template-columns:1fr}
+#special .poster-perk{min-height:72px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px}
+#special .poster-perk .perk-label{font-size:clamp(16px,4.5vw,24px)}
+#special .poster-perk .perk-value{font-size:clamp(38px,10.8vw,64px);white-space:nowrap}
+#special .perk-option-value{min-height:65px}
+@media(max-width:340px){#special .poster-perk{gap:6px}#special .poster-perk .perk-label{font-size:15px}#special .poster-perk .perk-value{font-size:34px}}
 </style>
 </head><body>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="#hero"><img src="assets/logo.png" alt="" width="35" height="35">광양 센텀유블레스</a><nav class="nav" aria-label="주요 메뉴"><a href="#special">입주 조건</a><a href="#plan">평면·시설</a><a href="#visit">방문 안내</a></nav><a class="btn primary" href="#reserve">방문예약</a></div></header>
 <main id="hero">
 <div class="hero"><div class="wrap"><div class="hero-copy"><p class="eyebrow">광양 중동 · 10년 민간임대</p><h1>광양<br>센텀유블레스</h1><p class="hero-lead">전용 84㎡ · 즉시입주 상담</p><p class="hero-price">실입주금 2,000만 원대~</p><p class="hero-note">대출 활용 예시. 동·호수, 대출 심사 및 계약 조건에 따라 달라집니다.</p><div class="hero-actions"><a class="btn gold" href="#reserve">방문예약</a><a class="btn outline" href="tel:1666-2553">전화상담 1666-2553</a></div></div><img class="hero-photo" src="assets/hero_tower.jpg" alt="광양 센텀유블레스 단지 전경" width="540" height="956" fetchpriority="high"></div></div>
 <div class="wrap"><div class="facts" aria-label="단지 핵심 정보"><div><b>40층</b><span>최고층</span></div><div><b>376</b><span>전체 세대</span></div><div><b>84㎡</b><span>전용 면적</span></div><div><b>511대</b><span>주차</span></div></div></div>
-<section class="content" id="special"><div class="wrap"><header class="sec-head"><div><span class="section-k">입주 조건</span><h2>선택형 특별조건 3가지</h2></div><p>조건 중 한 가지 선택</p></header><div class="offers">
-<article class="offer offer-rent"><div class="offer-title"><span class="offer-tag">선택 01</span><h3>반전세</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-compact"><span class="deposit-layout" aria-hidden="true">2<span>억 원</span></span><span class="deposit-ink"><b>2</b><span class="deposit-unit">억 원</span></span></strong></div><p><span>월세</span><strong>25</strong><span>만 원</span></p></article>
-<article class="offer offer-fixed"><div class="offer-title"><span class="offer-tag">선택 02</span><h3>보증금 동결</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-compact"><span class="deposit-layout" aria-hidden="true">2<span>억</span> 5,000<span>만 원</span></span><span class="deposit-ink"><b>2</b><span class="deposit-unit deposit-eok">억</span><b>5,000</b><span class="deposit-unit">만 원</span></span></strong></div><p><strong>4년</strong><span>동결 · 일부 세대</span></p></article>
-<article class="offer offer-interest"><div class="offer-title"><span class="offer-tag">선택 03</span><h3>이자 지원</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-compact"><span class="deposit-layout" aria-hidden="true">2<span>억</span> 9,000<span>만 원</span></span><span class="deposit-ink"><b>2</b><span class="deposit-unit deposit-eok">억</span><b>9,000</b><span class="deposit-unit">만 원</span></span></strong></div><p><span>연</span><strong>300</strong><span>만 원 · 2년 지원</span></p></article>
+<section class="content" id="special"><div class="wrap"><header class="sec-head special-head"><div><span class="section-k">광양 센텀유블레스</span><h2>선택형 특별조건 3가지</h2></div><p>조건 중 한 가지 선택</p></header>
+<div class="offers">
+<article class="offer offer-rent"><div class="offer-head"><h3>선택 1 · 부담없는 반전세</h3></div><div class="offer-body"><div class="offer-cell"><span class="amount-kicker">보증금</span><div class="amount"><strong>2<span>억 원</span></strong></div></div><div class="offer-cell"><span class="amount-kicker">월세</span><div class="amount"><strong>25<span>만 원</span></strong></div></div></div></article>
+<article class="offer offer-fixed"><div class="offer-head"><h3>선택 2 · 입주혜택</h3></div><div class="offer-body"><div class="offer-cell"><span class="amount-kicker">보증금</span><div class="amount long-amount"><strong>2<span>억</span> 5,000<span>만 원</span></strong></div></div><div class="offer-cell benefit-cell"><strong class="benefit-emphasis">4년간 동결</strong><span class="benefit-sub">일부 세대 한정</span></div></div></article>
+<article class="offer offer-interest"><div class="offer-head"><h3>선택 3 · 이자 지원</h3></div><div class="offer-body"><div class="offer-cell"><span class="amount-kicker">보증금</span><div class="amount long-amount"><strong>2<span>억</span> 9,000<span>만 원</span></strong></div></div><div class="offer-cell benefit-cell"><strong class="benefit-emphasis">연 300만 원<br>이자 지원</strong><span class="benefit-sub">2년간</span></div></div></article>
 </div>
-<div class="perks" aria-label="입주 지원 혜택"><div class="perk-card"><span class="perk-label">입주지원비</span><strong class="perk-value">200</strong><span class="perk-unit">만 원</span></div><div class="perk-card"><span class="perk-label">무상옵션</span><strong class="perk-value"><small>약</small> 650</strong><span class="perk-unit">만 원 상당</span></div>
+<div class="perks" aria-label="입주 지원 혜택"><div class="perk-card poster-perk"><span class="perk-label">+ 입주지원비</span><strong class="perk-value">200<span>만 원</span></strong></div><div class="perk-card poster-perk perk-option-value"><span class="perk-label">무상옵션</span><strong class="perk-value"><small>약</small> 650<span>만 원 상당</span></strong></div>
 <div class="perk-options"><h3>무상옵션 제공 품목</h3><ul><li>시스템 에어컨 <b>2대</b></li><li>인덕션</li><li>전기오븐</li><li>한샘 주방가구</li></ul></div></div><p class="note">※ 기존 홍보 안내 기준. 적용 여부·실입주금·입주지원비·무상옵션은 호실과 개인 심사 조건에 따라 달라집니다. 방문 시 확인해 주세요.</p></div></section>
 <section class="content" id="plan"><div class="wrap"><header class="sec-head"><div><span class="section-k">전용 84㎡</span><h2>평면도</h2></div><p>타입을 눌러 확인하세요.</p></header><div class="plan-tabs" role="tablist" aria-label="평면도 선택"><button class="plan-tab" data-plan-tab="0" role="tab" aria-selected="true">84A</button><button class="plan-tab" data-plan-tab="1" role="tab" aria-selected="false">84B</button><button class="plan-tab" data-plan-tab="2" role="tab" aria-selected="false">84C</button><button class="plan-tab" data-plan-tab="3" role="tab" aria-selected="false">84D</button></div><div class="plan-card"><button class="plan-img" data-zoom="assets/plan_84a.jpg" data-cap="84A 타입 평면도" aria-label="84A 평면도 확대" id="planMedia"><span class="plan-paper clean-plan"><img id="planImg" src="assets/plan_84a.jpg" alt="84A 평면도" loading="lazy"></span><small>눌러서 확대하기 ＋</small></button><div class="plan-info"><p class="section-k" id="planKicker">TYPE 84A · 60세대</p><h3 id="planName">판상형 정남향 · 수납 특화 타입</h3><dl class="metrics"><div><dt>전용면적</dt><dd id="planEx">84.8981㎡ <span>(25.68평)</span></dd></div><div><dt>공급면적</dt><dd id="planSup">121.4886㎡ <span>(36.75평)</span></dd></div></dl><button class="btn primary" id="planCta" data-plan-cta data-code="84A">84A 타입 상담 신청</button></div></div><p class="note">※ 평면·면적은 참고 자료입니다. 실제 계약 조건과 무상옵션은 상담 시 확인 바랍니다.</p></div></section>
 <section class="content" id="overview"><div class="wrap"><header class="sec-head"><div><span class="section-k">더 알아보기</span><h2>단지·주거 안내</h2></div><p>필요한 내용만 펼쳐보세요.</p></header><div class="simple-details">
@@ -275,21 +321,6 @@ byId('share').addEventListener('click',async function(){var url='https://daon-ho
         });
     });
   })();
-})();
-</script><script>
-(function(){
- const boxes=[...document.querySelectorAll('#special .deposit-compact')];
- function fit(){
-   for(const box of boxes){
-     const ink=box.querySelector('.deposit-ink');
-     const width=box.clientWidth;
-     if(width&&ink.offsetWidth)ink.style.setProperty('--deposit-fit',String(Math.min(1,width/ink.offsetWidth)));
-   }
- }
- fit();
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
- if('ResizeObserver' in window){const observer=new ResizeObserver(fit);boxes.forEach(b=>observer.observe(b));}
- else window.addEventListener('resize',fit);
 })();
 </script>
 </body></html>
