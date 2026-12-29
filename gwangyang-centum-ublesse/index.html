@@ -103,16 +103,21 @@
  #special .perk-options li{font-size:12px}
 }
 
-/* Keep the exact compact card layout and original line height; enlarge only numeric glyphs. */
+/* Keep the original three card sizes; align amounts and units on the same optical centerline. */
+#special .offer .amount{align-items:center;text-align:center}
 #special .offer .amount .deposit-compact{position:relative;white-space:nowrap;display:block;line-height:1.13;height:1.13em;width:100%}
 #special .offer .amount .deposit-layout{visibility:hidden;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;margin:0}
-#special .offer .amount .deposit-ink{position:absolute;left:0;top:50%;display:inline-flex;align-items:baseline;justify-content:flex-start;gap:.05em;width:max-content;max-width:none;white-space:nowrap;font-size:inherit;font-weight:inherit;line-height:.75;letter-spacing:inherit;margin:0;transform-origin:left center;transform:translateY(-39%) scaleX(var(--deposit-fit,.8))}
-#special .offer .amount .deposit-ink b{font-size:1.7em;font-weight:950;line-height:.74;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
-#special .offer .amount .deposit-unit{font-size:clamp(12px,1.5vw,18px);font-weight:800;letter-spacing:-.025em;margin:0}
+#special .offer .amount .deposit-ink{
+ position:absolute;left:50%;top:50%;right:auto;display:inline-flex;align-items:center;justify-content:center;
+ gap:.075em;width:max-content;max-width:none;white-space:nowrap;font-size:inherit;font-weight:inherit;
+ line-height:.88;letter-spacing:normal;margin:0;transform-origin:center;transform:translate(-50%,-50%) scaleX(var(--deposit-fit,.8))
+}
+#special .offer .amount .deposit-ink b{font-size:1.36em;font-weight:950;line-height:.87;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#special .offer .amount .deposit-unit{font-size:clamp(18px,1.8vw,23px);font-weight:800;letter-spacing:-.025em;margin:0;line-height:1;flex-shrink:0}
+#special .offer .amount .deposit-eok{margin-right:.14em}
 @media(max-width:760px){
- #special .offer .amount .deposit-ink{left:auto;right:0;transform-origin:right center}
- #special .offer .amount .deposit-ink b{font-size:1.85em}
- #special .offer .amount .deposit-unit{font-size:clamp(11px,3vw,15px)}
+ #special .offer .amount .deposit-ink b{font-size:1.5em}
+ #special .offer .amount .deposit-unit{font-size:clamp(16px,4.5vw,21px)}
 }
 </style>
 </head><body>
@@ -122,8 +127,8 @@
 <div class="wrap"><div class="facts" aria-label="단지 핵심 정보"><div><b>40층</b><span>최고층</span></div><div><b>376</b><span>전체 세대</span></div><div><b>84㎡</b><span>전용 면적</span></div><div><b>511대</b><span>주차</span></div></div></div>
 <section class="content" id="special"><div class="wrap"><header class="sec-head"><div><span class="section-k">입주 조건</span><h2>선택형 특별조건 3가지</h2></div><p>조건 중 한 가지 선택</p></header><div class="offers">
 <article class="offer offer-rent"><div class="offer-title"><span class="offer-tag">선택 01</span><h3>반전세</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-compact"><span class="deposit-layout" aria-hidden="true">2<span>억 원</span></span><span class="deposit-ink"><b>2</b><span class="deposit-unit">억 원</span></span></strong></div><p><span>월세</span><strong>25</strong><span>만 원</span></p></article>
-<article class="offer offer-fixed"><div class="offer-title"><span class="offer-tag">선택 02</span><h3>보증금 동결</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-compact"><span class="deposit-layout" aria-hidden="true">2<span>억</span> 5,000<span>만 원</span></span><span class="deposit-ink"><b>2</b><span class="deposit-unit">억</span><b>5,000</b><span class="deposit-unit">만 원</span></span></strong></div><p><strong>4년</strong><span>동결 · 일부 세대</span></p></article>
-<article class="offer offer-interest"><div class="offer-title"><span class="offer-tag">선택 03</span><h3>이자 지원</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-compact"><span class="deposit-layout" aria-hidden="true">2<span>억</span> 9,000<span>만 원</span></span><span class="deposit-ink"><b>2</b><span class="deposit-unit">억</span><b>9,000</b><span class="deposit-unit">만 원</span></span></strong></div><p><span>연</span><strong>300</strong><span>만 원 · 2년 지원</span></p></article>
+<article class="offer offer-fixed"><div class="offer-title"><span class="offer-tag">선택 02</span><h3>보증금 동결</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-compact"><span class="deposit-layout" aria-hidden="true">2<span>억</span> 5,000<span>만 원</span></span><span class="deposit-ink"><b>2</b><span class="deposit-unit deposit-eok">억</span><b>5,000</b><span class="deposit-unit">만 원</span></span></strong></div><p><strong>4년</strong><span>동결 · 일부 세대</span></p></article>
+<article class="offer offer-interest"><div class="offer-title"><span class="offer-tag">선택 03</span><h3>이자 지원</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-compact"><span class="deposit-layout" aria-hidden="true">2<span>억</span> 9,000<span>만 원</span></span><span class="deposit-ink"><b>2</b><span class="deposit-unit deposit-eok">억</span><b>9,000</b><span class="deposit-unit">만 원</span></span></strong></div><p><span>연</span><strong>300</strong><span>만 원 · 2년 지원</span></p></article>
 </div>
 <div class="perks" aria-label="입주 지원 혜택"><div class="perk-card"><span class="perk-label">입주지원비</span><strong class="perk-value">200</strong><span class="perk-unit">만 원</span></div><div class="perk-card"><span class="perk-label">무상옵션</span><strong class="perk-value"><small>약</small> 650</strong><span class="perk-unit">만 원 상당</span></div>
 <div class="perk-options"><h3>무상옵션 제공 품목</h3><ul><li>시스템 에어컨 <b>2대</b></li><li>인덕션</li><li>전기오븐</li><li>한샘 주방가구</li></ul></div></div><p class="note">※ 기존 홍보 안내 기준. 적용 여부·실입주금·입주지원비·무상옵션은 호실과 개인 심사 조건에 따라 달라집니다. 방문 시 확인해 주세요.</p></div></section>
