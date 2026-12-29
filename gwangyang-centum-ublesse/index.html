@@ -102,6 +102,27 @@
  #special .perk-value{font-size:45px}
  #special .perk-options li{font-size:12px}
 }
+
+/* Triple-scale deposit figures use the full card width, with a separate line for each magnitude. */
+#special .offer{grid-template-columns:minmax(0,1fr);gap:12px}
+#special .offer-title{grid-column:1;grid-row:1;display:flex;flex-direction:row;align-items:center;gap:9px}
+#special .offer .amount{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-width:0}
+#special .offer .amount-kicker{font-size:17px;letter-spacing:-.02em}
+#special .offer .amount .deposit-display{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;font-size:clamp(74px,7.7vw,92px);font-weight:950;line-height:.98;letter-spacing:-.055em;white-space:normal;min-height:2em}
+#special .offer .amount .deposit-part{display:flex;align-items:baseline;justify-content:center;gap:.045em;white-space:nowrap;font-size:inherit;line-height:1;margin:0;max-width:100%}
+#special .offer .amount .deposit-part b{font-size:inherit;font-weight:950;letter-spacing:-.065em}
+#special .offer .amount .deposit-part>span{font-weight:850;font-size:clamp(18px,2vw,24px);letter-spacing:-.045em;margin:0}
+#special .offer p{grid-column:1;grid-row:3}
+@media(max-width:1040px){
+ #special .offers{grid-template-columns:1fr}
+ #special .offer{padding:15px 13px;gap:10px}
+ #special .offer .amount .deposit-display{font-size:clamp(67px,21.6vw,104px);min-height:0}
+ #special .offer .amount .deposit-part>span{font-size:clamp(18px,5.2vw,25px)}
+}
+@media(max-width:340px){
+ #special .offer{padding:12px 9px;gap:8px}
+ #special .offer .amount .deposit-display{font-size:clamp(60px,21.6vw,73px)}
+}
 </style>
 </head><body>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="#hero"><img src="assets/logo.png" alt="" width="35" height="35">광양 센텀유블레스</a><nav class="nav" aria-label="주요 메뉴"><a href="#special">입주 조건</a><a href="#plan">평면·시설</a><a href="#visit">방문 안내</a></nav><a class="btn primary" href="#reserve">방문예약</a></div></header>
@@ -109,9 +130,9 @@
 <div class="hero"><div class="wrap"><div class="hero-copy"><p class="eyebrow">광양 중동 · 10년 민간임대</p><h1>광양<br>센텀유블레스</h1><p class="hero-lead">전용 84㎡ · 즉시입주 상담</p><p class="hero-price">실입주금 2,000만 원대~</p><p class="hero-note">대출 활용 예시. 동·호수, 대출 심사 및 계약 조건에 따라 달라집니다.</p><div class="hero-actions"><a class="btn gold" href="#reserve">방문예약</a><a class="btn outline" href="tel:1666-2553">전화상담 1666-2553</a></div></div><img class="hero-photo" src="assets/hero_tower.jpg" alt="광양 센텀유블레스 단지 전경" width="540" height="956" fetchpriority="high"></div></div>
 <div class="wrap"><div class="facts" aria-label="단지 핵심 정보"><div><b>40층</b><span>최고층</span></div><div><b>376</b><span>전체 세대</span></div><div><b>84㎡</b><span>전용 면적</span></div><div><b>511대</b><span>주차</span></div></div></div>
 <section class="content" id="special"><div class="wrap"><header class="sec-head"><div><span class="section-k">입주 조건</span><h2>선택형 특별조건 3가지</h2></div><p>조건 중 한 가지 선택</p></header><div class="offers">
-<article class="offer offer-rent"><div class="offer-title"><span class="offer-tag">선택 01</span><h3>반전세</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong>2<span>억 원</span></strong></div><p><span>월세</span><strong>25</strong><span>만 원</span></p></article>
-<article class="offer offer-fixed"><div class="offer-title"><span class="offer-tag">선택 02</span><h3>보증금 동결</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong>2<span>억</span> 5,000<span>만 원</span></strong></div><p><strong>4년</strong><span>동결 · 일부 세대</span></p></article>
-<article class="offer offer-interest"><div class="offer-title"><span class="offer-tag">선택 03</span><h3>이자 지원</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong>2<span>억</span> 9,000<span>만 원</span></strong></div><p><span>연</span><strong>300</strong><span>만 원 · 2년 지원</span></p></article>
+<article class="offer offer-rent"><div class="offer-title"><span class="offer-tag">선택 01</span><h3>반전세</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-display"><span class="deposit-part"><b>2</b><span>억 원</span></span></strong></div><p><span>월세</span><strong>25</strong><span>만 원</span></p></article>
+<article class="offer offer-fixed"><div class="offer-title"><span class="offer-tag">선택 02</span><h3>보증금 동결</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-display"><span class="deposit-part"><b>2</b><span>억</span></span><span class="deposit-part"><b>5,000</b><span>만 원</span></span></strong></div><p><strong>4년</strong><span>동결 · 일부 세대</span></p></article>
+<article class="offer offer-interest"><div class="offer-title"><span class="offer-tag">선택 03</span><h3>이자 지원</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong class="deposit-display"><span class="deposit-part"><b>2</b><span>억</span></span><span class="deposit-part"><b>9,000</b><span>만 원</span></span></strong></div><p><span>연</span><strong>300</strong><span>만 원 · 2년 지원</span></p></article>
 </div>
 <div class="perks" aria-label="입주 지원 혜택"><div class="perk-card"><span class="perk-label">입주지원비</span><strong class="perk-value">200</strong><span class="perk-unit">만 원</span></div><div class="perk-card"><span class="perk-label">무상옵션</span><strong class="perk-value"><small>약</small> 650</strong><span class="perk-unit">만 원 상당</span></div>
 <div class="perk-options"><h3>무상옵션 제공 품목</h3><ul><li>시스템 에어컨 <b>2대</b></li><li>인덕션</li><li>전기오븐</li><li>한샘 주방가구</li></ul></div></div><p class="note">※ 기존 홍보 안내 기준. 적용 여부·실입주금·입주지원비·무상옵션은 호실과 개인 심사 조건에 따라 달라집니다. 방문 시 확인해 주세요.</p></div></section>
