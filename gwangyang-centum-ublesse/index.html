@@ -164,6 +164,35 @@
 #special .poster-perk .perk-value{font-size:clamp(38px,10.8vw,64px);white-space:nowrap}
 #special .perk-option-value{min-height:65px}
 @media(max-width:340px){#special .poster-perk{gap:6px}#special .poster-perk .perk-label{font-size:15px}#special .poster-perk .perk-value{font-size:34px}}
+
+/* Reduce only empty vertical space in the poster section; preserve the design and text sizes. */
+#special.content{padding:17px 0}
+#special .special-head{margin-bottom:8px}
+#special .special-head p{margin-top:2px}
+#special .offers{gap:6px}
+#special .offer{height:132px;grid-template-rows:32px minmax(0,1fr);align-items:stretch}
+#special .offer-head{align-self:stretch;padding:2px 6px}
+#special .offer-body{align-self:stretch;padding:4px 5px}
+#special .offer-cell{padding:0 5px;gap:2px}
+#special .benefit-emphasis{padding:3px;line-height:1.05;font-size:clamp(18px,4.9vw,25px)}
+#special .benefit-sub{line-height:1.12}
+#special .perks{margin-top:8px;gap:4px;padding:4px}
+#special .poster-perk{min-height:62px;padding:6px 5px}
+#special .perk-option-value{min-height:56px}
+#special .perk-options{padding:8px}
+#special .perk-options h3{margin-bottom:6px}
+#special .note{margin-top:6px}
+@media(max-width:760px){
+ #special.content{padding:12px 0}
+ #special .offer{height:108px;grid-template-rows:28px minmax(0,1fr)}
+ #special .offer-body{padding:4px 3px}
+ #special .offer-cell{padding:0 4px;gap:2px}
+ #special .benefit-emphasis{font-size:clamp(17px,4.8vw,24px);padding:3px 2px;line-height:1.06}
+ #special .benefit-sub{font-size:clamp(13px,3.7vw,18px)}
+ #special .poster-perk{min-height:56px}
+ #special .perk-option-value{min-height:51px}
+ #special .perk-options li{padding:6px 4px}
+}
 </style>
 </head><body>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="#hero"><img src="assets/logo.png" alt="" width="35" height="35">광양 센텀유블레스</a><nav class="nav" aria-label="주요 메뉴"><a href="#special">입주 조건</a><a href="#plan">평면·시설</a><a href="#visit">방문 안내</a></nav><a class="btn primary" href="#reserve">방문예약</a></div></header>
