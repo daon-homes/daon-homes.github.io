@@ -193,6 +193,22 @@
  #special .perk-option-value{min-height:51px}
  #special .perk-options li{padding:6px 4px}
 }
+
+/* Separate the two benefits visually: gold sweep versus cool blue breathing light. */
+#special .perks{display:grid;grid-template-columns:1fr;background:transparent;border:0;border-radius:0;padding:0;gap:8px;box-shadow:none;overflow:visible}
+#special .poster-perk{border-radius:13px;border:2px solid #d2a33e;background:linear-gradient(115deg,#073d2a,#176647,#0a402e);box-shadow:0 3px 8px #143b2b24;animation:none;min-height:62px}
+#special .poster-perk:not(.perk-option-value)::after{display:block;background:linear-gradient(110deg,transparent 38%,#f9dd8588 49%,transparent 60%);animation:gold-benefit-sweep 4.5s ease-in-out infinite}
+@keyframes gold-benefit-sweep{0%,37%{transform:translateX(-90%)}65%,100%{transform:translateX(90%)}}
+#special .perk-option-value{border:2px solid #88b4d9;background:linear-gradient(120deg,#183c67,#25598d,#1c416d);box-shadow:0 3px 8px #294c7024;animation:blue-benefit-glow 3.8s ease-in-out infinite}
+#special .perk-option-value::after{display:none;animation:none}
+#special .perk-option-value .perk-label,#special .perk-option-value .perk-value,#special .perk-option-value .perk-value small,#special .perk-option-value .perk-value span{color:#e7f4ff}
+@keyframes blue-benefit-glow{0%,100%{box-shadow:0 3px 8px #294c7024,inset 0 0 0 1px #a8d7ff30}50%{box-shadow:0 3px 12px #4f94c64a,inset 0 0 18px #9dccff35}}
+#special .perk-options{border:1px solid #a7c7e2;border-radius:12px;background:#f7fbff;color:#173f63;box-shadow:0 3px 8px #294c7014}
+#special .perk-options h3{color:#173f63}
+#special .perk-options li{border-color:#c5d9ec;background:#eaf3fb;color:#173f63}
+#special .perk-options li b{color:#b06418}
+@media(max-width:760px){#special .perks{gap:7px}#special .poster-perk{min-height:56px;border-radius:11px}#special .perk-option-value{min-height:51px}}
+@media(prefers-reduced-motion:reduce){#special .poster-perk:not(.perk-option-value)::after,#special .perk-option-value{animation:none}#special .poster-perk:not(.perk-option-value)::after{display:none}}
 </style>
 </head><body>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="#hero"><img src="assets/logo.png" alt="" width="35" height="35">광양 센텀유블레스</a><nav class="nav" aria-label="주요 메뉴"><a href="#special">입주 조건</a><a href="#plan">평면·시설</a><a href="#visit">방문 안내</a></nav><a class="btn primary" href="#reserve">방문예약</a></div></header>
