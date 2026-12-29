@@ -54,13 +54,67 @@
 .clean-plan::before{top:0;width:3.5%;height:14.5%;background:#fff}
 .clean-plan::after{top:0;width:2.65%;height:100%;background:linear-gradient(to bottom,transparent 0 44.2%,#fff 44.2% 55.1%,transparent 55.1% 63%,#fff 63% 73.5%,transparent 73.5% 81.6%,#fff 81.6% 92.1%,transparent 92.1% 100%)}
 @media(max-width:760px){.plan-img .plan-paper img{max-height:200px}}
+
+/* Special offers: distinct high contrast cards and larger mobile amounts. */
+#special .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+#special .offer{--offer-accent:#e5c17b;position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow:hidden;isolation:isolate;min-width:0;border:none;border-radius:16px;padding:18px;color:#fff;box-shadow:0 5px 16px #193c3625;text-align:left}
+#special .offer::after{content:"";position:absolute;inset:-55% -15% auto auto;width:200px;height:200px;border-radius:50%;border:30px solid #fff1;z-index:-1;pointer-events:none}
+#special .offer-rent{background:linear-gradient(135deg,#124b37,#226d52)}
+#special .offer-fixed{background:linear-gradient(135deg,#233c65,#395d8d);--offer-accent:#f7d99b}
+#special .offer-interest{background:linear-gradient(135deg,#793e1b,#b46f2b);--offer-accent:#ffecb8}
+#special .offer-title{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+#special .offer-tag{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border:1px solid #ffffff60;background:#fff2;border-radius:999px;color:#fff;font-size:12px;font-weight:850;white-space:nowrap}
+#special .offer h3{margin:0;font-size:clamp(20px,2.4vw,28px);line-height:1.25;font-weight:900;color:white}
+#special .offer .amount{display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:var(--offer-accent);text-align:left;line-height:1.13;white-space:nowrap}
+#special .amount-kicker{font-size:13px;color:#ffffffdc;font-weight:650}
+#special .offer .amount strong{font-size:clamp(28px,3.5vw,44px);font-weight:950;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+#special .offer .amount strong span{font-size:clamp(12px,1.5vw,18px);letter-spacing:-.025em;font-weight:800;margin-left:2px}
+#special .offer p{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:0;padding:9px 5px;background:#0a171b40;border:1px solid #fff3;border-radius:10px;color:white;font-size:14px;font-weight:700;text-align:center;white-space:nowrap}
+#special .offer p strong{font-size:clamp(22px,2.8vw,30px);color:var(--offer-accent);font-weight:900;line-height:1}
+#special .perks{padding:10px;gap:9px;margin-top:15px}
+#special .perk-card{min-height:151px;gap:4px;padding:14px 6px}
+#special .perk-label{font-size:clamp(15px,3.8vw,22px)}
+#special .perk-value{font-size:clamp(48px,10vw,76px);font-weight:950;line-height:1.04;letter-spacing:-.045em}
+#special .perk-value small{font-size:clamp(12px,3vw,18px);font-weight:850;letter-spacing:0}
+#special .perk-unit{font-size:clamp(14px,3.2vw,20px);font-weight:900;color:#7e3613;line-height:1.3}
+#special .perk-options{grid-column:1/-1;padding:11px 9px 12px;background:#ffffffed;border-radius:11px;color:#183d34}
+#special .perk-options h3{margin:0 0 9px;text-align:center;font-size:16px;font-weight:850}
+#special .perk-options ul{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#special .perk-options li{min-width:0;padding:8px 4px;border:1px solid #cbded4;border-radius:8px;background:#eaf4ef;text-align:center;font-size:clamp(12px,1.6vw,16px);font-weight:750;line-height:1.3;overflow-wrap:normal;word-break:keep-all}
+#special .perk-options li b{color:#8c4119;font-weight:950}
+@media(max-width:760px){
+ #special .offers{grid-template-columns:1fr;gap:8px}
+ #special .offer{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:9px 7px;padding:13px 12px}
+ #special .offer-title{grid-column:1;grid-row:1;display:flex;align-items:flex-start;flex-direction:column;gap:5px}
+ #special .offer h3{font-size:clamp(19px,5.3vw,25px)}
+ #special .offer .amount{grid-column:2;grid-row:1;align-items:flex-end;text-align:right;gap:5px}
+ #special .offer .amount strong{font-size:clamp(26px,7.2vw,36px)}
+ #special .offer .amount strong span{font-size:clamp(11px,3vw,15px)}
+ #special .offer p{grid-column:1/-1;grid-row:2;justify-content:center;font-size:14px;padding:7px}
+ #special .offer p strong{font-size:26px}
+ #special .perk-card{min-height:126px}
+ #special .perk-options ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #special .perk-options li{font-size:14px;padding:9px 5px}
+}
+@media(max-width:340px){
+ #special .offer{padding:11px 9px;gap:7px 4px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+ #special .offer .amount strong{font-size:23px}
+ #special .perk-value{font-size:45px}
+ #special .perk-options li{font-size:12px}
+}
 </style>
 </head><body>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="#hero"><img src="assets/logo.png" alt="" width="35" height="35">광양 센텀유블레스</a><nav class="nav" aria-label="주요 메뉴"><a href="#special">입주 조건</a><a href="#plan">평면·시설</a><a href="#visit">방문 안내</a></nav><a class="btn primary" href="#reserve">방문예약</a></div></header>
 <main id="hero">
 <div class="hero"><div class="wrap"><div class="hero-copy"><p class="eyebrow">광양 중동 · 10년 민간임대</p><h1>광양<br>센텀유블레스</h1><p class="hero-lead">전용 84㎡ · 즉시입주 상담</p><p class="hero-price">실입주금 2,000만 원대~</p><p class="hero-note">대출 활용 예시. 동·호수, 대출 심사 및 계약 조건에 따라 달라집니다.</p><div class="hero-actions"><a class="btn gold" href="#reserve">방문예약</a><a class="btn outline" href="tel:1666-2553">전화상담 1666-2553</a></div></div><img class="hero-photo" src="assets/hero_tower.jpg" alt="광양 센텀유블레스 단지 전경" width="540" height="956" fetchpriority="high"></div></div>
 <div class="wrap"><div class="facts" aria-label="단지 핵심 정보"><div><b>40층</b><span>최고층</span></div><div><b>376</b><span>전체 세대</span></div><div><b>84㎡</b><span>전용 면적</span></div><div><b>511대</b><span>주차</span></div></div></div>
-<section class="content" id="special"><div class="wrap"><header class="sec-head"><div><span class="section-k">입주 조건</span><h2>선택형 특별조건 3가지</h2></div><p>조건 중 한 가지 선택</p></header><div class="offers"><article class="offer"><span>선택 1</span><h3>반전세</h3><div class="amount">보증금 2억 원</div><p>월세 25만 원</p></article><article class="offer"><span>선택 2</span><h3>보증금 동결</h3><div class="amount">2억 5,000만 원</div><p>4년 동결 · 일부 세대</p></article><article class="offer"><span>선택 3</span><h3>이자 지원</h3><div class="amount">2억 9,000만 원</div><p>연 300만 원 · 2년 지원</p></article></div><div class="perks" aria-label="입주 지원 혜택"><div class="perk-card"><span class="perk-label">입주지원비</span><strong>200<span>만 원</span></strong></div><div class="perk-card"><span class="perk-label">무상옵션</span><strong><span>약</span> 650<span>만 원 상당</span></strong></div></div><p class="note">※ 기존 홍보 안내 기준. 적용 여부·실입주금·입주지원비·무상옵션은 호실과 개인 심사 조건에 따라 달라집니다. 방문 시 확인해 주세요.</p></div></section>
+<section class="content" id="special"><div class="wrap"><header class="sec-head"><div><span class="section-k">입주 조건</span><h2>선택형 특별조건 3가지</h2></div><p>조건 중 한 가지 선택</p></header><div class="offers">
+<article class="offer offer-rent"><div class="offer-title"><span class="offer-tag">선택 01</span><h3>반전세</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong>2<span>억 원</span></strong></div><p><span>월세</span><strong>25</strong><span>만 원</span></p></article>
+<article class="offer offer-fixed"><div class="offer-title"><span class="offer-tag">선택 02</span><h3>보증금 동결</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong>2<span>억</span> 5,000<span>만 원</span></strong></div><p><strong>4년</strong><span>동결 · 일부 세대</span></p></article>
+<article class="offer offer-interest"><div class="offer-title"><span class="offer-tag">선택 03</span><h3>이자 지원</h3></div><div class="amount"><span class="amount-kicker">보증금</span><strong>2<span>억</span> 9,000<span>만 원</span></strong></div><p><span>연</span><strong>300</strong><span>만 원 · 2년 지원</span></p></article>
+</div>
+<div class="perks" aria-label="입주 지원 혜택"><div class="perk-card"><span class="perk-label">입주지원비</span><strong class="perk-value">200</strong><span class="perk-unit">만 원</span></div><div class="perk-card"><span class="perk-label">무상옵션</span><strong class="perk-value"><small>약</small> 650</strong><span class="perk-unit">만 원 상당</span></div>
+<div class="perk-options"><h3>무상옵션 제공 품목</h3><ul><li>시스템 에어컨 <b>2대</b></li><li>인덕션</li><li>전기오븐</li><li>한샘 주방가구</li></ul></div></div><p class="note">※ 기존 홍보 안내 기준. 적용 여부·실입주금·입주지원비·무상옵션은 호실과 개인 심사 조건에 따라 달라집니다. 방문 시 확인해 주세요.</p></div></section>
 <section class="content" id="plan"><div class="wrap"><header class="sec-head"><div><span class="section-k">전용 84㎡</span><h2>평면도</h2></div><p>타입을 눌러 확인하세요.</p></header><div class="plan-tabs" role="tablist" aria-label="평면도 선택"><button class="plan-tab" data-plan-tab="0" role="tab" aria-selected="true">84A</button><button class="plan-tab" data-plan-tab="1" role="tab" aria-selected="false">84B</button><button class="plan-tab" data-plan-tab="2" role="tab" aria-selected="false">84C</button><button class="plan-tab" data-plan-tab="3" role="tab" aria-selected="false">84D</button></div><div class="plan-card"><button class="plan-img" data-zoom="assets/plan_84a.jpg" data-cap="84A 타입 평면도" aria-label="84A 평면도 확대" id="planMedia"><span class="plan-paper clean-plan"><img id="planImg" src="assets/plan_84a.jpg" alt="84A 평면도" loading="lazy"></span><small>눌러서 확대하기 ＋</small></button><div class="plan-info"><p class="section-k" id="planKicker">TYPE 84A · 60세대</p><h3 id="planName">판상형 정남향 · 수납 특화 타입</h3><dl class="metrics"><div><dt>전용면적</dt><dd id="planEx">84.8981㎡ <span>(25.68평)</span></dd></div><div><dt>공급면적</dt><dd id="planSup">121.4886㎡ <span>(36.75평)</span></dd></div></dl><button class="btn primary" id="planCta" data-plan-cta data-code="84A">84A 타입 상담 신청</button></div></div><p class="note">※ 평면·면적은 참고 자료입니다. 실제 계약 조건과 무상옵션은 상담 시 확인 바랍니다.</p></div></section>
 <section class="content" id="overview"><div class="wrap"><header class="sec-head"><div><span class="section-k">더 알아보기</span><h2>단지·주거 안내</h2></div><p>필요한 내용만 펼쳐보세요.</p></header><div class="simple-details">
 <details id="hug"><summary>HUG 임대보증금 보증 안내</summary><div class="detail-body"><p class="details-copy">기존 공고 보증서: 361세대, 2026년 8월 11일 발급. 보증은 해당 세대 보증서상의 보증 범위·유효기간을 확인해야 합니다.</p><button class="figure" data-zoom="assets/hug_guarantee.jpg" data-cap="HUG 임대보증금보증서 사본"><img src="assets/hug_guarantee.jpg" alt="HUG 임대보증금보증서 사본" loading="lazy"><small>보증서 사본 보기 ＋</small></button></div></details>
