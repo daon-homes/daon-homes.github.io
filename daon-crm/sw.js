@@ -11,7 +11,7 @@
      성공했을 때만 캐시에 저장하고, 오프라인일 때만 그 캐시를 대신 보여 준다.
    · 다른 사이트(Supabase · Google Fonts 등) 요청은 서비스 워커가 가로채지 않는다.
    ========================================================================== */
-var CACHE = 'daon-crm-static-v1.2.0';
+var CACHE = 'daon-crm-static-v1.2.1';
 var CACHE_PREFIX = 'daon-crm-static-';
 var APP_PATH = '/daon-crm/';
 var OFFLINE_HTML =
