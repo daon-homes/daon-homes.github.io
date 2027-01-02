@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>다온 고객대장 앱 설치하기</title>
+<meta name="description" content="다온 고객대장 — 나만 보는 부동산·분양 고객 관심 대장 앱 안드로이드 설치 파일을 바로 내려받는 페이지입니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="다온 고객대장">
+<meta property="og:title" content="다온 고객대장 앱 설치하기">
+<meta property="og:description" content="누르면 바로 내려받아지고, [설치]만 누르면 끝. 안드로이드 폰 전용 (27.5MB) · v1.0.0">
+<meta property="og:url" content="https://daon-homes.github.io/app/daon-crm.html">
+<meta property="og:image" content="https://daon-homes.github.io/app/daon-crm-og.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#132238">
+<link rel="icon" href="./daon-crm-icon.png">
+<style>
+  :root{
+    --navy:#132238; --navy2:#1e3350; --deep:#0a1422; --gold:#b45309; --gold2:#d6a858;
+    --ink:#0f172a; --muted:#5b6b80; --soft:#8a99ad; --bg:#f6f7f9; --line:#e5e9f0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; word-break:keep-all;
+    display:flex; justify-content:center;
+  }
+  .wrap{
+    width:100%; max-width:390px; min-height:100dvh;
+    padding:24px 24px 18px; display:flex; flex-direction:column; text-align:center;
+  }
+  .head{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-bottom:8px}
+  .icon{width:112px; height:112px; display:block; filter:drop-shadow(0 10px 20px rgba(19,34,56,.28))}
+  h1{margin:16px 0 8px; font-size:24px; font-weight:800; letter-spacing:-.4px; color:var(--navy)}
+  .sub{margin:0; font-size:13.5px; color:var(--muted); line-height:1.55}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    width:100%; height:60px; border-radius:16px; text-decoration:none;
+    background:linear-gradient(180deg,#1e3350 0%,var(--navy) 55%,var(--deep) 100%);
+    border-bottom:2px solid var(--gold2);
+    color:#fff; font-size:18.5px; font-weight:800; letter-spacing:-.3px;
+    box-shadow:0 10px 22px rgba(19,34,56,.3);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{transform:translateY(2px); box-shadow:0 5px 12px rgba(19,34,56,.28)}
+  .btn svg{width:20px; height:20px; flex:none}
+  .size{margin:10px 0 0; font-size:12.5px; color:var(--soft)}
+  .steps{
+    width:100%; margin:20px 0 0; padding:16px; list-style:none; text-align:left;
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+  }
+  .steps li{display:flex; gap:10px; font-size:13px; line-height:1.55; color:var(--muted)}
+  .steps li + li{margin-top:9px}
+  .num{
+    flex:none; width:20px; height:20px; margin-top:1px; border-radius:50%;
+    background:#eaf0f8; color:var(--navy); font-size:11.5px; font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .steps b{color:var(--ink); font-weight:700}
+  .note{margin:16px 0 0; font-size:12px; line-height:1.6; color:var(--soft)}
+  .note a{color:var(--navy); font-weight:700}
+  .foot{margin:auto 0 0; padding-top:14px; font-size:11px; color:#a5b1c0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="head">
+    <img class="icon" src="./daon-crm-icon.png" alt="다온 고객대장 앱 아이콘">
+    <h1>다온 고객대장</h1>
+    <p class="sub">나만 보는 부동산·분양 고객 관심 대장<br>고객·통화요약을 상·중·하로 관리하고 사이드에게 전달</p>
+  </section>
+
+  <a class="btn" href="./daon-crm.apk" download="daon-crm.apk" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>
+    </svg>
+    앱 설치하기
+  </a>
+  <p class="size">설치 파일 27.5MB · 안드로이드 전용 · <b>v1.0.0</b></p>
+
+  <ol class="steps">
+    <li><span class="num">1</span><span>위 버튼을 눌러 설치 파일을 받습니다.</span></li>
+    <li><span class="num">2</span><span>다 받은 뒤 <b>[설치] → [열기]</b>를 누르면 끝.</span></li>
+    <li><span class="num">3</span><span>첫 화면에서 <b>비밀번호 4자리</b>(처음 기본값 <b>0707</b>)를 누르면 열립니다.</span></li>
+  </ol>
+
+  <p class="note">"출처를 알 수 없는 앱" 안내가 나오면<br>[설정]에서 이 브라우저만 한 번 허용해 주세요.<br><a href="https://daon-homes.github.io/daon-crm/privacy.html">개인정보 처리방침</a></p>
+  <p class="foot">ⓒ 마영철 (다온홈즈)</p>
+</main>
+</body>
+</html>
